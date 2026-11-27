@@ -1876,13 +1876,14 @@ function isWalkableEdge(def: DecideDefinition, edge: DecideEdge): boolean {
 }
 
 /**
- * The steps of the stages that one compiler 9 judgement judged. The task-batch step counts when each task of the latest graph is accepted.
+ * The steps of the stages that one compiler 9 judgement judged. The task-batch step always counts.
+ * The caller reaches this only after the immutable checks, which make sure that each task of the latest graph is accepted and complete.
  * The critic step counts on an APPROVED verdict, and the boundary step counts when the judgement reached the boundary.
  */
-function judgedStageSteps(call: SettlementCall, judgement: SettlementJudgement, tasksAccepted: boolean): ReadonlySet<string> {
+function judgedStageSteps(call: SettlementCall, judgement: SettlementJudgement): ReadonlySet<string> {
   const judged = new Set<string>();
   for (const stage of call.inputs.capsule.graph.stages ?? []) {
-    if (stage.kind === 'task-batch' && tasksAccepted) judged.add(stage.stepId);
+    if (stage.kind === 'task-batch') judged.add(stage.stepId);
     if (stage.kind === 'critic' && judgement.verdict.critic?.stepId === stage.stepId && judgement.verdict.critic.verdict === 'APPROVED') {
       judged.add(stage.stepId);
     }
@@ -1961,7 +1962,7 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
     if (!latest.capsule.graph.tasks.every(task => statuses.get(task.taskId) === 'complete')) return notDecided('outcome-does-not-move');
   }
   const from = typeof prior.phase === 'string' ? prior.phase : '';
-  const judged = staged ? judgedStageSteps(call, judgement, true) : new Set<string>();
+  const judged = staged ? judgedStageSteps(call, judgement) : new Set<string>();
   if (staged) {
     if (!judged.has(from)) return notDecided(stageCorrective ? 'outcome-does-not-move' : 'off-batch-step');
   } else if (!(compilerPolicy(call.inputs.capsule.provenance.compilerVersion).immutable ? latest.capsule : call.inputs.capsule).graph.tasks.every((task) => task.stepId === from)) {
