@@ -6,9 +6,6 @@
  * @oracle-sources: ../../../../src/runbooks/definitions.ts, the review verdict rule of src/verbs/review/verdict-rule.ts and the security patterns of src/verbs/gates/security-scan.ts
  */
 
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { CRITIC_STAGE } from '../../../../src/runbooks/definitions.js';
@@ -20,14 +17,15 @@ import {
 } from '../../../../src/verbs/settle/claim-codec.js';
 import type { CriticClaim } from '../../../../src/verbs/settle/critic.js';
 import { runCriticSegment, type CriticSegmentInput } from '../../../../src/verbs/settle/critic-segment.js';
+import { makeTempDir, rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 
 const TIP = 'f'.repeat(40);
 const roots: string[] = [];
-afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
+afterEach(() => { for (const root of roots.splice(0)) rmrf(root); });
 
 /** An empty checkout with no config, so the invariant leaf resolves the shipped catalog only. */
 function emptyCheckout(): string {
-  const root = mkdtempSync(join(tmpdir(), 'critic-segment-'));
+  const root = makeTempDir('critic-segment-');
   roots.push(root);
   return root;
 }
