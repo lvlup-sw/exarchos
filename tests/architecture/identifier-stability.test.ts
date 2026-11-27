@@ -249,7 +249,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       ClaimTraceSchema: 'sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1',
       ExecutionSettledData: 'sha256:03a868a692680e8087531a1b6dacb5ad678ac5feb739f6d2408cbe9c4ba83b4c',
       PreparedBundleV1Schema: 'sha256:4357175bb5de2659523c1c74397c99186b842caad310d3598693571adacb0c26',
-      SettlementBundleV1Schema: 'sha256:26a528e8f713477145f22710b906a010e551eb482a1f29e3e40ed5266e14e642',
+      SettlementBundleV1Schema: 'sha256:71597ed17a5a8e78f13d5bbf331f635a0922be573236f55002f18f0c077e50b8',
       WorkflowStartedData: 'sha256:fd2a08020c3475cefa6fd924d05684e70ace3c480af0a8f205967cd68372b41c',
       WorkflowStartedV11Data: 'sha256:ef52bb4bbd2b169ab574426f472357826a69627881c538fbc1f6e0c0a3493278',
       WorkflowPreparedData: 'sha256:62ff8cc651d0e796ad3e0667402a9d368221311437b9ddc5de3d2c99015f5e64',
