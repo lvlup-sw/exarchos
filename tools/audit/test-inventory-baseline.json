@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1407,
-    "parsedFiles": 1363,
+    "testFiles": 1408,
+    "parsedFiles": 1364,
     "shellFiles": 44,
-    "cases": 15729,
-    "dynamicTitles": 323,
+    "cases": 15736,
+    "dynamicTitles": 324,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -62582,6 +62582,47 @@
         {
           "suite": "observeConstrainedClaimedTree refuses a checkout that is not one registered checkout",
           "name": "ObserveConstrainedClaimedTree_AnUnregisteredCheckout_IsUnobservable",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/verbs/settle/critic.test.ts": {
+      "file": "tests/unit/verbs/settle/critic.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the critic claim codec",
+          "name": "CriticCodec_ReadsTheNormalFormAndRoundTripsTheTrace",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic claim codec",
+          "name": "CriticCodec_%s_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic claim codec",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "the critic segment",
+          "name": "CriticSegment_ACleanClaim_PassesEachLeafInOrder",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic segment",
+          "name": "CriticSegment_ASecurityFinding_IsAdvisory",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic segment",
+          "name": "CriticSegment_AnUnreadDiff_FailsTheInvariantLeafClosed",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic segment",
+          "name": "CriticSegment_AClaimThatIsNotApproved_FailsTheReviewLeaf",
           "dynamic": false
         }
       ]
