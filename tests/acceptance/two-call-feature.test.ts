@@ -193,7 +193,10 @@ describe('the two-call feature workflow', () => {
     expect(await f.suiteTips()).toEqual([tip]);
   }, 180000);
 
-  /** NEEDS_FIXES leaves the critic unresolved at review. A critic-only batch at the fixed tip then completes the workflow in a third call. */
+  /**
+   * NEEDS_FIXES leaves the critic unresolved at review. A critic-only batch at the fixed tip then completes the workflow in a third call.
+   * The first walk stops at the critic step that it did not judge and takes no route edge back to delegate. The second walk starts at review.
+   */
   it('TwoCallFeature_NeedsFixesThenCriticOnlyBatch_Completes', async () => {
     const f = await fixture(['alpha']);
     const tip = await f.land('alpha');
@@ -202,13 +205,18 @@ describe('the two-call feature workflow', () => {
     expect(first.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['alpha'],
       unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }], critic: { verdict: 'NEEDS_FIXES' } });
     expect(await f.phase()).toBe('review');
+    expect(first.data).toMatchObject({ phaseMove: { kind: 'moved', from: 'delegate', to: 'review', transitionId: 'delegate->review' } });
+    expect(first.data).not.toHaveProperty('phaseMove.path');
+    expect(settleHops(await f.rows())).toEqual(['delegate->review']);
     const fixed = await f.commitOnIntegration('fix.txt');
     const second = await f.settle([], 'critic-again', critic(fixed));
     expect(second.success, JSON.stringify(second)).toBe(true);
     expect(second.data).toMatchObject({ outcome: 'settled', acceptedTasks: [], critic: { verdict: 'APPROVED', tip: fixed },
-      boundary: { tip: fixed }, phaseMove: { kind: 'moved', from: 'review', to: 'completed' } });
+      boundary: { tip: fixed }, phaseMove: { kind: 'moved', from: 'review', to: 'completed',
+        path: [{ from: 'review', to: 'synthesize' }, { from: 'synthesize', to: 'completed' }] } });
     expect(f.calls).toEqual({ prepare: 1, settle: 2 });
     expect(await f.phase()).toBe('completed');
+    expect(settleHops(await f.rows())).toEqual(['delegate->review', 'review->synthesize', 'synthesize->completed']);
   }, 180000);
 
   /** A critic claim for an older tip is stale: the tasks are accepted, the phase stops at review and no boundary is recorded. */
