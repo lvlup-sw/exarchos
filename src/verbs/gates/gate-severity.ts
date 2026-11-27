@@ -99,8 +99,8 @@ const VERDICT_SHAPED =
  * A structural test checks that each row names a gate action of the registry.
  */
 export const GATE_SEVERITY_REGISTER: readonly GateSeverityRegisterRow[] = Object.freeze([
-  { action: 'check_review_verdict', meaning: 'no-severity', reason: VERDICT_SHAPED, owner: '#1976' },
-  { action: 'check_invariant_conformance', meaning: 'no-severity', reason: VERDICT_SHAPED, owner: '#1976' },
+  { action: 'check_review_verdict', meaning: 'no-severity', reason: VERDICT_SHAPED, owner: 'settle critic segment (#1927)' },
+  { action: 'check_invariant_conformance', meaning: 'no-severity', reason: VERDICT_SHAPED, owner: 'settle critic segment (#1927)' },
   { action: 'prepare_synthesis', meaning: 'no-severity', reason: DATA_READ_BY_NEXT_STEP, owner: '#2147' },
   { action: 'prepare_review', meaning: 'no-severity', reason: DATA_READ_BY_NEXT_STEP, owner: '#2147' },
   { action: 'discover_bridge', meaning: 'no-severity', reason: DATA_READ_BY_NEXT_STEP, owner: '#2147' },

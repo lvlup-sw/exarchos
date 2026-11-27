@@ -42,6 +42,7 @@ import { claimScopeOf, completionTreeOf, type ClaimedTree } from './settle-scope
 import type { SettlementVerificationTrace } from './types.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import type { CriticClaim } from './critic.js';
+import type { CriticSegmentOutcome } from './critic-segment.js';
 
 /** Authenticated custody and exact row/claim recheck retained for the final settlement fence. */
 export type StandingProof = Extract<Awaited<ReturnType<typeof resolveTaskStanding>>, { kind: 'accepted' | 'provisional' }>['proof'];
@@ -244,6 +245,8 @@ export interface SettlementInputs {
    * The final pass judges the critic claim at this tip, and the boundary reads the suite evidence.
    */
   readonly integrationObserved?: IntegrationObservedTip;
+  /** The critic segment that settle ran at the observed tip. The final pass judges the critic claim with it. */
+  readonly criticSegment?: CriticSegmentOutcome;
 }
 
 /** The integration tip that one gate observed. `suiteEvidenceDigest` is present only when a resolved suite ran for the tip. */
@@ -477,7 +480,8 @@ export function judgeSettlement(
   );
   const verdict = adjudicateSettlement(capsule, claims, deviations, { ...context, verification: outcomes,
     ...(inputs.integrationFailure === undefined ? {} : { integrationFailure: inputs.integrationFailure }),
-    ...(inputs.integrationObserved === undefined ? {} : { criticTip: inputs.integrationObserved.tip }) });
+    ...(inputs.integrationObserved === undefined ? {} : { criticTip: inputs.integrationObserved.tip }),
+    ...(inputs.criticSegment === undefined ? {} : { criticSegment: inputs.criticSegment }) });
   const boundary = boundaryOf(inputs, verdict);
   return {
     verdict,

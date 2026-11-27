@@ -140,7 +140,8 @@ import {
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import { HostedAdequacyPending, hostedPendingResult } from '../gates/gate-runner.js';
 import { integrationAttemptIntact, integrationRefusal, runIntegrationAttempt, unresolvedIntegrationMessage } from './integration-attempts.js';
-import { observeIntegration } from './integration-observation.js';
+import { observeIntegration, observeIntegrationDiff } from './integration-observation.js';
+import { runCriticSegment } from './critic-segment.js';
 
 /** The runbook every accepted task's verification is compiled from. */
 const TASK_COMPLETION_INTENT = 'task-completion';
@@ -1641,8 +1642,8 @@ async function settleAttempt(call: SettlementCall): Promise<ToolResult> {
 
 /** The inputs with no integration failure and no observed tip, so each attempt of a call judges its own integration tip. */
 function withoutIntegrationFailure(inputs: SettlementInputs): SettlementInputs {
-  if (inputs.integrationFailure === undefined && inputs.integrationObserved === undefined) return inputs;
-  const { integrationFailure: _failure, integrationObserved: _observed, ...rest } = inputs;
+  if (inputs.integrationFailure === undefined && inputs.integrationObserved === undefined && inputs.criticSegment === undefined) return inputs;
+  const { integrationFailure: _failure, integrationObserved: _observed, criticSegment: _segment, ...rest } = inputs;
   return rest;
 }
 
@@ -1759,6 +1760,14 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
     if (staged) {
       call.inputs = { ...call.inputs, integrationObserved: { ref, tip: final.tip,
         ...(bound === undefined || failure !== undefined ? {} : { suiteEvidenceDigest: bound.evidenceDigest }) } };
+      const critic = call.inputs.critic;
+      const stage = critic === undefined ? undefined : criticStageOf(capsule, critic.stageId);
+      if (critic !== undefined && stage !== undefined && critic.reviewedTip === final.tip && critic.blockedReason === undefined) {
+        const base = Object.values(capsule.settlementContract.taskVerification ?? {})[0]?.baseCommit;
+        const diff = base === undefined ? undefined : await observeIntegrationDiff(gitPath, scope, ref, base, final.tip);
+        call.inputs = { ...call.inputs, criticSegment: runCriticSegment({ claim: critic, tip: final.tip, diff, checkout: scope.checkout,
+          workflowType: call.workflowType, phase: stage.stepId, invariantIds: stage.reviewContext.invariantIds }) };
+      }
     }
     if (failure === undefined && !staged) return { kind: 'judged', judgement };
     if (failure !== undefined) call.inputs = { ...call.inputs, integrationFailure: failure };

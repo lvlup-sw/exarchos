@@ -8,6 +8,7 @@
 import type { CapsuleStage, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { computeVerdict, type ReviewVerdict } from '../review/verdict-rule.js';
 import type { SettlementFinding } from './adjudicate.js';
+import type { CriticSegmentOutcome } from './critic-segment.js';
 
 /** The result of one review dimension, as a critic claim states it. */
 export interface CriticDimensionResult {
@@ -81,11 +82,13 @@ function dimensionsOf(claim: CriticClaim): Readonly<Record<string, boolean>> | u
  * A claim for an unknown stage or with a blocked reason gets no final finding, because the shape pass gave one.
  * A claim for another tip, or with no observed tip, is stale and leaves the stage unresolved with no judgement.
  * NEEDS_FIXES leaves the stage unresolved and keeps its judgement, so the fold records the failed review.
+ * A critic segment for the same tip whose invariant leaf failed gives NEEDS_FIXES, whatever the counts of the claim.
  */
 export function judgeCritic(
   capsule: ExarchosCapsuleV1,
   claim: CriticClaim,
   tip: string | undefined,
+  segment?: CriticSegmentOutcome,
 ): { readonly findings: SettlementFinding[]; readonly judgement?: CriticJudgement } {
   const stage = criticStageOf(capsule, claim.stageId);
   if (stage === undefined || claim.blockedReason !== undefined) return { findings: [] };
@@ -101,7 +104,8 @@ export function judgeCritic(
       }],
     };
   }
-  const verdict = computeVerdict(claim);
+  const invariantFailure = segment?.tip === tip && segment.failedLeaf === 'check_invariant_conformance' ? segment.message : undefined;
+  const verdict = invariantFailure === undefined ? computeVerdict(claim) : 'NEEDS_FIXES';
   const dimensions = dimensionsOf(claim);
   const judgement: CriticJudgement = {
     stageId: stage.stageId, stepId: stage.stepId, verdict, tip, ...(dimensions === undefined ? {} : { dimensions }),
@@ -112,7 +116,9 @@ export function judgeCritic(
       kind: 'critic-needs-fixes',
       subject: stage.stageId,
       at: 'critic.high',
-      message: `the critic stage ${JSON.stringify(stage.stageId)} found ${claim.high} HIGH finding(s) at ${tip}. Land the fixes on the integration ref and claim the critic again`,
+      message: invariantFailure === undefined
+        ? `the critic stage ${JSON.stringify(stage.stageId)} found ${claim.high} HIGH finding(s) at ${tip}. Land the fixes on the integration ref and claim the critic again`
+        : `the critic segment failed its invariant leaf at ${tip}: ${invariantFailure ?? 'no detail'}. Land the fixes on the integration ref and claim the critic again`,
     }],
     judgement,
   };

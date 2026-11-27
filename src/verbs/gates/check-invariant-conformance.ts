@@ -260,6 +260,108 @@ async function reviewConfigOf(args: CheckInvariantConformanceArgs, eventStore: E
 }
 
 /**
+ * The findings of each check-mode tree of the applicable entries against one diff. All trees share one match budget.
+ * A tree that the budget stops counts as violated, at the severity of its invariant. A tree that throws gives a LOW finding.
+ */
+function evaluateCheckEntries(applicable: readonly InvariantEntry[], diff: string, workflowType: string, phase: string): PluginFinding[] {
+  const out: PluginFinding[] = [];
+  const matchBudget = new MatchBudget();
+  for (const entry of applicable) {
+    if (entry.enforcement?.mode !== 'check') continue;
+
+    let treeFindings: PluginFinding[];
+    try {
+      treeFindings = evaluateTree(entry.enforcement.check, diff, phase, matchBudget);
+    } catch (err) {
+      if (err instanceof MatchBudgetExceededError) {
+        out.push({
+          source: `invariant:${entry.id}`,
+          severity: toFindingSeverity(resolveSeverity(entry, workflowType, phase)),
+          dimension: entry.id,
+          message:
+            `Invariant '${entry.id}' check did not finish inside the match budget, so it counts ` +
+            `as violated. Reason: ${err.message}`,
+        });
+        continue;
+      }
+      const reason = err instanceof Error ? err.message : String(err);
+      out.push({
+        source: `invariant:${entry.id}`,
+        severity: 'LOW',
+        dimension: entry.id,
+        message:
+          `Invariant '${entry.id}' check evaluation threw and was skipped; ` +
+          `treated as non-blocking. Reason: ${reason}`,
+      });
+      continue;
+    }
+
+    if (treeFindings.length === 0) continue;
+    const findingSeverity = toFindingSeverity(
+      resolveSeverity(entry, workflowType, phase),
+    );
+    for (const f of treeFindings) {
+      out.push({
+        ...f,
+        source: `invariant:${entry.id}`,
+        severity: findingSeverity,
+        dimension: entry.id,
+      });
+    }
+  }
+  return out;
+}
+
+/** The counts and the verdict of the invariant leaf of the critic segment. */
+export interface DiffConformance {
+  readonly verdict: 'APPROVED' | 'NEEDS_FIXES' | 'BLOCKED';
+  readonly high: number;
+  readonly medium: number;
+  readonly low: number;
+  readonly findings: readonly PluginFinding[];
+}
+
+/**
+ * The check-mode conformance of one diff at one checkout, with no gate record. Settle runs it as the invariant leaf of the critic segment.
+ * The config and the effective catalog come from the checkout. With `invariantIds`, only those entries are checked.
+ * A config that does not load and a catalog source that does not resolve each give a HIGH finding.
+ * An advisory review enforcement gives APPROVED and keeps the real counts.
+ */
+export function conformanceOfDiff(input: {
+  readonly repoRoot: string;
+  readonly workflowType: string;
+  readonly phase: string;
+  readonly diff: string;
+  readonly invariantIds?: ReadonlySet<string>;
+}): DiffConformance {
+  const findings: PluginFinding[] = [];
+  const outcome = loadExarchosConfigOutcome(input.repoRoot);
+  const config = outcome.kind === 'loaded' ? outcome.result.config : undefined;
+  if (outcome.kind === 'invalid') {
+    findings.push({ source: 'exarchos-config-load', severity: 'HIGH',
+      message: '.exarchos.yml failed to load, so the critic segment cannot apply the catalogs that it registers.' });
+  }
+  const catalogRoot = outcome.kind === 'loaded' ? path.dirname(outcome.result.source) : input.repoRoot;
+  const { entries, warnings, unresolvedSources } = resolveEffectiveCatalog({
+    repoRoot: catalogRoot, ...(config === undefined ? {} : { config }), phase: input.phase, workflowType: input.workflowType,
+  });
+  const unresolved = new Set(unresolvedSources.map((source) => source.warning));
+  for (const warning of warnings) {
+    findings.push({ source: 'effective-catalog', severity: unresolved.has(warning) ? 'HIGH' : 'LOW', message: warning });
+  }
+  const pinned = input.invariantIds;
+  const applicable = pinned === undefined ? entries : entries.filter((entry) => pinned.has(entry.id));
+  findings.push(...evaluateCheckEntries(applicable, input.diff, input.workflowType, input.phase));
+  const counts = {
+    high: findings.filter((finding) => finding.severity === 'HIGH').length,
+    medium: findings.filter((finding) => finding.severity === 'MEDIUM').length,
+    low: findings.filter((finding) => finding.severity === 'LOW').length,
+  };
+  const advisory = config?.invariants?.enforcement?.review === 'advisory';
+  return { verdict: computeVerdict(advisory ? { high: 0, medium: 0, low: 0 } : counts), ...counts, findings };
+}
+
+/**
  * Evaluates the invariants for one gate run.
  *
  * Without `loadInvariantsFn`, it loads the config through {@link reviewConfigOf}.
@@ -327,50 +429,7 @@ async function executeCheckInvariantConformance(
     }
   }
 
-  const matchBudget = new MatchBudget();
-  for (const entry of applicable) {
-    if (entry.enforcement?.mode !== 'check') continue;
-
-    let treeFindings: PluginFinding[];
-    try {
-      treeFindings = evaluateTree(entry.enforcement.check, diff, phase, matchBudget);
-    } catch (err) {
-      if (err instanceof MatchBudgetExceededError) {
-        findings.push({
-          source: `invariant:${entry.id}`,
-          severity: toFindingSeverity(resolveSeverity(entry, workflowType, phase)),
-          dimension: entry.id,
-          message:
-            `Invariant '${entry.id}' check did not finish inside the match budget, so it counts ` +
-            `as violated. Reason: ${err.message}`,
-        });
-        continue;
-      }
-      const reason = err instanceof Error ? err.message : String(err);
-      findings.push({
-        source: `invariant:${entry.id}`,
-        severity: 'LOW',
-        dimension: entry.id,
-        message:
-          `Invariant '${entry.id}' check evaluation threw and was skipped; ` +
-          `treated as non-blocking. Reason: ${reason}`,
-      });
-      continue;
-    }
-
-    if (treeFindings.length === 0) continue;
-    const findingSeverity = toFindingSeverity(
-      resolveSeverity(entry, workflowType, phase),
-    );
-    for (const f of treeFindings) {
-      findings.push({
-        ...f,
-        source: `invariant:${entry.id}`,
-        severity: findingSeverity,
-        dimension: entry.id,
-      });
-    }
-  }
+  findings.push(...evaluateCheckEntries(applicable, diff, workflowType, phase));
 
   let projection: AuditProjection | undefined;
   try {

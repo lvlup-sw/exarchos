@@ -15,6 +15,7 @@
 import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import { criticShapeFindings, judgeCritic, type CriticClaim, type CriticJudgement } from './critic.js';
+import type { CriticSegmentOutcome } from './critic-segment.js';
 
 /** Every kind of finding adjudication can report. */
 export const SETTLEMENT_FINDING_KINDS = [
@@ -505,6 +506,8 @@ export interface AdjudicationContext {
   readonly critic?: CriticClaim;
   /** The integration tip that the integration gate observed. Only the final pass reads it, for the critic claim. */
   readonly criticTip?: string;
+  /** The critic segment that settle ran at the observed tip. Only the final pass reads it. */
+  readonly criticSegment?: CriticSegmentOutcome;
 }
 
 /** The batch verdict: the outcome, every finding, and what was adjudicated. */
@@ -1000,7 +1003,7 @@ export function adjudicateSettlement(
   if (context.critic !== undefined) {
     findings.push(...criticShapeFindings(capsule, context.critic));
     if (context.verification !== undefined) {
-      const judged = judgeCritic(capsule, context.critic, context.criticTip);
+      const judged = judgeCritic(capsule, context.critic, context.criticTip, context.criticSegment);
       findings.push(...judged.findings);
       critic = judged.judgement;
     }

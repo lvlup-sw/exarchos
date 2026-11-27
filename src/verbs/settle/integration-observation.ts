@@ -33,3 +33,15 @@ export async function observeIntegration(gitPath: string, scope: CapsuleScope, r
   }
   return { kind: 'observed', tip, observedAt, unmerged };
 }
+
+/**
+ * Read the diff from `base` to `tip` on the registered checkout of `scope` on the pinned ref. The critic segment evaluates it.
+ * A refused or failed read gives `undefined`, so the invariant leaf of the segment fails closed.
+ */
+export async function observeIntegrationDiff(gitPath: string, scope: CapsuleScope, ref: string, base: string, tip: string): Promise<string | undefined> {
+  let observer: Awaited<ReturnType<typeof createGitObserver>>;
+  try { observer = await createGitObserver(gitPath); }
+  catch { return undefined; }
+  const read = await observer.diff({ checkout: scope.checkout, repository: scope.repository, branch: ref }, base, tip);
+  return read.kind === 'observed' ? read.value : undefined;
+}
