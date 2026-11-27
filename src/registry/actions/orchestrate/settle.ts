@@ -16,6 +16,8 @@ import {
   MAX_CRITIC_DIMENSIONS,
   MAX_CRITIC_FINDING_COUNT,
   MAX_CRITIC_PLUGIN_FINDINGS,
+  MAX_DOCUMENT_CLAIMS,
+  MAX_DOCUMENT_PATHS,
   MAX_DELEGATED_DECISION_ID_LENGTH,
   MAX_RATIONALE_ENTRIES_PER_CLAIM,
   MAX_RATIONALE_STATEMENT_LENGTH,
@@ -164,8 +166,22 @@ export const settleActions: readonly BuiltinToolAction[] = [
           .strict()
           .optional()
           .describe(
-            `Compiler 9 only: the critic stage verdict at the integration tip it reviewed (at most ${MAX_CRITIC_DIMENSIONS} dimensions)`,
+            `Compiler 9 and 10: the critic stage verdict at the integration tip it reviewed (at most ${MAX_CRITIC_DIMENSIONS} dimensions)`,
           ),
+        documents: z
+          .array(
+            z
+              .object({
+                stageId: z.string().min(1).max(256),
+                head: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/),
+                paths: z.array(z.string().min(1).max(512)).min(1).max(MAX_DOCUMENT_PATHS),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(MAX_DOCUMENT_CLAIMS)
+          .optional()
+          .describe('Compiler 10 only: one claim per document stage, with the commit that holds the produced paths'),
         deviations: z
           .array(
             z

@@ -430,6 +430,21 @@ export async function createGitObserver(executable: string) {
       }
       return diff;
     }),
+    /**
+     * The blob paths of the tree of one commit in the located storage of a checkout. It needs no registered branch.
+     * A document stage reads it to check that each claimed path exists at the claimed head.
+     */
+    treePaths: (input: { readonly checkout: string; readonly repository: string }, head: string) => observe(async () => {
+      commitId(head);
+      const located = await locate(input);
+      await reads.requireCommit(located.gitDir, located.checkout, head);
+      const listing = (await reads.treeListing(located.gitDir, located.checkout, head)).toString('utf8');
+      return new Set(listing.split('\0').filter(Boolean).flatMap((entry) => {
+        const tab = entry.indexOf('\t');
+        const fields = entry.slice(0, tab).split(' ');
+        return tab > 0 && fields[1] === 'blob' ? [entry.slice(tab + 1)] : [];
+      }));
+    }),
     cleanliness: () => ({ kind: 'refused', reason: 'Hosted clean-tree evidence is required; this reader never runs status' }),
   };
 }

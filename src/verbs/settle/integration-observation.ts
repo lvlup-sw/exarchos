@@ -2,10 +2,12 @@
  * The integration observation of a compiler 8-vcs settlement. It reads the tip of the pinned integration ref on the registered checkout of the capsule.
  * The reader is the constrained Git observer with the process-wide Git path. It reads `scope.checkout` on the pinned ref and never the current branch.
  * A checkout that does not hold the pinned ref, and each refused or failed read, fail closed.
+ * The same reader observes the tree of each claimed document head of a compiler 10 settlement.
  */
 
 import type { CapsuleScope } from '../../contract/capsule/exarchos-capsule.js';
 import { createGitObserver } from '../../utils/git-observer.js';
+import type { DocumentClaim, DocumentObservation } from './document-stage.js';
 
 /** One observation: the tip, the time of the read and each accepted head that is not an ancestor of the tip. Or a refusal with its reason. */
 export type IntegrationObservation =
@@ -44,4 +46,36 @@ export async function observeIntegrationDiff(gitPath: string, scope: CapsuleScop
   catch { return undefined; }
   const read = await observer.diff({ checkout: scope.checkout, repository: scope.repository, branch: ref }, base, tip);
   return read.kind === 'observed' ? read.value : undefined;
+}
+
+/**
+ * Read the tree of each claimed document head in the storage of `scope`, and name the claimed paths that each tree lacks.
+ * The read needs no registered branch, because a document capsule pins no integration ref. A refused read gives its reason.
+ * Each stage gets one observation, keyed by stage id. A second claim for one stage keeps the first observation, and the shape pass refuses it.
+ */
+export async function observeDocumentTrees(
+  gitPath: string | undefined,
+  scope: CapsuleScope | undefined,
+  claims: readonly DocumentClaim[],
+): Promise<ReadonlyMap<string, DocumentObservation>> {
+  const observed = new Map<string, DocumentObservation>();
+  let observer: Awaited<ReturnType<typeof createGitObserver>> | undefined;
+  let failure: string | undefined;
+  if (gitPath === undefined || scope === undefined) failure = 'the capsule pins no scope or no Git executable observes it';
+  else {
+    try { observer = await createGitObserver(gitPath); }
+    catch (error) { failure = error instanceof Error ? error.message : String(error); }
+  }
+  for (const claim of claims) {
+    if (observed.has(claim.stageId)) continue;
+    if (observer === undefined || scope === undefined) {
+      observed.set(claim.stageId, { kind: 'refused', head: claim.head, reason: failure ?? 'no observer' });
+      continue;
+    }
+    const read = await observer.treePaths({ checkout: scope.checkout, repository: scope.repository }, claim.head);
+    observed.set(claim.stageId, read.kind === 'observed'
+      ? { kind: 'observed', head: claim.head, missing: claim.paths.filter((path) => !read.value.has(path)) }
+      : { kind: 'refused', head: claim.head, reason: read.reason });
+  }
+  return observed;
 }

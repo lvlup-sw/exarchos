@@ -3201,6 +3201,31 @@ export const SettlementBoundaryReached = z
   .strict();
 
 /**
+ * One non-batch stage that a compiler 10 settlement judged. The workflow-state fold sets the fact of the stage from it.
+ * A single-agent stage sets `implementation.complete`, a verify stage sets `validation.testsPass`, and a document stage sets its pinned fact.
+ */
+export const SettlementJudgedStage = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('single-agent'),
+    stepId: z.string().min(1).describe('The single-agent step'),
+    taskId: z.string().min(1).describe('The accepted task of the stage'),
+  }).strict(),
+  z.object({
+    kind: z.literal('verify'),
+    stepId: z.string().min(1).describe('The verify step'),
+    tip: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/).describe('The integration tip where the suite passed'),
+    suiteEvidenceDigest: z.string().regex(/^[a-f0-9]{64}$/).describe('The digest of the stored local suite observation'),
+  }).strict(),
+  z.object({
+    kind: z.literal('document'),
+    stepId: z.string().min(1).describe('The document step'),
+    fact: z.enum(['validation.docsUpdated', 'artifacts.sources', 'artifacts.report']).describe('The fact that the fold sets'),
+    head: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/).describe('The commit whose tree holds each path'),
+    paths: z.array(z.string().min(1)).min(1).describe('The produced paths'),
+  }).strict(),
+]);
+
+/**
  * The record of one adjudicated batch. The payload is a summary: the capsule, the outcome, the
  * accepted tasks, the unresolved tasks, and the finding count of each kind. It also names the
  * delegated choices that the accepted tasks record. The findings and the claims are in the
@@ -3269,6 +3294,9 @@ export const ExecutionSettledData = z
     ),
     boundary: SettlementBoundaryReached.optional().describe(
       'The synthesis boundary that a compiler 9 batch reached; the workflow-state fold sets synthesis.boundaryReached from it',
+    ),
+    judgedStages: z.array(SettlementJudgedStage).min(1).optional().describe(
+      'The single-agent, verify and document stages that a compiler 10 batch judged; the workflow-state fold sets the fact of each',
     ),
     adjudicated: SettlementCensusData.describe('The denominator this verdict was reached over'),
     requestDigest: z

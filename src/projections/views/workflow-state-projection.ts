@@ -298,16 +298,45 @@ function keepSettledBoundary(before: WorkflowStateView, after: WorkflowStateView
   return { ...after, synthesis: { ...rest, ...(reached ? { boundaryReached: true as const } : {}) } };
 }
 
+/** The value of a nested path of a plain record, with each missing level as an empty record. */
+function withPath(record: Record<string, unknown>, path: readonly string[], value: unknown): Record<string, unknown> {
+  const [head, ...rest] = path;
+  if (head === undefined) return record;
+  if (rest.length === 0) return { ...record, [head]: value };
+  const child = isPlainObject(record[head]) ? record[head] : {};
+  return { ...record, [head]: withPath(child, rest, value) };
+}
+
+/**
+ * Folds the judged stages of one compiler 10 settlement record. A single-agent stage sets `implementation.complete`, and a verify stage
+ * sets `validation.testsPass`. A document stage sets its fact: `validation.docsUpdated` becomes true, `artifacts.sources` holds the paths,
+ * and `artifacts.report` holds the first path. An entry of another shape changes nothing.
+ */
+function foldJudgedStages(view: WorkflowStateView, judged: readonly Record<string, unknown>[]): WorkflowStateView {
+  let next: Record<string, unknown> = { ...view };
+  for (const stage of judged) {
+    if (stage.kind === 'single-agent') next = withPath(next, ['implementation', 'complete'], true);
+    if (stage.kind === 'verify') next = withPath(next, ['validation', 'testsPass'], true);
+    if (stage.kind !== 'document' || !Array.isArray(stage.paths)) continue;
+    const paths = stage.paths.filter((path): path is string => typeof path === 'string');
+    if (stage.fact === 'validation.docsUpdated') next = withPath(next, ['validation', 'docsUpdated'], true);
+    if (stage.fact === 'artifacts.sources') next = withPath(next, ['artifacts', 'sources'], paths);
+    if (stage.fact === 'artifacts.report' && paths[0] !== undefined) next = withPath(next, ['artifacts', 'report'], paths[0]);
+  }
+  return next as unknown as WorkflowStateView;
+}
+
 /**
  * Folds the critic and boundary fields of one settlement record. The critic sets `reviews.<stepId>` to passed on APPROVED and to failed otherwise.
  * Each new critic record replaces the review entries that settle owns. Other review entries stay.
- * Each settlement replaces the boundary fact with the result for that batch.
+ * Each settlement replaces the boundary fact with the result for that batch. The judged stages fold first.
  */
 function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStateView {
   if (!isPlainObject(data)) return view;
   const critic = isPlainObject(data.critic) ? data.critic : undefined;
   const boundary = isPlainObject(data.boundary) ? data.boundary : undefined;
-  let next = view;
+  const judged = Array.isArray(data.judgedStages) ? data.judgedStages.filter(isPlainObject) : [];
+  let next = foldJudgedStages(view, judged);
   if (critic !== undefined && typeof critic.stepId === 'string' && typeof critic.verdict === 'string') {
     const status = critic.verdict === 'APPROVED' ? 'passed' : 'failed';
     const dimensions = isPlainObject(critic.dimensions) ? critic.dimensions : {};

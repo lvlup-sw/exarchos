@@ -9,7 +9,7 @@
  *
  * A completed claim holds no status, and a claim that records no delegated choice holds no rationale.
  * A claim that an earlier build recorded thus keeps its bytes and its request digest.
- * The critic claim of a batch has its own normal form, its own request reader and its own stored trace here.
+ * The critic claim and the document claims of a batch have their own normal form, request reader and stored trace here.
  */
 
 import { z } from 'zod';
@@ -22,6 +22,7 @@ import {
   type SettlementEvidence,
 } from './adjudicate.js';
 import type { CriticClaim } from './critic.js';
+import type { DocumentClaim } from './document-stage.js';
 
 /** The most characters that the reason of a submitted claim holds. The bound is on the request only. */
 export const MAX_CLAIM_REASON_LENGTH = 280;
@@ -314,4 +315,68 @@ export function criticOfTrace(trace: z.infer<typeof CriticClaimTraceSchema>): Cr
     ...(dimensionResults === undefined ? {} : { dimensionResults }),
     ...(pluginFindings === undefined ? {} : { pluginFindings }),
   };
+}
+
+/** The most document claims that one submitted batch carries. The bound is on the request only. */
+export const MAX_DOCUMENT_CLAIMS = 16;
+
+/** The most paths that one submitted document claim lists. The bound is on the request only. */
+export const MAX_DOCUMENT_PATHS = 64;
+
+/**
+ * A produced document path: a relative POSIX path of at most 512 UTF-8 bytes, with no `..` segment, no backslash and no NUL.
+ * A path outside the checkout tree cannot be in the tree of a commit.
+ */
+function isDocumentPath(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && Buffer.byteLength(value, 'utf8') <= 512
+    && !value.startsWith('/') && !/^[A-Za-z]:/.test(value) && !value.includes('\\') && !value.includes('\0')
+    && value.split('/').every((part) => part !== '..' && part !== '' && part !== '.');
+}
+
+/** One document claim as a settlement bundle stores it, which is the normal form that the request digest hashes. */
+export const DocumentClaimTraceSchema = z
+  .object({
+    stageId: z.string().min(1),
+    head: z.string().regex(FULL_COMMIT),
+    paths: z.array(z.string().min(1)).min(1),
+  })
+  .strict();
+
+/** The stored traces of the document claims, in claim order. */
+export function documentTracesOf(claims: readonly DocumentClaim[]): z.infer<typeof DocumentClaimTraceSchema>[] {
+  return claims.map((claim) => DocumentClaimTraceSchema.parse(claim));
+}
+
+/** The document claims of stored traces, in claim order. */
+export function documentsOfTraces(traces: readonly z.infer<typeof DocumentClaimTraceSchema>[]): DocumentClaim[] {
+  return traces.map(({ stageId, head, paths }) => ({ stageId, head, paths: [...paths] }));
+}
+
+/**
+ * Reads the document claims of a settle request into the normal form, or gives the error text.
+ * Each claim names a document stage, the full commit of the claimed head and one to 64 produced paths, each once.
+ * An empty list is absent, so a batch with no document claim keeps the request digest of an earlier build.
+ */
+export function documentClaimsOfRequest(raw: unknown, at = 'documents'): DocumentClaim[] | undefined | string {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return `${at} must be a list of document claims`;
+  if (raw.length > MAX_DOCUMENT_CLAIMS) return `${at} holds at most ${MAX_DOCUMENT_CLAIMS} document claims`;
+  const claims: DocumentClaim[] = [];
+  for (const [index, entry] of raw.entries()) {
+    const where = `${at}[${index}]`;
+    if (!isRecord(entry)) return `${where} must be an object`;
+    const unknown = Object.keys(entry).filter((key) => key !== 'stageId' && key !== 'head' && key !== 'paths');
+    if (unknown.length > 0) return `${where} has fields that a document claim does not declare: ${unknown.join(', ')}`;
+    const stageId = textOf(entry, 'stageId');
+    if (stageId === undefined || stageId.length > 256) return `${where}.stageId is required: the id of the document stage`;
+    const head = entry.head;
+    if (typeof head !== 'string' || !FULL_COMMIT.test(head)) return `${where}.head must be the full commit that holds the documents`;
+    const paths = entry.paths;
+    if (!Array.isArray(paths) || paths.length === 0 || paths.length > MAX_DOCUMENT_PATHS || !paths.every(isDocumentPath)) {
+      return `${where}.paths must list 1 to ${MAX_DOCUMENT_PATHS} relative file paths inside the checkout`;
+    }
+    if (new Set(paths).size !== paths.length) return `${where}.paths lists a path more than once`;
+    claims.push({ stageId, head, paths: [...paths] });
+  }
+  return claims.length === 0 ? undefined : claims;
 }
