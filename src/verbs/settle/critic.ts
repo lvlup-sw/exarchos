@@ -98,7 +98,8 @@ function dimensionsOf(claim: CriticClaim): Readonly<Record<string, boolean>> | u
 /**
  * The findings and the judgement of the final pass for a critic claim at the observed integration tip.
  * A claim for an unknown stage or with a blocked reason gets no final finding, because the shape pass gave one.
- * A failed integration tip leaves the stage unresolved with no judgement, because the critic is judged only at a green tip that holds each accepted head.
+ *
+ * A failed integration tip leaves the stage unresolved with no judgement. The critic is judged only at a green tip that holds each accepted head.
  * A claim for another tip, or with no observed tip, is stale and leaves the stage unresolved with no judgement.
  * NEEDS_FIXES leaves the stage unresolved and keeps its judgement, so the fold records the failed review.
  * A critic segment for the same tip whose invariant leaf failed gives NEEDS_FIXES, whatever the counts of the claim.

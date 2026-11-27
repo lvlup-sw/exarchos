@@ -446,7 +446,7 @@ describe('settlement adjudication', () => {
    * Each other kind refuses the batch, so eleven kinds do not refuse.
    *
    * Eight leave a task or a stage unresolved. The first is a failed verification, and three more are the statuses of an incomplete claim.
-   * The last four are a claimed worktree out of scope, a stale critic tip, a critic that needs fixes and a critic at a failed integration tip.
+   * The next is a claimed worktree out of scope. The last three are critic kinds: a stale tip, a critic that needs fixes and a failed integration tip.
    */
   it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheElevenThatDoNotRefuse', () => {
     expect(Object.keys(SETTLEMENT_FINDING_CLASSES).sort()).toEqual([...SETTLEMENT_FINDING_KINDS].sort());

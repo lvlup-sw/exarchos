@@ -293,7 +293,7 @@ describe('the two-call feature workflow', () => {
     expect(second.data).not.toHaveProperty('boundary');
     expect(await f.phase()).toBe('review');
     const state = foldWorkflowState(await f.rows());
-    expect(state.reviews.review?.status).toBe('failed');
+    expect(state.reviews).toMatchObject({ review: { status: 'failed' } });
     expect(state.synthesis.boundaryReached).not.toBe(true);
   }, 180000);
 
