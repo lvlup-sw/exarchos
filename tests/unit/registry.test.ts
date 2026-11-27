@@ -3594,13 +3594,14 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
  */
 interface ClaimRequestBound {
   readonly path: readonly string[];
-  readonly keyword: 'minLength' | 'maxLength' | 'minItems' | 'maxItems';
+  readonly keyword: 'minLength' | 'maxLength' | 'minItems' | 'maxItems' | 'maximum' | 'maxProperties';
   readonly value: number | { readonly constant: string };
 }
 
 const CLAIM_FIELD = ['claims', 'items', 'properties'];
 const EVIDENCE_FIELD = [...CLAIM_FIELD, 'evidence', 'items', 'properties'];
 const RATIONALE_FIELD = [...CLAIM_FIELD, 'rationale', 'items', 'properties'];
+const CRITIC_FIELD = ['critic', 'properties'];
 
 /**
  * Each string or array bound that the request reader of `settle` applies to the claims. The claim codec applies each of them but the first.
@@ -3622,6 +3623,12 @@ const CLAIM_REQUEST_BOUNDS: readonly ClaimRequestBound[] = [
   },
   { path: [...RATIONALE_FIELD, 'statement'], keyword: 'minLength', value: 1 },
   { path: [...RATIONALE_FIELD, 'statement'], keyword: 'maxLength', value: { constant: 'MAX_RATIONALE_STATEMENT_LENGTH' } },
+  { path: [...CRITIC_FIELD, 'high'], keyword: 'maximum', value: { constant: 'MAX_CRITIC_FINDING_COUNT' } },
+  { path: [...CRITIC_FIELD, 'medium'], keyword: 'maximum', value: 100000 },
+  { path: [...CRITIC_FIELD, 'low'], keyword: 'maximum', value: 100000 },
+  { path: [...CRITIC_FIELD, 'blockedReason'], keyword: 'maxLength', value: 280 },
+  { path: [...CRITIC_FIELD, 'pluginFindings'], keyword: 'maxItems', value: { constant: 'MAX_CRITIC_PLUGIN_FINDINGS' } },
+  { path: [...CRITIC_FIELD, 'dimensionResults'], keyword: 'maxProperties', value: { constant: 'MAX_CRITIC_DIMENSIONS' } },
 ];
 
 /**
@@ -3633,6 +3640,10 @@ const UNPUBLISHED_CLAIM_BOUNDS: ReadonlyMap<string, string> = new Map([
   [
     'claims minItems',
     'a batch with no claim that an earlier build recorded still replays, and a decision round carries no claim',
+  ],
+  [
+    'critic.properties.dimensionResults maxProperties',
+    'a record schema publishes no property count, so the request reader alone bounds the dimensions of a critic claim',
   ],
 ]);
 
@@ -3676,6 +3687,9 @@ describe('settle — the published input schema and the request reader', () => {
       .sort();
     expect(exportedBounds).toEqual([
       'MAX_CLAIM_REASON_LENGTH',
+      'MAX_CRITIC_DIMENSIONS',
+      'MAX_CRITIC_FINDING_COUNT',
+      'MAX_CRITIC_PLUGIN_FINDINGS',
       'MAX_DELEGATED_DECISION_ID_LENGTH',
       'MAX_RATIONALE_ENTRIES_PER_CLAIM',
       'MAX_RATIONALE_STATEMENT_LENGTH',
