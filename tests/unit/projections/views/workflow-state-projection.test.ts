@@ -1464,4 +1464,16 @@ describe('the settlement stage fold', () => {
     expect(reached.synthesis.boundaryReached).toBe(true);
     expect(reached.synthesis.prUrl).toBe('https://example.test/pr/1');
   });
+
+  /** A later record with a critic field and no boundary field removes the boundary fact, and a record with neither field keeps it. */
+  it('SettledCritic_WithNoBoundaryAfterABoundary_RemovesTheFact', () => {
+    const boundary = settled({ critic: { stepId: 'review', verdict: 'APPROVED', tip: TIP },
+      boundary: { ref: 'refs/heads/integration', tip: TIP, suiteEvidenceDigest: 'c'.repeat(64) } });
+    const started = makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' });
+    const kept = fold([started, boundary, settled({ outcome: 'corrective-capsule' })]);
+    expect(kept.synthesis.boundaryReached).toBe(true);
+    const later = fold([started, boundary, settled({ critic: { stepId: 'review', verdict: 'NEEDS_FIXES', tip: 'b'.repeat(40) } })]);
+    expect(later.synthesis).not.toHaveProperty('boundaryReached');
+    expect(later.reviews).toMatchObject({ review: { status: 'failed' } });
+  });
 });

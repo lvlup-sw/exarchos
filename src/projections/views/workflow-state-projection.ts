@@ -301,7 +301,8 @@ function keepSettledBoundary(before: WorkflowStateView, after: WorkflowStateView
 /**
  * Folds the critic and boundary fields of one settlement record. The critic sets `reviews.<stepId>` to passed on APPROVED and to failed otherwise.
  * Each review dimension that the critic claim names gets its own entry, so the required review dimensions of the guard config resolve.
- * The boundary sets `synthesis.boundaryReached`. A record with neither field returns the same view.
+ * The boundary sets `synthesis.boundaryReached`. A record with a critic field and no boundary field removes the fact, because a later critic judged another tip.
+ * A record with neither field returns the same view.
  */
 function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStateView {
   if (!isPlainObject(data)) return view;
@@ -321,6 +322,9 @@ function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStat
   }
   if (boundary !== undefined) {
     next = { ...next, synthesis: { ...next.synthesis, boundaryReached: true } };
+  } else if (Object.hasOwn(next.synthesis, 'boundaryReached')) {
+    const { boundaryReached: _stale, ...rest } = next.synthesis;
+    next = { ...next, synthesis: rest };
   }
   return next;
 }
