@@ -65,6 +65,13 @@ export interface PhasePlaybook {
 export const PR_RECORDED_PREREQUISITE =
   'artifacts.pr exists (caller-asserted: the harness opens the PR and records its URL, and Exarchos does not observe the PR)';
 
+/**
+ * The feature synthesize prerequisite on the local synthesis boundary. Only settle sets the fact, when one settlement judges the boundary.
+ * The debug and refactor synthesize playbooks keep the recorded pull request until their capsules get a boundary stage.
+ */
+export const SYNTHESIS_BOUNDARY_PREREQUISITE =
+  'synthesis.boundaryReached is true (only settle sets it: every capsule task is accepted, the integration ref holds each head, the suite passes and the critic approves at the tip)';
+
 const registry = new Map<string, PhasePlaybook>();
 
 function register(playbook: PhasePlaybook): void {
@@ -298,8 +305,8 @@ register({
   ],
   events: phaseEventInstructions('synthesize'),
   autoEmittedEvents: phaseRuntimeEmissions('synthesize'),
-  transitionCriteria: 'PR created and enqueued → completed',
-  guardPrerequisites: PR_RECORDED_PREREQUISITE,
+  transitionCriteria: 'A settlement reaches the synthesis boundary → completed',
+  guardPrerequisites: SYNTHESIS_BOUNDARY_PREREQUISITE,
   validationScripts: [
     'pre_synthesis_check',
   ],

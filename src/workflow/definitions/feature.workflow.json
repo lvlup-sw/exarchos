@@ -356,23 +356,15 @@
         }
       },
       "synthesize->completed": {
-        "guardId": "pr-url-exists",
+        "guardId": "synthesis-boundary",
         "category": "admission-requirement",
         "obligation": {
           "kind": "gate",
-          "gateId": "pr-url",
+          "gateId": "synthesis-boundary",
           "presence": {
-            "kind": "any",
-            "operands": [
-              {
-                "kind": "factPresent",
-                "field": "synthesis.prUrl"
-              },
-              {
-                "kind": "factPresent",
-                "field": "artifacts.pr"
-              }
-            ]
+            "kind": "factEquals",
+            "field": "synthesis.boundaryReached",
+            "value": true
           }
         }
       },

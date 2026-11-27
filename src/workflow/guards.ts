@@ -776,6 +776,24 @@ export const guards = {
     },
   },
 
+  /**
+   * Pass when a settlement judged the synthesis boundary. Only settle writes `synthesis.boundaryReached`, through the boundary field of `execution.settled`.
+   * The fact holds when every capsule task has accepted standing, the integration ref contains each accepted head, the suite passes and the critic approves at the tip.
+   */
+  synthesisBoundary: {
+    id: 'synthesis-boundary',
+    description: 'A settlement must reach the synthesis boundary',
+    evaluate: (state: Record<string, unknown>): GuardResult => {
+      const synthesis = readObjectField(state, 'synthesis');
+      if (synthesis?.boundaryReached === true) return true;
+      return {
+        passed: false,
+        reason: 'synthesis-boundary not satisfied: a settlement must judge the synthesis boundary (synthesis.boundaryReached)',
+        expectedShape: { synthesis: { boundaryReached: true } },
+      };
+    },
+  },
+
   mergeVerified: {
     id: 'merge-verified',
     description: 'Merge must be verified by the orchestrator before cleanup',
