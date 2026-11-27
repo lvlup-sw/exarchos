@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1406,
-    "parsedFiles": 1362,
+    "testFiles": 1407,
+    "parsedFiles": 1363,
     "shellFiles": 44,
-    "cases": 15723,
+    "cases": 15729,
     "dynamicTitles": 323,
     "unparseableFiles": 0
   },
@@ -5459,6 +5459,42 @@
         {
           "suite": "task_complete judges the named tree against the pinned scope on real git",
           "name": "TaskCompleteScope_AnInScopeWorktreeAtItsHead_CompletesWhereTheCheckoutIsRefused",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/acceptance/two-call-feature.test.ts": {
+      "file": "tests/acceptance/two-call-feature.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_PrepareThenSettle_ReachesCompleted",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_NeedsFixesThenCriticOnlyBatch_Completes",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_StaleCriticTip_StopsAtReview",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_BlockedCritic_HoldsTheBatch",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_MissingHeadOrRedSuite_ReachesNoBoundary",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_MovedRef_MakesTheCriticStale",
           "dynamic": false
         }
       ]
