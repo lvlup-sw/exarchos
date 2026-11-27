@@ -1949,4 +1949,17 @@ describe('the critic claim', () => {
     expect(alone.critic?.verdict).toBe('APPROVED');
     expect(alone.outcome).toBe('settled');
   });
+
+  /** A critic segment whose invariant leaf failed at the observed tip gives NEEDS_FIXES. A segment for another tip changes nothing. */
+  it('Critic_AFailedInvariantLeafAtTheTip_GivesNeedsFixes', () => {
+    const failed = { tip: OBSERVED_TIP, leaves: [], failedLeaf: 'check_invariant_conformance' as const, message: 'one HIGH finding' };
+    const verdict = adjudicateSettlement(withCriticStage(baseValidCapsule()), [passingClaim()], [],
+      { ...criticAtTip(approving()), criticSegment: failed });
+    expect(verdict.critic?.verdict).toBe('NEEDS_FIXES');
+    expect(verdict.unresolved).toEqual([{ taskId: 'review', cause: 'critic-needs-fixes' }]);
+    expect(verdict.findings[0]?.message).toContain('invariant leaf');
+    const elsewhere = adjudicateSettlement(withCriticStage(baseValidCapsule()), [passingClaim()], [],
+      { ...criticAtTip(approving()), criticSegment: { ...failed, tip: 'e'.repeat(40) } });
+    expect(elsewhere.critic?.verdict).toBe('APPROVED');
+  });
 });

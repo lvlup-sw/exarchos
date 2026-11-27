@@ -368,3 +368,35 @@ describe('the guard fold and the document side', () => {
     expect(scanRetiredAuthorityReintroduction(outside)).toEqual([]);
   });
 });
+
+/**
+ * The guard input of a stream whose settlement records a critic and a boundary.
+ * The critic entry and each dimension of the claim fill the required reviews, and the boundary gives the synthesis-boundary fact.
+ */
+describe('the guard input of the settlement stages', () => {
+  const TIP = 'd'.repeat(40);
+  const settledRow = (sequence: number, fields: Record<string, unknown>): WorkflowEvent =>
+    row(sequence, 'execution.settled', { operationId: `settle:${sequence}`, ...fields });
+
+  /** The injected required reviews are satisfied only when the critic claim names each required dimension and each passes. */
+  it('GuardInput_CriticDimensions_FillTheRequiredReviews', () => {
+    const rows = [...delegateRows(),
+      settledRow(4, { critic: { stepId: 'review', verdict: 'APPROVED', tip: TIP, dimensions: { spec: true, quality: true } } })];
+    const satisfied = projectStateToFacts({ ...foldGuardInput(rows, { config: { requiredReviews: ['review', 'spec', 'quality'] } }) });
+    expect(satisfied.fields['reviews.requiredSatisfied']).toBe(true);
+    const missing = projectStateToFacts({ ...foldGuardInput(rows, { config: { requiredReviews: ['review', 'security'] } }) });
+    expect(missing.fields['reviews.requiredSatisfied']).toBe(false);
+    const defaults = projectStateToFacts({ ...foldGuardInput(rows, { config: {} }) });
+    expect(defaults.fields['reviews.requiredSatisfied']).toBe(true);
+  });
+
+  /** A boundary on a settlement record gives the fact, and a stream with no boundary gives false. */
+  it('GuardInput_Boundary_GivesTheSynthesisBoundaryFact', () => {
+    const without = projectStateToFacts({ ...foldGuardInput(delegateRows(), { config: {} }) });
+    expect(without.fields['synthesis.boundaryReached']).toBe(false);
+    const rows = [...delegateRows(), settledRow(4, { boundary: { ref: 'refs/heads/integration', tip: TIP, suiteEvidenceDigest: 'e'.repeat(64) } })];
+    const reached = projectStateToFacts({ ...foldGuardInput(rows, { config: {} }) });
+    expect(reached.fields['synthesis.boundaryReached']).toBe(true);
+    expect(GUARD_BINDINGS.get('synthesis-boundary')?.evaluate({ ...foldGuardInput(rows, { config: {} }) })).toBe(true);
+  });
+});

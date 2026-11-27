@@ -870,3 +870,25 @@ describe('delegation capsule compilation — the segment gates and the design so
     expect(designSourcesOf(compileDelegationCapsule(input({ designRef: undefined })))).toEqual([]);
   });
 });
+
+/** Only compiler 9 writes the stage list. A compiler that does not list stages ignores the located stages. */
+describe('the stage list of a compilation', () => {
+  /** A compiler 7 compilation with located stages writes no stage list and keeps its non-goals and success criteria. */
+  it('CompileCapsule_AnEarlierCompiler_WritesNoStageList', () => {
+    const stages = [{ kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }, { kind: 'boundary', stepId: 'synthesize' }] as const;
+    const plain = compileDelegationCapsule(input());
+    const located = compileDelegationCapsule(input({ stages }));
+    if (!plain.ok || !located.ok) throw new Error('the compilation was refused');
+    expect(located.capsule.graph.stages).toBeUndefined();
+    expect(located.capsule.intent).toEqual(plain.capsule.intent);
+  });
+
+  /** A compiler 9 compilation that is not immutable is refused, because compiler 9 requires the full graph semantics of compiler 8. */
+  it('CompileCapsule_CompilerNineWithoutTheImmutableTerms_IsRefused', () => {
+    const outcome = compileDelegationCapsule(input({ compilerVersion: 'exarchos-prepare-9', integrationRef: 'refs/heads/feature/prepare-unit',
+      stages: [{ kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }] }));
+    expect(outcome.ok).toBe(false);
+    if (outcome.ok) return;
+    expect(outcome.refusal.code).toBe('CAPSULE_UNSOUND');
+  });
+});

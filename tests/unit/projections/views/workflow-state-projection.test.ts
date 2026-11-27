@@ -1408,3 +1408,60 @@ describe('WorkflowStateProjection plan-review-dispatch count (WLM-6 DR-2)', () =
     expect(replayed.planReview).toEqual(live.planReview);
   });
 });
+
+/**
+ * The critic and boundary fields of a settlement record. The critic sets the review entry of its step, and each named dimension.
+ * The boundary sets `synthesis.boundaryReached`, which no patch can write or remove.
+ */
+describe('the settlement stage fold', () => {
+  const TIP = 'a'.repeat(40);
+  const settled = (fields: Record<string, unknown>): WorkflowEvent => makeEvent('execution.settled', { operationId: 'settle:x', ...fields });
+  const fold = (events: readonly WorkflowEvent[]) => events.reduce(
+    (state, event) => workflowStateProjection.apply(state, event), workflowStateProjection.init());
+
+  /** An APPROVED critic passes its step and each passing dimension, and a failing dimension fails. */
+  it('SettledCritic_Approved_SetsTheReviewEntries', () => {
+    const view = fold([makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' }),
+      settled({ critic: { stepId: 'review', verdict: 'APPROVED', tip: TIP, dimensions: { spec: true, quality: false } } })]);
+    expect(view.reviews).toMatchObject({
+      review: { status: 'passed', verdict: 'APPROVED', tip: TIP, source: 'settle' },
+      spec: { status: 'passed' },
+      quality: { status: 'failed' },
+    });
+  });
+
+  /** NEEDS_FIXES fails the step, and a later APPROVED record passes it again. */
+  it('SettledCritic_NeedsFixesThenApproved_EndsPassed', () => {
+    const failed = fold([makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' }),
+      settled({ critic: { stepId: 'review', verdict: 'NEEDS_FIXES', tip: TIP } })]);
+    expect(failed.reviews).toMatchObject({ review: { status: 'failed' } });
+    const passed = fold([makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' }),
+      settled({ critic: { stepId: 'review', verdict: 'NEEDS_FIXES', tip: TIP } }),
+      settled({ critic: { stepId: 'review', verdict: 'APPROVED', tip: 'b'.repeat(40) } })]);
+    expect(passed.reviews).toMatchObject({ review: { status: 'passed', tip: 'b'.repeat(40) } });
+  });
+
+  /** A boundary sets the fact. A record with neither field leaves the view unchanged. */
+  it('SettledBoundary_SetsTheFactAndARecordWithoutStagesChangesNothing', () => {
+    const started = fold([makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' })]);
+    expect(workflowStateProjection.apply(started, settled({ outcome: 'settled' }))).toBe(started);
+    const view = workflowStateProjection.apply(started,
+      settled({ boundary: { ref: 'refs/heads/integration', tip: TIP, suiteEvidenceDigest: 'c'.repeat(64) } }));
+    expect(view.synthesis.boundaryReached).toBe(true);
+    expect(started.synthesis.boundaryReached).toBeUndefined();
+  });
+
+  /** A patch cannot write the boundary fact, and a patch of the whole synthesis object cannot remove it. */
+  it('StatePatched_CannotWriteOrRemoveTheBoundaryFact', () => {
+    const started = fold([makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' })]);
+    const forged = fold([makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' }),
+      makeEvent('state.patched', { patch: { 'synthesis.boundaryReached': true } }),
+      makeEvent('state.patched', { patch: { synthesis: { ...started.synthesis, boundaryReached: true } } })]);
+    expect(forged.synthesis.boundaryReached).toBeUndefined();
+    const reached = fold([makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' }),
+      settled({ boundary: { ref: 'refs/heads/integration', tip: TIP, suiteEvidenceDigest: 'c'.repeat(64) } }),
+      makeEvent('state.patched', { patch: { synthesis: { ...started.synthesis, prUrl: 'https://example.test/pr/1' } } })]);
+    expect(reached.synthesis.boundaryReached).toBe(true);
+    expect(reached.synthesis.prUrl).toBe('https://example.test/pr/1');
+  });
+});
