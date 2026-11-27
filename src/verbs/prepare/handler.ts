@@ -69,7 +69,7 @@ import {
 import { resolveDefinition } from './definition-registry.js';
 import { DESIGN_REVISED_TYPE, designVersionOf } from './design-version.js';
 import { PrepareIntentSchema, type CompileIntent } from './intent.js';
-import { partitionDelegationBatch, partitionTypedGraph, typedPlanTasks } from './partition-tasks.js';
+import { partitionDelegationBatch, partitionStageGraph, typedPlanTasks } from './partition-tasks.js';
 import { pinDefinition } from './pin-definition.js';
 import {
   configDigestAt,
@@ -90,9 +90,12 @@ import { commitPreparedCapsule, type PreparedCommit } from './prepared-record.js
 import { PreparedCapsuleReceiptData } from './schemas.js';
 import { resolveTaskStanding } from '../settle/task-standing.js';
 import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
-import { compilableSteps, locateStages, locateStep, type StepFindingRule } from './step-locator.js';
+import { compilableSteps, locateStages, locateStep, locateWorkflowStages, stageKindOf, type LocatedStage, type StepFindingRule } from './step-locator.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from './types.js';
-import { compilerPolicy, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION } from '../../contract/capsule/compiler-policy.js';
+import {
+  compilerPolicy, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, WORKFLOW_COMPILER_VERSION,
+} from '../../contract/capsule/compiler-policy.js';
+import { workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
 import { constrainedBranchRef } from '../../utils/git-tree.js';
 
 /** The runbook that settlement composes for each accepted task. Its leaf needs are the batch needs. */
@@ -486,16 +489,44 @@ function compileStateOf(rows: readonly WorkflowEvent[]) {
   return foldWorkflowState(inputs);
 }
 
+/** The typed compilers that a workflow keeps for its later prepares, so its prepares replay with their original results. */
+const KEPT_COMPILERS: ReadonlySet<string> = new Set([IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, CRITIC_BOUNDARY_COMPILER_VERSION]);
+
 /**
- * The compiler of a typed compilation. A fresh typed workflow gets compiler 9.
- * A workflow whose latest typed capsule is of compiler 8 or compiler 8-vcs keeps that compiler.
- * Its prepares replay with their original results. These compilers do not produce a staged synthesis verdict.
+ * A fresh typed workflow gets compiler 10. A workflow keeps its earlier supported compiler for replay.
+ * Compiler 8 and 8-vcs do not produce a staged synthesis verdict.
  * On a checkout that still has the cleanup route, completion through cleanup needs verified merge evidence.
  */
 function typedCompilerOf(authority: PreparedAuthoritySelection | undefined): string {
-  if (authority?.kind !== 'typed') return CRITIC_BOUNDARY_COMPILER_VERSION;
+  if (authority?.kind !== 'typed') return WORKFLOW_COMPILER_VERSION;
   const kept = authority.record.compilerVersion;
-  return kept === IMMUTABLE_COMPILER_VERSION || kept === INTEGRATION_COMPILER_VERSION ? kept : CRITIC_BOUNDARY_COMPILER_VERSION;
+  return KEPT_COMPILERS.has(kept) ? kept : WORKFLOW_COMPILER_VERSION;
+}
+
+/** The stage kinds that can open a compiler 10 capsule. The step of the phase must be one of them. */
+const FIRST_STAGE_KINDS: ReadonlySet<string> = new Set(['task-batch', 'single-agent', 'document']);
+
+/** The stages of a compilation: the first stage and the path, or the refusal of the phase. */
+type StageSelection =
+  | { readonly ok: true; readonly first: LocatedStage; readonly stages: readonly LocatedStage[] }
+  | { readonly ok: false; readonly refusal: PrepareRefusal };
+
+/**
+ * The stages of a compiler 10 compilation. The phase must be a task batch, a single-agent stage or a document stage.
+ * The path follows the definition from that step under the facts of the workflow block of the plan.
+ */
+function workflowStagesOf(
+  definition: Parameters<typeof locateWorkflowStages>[0], workflowType: string, phase: string | undefined,
+  facts: Parameters<typeof locateWorkflowStages>[2],
+): StageSelection {
+  const first = phase === undefined ? undefined : stageKindOf(definition, phase);
+  if (phase === undefined || first === undefined || !FIRST_STAGE_KINDS.has(first.kind)) {
+    return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE',
+      message: `Phase '${phase ?? 'unknown'}' is not the first stage of a '${workflowType}' capsule. A capsule starts at a task batch, a single-agent stage or a document stage.` } };
+  }
+  const path = locateWorkflowStages(definition, phase, facts);
+  if (!path.ok) return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE', message: path.message } };
+  return { ok: true, first, stages: path.stages };
 }
 
 function branchOf(state: Record<string, unknown>): unknown {
@@ -769,9 +800,6 @@ async function prepareFromSnapshot(
     if (intent.refactor !== undefined && recordedType !== 'refactor') {
       return invalid('Refactor terms require the refactor workflow type.');
     }
-    if (recordedType === 'refactor' && intent.refactor === undefined) {
-      return invalid('Refactor compile requires overhaul terms.');
-    }
     if (authority !== undefined && authority.record.workflowType !== recordedType) {
       return preparedAuthorityRefusal(new Error('The latest prepared workflow type differs from the start.'));
     }
@@ -829,16 +857,6 @@ async function prepareFromSnapshot(
     }
     planned = prefix;
   }
-  const phase = planned?.phase ?? (typeof state.phase === 'string' ? state.phase : undefined);
-  const location = phase === undefined ? undefined : locateStep(registered.definition, phase);
-  if (location === undefined || !location.ok) {
-    const rule = location?.rule ?? 'not-a-step';
-    const compilable = location?.compilable ?? compilableSteps(registered.definition);
-    return refused(stepRefusal(streamId, workflowType, phase, rule, compilable));
-  }
-  const lowered = pinDefinition(workflowType, registered.definition);
-  const stages = locateStages(registered.definition, location.step.stepId);
-
   if (intent !== undefined) {
     if (checkoutLocation === undefined) {
       const checkoutResult = await locateCheckout(repoRoot, git);
@@ -848,8 +866,34 @@ async function prepareFromSnapshot(
     const approved = await approvedDesignAt(checkoutLocation.toplevel, intent);
     if (!approved.ok) return refused(approved.refusal);
     snapshot = approved.snapshot;
+    if (recordedType === 'refactor' && intent.refactor === undefined && snapshot.workflow?.track === undefined) {
+      return invalid('Refactor compile requires overhaul terms or a track in the workflow block of the plan.');
+    }
   }
   const compilerVersion = deps.compilerVersion ?? (snapshot === undefined ? PREPARE_COMPILER_VERSION : typedCompilerOf(authority));
+  const phase = planned?.phase ?? (typeof state.phase === 'string' ? state.phase : undefined);
+  let stepId: string;
+  let stepKind: LocatedStage['kind'];
+  let stages: readonly LocatedStage[];
+  if (compilerPolicy(compilerVersion).workflowStages) {
+    const selection = workflowStagesOf(registered.definition, workflowType, phase,
+      workflowPlanFactsOf(workflowType, snapshot?.workflow, approvedIntent?.refactor));
+    if (!selection.ok) return refused(selection.refusal);
+    stepId = selection.first.stepId;
+    stepKind = selection.first.kind;
+    stages = selection.stages;
+  } else {
+    const location = phase === undefined ? undefined : locateStep(registered.definition, phase);
+    if (location === undefined || !location.ok) {
+      const rule = location?.rule ?? 'not-a-step';
+      const compilable = location?.compilable ?? compilableSteps(registered.definition);
+      return refused(stepRefusal(streamId, workflowType, phase, rule, compilable));
+    }
+    stepId = location.step.stepId;
+    stepKind = location.step.kind;
+    stages = locateStages(registered.definition, stepId);
+  }
+  const lowered = pinDefinition(workflowType, registered.definition);
   const integrationRef = compilerPolicy(compilerVersion).integration ? integrationRefOf(branchOf(state)) : undefined;
   if (compilerPolicy(compilerVersion).integration && integrationRef === undefined) {
     return refused({ code: 'BASE_UNRESOLVED', message: 'Compiler 8-vcs and compiler 9 require a recorded integration branch of the workflow (synthesis.integrationBranch).' });
@@ -864,8 +908,8 @@ async function prepareFromSnapshot(
     ? typedPlanTasks(snapshot, rowStatusByTask(events))
     : Array.isArray(state.tasks) ? state.tasks : [];
   const partition = compilerPolicy(compilerVersion).immutable && snapshot !== undefined
-    ? partitionTypedGraph(snapshot, location.step.stepId)
-    : partitionDelegationBatch(plan, location.step.stepId);
+    ? partitionStageGraph(snapshot, stepId, stepKind)
+    : partitionDelegationBatch(plan, stepId);
   if (!partition.ok) return refused(partition.refusal);
   const { completedBlockers } = partition;
   let batch = partition.batch;
@@ -938,7 +982,7 @@ async function prepareFromSnapshot(
   const { projectConfig, outcome } = loaded.config;
   const verificationProfile = bootstrapProfile ?? resolveVerificationProfile(checkout, { loadConfig: () => outcome });
 
-  const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: location.step.stepId, workflowType });
+  const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: stepId, workflowType });
   if (!catalog.ok) return refused(catalog.refusal);
   const catalogInvariants = catalog.invariants;
   const criticStep = compilerPolicy(compilerVersion).stages ? stages.find((stage) => stage.kind === 'critic')?.stepId : undefined;

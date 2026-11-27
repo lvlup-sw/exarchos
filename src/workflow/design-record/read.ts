@@ -178,6 +178,7 @@ export function readDesignRecord(bytes: Uint8Array, reference: string, limits: D
         digest: createHash('sha256').update(owned).digest('hex'),
         rawBytes: Array.from(owned),
         version: plan.version,
+        ...(plan.workflow === undefined ? {} : { workflow: plan.workflow }),
         requirements: plan.requirements,
         tasks: plan.tasks.map((task, index) => ({ ...task, span: required(spans[index]) })),
         definitions,

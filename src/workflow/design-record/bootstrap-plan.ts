@@ -1,6 +1,6 @@
 /**
- * Plans the prefix of an empty workflow stream through its first task batch.
- * Each exit requires the checks frozen at its own source entry.
+ * Plans the prefix of an empty workflow stream through its first stage: a task batch, a single-agent stage or a document stage.
+ * Each exit requires the checks frozen at its own source entry. The workflow block of the plan supplies the facts that the prefix edges read.
  */
 import { buildValidatedEvent } from '../../events/event-factory.js';
 import { recordedInitialPhaseOf } from '../../events/event-validation.js';
@@ -16,7 +16,7 @@ import { phaseEntryOf, phaseMoveEvents } from '../decide/emit.js';
 import { phaseRowsOf } from '../decide/rows.js';
 import { isBuiltInDefinitionType } from '../definitions/built-in.js';
 import type { ExarchosDefinition } from '../definitions/extension.js';
-import { classifyStep } from '../definitions/step-locator.js';
+import { stageKindOf } from '../definitions/step-locator.js';
 import { allocatePhaseAttemptId } from '../phase-attempt-id.js';
 import { KIND_OBLIGATIONS } from '../phase-kind.js';
 import { resolvePlanDepthPolicy, type DesignDepth, type PlanDepthGateName } from '../plan-depth-policy.js';
@@ -31,6 +31,7 @@ import {
 } from './plan-checks.js';
 import type { DesignRecordSnapshot } from './schema.js';
 import { validateDesignRecord, type PlanFinding } from './validate.js';
+import { WORKFLOW_FIELD_OF_FACT, workflowBlockRefusal, type RefactorTerms } from './workflow-facts.js';
 
 export interface BootstrapPlanInput {
   readonly workflowType: string;
@@ -42,6 +43,8 @@ export interface BootstrapPlanInput {
   readonly skipPhases: readonly string[];
   /** Start and compatibility patch from the validated intent, with provisional envelope values for the fold. */
   readonly seed: readonly [start: WorkflowEvent, patch: WorkflowEvent];
+  /** The refactor terms of the intent. They supply the track and the scope assessment before the workflow block of the plan. */
+  readonly refactor?: RefactorTerms;
 }
 
 interface SourceDischarge {
@@ -130,14 +133,11 @@ function validateInputs(input: BootstrapPlanInput, def: DecideDefinition): Bound
   const state = foldGuardInput([start, patch]);
   const artifacts = state.artifacts as { design?: unknown; plan?: unknown } | undefined;
   const review = state.planReview as { approved?: unknown } | undefined;
-  const scope = state.explore as { scopeAssessment?: unknown } | undefined;
   if (artifacts?.design !== snapshot.reference || artifacts.plan !== snapshot.reference || review?.approved !== true) {
     refuse('DESIGN_APPROVAL_MISMATCH', 'Bootstrap compatibility facts must name the approved design record.');
   }
-  if (def.workflowType === 'refactor' && (state.track !== 'overhaul' ||
-      typeof scope?.scopeAssessment !== 'string' || scope.scopeAssessment.trim().length === 0)) {
-    refuse('BOOTSTRAP_UNSUPPORTED', 'Refactor bootstrap requires overhaul scope assessment.');
-  }
+  const blockRefusal = workflowBlockRefusal(input.definition, snapshot.workflow, input.refactor);
+  if (blockRefusal !== undefined) refuse('BOOTSTRAP_UNSUPPORTED', blockRefusal);
   return { phase: initialPhase, phaseAttemptId: attempt.data, index: 0 };
 }
 
@@ -230,11 +230,23 @@ function supportedUserCondition(node: EdgeConditionNode): boolean {
   }
 }
 
+/**
+ * The refusal text of a phase with no single admitted edge. It names the facts that the denied edges lack.
+ * A fact that the workflow block supplies names its block field, so the author knows which field to add.
+ */
+function noEdgeMessage(phase: string, verdicts: readonly { readonly verdict: string; readonly falseFacts: readonly string[] }[]): string {
+  const lacking = [...new Set(verdicts.filter((verdict) => verdict.verdict !== 'allow').flatMap((verdict) => verdict.falseFacts))]
+    .map((fact) => WORKFLOW_FIELD_OF_FACT[fact] === undefined ? fact : `${fact} (${WORKFLOW_FIELD_OF_FACT[fact]})`);
+  const admitted = verdicts.filter((verdict) => verdict.verdict === 'allow').length;
+  return `Phase '${phase}' requires exactly one admitted bootstrap edge, and ${admitted} admit.` +
+    (admitted === 0 && lacking.length > 0 ? ` The prefix needs a fact of: ${lacking.join(', ')}.` : '');
+}
+
 /** The shared decide counts admitted edges, including edges to the same target. */
 function nextEdge(def: DecideDefinition, state: GuardInput): DecideEdge {
   const outcome = decide(def, state, { kind: 'settle' });
   if (outcome.kind !== 'admit' || outcome.move.edgeKind !== 'explicit') {
-    refuse('BOOTSTRAP_UNSUPPORTED', `Phase '${String(state.phase)}' requires exactly one admitted bootstrap edge.`);
+    refuse('BOOTSTRAP_UNSUPPORTED', noEdgeMessage(String(state.phase), outcome.kind === 'stay' ? outcome.verdicts : []));
   }
   const move = outcome.move;
   if (move.isFixCycle || move.isRevision || move.to === def.cancel?.to || move.to === def.cleanup?.to ||
@@ -258,18 +270,26 @@ function requireSupportedUserEdges(input: BootstrapPlanInput, def: DecideDefinit
   }
 }
 
-/** The selected step must be a task batch or a supported source. */
+/** The stage kinds that can open a capsule. The bootstrap prefix ends at the first step of one of these kinds. */
+const FIRST_STAGE_KINDS: ReadonlySet<string> = new Set(['task-batch', 'single-agent', 'document']);
+
+/**
+ * The selected step must be the first stage or a supported source. The first stage is a task batch, a single-agent stage or a document stage.
+ * A source is a `PLAN` or `GATHER` step that no stage judges.
+ */
 function stepOf(input: BootstrapPlanInput, def: DecideDefinition, phase: string): DecideStep & {
   readonly kind: 'GATHER' | 'PLAN' | 'IMPLEMENT';
+  readonly firstStage: boolean;
 } {
   const step = def.steps.find((candidate) => candidate.stepId === phase);
-  const taskBatch = classifyStep(input.definition, phase) === 'task-batch';
+  const stage = stageKindOf(input.definition, phase)?.kind;
+  const firstStage = stage !== undefined && FIRST_STAGE_KINDS.has(stage);
   const kind = step?.kind;
-  if (step === undefined || step.isFinal ||
-      (kind !== 'PLAN' && kind !== 'GATHER' && !(kind === 'IMPLEMENT' && taskBatch))) {
-    refuse('PHASE_NOT_PREPARABLE', `Phase '${phase}' is outside the supported task-batch prefix.`);
+  if (step === undefined || step.isFinal || (stage !== undefined && !firstStage) ||
+      (kind !== 'PLAN' && kind !== 'GATHER' && !(kind === 'IMPLEMENT' && firstStage))) {
+    refuse('PHASE_NOT_PREPARABLE', `Phase '${phase}' is outside the supported bootstrap prefix.`);
   }
-  return { ...step, kind };
+  return { ...step, kind, firstStage };
 }
 
 /** Give fold-only envelopes to the shared validated payloads. */
@@ -349,7 +369,7 @@ export function planBootstrapPrefix(input: BootstrapPlanInput): BootstrapPlanRes
       const step = stepOf(input, def, phase);
       const state = fold();
       const gates = frozenGates(rows, state, boundary, step.kind, input.designDepth);
-      if (step.kind === 'IMPLEMENT') {
+      if (step.firstStage) {
         requirePreservedPrefix(input, def, phases, hops);
         return { ok: true, rows, phase, phaseAttemptId, discharges, effects };
       }

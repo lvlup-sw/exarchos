@@ -4,6 +4,8 @@ export {
   compilableSteps,
   locateStages,
   locateStep,
+  locateWorkflowStages,
+  stageKindOf,
   type LocatedStage,
   type StageKind,
   type StepFindingRule,

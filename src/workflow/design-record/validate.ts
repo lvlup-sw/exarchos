@@ -78,7 +78,8 @@ export function validateDesignRecord(snapshot: DesignRecordSnapshot): PlanValida
     definitions.add(definition.id);
     if (!requirements.has(definition.id)) add('UNLISTED_REQUIREMENT', `Requirement ${definition.id} is absent from the plan requirements.`, definition.span, [], [definition.id]);
   }
-  const plan = DesignPlanSchema.safeParse({ version: snapshot.version, requirements: snapshot.requirements,
+  const plan = DesignPlanSchema.safeParse({ version: snapshot.version,
+    ...(snapshot.workflow === undefined ? {} : { workflow: snapshot.workflow }), requirements: snapshot.requirements,
     tasks: snapshot.tasks.map(({ span: _span, ...task }) => task) });
   if (!plan.success) {
     for (const issue of plan.error.issues.filter((issue) => issue.path[0] !== 'tasks')) {

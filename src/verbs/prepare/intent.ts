@@ -34,9 +34,6 @@ export const PrepareIntentSchema = z.discriminatedUnion('mode', [
   if (intent.refactor !== undefined && intent.workflowType !== undefined && intent.workflowType !== 'refactor') {
     ctx.addIssue({ code: 'custom', path: ['refactor'], message: 'Refactor terms require the refactor workflow type.' });
   }
-  if (intent.mode === 'bootstrap' && intent.workflowType === 'refactor' && intent.refactor === undefined) {
-    ctx.addIssue({ code: 'custom', path: ['refactor'], message: 'Refactor bootstrap requires overhaul terms.' });
-  }
 });
 
 export type CompileIntent = Extract<z.infer<typeof PrepareIntentSchema>, { mode: 'compile' }>;

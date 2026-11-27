@@ -156,7 +156,8 @@ export const CapsuleTaskSchema = z
     title: z.string().min(1).max(256),
     /** The kernel step this task compiled from, when it compiled from one. */
     stepId: SharedStableIdSchema.optional(),
-    stage: z.object({ kind: z.literal('task-batch'), stepId: SharedStableIdSchema }).strict().optional(),
+    /** The stage of the task. A task-batch stage holds every task of a batch, and a single-agent stage holds one task. */
+    stage: z.object({ kind: z.enum(['task-batch', 'single-agent']), stepId: SharedStableIdSchema }).strict().optional(),
     taskContext: CapsuleTaskContextSchema.optional(),
   })
   .strict();
@@ -189,12 +190,27 @@ export const CapsuleReviewContextSchema = z
   .strict();
 
 /**
- * One stage of the capsule graph, in definition order. A task-batch stage holds the tasks.
- * A critic stage is judged by one critic claim, and a boundary stage is judged by settle alone.
+ * The fact that an accepted document stage sets. The workflow-state fold writes it from the settlement record.
+ * `validation.docsUpdated` becomes true, `artifacts.sources` holds the produced paths, and `artifacts.report` holds the first path.
+ */
+export const CapsuleDocumentFactSchema = z.enum(['validation.docsUpdated', 'artifacts.sources', 'artifacts.report']);
+
+/** The fact of a document stage, as {@link CapsuleDocumentFactSchema} parses it. */
+export type CapsuleDocumentFact = z.infer<typeof CapsuleDocumentFactSchema>;
+
+/**
+ * One stage of the capsule graph, in definition order. A task-batch stage holds the tasks, and a single-agent stage holds one task.
+ * A verify stage is judged by the integration suite at the observed tip, with no claim. A critic stage is judged by one critic claim.
+ * A document stage is judged by one document claim that lists the produced paths. A boundary stage is judged by settle alone.
  * The stage id equals the step id. The reference pass checks the order and the count of each kind.
  */
 export const CapsuleStageSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('task-batch'), stageId: SharedStableIdSchema, stepId: SharedStableIdSchema }).strict(),
+  z.object({ kind: z.literal('single-agent'), stageId: SharedStableIdSchema, stepId: SharedStableIdSchema }).strict(),
+  z.object({ kind: z.literal('verify'), stageId: SharedStableIdSchema, stepId: SharedStableIdSchema }).strict(),
+  z
+    .object({ kind: z.literal('document'), stageId: SharedStableIdSchema, stepId: SharedStableIdSchema, fact: CapsuleDocumentFactSchema })
+    .strict(),
   z
     .object({
       kind: z.literal('critic'),
@@ -238,11 +254,12 @@ export const CapsuleCompletionPredicateSchema = z
  */
 export const CapsuleGraphSchema = z
   .object({
-    tasks: z.array(CapsuleTaskSchema).min(1),
+    /** The tasks of the capsule. Only a compiler 10 capsule with no task stage has none, and the reference pass checks that rule. */
+    tasks: z.array(CapsuleTaskSchema),
     dependencies: z.array(CapsuleDependencySchema),
     joins: z.array(CapsuleJoinSchema),
     completionPredicate: CapsuleCompletionPredicateSchema,
-    /** The stages of the capsule in definition order. Only compiler 9 lists them, and the reference pass refuses them for each other compiler. */
+    /** The stages of the capsule in definition order. Only compiler 9 and compiler 10 list them, and the reference pass refuses them for each other compiler. */
     stages: z.array(CapsuleStageSchema).min(1).optional(),
   })
   .strict();
@@ -460,7 +477,8 @@ const CapsuleIntegrationTermSchema = z.object({ ref: CapsuleBranchRefSchema }).s
  */
 export const CapsuleSettlementContractSchema = z
   .object({
-    requiredResults: z.array(SharedStableIdSchema).min(1),
+    /** The tasks whose results settlement requires. Only a compiler 10 capsule with no task stage requires none, and the reference pass checks that rule. */
+    requiredResults: z.array(SharedStableIdSchema),
     verificationMode: z.literal('immutable-task-diff-v1').optional(),
     skipPhases: z.array(z.string()).optional(),
     /**
@@ -475,7 +493,10 @@ export const CapsuleSettlementContractSchema = z
      * One profile serves each task of the capsule. A capsule of an earlier compiler has none.
      */
     verificationProfile: VerificationProfileSchema.optional(),
-    /** The integration terms. Only compiler 8-vcs and compiler 9 pin them, and the reference pass refuses them for each other compiler. */
+    /**
+     * The integration terms. Only compiler 8-vcs, compiler 9 and compiler 10 pin them, and the reference pass refuses them for each other compiler.
+     * A compiler 10 capsule with no task stage pins none, because no task head lands on an integration ref.
+     */
     integration: CapsuleIntegrationTermSchema.optional(),
   })
   .strict();
