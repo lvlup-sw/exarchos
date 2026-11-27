@@ -90,9 +90,9 @@ import { commitPreparedCapsule, type PreparedCommit } from './prepared-record.js
 import { PreparedCapsuleReceiptData } from './schemas.js';
 import { resolveTaskStanding } from '../settle/task-standing.js';
 import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
-import { compilableSteps, locateStep, type StepFindingRule } from './step-locator.js';
+import { compilableSteps, locateStages, locateStep, type StepFindingRule } from './step-locator.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from './types.js';
-import { compilerPolicy, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION } from '../../contract/capsule/compiler-policy.js';
+import { compilerPolicy, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION } from '../../contract/capsule/compiler-policy.js';
 import { constrainedBranchRef } from '../../utils/git-tree.js';
 
 /** The runbook that settlement composes for each accepted task. Its leaf needs are the batch needs. */
@@ -487,12 +487,13 @@ function compileStateOf(rows: readonly WorkflowEvent[]) {
 }
 
 /**
- * The compiler of a typed compilation. A fresh typed workflow gets compiler 8-vcs.
- * A workflow whose latest prepared authority is a compiler 8 typed capsule keeps compiler 8, so its prepares replay with their original results.
+ * The compiler of a typed compilation. A fresh typed workflow gets compiler 9.
+ * A workflow whose latest prepared authority is a compiler 8 or compiler 8-vcs typed capsule keeps that compiler, so its prepares replay with their original results.
  */
 function typedCompilerOf(authority: PreparedAuthoritySelection | undefined): string {
-  return authority?.kind === 'typed' && authority.record.compilerVersion === IMMUTABLE_COMPILER_VERSION
-    ? IMMUTABLE_COMPILER_VERSION : INTEGRATION_COMPILER_VERSION;
+  if (authority?.kind !== 'typed') return CRITIC_BOUNDARY_COMPILER_VERSION;
+  const kept = authority.record.compilerVersion;
+  return kept === IMMUTABLE_COMPILER_VERSION || kept === INTEGRATION_COMPILER_VERSION ? kept : CRITIC_BOUNDARY_COMPILER_VERSION;
 }
 
 function branchOf(state: Record<string, unknown>): unknown {
@@ -834,6 +835,7 @@ async function prepareFromSnapshot(
     return refused(stepRefusal(streamId, workflowType, phase, rule, compilable));
   }
   const lowered = pinDefinition(workflowType, registered.definition);
+  const stages = locateStages(registered.definition, location.step.stepId);
 
   if (intent !== undefined) {
     if (checkoutLocation === undefined) {
@@ -848,7 +850,7 @@ async function prepareFromSnapshot(
   const compilerVersion = deps.compilerVersion ?? (snapshot === undefined ? PREPARE_COMPILER_VERSION : typedCompilerOf(authority));
   const integrationRef = compilerPolicy(compilerVersion).integration ? integrationRefOf(branchOf(state)) : undefined;
   if (compilerPolicy(compilerVersion).integration && integrationRef === undefined) {
-    return refused({ code: 'BASE_UNRESOLVED', message: 'Compiler 8-vcs requires a recorded integration branch of the workflow (synthesis.integrationBranch).' });
+    return refused({ code: 'BASE_UNRESOLVED', message: 'Compiler 8-vcs and compiler 9 require a recorded integration branch of the workflow (synthesis.integrationBranch).' });
   }
   if (compilerPolicy(compilerVersion).immutable && snapshot !== undefined) {
     snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
@@ -994,7 +996,7 @@ async function prepareFromSnapshot(
         acceptedChanges: changes.changes, compilerVersion, baseRef, ...(integrationRef === undefined ? {} : { integrationRef }),
         pin: { scope, baseCommit }, verificationProfile,
         executionProfile: { capabilities }, verificationSequence: sequenceOf, disabledGates,
-        ...(skipPhases === undefined ? {} : { skipPhases }), compiledAt: (deps.now ?? (() => new Date().toISOString()))() });
+        ...(skipPhases === undefined ? {} : { skipPhases }), stages, compiledAt: (deps.now ?? (() => new Date().toISOString()))() });
       if (!candidate.ok) return refused(candidate.refusal);
       const candidates = new Map<string, Extract<Awaited<ReturnType<typeof resolveTaskStanding>>, { kind: 'accepted' | 'provisional' }>['proof']>();
       const reopened = new Set(recompile?.invalidatedTasks ?? []);
@@ -1120,6 +1122,7 @@ async function prepareFromSnapshot(
       verificationSequence: sequenceOf,
       disabledGates,
       ...(skipPhases !== undefined ? { skipPhases } : {}),
+      stages,
       compiledAt: (deps.now ?? (() => new Date().toISOString()))(),
     });
     if (!compiled.ok) return refused(compiled.refusal);

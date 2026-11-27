@@ -3,7 +3,7 @@ import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw
 import { z } from 'zod';
 import { readDesignRecord } from '../../workflow/design-record/read.js';
 import { checkDefinitionDocument } from '../../workflow/definitions/extension.js';
-import { classifyStep } from '../../workflow/definitions/step-locator.js';
+import { classifyStep, locateStages } from '../../workflow/definitions/step-locator.js';
 import { validateDesignRecord } from '../../workflow/design-record/validate.js';
 import { resolveCapsuleReferences } from './capsule-references.js';
 import { ExarchosCapsuleV1Schema, type ExarchosCapsuleV1 } from './exarchos-capsule.js';
@@ -33,7 +33,10 @@ export interface PreparedBundleV1 {
   readonly designRecord?: { readonly reference: string; readonly text: string };
 }
 
-/** New compiler custody requires the complete semantic contract and its approved source bytes. */
+/**
+ * New compiler custody requires the complete semantic contract and its approved source bytes.
+ * Compiler 9 custody also requires the stage list that the step locator gives for the pinned definition.
+ */
 function requireCompilerCustody(bundle: PreparedBundleV1): void {
   if (!compilerPolicy(bundle.capsule.provenance.compilerVersion).immutable) return;
   const verdict = resolveCapsuleReferences(bundle.capsule, { definition: bundle.definition });
@@ -42,6 +45,12 @@ function requireCompilerCustody(bundle: PreparedBundleV1): void {
   const definition = checkDefinitionDocument(bundle.definition, () => []);
   if (!definition.ok || bundle.capsule.graph.tasks.some(task => task.stepId === undefined || classifyStep(definition.definition, task.stepId) !== 'task-batch')) {
     throw new Error('Compiler-8 custody requires a located implementation stage');
+  }
+  if (compilerPolicy(bundle.capsule.provenance.compilerVersion).stages) {
+    const stepId = bundle.capsule.graph.tasks[0]?.stepId ?? '';
+    const located = locateStages(definition.definition, stepId).map(stage => ({ kind: stage.kind, stepId: stage.stepId }));
+    const pinned = (bundle.capsule.graph.stages ?? []).map(stage => ({ kind: stage.kind, stepId: stage.stepId }));
+    if (canonicalJson(located) !== canonicalJson(pinned)) throw new Error('Compiler-9 custody requires the located stages of its definition');
   }
   const text = bundle.designRecord.text;
   if (Buffer.from(text, 'utf8').toString('utf8') !== text) throw new Error('Invalid UTF-8 source text');

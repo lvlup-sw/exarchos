@@ -8,6 +8,9 @@
  * A presence requires the condition when its conjuncts hold every conjunct of the condition. The conjuncts of a node are
  * the node itself, or for an `all` node the conjuncts of each operand. An `any` node or a `not` node adds only itself, so
  * a clause under it never counts. A route never makes a task batch.
+ *
+ * The stages of a task batch follow plain exit edges. The `REVIEW` step that the one plain exit of the task batch reaches is
+ * the critic. The `SYNTHESIZE` step that the one plain exit of the critic reaches is the boundary.
  */
 
 import {
@@ -87,6 +90,58 @@ export function classifyStep(definition: ExarchosDefinition, stepId: string): St
   if (step.isTerminal) return 'terminal-step';
   if (step.kind !== SKILL_KIND || step.stepType !== IMPLEMENT_STEP_TYPE) return 'not-an-implement-step';
   return exitRequiresTasksComplete(definition, stepId) ? 'task-batch' : 'single-agent-step';
+}
+
+/** The step type of a step that a critic stage judges. */
+const REVIEW_STEP_TYPE = 'REVIEW';
+
+/** The step type of a step that a boundary stage judges. */
+const SYNTHESIZE_STEP_TYPE = 'SYNTHESIZE';
+
+/** The kind of one stage of a capsule. */
+export type StageKind = 'task-batch' | 'critic' | 'boundary';
+
+/** One stage of a task batch, with the step that it judges. */
+export interface LocatedStage {
+  readonly kind: StageKind;
+  readonly stepId: string;
+}
+
+/**
+ * The target of the one plain exit edge of a step, or undefined when the step has no such edge or more than one.
+ * A plain exit edge has an obligation, no route, no fix-cycle flag and no revision flag.
+ */
+function plainExitTarget(definition: ExarchosDefinition, stepId: string): string | undefined {
+  const { edges } = definition.exarchos;
+  const targets = definition.transitions.filter((transition) => {
+    if (transition.fromStepId !== stepId || !Object.hasOwn(edges, transition.transitionId)) return false;
+    const edge = edges[transition.transitionId];
+    return edge !== undefined && edge.route === undefined && edge.isFixCycle !== true && edge.isRevision !== true
+      && edge.obligation.kind !== 'none';
+  });
+  return targets.length === 1 ? targets[0]?.toStepId : undefined;
+}
+
+/** The step that the one plain exit of a step reaches, when that step is not terminal and has the step type. */
+function plainSuccessorOfType(definition: ExarchosDefinition, stepId: string, stepType: string): string | undefined {
+  const target = plainExitTarget(definition, stepId);
+  const step = definition.steps.find((candidate) => candidate.stepId === target);
+  if (step === undefined || step.isTerminal || step.kind !== SKILL_KIND) return undefined;
+  return step.stepType === stepType ? step.stepId : undefined;
+}
+
+/**
+ * The stages of a task-batch step in definition order: the task batch, then the critic, then the boundary.
+ * A task batch with no `REVIEW` step behind its plain exit has no critic. A critic with no `SYNTHESIZE` step behind its plain exit has no boundary.
+ */
+export function locateStages(definition: ExarchosDefinition, taskBatchStepId: string): readonly LocatedStage[] {
+  const stages: LocatedStage[] = [{ kind: 'task-batch', stepId: taskBatchStepId }];
+  const critic = plainSuccessorOfType(definition, taskBatchStepId, REVIEW_STEP_TYPE);
+  if (critic === undefined) return stages;
+  stages.push({ kind: 'critic', stepId: critic });
+  const boundary = plainSuccessorOfType(definition, critic, SYNTHESIZE_STEP_TYPE);
+  if (boundary !== undefined) stages.push({ kind: 'boundary', stepId: boundary });
+  return stages;
 }
 
 /** The ids of the task-batch steps of a definition, in kernel order. */

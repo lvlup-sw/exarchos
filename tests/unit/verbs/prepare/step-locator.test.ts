@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { classifyStep, compilableSteps, locateStep } from '../../../../src/verbs/prepare/step-locator.js';
+import { classifyStep, compilableSteps, locateStages, locateStep } from '../../../../src/verbs/prepare/step-locator.js';
 import {
   BUILT_IN_WORKFLOW_TYPES,
   builtInDefinition,
@@ -329,6 +329,31 @@ describe('the step locator', () => {
       ['verify', 'not-an-implement-step'],
       ['completed', 'terminal-step'],
       ['cancelled', 'terminal-step'],
+    ]);
+  });
+
+  /** The feature task batch reaches the critic `review` by its plain exit, and the critic reaches the boundary `synthesize`. */
+  it('StepLocator_FeatureDelegate_HasCriticAndBoundaryStages', () => {
+    expect(locateStages(builtInDefinition('feature'), 'delegate')).toStrictEqual([
+      { kind: 'task-batch', stepId: 'delegate' },
+      { kind: 'critic', stepId: 'review' },
+      { kind: 'boundary', stepId: 'synthesize' },
+    ]);
+  });
+
+  /** The refactor critic `overhaul-review` exits to a document step, so the overhaul batch has no boundary stage. */
+  it('StepLocator_RefactorOverhaulDelegate_HasACriticOnly', () => {
+    expect(locateStages(builtInDefinition('refactor'), 'overhaul-delegate')).toStrictEqual([
+      { kind: 'task-batch', stepId: 'overhaul-delegate' },
+      { kind: 'critic', stepId: 'overhaul-review' },
+    ]);
+  });
+
+  /** The fixture batch `build` exits to the review step `verify`, and `verify` exits to a final step, so it has no boundary stage. */
+  it('StepLocator_TheUserFixture_HasACriticOnly', () => {
+    expect(locateStages(checked(releaseCheckDefinition()), 'build')).toStrictEqual([
+      { kind: 'task-batch', stepId: 'build' },
+      { kind: 'critic', stepId: 'verify' },
     ]);
   });
 });

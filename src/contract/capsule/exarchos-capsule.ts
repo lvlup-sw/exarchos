@@ -161,6 +161,54 @@ export const CapsuleTaskSchema = z
   })
   .strict();
 
+/**
+ * The verdict rule of a critic stage. It names the computeVerdict thresholds of the review verdict.
+ * A blocked reason gives BLOCKED. More HIGH findings than `maxHigh` give NEEDS_FIXES. Each other count gives APPROVED.
+ */
+export const CapsuleReviewAcceptanceSchema = z
+  .object({
+    rule: z.literal('compute-verdict-v1'),
+    maxHigh: z.literal(0),
+    blockOnReason: z.literal(true),
+  })
+  .strict();
+
+/** The name of the result contract of a critic claim. Settle decodes the critic claim with this contract. */
+export const CRITIC_RESULT_CONTRACT_REF = 'critic-result-v1';
+
+/**
+ * The typed review context of a critic stage: the acceptance rule, the invariants that the critic checks, and the result contract of its claim.
+ * Each invariant id names an invariant of the capsule authority. The reference pass checks that rule.
+ */
+export const CapsuleReviewContextSchema = z
+  .object({
+    acceptance: CapsuleReviewAcceptanceSchema,
+    invariantIds: z.array(SharedStableIdSchema).max(64),
+    resultContractRef: z.literal(CRITIC_RESULT_CONTRACT_REF),
+  })
+  .strict();
+
+/**
+ * One stage of the capsule graph, in definition order. A task-batch stage holds the tasks.
+ * A critic stage is judged by one critic claim, and a boundary stage is judged by settle alone.
+ * The stage id equals the step id. The reference pass checks the order and the count of each kind.
+ */
+export const CapsuleStageSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('task-batch'), stageId: SharedStableIdSchema, stepId: SharedStableIdSchema }).strict(),
+  z
+    .object({
+      kind: z.literal('critic'),
+      stageId: SharedStableIdSchema,
+      stepId: SharedStableIdSchema,
+      reviewContext: CapsuleReviewContextSchema,
+    })
+    .strict(),
+  z.object({ kind: z.literal('boundary'), stageId: SharedStableIdSchema, stepId: SharedStableIdSchema }).strict(),
+]);
+
+/** One stage of the capsule graph, as {@link CapsuleStageSchema} parses it. */
+export type CapsuleStage = z.infer<typeof CapsuleStageSchema>;
+
 export const CapsuleDependencySchema = z
   .object({ from: SharedStableIdSchema, to: SharedStableIdSchema })
   .strict();
@@ -194,6 +242,8 @@ export const CapsuleGraphSchema = z
     dependencies: z.array(CapsuleDependencySchema),
     joins: z.array(CapsuleJoinSchema),
     completionPredicate: CapsuleCompletionPredicateSchema,
+    /** The stages of the capsule in definition order. Only compiler 9 lists them, and the reference pass refuses them for each other compiler. */
+    stages: z.array(CapsuleStageSchema).min(1).optional(),
   })
   .strict();
 
@@ -425,7 +475,7 @@ export const CapsuleSettlementContractSchema = z
      * One profile serves each task of the capsule. A capsule of an earlier compiler has none.
      */
     verificationProfile: VerificationProfileSchema.optional(),
-    /** The integration terms. Only compiler 8-vcs pins them, and the reference pass refuses them for each other compiler. */
+    /** The integration terms. Only compiler 8-vcs and compiler 9 pin them, and the reference pass refuses them for each other compiler. */
     integration: CapsuleIntegrationTermSchema.optional(),
   })
   .strict();

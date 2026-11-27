@@ -463,7 +463,7 @@ describe('compiler 8-vcs integration term', () => {
     expect(places(named('exarchos-prepare-8-vcs', false))).toEqual([...eight, 'compiler-semantics@settlementContract.integration'].sort());
     const missing = resolveCapsuleReferences(named('exarchos-prepare-8-vcs', false)).violations
       .find((v) => v.at === 'settlementContract.integration');
-    expect(missing).toMatchObject({ ref: 'exarchos-prepare-8-vcs', message: 'Compiler 8-vcs requires the integration ref.' });
+    expect(missing).toMatchObject({ ref: 'exarchos-prepare-8-vcs', message: 'Compiler 8-vcs and compiler 9 require the integration ref.' });
   });
 
   /** Compiler 8 and the historical fixture compiler keep their results, and each refuses an integration term. */
@@ -475,17 +475,18 @@ describe('compiler 8-vcs integration term', () => {
     }
   });
 
-  /** The decoder maps 8 and 8-vcs to the immutable semantics, only 8-vcs to integration, and keeps each historical name. */
+  /** The decoder maps 8, 8-vcs and 9 to the immutable semantics, 8-vcs and 9 to integration, only 9 to stages, and keeps each historical name. */
   it('CompilerPolicy_DecoderKeepsEveryHistoricalMapping', () => {
-    expect(compilerPolicy('exarchos-prepare-8')).toEqual({ immutable: true, integration: false, fullDefinition: true });
-    expect(compilerPolicy('exarchos-prepare-8-vcs')).toEqual({ immutable: true, integration: true, fullDefinition: true });
-    for (const version of ['exarchos-prepare-7', 'exarchos-prepare-9', 'exarchos-prepare-99']) {
-      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: true });
+    expect(compilerPolicy('exarchos-prepare-8')).toEqual({ immutable: true, integration: false, fullDefinition: true, stages: false });
+    expect(compilerPolicy('exarchos-prepare-8-vcs')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: false });
+    expect(compilerPolicy('exarchos-prepare-9')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true });
+    for (const version of ['exarchos-prepare-7', 'exarchos-prepare-10', 'exarchos-prepare-99']) {
+      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: true, stages: false });
     }
     for (const version of ['capsule-compiler-0', 'exarchos-prepare-5', 'exarchos-prepare-6', 'exarchos-prepare-8-other', 'new-compiler', '']) {
-      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: false });
+      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false });
     }
-    expect(compilerPolicy(undefined)).toEqual({ immutable: false, integration: false, fullDefinition: false });
+    expect(compilerPolicy(undefined)).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false });
   });
 
   /** The term is a full local branch ref. A short name, a remote ref, a range and a revision expression are refused by the schema pattern. */
@@ -495,5 +496,65 @@ describe('compiler 8-vcs integration term', () => {
       const parsed = ExarchosCapsuleV1Schema.safeParse({ ...base, settlementContract: { ...base.settlementContract, integration: { ref } } });
       expect(parsed.success, ref).toBe(false);
     }
+  });
+});
+
+/** Only compiler 9 lists stages. The list is one task-batch stage, then at most one critic, then at most one boundary. */
+describe('compiler 9 stage list', () => {
+  const integration = { ref: 'refs/heads/integration' };
+  const review = {
+    acceptance: { rule: 'compute-verdict-v1', maxHigh: 0, blockOnReason: true },
+    invariantIds: [] as string[],
+    resultContractRef: 'critic-result-v1',
+  };
+  const staged = (version: string, stages: readonly Record<string, unknown>[] | undefined): ExarchosCapsuleV1 => {
+    const base = baseValidCapsule();
+    const tasks = base.graph.tasks.map((task) => ({ ...task, stepId: 'delegate', stage: { kind: 'task-batch', stepId: 'delegate' } }));
+    return ExarchosCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: version },
+      graph: { ...base.graph, tasks, ...(stages === undefined ? {} : { stages }) },
+      settlementContract: { ...base.settlementContract, integration } });
+  };
+  const stageFindings = (capsule: ExarchosCapsuleV1): string[] =>
+    resolveCapsuleReferences(capsule).violations.filter((v) => v.at.startsWith('graph.stages')).map((v) => v.message).sort();
+  const full = [
+    { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },
+    { kind: 'critic', stageId: 'review', stepId: 'review', reviewContext: review },
+    { kind: 'boundary', stageId: 'synthesize', stepId: 'synthesize' },
+  ];
+
+  /** A compiler 9 capsule with the full ordered list has no stage finding, and one with no list is refused. */
+  it('Stages_CompilerNineRequiresTheOrderedList', () => {
+    expect(stageFindings(staged('exarchos-prepare-9', full))).toEqual([]);
+    expect(stageFindings(staged('exarchos-prepare-9', undefined))).toEqual(['Compiler 9 requires the stage list.']);
+  });
+
+  /** Each earlier compiler refuses a stage list. */
+  it('Stages_EarlierCompilersRefuseTheList', () => {
+    for (const version of ['exarchos-prepare-8', 'exarchos-prepare-8-vcs', 'capsule-compiler-0']) {
+      expect(stageFindings(staged(version, full)), version).toContain('Only compiler 9 lists the stages.');
+    }
+  });
+
+  /** A list out of order, a boundary with no critic and a second task batch are each refused. */
+  it.each<[string, readonly Record<string, unknown>[]]>([
+    ['critic first', [full[1] ?? {}, full[0] ?? {}]],
+    ['boundary with no critic', [full[0] ?? {}, full[2] ?? {}]],
+    ['two task batches', [full[0] ?? {}, full[0] ?? {}]],
+    ['boundary before critic', [full[0] ?? {}, full[2] ?? {}, full[1] ?? {}]],
+  ])('Stages_%s_IsRefused', (_name, stages) => {
+    expect(stageFindings(staged('exarchos-prepare-9', stages)))
+      .toContain('The stages are one task-batch stage, then at most one critic stage, then at most one boundary stage.');
+  });
+
+  /** A stage id that differs from its step id, a stage id that names a task and an unbound review invariant are each refused. */
+  it('Stages_IdentityAndReviewInvariantsAreChecked', () => {
+    expect(stageFindings(staged('exarchos-prepare-9', [full[0] ?? {}, { ...full[1], stageId: 'critic' }])))
+      .toContain('A stage id equals its step id and names no task.');
+    expect(stageFindings(staged('exarchos-prepare-9', [full[0] ?? {}, { ...full[1], stageId: 'task-compile', stepId: 'task-compile' }])))
+      .toContain('A stage id equals its step id and names no task.');
+    expect(stageFindings(staged('exarchos-prepare-9', [full[0] ?? {}, { ...full[1], reviewContext: { ...review, invariantIds: ['INV-404'] } }])))
+      .toContain('A review invariant names an invariant of the authority.');
+    expect(stageFindings(staged('exarchos-prepare-9', [{ ...full[0], stageId: 'build', stepId: 'build' }])))
+      .toContain('The task-batch stage names the stage of each task.');
   });
 });
