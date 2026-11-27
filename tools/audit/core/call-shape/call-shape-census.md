@@ -165,4 +165,4 @@ Exception `readiness-fails`: the readiness check fails, so synthesis returns to 
 - `content/design/skills/plan/SKILL.md` sha256 `6d7b658968132f43ebe1e174c8187d9223177c1312c5bf435323968a5e02674a`
 - `content/review/skills/review/SKILL.md` sha256 `4cd725350933698f5491d7aff5ccc726a36d05f8b4fcf7e289fa83dd3365907c`
 - `content/synthesis/skills/synthesize/SKILL.md` sha256 `5a4fcb170e5a434b640cb698cd14431edfd3b4d8f2c351c12fa9d424dadc521a`
-- `src/runbooks/definitions.ts` sha256 `d4aa3b8c6cefa085b74d0beedc12506ce47870d163b7ee736e716f5694c4dbf3`
+- `src/runbooks/definitions.ts` sha256 `7d53cc6e2017a31f7a33b3fc7e8e57157ae1c5edc7aa8a28bb37acce6c7bbde1`
