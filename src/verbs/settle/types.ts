@@ -96,10 +96,33 @@ export interface SettlementDesignRevision {
   readonly deviationIds: readonly string[];
 }
 
+/** One hop of a settle move: the edge that admitted, from its source phase to its target phase. */
+export interface PhaseMoveHop {
+  readonly from: string;
+  readonly to: string;
+  readonly transitionId: string;
+}
+
+/** The critic verdict that a settlement recorded: the critic step, the verdict, the tip that it judged and the dimension results. */
+export interface SettledCritic {
+  readonly stepId: string;
+  readonly verdict: 'APPROVED' | 'NEEDS_FIXES' | 'BLOCKED';
+  readonly tip: string;
+  readonly dimensions?: Readonly<Record<string, boolean>>;
+}
+
+/** The synthesis boundary that a settlement recorded: the integration ref, its tip and the digest of the suite evidence there. */
+export interface SettledBoundary {
+  readonly ref: string;
+  readonly tip: string;
+  readonly suiteEvidenceDigest: string;
+}
+
 /**
  * What the commit of a batch did to the phase.
- * - `moved`: exactly one plain explicit edge admitted, and the commit appended its rows before the record.
- *   `phaseAttemptId` names the attempt of the new phase.
+ * - `moved`: a walk of plain explicit edges admitted, and the commit appended the rows of each hop before the record.
+ *   `from` is the first source, `to` the last target, and `transitionId` the first edge. `path` lists each hop when the walk took more than one.
+ *   `phaseAttemptId` names the attempt of the last phase.
  * - `stayed`: the commit decided and kept the phase. `edges` holds the verdict of each explicit edge out of the phase.
  * - `not-decided`: a condition before the decide did not hold, so the commit did not decide.
  */
@@ -111,6 +134,7 @@ export type PhaseMove =
       readonly transitionId: string;
       readonly guardId?: string;
       readonly phaseAttemptId: string;
+      readonly path?: readonly PhaseMoveHop[];
     }
   | {
       readonly kind: 'stayed';
@@ -187,4 +211,8 @@ export interface SettlementReceipt {
    * operation claim, and a claim from an earlier build does not carry the field.
    */
   readonly phaseMove?: PhaseMove;
+  /** The critic verdict that a compiler 9 commit judged at the observed integration tip. */
+  readonly critic?: SettledCritic;
+  /** The synthesis boundary that a compiler 9 commit reached. */
+  readonly boundary?: SettledBoundary;
 }

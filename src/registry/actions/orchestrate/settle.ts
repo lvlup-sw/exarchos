@@ -13,6 +13,9 @@ import { withCappedShape } from '../../../output-schema-declaration.js';
 import { CLAIM_STATUSES } from '../../../verbs/settle/adjudicate.js';
 import {
   MAX_CLAIM_REASON_LENGTH,
+  MAX_CRITIC_DIMENSIONS,
+  MAX_CRITIC_FINDING_COUNT,
+  MAX_CRITIC_PLUGIN_FINDINGS,
   MAX_DELEGATED_DECISION_ID_LENGTH,
   MAX_RATIONALE_ENTRIES_PER_CLAIM,
   MAX_RATIONALE_STATEMENT_LENGTH,
@@ -149,6 +152,24 @@ export const settleActions: readonly BuiltinToolAction[] = [
           .describe(
             'The batch: one entry per task that it reports, and at least one. A required task ' +
               'that the stream shows complete needs no claim',
+          ),
+        critic: z
+          .object({
+            stageId: z.string().min(1).max(256),
+            reviewedTip: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/),
+            high: z.number().int().min(0).max(MAX_CRITIC_FINDING_COUNT),
+            medium: z.number().int().min(0).max(MAX_CRITIC_FINDING_COUNT),
+            low: z.number().int().min(0).max(MAX_CRITIC_FINDING_COUNT),
+            blockedReason: z.string().min(1).max(MAX_CLAIM_REASON_LENGTH).optional(),
+            dimensionResults: z
+              .record(z.string(), z.object({ passed: z.boolean(), findingCount: z.number().int().min(0) }).strict())
+              .optional(),
+            pluginFindings: z.array(z.record(z.string(), z.unknown())).max(MAX_CRITIC_PLUGIN_FINDINGS).optional(),
+          })
+          .strict()
+          .optional()
+          .describe(
+            `Compiler 9 only: the critic stage verdict at the integration tip it reviewed (at most ${MAX_CRITIC_DIMENSIONS} dimensions)`,
           ),
         deviations: z
           .array(

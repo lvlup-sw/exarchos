@@ -67,6 +67,8 @@ export interface WorkflowStateView {
     mergedBranches: string[];
     prUrl: string | string[] | null;
     prFeedback: unknown[];
+    /** Set only by the boundary field of a settlement record. The initial view does not hold it. */
+    boundaryReached?: true;
   };
   /** Records of the `team.spawned`, `team.disbanded`, `synthesize.requested`, and `workflow.pruned` events. */
   _events: Array<{type: string; timestamp: string; data?: unknown}>;
@@ -280,6 +282,47 @@ function updateTask(
   if (existing === undefined) return view;
   updatedTasks[idx] = updater(existing);
   return { ...view, tasks: updatedTasks };
+}
+
+/**
+ * The view after a patch, with the boundary fact of the view before it. Only a settlement record sets `synthesis.boundaryReached`.
+ * Thus a patch can neither write the fact nor remove it.
+ */
+function keepSettledBoundary(before: WorkflowStateView, after: WorkflowStateView): WorkflowStateView {
+  const prior: unknown = before.synthesis;
+  const reached = isPlainObject(prior) && prior.boundaryReached === true;
+  const raw: unknown = after.synthesis;
+  if (!isPlainObject(raw)) return after;
+  if (reached === (raw.boundaryReached === true) && (reached || !Object.hasOwn(raw, 'boundaryReached'))) return after;
+  const { boundaryReached: _patched, ...rest } = after.synthesis;
+  return { ...after, synthesis: { ...rest, ...(reached ? { boundaryReached: true as const } : {}) } };
+}
+
+/**
+ * Folds the critic and boundary fields of one settlement record. The critic sets `reviews.<stepId>` to passed on APPROVED and to failed otherwise.
+ * Each review dimension that the critic claim names gets its own entry, so the required review dimensions of the guard config resolve.
+ * The boundary sets `synthesis.boundaryReached`. A record with neither field returns the same view.
+ */
+function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStateView {
+  if (!isPlainObject(data)) return view;
+  const critic = isPlainObject(data.critic) ? data.critic : undefined;
+  const boundary = isPlainObject(data.boundary) ? data.boundary : undefined;
+  if (critic === undefined && boundary === undefined) return view;
+  let next = view;
+  if (critic !== undefined && typeof critic.stepId === 'string' && typeof critic.verdict === 'string') {
+    const status = critic.verdict === 'APPROVED' ? 'passed' : 'failed';
+    const dimensions = isPlainObject(critic.dimensions) ? critic.dimensions : {};
+    const entries: Record<string, unknown> = {};
+    for (const [name, passed] of Object.entries(dimensions)) {
+      if (typeof passed === 'boolean' && name !== critic.stepId) entries[name] = { status: passed ? 'passed' : 'failed', source: 'settle' };
+    }
+    entries[critic.stepId] = { status, verdict: critic.verdict, ...(typeof critic.tip === 'string' ? { tip: critic.tip } : {}), source: 'settle' };
+    next = { ...next, reviews: { ...next.reviews, ...entries } };
+  }
+  if (boundary !== undefined) {
+    next = { ...next, synthesis: { ...next.synthesis, boundaryReached: true } };
+  }
+  return next;
 }
 
 /**
@@ -692,6 +735,9 @@ export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
         };
       }
 
+      case 'execution.settled':
+        return foldSettledStages(view, event.data);
+
       case 'state.patched': {
         const data = event.data as { patch?: unknown } | undefined;
         if (!data?.patch || !isPlainObject(data.patch) || Object.keys(data.patch).length === 0) {
@@ -710,7 +756,7 @@ export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
           }
         }
 
-        return next as unknown as WorkflowStateView;
+        return keepSettledBoundary(view, next as unknown as WorkflowStateView);
       }
 
       case 'team.spawned':
@@ -958,7 +1004,6 @@ export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
       case 'prune.diagnostics':
       case 'orchestrate.intent_executed':
       case 'workflow.prepared':
-      case 'execution.settled':
       case 'deviation.proposed':
       case 'deviation.decided':
       case 'design.revised':

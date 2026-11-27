@@ -36,6 +36,7 @@ import {
   type TaskStanding,
   type TaskVerificationOutcome,
 } from '../../../../src/verbs/settle/adjudicate.js';
+import type { CriticClaim } from '../../../../src/verbs/settle/critic.js';
 
 /** The claim the base capsule's one required result is satisfied by. */
 function passingClaim(): SettlementClaim {
@@ -141,6 +142,39 @@ interface AdjudicationCase {
   readonly context?: AdjudicationContext;
 }
 
+/** The integration tip that the critic cases observe. */
+const OBSERVED_TIP = 'a'.repeat(40);
+
+/** The base capsule with a task-batch stage and a critic stage `review`, as compiler 9 lists them. */
+function withCriticStage(capsule: ExarchosCapsuleV1): ExarchosCapsuleV1 {
+  return {
+    ...capsule,
+    graph: {
+      ...capsule.graph,
+      stages: [
+        { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },
+        { kind: 'critic', stageId: 'review', stepId: 'review', reviewContext: {
+          acceptance: { rule: 'compute-verdict-v1', maxHigh: 0, blockOnReason: true }, invariantIds: [], resultContractRef: 'critic-result-v1' } },
+      ],
+    },
+  };
+}
+
+/** The final-pass context of a critic case: the required task verified, and the critic claim judged at the observed tip, or at no tip for `null`. */
+function criticAtTip(critic: CriticClaim, criticTip: string | null = OBSERVED_TIP): AdjudicationContext {
+  return {
+    evidenceResolves: () => true,
+    verification: new Map([['task-verify', { kind: 'verified' }]]),
+    critic,
+    ...(criticTip === null ? {} : { criticTip }),
+  };
+}
+
+/** A critic claim for the stage `review` at the observed tip, with no HIGH finding. */
+function approving(overrides: Partial<CriticClaim> = {}): CriticClaim {
+  return { stageId: 'review', reviewedTip: OBSERVED_TIP, high: 0, medium: 1, low: 2, ...overrides };
+}
+
 function bend(
   name: string,
   kind: SettlementFindingKind,
@@ -155,6 +189,14 @@ function bend(
 }
 
 const CASES: readonly AdjudicationCase[] = [
+  bend('a critic claim for a stage the capsule does not name', 'unknown-stage', 'refuse', 'critic.stageId',
+    [passingClaim()], withCriticStage, undefined, { evidenceResolves: () => true, critic: approving({ stageId: 'ghost' }) }),
+  bend('a critic claim with a blocked reason', 'critic-blocked', 'hold', 'critic.blockedReason',
+    [passingClaim()], withCriticStage, undefined, { evidenceResolves: () => true, critic: approving({ blockedReason: 'the design is wrong' }) }),
+  bend('a critic claim for another tip than the observed one', 'critic-stale-tip', 'unresolved', 'critic.reviewedTip',
+    [passingClaim()], withCriticStage, undefined, criticAtTip(approving({ reviewedTip: 'b'.repeat(40) }))),
+  bend('a critic claim with a HIGH finding', 'critic-needs-fixes', 'unresolved', 'critic.high',
+    [passingClaim()], withCriticStage, undefined, criticAtTip(approving({ high: 1 }))),
   bend('a claim for a task the graph does not declare', 'unknown-task', 'refuse', 'claims[1].taskId', [
     passingClaim(),
     { taskId: 'task-ghost', fields: {}, evidence: [] },
@@ -397,25 +439,27 @@ describe('settlement adjudication', () => {
   });
 
   /**
-   * The class table holds each declared kind and no other key. One kind is stale, and one holds.
-   * Five leave a task unresolved: a failed verification, one for each status of an incomplete
-   * claim, and a claimed worktree out of scope. Each other kind refuses the batch.
-   * So seven kinds do not refuse.
+   * The class table holds each declared kind and no other key. One kind is stale, and two hold: a deviation and a blocked critic.
+   * Seven leave a task or a stage unresolved: a failed verification, one for each status of an incomplete
+   * claim, a claimed worktree out of scope, a stale critic tip and a critic that needs fixes. Each other kind refuses the batch.
+   * So ten kinds do not refuse.
    */
-  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheSevenThatDoNotRefuse', () => {
+  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheTenThatDoNotRefuse', () => {
     expect(Object.keys(SETTLEMENT_FINDING_CLASSES).sort()).toEqual([...SETTLEMENT_FINDING_KINDS].sort());
     const kindsOf = (findingClass: SettlementFindingClass): SettlementFindingKind[] =>
       SETTLEMENT_FINDING_KINDS.filter((kind) => SETTLEMENT_FINDING_CLASSES[kind] === findingClass);
     expect(kindsOf('stale')).toEqual(['claim-superseded-by-revision']);
-    expect(kindsOf('hold')).toEqual(['deviation-awaiting-approval']);
+    expect(kindsOf('hold')).toEqual(['deviation-awaiting-approval', 'critic-blocked']);
     expect(kindsOf('unresolved')).toEqual([
       'verification-failed',
       'task-failed',
       'task-blocked',
       'task-skipped',
       'worktree-out-of-scope',
+      'critic-stale-tip',
+      'critic-needs-fixes',
     ]);
-    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 7);
+    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 10);
   });
 
   /** The six outcome names. The first three are the names that stored rows, bundles and claims carry. */
@@ -1598,7 +1642,7 @@ describe('the findings that stop verification', () => {
     },
   );
 
-  /** Each declared kind but the five that leave a task unresolved stops verification. */
+  /** Each declared kind but the seven that leave a task or a stage unresolved stops verification. */
   it('VerificationRuns_ForEachDeclaredKind_IsTrueOnlyForAKindThatLeavesATaskUnresolved', () => {
     const letsItRun = SETTLEMENT_FINDING_KINDS.filter((kind) => verificationRuns([finding(kind)]));
     expect(letsItRun).toEqual([
@@ -1607,6 +1651,8 @@ describe('the findings that stop verification', () => {
       'task-blocked',
       'task-skipped',
       'worktree-out-of-scope',
+      'critic-stale-tip',
+      'critic-needs-fixes',
     ]);
   });
 
@@ -1857,5 +1903,49 @@ describe('the account of a corrective verdict', () => {
       { numRuns: 300 },
     );
     expect(corrective).toBeGreaterThan(0);
+  });
+});
+
+/** The critic claim of a compiler 9 batch, judged by the review verdict rule at the observed integration tip. */
+describe('the critic claim', () => {
+  /** An APPROVED claim at the observed tip gives no finding, settles the batch and records the verdict with its dimensions. */
+  it('Critic_ApprovedAtTheObservedTip_SettlesAndRecordsTheVerdict', () => {
+    const verdict = adjudicateSettlement(withCriticStage(baseValidCapsule()), [passingClaim()], [],
+      criticAtTip(approving({ dimensionResults: { spec: { passed: true, findingCount: 0 } } })));
+    expect(verdict.findings).toEqual([]);
+    expect(verdict.outcome).toBe('settled');
+    expect(verdict.acceptedTasks).toEqual(['task-verify']);
+    expect(verdict.critic).toEqual({ stageId: 'review', stepId: 'review', verdict: 'APPROVED', tip: OBSERVED_TIP, dimensions: { spec: true } });
+  });
+
+  /** NEEDS_FIXES leaves the critic stage unresolved, keeps the accepted task and records the failed verdict. */
+  it('Critic_NeedsFixes_LeavesTheStageUnresolvedAndAcceptsTheTasks', () => {
+    const verdict = adjudicateSettlement(withCriticStage(baseValidCapsule()), [passingClaim()], [], criticAtTip(approving({ high: 2 })));
+    expect(verdict.outcome).toBe('corrective-capsule');
+    expect(verdict.acceptedTasks).toEqual(['task-verify']);
+    expect(verdict.unresolved).toEqual([{ taskId: 'review', cause: 'critic-needs-fixes' }]);
+    expect(verdict.critic?.verdict).toBe('NEEDS_FIXES');
+  });
+
+  /** A claim for another tip, or a final pass with no observed tip, is stale and records no verdict. */
+  it('Critic_AStaleOrUnobservedTip_RecordsNoVerdict', () => {
+    for (const context of [criticAtTip(approving({ reviewedTip: 'c'.repeat(40) })), criticAtTip(approving(), null)]) {
+      const verdict = adjudicateSettlement(withCriticStage(baseValidCapsule()), [passingClaim()], [], context);
+      expect(verdict.unresolved).toEqual([{ taskId: 'review', cause: 'critic-stale-tip' }]);
+      expect(verdict.critic).toBeUndefined();
+    }
+  });
+
+  /** A blocked reason holds the batch before verification, and a critic-only batch with a clean claim accepts no task. */
+  it('Critic_BlockedHoldsAndACriticOnlyBatchAcceptsNoTask', () => {
+    const blocked = adjudicateSettlement(withCriticStage(baseValidCapsule()), [], [],
+      { evidenceResolves: () => true, taskComplete: () => true, critic: approving({ blockedReason: 'the plan is wrong' }) });
+    expect(blocked.outcome).toBe('deviation-pending');
+    expect(verificationRuns(blocked.findings)).toBe(false);
+    const alone = adjudicateSettlement(withCriticStage(baseValidCapsule()), [], [],
+      { ...criticAtTip(approving()), taskComplete: () => true, verification: new Map([['task-verify', { kind: 'already-complete' }]]) });
+    expect(alone.acceptedTasks).toEqual([]);
+    expect(alone.critic?.verdict).toBe('APPROVED');
+    expect(alone.outcome).toBe('settled');
   });
 });

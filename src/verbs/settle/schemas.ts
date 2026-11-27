@@ -102,6 +102,9 @@ const ReceiptPhaseMoveSchema = z
         transitionId: z.string().min(1),
         guardId: z.string().min(1).optional(),
         phaseAttemptId: z.string().min(1),
+        path: z
+          .array(z.object({ from: z.string().min(1), to: z.string().min(1), transitionId: z.string().min(1) }).passthrough())
+          .optional(),
       })
       .passthrough(),
     z
@@ -211,6 +214,19 @@ export const SettlementReceiptData = z
       .passthrough()
       .optional(),
     phaseMove: ReceiptPhaseMoveSchema.optional(),
+    critic: z
+      .object({
+        stepId: z.string().min(1),
+        verdict: z.enum(['APPROVED', 'NEEDS_FIXES', 'BLOCKED']),
+        tip: z.string().min(1),
+        dimensions: z.record(z.string(), z.boolean()).optional(),
+      })
+      .passthrough()
+      .optional(),
+    boundary: z
+      .object({ ref: z.string().min(1), tip: z.string().min(1), suiteEvidenceDigest: z.string().min(1) })
+      .passthrough()
+      .optional(),
   })
   .passthrough();
 

@@ -27,6 +27,7 @@ import { revisedTasksAfter } from '../prepare/design-version.js';
 import {
   acceptedMaterialDeviations,
   adjudicateSettlement,
+  outcomeVerifies,
   type AdjudicationContext,
   type IntegrationFailure,
   type ProposedDeviation,
@@ -40,6 +41,7 @@ import {
 import { claimScopeOf, completionTreeOf, type ClaimedTree } from './settle-scope.js';
 import type { SettlementVerificationTrace } from './types.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
+import type { CriticClaim } from './critic.js';
 
 /** Authenticated custody and exact row/claim recheck retained for the final settlement fence. */
 export type StandingProof = Extract<Awaited<ReturnType<typeof resolveTaskStanding>>, { kind: 'accepted' | 'provisional' }>['proof'];
@@ -235,7 +237,28 @@ export interface SettlementInputs {
    * The final pass reads it, so the commit judges again with the same input.
    */
   readonly integrationFailure?: IntegrationFailure;
+  /** The critic claim of the batch. The adjudication judges it on each pass. */
+  readonly critic?: CriticClaim;
+  /**
+   * The integration tip that the integration gate observed, with the evidence of its suite run when the suite ran.
+   * The final pass judges the critic claim at this tip, and the boundary reads the suite evidence.
+   */
+  readonly integrationObserved?: IntegrationObservedTip;
+}
 
+/** The integration tip that one gate observed. `suiteEvidenceDigest` is present only when a resolved suite ran for the tip. */
+export interface IntegrationObservedTip {
+  readonly ref: string;
+  readonly tip: string;
+  readonly suiteEvidenceDigest?: string;
+}
+
+/** The synthesis boundary that one judgement reached, with the integration terms that prove it. */
+export interface SynthesisBoundary {
+  readonly stepId: string;
+  readonly ref: string;
+  readonly tip: string;
+  readonly suiteEvidenceDigest: string;
 }
 
 /** The judgement of one batch from one read of its stream. */
@@ -264,6 +287,24 @@ export interface SettlementJudgement {
   readonly revising: readonly ProposedDeviation[];
   /** The result of the first refused run, in run order, whose task the facts do not show complete. */
   readonly refusal?: ToolResult;
+  /** The synthesis boundary, when the capsule has a boundary stage and the final pass reaches it. */
+  readonly boundary?: SynthesisBoundary;
+}
+
+/**
+ * The synthesis boundary of a final verdict, or undefined. The boundary holds when each task of the capsule graph is accepted,
+ * from standing or from this verdict, and the verdict leaves nothing unresolved. The integration ref must contain each accepted head,
+ * and the suite must pass at its tip. The critic must approve at that same tip.
+ */
+function boundaryOf(inputs: SettlementInputs, verdict: SettlementVerdict): SynthesisBoundary | undefined {
+  const stage = inputs.capsule.graph.stages?.find(candidate => candidate.kind === 'boundary');
+  const observed = inputs.integrationObserved;
+  if (stage === undefined || observed?.suiteEvidenceDigest === undefined || inputs.integrationFailure !== undefined) return undefined;
+  if (!outcomeVerifies(verdict.outcome) || verdict.unresolved.length > 0) return undefined;
+  if (verdict.critic?.verdict !== 'APPROVED' || verdict.critic.tip !== observed.tip) return undefined;
+  const accepted = new Set([...(inputs.acceptedStanding?.keys() ?? []), ...verdict.acceptedTasks]);
+  if (!inputs.capsule.graph.tasks.every(task => accepted.has(task.taskId))) return undefined;
+  return { stepId: stage.stepId, ref: observed.ref, tip: observed.tip, suiteEvidenceDigest: observed.suiteEvidenceDigest };
 }
 
 /**
@@ -392,6 +433,7 @@ export function judgeSettlement(
       return cited !== undefined && checkedIntact(cited) === true;
     },
     ...(inputs.round === 0 ? {} : { decided }),
+    ...(inputs.critic === undefined ? {} : { critic: inputs.critic }),
     supersedingDesignVersion: (taskId) => facts.revisions.get(taskId),
     taskComplete: (taskId) => completed.has(taskId),
     ...(taskStanding !== undefined ? { taskStanding } : {}),
@@ -433,9 +475,13 @@ export function judgeSettlement(
   const needsSegment = shape.acceptedTasks.filter(
     (taskId) => !runs.has(taskId) && !completed.has(taskId) && terms[taskId] !== undefined,
   );
+  const verdict = adjudicateSettlement(capsule, claims, deviations, { ...context, verification: outcomes,
+    ...(inputs.integrationFailure === undefined ? {} : { integrationFailure: inputs.integrationFailure }),
+    ...(inputs.integrationObserved === undefined ? {} : { criticTip: inputs.integrationObserved.tip }) });
+  const boundary = boundaryOf(inputs, verdict);
   return {
-    verdict: adjudicateSettlement(capsule, claims, deviations, { ...context, verification: outcomes,
-      ...(inputs.integrationFailure === undefined ? {} : { integrationFailure: inputs.integrationFailure }) }),
+    verdict,
+    ...(boundary === undefined ? {} : { boundary }),
     verifies: true,
     outcomes,
     traces,
@@ -452,7 +498,7 @@ export function judgeSettlement(
  * record the same verdict, the same verification outcomes and the same revision.
  *
  * The key holds the outcome, the accepted and unresolved tasks, the findings and the rationales. It
- * also holds the decision count, the outcome of each task and the revising deviations. It holds no
+ * also holds the decision count, the outcome of each task, the revising deviations, the critic verdict and the boundary. It holds no
  * bundle byte and no bundle reference, because the bundle holds the time of the settlement.
  */
 export function judgementKey(judgement: SettlementJudgement): string {
@@ -466,6 +512,8 @@ export function judgementKey(judgement: SettlementJudgement): string {
     decisions: verdict.adjudicated.decisions,
     outcomes: [...judgement.outcomes],
     revising: judgement.revising,
+    ...(judgement.verdict.critic === undefined ? {} : { critic: judgement.verdict.critic }),
+    ...(judgement.boundary === undefined ? {} : { boundary: judgement.boundary }),
   });
 }
 

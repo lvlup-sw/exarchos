@@ -17,7 +17,7 @@ import { canonicalJson } from '../../contract/request-context.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
 import { SETTLEMENT_FINDING_KINDS, SETTLEMENT_OUTCOMES } from './adjudicate.js';
-import { ClaimTraceSchema } from './claim-codec.js';
+import { ClaimTraceSchema, CriticClaimTraceSchema } from './claim-codec.js';
 
 /** The `kind` discriminator every settlement bundle carries. */
 export const SETTLEMENT_BUNDLE_KIND = 'settlement-adjudication';
@@ -116,6 +116,31 @@ const IntegrationRecordSchema = z
   })
   .strict();
 
+/** A full Git object name: 40 hex digits for SHA-1, or 64 for SHA-256. */
+const CommitSchema = z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
+
+/**
+ * The critic verdict that a compiler 9 adjudication judged at the observed integration tip.
+ * `dimensions` holds the pass state of each review dimension that the claim names. A stale critic tip gives no record.
+ */
+export const SettledCriticSchema = z
+  .object({
+    stepId: z.string().min(1),
+    verdict: z.enum(['APPROVED', 'NEEDS_FIXES', 'BLOCKED']),
+    tip: CommitSchema,
+    dimensions: z.record(z.string(), z.boolean()).optional(),
+  })
+  .strict();
+
+/** The synthesis boundary that a compiler 9 adjudication reached: the integration ref, its tip and the evidence of the suite run there. */
+export const SettledBoundarySchema = z
+  .object({
+    ref: z.string().min(1),
+    tip: CommitSchema,
+    suiteEvidenceDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict();
+
 export const SettlementBundleV1Schema = z
   .object({
     bundleVersion: z.literal(SETTLEMENT_BUNDLE_VERSION),
@@ -155,8 +180,14 @@ export const SettlementBundleV1Schema = z
      * and it is often empty.
      */
     verification: z.array(VerificationTraceSchema).optional(),
-    /** Present only on a compiler 8-vcs bundle whose adjudication judged the integration tip. */
+    /** Present only on a compiler 8-vcs or compiler 9 bundle whose adjudication judged the integration tip. */
     integration: IntegrationRecordSchema.optional(),
+    /** The critic claim of a compiler 9 batch, as adjudicated. The claim codec owns its shape. */
+    criticClaim: CriticClaimTraceSchema.optional(),
+    /** The critic verdict that the adjudication judged at the observed tip. */
+    critic: SettledCriticSchema.optional(),
+    /** The synthesis boundary that the adjudication reached. */
+    boundary: SettledBoundarySchema.optional(),
     settledAt: z.iso.datetime({ offset: true }),
   })
   .strict();
