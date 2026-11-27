@@ -7,7 +7,7 @@
     "testFiles": 1408,
     "parsedFiles": 1364,
     "shellFiles": 44,
-    "cases": 15737,
+    "cases": 15746,
     "dynamicTitles": 324,
     "unparseableFiles": 0
   },
@@ -5495,6 +5495,11 @@
         {
           "suite": "the two-call feature workflow",
           "name": "TwoCallFeature_MissingHeadOrRedSuite_ReachesNoBoundary",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_NeedsFixesThenRedFixCommit_StaysAtReview",
           "dynamic": false
         },
         {
@@ -45111,6 +45116,31 @@
           "suite": "WorkflowStateProjection plan-review-dispatch count (WLM-6 DR-2)",
           "name": "Apply_PlanReviewDispatch_CountIsEventDerivedAndSurvivesReplay",
           "dynamic": false
+        },
+        {
+          "suite": "the settlement stage fold",
+          "name": "SettledCritic_Approved_SetsTheReviewEntries",
+          "dynamic": false
+        },
+        {
+          "suite": "the settlement stage fold",
+          "name": "SettledCritic_NeedsFixesThenApproved_EndsPassed",
+          "dynamic": false
+        },
+        {
+          "suite": "the settlement stage fold",
+          "name": "SettledBoundary_SetsTheFactAndARecordWithoutStagesChangesNothing",
+          "dynamic": false
+        },
+        {
+          "suite": "the settlement stage fold",
+          "name": "StatePatched_CannotWriteOrRemoveTheBoundaryFact",
+          "dynamic": false
+        },
+        {
+          "suite": "the settlement stage fold",
+          "name": "SettledCritic_WithNoBoundaryAfterABoundary_RemovesTheFact",
+          "dynamic": false
         }
       ]
     },
@@ -59815,6 +59845,21 @@
         {
           "suite": "delegation capsule compilation — the segment gates and the design source",
           "name": "CompileCapsule_AnUnreadableDesignRecord_IsPinnedByItsReference",
+          "dynamic": false
+        },
+        {
+          "suite": "the stage list of a compilation",
+          "name": "CompileCapsule_AnEarlierCompiler_WritesNoStageList",
+          "dynamic": false
+        },
+        {
+          "suite": "the stage list of a compilation",
+          "name": "CompileCapsule_CompilerNineWithoutTheImmutableTerms_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "the stage list of a compilation",
+          "name": "CompileCapsule_CompilerNineWithMoreThanSixtyFourInvariants_IsRefused",
           "dynamic": false
         }
       ]
