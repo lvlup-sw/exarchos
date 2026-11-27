@@ -7,7 +7,7 @@
     "testFiles": 1408,
     "parsedFiles": 1364,
     "shellFiles": 44,
-    "cases": 15736,
+    "cases": 15737,
     "dynamicTitles": 324,
     "unparseableFiles": 0
   },
@@ -4617,6 +4617,11 @@
         {
           "suite": "compiler 8-vcs settlement",
           "name": "SettleIntegration_CrashAfterTheClaim_RunsTheIncompleteAttemptAgainAfterARestart",
+          "dynamic": false
+        },
+        {
+          "suite": "compiler 8-vcs settlement",
+          "name": "SettleIntegration_ACriticClaimOnCompilerEightVcs_RefusesBeforeAnyClaim",
           "dynamic": false
         }
       ]
