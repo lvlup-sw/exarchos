@@ -41,8 +41,7 @@ import {
 import { claimScopeOf, completionTreeOf, type ClaimedTree } from './settle-scope.js';
 import type { SettlementVerificationTrace } from './types.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
-import type { CriticClaim } from './critic.js';
-import type { CriticSegmentOutcome } from './critic-segment.js';
+import type { CriticClaim, CriticSegmentOutcome } from './critic.js';
 
 /** Authenticated custody and exact row/claim recheck retained for the final settlement fence. */
 export type StandingProof = Extract<Awaited<ReturnType<typeof resolveTaskStanding>>, { kind: 'accepted' | 'provisional' }>['proof'];

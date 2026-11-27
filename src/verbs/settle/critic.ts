@@ -9,7 +9,6 @@
 import type { CapsuleStage, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { computeVerdict, type ReviewVerdict } from '../review/verdict-rule.js';
 import type { SettlementFinding } from './adjudicate.js';
-import type { CriticSegmentOutcome } from './critic-segment.js';
 
 /** The result of one review dimension, as a critic claim states it. */
 export interface CriticDimensionResult {
@@ -27,6 +26,24 @@ export interface CriticClaim {
   readonly blockedReason?: string;
   readonly dimensionResults?: Readonly<Record<string, CriticDimensionResult>>;
   readonly pluginFindings?: readonly Readonly<Record<string, unknown>>[];
+}
+
+/** The name of one leaf of the critic-stage runbook. */
+export type CriticLeaf = 'check_security_scan' | 'check_invariant_conformance' | 'check_review_verdict';
+
+/** The outcome of one leaf of the critic segment: passed, failed, or an advisory leaf with findings. */
+export interface CriticLeafResult {
+  readonly leaf: CriticLeaf;
+  readonly outcome: 'passed' | 'failed' | 'advisory';
+  readonly message?: string;
+}
+
+/** The outcome of the critic segment at one tip. `failedLeaf` names the first stop leaf that failed. */
+export interface CriticSegmentOutcome {
+  readonly tip: string;
+  readonly leaves: readonly CriticLeafResult[];
+  readonly failedLeaf?: CriticLeaf;
+  readonly message?: string;
 }
 
 /** The critic verdict that a settlement judged at one observed tip. */

@@ -10,25 +10,20 @@ import { CRITIC_STAGE } from '../../runbooks/definitions.js';
 import { conformanceOfDiff } from '../gates/check-invariant-conformance.js';
 import { scanDiffContent } from '../gates/security-scan.js';
 import { computeVerdict } from '../review/verdict-rule.js';
-import type { CriticClaim } from './critic.js';
+import type { CriticClaim, CriticLeaf, CriticLeafResult, CriticSegmentOutcome } from './critic.js';
 
-/** The name of one leaf of the critic-stage runbook. */
-type CriticLeaf = (typeof CRITIC_STAGE)['steps'][number]['action'];
+/**
+ * The leaf names of the runbook are the leaf names of the critic outcome. `Expect` requires `true`, so the compiler fails when they part.
+ * @proof
+ */
+export type _RunbookLeavesAreTheCriticLeaves = Expect<
+  [(typeof CRITIC_STAGE)['steps'][number]['action']] extends [CriticLeaf]
+    ? [CriticLeaf] extends [(typeof CRITIC_STAGE)['steps'][number]['action']] ? true : false
+    : false
+>;
 
-/** The outcome of one leaf: passed, failed, or an advisory leaf with findings. */
-export interface CriticLeafResult {
-  readonly leaf: CriticLeaf;
-  readonly outcome: 'passed' | 'failed' | 'advisory';
-  readonly message?: string;
-}
-
-/** The outcome of the critic segment at one tip. `failedLeaf` names the first stop leaf that failed. */
-export interface CriticSegmentOutcome {
-  readonly tip: string;
-  readonly leaves: readonly CriticLeafResult[];
-  readonly failedLeaf?: CriticLeaf;
-  readonly message?: string;
-}
+/** A compile error unless `T` is exactly `true`. */
+type Expect<T extends true> = T;
 
 /** The inputs of one critic segment run. A diff that settle did not read is `undefined`, and the invariant leaf fails closed. */
 export interface CriticSegmentInput {

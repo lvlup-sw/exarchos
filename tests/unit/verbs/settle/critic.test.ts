@@ -3,7 +3,7 @@
  * The codec reads a critic request into its normal form and refuses a claim outside its bounds.
  * The segment runs the leaves of the critic-stage runbook in order on a settle-computed diff, and the first failed stop leaf ends it.
  *
- * @oracle-sources: ../../../../src/runbooks/definitions.ts, the review verdict rule of src/verbs/review/verdict-rule.ts and the security patterns of src/verbs/gates/security-scan.ts
+ * @oracle-sources: ../../../../src/runbooks/definitions.ts, the review verdict rule and the security patterns that the cases restate by hand
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
