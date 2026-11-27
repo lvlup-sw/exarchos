@@ -34,8 +34,8 @@
   "workflows": {
     "feature": {
       "initialPhase": "plan",
-      "machine": "{\"id\":\"feature\",\"states\":{\"plan\":{\"id\":\"plan\",\"type\":\"atomic\",\"kind\":\"PLAN\"},\"plan-review\":{\"id\":\"plan-review\",\"type\":\"atomic\",\"kind\":\"PLAN\"},\"implementation\":{\"id\":\"implementation\",\"type\":\"compound\",\"initial\":\"delegate\",\"maxFixCycles\":3,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"delegate\":{\"id\":\"delegate\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"implementation\"},\"review\":{\"id\":\"review\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"implementation\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\",\"kind\":\"SYNTHESIZE\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\",\"kind\":\"GATHER\"}},\"transitions\":[{\"from\":\"plan\",\"to\":\"plan-review\",\"guard\":{\"id\":\"plan-artifact-exists\",\"description\":\"Plan artifact must exist\"}},{\"from\":\"plan-review\",\"to\":\"delegate\",\"guard\":{\"id\":\"plan-review-complete\",\"description\":\"Plan review must be complete with no gaps\"}},{\"from\":\"plan-review\",\"to\":\"blocked\",\"guard\":{\"id\":\"revisions-exhausted\",\"description\":\"Plan revision count has reached the maximum allowed\"}},{\"from\":\"plan-review\",\"to\":\"plan\",\"guard\":{\"id\":\"plan-review-gaps-found\",\"description\":\"Plan review found coverage gaps\"},\"isRevision\":true,\"effects\":[\"log\"]},{\"from\":\"delegate\",\"to\":\"review\",\"guard\":{\"id\":\"all-tasks-complete+team-disbanded\",\"description\":\"All tasks must be complete and team must be disbanded\"}},{\"from\":\"review\",\"to\":\"synthesize\",\"guard\":{\"id\":\"all-reviews-passed\",\"description\":\"All required reviews must be present and have passed\"}},{\"from\":\"review\",\"to\":\"delegate\",\"guard\":{\"id\":\"any-review-failed\",\"description\":\"At least one review must have failed\"},\"isFixCycle\":true,\"effects\":[\"increment-fix-cycle\"]},{\"from\":\"synthesize\",\"to\":\"delegate\",\"guard\":{\"id\":\"synthesize-retryable\",\"description\":\"Synthesis can be retried (has error and retries remaining)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"pr-url-exists\",\"description\":\"PR URL must exist\"}},{\"from\":\"blocked\",\"to\":\"delegate\",\"guard\":{\"id\":\"human-unblocked\",\"description\":\"Human must have unblocked the workflow\"}}]}",
-      "topology": "{\"workflowType\":\"feature\",\"initialPhase\":\"plan\",\"states\":{\"plan\":{\"id\":\"plan\",\"type\":\"atomic\"},\"plan-review\":{\"id\":\"plan-review\",\"type\":\"atomic\"},\"implementation\":{\"id\":\"implementation\",\"type\":\"compound\",\"initial\":\"delegate\",\"maxFixCycles\":3,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"delegate\":{\"id\":\"delegate\",\"type\":\"atomic\",\"parent\":\"implementation\"},\"review\":{\"id\":\"review\",\"type\":\"atomic\",\"parent\":\"implementation\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\"}},\"transitions\":[{\"from\":\"plan\",\"to\":\"plan-review\",\"guard\":{\"id\":\"plan-artifact-exists\",\"description\":\"Plan artifact must exist\"}},{\"from\":\"plan-review\",\"to\":\"delegate\",\"guard\":{\"id\":\"plan-review-complete\",\"description\":\"Plan review must be complete with no gaps\"}},{\"from\":\"plan-review\",\"to\":\"blocked\",\"guard\":{\"id\":\"revisions-exhausted\",\"description\":\"Plan revision count has reached the maximum allowed\"}},{\"from\":\"plan-review\",\"to\":\"plan\",\"guard\":{\"id\":\"plan-review-gaps-found\",\"description\":\"Plan review found coverage gaps\"},\"isRevision\":true,\"effects\":[\"log\"]},{\"from\":\"delegate\",\"to\":\"review\",\"guard\":{\"id\":\"all-tasks-complete+team-disbanded\",\"description\":\"All tasks must be complete and team must be disbanded\"}},{\"from\":\"review\",\"to\":\"synthesize\",\"guard\":{\"id\":\"all-reviews-passed\",\"description\":\"All required reviews must be present and have passed\"}},{\"from\":\"review\",\"to\":\"delegate\",\"guard\":{\"id\":\"any-review-failed\",\"description\":\"At least one review must have failed\"},\"isFixCycle\":true,\"effects\":[\"increment-fix-cycle\"]},{\"from\":\"synthesize\",\"to\":\"delegate\",\"guard\":{\"id\":\"synthesize-retryable\",\"description\":\"Synthesis can be retried (has error and retries remaining)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"pr-url-exists\",\"description\":\"PR URL must exist\"}},{\"from\":\"blocked\",\"to\":\"delegate\",\"guard\":{\"id\":\"human-unblocked\",\"description\":\"Human must have unblocked the workflow\"}}],\"tracks\":{\"implementation\":[\"delegate\",\"review\"]}}",
+      "machine": "{\"id\":\"feature\",\"states\":{\"plan\":{\"id\":\"plan\",\"type\":\"atomic\",\"kind\":\"PLAN\"},\"plan-review\":{\"id\":\"plan-review\",\"type\":\"atomic\",\"kind\":\"PLAN\"},\"implementation\":{\"id\":\"implementation\",\"type\":\"compound\",\"initial\":\"delegate\",\"maxFixCycles\":3,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"delegate\":{\"id\":\"delegate\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"implementation\"},\"review\":{\"id\":\"review\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"implementation\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\",\"kind\":\"SYNTHESIZE\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\",\"kind\":\"GATHER\"}},\"transitions\":[{\"from\":\"plan\",\"to\":\"plan-review\",\"guard\":{\"id\":\"plan-artifact-exists\",\"description\":\"Plan artifact must exist\"}},{\"from\":\"plan-review\",\"to\":\"delegate\",\"guard\":{\"id\":\"plan-review-complete\",\"description\":\"Plan review must be complete with no gaps\"}},{\"from\":\"plan-review\",\"to\":\"blocked\",\"guard\":{\"id\":\"revisions-exhausted\",\"description\":\"Plan revision count has reached the maximum allowed\"}},{\"from\":\"plan-review\",\"to\":\"plan\",\"guard\":{\"id\":\"plan-review-gaps-found\",\"description\":\"Plan review found coverage gaps\"},\"isRevision\":true,\"effects\":[\"log\"]},{\"from\":\"delegate\",\"to\":\"review\",\"guard\":{\"id\":\"all-tasks-complete+team-disbanded\",\"description\":\"All tasks must be complete and team must be disbanded\"}},{\"from\":\"review\",\"to\":\"synthesize\",\"guard\":{\"id\":\"all-reviews-passed\",\"description\":\"All required reviews must be present and have passed\"}},{\"from\":\"review\",\"to\":\"delegate\",\"guard\":{\"id\":\"any-review-failed\",\"description\":\"At least one review must have failed\"},\"isFixCycle\":true,\"effects\":[\"increment-fix-cycle\"]},{\"from\":\"synthesize\",\"to\":\"delegate\",\"guard\":{\"id\":\"synthesize-retryable\",\"description\":\"Synthesis can be retried (has error and retries remaining)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-boundary\",\"description\":\"A settlement must reach the synthesis boundary\"}},{\"from\":\"blocked\",\"to\":\"delegate\",\"guard\":{\"id\":\"human-unblocked\",\"description\":\"Human must have unblocked the workflow\"}}]}",
+      "topology": "{\"workflowType\":\"feature\",\"initialPhase\":\"plan\",\"states\":{\"plan\":{\"id\":\"plan\",\"type\":\"atomic\"},\"plan-review\":{\"id\":\"plan-review\",\"type\":\"atomic\"},\"implementation\":{\"id\":\"implementation\",\"type\":\"compound\",\"initial\":\"delegate\",\"maxFixCycles\":3,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"delegate\":{\"id\":\"delegate\",\"type\":\"atomic\",\"parent\":\"implementation\"},\"review\":{\"id\":\"review\",\"type\":\"atomic\",\"parent\":\"implementation\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\"}},\"transitions\":[{\"from\":\"plan\",\"to\":\"plan-review\",\"guard\":{\"id\":\"plan-artifact-exists\",\"description\":\"Plan artifact must exist\"}},{\"from\":\"plan-review\",\"to\":\"delegate\",\"guard\":{\"id\":\"plan-review-complete\",\"description\":\"Plan review must be complete with no gaps\"}},{\"from\":\"plan-review\",\"to\":\"blocked\",\"guard\":{\"id\":\"revisions-exhausted\",\"description\":\"Plan revision count has reached the maximum allowed\"}},{\"from\":\"plan-review\",\"to\":\"plan\",\"guard\":{\"id\":\"plan-review-gaps-found\",\"description\":\"Plan review found coverage gaps\"},\"isRevision\":true,\"effects\":[\"log\"]},{\"from\":\"delegate\",\"to\":\"review\",\"guard\":{\"id\":\"all-tasks-complete+team-disbanded\",\"description\":\"All tasks must be complete and team must be disbanded\"}},{\"from\":\"review\",\"to\":\"synthesize\",\"guard\":{\"id\":\"all-reviews-passed\",\"description\":\"All required reviews must be present and have passed\"}},{\"from\":\"review\",\"to\":\"delegate\",\"guard\":{\"id\":\"any-review-failed\",\"description\":\"At least one review must have failed\"},\"isFixCycle\":true,\"effects\":[\"increment-fix-cycle\"]},{\"from\":\"synthesize\",\"to\":\"delegate\",\"guard\":{\"id\":\"synthesize-retryable\",\"description\":\"Synthesis can be retried (has error and retries remaining)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-boundary\",\"description\":\"A settlement must reach the synthesis boundary\"}},{\"from\":\"blocked\",\"to\":\"delegate\",\"guard\":{\"id\":\"human-unblocked\",\"description\":\"Human must have unblocked the workflow\"}}],\"tracks\":{\"implementation\":[\"delegate\",\"review\"]}}",
       "validTargets": {
         "plan": [
           {
@@ -167,8 +167,8 @@
           {
             "phase": "completed",
             "guard": {
-              "id": "pr-url-exists",
-              "description": "PR URL must exist"
+              "id": "synthesis-boundary",
+              "description": "A settlement must reach the synthesis boundary"
             }
           },
           {
@@ -395,7 +395,7 @@
           "to": "completed",
           "toPhaseKind": "SYNTHESIZE",
           "category": "admission-requirement",
-          "legacyGuardId": "pr-url-exists",
+          "legacyGuardId": "synthesis-boundary",
           "route": {
             "kind": "all",
             "operands": []
@@ -403,19 +403,11 @@
           "routeSerialized": "{\"kind\":\"all\",\"operands\":[]}",
           "obligation": {
             "kind": "gate",
-            "gateId": "pr-url",
+            "gateId": "synthesis-boundary",
             "presence": {
-              "kind": "any",
-              "operands": [
-                {
-                  "kind": "factPresent",
-                  "field": "synthesis.prUrl"
-                },
-                {
-                  "kind": "factPresent",
-                  "field": "artifacts.pr"
-                }
-              ]
+              "kind": "factEquals",
+              "field": "synthesis.boundaryReached",
+              "value": true
             }
           }
         },
@@ -2882,7 +2874,7 @@
         "target": "completed",
         "state": {
           "synthesis": {
-            "prUrl": "https://example.test/pr/1"
+            "boundaryReached": true
           },
           "phase": "synthesize"
         }
@@ -2933,28 +2925,16 @@
             "to": "completed",
             "trigger": "execute-transition",
             "metadata": {
-              "guard": "pr-url-exists"
+              "guard": "synthesis-boundary"
             }
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'pr-url-exists' failed: pr-url-exists not satisfied: synthesis.prUrl or artifacts.pr must be set",
-        "guardDescription": "PR URL must exist",
+        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: a settlement must judge the synthesis boundary (synthesis.boundaryReached)",
+        "guardDescription": "A settlement must reach the synthesis boundary",
         "guardExpectedShape": {
           "synthesis": {
-            "prUrl": "<pr-url>"
-          }
-        },
-        "guardSuggestedFix": {
-          "tool": "exarchos_workflow",
-          "params": {
-            "action": "update",
-            "featureId": "<featureId>",
-            "updates": {
-              "synthesis": {
-                "prUrl": "<pr-url>"
-              }
-            }
+            "boundaryReached": true
           }
         }
       }
