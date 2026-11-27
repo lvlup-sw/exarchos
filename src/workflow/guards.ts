@@ -488,27 +488,6 @@ export const guards = {
     },
   },
 
-  prUrlExists: {
-    id: 'pr-url-exists',
-    description: 'PR URL must exist',
-    evaluate: (state: Record<string, unknown>): GuardResult => {
-      const synthesis = readObjectField(state, 'synthesis');
-      if (synthesis?.prUrl != null) return true;
-      const artifacts = readObjectField(state, 'artifacts');
-      if (artifacts?.pr != null) return true;
-      const featureId = (typeof state.featureId === 'string' ? state.featureId : '<featureId>');
-      return {
-        passed: false,
-        reason: 'pr-url-exists not satisfied: synthesis.prUrl or artifacts.pr must be set',
-        expectedShape: { synthesis: { prUrl: '<pr-url>' } },
-        suggestedFix: {
-          tool: 'exarchos_workflow',
-          params: { action: 'update', featureId, updates: { synthesis: { prUrl: '<pr-url>' } } },
-        },
-      };
-    },
-  },
-
   humanUnblocked: {
     id: 'human-unblocked',
     description: 'Human must have unblocked the workflow',

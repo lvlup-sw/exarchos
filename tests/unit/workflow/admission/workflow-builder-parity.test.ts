@@ -64,7 +64,6 @@ const MAX_SYNTHESIZE_RETRIES = 3;
 
 /** The shared presence probes start here, authored through the builder combinators. */
 const PLAN_ARTIFACT_PRESENT = any(present('artifacts.plan'), present('plan'));
-const PR_URL_PRESENT = any(present('synthesis.prUrl'), present('artifacts.pr'));
 const BOUNDARY_REACHED = equals('synthesis.boundaryReached', true);
 const TASKS_COMPLETE = all(
   compare('tasks.count', 'gte', 1),
@@ -122,7 +121,7 @@ const DEBUG_SPECS: readonly WorkflowEdgeSpec[] = [
   { workflowType: 'debug', from: 'hotfix-validate', to: 'completed', toPhaseKind: 'REVIEW', category: 'admission-requirement', legacyGuardId: 'validation-passed', obligation: gate('validation', equals('validation.testsPass', true)) },
   { workflowType: 'debug', from: 'synthesize', to: 'debug-implement', toPhaseKind: 'IMPLEMENT', category: 'bounded-loop-rule', legacyGuardId: 'synthesize-retryable+thorough-track', route: all(RETRYABLE, equals('track', 'thorough')), obligation: noObligation },
   { workflowType: 'debug', from: 'synthesize', to: 'hotfix-implement', toPhaseKind: 'IMPLEMENT', category: 'bounded-loop-rule', legacyGuardId: 'synthesize-retryable+hotfix-track', route: all(RETRYABLE, equals('track', 'hotfix')), obligation: noObligation },
-  { workflowType: 'debug', from: 'synthesize', to: 'completed', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'pr-url-exists', obligation: gate('pr-url', PR_URL_PRESENT) },
+  { workflowType: 'debug', from: 'synthesize', to: 'completed', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'synthesis-boundary', obligation: gate('synthesis-boundary', BOUNDARY_REACHED) },
 ];
 
 const REFACTOR_SPECS: readonly WorkflowEdgeSpec[] = [
@@ -142,14 +141,14 @@ const REFACTOR_SPECS: readonly WorkflowEdgeSpec[] = [
   { workflowType: 'refactor', from: 'overhaul-review', to: 'overhaul-delegate', toPhaseKind: 'IMPLEMENT', category: 'route-condition', legacyGuardId: 'any-review-failed', route: equals('reviews.anyFailed', true), obligation: noObligation },
   { workflowType: 'refactor', from: 'overhaul-update-docs', to: 'synthesize', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'docs-updated', obligation: gate('docs-updated', equals('validation.docsUpdated', true)) },
   { workflowType: 'refactor', from: 'synthesize', to: 'overhaul-delegate', toPhaseKind: 'IMPLEMENT', category: 'bounded-loop-rule', legacyGuardId: 'synthesize-retryable', route: RETRYABLE, obligation: noObligation },
-  { workflowType: 'refactor', from: 'synthesize', to: 'completed', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'pr-url-exists', obligation: gate('pr-url', PR_URL_PRESENT) },
+  { workflowType: 'refactor', from: 'synthesize', to: 'completed', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'synthesis-boundary', obligation: gate('synthesis-boundary', BOUNDARY_REACHED) },
 ];
 
 const ONESHOT_SPECS: readonly WorkflowEdgeSpec[] = [
   { workflowType: 'oneshot', from: 'plan', to: 'implementing', toPhaseKind: 'IMPLEMENT', category: 'admission-requirement', legacyGuardId: 'oneshot-plan-set', obligation: gate('oneshot-plan', equals('artifacts.planNonEmpty', true)) },
   { workflowType: 'oneshot', from: 'implementing', to: 'synthesize', toPhaseKind: 'SYNTHESIZE', category: 'route-condition', legacyGuardId: 'synthesis-opted-in', route: SYNTHESIS_OPTED_IN, obligation: noObligation },
   { workflowType: 'oneshot', from: 'implementing', to: 'completed', toPhaseKind: 'IMPLEMENT', category: 'route-condition', legacyGuardId: 'synthesis-opted-out', route: SYNTHESIS_OPTED_OUT, obligation: noObligation },
-  { workflowType: 'oneshot', from: 'synthesize', to: 'completed', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'merge-verified', obligation: gate('merge-verified', equals('cleanup.mergeVerified', true)) },
+  { workflowType: 'oneshot', from: 'synthesize', to: 'completed', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'synthesis-boundary', obligation: gate('synthesis-boundary', BOUNDARY_REACHED) },
 ];
 
 const DISCOVERY_SPECS: readonly WorkflowEdgeSpec[] = [

@@ -208,14 +208,14 @@
         }
       },
       "synthesize->completed": {
-        "guardId": "merge-verified",
+        "guardId": "synthesis-boundary",
         "category": "admission-requirement",
         "obligation": {
           "kind": "gate",
-          "gateId": "merge-verified",
+          "gateId": "synthesis-boundary",
           "presence": {
             "kind": "factEquals",
-            "field": "cleanup.mergeVerified",
+            "field": "synthesis.boundaryReached",
             "value": true
           }
         }

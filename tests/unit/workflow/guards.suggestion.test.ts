@@ -39,8 +39,8 @@ describe('Guards suggestedFix migration (Wave 5 / Task 5.1, #1341)', () => {
     expect(completionMatches.length, 'the all-tasks-complete guard suggests task_complete').toBeGreaterThanOrEqual(1);
     expect(
       updateMatches.length + completionMatches.length,
-      `guards.ts should declare at least 12 migrated suggestedFix payloads (one per migrated guard). ` +
+      `guards.ts should declare at least 11 migrated suggestedFix payloads (one per migrated guard; the pr-url-exists guard and its payload are deleted). ` +
         `Found ${updateMatches.length} \`action: 'update'\` and ${completionMatches.length} \`action: 'task_complete'\`.`,
-    ).toBeGreaterThanOrEqual(12);
+    ).toBeGreaterThanOrEqual(11);
   });
 });

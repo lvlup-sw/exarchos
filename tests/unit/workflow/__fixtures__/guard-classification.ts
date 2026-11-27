@@ -250,20 +250,12 @@ export const GUARD_CLASSIFICATIONS: Readonly<Record<string, GuardClassificationE
         '(subagent-only mode).',
     },
 
-    'pr-url-exists': {
-      id: 'pr-url-exists',
-      category: 'admission-requirement',
-      rationale:
-        'Certifies that synthesis.prUrl or artifacts.pr is set before advancing ' +
-        'synthesize→completed across the debug and refactor workflows.',
-    },
-
     'synthesis-boundary': {
       id: 'synthesis-boundary',
       category: 'admission-requirement',
       rationale:
         'Certifies that a settlement judged the local synthesis boundary (synthesis.boundaryReached) ' +
-        'before advancing the feature synthesize→completed edge. Only the boundary field of execution.settled sets the fact.',
+        'before advancing the synthesize→completed edge of every built-in workflow. Only the boundary field of execution.settled sets the fact.',
     },
 
     'fix-verified-directly': {
@@ -280,7 +272,7 @@ export const GUARD_CLASSIFICATIONS: Readonly<Record<string, GuardClassificationE
       category: 'admission-requirement',
       rationale:
         'Certifies that the orchestrator has verified merges are complete (_cleanup.mergeVerified) ' +
-        'before oneshot synthesize→completed. Prevents cleanup from running before merge evidence.',
+        'before the universal cleanup edge. Prevents cleanup from running before merge evidence.',
     },
 
     'docs-updated': {

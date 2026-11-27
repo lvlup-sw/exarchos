@@ -59,18 +59,11 @@ export interface PhasePlaybook {
 }
 
 /**
- * The synthesize prerequisite on the recorded pull request. The caller asserts it: the harness opens the pull request and records its URL.
- * Exarchos does not observe the pull request. The local synthesis boundary is an integration-tip predicate that the capsule work defines.
- */
-export const PR_RECORDED_PREREQUISITE =
-  'artifacts.pr exists (caller-asserted: the harness opens the PR and records its URL, and Exarchos does not observe the PR)';
-
-/**
- * The feature synthesize prerequisite on the local synthesis boundary. Only settle sets the fact, when one settlement judges the boundary.
- * The debug and refactor synthesize playbooks keep the recorded pull request until their capsules get a boundary stage.
+ * The synthesize prerequisite on the local synthesis boundary. Only settle sets the fact, when one settlement judges the boundary.
+ * Every built-in synthesize playbook names it, because each synthesize to completed edge reads the boundary fact.
  */
 export const SYNTHESIS_BOUNDARY_PREREQUISITE =
-  'synthesis.boundaryReached is true (only settle sets it: every capsule task is accepted, the integration ref holds each head, the suite passes and the critic approves at the tip)';
+  'synthesis.boundaryReached is true (only settle sets it: every capsule task is accepted, the integration ref holds each head, the suite passes and a critic stage, when the capsule has one, approves at the tip)';
 
 const registry = new Map<string, PhasePlaybook>();
 
@@ -578,8 +571,8 @@ register({
   ],
   events: phaseEventInstructions('synthesize'),
   autoEmittedEvents: phaseRuntimeEmissions('synthesize'),
-  transitionCriteria: 'PR URL exists → completed',
-  guardPrerequisites: PR_RECORDED_PREREQUISITE,
+  transitionCriteria: 'A settlement reaches the synthesis boundary → completed',
+  guardPrerequisites: SYNTHESIS_BOUNDARY_PREREQUISITE,
   validationScripts: [],
   humanCheckpoint: true,
   compactGuidance:
@@ -895,8 +888,8 @@ register({
   ],
   events: phaseEventInstructions('synthesize'),
   autoEmittedEvents: phaseRuntimeEmissions('synthesize'),
-  transitionCriteria: 'PR URL exists → completed',
-  guardPrerequisites: PR_RECORDED_PREREQUISITE,
+  transitionCriteria: 'A settlement reaches the synthesis boundary → completed',
+  guardPrerequisites: SYNTHESIS_BOUNDARY_PREREQUISITE,
   validationScripts: [
     'pre_synthesis_check',
   ],
@@ -1026,9 +1019,8 @@ export const oneshotPlaybook: readonly PhasePlaybook[] = [
     ],
     events: phaseEventInstructions('synthesize'),
     autoEmittedEvents: phaseRuntimeEmissions('synthesize'),
-    transitionCriteria: 'PR merged → completed',
-    guardPrerequisites:
-      `${PR_RECORDED_PREREQUISITE} AND cleanup.mergeVerified is true (the harness reads the merge state with its own tools)`,
+    transitionCriteria: 'A settlement reaches the synthesis boundary → completed',
+    guardPrerequisites: SYNTHESIS_BOUNDARY_PREREQUISITE,
     validationScripts: ['pre_synthesis_check'],
     humanCheckpoint: true,
     compactGuidance:

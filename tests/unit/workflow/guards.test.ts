@@ -1432,8 +1432,8 @@ describe('guards — malformed state is narrowed, not asserted (DR-24)', () => {
       expect((result as GuardFailure).reason).toContain('missing');
     });
 
-    it('PrUrlExists_SynthesisIsString_DoesNotSatisfyTheGuard', () => {
-      const result = guards.prUrlExists.evaluate({ featureId: 'f1', synthesis: 'https://pr' });
+    it('SynthesisBoundary_SynthesisIsString_DoesNotSatisfyTheGuard', () => {
+      const result = guards.synthesisBoundary.evaluate({ featureId: 'f1', synthesis: 'https://pr' });
 
       expect(result).not.toBe(true);
     });
