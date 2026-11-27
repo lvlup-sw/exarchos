@@ -52,6 +52,9 @@ const MERGE_WRITER_PHASES: ReadonlyMap<string, string> = new Map([
 /** The phase that a failed `merge.preflight` entry gives the document. */
 const FAILED_PREFLIGHT_PHASE = 'aborted';
 
+/** The boundary field of the settlement row that gives a fixture its `synthesis.boundaryReached` fact. Only settle writes that fact. */
+const SETTLED_BOUNDARY = { ref: 'refs/heads/integration', tip: '0'.repeat(40), suiteEvidenceDigest: '0'.repeat(64) };
+
 /** The time of the first row. Each later row is one second later. */
 const EPOCH_MS = Date.parse('2026-11-11T00:00:00.000Z');
 
@@ -128,7 +131,8 @@ function addTaskRows(writer: RowWriter, tasks: unknown): void {
 /**
  * Encodes one corpus fixture.
  * The first row is the start row. A transition row follows when the fixture phase is not the initial phase.
- * Then each other top-level key gets one patch row. The task rows follow, and each `_events` entry gets one row.
+ * Then each other top-level key gets one patch row. A true `synthesis.boundaryReached` gets a settlement row with a boundary instead, because no patch writes it.
+ * The task rows follow, and each `_events` entry gets one row.
  * @throws when a top-level key is a reserved field, because the fold skips a reserved path with no error.
  * @throws when an `_events` entry is not a record with a string `type`.
  */
@@ -152,6 +156,12 @@ export function encodeCorpusFixture(
     if (ROW_KEYS.has(key) || key === 'tasks') continue;
     if (isReservedField(key)) {
       throw new Error(`the corpus fixture '${fixture.id}' holds the reserved top-level key '${key}'`);
+    }
+    if (key === 'synthesis' && isRecord(value) && value.boundaryReached === true) {
+      const { boundaryReached: _settled, ...rest } = value;
+      if (Object.keys(rest).length > 0) writer.add('state.patched', { patch: { [key]: rest } });
+      writer.add('execution.settled', { operationId: `settle:${fixture.id}`, boundary: SETTLED_BOUNDARY });
+      continue;
     }
     writer.add('state.patched', { patch: { [key]: value } });
   }

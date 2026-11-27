@@ -195,7 +195,7 @@ describe('the pure decide over a definition', () => {
     const def = defOf('feature');
     const withPr = decide(
       def,
-      { phase: 'synthesize', synthesis: { prUrl: 'https://example.test/pr/1' }, _cleanup: { mergeVerified: false } },
+      { phase: 'synthesize', synthesis: { boundaryReached: true }, _cleanup: { mergeVerified: false } },
       { kind: 'cleanup' },
     );
     const withoutPr = decide(def, { phase: 'synthesize' }, { kind: 'cleanup' });
