@@ -437,13 +437,20 @@ function designChangeStatements(
   return { ok: true, statements };
 }
 
+/** The most invariant ids that the review context of a critic stage pins. The capsule schema has the same bound. */
+const REVIEW_INVARIANT_ID_LIMIT = 64;
+
+/** The ids of the bound authority invariants, once each and sorted. */
+function boundInvariantIdsOf(authority: ExarchosCapsuleAuthorityV1): string[] {
+  return [...new Set(authority.invariants.flatMap((invariant) => invariant.id === undefined ? [] : [invariant.id]))].sort();
+}
+
 /**
  * The stage list of a compiler 9 capsule. The task-batch stage names the step of the batch.
  * The critic stage pins the review context: the computeVerdict rule, the ids of the bound invariants and the critic result contract.
+ * The caller refuses the compilation when the bound invariants are more than the limit, so no id is left out.
  */
-function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | undefined, authority: ExarchosCapsuleAuthorityV1): CapsuleStage[] {
-  const invariantIds = [...new Set(authority.invariants.flatMap((invariant) => invariant.id === undefined ? [] : [invariant.id]))]
-    .sort().slice(0, 64);
+function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | undefined, invariantIds: readonly string[]): CapsuleStage[] {
   const stages = located ?? [{ kind: 'task-batch', stepId }];
   return stages.map((stage): CapsuleStage => {
     if (stage.kind === 'critic') {
@@ -451,7 +458,7 @@ function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | unde
         kind: 'critic', stageId: stage.stepId, stepId: stage.stepId,
         reviewContext: {
           acceptance: { rule: 'compute-verdict-v1', maxHigh: 0, blockOnReason: true },
-          invariantIds,
+          invariantIds: [...invariantIds],
           resultContractRef: CRITIC_RESULT_CONTRACT_REF,
         },
       };
@@ -516,7 +523,19 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
 
   const policy = compilerPolicy(input.compilerVersion);
   const firstStep = batch.tasks[0]?.stepId ?? '';
-  const stages = policy.stages ? capsuleStagesOf(firstStep, input.stages, authority) : undefined;
+  const invariantIds = boundInvariantIdsOf(authority);
+  if (policy.stages && invariantIds.length > REVIEW_INVARIANT_ID_LIMIT) {
+    return {
+      ok: false,
+      refusal: {
+        code: 'CAPSULE_UNSOUND',
+        message:
+          `the critic stage pins at most ${REVIEW_INVARIANT_ID_LIMIT} invariant ids, and the authority binds ${invariantIds.length}. ` +
+          'Remove invariants from the catalog, or split the catalog, so that the critic checks each bound invariant',
+      },
+    };
+  }
+  const stages = policy.stages ? capsuleStagesOf(firstStep, input.stages, invariantIds) : undefined;
   const terminalSteps = new Set(lowered.definition.steps.filter((step) => step.isTerminal).map((step) => step.stepId));
   const batchSteps = new Set([...batch.tasks.map((task) => task.stepId), ...(stages ?? []).map((stage) => stage.stepId)]);
   const downstream = [

@@ -891,4 +891,16 @@ describe('the stage list of a compilation', () => {
     if (outcome.ok) return;
     expect(outcome.refusal.code).toBe('CAPSULE_UNSOUND');
   });
+
+  /** A compiler 9 compilation with more bound invariants than the review context pins is refused, so the critic leaves no invariant out. */
+  it('CompileCapsule_CompilerNineWithMoreThanSixtyFourInvariants_IsRefused', () => {
+    const catalogInvariants = Array.from({ length: 65 }, (_, i) => ({ id: `INV-${i + 1}`, summary: `catalog statement ${i + 1}` }));
+    const outcome = compileDelegationCapsule(input({ compilerVersion: 'exarchos-prepare-9', integrationRef: 'refs/heads/feature/prepare-unit',
+      stages: [{ kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }], catalogInvariants }));
+    expect(outcome.ok).toBe(false);
+    if (outcome.ok) return;
+    expect(outcome.refusal.code).toBe('CAPSULE_UNSOUND');
+    expect(outcome.refusal.message).toContain('at most 64 invariant ids');
+    expect(compileDelegationCapsule(input({ catalogInvariants })).ok).toBe(true);
+  });
 });
