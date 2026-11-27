@@ -3349,7 +3349,7 @@ export const WorkflowPreparedData = z
     bootstrapRequestDigest: z.string().min(1).optional(),
     planRecordDigest: z.string().min(1).optional(),
     compilerVersion: z.string().min(1).describe('The compiler that produced the capsule'),
-    taskCount: z.number().int().min(1).describe('Tasks in the compiled batch'),
+    taskCount: z.number().int().nonnegative().describe('Tasks in the compiled batch; a compiler 10 capsule whose first stage is a document stage has none'),
     requestDigest: z
       .string()
       .min(1)
