@@ -475,18 +475,32 @@ describe('compiler 8-vcs integration term', () => {
     }
   });
 
-  /** The decoder maps 8, 8-vcs and 9 to the immutable semantics, 8-vcs and 9 to integration, only 9 to stages, and keeps each historical name. */
+  /**
+   * The decoder maps 8, 8-vcs, 9 and 10 to the immutable semantics, 8-vcs and later to integration, 9 and 10 to stages, and only 10 to the workflow stages.
+   * It keeps each historical name.
+   */
   it('CompilerPolicy_DecoderKeepsEveryHistoricalMapping', () => {
-    expect(compilerPolicy('exarchos-prepare-8')).toEqual({ immutable: true, integration: false, fullDefinition: true, stages: false });
-    expect(compilerPolicy('exarchos-prepare-8-vcs')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: false });
-    expect(compilerPolicy('exarchos-prepare-9')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true });
-    for (const version of ['exarchos-prepare-7', 'exarchos-prepare-10', 'exarchos-prepare-99']) {
-      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: true, stages: false });
+    expect(compilerPolicy('exarchos-prepare-8')).toEqual({ immutable: true, integration: false, fullDefinition: true, stages: false, workflowStages: false });
+    expect(compilerPolicy('exarchos-prepare-8-vcs')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: false, workflowStages: false });
+    expect(compilerPolicy('exarchos-prepare-9')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true, workflowStages: false });
+    expect(compilerPolicy('exarchos-prepare-10')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true, workflowStages: true });
+    for (const version of ['exarchos-prepare-7', 'exarchos-prepare-11', 'exarchos-prepare-99']) {
+      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: true, stages: false, workflowStages: false });
     }
     for (const version of ['capsule-compiler-0', 'exarchos-prepare-5', 'exarchos-prepare-6', 'exarchos-prepare-8-other', 'new-compiler', '']) {
-      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false });
+      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false, workflowStages: false });
     }
-    expect(compilerPolicy(undefined)).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false });
+    expect(compilerPolicy(undefined)).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false, workflowStages: false });
+  });
+
+  /** The schema takes an empty task list and an empty result list, and only a compiler 10 capsule with no task stage passes the reference pass with them. */
+  it('CompilerPolicy_OnlyCompilerTenHasNoTask', () => {
+    const base = named('exarchos-prepare-8-vcs', true);
+    const empty = ExarchosCapsuleV1Schema.parse({ ...base, graph: { ...base.graph, tasks: [], dependencies: [], joins: [] },
+      contracts: { ...base.contracts, taskResults: {} },
+      settlementContract: { ...base.settlementContract, requiredResults: [], taskVerification: {} } });
+    expect(resolveCapsuleReferences(empty).violations.map((v) => v.message))
+      .toContain('Only a compiler 10 capsule with no task stage has no task and requires no result.');
   });
 
   /** The term is a full local branch ref. A short name, a remote ref, a range and a revision expression are refused by the schema pattern. */
@@ -496,6 +510,51 @@ describe('compiler 8-vcs integration term', () => {
       const parsed = ExarchosCapsuleV1Schema.safeParse({ ...base, settlementContract: { ...base.settlementContract, integration: { ref } } });
       expect(parsed.success, ref).toBe(false);
     }
+  });
+});
+
+/**
+ * Compiler 10 lists the stage path of the workflow. The first stage holds the tasks or is a document stage, and a boundary stage is last.
+ * A document capsule holds no task and pins no integration ref.
+ */
+describe('compiler 10 stage list', () => {
+  const integration = { ref: 'refs/heads/integration' };
+  const capsuleOf = (stages: readonly Record<string, unknown>[], kind: string, taskCount: number): ExarchosCapsuleV1 => {
+    const base = baseValidCapsule();
+    const step = String(stages[0]?.stepId ?? 'implementing');
+    const tasks = base.graph.tasks.slice(0, taskCount).map((task) => ({ ...task, stepId: step, stage: { kind, stepId: step } }));
+    const ids = new Set(tasks.map((task) => task.taskId));
+    return ExarchosCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: 'exarchos-prepare-10' },
+      graph: { ...base.graph, tasks, dependencies: base.graph.dependencies.filter((edge) => ids.has(edge.from) && ids.has(edge.to)),
+        joins: base.graph.joins.filter((join) => join.waitsFor.every((id) => ids.has(id))), stages },
+      contracts: { ...base.contracts, taskResults: Object.fromEntries(Object.entries(base.contracts.taskResults).filter(([id]) => ids.has(id))) },
+      settlementContract: { ...base.settlementContract, requiredResults: [...ids],
+        taskVerification: Object.fromEntries(Object.entries(base.settlementContract.taskVerification ?? {}).filter(([id]) => ids.has(id))),
+        ...(taskCount > 0 ? { integration } : {}) } });
+  };
+  const stageFindings = (capsule: ExarchosCapsuleV1): string[] =>
+    resolveCapsuleReferences(capsule).violations.filter((v) => v.at.startsWith('graph.stages')
+      || (v.at === 'graph.tasks' && v.message.startsWith('A task batch holds'))
+      || v.at === 'settlementContract.integration').map((v) => v.message).sort();
+  const single = { kind: 'single-agent', stageId: 'implementing', stepId: 'implementing' };
+  const verify = { kind: 'verify', stageId: 'validate', stepId: 'validate' };
+  const boundary = { kind: 'boundary', stageId: 'synthesize', stepId: 'synthesize' };
+  const gathering = { kind: 'document', stageId: 'gathering', stepId: 'gathering', fact: 'artifacts.sources' };
+  const report = { kind: 'document', stageId: 'synthesizing', stepId: 'synthesizing', fact: 'artifacts.report' };
+
+  /** A single-agent path with one task and a document path with no task pass the stage rules. */
+  it('WorkflowStages_SingleAgentAndDocumentPaths_Pass', () => {
+    expect(stageFindings(capsuleOf([single, verify, boundary], 'single-agent', 1))).toEqual([]);
+    expect(stageFindings(capsuleOf([gathering, report], 'task-batch', 0))).toEqual([]);
+  });
+
+  /** A boundary that is not last, a later task stage and a task count that the first stage does not take are each refused. */
+  it('WorkflowStages_BadPaths_AreRefused', () => {
+    const order = 'The stages are one first stage that is a task batch, a single-agent stage or a document stage, then the later stages, with a boundary stage last.';
+    expect(stageFindings(capsuleOf([single, boundary, verify], 'single-agent', 1))).toContain(order);
+    expect(stageFindings(capsuleOf([verify, single], 'single-agent', 1))).toContain(order);
+    expect(stageFindings(capsuleOf([single, verify], 'single-agent', 2)))
+      .toContain('A task batch holds at least one task, a single-agent stage holds one task, and a document stage holds none.');
   });
 });
 
@@ -531,7 +590,7 @@ describe('compiler 9 stage list', () => {
   /** Each earlier compiler refuses a stage list. */
   it('Stages_EarlierCompilersRefuseTheList', () => {
     for (const version of ['exarchos-prepare-8', 'exarchos-prepare-8-vcs', 'capsule-compiler-0']) {
-      expect(stageFindings(staged(version, full)), version).toContain('Only compiler 9 lists the stages.');
+      expect(stageFindings(staged(version, full)), version).toContain('Only compiler 9 and compiler 10 list the stages.');
     }
   });
 
@@ -555,6 +614,6 @@ describe('compiler 9 stage list', () => {
     expect(stageFindings(staged('exarchos-prepare-9', [full[0] ?? {}, { ...full[1], reviewContext: { ...review, invariantIds: ['INV-404'] } }])))
       .toContain('A review invariant names an invariant of the authority.');
     expect(stageFindings(staged('exarchos-prepare-9', [{ ...full[0], stageId: 'build', stepId: 'build' }])))
-      .toContain('The task-batch stage names the stage of each task.');
+      .toContain('The task stage names the stage of each task.');
   });
 });

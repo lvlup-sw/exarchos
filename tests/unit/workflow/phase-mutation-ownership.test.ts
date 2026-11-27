@@ -60,6 +60,7 @@ const BOOTSTRAP_PLANNER_IMPORTS: ReadonlySet<string> = new Set([
   '../plan-depth-policy.js',
   './plan-checks.js',
   './validate.js',
+  './workflow-facts.js',
 ]);
 
 /** Report runtime imports outside the bootstrap row construction boundary. */

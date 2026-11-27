@@ -110,8 +110,8 @@ describe('bootstrap prefix routing', () => {
     expectRefusal(prefixInput('release-check', userPrefix(['SYNTHESIZE'])), 'PHASE_NOT_PREPARABLE');
   });
 
-  it('Bootstrap_SingleAgentImplement_Refuses', () => {
-    expectRefusal(prefixInput('oneshot', builtInDefinition('oneshot')), 'PHASE_NOT_PREPARABLE');
+  it('Bootstrap_SingleAgentImplement_StopsAtTheFirstStage', () => {
+    expect(planBootstrapPrefix(prefixInput('oneshot', builtInDefinition('oneshot')))).toMatchObject({ ok: true, phase: 'implementing' });
   });
 
   it('Bootstrap_SkipRemovesApproval_Refuses', () => {
