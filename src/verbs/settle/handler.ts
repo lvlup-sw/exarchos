@@ -1917,6 +1917,9 @@ function plannedEventOf(streamId: string, sequence: number, timestamp: string, r
  *
  * The walk never takes a route edge. A corrective judgement whose only unresolved entries are stages still walks the task-batch hop.
  * Thus a NEEDS_FIXES critic leaves the phase at the critic step. Each move joins the current coordinate and the target's frozen gate floor.
+ *
+ * The stored order is not the decision order. The commit stores the hop rows first and the record last, because replay and standing find the record at the tail sequence.
+ * A replay that checks each stored transition against the rows before it must read the record of the same transaction first.
  */
 function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   const { call, outcome, revised, events, version, judgement } = input;
