@@ -551,4 +551,16 @@ describe('compiler 8-vcs settlement', () => {
     expect(await f.settle(['root'], 'restart')).toEqual(recovered);
     expect(await f.suiteTips()).toEqual([tip, tip]);
   }, 120000);
+
+  /** A critic claim on a compiler 8-vcs capsule refuses before any claim row, segment, suite run or record. */
+  it('SettleIntegration_ACriticClaimOnCompilerEightVcs_RefusesBeforeAnyClaim', async () => {
+    const f = await fixture({ root: [] });
+    const tip = await f.land('root');
+    const before = await f.rows();
+    const refused = await f.settle(['root'], 'critic', { critic: { stageId: 'review', reviewedTip: tip, high: 0, medium: 0, low: 0 } });
+    expect(refused, JSON.stringify(refused)).toMatchObject({ success: false, error: { code: 'CRITIC_UNSUPPORTED' } });
+    expect(await f.rows()).toEqual(before);
+    expect(await f.suiteTips()).toEqual([]);
+    expect(f.backend().lookupOperationClaim(settlementClaimKey(f.stream, { ...f.capsule.identity, batchId: 'critic' }))).toBeUndefined();
+  }, 120000);
 });

@@ -159,7 +159,10 @@ function settleHops(rows: readonly { readonly type: string; readonly data?: unkn
 }
 
 describe('the two-call feature workflow', () => {
-  /** Prepare then settle (every task and the critic claim) reaches completed with two Exarchos calls and no transition call. */
+  /**
+   * Prepare then settle (every task and the critic claim) reaches completed with two Exarchos calls and no transition call.
+   * A retry of the batch replays its receipt, and the same batch with another critic claim is a different request.
+   */
   it('TwoCallFeature_PrepareThenSettle_ReachesCompleted', async () => {
     const f = await fixture(['alpha', 'beta']);
     expect(f.capsule.provenance.compilerVersion).toBe('exarchos-prepare-9');
@@ -175,6 +178,11 @@ describe('the two-call feature workflow', () => {
         { from: 'delegate', to: 'review' }, { from: 'review', to: 'synthesize' }, { from: 'synthesize', to: 'completed' }] } });
     expect(f.calls).toEqual({ prepare: 1, settle: 1 });
     const rows = await f.rows();
+    const replay = await f.settle(['alpha', 'beta'], 'all', critic(tip));
+    expect(replay).toEqual(result);
+    expect(await f.rows()).toEqual(rows);
+    const other = await f.settle(['alpha', 'beta'], 'all', critic(tip, { low: 4 }));
+    expect(other).toMatchObject({ success: false, error: { code: 'OPERATION_DIGEST_MISMATCH' } });
     expect(settleHops(rows)).toEqual(['delegate->review', 'review->synthesize', 'synthesize->completed']);
     expect(settleHops(rows.slice(bootstrapRows))).toHaveLength(rows.slice(bootstrapRows).filter(row => row.type === 'workflow.transition').length);
     expect(await f.phase()).toBe('completed');
