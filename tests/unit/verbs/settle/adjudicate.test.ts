@@ -160,7 +160,7 @@ function withCriticStage(capsule: ExarchosCapsuleV1): ExarchosCapsuleV1 {
   };
 }
 
-/** The final-pass context of a critic case: the required task verified, and the critic claim judged at the observed tip, or at no tip for `null`. */
+/** The final-pass context of a critic case: the required task is verified, and the critic claim is judged at the tip. `null` gives no tip. */
 function criticAtTip(critic: CriticClaim, criticTip: string | null = OBSERVED_TIP): AdjudicationContext {
   return {
     evidenceResolves: () => true,
@@ -440,9 +440,10 @@ describe('settlement adjudication', () => {
 
   /**
    * The class table holds each declared kind and no other key. One kind is stale, and two hold: a deviation and a blocked critic.
-   * Seven leave a task or a stage unresolved: a failed verification, one for each status of an incomplete
-   * claim, a claimed worktree out of scope, a stale critic tip and a critic that needs fixes. Each other kind refuses the batch.
-   * So ten kinds do not refuse.
+   * Each other kind refuses the batch, so ten kinds do not refuse.
+   *
+   * Seven leave a task or a stage unresolved. The first is a failed verification, and three more are the statuses of an incomplete claim.
+   * The last three are a claimed worktree out of scope, a stale critic tip and a critic that needs fixes.
    */
   it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheTenThatDoNotRefuse', () => {
     expect(Object.keys(SETTLEMENT_FINDING_CLASSES).sort()).toEqual([...SETTLEMENT_FINDING_KINDS].sort());

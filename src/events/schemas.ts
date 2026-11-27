@@ -3179,8 +3179,8 @@ export const SettlementRecordedRationale = z
   .strict();
 
 /**
- * The critic verdict on a settlement record: the critic step, the verdict, the integration tip it judged,
- * and the pass state of each review dimension that the critic claim names.
+ * The critic verdict on a settlement record: the critic step, the verdict and the integration tip that it judged.
+ * It also holds the pass state of each review dimension that the critic claim names.
  */
 export const SettlementCriticVerdict = z
   .object({

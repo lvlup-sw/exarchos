@@ -2,6 +2,7 @@
  * The critic segment of a compiler 9 settlement. Settle runs the leaves of the critic-stage runbook in order, at the tip that the integration gate observed.
  * The security scan is advisory. The invariant leaf evaluates the pinned check-mode trees on the diff from the capsule base to the tip.
  * The review verdict leaf applies the review verdict rule to the claim counts. The first failed stop leaf ends the segment.
+ *
  * The segment appends no row. Its outcome goes into the judgement inputs, so the commit judges again with the same outcome.
  */
 
@@ -29,7 +30,7 @@ export interface CriticSegmentOutcome {
   readonly message?: string;
 }
 
-/** The inputs of one critic segment run. A diff that settle could not read is `undefined`, and the invariant leaf fails closed. */
+/** The inputs of one critic segment run. A diff that settle did not read is `undefined`, and the invariant leaf fails closed. */
 export interface CriticSegmentInput {
   readonly claim: CriticClaim;
   readonly tip: string;

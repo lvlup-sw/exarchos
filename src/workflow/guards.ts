@@ -778,7 +778,8 @@ export const guards = {
 
   /**
    * Pass when a settlement judged the synthesis boundary. Only settle writes `synthesis.boundaryReached`, through the boundary field of `execution.settled`.
-   * The fact holds when every capsule task has accepted standing, the integration ref contains each accepted head, the suite passes and the critic approves at the tip.
+   * The fact holds when every capsule task is accepted and the integration ref contains each accepted head.
+   * The suite must also pass, and the critic must approve, at the tip.
    */
   synthesisBoundary: {
     id: 'synthesis-boundary',

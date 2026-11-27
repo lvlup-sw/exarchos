@@ -2,6 +2,7 @@
  * The critic stage of a settlement. A compiler 9 capsule names one critic stage, and one critic claim of a batch judges it.
  * The verdict comes from the review verdict rule over the claim counts, at the integration tip that settle observes.
  * A claim for another tip is stale. NEEDS_FIXES leaves the stage unresolved, and a blocked reason holds the batch.
+ *
  * The module reads no store and no clock. The adjudication runs it on each pass.
  */
 

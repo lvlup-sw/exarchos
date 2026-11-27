@@ -1695,12 +1695,13 @@ type IntegrationGate =
  * Judge the integration tip of a compiler 8-vcs or compiler 9 adjudication that accepts at least one task or carries a critic claim.
  * More than 64 heads refuse before any read. Then the gate observes the tip of the pinned ref and the ancestry of each accepted head.
  * An unmerged head or an unresolved suite gives the failure from that observation, with no suite run and no binding.
- * A resolved suite runs one integration attempt for the same tip in the local executor. Only its terminal observation gives a verdict.
+ * A resolved suite runs one integration attempt for the same tip in the local executor.
  *
- * Right before the commit, the gate observes the tip and the heads again and reads the binding again.
+ * Only the terminal observation of the attempt gives a verdict. Right before the commit, the gate observes the tip and the heads again and reads the binding again.
  * A moved ref commits nothing and starts one fresh attempt, also when the move stopped the attempt. A second move in the call refuses as a pending result.
  * The result goes into the judgement inputs, so the commit judges again with the same input. The record goes into the bundle.
- * A compiler 9 gate also puts the observed tip and the suite evidence into the inputs. The critic and the boundary are judged there.
+ *
+ * A compiler 9 gate also puts the observed tip, the suite evidence and the critic segment into the inputs. The critic and the boundary are judged there.
  */
 async function integrationGate(call: SettlementCall, judgement: SettlementJudgement): Promise<IntegrationGate> {
   const capsule = call.namedAuthority.capsule;
@@ -1912,9 +1913,10 @@ function plannedEventOf(streamId: string, sequence: number, timestamp: string, r
  *
  * A compiler 8 commit takes one plain explicit edge. A compiler 9 commit walks: it decides, adds the rows of the move to the in-memory fold,
  * and decides again. The fold starts with the record of the commit. The first hop starts at a step whose stage this batch judged.
- * The walk stops at a step whose stage this batch did not judge, or after one hop for each stage of the capsule. It never takes a route edge.
- * A corrective judgement whose only unresolved entries are stages still walks the task-batch hop, so a NEEDS_FIXES critic leaves the phase at the critic step.
- * Each move joins the current coordinate and the target's frozen gate floor.
+ * The walk stops at a step whose stage this batch did not judge, or after one hop for each stage of the capsule.
+ *
+ * The walk never takes a route edge. A corrective judgement whose only unresolved entries are stages still walks the task-batch hop.
+ * Thus a NEEDS_FIXES critic leaves the phase at the critic step. Each move joins the current coordinate and the target's frozen gate floor.
  */
 function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   const { call, outcome, revised, events, version, judgement } = input;

@@ -191,9 +191,11 @@ function findDependencyCycles(
 const STAGE_ORDER: Readonly<Record<'task-batch' | 'critic' | 'boundary', number>> = { 'task-batch': 0, critic: 1, boundary: 2 };
 
 /**
- * The rules of a stage list. The list has exactly one task-batch stage, and it is first. At most one critic stage follows it.
- * At most one boundary stage follows the critic stage. Each stage id equals its step id and names no task.
- * The task-batch stage names the stage of each task. Each invariant of a review context names an invariant of the authority.
+ * The rules of a stage list. The list has exactly one task-batch stage, and it is first.
+ * At most one critic stage follows it, and at most one boundary stage follows the critic stage.
+ *
+ * Each stage id equals its step id and names no task. The task-batch stage names the stage of each task.
+ * Each invariant of a review context names an invariant of the authority.
  */
 function stageSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[] {
   const stages = capsule.graph.stages;
