@@ -197,6 +197,9 @@ const CASES: readonly AdjudicationCase[] = [
     [passingClaim()], withCriticStage, undefined, criticAtTip(approving({ reviewedTip: 'b'.repeat(40) }))),
   bend('a critic claim with a HIGH finding', 'critic-needs-fixes', 'unresolved', 'critic.high',
     [passingClaim()], withCriticStage, undefined, criticAtTip(approving({ high: 1 }))),
+  bend('a critic claim at an integration tip whose suite failed', 'critic-integration-failed', 'unresolved', 'settlementContract.integration.ref',
+    [passingClaim()], withCriticStage, undefined,
+    { ...criticAtTip(approving()), integrationFailure: { ref: 'refs/heads/integration', message: 'the integration suite failed' } }),
   bend('a claim for a task the graph does not declare', 'unknown-task', 'refuse', 'claims[1].taskId', [
     passingClaim(),
     { taskId: 'task-ghost', fields: {}, evidence: [] },
@@ -440,12 +443,12 @@ describe('settlement adjudication', () => {
 
   /**
    * The class table holds each declared kind and no other key. One kind is stale, and two hold: a deviation and a blocked critic.
-   * Each other kind refuses the batch, so ten kinds do not refuse.
+   * Each other kind refuses the batch, so eleven kinds do not refuse.
    *
-   * Seven leave a task or a stage unresolved. The first is a failed verification, and three more are the statuses of an incomplete claim.
-   * The last three are a claimed worktree out of scope, a stale critic tip and a critic that needs fixes.
+   * Eight leave a task or a stage unresolved. The first is a failed verification, and three more are the statuses of an incomplete claim.
+   * The last four are a claimed worktree out of scope, a stale critic tip, a critic that needs fixes and a critic at a failed integration tip.
    */
-  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheTenThatDoNotRefuse', () => {
+  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheElevenThatDoNotRefuse', () => {
     expect(Object.keys(SETTLEMENT_FINDING_CLASSES).sort()).toEqual([...SETTLEMENT_FINDING_KINDS].sort());
     const kindsOf = (findingClass: SettlementFindingClass): SettlementFindingKind[] =>
       SETTLEMENT_FINDING_KINDS.filter((kind) => SETTLEMENT_FINDING_CLASSES[kind] === findingClass);
@@ -459,8 +462,9 @@ describe('settlement adjudication', () => {
       'worktree-out-of-scope',
       'critic-stale-tip',
       'critic-needs-fixes',
+      'critic-integration-failed',
     ]);
-    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 10);
+    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 11);
   });
 
   /** The six outcome names. The first three are the names that stored rows, bundles and claims carry. */
@@ -1643,7 +1647,7 @@ describe('the findings that stop verification', () => {
     },
   );
 
-  /** Each declared kind but the seven that leave a task or a stage unresolved stops verification. */
+  /** Each declared kind but the eight that leave a task or a stage unresolved stops verification. */
   it('VerificationRuns_ForEachDeclaredKind_IsTrueOnlyForAKindThatLeavesATaskUnresolved', () => {
     const letsItRun = SETTLEMENT_FINDING_KINDS.filter((kind) => verificationRuns([finding(kind)]));
     expect(letsItRun).toEqual([
@@ -1654,6 +1658,7 @@ describe('the findings that stop verification', () => {
       'worktree-out-of-scope',
       'critic-stale-tip',
       'critic-needs-fixes',
+      'critic-integration-failed',
     ]);
   });
 

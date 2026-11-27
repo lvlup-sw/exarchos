@@ -250,10 +250,36 @@ describe('the two-call feature workflow', () => {
     const red = await g.commitOnIntegration('FAIL');
     const failed = await g.settle(['alpha'], 'red', critic(red));
     expect(failed.success, JSON.stringify(failed)).toBe(true);
-    expect(failed.data).toMatchObject({ acceptedTasks: [], findings: [{ kind: 'verification-failed', subject: 'alpha' }] });
+    expect(failed.data).toMatchObject({ acceptedTasks: [], findings: [{ kind: 'verification-failed', subject: 'alpha' },
+      { kind: 'critic-integration-failed', subject: 'review' }] });
     expect(failed.data).not.toHaveProperty('boundary');
+    expect(failed.data).not.toHaveProperty('critic');
     expect(await g.phase()).toBe('delegate');
+    expect(foldWorkflowState(await g.rows()).reviews).not.toHaveProperty('review');
   }, 240000);
+
+  /**
+   * A fix commit that turns the suite red gives the critic no green tip. A critic-only batch at that tip gets no APPROVED verdict.
+   * The critic stage stays unresolved, the phase stays at review, and the receipt names the red suite.
+   */
+  it('TwoCallFeature_NeedsFixesThenRedFixCommit_StaysAtReview', async () => {
+    const f = await fixture(['alpha']);
+    const tip = await f.land('alpha');
+    const first = await f.settle(['alpha'], 'first', critic(tip, { high: 2 }));
+    expect(first.success, JSON.stringify(first)).toBe(true);
+    expect(await f.phase()).toBe('review');
+    const red = await f.commitOnIntegration('FAIL');
+    const second = await f.settle([], 'critic-red', critic(red));
+    expect(second.success, JSON.stringify(second)).toBe(true);
+    expect(second.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: [],
+      unresolved: [{ taskId: 'review', cause: 'critic-integration-failed' }], findings: [{ kind: 'critic-integration-failed', subject: 'review' }] });
+    expect(second.data).not.toHaveProperty('critic');
+    expect(second.data).not.toHaveProperty('boundary');
+    expect(await f.phase()).toBe('review');
+    const state = foldWorkflowState(await f.rows());
+    expect(state.reviews.review?.status).toBe('failed');
+    expect(state.synthesis.boundaryReached).not.toBe(true);
+  }, 180000);
 
   /** A ref that moves during the suite gives a fresh attempt at the new tip, so the critic claim for the first tip is stale. */
   it('TwoCallFeature_MovedRef_MakesTheCriticStale', async () => {

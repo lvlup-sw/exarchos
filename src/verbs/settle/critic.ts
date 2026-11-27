@@ -8,7 +8,7 @@
 
 import type { CapsuleStage, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { computeVerdict, type ReviewVerdict } from '../review/verdict-rule.js';
-import type { SettlementFinding } from './adjudicate.js';
+import type { IntegrationFailure, SettlementFinding } from './adjudicate.js';
 
 /** The result of one review dimension, as a critic claim states it. */
 export interface CriticDimensionResult {
@@ -98,6 +98,7 @@ function dimensionsOf(claim: CriticClaim): Readonly<Record<string, boolean>> | u
 /**
  * The findings and the judgement of the final pass for a critic claim at the observed integration tip.
  * A claim for an unknown stage or with a blocked reason gets no final finding, because the shape pass gave one.
+ * A failed integration tip leaves the stage unresolved with no judgement, because the critic is judged only at a green tip that holds each accepted head.
  * A claim for another tip, or with no observed tip, is stale and leaves the stage unresolved with no judgement.
  * NEEDS_FIXES leaves the stage unresolved and keeps its judgement, so the fold records the failed review.
  * A critic segment for the same tip whose invariant leaf failed gives NEEDS_FIXES, whatever the counts of the claim.
@@ -107,9 +108,21 @@ export function judgeCritic(
   claim: CriticClaim,
   tip: string | undefined,
   segment?: CriticSegmentOutcome,
+  integrationFailure?: IntegrationFailure,
 ): { readonly findings: SettlementFinding[]; readonly judgement?: CriticJudgement } {
   const stage = criticStageOf(capsule, claim.stageId);
   if (stage === undefined || claim.blockedReason !== undefined) return { findings: [] };
+  if (integrationFailure !== undefined) {
+    return {
+      findings: [{
+        kind: 'critic-integration-failed',
+        subject: stage.stageId,
+        at: 'settlementContract.integration.ref',
+        message: `the integration ref ${integrationFailure.ref} gives the critic stage ${JSON.stringify(stage.stageId)} no green tip to judge: ` +
+          `${integrationFailure.message}. Land the fixes on the integration ref and claim the critic again`,
+      }],
+    };
+  }
   if (tip === undefined || claim.reviewedTip !== tip) {
     return {
       findings: [{

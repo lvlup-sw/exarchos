@@ -44,6 +44,7 @@ export const SETTLEMENT_FINDING_KINDS = [
   'critic-blocked',
   'critic-stale-tip',
   'critic-needs-fixes',
+  'critic-integration-failed',
 ] as const;
 
 /** What adjudication found wrong with one claim, one task, or one deviation. */
@@ -67,7 +68,7 @@ export type SettlementFindingClass = 'stale' | 'refuse' | 'hold' | 'unresolved';
  * A claim that reports its task as not completed also leaves the task unresolved.
  * So does a claimed worktree outside the scope that the capsule pins, because its recovery is a correction of that task.
  * A critic claim for a stage that the capsule does not name refuses the batch, and a blocked critic holds it.
- * A stale critic tip and a NEEDS_FIXES verdict leave the critic stage unresolved, with the stage id as the subject.
+ * A stale critic tip, a NEEDS_FIXES verdict and a failed integration tip leave the critic stage unresolved, with the stage id as the subject.
  */
 export const SETTLEMENT_FINDING_CLASSES = Object.freeze({
   'unknown-task': 'refuse',
@@ -95,6 +96,7 @@ export const SETTLEMENT_FINDING_CLASSES = Object.freeze({
   'critic-blocked': 'hold',
   'critic-stale-tip': 'unresolved',
   'critic-needs-fixes': 'unresolved',
+  'critic-integration-failed': 'unresolved',
 } satisfies Record<SettlementFindingKind, SettlementFindingClass>);
 
 /** The finding kinds that the class table puts in one of the given classes. */
@@ -500,6 +502,7 @@ export interface AdjudicationContext {
    * The failure of the integration tip. Only the final pass reads it, with `verification`.
    * Each claim that passes its other checks then gets a `verification-failed` finding, so the batch accepts no task.
    * The subject of the finding stays the task id, and the message names the integration ref.
+   * A critic claim then gets a `critic-integration-failed` finding and no judgement.
    */
   readonly integrationFailure?: IntegrationFailure;
   /** The critic claim of the batch. Each pass judges its shape, and the final pass judges its verdict at `criticTip`. */
@@ -1003,7 +1006,7 @@ export function adjudicateSettlement(
   if (context.critic !== undefined) {
     findings.push(...criticShapeFindings(capsule, context.critic));
     if (context.verification !== undefined) {
-      const judged = judgeCritic(capsule, context.critic, context.criticTip, context.criticSegment);
+      const judged = judgeCritic(capsule, context.critic, context.criticTip, context.criticSegment, context.integrationFailure);
       findings.push(...judged.findings);
       critic = judged.judgement;
     }
