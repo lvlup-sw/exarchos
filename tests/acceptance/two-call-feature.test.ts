@@ -224,7 +224,10 @@ describe('the two-call feature workflow', () => {
     expect(await f.phase()).toBe('review');
   }, 180000);
 
-  /** A blocked critic holds the batch before verification, so nothing is accepted and the phase stays at delegate. */
+  /**
+   * A blocked critic holds the batch before verification, so nothing is accepted and the phase stays at delegate.
+   * The held batch is a dead hold with no pending deviation. A fresh batch that claims the tasks and the critic again completes the workflow.
+   */
   it('TwoCallFeature_BlockedCritic_HoldsTheBatch', async () => {
     const f = await fixture(['alpha']);
     const tip = await f.land('alpha');
@@ -233,6 +236,11 @@ describe('the two-call feature workflow', () => {
     expect(result.data).toMatchObject({ outcome: 'deviation-pending', acceptedTasks: ['alpha'], findings: [{ kind: 'critic-blocked' }] });
     expect(await f.phase()).toBe('delegate');
     expect(await f.suiteTips()).toEqual([]);
+    const fresh = await f.settle(['alpha'], 'after-blocked', critic(tip));
+    expect(fresh.success, JSON.stringify(fresh)).toBe(true);
+    expect(fresh.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['alpha'], critic: { verdict: 'APPROVED', tip },
+      boundary: { tip }, phaseMove: { kind: 'moved', from: 'delegate', to: 'completed' } });
+    expect(await f.phase()).toBe('completed');
   }, 180000);
 
   /** A task head that the tip does not contain, and a red suite, each leave the boundary unreached and the tasks unaccepted. */
