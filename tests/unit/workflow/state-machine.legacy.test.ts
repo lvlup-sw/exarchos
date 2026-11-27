@@ -104,7 +104,7 @@ describe('HSM State Definitions', () => {
         (t) => t.from === 'synthesize' && t.to === 'completed'
       );
       expect(synthesizeToCompleted).toBeDefined();
-      expect(synthesizeToCompleted!.guard!.id).toBe('pr-url-exists');
+      expect(synthesizeToCompleted!.guard!.id).toBe('synthesis-boundary');
 
       const blockedToDelegate = transitions.find(
         (t) => t.from === 'blocked' && t.to === 'delegate'
@@ -1683,7 +1683,7 @@ describe('getValidTransitions guard metadata', () => {
 
 describe('Guard edge cases', () => {
   it('prUrlExists guard checks synthesis.prUrl', () => {
-    const hsm = getHSMDefinition('feature');
+    const hsm = getHSMDefinition('debug');
     const state: Record<string, unknown> = {
       phase: 'synthesize',
       synthesis: { prUrl: 'https://github.com/org/repo/pull/1' },
@@ -1696,7 +1696,7 @@ describe('Guard edge cases', () => {
   });
 
   it('prUrlExists guard checks artifacts.pr as fallback', () => {
-    const hsm = getHSMDefinition('feature');
+    const hsm = getHSMDefinition('debug');
     const state: Record<string, unknown> = {
       phase: 'synthesize',
       artifacts: { pr: 'https://github.com/org/repo/pull/1' },
@@ -2437,12 +2437,11 @@ describe('universal cleanup transition', () => {
     expect(result.success).toBe(false);
   });
 
-  it('should still allow normal synthesize to completed via prUrlExists', () => {
+  it('should still allow normal synthesize to completed via the synthesis boundary', () => {
     const hsm = getHSMDefinition('feature');
     const state = {
       phase: 'synthesize',
-      synthesis: { prUrl: 'https://github.com/test/pr/1' },
-      artifacts: { pr: 'https://github.com/test/pr/1' },
+      synthesis: { boundaryReached: true },
       _events: [],
       _history: {},
     };

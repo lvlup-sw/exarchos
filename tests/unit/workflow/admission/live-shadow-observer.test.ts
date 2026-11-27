@@ -686,7 +686,7 @@ const COVERING_EDGES: ReadonlyArray<{
   },
   {
     edge: { workflowType: 'feature', fromPhase: 'synthesize', toPhase: 'completed' },
-    state: { synthesis: { prUrl: 'https://example.invalid/pr/1' } },
+    state: { synthesis: { boundaryReached: true } },
   },
   {
     edge: { workflowType: 'debug', fromPhase: 'triage', toPhase: 'investigate' },
