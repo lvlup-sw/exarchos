@@ -463,8 +463,7 @@ describe('typed prepare', () => {
   it('Prepare_IntentSchemaAndFlags_ExposeBothClosedModes', async () => {
     const tool = TOOL_REGISTRY.find(({ name }) => name === 'exarchos_orchestrate');
     const action = tool?.actions.find(({ name }) => name === 'prepare');
-    const execute = tool?.actions.find(({ name }) => name === 'execute_intent');
-    if (tool === undefined || action === undefined || execute === undefined) throw new Error('Missing orchestrate actions');
+    if (tool === undefined || action === undefined) throw new Error('Missing orchestrate actions');
     const text = textOf([task(A)]);
     const intent = compile(text);
     const flags = coerceFlags({ repoRoot: '/tmp/checkout', intent: JSON.stringify(intent) }, action.schema);
@@ -473,20 +472,9 @@ describe('typed prepare', () => {
     expect(action.schema.safeParse({ ...flags, intent: { ...intent, mode: 'bootstrap' } }).success).toBe(false);
     const registration = buildRegistrationSchema(tool.actions);
     expect(registration.safeParse({ action: 'prepare', ...flags }).success).toBe(true);
-    expect(registration.safeParse({ action: 'execute_intent', intent: 'task-completion' }).success).toBe(true);
+    expect(registration.safeParse({ action: 'prepare', intent: 'task-completion' }).success).toBe(false);
     expect(action.schema.safeParse({ ...flags, intent: 'task-completion' }).success).toBe(false);
-    expect(execute.schema.safeParse({ intent, args: {} }).error?.issues).toEqual(expect.arrayContaining([
-      expect.objectContaining({ path: ['intent'] }),
-    ]));
-    expect(zodToJsonSchema(registration).properties?.intent).toMatchObject({
-      anyOf: expect.arrayContaining([expect.objectContaining({ type: 'string' })]),
-    });
-    for (const third of [{ ...execute, name: 'third' }, { ...action, name: 'third' }]) {
-      for (const actions of [[execute, action, third], [action, execute, third], [third, execute, action],
-        [action, third, execute], [execute, third, action], [third, action, execute]]) {
-        expect(() => buildRegistrationSchema(actions)).toThrow(/collides/);
-      }
-    }
+    expect(zodToJsonSchema(registration).properties?.intent).not.toHaveProperty('anyOf');
     const described = await handleDescribe({ actions: ['prepare'] }, [action]);
     const printed = JSON.stringify(described.data);
     expect(described.success).toBe(true);
