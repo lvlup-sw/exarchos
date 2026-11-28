@@ -7,7 +7,7 @@
     "testFiles": 1177,
     "parsedFiles": 1133,
     "shellFiles": 44,
-    "cases": 12852,
+    "cases": 12854,
     "dynamicTitles": 268,
     "unparseableFiles": 0
   },
@@ -39917,6 +39917,16 @@
         {
           "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
           "name": "handleViewDelegationTimeline_WithCorrelationIdFilter_ReturnsOnlyMatchingEvents",
+          "dynamic": false
+        },
+        {
+          "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
+          "name": "handleViewDelegationTimeline_NoArgsInsideDispatch_DefaultsToCtxCorrelationId",
+          "dynamic": false
+        },
+        {
+          "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
+          "name": "handleViewDelegationTimeline_ExplicitOperationIdInsideDispatch_DoesNotInheritCorrelation",
           "dynamic": false
         },
         {
