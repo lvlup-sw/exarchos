@@ -91,7 +91,8 @@ describe('packaged-proof denominators are derived from the live registry', () =>
   /**
    * The `actions` denominator is every registered action. The error families are the failure
    * layers, and the effect families are the effect-ledger classes that a rule owns: filesystem and process. Each dimension is
-   * non-empty, because an empty dimension reads as full coverage and hides a gap.
+   * non-empty, because an empty dimension reads as full coverage and hides a gap. The presentation aliases are the one
+   * exception: no kept action declares a CLI alias since the pipeline view retired, so that set is empty and pinned.
    */
   it('Denominators_MatchLiveRegistryCounts', () => {
     const d = derivePackagedDenominators();
@@ -104,8 +105,10 @@ describe('packaged-proof denominators are derived from the live registry', () =>
     expect(d.effectFamilies).toEqual(['filesystem', 'process']);
 
     for (const dim of COVERAGE_DIMENSIONS) {
+      if (dim === 'presentationAliases') continue;
       expect(d[dim].length, `dimension ${dim} must be non-empty`).toBeGreaterThan(0);
     }
+    expect(d.presentationAliases).toEqual([]);
   });
 
   /**
@@ -135,7 +138,7 @@ describe('packaged-proof denominators are derived from the live registry', () =>
   });
 
   /**
-   * `get` is the `status` alias on tool `wf`, `pipeline` is `ls`, and `ps` is a top-level verb. An
+   * `inspect` is the top-level `describe` verb and `export` is the top-level `export` verb. An
    * action without an alias keeps its own name as the subcommand.
    */
   it('CliPlan_ResolvesAliasAndTopLevelSubcommandNames', () => {
@@ -143,8 +146,9 @@ describe('packaged-proof denominators are derived from the live registry', () =>
     const byId = new Map(plan.map((p) => [p.actionId, p]));
 
     expect(byId.get('exarchos_workflow.feedback')?.toolCliName).toBe('wf');
-    expect(byId.get('exarchos_view.pipeline')?.actionCliName).toBe('ls');
-    expect(byId.get('exarchos_view.ps')?.topLevel).toBe('ps');
+    expect(byId.get('exarchos_view.inspect')?.topLevel).toBe('describe');
+    expect(byId.get('exarchos_view.export')?.topLevel).toBe('export');
+    expect(byId.has('exarchos_view.pipeline')).toBe(false);
     expect(byId.get('exarchos_orchestrate.doctor')?.actionCliName).toBe('doctor');
   });
 });
@@ -293,9 +297,12 @@ describe('error family exit-code mapping', () => {
     expect(expectedExitForCode(undefined)).toBe(CONTRACT_EXIT_CODES.SUCCESS);
   });
 
-  it('BoundedWaitCodes_CarryTheirSpecialisedExitCodes', () => {
-    expect(expectedExitForCode('WAIT_TIMEOUT')).toBe(CONTRACT_EXIT_CODES.WAIT_TIMEOUT);
-    expect(expectedExitForCode('WAIT_FAILED')).toBe(CONTRACT_EXIT_CODES.WAIT_FAILED);
+  /** The wait exit codes left with the wait view, so its old codes take the handler exit. */
+  it('RetiredWaitCodes_FallBackToTheHandlerExit', () => {
+    expect(Object.keys(CONTRACT_EXIT_CODES)).not.toContain('WAIT_TIMEOUT');
+    expect(Object.keys(CONTRACT_EXIT_CODES)).not.toContain('WAIT_FAILED');
+    expect(expectedExitForCode('WAIT_TIMEOUT')).toBe(CONTRACT_EXIT_CODES.HANDLER_ERROR);
+    expect(expectedExitForCode('WAIT_FAILED')).toBe(CONTRACT_EXIT_CODES.HANDLER_ERROR);
   });
 });
 
@@ -366,6 +373,7 @@ describe('checked-in packaged-proof baseline', () => {
 
   /** It guards the alias-id contract that the compiled-process ledger keys on. */
   it('Baseline_PresentationAliasesUseTheCanonicalAliasId', () => {
-    expect(den.presentationAliases).toContain(aliasId('exarchos_view.pipeline', 'ls'));
+    expect(aliasId('exarchos_view.pipeline', 'ls')).toBe('exarchos_view.pipeline::ls');
+    expect(den.presentationAliases).toEqual([]);
   });
 });
