@@ -76,14 +76,19 @@ export const settleActions: readonly BuiltinToolAction[] = [
      * response budget of `describe`, which returns the output schema once.
      */
     description:
-      'Judge one batch against the prepared capsule. Supply its capsuleVersion and a batchId. ' +
-      'Settle checks the result shape, recorded evidence and deviations. A newer revision that ' +
-      'names a claimed or unfinished required task returns recompile-required. Run prepare again. ' +
-      'For an eligible batch, settle runs the completion gates in each claimed worktree. ' +
-      'Failed gates or incomplete claims return a corrective-capsule. Passing tasks stay complete. ' +
-      'For a held deviation, submit decisions with the same batchId. If a critic holds the batch, ' +
-      'retry with a new batchId. An identical request replays the stored verdict. A successful call ' +
-      'can return a failing verdict. Read the findings and the settlement output schema for recovery.',
+      'Adjudicate ONE batch of claims against a prepared capsule and commit one ' +
+      'execution.settled record. `capsuleVersion` names the capsule terms. The verdict also ' +
+      'reads task standing and design revisions after the capsule: a revision that names a ' +
+      'claimed or unfinished required task gives `recompile-required` (prepare again). Claims ' +
+      'are judged by result shape, evidence by admitted recorded rows, deviations by the ' +
+      'envelope. A batch not stale, rejected or held RUNS each in-scope completed claim\'s ' +
+      'task-completion segment (ladder gates, then task_complete) in its `worktreePath`. A gate ' +
+      'halt or a claim not `completed` gives `corrective-capsule`: tasks that pass are complete. ' +
+      'Every verdict is a successful call; findings say what to fix. A HELD batch names ' +
+      '`pendingDeviations`; settle the SAME batch with `decisions`. A batch held by a blocked ' +
+      '`critic` names none: settle a new `batchId`. Errors (nothing adjudicated): CAPSULE_INVALID, ' +
+      'CAPSULE_NOT_PREPARED, CAPSULE_DIGEST_MISMATCH, CAPSULE_UNRESOLVED, BATCH_NOT_HELD, ' +
+      'DECISION_INCOMPLETE, CRITIC_UNSUPPORTED. A retry of (capsuleVersion, `batchId`) returns its verdict.',
     schema: z
       .object({
         capsuleVersion: z
