@@ -771,7 +771,6 @@ describe('DR-13 live tree — the widened census is green and load-bearing', () 
       'verbs/gates/check-integration-suite.ts',
       'verbs/gates/gate-utils.ts',
       'verbs/gates/static-analysis.ts',
-      'verbs/pure/post-merge.ts',
       'verbs/reconcile-state.ts',
       'verbs/tasks/extract-intent.ts',
       'verbs/verification/check-executor.ts',

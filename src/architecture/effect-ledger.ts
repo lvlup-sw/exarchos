@@ -778,13 +778,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     ),
     rule(
       'process',
-      'verbs/pure/post-merge.ts',
-      'post-merge-test-runner',
-      'idempotent: runCommandSync runs the resolved test command of the checkout, which reads the tree',
-      'none: the check reads no provider state, and a failed suite gives the fail status',
-    ),
-    rule(
-      'process',
       'verbs/verification/check-executor.ts',
       'approved-check-executor',
       'idempotent: spawnCommand runs one approved check of the capsule, and taskkill stops its process tree on win32',
