@@ -1221,6 +1221,15 @@ decisions:
       The contract authority lock, the CLI surface, the proof fixtures, the reachability graph, the tools-list golden, the registered-actions snapshot, the verb registration, call-shape, primary owner, type-debt, guard-liveness, reference, packaged-proof and stale-cover eligible baselines, the layer map, the vacuity allowlist and the test inventory moved, each in its own commit, pending Reed's re-approval at the PR.
     status: "Built on twoverb/s8-sync-analytic-views. The #2220 row 'Sync and outbox (C3)' is built on this branch, and the analytic part of 'Views and their projections (C2, C5)' is built. The workflow views stay until slice 9."
 
+  - date: "2026-11-27"
+    source: "lead recommendation, 2026-11-27, pending Reed's review"
+    decision: >-
+      R3, views part: slice 9 retires the twelve workflow exarchos_view rows with ACTION_RETIRED, so the registry goes from 24 to 12 registered actions. exarchos_view keeps inspect (exarchos describe), export (exarchos export) and describe. The successor of each row: 'exarchos describe' for the reads of one workflow (delegation_readiness, delegation_timeline, invariants_effective, shepherd_status, stack_status, synthesis_readiness, tasks, workflow_status), and 'exarchos export' for the cross-workflow and liveness reads that fold stored rows (pipeline, ps, wait, worktrees). ps and wait carry their top-level CLI verbs in their rows, so `exarchos ps` and `exarchos wait` get the same refusal.
+      The wait exit codes WAIT_TIMEOUT (17) and WAIT_FAILED (18) leave the CLI exit table and the contract exit table, because no kept action returns them. The task-polling `--follow` mode of the four workflow views leaves with them. inspect --follow stays, because it tails the raw event stream and no view feeds it.
+      R2: every event schema and registration stays. A projection-consumer entry of a deleted view leaves its annotation. Stored shepherd.*, worktree.* and telemetry rows stay readable as data through exarchos describe and exarchos export. The workflow-state fold stays at src/projections/views/workflow-state-projection.ts, and the view materializer keeps only that fold, because the event-emission hints of the telemetry middleware read it.
+    rationale: "C2 and C5 remove the views as a surface, not the data. #2218 keeps eight to twelve commands. The pipeline, delegation-readiness and wait views read the phase machine and next_actions, so they leave before slices 10 and 11."
+    status: "Recorded on twoverb/s9-workflow-views."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
