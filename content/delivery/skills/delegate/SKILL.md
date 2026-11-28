@@ -301,6 +301,8 @@ Write the request to a file and settle it. The batch holds the task claims and t
 {{EXARCHOS_CLI}} settle --input settle-request.json --json
 ```
 
+For the overhaul track of refactor, the batch also holds the `documents` claim of the `overhaul-update-docs` stage. Without it, the walk stays at `overhaul-update-docs`. See `@skills/refactor/references/overhaul-track.md`.
+
 The `batchId` is the settlement key. A retry with the same `batchId` and the identical request returns the recorded verdict. A correction takes a new `batchId`. A submitted batch carries at least one claim or a critic claim. Settlement orders the claimed tasks by the pinned DAG, so you can submit any eligible subset of the graph.
 
 **An interrupt does not stop the call.** The first call can still run to its end. Do not edit, commit or dispatch work in a task worktree until a verdict returns: settlement reverts the task source during its probe and then writes it back. To recover, send the same file again with the same `batchId`.
