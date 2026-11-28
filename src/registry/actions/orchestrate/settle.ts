@@ -84,9 +84,10 @@ export const settleActions: readonly BuiltinToolAction[] = [
       '(ladder gates, then task_complete) in its `worktreePath`. A gate halt or a claim not ' +
       '`completed` gives `corrective-capsule`: tasks that pass are complete. Every verdict is a ' +
       'successful call; findings say what to fix. A HELD batch names `pendingDeviations`; settle ' +
-      'the SAME batch with `decisions`. Errors (nothing adjudicated): CAPSULE_INVALID, ' +
+      'the SAME batch with `decisions`. A batch held by a blocked `critic` names none: settle a ' +
+      'new `batchId`. Errors (nothing adjudicated): CAPSULE_INVALID, ' +
       'CAPSULE_NOT_PREPARED, CAPSULE_DIGEST_MISMATCH, CAPSULE_UNRESOLVED, BATCH_NOT_HELD, ' +
-      'DECISION_INCOMPLETE. Keyed by (capsuleVersion, `batchId`): a retry returns its verdict.',
+      'DECISION_INCOMPLETE, CRITIC_UNSUPPORTED. Keyed by (capsuleVersion, `batchId`): a retry returns its verdict.',
     schema: z
       .object({
         capsuleVersion: z
