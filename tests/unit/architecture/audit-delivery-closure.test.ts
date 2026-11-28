@@ -15,7 +15,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { EnvelopeSchema } from '../../../src/contract/schemas/envelope.js';
-import { TOOL_REGISTRY } from '../../../src/registry.js';
+import { TOOL_REGISTRY, withInternalSteps } from '../../../src/registry.js';
 import { withCappedShape } from '../../../src/output-schema-declaration.js';
 import {
   AUDIT_DELIVERY_OBLIGATIONS,
@@ -162,11 +162,11 @@ describe('audit-delivery closure — live proof (DR-4/DR-24, task 069)', () => {
     expect(report.closed).toHaveLength(report.obligationCount);
   });
 
-  /** The fixture tests inject the obligations and the tools. The defaults must be the live artifacts. */
+  /** The fixture tests inject the obligations and the tools. The defaults must be the live artifacts: the registry with the internal steps added. */
   it('AuditDeliveryClosure_Defaults_AreTheLiveArtifacts', () => {
     const explicit = auditDeliveryClosure({
       obligations: AUDIT_DELIVERY_OBLIGATIONS,
-      tools: TOOL_REGISTRY,
+      tools: withInternalSteps(TOOL_REGISTRY),
     });
     const defaulted = auditDeliveryClosure();
     expect(defaulted.obligationCount).toBe(explicit.obligationCount);
