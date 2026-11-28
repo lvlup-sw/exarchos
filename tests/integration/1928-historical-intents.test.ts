@@ -5,7 +5,9 @@
  * No original-custody replay remains, because the execute_intent route is deleted.
  */
 import { Database } from 'bun:sqlite';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { handleViewExport } from '../../src/projections/views/lifecycle/export.js';
 import { WorkflowEventBase } from '../../src/events/schemas.js';
 import { DECIDE_ONCE_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
 import { createHash } from 'node:crypto';
@@ -86,6 +88,15 @@ describe('S7 historical writer custody as data', () => {
       expect(rows.find(row => row.sequence === sequence)?.type).toBe('orchestrate.intent_executed');
     }
     expect((await f.events.query('vcs')).map(row => row.type)).toEqual(['pr.create.requested', 'pr.create.executed']);
+
+    const output = join(f.state, 'history.zip');
+    const result = await handleViewExport({ featureId: STREAM, output }, {
+      stateDir: f.state, cwd: f.state, eventStore: f.events, enableTelemetry: false,
+    });
+    expect(result.data).toMatchObject({ exported: true, missingArtifacts: [] });
+    const zip = await readFile(output);
+    expect(zip.includes(Buffer.from('bundles/' + ref.digest.algorithm + '/' + ref.digest.value))).toBe(true);
+    expect(zip.includes(f.bytes)).toBe(true);
   });
 });
 
