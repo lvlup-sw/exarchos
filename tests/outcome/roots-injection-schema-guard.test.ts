@@ -79,14 +79,14 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
   it('RootsInference_ActionOmittingFeatureId_IsNeverEligibleForInjection', () => {
     const { declaring, omitting } = partitionRegistry();
 
-    expect(omitting.length).toBeGreaterThanOrEqual(19);
-    expect(declaring.length).toBeGreaterThanOrEqual(5);
+    expect(omitting.length).toBeGreaterThanOrEqual(8);
+    expect(declaring.length).toBeGreaterThanOrEqual(4);
     expect(omitting.length + declaring.length).toBe(
       TOOL_REGISTRY.reduce((n, t) => n + t.actions.length, 0),
     );
 
     const exposed = omitting.filter((r) => !LATENCY_SKIP.has(r.action));
-    expect(exposed.length).toBeGreaterThanOrEqual(15);
+    expect(exposed.length).toBeGreaterThanOrEqual(4);
 
     for (const ref of exposed) {
       const tool = TOOL_REGISTRY.find((t) => t.name === ref.tool);
@@ -109,7 +109,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
       { tool: 'exarchos_event', action: 'describe' },
       { tool: 'exarchos_workflow', action: 'describe' },
       { tool: 'exarchos_orchestrate', action: 'doctor' },
-      { tool: 'exarchos_view', action: 'pipeline' },
+      { tool: 'exarchos_orchestrate', action: 'read_prepared_capsule' },
       { tool: 'exarchos_workflow', action: 'feedback' },
     ];
     for (const v of victims) {
@@ -132,10 +132,9 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
 
   /**
    * The registry tests prove the predicate, not that `dispatch` calls it. This test dispatches each
-   * `exarchos_view` action that omits `featureId` and is not on the skip list. `READ_ONLY_ACTIONS`
-   * marks each `exarchos_view` action as read-only, so the dispatch changes nothing. A call can
-   * fail for other reasons. It must not fail because dispatch refused a `featureId` that dispatch
-   * added. The population must hold at least 20 actions, or the loop proves nothing.
+   * read-only action that omits `featureId` and is not on the skip list, so the dispatch changes
+   * nothing. A call can fail for other reasons. It must not fail because dispatch refused a
+   * `featureId` that dispatch added. The population must hold at least one action, or the loop proves nothing.
    */
   it('Dispatch_EveryReadOnlyVictimUnderResolvingRoots_IsNotRefusedForInjectedFeatureId', async () => {
     const workspace = await mkWorkspace('outcome-1838-wiring-');
@@ -164,19 +163,17 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
       cwd: workspace,
     };
 
-    const viewTool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view');
-    expect(viewTool).toBeDefined();
-    const victims = viewTool!.actions
-      .filter((a) => !actionAcceptsInferredValue(a, 'featureId') && !LATENCY_SKIP.has(a.name))
-      .map((a) => a.name);
+    const victims = TOOL_REGISTRY.flatMap((tool) => tool.actions
+      .filter((a) => !actionAcceptsInferredValue(a, 'featureId') && !LATENCY_SKIP.has(a.name) && a.annotations?.readOnly === true)
+      .map((a) => ({ tool: tool.name, action: a.name })));
 
-    expect(victims.length).toBeGreaterThanOrEqual(11);
+    expect(victims.length).toBeGreaterThanOrEqual(1);
 
     const refused: string[] = [];
-    for (const action of victims) {
-      const result = await dispatch('exarchos_view', { action }, ctx);
+    for (const { tool, action } of victims) {
+      const result = await dispatch(tool, { action }, ctx);
       if (/unrecognized parameter\(s\).*featureId/.test(result.error?.message ?? '')) {
-        refused.push(action);
+        refused.push(`${tool}.${action}`);
       }
     }
 

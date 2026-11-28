@@ -125,7 +125,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(cliStore());
     createStore(pluginStore());
 
-    const result = await dispatch('exarchos_view', { action: 'pipeline' }, ctx());
+    const result = await dispatch('exarchos_view', { action: 'inspect', featureId: 'divergent-read' }, ctx());
 
     expect(result.error?.code).not.toBe('STORE_PATH_DIVERGENCE');
     const warnings = result.warnings ?? [];
@@ -165,7 +165,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(cliStore());
     createStore(pluginStore());
 
-    const result = await dispatch('exarchos_view', { action: 'pipeline' }, ctx());
+    const result = await dispatch('exarchos_view', { action: 'inspect', featureId: 'divergent-read' }, ctx());
     const warnings = result.warnings ?? [];
     expect(warnings.join(' ')).not.toContain('Event-store divergence');
   });
