@@ -2669,11 +2669,6 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
   }
 
   describe('registrySchemas_EconomyParams_ValidateAndCoerce', () => {
-    /**
-     * The handler reads `detail` and `outputFormat`, so the schema must declare both.
-     * Zod strips an undeclared field on the MCP path, and the CLI builds no flag for it.
-     * An omitted `outputFormat` takes the schema default `full`.
-     */
     /** Each listed view action must keep `detail` and its paging fields after the parse. Zod drops a field that the schema does not declare. */
     it('DR-8 view batch declares detail + paging inputs', () => {
       const cases: Array<[string, Record<string, unknown>, string[]]> = [

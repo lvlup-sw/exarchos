@@ -1,21 +1,22 @@
-// @oracle-sources: persisted SQLite operation membership and original content-addressed run bytes, and the frozen S7 request digest recipe
-/** Prove that captured S7 writer custody replays after the retirement of synthesis closeout, without contact with a remote service. */
+// @oracle-sources: persisted SQLite operation membership and original content-addressed run bytes, the frozen S7 request digest recipe, and the closed retired-action table
+/**
+ * Prove that the captured S7 writer custody stays readable as data after execute_intent retires.
+ * The frozen bytes decode, an imported custody reads back unchanged, and a call of execute_intent gets ACTION_RETIRED before any effect.
+ * No original-custody replay remains, because the execute_intent route is deleted.
+ */
 import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
-import { writeFile, unlink } from 'node:fs/promises';
 import { WorkflowEventBase } from '../../src/events/schemas.js';
 import { DECIDE_ONCE_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventStore } from '../../src/events/store.js';
-import { runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
-import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
-import { handleExecuteIntent, productionExecuteDeps, derivedLeafOperationId } from '../../src/verbs/execute/executor.js';
-import { decodeExecuteIntentBundle, encodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
+import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
+import { ACTION_RETIRED, retiredActionOf } from '../../src/registry.js';
+import { decodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
-import { fixtureCorrelation, fixtureWiring, receiptOf } from '../unit/verbs/execute/fixtures.js';
+import { receiptOf } from '../unit/verbs/execute/fixtures.js';
 
 const STREAM = 'historical-s7-writer';
 const INTENT = 'synthesis-closeout';
@@ -29,64 +30,14 @@ function historicalDigest(args: Record<string, unknown>): string {
     args: Object.keys(args).sort().map(key => [key, args[key]]) })).digest('hex')}`;
 }
 
-/** The handlers, the append and claim path, and the custody store are real. No module can open a remote pull request. */
-async function fixture(seed = true) {
+/** A fresh store in a scratch state directory. The append, claim and custody paths are real. */
+async function fixture() {
   const state = makeTempDir('1928-history-'); const events = new EventStore(state); await events.initialize();
   closes.push(async () => { events.close(); await rmrfAsync(state); });
-  if (seed) await seedActivePhaseAttempt(events, STREAM, { phase: 'synthesize' });
-  const run = (operationId: string, args: Record<string, unknown> = ARGS, retired = false) => runWithDispatchContext(fixtureCorrelation(), () =>
-    handleExecuteIntent({ intent: INTENT, streamId: STREAM, operationId, args }, state, fixtureWiring(state, events),
-      { ...productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate'), ...(retired ? { runbookTable: [] } : {}) }));
-  return { state, events, run, backend: events.getAppender().ensureSqliteBackendSync() };
+  return { state, events, backend: events.getAppender().ensureSqliteBackendSync() };
 }
 
-describe('S7 historical writer provenance', () => {
-  /**
-   * The census of the original S7 writer custody. It reads the frozen terminal and interrupted custody through the retired executor.
-   * The terminal replays its original receipt, and the interrupted run stays incomplete. A fresh operation gets the retired refusal.
-   */
-  it('LegacySynthesis_ActualTerminalAndInterruptedCustody', async () => {
-    const f = await importedHistory(); const operationId = f.original.operationId;
-    expect(f.saved.requestDigest).toBe(historicalDigest(ARGS));
-    expect(f.saved.args).toEqual(ARGS);
-    expect(operationId).toBe('history-terminal');
-    const receipt = receiptOf({ success: true, data: f.saved.terminal.claim.result });
-    expect(receipt.outcome).toBe('committed');
-    expect(receipt.requestDigest).toBe(historicalDigest(ARGS));
-    const claim = f.backend.lookupOperationClaim(operationId); if (claim === undefined) throw new Error('Missing actual terminal claim');
-    const rows = await f.events.query(STREAM); const vcsRows = await f.events.query('vcs');
-    expect(claim.result).toEqual(receipt);
-    expect(vcsRows.filter(row => row.operationId === derivedLeafOperationId(operationId, 1, 'create_pr')).map(row => row.type)).toEqual(['pr.create.requested', 'pr.create.executed']);
-    const ref = receipt.bundleRefs?.[0]; if (ref === undefined) throw new Error('Missing original run custody');
-    const bundle = decodeExecuteIntentBundle(await f.events.bundleStore.resolve(ref.digest));
-    expect(bundle.requestDigest).toBe(claim.requestDigest); expect(bundle.operationId).toBe(operationId); expect(bundle).not.toHaveProperty('input');
-    for (const [index, sequence] of claim.sequences.entries()) {
-      const row = rows.find(row => row.sequence === sequence); expect(row).toMatchObject({ eventId: claim.eventIds[index], timestamp: claim.timestamps[index], type: 'orchestrate.intent_executed' });
-    }
-    const before = durableSnapshot(f.state);
-    const reordered = { headBranch: ARGS.headBranch, baseBranch: ARGS.baseBranch, prBody: ARGS.prBody, title: ARGS.title };
-    const replayed = await f.run(operationId, reordered);
-    expect(replayed).toMatchObject({ success: true, data: receipt });
-    expect(await f.events.query(STREAM)).toEqual(rows); expect(await f.events.query('vcs')).toEqual(vcsRows);
-    expect(await f.run(operationId, { ...ARGS, title: 'changed' })).toMatchObject({ success: false, error: { code: 'INTENT_REPLAY_DIGEST_MISMATCH' } });
-    expect((await f.run(operationId, { ...ARGS, unknown: true })).success).toBe(false);
-    expect(await f.run(operationId, ARGS, true)).toEqual(replayed);
-    expect(await f.run('history-fresh', ARGS)).toMatchObject({ success: false, error: { code: 'SYNTHESIS_CLOSEOUT_RETIRED' } });
-    expect(durableSnapshot(f.state)).toEqual(before);
-
-    const interrupted = await importedHistory(true); const interruptedId = interrupted.original.operationId;
-    expect(interruptedId).toBe('history-interrupted');
-    expect(interrupted.backend.lookupOperationClaim(interruptedId)).toBeUndefined();
-    const interruptedRows = await interrupted.events.query(STREAM); const interruptedVcs = await interrupted.events.query('vcs');
-    expect(interruptedRows.filter(row => row.type === 'orchestrate.intent_executed')).toHaveLength(0);
-    expect(interruptedVcs.map(row => row.type)).toEqual(['pr.create.requested', 'pr.create.executed']);
-    expect(decodeExecuteIntentBundle(interrupted.bytes).requestDigest).toBe(historicalDigest(ARGS));
-    const retry = await interrupted.run(interruptedId);
-    expect(retry).toMatchObject({ success: false, error: { code: 'INTENT_HISTORY_INCOMPLETE' } });
-    expect(interrupted.backend.lookupOperationClaim(interruptedId)).toBeUndefined();
-    expect(await interrupted.events.query('vcs')).toEqual(interruptedVcs);
-  });
-
+describe('S7 historical writer custody as data', () => {
   it('FrozenS7_OriginalMembershipDigestAndInterruptedBoundary', async () => {
     const saved = frozenHistory();
     expect(saved.capturedFrom).toBe('974401708411e9f94aee2aa75b81a4a285d672d0');
@@ -110,6 +61,62 @@ describe('S7 historical writer provenance', () => {
     expect(saved.interrupted.postRetryClaim.result).toEqual(saved.interrupted.retry.data);
     expect(saved.interrupted.postRetryRows.filter(row => row.type === 'orchestrate.intent_executed')).toHaveLength(1);
   });
+
+  /** The frozen failed terminal decodes as data: its receipt names the failure, and its run bytes decode to the same operation. */
+  it('FrozenS7_FailedTerminal_DecodesAsData', () => {
+    const saved = frozenFailedHistory();
+    const receipt = receiptOf(saved.result);
+    expect(receipt.outcome).toBe('failed');
+    expect(saved.vcsRows).toEqual([]);
+    const run = decodeExecuteIntentBundle(Buffer.from(saved.runBytesBase64, 'base64'));
+    expect(run).toMatchObject({ operationId: saved.operationId, requestDigest: saved.requestDigest, intent: INTENT, streamId: STREAM, outcome: 'failed' });
+  });
+
+  /** An imported terminal custody reads back unchanged: the claim, its member rows, the provider rows and the content-addressed run bytes. */
+  it('ImportedCustody_ReadsBackUnchanged', async () => {
+    const f = await importedHistory();
+    const claim = f.backend.lookupOperationClaim(f.original.operationId);
+    expect(claim).toEqual(f.saved.terminal.claim);
+    const receipt = receiptOf({ success: true, data: f.saved.terminal.claim.result });
+    const ref = receipt.bundleRefs?.[0]; if (ref === undefined) throw new Error('Missing original run custody');
+    expect(await f.events.bundleStore.resolve(ref.digest)).toEqual(f.bytes);
+    expect(decodeExecuteIntentBundle(f.bytes)).toMatchObject({ operationId: f.original.operationId, requestDigest: historicalDigest(ARGS) });
+    const rows = await f.events.query(STREAM);
+    for (const sequence of f.saved.terminal.claim.sequences) {
+      expect(rows.find(row => row.sequence === sequence)?.type).toBe('orchestrate.intent_executed');
+    }
+    expect((await f.events.query('vcs')).map(row => row.type)).toEqual(['pr.create.requested', 'pr.create.executed']);
+  });
+});
+
+describe('a call of the retired execute_intent', () => {
+  /**
+   * The closed retired-action table holds execute_intent with ACTION_RETIRED and the successor exarchos settle.
+   * The MCP server refuses the call with that row before dispatch, so the imported custody, its claim and its rows do not move.
+   */
+  it('ExecuteIntent_OfAnImportedCustody_RefusesActionRetiredWithNoEffect', async () => {
+    const f = await importedHistory(); const before = durableSnapshot(f.state);
+    const call = { action: 'execute_intent', intent: INTENT, streamId: STREAM, operationId: f.original.operationId, args: ARGS };
+    const row = retiredActionOf('exarchos_orchestrate', call);
+    expect(row).toMatchObject({ tool: 'exarchos_orchestrate', action: 'execute_intent', code: ACTION_RETIRED, successor: 'exarchos settle' });
+
+    const { V2_MCP_SERVER_CLASS: McpServer } = await import('../../src/contract/sdk/seam.js');
+    const spy = vi.spyOn(McpServer.prototype, 'registerTool');
+    const { createMcpServer } = await import('../../src/adapters/mcp/mcp.js');
+    const ctx: DispatchContext = { stateDir: f.state, eventStore: f.events, enableTelemetry: false };
+    createMcpServer(ctx, { grant: 'operator' });
+    const registration = spy.mock.calls.find((entry) => entry[0] === 'exarchos_orchestrate');
+    expect(registration).toBeDefined();
+    const handler = registration![2] as (args: Record<string, unknown>) => Promise<{ structuredContent: { success: boolean; error?: { code: string; message: string } } }>;
+
+    for (const args of [call, { ...call, operationId: 'history-fresh' }, { action: 'execute_intent' }]) {
+      const result = await handler(args);
+      expect(result.structuredContent.success).toBe(false);
+      expect(result.structuredContent.error).toEqual({ code: ACTION_RETIRED, message: row?.message });
+    }
+    expect(durableSnapshot(f.state)).toEqual(before);
+    expect(f.backend.lookupOperationClaim(f.original.operationId)).toEqual(f.saved.terminal.claim);
+  });
 });
 
 /** One captured custody: its rows, its original run bytes, and its terminal claim when one exists. */
@@ -123,7 +130,7 @@ interface CapturedCustody {
 
 /** Import original members and run bytes. SQL envelope serialization is reconstructed from captured values, not recaptured. */
 async function importedCustody(original: CapturedCustody) {
-  const f = await fixture(false);
+  const f = await fixture();
   const rows = [...original.rows, ...original.vcsRows].map(row => WorkflowEventBase.passthrough().parse(row));
   for (const row of rows) f.backend.appendEvent(row.streamId, row);
   const bytes = Buffer.from(original.runBytesBase64, 'base64');
@@ -142,14 +149,13 @@ async function importedCustody(original: CapturedCustody) {
     expect(f.backend.lookupOperationClaim(original.operationId)).toEqual(claim);
     expect(receiptOf({ success: true, data: claim.result }).bundleRefs?.[0]?.digest).toEqual(digest);
   }
-  return { ...f, original, bytes, digest, blobPath: join(f.state, 'run-bundles', digest.algorithm, digest.value.slice(0, 2), digest.value.slice(2)) };
+  return { ...f, original, bytes, digest };
 }
 
-/** Import the frozen terminal custody, or the frozen interrupted custody, which has no terminal claim. */
-async function importedHistory(interrupted = false) {
+/** Import the frozen terminal custody. */
+async function importedHistory() {
   const saved = frozenHistory();
-  const original = interrupted ? { ...saved.interrupted, claim: null } : saved.terminal;
-  return { ...(await importedCustody(original)), saved };
+  return { ...(await importedCustody(saved.terminal)), saved };
 }
 
 /** Capture all durable rows and claims, including their exact serialized payloads, without synthesizing a projection. */
@@ -158,111 +164,6 @@ function durableSnapshot(state: string) {
   try { return { events: db.prepare('SELECT * FROM events ORDER BY streamId,sequence').all(), claims: db.prepare('SELECT * FROM idempotency_claims ORDER BY streamId,idempotencyKey').all() }; }
   finally { db.close(); }
 }
-
-describe('historical terminal admission without live compilation', () => {
-  it('OriginalCustody_NoCompilerOrWriter_ExactReceiptAndAdmission', async () => {
-    const f = await importedHistory(); const before = durableSnapshot(f.state);
-    const put = vi.spyOn(f.events.bundleStore, 'put');
-    const reordered = { headBranch: ARGS.headBranch, title: ARGS.title, prBody: ARGS.prBody, baseBranch: ARGS.baseBranch };
-    expect(await f.run(f.original.operationId, reordered, true)).toMatchObject({ success: true, data: f.saved.terminal.claim.result });
-    expect(await f.run(f.original.operationId, { ...ARGS, title: 'different' }, true)).toMatchObject({ success: false, error: { code: 'INTENT_REPLAY_DIGEST_MISMATCH' } });
-    for (const args of [{}, { ...ARGS, extra: true }, { ...ARGS, title: '' }]) {
-      expect(await f.run(f.original.operationId, args, true)).toMatchObject({ success: false, error: { code: 'INTENT_HISTORY_REFUSED' } });
-    }
-    for (const raw of [
-      { intent: INTENT, streamId: STREAM, featureId: 'other', operationId: f.original.operationId, args: ARGS },
-      { intent: INTENT, streamId: STREAM, operationId: '../invalid', args: ARGS },
-    ]) expect((await handleExecuteIntent(raw, f.state, fixtureWiring(f.state, f.events), { ...productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate'), runbookTable: [] })).success).toBe(false);
-    expect(durableSnapshot(f.state)).toEqual(before); expect(put).not.toHaveBeenCalled();
-    expect(await f.events.bundleStore.resolve(f.digest)).toEqual(f.bytes);
-  });
-
-  /** An unfinished original stays incomplete. A fresh operation, with valid or malformed arguments, gets the retired refusal and writes nothing. */
-  it('UnfinishedOriginal_RefusesIncomplete_FreshOperationGetsTheRetiredRefusal', async () => {
-    const f = await importedHistory(true); const before = durableSnapshot(f.state);
-    for (const retired of [false, true]) expect(await f.run(f.original.operationId, ARGS, retired)).toMatchObject({ success: false, error: { code: 'INTENT_HISTORY_INCOMPLETE' } });
-    expect(durableSnapshot(f.state)).toEqual(before);
-    const fresh: readonly (readonly [string, Record<string, unknown>, boolean])[] = [['new-retired-operation', ARGS, true], ['new-malformed', {}, false], ['new-operation', ARGS, false]];
-    for (const [operationId, args, retired] of fresh) {
-      expect(await f.run(operationId, args, retired)).toMatchObject({ success: false, error: { code: 'SYNTHESIS_CLOSEOUT_RETIRED' } });
-      expect(durableSnapshot(f.state)).toEqual(before);
-    }
-  });
-
-  it('PhysicalCustodyCorruption_NoFallbackNoMutation', async () => {
-    for (const mutation of ['claim-missing', 'claim-stream', 'claim-eventId', 'claim-timestamp', 'claim-sequence', 'receipt-outcome', 'member-missing', 'member-eventId', 'member-operation', 'member-failedLeaf', 'artifact-id', 'extra-ref', 'missing-blob', 'corrupt-blob', 'valid-wrong-run']) {
-      const f = await importedHistory(); const db = new Database(join(f.state, 'exarchos.db'));
-      try {
-        const claim = structuredClone(f.saved.terminal.claim);
-        const receipt = receiptOf({ success: true, data: claim.result });
-        const member = WorkflowEventBase.passthrough().parse(f.saved.terminal.rows.find(row => row.sequence === claim.sequences[0]));
-        if (mutation === 'claim-missing') expect(db.prepare('DELETE FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?').run(DECIDE_ONCE_CLAIM_STREAM, f.original.operationId).changes).toBe(1);
-        else if (mutation.startsWith('claim-') || mutation === 'receipt-outcome' || mutation === 'artifact-id' || mutation === 'extra-ref' || mutation === 'valid-wrong-run') {
-          if (mutation === 'claim-stream') claim.streamId = 'foreign';
-          if (mutation === 'claim-eventId') claim.eventIds[0] = 'wrong-event';
-          if (mutation === 'claim-timestamp') claim.timestamps[0] = '2000-01-01T00:00:00.000Z';
-          if (mutation === 'claim-sequence') claim.sequences[0] = 1;
-          if (mutation === 'receipt-outcome') Reflect.set(receipt, 'outcome', 'failed');
-          if (mutation === 'artifact-id') Reflect.set(receipt.bundleRefs?.[0] ?? {}, 'artifactId', 'run-bundle:wrong');
-          if (mutation === 'extra-ref') Reflect.set(receipt, 'bundleRefs', [...(receipt.bundleRefs ?? []), ...(receipt.bundleRefs ?? [])]);
-          if (mutation === 'valid-wrong-run') {
-            const run = decodeExecuteIntentBundle(f.bytes); const wrong = encodeExecuteIntentBundle({ ...run, streamId: 'foreign' });
-            const digest = await f.events.bundleStore.put(wrong); Reflect.set(receipt.bundleRefs?.[0] ?? {}, 'digest', digest);
-          }
-          if (['artifact-id', 'extra-ref', 'valid-wrong-run'].includes(mutation)) {
-            Reflect.set(member.data ?? {}, 'bundleRefs', receipt.bundleRefs);
-            db.prepare('UPDATE events SET data=?,payload=? WHERE streamId=? AND sequence=?').run(JSON.stringify(member.data), JSON.stringify(member), STREAM, member.sequence);
-          }
-          expect(db.prepare('UPDATE idempotency_claims SET eventIds=?,sequences=?,timestamps=?,events_json=? WHERE streamId=? AND idempotencyKey=?').run(JSON.stringify(claim.eventIds), JSON.stringify(claim.sequences), JSON.stringify(claim.timestamps), JSON.stringify({ version: 1, streamId: claim.streamId, requestDigest: claim.requestDigest, result: receipt }), DECIDE_ONCE_CLAIM_STREAM, f.original.operationId).changes).toBe(1);
-        } else if (mutation === 'member-missing') expect(db.prepare('DELETE FROM events WHERE streamId=? AND sequence=?').run(STREAM, member.sequence).changes).toBe(1);
-        else if (mutation.startsWith('member-')) {
-          if (mutation === 'member-eventId') Reflect.set(member, 'eventId', 'copied-member');
-          if (mutation === 'member-operation') Reflect.set(member.data ?? {}, 'operationId', 'other-operation');
-          if (mutation === 'member-failedLeaf') Reflect.set(member.data ?? {}, 'failedLeaf', 'create_pr');
-          expect(db.prepare('UPDATE events SET data=?,payload=? WHERE streamId=? AND sequence=?').run(JSON.stringify(member.data), JSON.stringify(member), STREAM, member.sequence).changes).toBe(1);
-        } else if (mutation === 'missing-blob') await unlink(f.blobPath);
-        else if (mutation === 'corrupt-blob') await writeFile(f.blobPath, 'corrupt original bytes');
-      } finally { db.close(); }
-      const before = durableSnapshot(f.state); const put = vi.spyOn(f.events.bundleStore, 'put');
-      const result = await f.run(f.original.operationId, ARGS, true);
-      expect(result.success, mutation).toBe(false);
-      expect(result.error?.code, mutation).toBe(mutation === 'claim-missing' ? 'INTENT_HISTORY_INCOMPLETE' : 'INTENT_HISTORY_REFUSED');
-      expect(durableSnapshot(f.state), mutation).toEqual(before); expect(put, mutation).not.toHaveBeenCalled();
-    }
-  });
-
-  it('TerminalWinsDuringMissingObservation_ReauthenticatesExactRequest', async () => {
-    for (const changed of [false, true]) {
-      const f = await importedHistory(); const before = durableSnapshot(f.state);
-      const db = new Database(join(f.state, 'exarchos.db'));
-      const stored = z.object({ streamId: z.string(), idempotencyKey: z.string(), eventIds: z.string(), sequences: z.string(), timestamps: z.string(), events_json: z.string(), claimedAt: z.string() }).parse(db.prepare('SELECT * FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?').get(DECIDE_ONCE_CLAIM_STREAM, f.original.operationId));
-      expect(db.prepare('DELETE FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?').run(DECIDE_ONCE_CLAIM_STREAM, f.original.operationId).changes).toBe(1);
-      db.close(); const query = f.events.query.bind(f.events); let published = false;
-      vi.spyOn(f.events, 'query').mockImplementation(async (...args) => {
-        if (args[0] === 'vcs' && !published) {
-          published = true; const writer = new Database(join(f.state, 'exarchos.db'));
-          try { writer.prepare('INSERT INTO idempotency_claims (streamId,idempotencyKey,eventIds,sequences,timestamps,events_json,claimedAt) VALUES (?,?,?,?,?,?,?)').run(stored.streamId, stored.idempotencyKey, stored.eventIds, stored.sequences, stored.timestamps, stored.events_json, stored.claimedAt); }
-          finally { writer.close(); }
-        }
-        return query(...args);
-      });
-      const result = await f.run(f.original.operationId, changed ? { ...ARGS, title: 'different' } : ARGS, true);
-      expect(published).toBe(true);
-      if (changed) expect(result).toMatchObject({ success: false, error: { code: 'INTENT_REPLAY_DIGEST_MISMATCH' } });
-      else expect(result).toMatchObject({ success: true, data: f.saved.terminal.claim.result });
-      expect(durableSnapshot(f.state)).toEqual(before);
-    }
-  });
-
-  /** The frozen failed terminal replays its original failure carrier, and no call writes a row or opens a PR. */
-  it('OriginalFailedTerminal_PreservesFailureCarrierWithoutCompiler', async () => {
-    const saved = frozenFailedHistory(); const f = await importedCustody(saved);
-    expect(receiptOf(saved.result).outcome).toBe('failed'); expect(saved.vcsRows).toEqual([]);
-    const before = durableSnapshot(f.state);
-    for (const retired of [false, true]) expect(await f.run(saved.operationId, saved.args, retired)).toEqual(saved.result);
-    expect(durableSnapshot(f.state)).toEqual(before);
-  });
-});
 
 /** Parse frozen custody without regenerating original event IDs, timestamps or content-addressed bytes. */
 function frozenHistory() {
