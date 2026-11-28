@@ -179,7 +179,7 @@ describe('prepared detail public dispatch', () => {
     if (!ref) throw new Error('Missing ref');
     await rm(join(f.events.bundleStore.root, 'sha256', ref.digest.value.slice(0, 2), ref.digest.value.slice(2)));
     expect((await read(f.args)).error?.code).toBe('PREPARED_DETAIL_UNAVAILABLE'); expect(f.snapshot()).toEqual(before);
-    await dispatch('exarchos_view', { action: 'pipeline' }, f.ctx);
+    await dispatch('exarchos_view', { action: 'inspect', featureId: f.args.streamId }, f.ctx);
     expect(f.snapshot().events.length).toBeGreaterThan(before.events.length);
   });
 
