@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1210,
-    "parsedFiles": 1166,
+    "testFiles": 1212,
+    "parsedFiles": 1168,
     "shellFiles": 44,
-    "cases": 13327,
+    "cases": 13336,
     "dynamicTitles": 266,
     "unparseableFiles": 0
   },
@@ -64688,6 +64688,42 @@
         }
       ]
     },
+    "tests/unit/workflow/reconcile-from-events.test.ts": {
+      "file": "tests/unit/workflow/reconcile-from-events.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "reconcileFromEvents_HydratesEvents",
+          "name": "Reconcile_WithTeamEvents_HydratesEventsIntoState",
+          "dynamic": false
+        },
+        {
+          "suite": "reconcileFromEvents_HydratesEvents",
+          "name": "Reconcile_WithModelEmittedEvents_PreservesAllDataFields",
+          "dynamic": false
+        },
+        {
+          "suite": "reconcileFromEvents_HydratesEvents",
+          "name": "Reconcile_EventStoreHydrationFails_WarnsButSucceeds",
+          "dynamic": false
+        },
+        {
+          "suite": "reconcileFromEvents_HydratesEvents",
+          "name": "Reconcile_NoNewEvents_DoesNotHydrate",
+          "dynamic": false
+        },
+        {
+          "suite": "reconcileFromEvents_HydratesEvents",
+          "name": "Reconcile_WithStatePatchedArtifacts_DeepMergesIntoState",
+          "dynamic": false
+        },
+        {
+          "suite": "reconcileFromEvents_HydratesEvents",
+          "name": "Reconcile_WithStatePatchedNoPatchKey_IsNoOp",
+          "dynamic": false
+        }
+      ]
+    },
     "tests/unit/workflow/rehydrate-precedence.test.ts": {
       "file": "tests/unit/workflow/rehydrate-precedence.test.ts",
       "runner": "vitest:root",
@@ -76935,6 +76971,27 @@
         {
           "suite": "the emission over a definition",
           "name": "PhaseMoveEvents_ANonEmptyFloor_GivesTheOrderedUnion",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/workflow/decide/ordinals.test.ts": {
+      "file": "tests/unit/workflow/decide/ordinals.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the ordinals and the frozen floor of the rows",
+          "name": "FrozenFloorOf_Rows_ReadsTheLastEnteredRowOfThePhase",
+          "dynamic": false
+        },
+        {
+          "suite": "the ordinals and the frozen floor of the rows",
+          "name": "FixCycleOrdinalOf_Rows_CountsTheRowsOfTheGroup",
+          "dynamic": false
+        },
+        {
+          "suite": "the ordinals and the frozen floor of the rows",
+          "name": "PlanRevisionOrdinalOf_Rows_CountsThePlanRevisionRows",
           "dynamic": false
         }
       ]
