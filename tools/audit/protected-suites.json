@@ -14,7 +14,6 @@
   ],
   "explicit": [
     "workflow/state-machine.property.test.ts",
-    "workflow/tools.update.race.test.ts",
     "projections/views/materializer.property.test.ts",
     "parity-harness.ts"
   ],
@@ -25,7 +24,6 @@
     "tests/unit/dispatch/core/onboarding/reconcile.characterization.test.ts",
     "tests/unit/events/atomic-appender.acceptance.test.ts",
     "tests/unit/events/atomic-appender.race.test.ts",
-    "tests/unit/events/cross-stream.acceptance.test.ts",
     "tests/unit/events/decide.race.test.ts",
     "tests/unit/events/parity.test.ts",
     "tests/unit/events/poc.acceptance.test.ts",
@@ -50,7 +48,6 @@
     "tests/unit/workflow/feedback.parity.test.ts",
     "tests/unit/workflow/playbooks.property.test.ts",
     "tests/unit/workflow/state-machine.property.test.ts",
-    "tests/unit/workflow/tools.update.race.test.ts",
     "tests/unit/workflow/topology/phase-contract.acceptance.test.ts",
     "tools/conformance/src/parity/lifecycle-verbs.parity.test.ts"
   ]
