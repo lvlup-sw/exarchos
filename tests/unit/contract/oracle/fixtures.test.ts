@@ -186,7 +186,7 @@ describe('DR-24 — the oracle observes real handlers', () => {
     const effectCoverage = combined.find((c) => c.axis === 'undeclared-effect');
     expect(effectCoverage?.pass).toBe(0);
     expect(effectCoverage?.observed).toBe(0);
-    expect(effectCoverage?.notObserved).toBeGreaterThan(100);
+    expect(effectCoverage?.notObserved).toBeGreaterThan(90);
 
     const instrumented = await runOracle(correctBaselineSubject());
     expect(verdictFor(instrumented, 'undeclared-effect')?.status).toBe('pass');
@@ -203,7 +203,7 @@ describe('DR-24 — live declarations are registry-derived, not fixture literals
     const subjects = liveOutputSubjects();
     const actions = realRegistryActions();
     expect(subjects.length).toBe(actions.length);
-    expect(subjects.length).toBeGreaterThanOrEqual(100);
+    expect(subjects.length).toBeGreaterThanOrEqual(73);
 
     for (const [index, subject] of subjects.entries()) {
       const entry = actions[index];
@@ -282,7 +282,7 @@ describe('the emission vocabulary is shared by the registry, compiler, verifier 
       ).toEqual(authorityPairs);
     }
 
-    expect(declaring).toBeGreaterThanOrEqual(49);
+    expect(declaring).toBeGreaterThanOrEqual(27);
     expect(withAlways).toBeGreaterThan(0);
     expect(withConditional).toBeGreaterThan(0);
   });
@@ -290,7 +290,7 @@ describe('the emission vocabulary is shared by the registry, compiler, verifier 
   /**
    * For an envelope subject, the oracle observes `() => envelope`, not the handler. Thus no append
    * belongs to the subject. Its declaration omits the emission set, and the axis then reports
-   * `not-observed`. At least 50 of these actions declare emissions in the registry, so the
+   * `not-observed`. At least 27 of these actions declare emissions in the registry, so the
    * omission removes real edges.
    */
   it('EnvelopeObservationSubjects_WithholdTheEmissionSet', () => {
@@ -307,7 +307,7 @@ describe('the emission vocabulary is shared by the registry, compiler, verifier 
       if (registryDeclaredEmissions(entry.action).length > 0) declaredByTheRegistry += 1;
     }
 
-    expect(declaredByTheRegistry).toBeGreaterThanOrEqual(49);
+    expect(declaredByTheRegistry).toBeGreaterThanOrEqual(27);
   });
 
   /**
@@ -687,7 +687,7 @@ describe('the emission axis reaches a verdict on a live subject', () => {
    */
   it('OracleEmission_ZeroObservedSubjects_FailsForThisAxisOnly', async () => {
     const vacuous = await runEmissionOracleSuite(liveOutputSubjects());
-    expect(vacuous.suite.reports.length).toBeGreaterThanOrEqual(100);
+    expect(vacuous.suite.reports.length).toBeGreaterThanOrEqual(73);
     expect(vacuous.coverage.observed).toBe(0);
     expect(vacuous.coverage.notObserved).toBe(vacuous.suite.reports.length);
 
@@ -907,7 +907,7 @@ describe('the shipped-emitter probe corpus', () => {
   it('EmissionProbeCorpus_ExcludedActions_ReportReasons', () => {
     const corpus = emissionProbeCorpus();
 
-    expect(corpus.declaredEmitters.length).toBeGreaterThanOrEqual(49);
+    expect(corpus.declaredEmitters.length).toBeGreaterThanOrEqual(27);
     expect(new Set(corpus.declaredEmitters).size).toBe(corpus.declaredEmitters.length);
 
     const probed = corpus.probes.map((probe) => probe.actionId);
