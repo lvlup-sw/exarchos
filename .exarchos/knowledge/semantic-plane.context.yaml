@@ -1544,7 +1544,9 @@ issue_map:
   first_adapter: "1912 (closed, complete)"
   executor: "1857 (closed; engine is settle's core)"
   workflow_scoped_capsule: 1927
-  two_verb_surface: "2218 (the two-verb cut, slices 5 to 9 of the stack). The checks part is built on twoverb/s5-checks-internal: 35 rows retire with ACTION_RETIRED, eight become settle internal steps (src/registry/internal-steps.ts), six become prepare plan checks and 21 retire to skill text. The coordination, helper, workflow and event rows follow in slices 6 to 9."
+  two_verb_surface: "2218 (the two-verb cut, slices 5 to 9 of the stack). The checks part is built on twoverb/s5-checks-internal: 35 rows retire with ACTION_RETIRED, eight become settle internal steps (src/registry/internal-steps.ts), six become prepare plan checks and 21 retire to skill text. The orchestrate part is built on twoverb/s6-coordination-retire: the 25 coordination and helper rows retire with ACTION_RETIRED, and exarchos_orchestrate keeps prepare, settle, read_prepared_capsule, doctor, onboard and describe (73 to 48 registered actions). The workflow, event, sync and view rows follow in slices 7 to 9."
+  custom_tools: "1377 (closed; a line of #1927). The custom-tool surface is deleted on twoverb/s6-coordination-retire: src/registry/custom-tools.ts and the exarchos.config.ts tools: path. The loader reports a retired-key finding for a config that holds the key."
+  registration_events: "1252 (a line of #1927). Moot: the cut leaves a closed command set, so no registration event has a writer or a reader."
   plan_gate_parsers: "1657 and 1999 (closed; lines of #1927). Slice 5 of the two-verb stack deletes the markdown plan-gate handlers (plan-coverage, spec-coverage-check, provenance-chain, generate-traceability, check-exploration-depth, task-decomposition). Prepare keeps the typed plan checks of bootstrap-plan.ts."
   vcs_demotion: 1928                   # widened 2026-10-01 to every Git/PR write: merge_orchestrate, merge_pr, add_pr_comment, create_issue
   verification_scope_leg: 1929
