@@ -1088,14 +1088,35 @@ describe('the capped settle receipt', () => {
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('offset');
     expect(exported).toBeDefined();
 
-    const receipt = maximalSubmittedCorrectiveReceipt();
+    const receipt = { ...maximalSubmittedCorrectiveReceipt(), streamId: 'durable-stream' };
     const dispatched = enforceResponseEconomy(
       { success: true, data: receipt },
       'exarchos_orchestrate',
       'settle',
     );
     expect((dispatched._meta as { truncated?: unknown }).truncated).toBe(true);
-    expect(dispatched.data).toMatchObject({ bundleRefs: receipt.bundleRefs });
+    const detailRead = {
+      tool: 'exarchos_view',
+      action: 'export',
+      arguments: { featureId: receipt.streamId },
+    };
+    expect(dispatched.data).toMatchObject({ bundleRefs: receipt.bundleRefs, detailRead });
+    expect(exported?.schema.safeParse(detailRead.arguments).success).toBe(true);
+    expect(estimateOutputTokens(dispatched.data)).toBeLessThanOrEqual(SETTLE_ECONOMY_BUDGET_TOKENS);
+
+    const summary = summarizeSettlementReceipt(receipt);
+    const otherAction = { ...summary, detailRead: { ...detailRead, action: 'inspect' } };
+    expect(declaredSettleOutputSchema().safeParse(wireEnvelopeOf(otherAction)).success).toBe(false);
+
+    const legacy = summarizeSettlementReceipt({
+      ...receipt,
+      streamId: undefined,
+      capsule: { ...receipt.capsule, workflowId: 'stored-capsule-workflow' },
+    });
+    expect(legacy.detailRead?.arguments.featureId).toBe('stored-capsule-workflow');
+    expect(estimateOutputTokens(legacy)).toBeLessThanOrEqual(SETTLE_ECONOMY_BUDGET_TOKENS);
+    const unaddressable = summarizeSettlementReceipt({ ...receipt, streamId: 'legacy/leaf' });
+    expect(unaddressable.detailRead).toBeUndefined();
     expect(declaredSettleOutputSchema().safeParse(JSON.parse(JSON.stringify(toEnvelope(dispatched)))).success).toBe(
       true,
     );

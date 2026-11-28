@@ -10,13 +10,13 @@
  */
 
 import { estimateOutputTokens, SUMMARY_FIRST_PAGE_ITEMS } from '../../dispatch/core/economy.js';
+import { SettlementDetailInvocationSchema, type SettlementDetailInvocation } from './schemas.js';
 import type { SettlementReceipt } from './types.js';
 
 export const SETTLE_ECONOMY_BUDGET_TOKENS = 1000;
 
 /**
- * The reads that serve what a summary of `settle` drops. The next action of a capped response
- * names them, because the action takes no `limit` and no `offset`.
+ * Describes the reads for the details omitted from a settle summary.
  */
 export const SETTLE_DETAIL_READ =
   'The settlement bundle that bundleRefs names holds each finding and outcome. exarchos export ' +
@@ -118,8 +118,9 @@ export interface SettlementReceiptSummary extends SettlementSummaryCore {
    * present only when the receipt names its unresolved tasks. The `execution.settled` row holds each one.
    */
   readonly unresolved?: ReadonlyArray<SummaryUnresolvedTask>;
-  /** The custody reference survives the cap: it is the only pointer to the interior. */
+  /** The settlement bundle identifies the full findings. */
   readonly bundleRefs: unknown;
+  readonly detailRead?: SettlementDetailInvocation;
 }
 
 /**
@@ -129,7 +130,8 @@ export interface SettlementReceiptSummary extends SettlementSummaryCore {
 interface CappableReceipt {
   readonly operationId?: unknown;
   readonly outcome?: unknown;
-  readonly capsule?: { readonly batchId?: unknown; readonly capsuleVersion?: unknown };
+  readonly streamId?: unknown;
+  readonly capsule?: { readonly batchId?: unknown; readonly capsuleVersion?: unknown; readonly workflowId?: unknown };
   readonly adjudicated?: unknown;
   readonly tailSequence?: unknown;
   readonly bundleRefs?: unknown;
@@ -269,6 +271,12 @@ export function summarizeSettlementReceipt(data: unknown): SettlementReceiptSumm
   }));
   const core = summaryCoreOf(receipt);
   const targets = admittedTargetsOf(receipt.phaseMove);
+  const invocation = SettlementDetailInvocationSchema.safeParse({
+    tool: 'exarchos_view',
+    action: 'export',
+    arguments: { featureId: receipt.streamId ?? receipt.capsule?.workflowId },
+  });
+  let detailRead = invocation.success ? invocation.data : undefined;
 
   const firstPage: ReadonlyArray<SummaryFinding> = findings
     .slice(0, SUMMARY_FIRST_PAGE_ITEMS)
@@ -325,6 +333,7 @@ export function summarizeSettlementReceipt(data: unknown): SettlementReceiptSumm
     verification: shown,
     ...(named !== undefined ? { unresolved: unresolved.slice(0, listed) } : {}),
     bundleRefs: receipt.bundleRefs,
+    ...(detailRead === undefined ? {} : { detailRead }),
     ...core,
     ...(targets.length > 0 ? {
       phaseMove: {
@@ -337,24 +346,33 @@ export function summarizeSettlementReceipt(data: unknown): SettlementReceiptSumm
   const fits = (candidate: SettlementReceiptSummary): boolean =>
     estimateOutputTokens(candidate) <= SETTLE_ECONOMY_BUDGET_TOKENS;
 
-  const every = unresolved.length;
-  const whole = assemble(firstPage, outcomes, every);
-  if (fits(whole)) return whole;
-  const withoutFindingsPage = assemble([], outcomes, every);
-  if (fits(withoutFindingsPage)) return withoutFindingsPage;
-  const withoutOutcomes = assemble([], [], every);
-  if (fits(withoutOutcomes)) return withoutOutcomes;
-  const listed = largestFittingCount(every, (count) => fits(assemble([], [], count)));
-  const trimmed = assemble([], [], listed);
-  if (fits(trimmed) || targets.length === 0) return trimmed;
-  const emptyTargets = assemble([], [], 0, 0);
-  if (fits(emptyTargets)) {
-    const count = largestFittingCount(targets.length, (count) => fits(assemble([], [], 0, count)));
-    return assemble([], [], 0, count);
-  }
-  if (core.phaseMove === undefined) return trimmed;
-  const fallback = { ...emptyTargets, phaseMove: core.phaseMove, summary: 'Admitted target detail omitted.' };
-  return fallback;
+  /** Trims diagnostics to fit the current summary fields. */
+  const fitSummary = (): SettlementReceiptSummary => {
+    const every = unresolved.length;
+    const whole = assemble(firstPage, outcomes, every);
+    if (fits(whole)) return whole;
+    const withoutFindingsPage = assemble([], outcomes, every);
+    if (fits(withoutFindingsPage)) return withoutFindingsPage;
+    const withoutOutcomes = assemble([], [], every);
+    if (fits(withoutOutcomes)) return withoutOutcomes;
+    const listed = largestFittingCount(every, (count) => fits(assemble([], [], count)));
+    const trimmed = assemble([], [], listed);
+    if (fits(trimmed) || targets.length === 0) return trimmed;
+    const emptyTargets = assemble([], [], 0, 0);
+    if (fits(emptyTargets)) {
+      const count = largestFittingCount(targets.length, (count) => fits(assemble([], [], 0, count)));
+      return assemble([], [], 0, count);
+    }
+    if (core.phaseMove === undefined) return trimmed;
+    const fallback = { ...emptyTargets, phaseMove: core.phaseMove, summary: 'Admitted target detail omitted.' };
+    return fallback;
+  };
+
+  const summary = fitSummary();
+  if (detailRead === undefined || fits(summary)) return summary;
+
+  detailRead = undefined;
+  return fitSummary();
 }
 
 /**

@@ -27,7 +27,7 @@ import {
   SETTLE_ECONOMY_BUDGET_TOKENS,
   summarizeSettlementReceipt,
 } from '../../../verbs/settle/economy.js';
-import { SettlementOutputSchema } from '../../../verbs/settle/schemas.js';
+import { SettlementDetailInvocationSchema, SettlementOutputSchema } from '../../../verbs/settle/schemas.js';
 import {
   MAX_AFFECTED_TASKS_PER_DEVIATION,
   MAX_DEVIATIONS_PER_BATCH,
@@ -241,7 +241,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
      * the project toolchain.
      */
     longRunning: true,
-    outputSchema: withCappedShape(SettlementOutputSchema),
+    outputSchema: withCappedShape(SettlementOutputSchema, SettlementDetailInvocationSchema),
     economy: {
       budgetTokens: SETTLE_ECONOMY_BUDGET_TOKENS,
       summarize: summarizeSettlementReceipt,

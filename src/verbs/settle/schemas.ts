@@ -6,8 +6,18 @@
 
 import { z } from 'zod';
 import { EnvelopeSchema } from '../../contract/schemas/envelope.js';
+import { FeatureIdSchema } from '../../workflow/schemas.js';
 import { SETTLEMENT_OUTCOME_RULES, SETTLEMENT_OUTCOMES, type SettlementOutcome } from './adjudicate.js';
 import type { SettlementReceipt, SettlementVerificationTrace } from './types.js';
+
+/** The export invocation that locates the full settlement behind a capped receipt. */
+export const SettlementDetailInvocationSchema = z.object({
+  tool: z.literal('exarchos_view'),
+  action: z.literal('export'),
+  arguments: z.object({ featureId: FeatureIdSchema }).strict(),
+}).strict();
+
+export type SettlementDetailInvocation = z.infer<typeof SettlementDetailInvocationSchema>;
 
 const ReceiptBundleRefSchema = z
   .object({
