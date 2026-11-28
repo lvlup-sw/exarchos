@@ -48,7 +48,7 @@
       "kind": "catalog",
       "version": "3",
       "versionSpec": "3",
-      "digest": "sha256:dce1c383bbe07d8f507387ff80d098fc51180c88ca2a2918091f601af979d102",
+      "digest": "sha256:02b43baa84f2d8ca0cdc6a6fc9ac35446e62cd362240a53880d9cbed3bf23c8c",
       "source": ".exarchos/invariants.md pinned at frontmatter schema-version",
       "approved": true
     },
