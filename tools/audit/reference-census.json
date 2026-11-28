@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-11-28",
-  "trackedFiles": 3246,
-  "scannedFiles": 3125,
+  "trackedFiles": 3141,
+  "scannedFiles": 3020,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -88,16 +88,16 @@
     "docs/research": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 16,
+      "externalReferrers": 15,
       "referrersByKind": {
-        "code": 6,
+        "code": 5,
         "config": 0,
         "snapshot": 1,
         "markdownLive": 9,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 16,
+      "liveReferrers": 15,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
@@ -110,13 +110,12 @@
         "src/workflow/design-record/exploration-depth.ts",
         "tests/integration/bootstrap-source-gates.test.ts",
         "tests/migration/__snapshots__/snapshots.test.ts.snap",
-        "tests/unit/verbs/tasks/discover-bridge.test.ts"
+        "tests/unit/workflow/guards.artifact.test.ts"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
         "src/workflow/design-record/exploration-depth.ts",
         "tests/integration/bootstrap-source-gates.test.ts",
-        "tests/unit/verbs/tasks/discover-bridge.test.ts",
         "tests/unit/workflow/guards.artifact.test.ts",
         "tests/unit/workflow/guards.test.ts"
       ]
@@ -196,37 +195,35 @@
     "docs/guides": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 14,
+      "externalReferrers": 12,
       "referrersByKind": {
-        "code": 8,
+        "code": 6,
         "config": 1,
         "snapshot": 0,
         "markdownLive": 5,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 14,
+      "liveReferrers": 12,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         ".github/workflows/ci.yml",
         "src/verbs/init/seed-exarchos-config.ts",
-        "src/verbs/invariants/scaffold.ts",
         "tests/evals/Building_resilient_prompts_using_an_evaluation_flywheel.md",
         "tests/evals/mcp_eval_notebook.md",
         "tests/evals/receipt_inspection.md",
         "tests/scripts/ci-topology.test.ts",
         "tests/unit/architecture/invariants-loader.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
-        "tests/unit/verbs/invariants/exarchos-yml-writer.test.ts",
-        "tools/audit/gates/check-measured-premises.mjs"
+        "tools/audit/gates/check-measured-premises.mjs",
+        "tools/audit/gates/guard-inventory/audit.ts",
+        "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md"
       ],
       "sampleLiveCodeReferrers": [
         "src/verbs/init/seed-exarchos-config.ts",
-        "src/verbs/invariants/scaffold.ts",
         "tests/scripts/ci-topology.test.ts",
         "tests/unit/architecture/invariants-loader.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
-        "tests/unit/verbs/invariants/exarchos-yml-writer.test.ts",
         "tools/audit/gates/check-measured-premises.mjs",
         "tools/audit/gates/guard-inventory/audit.ts"
       ]
@@ -473,16 +470,16 @@
     "docs/architecture": {
       "disposition": "re-home",
       "ownFiles": 0,
-      "externalReferrers": 57,
+      "externalReferrers": 49,
       "referrersByKind": {
-        "code": 19,
+        "code": 11,
         "config": 6,
         "snapshot": 1,
         "markdownLive": 31,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 57,
+      "liveReferrers": 49,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
@@ -499,13 +496,13 @@
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/invariant-schema.ts",
-        "src/verbs/invariants/scaffold.ts",
         "tests/scripts/docs-check.test.ts",
         "tests/unit/architecture/contract-seam-doc.test.ts",
         "tests/unit/architecture/invariant-schema.test.ts",
         "tests/unit/architecture/invariants-loader.test.ts",
         "tests/unit/architecture/project-catalog.test.ts",
-        "tests/unit/architecture/resolve-effective-catalog.test.ts"
+        "tests/unit/architecture/resolve-effective-catalog.test.ts",
+        "tests/unit/architecture/skill-retirement.test.ts"
       ]
     }
   }
