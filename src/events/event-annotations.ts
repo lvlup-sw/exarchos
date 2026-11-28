@@ -201,10 +201,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     rationale: 'concurrency-outcome',
   },
   /**
-   * The fencing-token epoch. The process manager rejects writes from an instance with a stale
-   * epoch, and this event records the winner.
+   * The fencing-token epoch. The process manager rejected writes from an instance with a stale epoch, and this event recorded the winner.
+   * Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event.
    */
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'cancel.ownership-acquired': {
     lifecycle: 'retired',
     tier: 'substrate',

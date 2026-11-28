@@ -143,8 +143,8 @@ const TASKS: readonly PlannedTask[] = [
  * The plan is the three tasks, unless a case names another plan. The events that the projection
  * folds and the document that the transition guards read hold the same facts.
  *
- * `document` adds fields to the document. A case that changes the plan later appends a patch row and folds it
- * into the document, and it marks the document as event-sourced, as the retired init did.
+ * `document` adds fields to the document. A case that changes the plan later appends a patch row.
+ * The seed helper folds that row into the document. The case marks the document as event-sourced, as the retired init did.
  */
 async function seedDelegatingFeature(
   tasks: readonly PlannedTask[] = TASKS,

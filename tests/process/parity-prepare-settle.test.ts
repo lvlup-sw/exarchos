@@ -36,7 +36,6 @@ import { task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 import { storedRows } from '../helpers/replay/stored-rows.js';
 
-/** The state store of the seed helper reaches the SQLite backend, so the Node process tier loads the Node shim of `bun:sqlite`. */
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 const TASK = 'task-1';

@@ -127,9 +127,3 @@ describe('CLI/MCP parity — workflow_status (C9, #1109)', () => {
     expect(normalize(cliResult)).toEqual(normalize(mcpResult));
   });
 });
-
-/**
- * `initWorkflow` gives each arm the same initial state, so `handleCheckpoint` has state to read.
- * `handleCheckpoint` writes its timestamps to the state file, not to the envelope.
- * The normalizer replaces the per-call UUIDs in `_meta` and drops `_perf`.
- */

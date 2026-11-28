@@ -6,8 +6,8 @@
  * The rows have the shape that the retired writers stored, so the workflow-state fold reads them as before.
  * `seedStateDocument` folds the rows into the state document of the stream, as the retired init and update did.
  *
- * No module under `src/` or `tools/` imports this module. It loads the state store only when a seed writes the document,
- * because the process tier runs under Node and the state store reaches the SQLite backend.
+ * No module under `src/` or `tools/` imports this module. It loads the state store only when a seed writes the document.
+ * The process tier runs under Node, and the state store reaches the SQLite backend.
  */
 import type { WorkflowEvent } from '../../src/events/schemas.js';
 import { EventStore } from '../../src/events/store.js';

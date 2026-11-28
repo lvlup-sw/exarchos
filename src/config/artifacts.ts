@@ -102,6 +102,7 @@ export type ArtifactLayout = 'unified' | 'two-artifact';
  * Classifies the artifact layout from the event-folded artifact map. The function never reads the filesystem.
  * An artifact path that contains `dirs.specDir`, or a `spec` key, gives `'unified'`.
  * Else a `design` path that contains `dirs.legacyDesignDir` gives `'two-artifact'`. All other maps give `'unified'`.
+ *
  * The match is a substring match, so nested legacy directories also classify. `dirs` defaults to the built-in directories.
  */
 export function classifyArtifactLayout(

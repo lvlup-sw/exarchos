@@ -201,13 +201,7 @@ function commitAsAnEarlierBuild(): void {
 
 describe('a settle moves the phase of the stream', () => {
   /**
-   * The settle moves `delegate -> review` and levels the document. A later `transition` to `review` through the dispatcher is
-   * idempotent. It succeeds with no emission violation and appends no `workflow.transition` row.
-   */
   /**
-   * The case writes the document back to `delegate`, with `_eventSequence` at the tail before the settle rows. So the document
-   * misses the level, as a document of an earlier build does. A reconcile folds the settle rows, and the document reaches `review`.
-   */
   /** The fold of the rows of the stream ends in `review`, and the transition row of the settle comes before the record. */
   it('SettleMovesThePhase_TheFoldOfTheRows_EndsInReview', async () => {
     const context = shippedContext();

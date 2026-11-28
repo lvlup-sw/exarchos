@@ -14,7 +14,6 @@ import { normalize } from '../helpers/normalizers.js';
 import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 import { extractEnvelope } from '../helpers/mcp-envelope.js';
 
-/** The state store of the seed helper reaches the SQLite backend, so the Node process tier loads the Node shim of `bun:sqlite`. */
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

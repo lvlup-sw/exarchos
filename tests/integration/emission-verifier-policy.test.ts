@@ -368,7 +368,6 @@ describe('emission verifier policy', () => {
  */
 describe('emission enforcement reaches the dispatch result', () => {
   const TOOL = 'exarchos_workflow';
-  /** The shared stream that the feedback action writes and the verifier reads. */
   const FEEDBACK_STREAM = 'meta/feedback';
   const silentHandler = async (): Promise<ToolResult> => ({
     success: true,

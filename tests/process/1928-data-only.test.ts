@@ -19,7 +19,6 @@ import { data, prepareRequest, record, withRaceRepository } from '../helpers/cap
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { seedEvents, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 
-/** The state store of the seed helper reaches the SQLite backend, so the Node process tier loads the Node shim of `bun:sqlite`. */
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 /** Resolve one executable from the PATH of the test process, before any shim directory goes first. */
