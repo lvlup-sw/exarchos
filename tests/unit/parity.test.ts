@@ -1,5 +1,5 @@
 /**
- * CLI and MCP parity for `workflow_status` on seeded state.
+ * CLI and MCP parity for `inspect` on seeded state.
  *
  * Each test gives the CLI arm and the MCP arm a separate state directory with the same seed.
  * It sends the same call through each adapter, then compares the normalized `ToolResult` envelopes.
@@ -59,7 +59,7 @@ function normalize(value: unknown): unknown {
  * The second event has its own `idempotencyKey`. The event store keeps both events, so only the projection can remove the duplicate.
  * The test compares the two envelopes. It does not assert the count of completed tasks.
  */
-describe('CLI/MCP parity — workflow_status (C9, #1109)', () => {
+describe('CLI/MCP parity — inspect (C9, #1109)', () => {
   let cliArm: ParityArm;
   let mcpArm: ParityArm;
 
@@ -102,7 +102,7 @@ describe('CLI/MCP parity — workflow_status (C9, #1109)', () => {
     );
   }
 
-  it('assertParity_workflowStatus_cliAndMcpByteEqual', async () => {
+  it('assertParity_inspect_cliAndMcpByteEqual', async () => {
     const featureId = 'c9-parity-status';
 
     await seedDuplicateTaskCompleted(cliArm, featureId);
@@ -111,14 +111,14 @@ describe('CLI/MCP parity — workflow_status (C9, #1109)', () => {
     const mcpResult: ToolResult = await harnessCallMcp(
       mcpArm.ctx,
       'exarchos_view',
-      { action: 'workflow_status', workflowId: featureId },
+      { action: 'inspect', featureId },
     );
 
     const { result: cliResult, exitCode } = await harnessCallCli(
       cliArm.ctx,
       'vw',
-      'workflow_status',
-      { workflowId: featureId },
+      'inspect',
+      { featureId },
     );
 
     expect(exitCode).toBe(CLI_EXIT_CODES.SUCCESS);

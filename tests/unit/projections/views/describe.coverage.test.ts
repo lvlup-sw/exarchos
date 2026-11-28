@@ -67,7 +67,7 @@ function collectRegisteredViewActionNames(): string[] {
  */
 describe('ExarchosView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA fence)', () => {
   /**
-   * Both sets must be non-empty and must hold `ps`, `wait` and `worktrees`, because two empty sets are equal.
+   * Both sets must be non-empty and must hold `inspect` and `export`, because two empty sets are equal.
    * The test then checks each direction separately, so the failure message names the action and the missing side.
    */
   it('ViewActions_MatchCompositeHandlers_InSync', () => {
@@ -76,7 +76,7 @@ describe('ExarchosView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view D
 
     expect(routed.length).toBeGreaterThan(0);
     expect(registered.length).toBeGreaterThan(0);
-    for (const name of ['ps', 'wait', 'worktrees']) {
+    for (const name of ['inspect', 'export']) {
       expect(routed, `handleView must route '${name}'`).toContain(name);
       expect(
         registered,
@@ -117,16 +117,17 @@ describe('ExarchosViewDescribe — registry-vs-dispatch parity (T1, #1446 residu
   });
 
   /**
-   * The dispatched set must hold `delegation_timeline` and `invariants_effective`, so an empty parse cannot pass.
+   * The dispatched set must hold `inspect` and `export`, so an empty parse cannot pass. The retired workflow views must be absent.
    * `describe` returns `UNKNOWN_ACTION` for the first unregistered name, so one missing registration fails the call.
    * The last loop is a superset check: the `describe` response must hold a key for each dispatched name.
    */
-  it('ExarchosViewDescribe_ListsAllSeventeenDispatchedActions', async () => {
+  it('ExarchosViewDescribe_ListsEveryDispatchedAction', async () => {
     const dispatched = collectDispatchedActionNames();
 
     expect(dispatched.length).toBeGreaterThan(0);
-    expect(dispatched).toContain('delegation_timeline');
-    expect(dispatched).toContain('invariants_effective');
+    expect(dispatched).toContain('inspect');
+    expect(dispatched).toContain('export');
+    expect(dispatched).not.toContain('delegation_timeline');
     expect(dispatched).not.toContain('session_provenance');
 
     const ctx: DispatchContext = {
