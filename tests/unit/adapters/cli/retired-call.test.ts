@@ -82,7 +82,7 @@ describe('refuseRetiredCliCall', () => {
     [['node', 'exarchos', 'wf', 'feedback']],
     [['node', 'exarchos', 'wf']],
     [['node', 'exarchos', 'sy', 'later']],
-    [['node', 'exarchos', 'vw', 'pipeline']],
+    [['node', 'exarchos', 'vw', 'inspect']],
   ])('KeptOrUnknownCall_%j_PassesThrough', async (argv) => {
     expect(await refuseRetiredCliCall(argv)).toBe(false);
     expect(stdout).toEqual([]);
