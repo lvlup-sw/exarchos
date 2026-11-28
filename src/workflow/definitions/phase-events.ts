@@ -1,19 +1,14 @@
-// This module declares the events that a workflow phase expects from the model. It also declares
-// the events that the runtime emits for the model during that phase. The `check-event-emissions`
-// gate, the phase playbooks, and the skill prose comparator in `tests/architecture/` derive from it.
-// A playbook never tells the model to emit a runtime-owned event such as `gate.executed`.
-//
-// The rows are declared, not derived, because the event catalog does not hold the phase of an event.
-// A load-time check makes sure that each expected event is registered and `model`-sourced, and that
-// each runtime emission is `auto`-sourced. `state-machine.ts` checks the phase keys against the
-// built-in HSM states, so a renamed or retired phase throws. This module imports only the event
-// catalog, so it sits below every consumer without a cycle.
-
+/**
+ * Declares the model events that each phase expects and the events that the runtime emits.
+ * The event emissions gate derives its expected types and its hints from these rows.
+ * The validators check each event against the catalog and each phase against the built-in definitions.
+ */
 import type { EventType } from '../../events/schemas.js';
 import { EVENT_EMISSION_REGISTRY } from '../../events/schemas.js';
+import { builtInWorkflowStepIds } from './built-in.js';
 
 /**
- * A model-emitted event that the gate demands and the playbook instructs.
+ * A model-emitted event that the gate expects.
  * The type is generic over the event name, so a seeded test table needs no cast.
  */
 export interface PhaseEventRowOf<T extends string> {
@@ -237,8 +232,7 @@ export function assertPhaseEventContracts<T extends string>(
 assertPhaseEventContracts(PHASE_EVENT_CONTRACTS);
 
 /**
- * Phase-side refusal: each key must name a phase that a built-in HSM registers.
- * `state-machine.ts` calls it at load with the states of its registry, because this module cannot import the HSM definitions without a cycle.
+ * Checks that each contract key names a step of an authored built-in definition.
  */
 export function assertContractPhasesAreRegistered<T extends string>(
   contracts: PhaseEventContracts<T>,
@@ -249,11 +243,13 @@ export function assertContractPhasesAreRegistered<T extends string>(
     .sort();
   if (dead.length > 0) {
     throw new Error(
-      `PHASE_EVENT_CONTRACTS names ${dead.length} phase(s) no built-in HSM registers: ` +
+      `PHASE_EVENT_CONTRACTS names ${dead.length} phase(s) absent from the built-in definitions: ` +
         `${dead.join(', ')}. A renamed or retired phase takes its row with it.`,
     );
   }
 }
+
+assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, builtInWorkflowStepIds());
 
 /** The gate's expectation table: phase → expected model events, in order. */
 export function expectedEventsByPhase<T extends string>(
@@ -286,60 +282,4 @@ export function hintDescriptions<T extends string>(
 
 function lowerFirst(sentence: string): string {
   return sentence.charAt(0).toLowerCase() + sentence.slice(1);
-}
-
-/** A playbook `events` row: the instruction to the model, with a fresh `fields` copy. */
-export interface EventInstructionOf<T extends string> {
-  readonly type: T;
-  readonly when: string;
-  readonly fields?: string[];
-}
-
-/** A playbook `autoEmittedEvents` row: the disclosure of a runtime emission. */
-export interface RuntimeEmissionInstructionOf<T extends string> extends EventInstructionOf<T> {
-  readonly source: 'auto';
-  readonly emittedBy: string;
-}
-
-/** The playbook's `events` rows for a phase of `contracts` — a fresh copy each call. */
-export function eventInstructionsFor<T extends string>(
-  contracts: PhaseEventContracts<T>,
-  phase: string,
-): EventInstructionOf<T>[] {
-  return (contracts[phase]?.expects ?? []).map((row) => ({
-    type: row.type,
-    when: row.when,
-    ...(row.fields !== undefined && { fields: [...row.fields] }),
-  }));
-}
-
-/**
- * The playbook `autoEmittedEvents` rows for a phase, or `undefined` when the phase discloses nothing.
- * The serialized playbook then omits the field.
- */
-export function runtimeEmissionsFor<T extends string>(
-  contracts: PhaseEventContracts<T>,
-  phase: string,
-): RuntimeEmissionInstructionOf<T>[] | undefined {
-  const rows = contracts[phase]?.runtimeEmits ?? [];
-  if (rows.length === 0) return undefined;
-  return rows.map((row): RuntimeEmissionInstructionOf<T> => ({
-    type: row.type,
-    source: 'auto',
-    when: row.when,
-    emittedBy: row.emittedBy,
-    ...(row.fields !== undefined && { fields: [...row.fields] }),
-  }));
-}
-
-/** {@link eventInstructionsFor} over the live table. */
-export function phaseEventInstructions(phase: string): EventInstructionOf<EventType>[] {
-  return eventInstructionsFor(PHASE_EVENT_CONTRACTS, phase);
-}
-
-/** {@link runtimeEmissionsFor} over the live table. */
-export function phaseRuntimeEmissions(
-  phase: string,
-): RuntimeEmissionInstructionOf<EventType>[] | undefined {
-  return runtimeEmissionsFor(PHASE_EVENT_CONTRACTS, phase);
 }

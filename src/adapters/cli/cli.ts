@@ -326,23 +326,6 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     });
 
   program
-    .command('topology [type]')
-    .description('Show HSM topology. Without type, lists all workflow types.')
-    .action(async (type?: string) => {
-      try {
-        const { resolveTopologyRef } = await import('./schema-introspection.js');
-        const result = resolveTopologyRef(type || undefined);
-        process.stdout.write(JSON.stringify(result, null, 2) + '\n');
-      } catch (err) {
-        printError({
-          code: 'INVALID_TOPOLOGY_REF',
-          message: err instanceof Error ? err.message : String(err),
-        });
-        process.exitCode = 1;
-      }
-    });
-
-  program
     .command('emissions')
     .description('Show event emission catalog grouped by source.')
     .action(async () => {

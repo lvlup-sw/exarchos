@@ -1,18 +1,7 @@
 import { zodToJsonSchema } from '../../utils/json-schema.js';
 import { getFullRegistry } from '../../registry.js';
-import {
-  serializeTopology,
-  listWorkflowTypes,
-} from '../../workflow/state-machine.js';
-import type { SerializedTopology, WorkflowTypeSummary } from '../../workflow/state-machine.js';
 import { serializeEventCatalog } from '../../events/schemas.js';
 import type { EventCatalog } from '../../events/schemas.js';
-import {
-  serializePlaybooks,
-  listPlaybookWorkflowTypes,
-} from '../../workflow/playbooks.js';
-import type { SerializedPlaybooks } from '../../workflow/playbooks.js';
-
 /**
  * Resolves a `<tool>.<action>` ref, such as `workflow.init`, to the JSON Schema of
  * that action. The tool part maps to `exarchos_<tool>` in the registry.
@@ -66,34 +55,6 @@ export function listSchemas(): Array<{
       description: action.description,
     })),
   }));
-}
-
-/**
- * Returns the serialized HSM topology of one workflow type.
- * Without a workflow type, returns a summary of all workflow types.
- *
- * @throws Error if the workflow type is not found.
- */
-export function resolveTopologyRef(workflowType?: string): SerializedTopology | WorkflowTypeSummary {
-  if (workflowType) {
-    return serializeTopology(workflowType);
-  }
-  return listWorkflowTypes();
-}
-
-/**
- * Returns the serialized phase playbooks of one workflow type.
- * Without a workflow type, returns the names of the workflow types that have playbooks.
- *
- * @throws Error if the workflow type is not found.
- */
-export function resolvePlaybookRef(
-  workflowType?: string,
-): SerializedPlaybooks | string[] {
-  if (workflowType) {
-    return serializePlaybooks(workflowType);
-  }
-  return listPlaybookWorkflowTypes();
 }
 
 /** Returns the event emission catalog, grouped by emission source. */

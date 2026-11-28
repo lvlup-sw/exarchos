@@ -5,7 +5,7 @@
  * `gate.executed` event.
  *
  * `PHASE_EXPECTED_EVENTS` and `EVENT_DESCRIPTIONS` are projections of the phase
- * event contract in `workflow/topology/phase-events.ts`, so neither can drift
+ * event contract in `workflow/definitions/phase-events.ts`, so neither can drift
  * from the other. The verdict depends on each listed type, so each row is a
  * dependency.
  */
@@ -23,7 +23,7 @@ import {
   PHASE_EVENT_CONTRACTS,
   expectedEventsByPhase,
   hintDescriptions,
-} from '../../workflow/topology/phase-events.js';
+} from '../../workflow/definitions/phase-events.js';
 
 /** Phase → the model-emitted events the gate checks, in emission order. */
 export const PHASE_EXPECTED_EVENTS: Readonly<Record<string, readonly EventType[]>> =

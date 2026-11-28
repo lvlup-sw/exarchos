@@ -6,7 +6,7 @@
  */
 import { handleFeedback } from './feedback.js';
 import { handleDescribe } from '../describe/handler.js';
-import { ACTION_RETIRED, TOOL_REGISTRY } from '../registry.js';
+import { TOOL_REGISTRY } from '../registry.js';
 import { type ToolResult } from '../format.js';
 import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import { envelopeWrap } from '../envelope-wrap.js';
@@ -26,18 +26,9 @@ export async function handleWorkflow(
     case 'feedback':
       return envelopeWrap(await handleFeedback(rest as Parameters<typeof handleFeedback>[0], stateDir, eventStore), startedAt);
     case 'describe':
-      if (rest.playbook !== undefined) {
-        return {
-          success: false,
-          error: {
-            code: ACTION_RETIRED,
-            message: 'Phase playbooks describe retired actions. Use the workflow skill for prepare and settle guidance.',
-          },
-        };
-      }
       return envelopeWrap(
         await handleDescribe(
-          rest as { actions?: string[]; topology?: string; config?: boolean },
+          rest as Parameters<typeof handleDescribe>[0],
           workflowActions,
           { includeStateSchema: true, projectConfig: ctx.projectConfig, tool: 'exarchos_workflow' },
         ),
