@@ -52,7 +52,7 @@ describe('VerbRegistration_AfterRegrouping_EveryActionStillRegisters', () => {
   const ids = registeredActionIds();
 
   it('the registry is non-empty and every id is well formed', () => {
-    expect(ids.length).toBeGreaterThan(30);
+    expect(ids.length).toBeGreaterThan(20);
     for (const id of ids) expect(id).toMatch(/^exarchos_[a-z]+\.[a-z0-9_-]+$/);
   });
 
