@@ -7,11 +7,11 @@
  * Both must fail, because a guard with no failing subject is not proven.
  *
  * The audit compares two independent sources. The first is the Zod objects that the live tool
- * registry builds at import. The second is the reader documents under `content`, which the audit
+ * registry and the capsule schema build at import. The second is the reader documents under `content`, which the audit
  * reads as text and which are not in the import graph. The obligation record is the specification
  * and not an oracle, because the registry imports it transitively.
  */
-// @oracle-sources: ../../../src/registry.ts, the reader documents on disk that each obligation names under content which are read as text at audit time and appear nowhere in the static import graph
+// @oracle-sources: ../../../src/registry.ts, ../../../src/contract/capsule/exarchos-capsule.ts, the reader documents on disk that each obligation names under content which are read as text at audit time and appear nowhere in the static import graph
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { EnvelopeSchema } from '../../../src/contract/schemas/envelope.js';
@@ -21,6 +21,7 @@ import {
   AUDIT_DELIVERY_OBLIGATIONS,
   requiredDirectiveTokens,
   type AuditDeliveryObligation,
+  type CapsuleStageObligation,
 } from '../../../src/architecture/audit-delivery-closure.data.js';
 import {
   auditDeliveryClosure,
@@ -34,6 +35,7 @@ import {
 
 const OBLIGATION: AuditDeliveryObligation = {
   id: 'fixture-obligation',
+  delivery: 'action-payload',
   declarationId: 'fixture_tool.fixture_action',
   actionName: 'fixture_action',
   field: 'auditPrompt',
@@ -79,6 +81,65 @@ const WIRED_READER = [
   '',
 ].join('\n');
 
+/** A capsule-stage obligation: the critic stage delivers the ids, and the critic claim of settle takes the answers. */
+const STAGE_OBLIGATION: CapsuleStageObligation = {
+  id: 'fixture-stage-obligation',
+  delivery: 'capsule-stage',
+  stageKind: 'critic',
+  field: 'reviewContext',
+  enumerator: 'invariantIds',
+  reentry: {
+    action: 'settle',
+    parameter: 'critic',
+    declarationId: 'fixture_tool.settle',
+    claimField: 'dimensionResults',
+  },
+  readers: ['fixture/READER.md'],
+  expectation: 'answer every id in the critic claim',
+};
+
+/** A stage schema whose critic stage declares the field and the enumerator as required. */
+function stageSchemaWith(reviewContext: z.ZodType) {
+  return z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('verify'), stageId: z.string() }).strict(),
+    z.object({ kind: z.literal('critic'), stageId: z.string(), reviewContext }).strict(),
+  ]);
+}
+
+const TYPED_REVIEW_CONTEXT = z.object({ invariantIds: z.array(z.string()) }).strict();
+
+/** A tool whose `settle` action declares the claim field on its `critic` parameter. */
+function settleToolWith(critic: z.ZodType): readonly ClosureTool[] {
+  return [
+    {
+      name: 'fixture_tool',
+      actions: [
+        {
+          name: 'settle',
+          outputSchema: EnvelopeSchema(TYPED_DATA),
+          schema: z.object({ critic }).strict(),
+        },
+      ],
+    },
+  ];
+}
+
+const TYPED_CRITIC = z
+  .object({ high: z.number(), dimensionResults: z.record(z.string(), z.unknown()).optional() })
+  .strict()
+  .optional();
+
+/** A reader that holds every derived token of the capsule-stage obligation inside one section. */
+const WIRED_STAGE_READER = [
+  '# Review',
+  '',
+  '### Invariants',
+  '',
+  'Read the critic stage. Answer every id in `reviewContext.invariantIds`, and give each',
+  'answer to `settle` in the `dimensionResults` of the `critic` claim.',
+  '',
+].join('\n');
+
 function readerCorpus(body: string | undefined) {
   return (path: string): string | undefined =>
     path === 'fixture/READER.md' ? body : undefined;
@@ -113,13 +174,24 @@ describe('audit-delivery closure — live proof (DR-4/DR-24, task 069)', () => {
     expect([...defaulted.closed]).toEqual([...explicit.closed]);
   });
 
-  /** The live obligations must govern `check_invariant_conformance`, the gate that returns `auditPrompt`. */
-  it('AuditDeliveryClosure_LiveObligation_GovernsTheConformanceGate', () => {
-    const live = AUDIT_DELIVERY_OBLIGATIONS.find(
-      (o) => o.declarationId === 'exarchos_orchestrate.check_invariant_conformance',
-    );
-    expect(live).toBeDefined();
-    expect(live?.field).toBe('auditPrompt');
+  /**
+   * The live obligation must govern the audit-mode ids that the critic stage of the capsule delivers.
+   * The answers land in the `dimensionResults` of the critic claim of `settle`.
+   */
+  it('AuditDeliveryClosure_LiveObligation_GovernsTheCriticStage', () => {
+    const live = AUDIT_DELIVERY_OBLIGATIONS.find((o) => o.id === 'invariant-conformance-audit-prompt');
+    expect(live).toMatchObject({
+      delivery: 'capsule-stage',
+      stageKind: 'critic',
+      field: 'reviewContext',
+      enumerator: 'invariantIds',
+      reentry: {
+        action: 'settle',
+        parameter: 'critic',
+        declarationId: 'exarchos_orchestrate.settle',
+        claimField: 'dimensionResults',
+      },
+    });
     expect(live?.readers.length).toBeGreaterThanOrEqual(1);
   });
 });
@@ -290,6 +362,83 @@ describe('audit-delivery closure — non-empty denominator', () => {
   });
 });
 
+describe('audit-delivery closure — capsule-stage delivery', () => {
+  /** The baseline for the capsule-stage fixtures: every fact holds, so each fixture below changes one. */
+  it('AuditDeliveryClosure_WiredCapsuleStage_IsClosed', () => {
+    const report = auditDeliveryClosure({
+      obligations: [STAGE_OBLIGATION],
+      tools: settleToolWith(TYPED_CRITIC),
+      stageSchema: stageSchemaWith(TYPED_REVIEW_CONTEXT),
+      readReader: readerCorpus(WIRED_STAGE_READER),
+    });
+    expect(report.findings, formatDeliveryClosureReport(report)).toEqual([]);
+    expect(report.closed).toEqual(['fixture-stage-obligation']);
+  });
+
+  /** A critic stage that drops the enumerator, or makes it optional, delivers nothing that a reader can rely on. */
+  it('AuditDeliveryClosure_CapsuleStageEnumeratorMissingOrOptional_IsRed', () => {
+    const missing = auditDeliveryClosure({
+      obligations: [STAGE_OBLIGATION],
+      tools: settleToolWith(TYPED_CRITIC),
+      stageSchema: stageSchemaWith(z.object({}).strict()),
+      readReader: readerCorpus(WIRED_STAGE_READER),
+    });
+    expect(codesOf(missing.findings)).toEqual(['FIELD_NOT_IN_CONTRACT']);
+
+    const optional = auditDeliveryClosure({
+      obligations: [STAGE_OBLIGATION],
+      tools: settleToolWith(TYPED_CRITIC),
+      stageSchema: stageSchemaWith(z.object({ invariantIds: z.array(z.string()).optional() }).strict()),
+      readReader: readerCorpus(WIRED_STAGE_READER),
+    });
+    expect(codesOf(optional.findings)).toEqual(['FIELD_OPTIONAL_IN_CONTRACT']);
+  });
+
+  /**
+   * A renamed stage kind strands the obligation. The audit reports it and does not skip it.
+   * The reader still names the old kind, so the instruction half also fails.
+   */
+  it('AuditDeliveryClosure_CapsuleStageKindRenamed_IsRedNotSkipped', () => {
+    const report = auditDeliveryClosure({
+      obligations: [{ ...STAGE_OBLIGATION, stageKind: 'reviewer' }],
+      tools: settleToolWith(TYPED_CRITIC),
+      stageSchema: stageSchemaWith(TYPED_REVIEW_CONTEXT),
+      readReader: readerCorpus(WIRED_STAGE_READER),
+    });
+    expect(codesOf(report.findings)).toEqual(['STAGE_NOT_FOUND', 'DIRECTIVE_NOT_COLOCATED']);
+  });
+
+  /** The answers need a typed place to land. A missing consumer and a consumer without the claim field both fail. */
+  it('AuditDeliveryClosure_ClaimFieldNotInTheConsumer_IsRed', () => {
+    const noClaimField = auditDeliveryClosure({
+      obligations: [STAGE_OBLIGATION],
+      tools: settleToolWith(z.object({ high: z.number() }).strict().optional()),
+      stageSchema: stageSchemaWith(TYPED_REVIEW_CONTEXT),
+      readReader: readerCorpus(WIRED_STAGE_READER),
+    });
+    expect(codesOf(noClaimField.findings)).toEqual(['CLAIM_FIELD_NOT_IN_CONTRACT']);
+
+    const noConsumer = auditDeliveryClosure({
+      obligations: [STAGE_OBLIGATION],
+      tools: toolWith(TYPED_DATA),
+      stageSchema: stageSchemaWith(TYPED_REVIEW_CONTEXT),
+      readReader: readerCorpus(WIRED_STAGE_READER),
+    });
+    expect(codesOf(noConsumer.findings)).toEqual(['REENTRY_NOT_FOUND']);
+  });
+
+  /** A reader that names the ids but not the claim field reads the delivery and does not say where the answers go. */
+  it('AuditDeliveryClosure_StageReaderWithoutTheClaimField_IsRed', () => {
+    const report = auditDeliveryClosure({
+      obligations: [STAGE_OBLIGATION],
+      tools: settleToolWith(TYPED_CRITIC),
+      stageSchema: stageSchemaWith(TYPED_REVIEW_CONTEXT),
+      readReader: readerCorpus(WIRED_STAGE_READER.replace('in the `dimensionResults` of', 'as')),
+    });
+    expect(codesOf(report.findings)).toEqual(['DIRECTIVE_NOT_COLOCATED']);
+  });
+});
+
 describe('audit-delivery closure — derivations', () => {
   /**
    * The obligations load from the data module. `requiredDirectiveTokens` derives the token list
@@ -297,14 +446,24 @@ describe('audit-delivery closure — derivations', () => {
    */
   it('AuditDeliveryClosure_PolicyIsData_NotTestPredicate', () => {
     expect(AUDIT_DELIVERY_OBLIGATIONS.length).toBeGreaterThanOrEqual(1);
-    for (const obligation of AUDIT_DELIVERY_OBLIGATIONS) {
-      expect([...requiredDirectiveTokens(obligation)]).toEqual([
-        obligation.actionName,
-        obligation.field,
-        obligation.enumerator,
-        obligation.reentry.action,
-        obligation.reentry.parameter,
-      ]);
+    for (const obligation of [...AUDIT_DELIVERY_OBLIGATIONS, OBLIGATION]) {
+      const expected =
+        obligation.delivery === 'capsule-stage'
+          ? [
+              obligation.stageKind,
+              `${obligation.field}.${obligation.enumerator}`,
+              obligation.reentry.action,
+              obligation.reentry.parameter,
+              obligation.reentry.claimField,
+            ]
+          : [
+              obligation.actionName,
+              obligation.field,
+              obligation.enumerator,
+              obligation.reentry.action,
+              obligation.reentry.parameter,
+            ];
+      expect([...requiredDirectiveTokens(obligation)]).toEqual(expected);
     }
   });
 

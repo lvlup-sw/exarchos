@@ -6,8 +6,8 @@
  * same pipeline as the `invariants_effective` view. So it honors the user
  * catalogs and overrides in `.exarchos.yml`. It evaluates each check-mode
  * invariant tree against the diff. It renders each audit-mode invariant into
- * `auditPrompt` and lists the ids in `auditInvariantIds`. The reviewer returns
- * violations as `pluginFindings` on `check_review_verdict`.
+ * `auditPrompt` and lists the ids in `auditInvariantIds`. The reviewer answers
+ * each id in the `dimensionResults` of the critic claim that `settle` judges.
  *
  * A config that does not load and a registered catalog that does not resolve
  * each give a HIGH finding, so the verdict is not APPROVED. With no `repoRoot`,
@@ -116,8 +116,8 @@ interface CheckInvariantConformanceResult {
   readonly auditPrompt: string;
   /**
    * The invariant ids in {@link auditPrompt}, sorted by id. The review skill
-   * tells the reviewer to judge each id and to return violations as
-   * `pluginFindings` on `check_review_verdict`.
+   * tells the reviewer to judge each id and to answer it in the
+   * `dimensionResults` of the critic claim that `settle` judges.
    */
   readonly auditInvariantIds: readonly string[];
   /**
@@ -519,6 +519,9 @@ async function executeCheckInvariantConformance(
   return carrier;
 }
 
+/** The id of the delivery obligation that governs the audit-mode invariant ids. */
+const AUDIT_OBLIGATION_ID = 'invariant-conformance-audit-prompt';
+
 /**
  * Appends the audit-mode obligation to `report`. The text comes from
  * `AUDIT_DELIVERY_OBLIGATIONS`, the same record that `audit-delivery-closure.ts`
@@ -528,14 +531,12 @@ async function executeCheckInvariantConformance(
  */
 function renderAuditDirective(auditInvariantIds: readonly string[]): string {
   if (auditInvariantIds.length === 0) return '';
-  const obligation = AUDIT_DELIVERY_OBLIGATIONS.find(
-    (o) => o.declarationId === 'exarchos_orchestrate.check_invariant_conformance',
-  );
+  const obligation = AUDIT_DELIVERY_OBLIGATIONS.find((o) => o.id === AUDIT_OBLIGATION_ID);
   if (obligation === undefined) return '';
   return (
     `\n\n${auditInvariantIds.length} audit-mode invariant(s) require reviewer ` +
     `judgment and are NOT decided by this gate: ${auditInvariantIds.join(', ')}. ` +
-    `Read \`${obligation.field}\`, then ${obligation.expectation}. ` +
+    `Read \`auditPrompt\` for their statements, then ${obligation.expectation}. ` +
     `An unanswered audit-mode invariant is not a pass.`
   );
 }

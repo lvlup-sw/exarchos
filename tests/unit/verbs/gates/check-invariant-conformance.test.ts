@@ -390,7 +390,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
 
       expect(data.report).toContain('USER-AUDIT');
       expect(data.report).toContain('auditPrompt');
-      expect(data.report).toContain('check_review_verdict');
+      expect(data.report).toContain('the critic claim that settle judges');
       expect(data.report).toContain('An unanswered audit-mode invariant is not a pass.');
     } finally {
       await rmrfAsync(arm.stateDir);
