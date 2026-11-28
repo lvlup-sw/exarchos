@@ -98,6 +98,34 @@ describe('S7 historical writer custody as data', () => {
     expect(zip.includes(Buffer.from('bundles/' + ref.digest.algorithm + '/' + ref.digest.value))).toBe(true);
     expect(zip.includes(f.bytes)).toBe(true);
   });
+
+  it('HistoricalExport_ReportsIncompleteCustodyOnlyAfterTheCustodyEpoch', async () => {
+    const f = await fixture();
+    const type = 'orchestrate.intent_executed';
+    const rows = [
+      { schemaVersion: '1.0', data: { bundleRefs: 'old-format-data', next_actions: [{ verb: 'historical' }] } },
+      { schemaVersion: '1.1', data: {} },
+      { schemaVersion: '1.1', data: { bundleRefs: [{ digest: 'unreadable-reference' }] } },
+    ];
+    for (const [index, row] of rows.entries()) {
+      f.backend.appendEvent(STREAM, {
+        ...row, streamId: STREAM, sequence: index + 1, type, timestamp: '2026-11-27T00:00:00.000Z',
+      });
+    }
+    const output = join(f.state, 'custody-diagnostics.zip');
+    const result = await handleViewExport({ featureId: STREAM, output }, {
+      stateDir: f.state, cwd: f.state, eventStore: f.events, enableTelemetry: false,
+    });
+    expect(result).toMatchObject({
+      success: true,
+      data: { missingArtifacts: [`bundles/${type}/2/bundleRefs`, `bundles/${type}/3/bundleRefs`] },
+    });
+    const archive = await readFile(output);
+    expect(archive.includes(Buffer.from('"exportFormatVersion": 2'))).toBe(true);
+    expect(archive.includes(Buffer.from('old-format-data'))).toBe(true);
+    expect(archive.includes(Buffer.from('"next_actions":[{"verb":"historical"}]'))).toBe(true);
+    expect(archive.includes(Buffer.from('unreadable-reference'))).toBe(true);
+  });
 });
 
 describe('a call of the retired execute_intent', () => {

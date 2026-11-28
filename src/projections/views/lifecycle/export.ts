@@ -145,7 +145,11 @@ async function collectStoredBundles(
   const missing = new Set<string>();
   for (const event of events) {
     if (settlementCustody(event) !== 'custodial') continue;
-    for (const { digest } of extractBundleRefs(event).refs) {
+    const { refs, malformed } = extractBundleRefs(event);
+    if (refs.length === 0 || malformed > 0) {
+      missing.add(`bundles/${event.type}/${event.sequence}/bundleRefs`);
+    }
+    for (const { digest } of refs) {
       const name = path.posix.join('bundles', digest.algorithm, digest.value);
       if (included.has(name) || missing.has(name)) continue;
       try {
