@@ -190,7 +190,7 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
     const viewsFile = mutatedSource(
       path.join(SOURCE_ROOT, 'projections', 'views', 'composite.ts'),
       'views-composite-moved.ts',
-      (text) => text.replace("case 'pipeline':", "case 'feedback':\n    case 'pipeline':"),
+      (text) => text.replace("case 'inspect':", "case 'feedback':\n    case 'inspect':"),
     );
     const routers = resolveRouterSources().map((s) => {
       if (s.tool === 'exarchos_workflow') return { tool: s.tool, file: workflowFile };
@@ -268,7 +268,7 @@ describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseli
   });
 
   it('an emptied shipped output contract breaks the output hop', () => {
-    const target = 'exarchos_view.pipeline';
+    const target = 'exarchos_view.inspect';
     const fixturesFile = mutatedArtifact(PROOF_FIXTURES_FILE, 'fixtures-output.json', 'actions', (entries) =>
       entries.map((e) => (e.actionId === target ? { ...e, outputKinds: [] } : e)),
     );

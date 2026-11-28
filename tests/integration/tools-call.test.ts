@@ -49,7 +49,7 @@ interface ReadOnlyProbe {
  * directory, with no `init` and no seeded events.
  */
 const READ_ONLY_PROBES: readonly ReadOnlyProbe[] = [
-  { tool: 'exarchos_view', action: 'pipeline' },
+  { tool: 'exarchos_view', action: 'inspect', args: { featureId: 'cold-probe' } },
   { tool: 'exarchos_workflow', action: 'describe' },
   { tool: 'exarchos_event', action: 'describe', args: { eventTypes: ['task.completed'] } },
   { tool: 'exarchos_orchestrate', action: 'describe' },
@@ -112,6 +112,7 @@ describe('F.2 — tools/call carrier round-trip (Wave 0 §7)', () => {
       expect(result.structuredContent).toBeDefined();
 
       const parsed = JSON.parse(textBlock.text) as Record<string, unknown>;
+      expect(parsed).toMatchObject({ success: true });
       expect(parsed).toEqual(result.structuredContent);
 
       const envParse = EnvelopeSchema(z.unknown()).safeParse(result.structuredContent);
