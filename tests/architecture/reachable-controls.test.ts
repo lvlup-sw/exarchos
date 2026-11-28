@@ -13,7 +13,7 @@
  * answers a false positive. A control with an unconventional name is a false
  * negative.
  *
- * A second rule holds the shipped defaults. A settle or acceptance test that turns
+ * A second rule holds the shipped defaults. A prepare, settle or acceptance test that turns
  * one off needs a twin case that keeps it, or a recorded reason.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -332,7 +332,10 @@ function isUnderARoot(relative: string, roots: readonly string[]): boolean {
  * Each scanned file, and the key of each context in it that turns a shipped default off. The scan
  * reads the `.test.ts` files of the scanned roots and each `.ts` file of the helper roots.
  */
-async function contextsThatTurnADefaultOff(): Promise<{ readonly scanned: number; readonly keys: readonly string[] }> {
+async function contextsThatTurnADefaultOff(): Promise<{
+  readonly files: readonly string[];
+  readonly keys: readonly string[];
+}> {
   const { scannedRoots, scannedHelperRoots, defaults } = POLICY.shippedDefaultTwins;
   const files = await listTrackedFiles(REPO_ROOT, {
     extensions: ['.ts'],
@@ -342,12 +345,13 @@ async function contextsThatTurnADefaultOff(): Promise<{ readonly scanned: number
   });
   const keys: string[] = [];
   for (const file of files) {
-    const source = commentlessSource(file) ?? '';
+    const source = commentlessSource(file);
+    if (source === undefined) throw new Error(`The tracked context file is missing: ${file}`);
     for (const shipped of defaults) {
       if (new RegExp(shipped.offPattern).test(source)) keys.push(contextKey(file, shipped.id));
     }
   }
-  return { scanned: files.length, keys };
+  return { files, keys };
 }
 
 /**
@@ -418,8 +422,8 @@ describe('shipped defaults kept by a twin', () => {
   it('ShippedDefaultTwins_EachContextThatTurnsADefaultOff_HasATwinOrAReason', async () => {
     const policy = POLICY.shippedDefaultTwins;
     expect(policy.scannedHelperRoots.length, 'the policy names no helper root').toBeGreaterThan(0);
-    const { scanned, keys } = await contextsThatTurnADefaultOff();
-    expect(scanned, 'the scan read too few test files, so the walk is broken').toBeGreaterThanOrEqual(
+    const { files, keys } = await contextsThatTurnADefaultOff();
+    expect(files.length, 'the scan read too few test files, so the walk is broken').toBeGreaterThanOrEqual(
       policy.minimumScannedFiles,
     );
     expect(keys.length, 'the patterns found too few contexts, so a pattern is stale').toBeGreaterThanOrEqual(
@@ -461,17 +465,15 @@ describe('shipped defaults kept by a twin', () => {
     expect(twinFaults(missingTwin, keys).length).toBe(policy.contexts.filter((record) => record.twin !== undefined).length);
   });
 
-  /**
-   * A helper builds the composition of each test that calls it. The scan reads each helper root and
-   * finds the suffix of the file form of the state document in the settled-feature walk.
-   */
+  /** The scan reads each helper root and finds the capsule helper's Git override. */
   it('ShippedDefaultTwins_TheHelperRoots_AreScanned', async () => {
     const policy = POLICY.shippedDefaultTwins;
-    const { keys } = await contextsThatTurnADefaultOff();
+    const { files, keys } = await contextsThatTurnADefaultOff();
     expect(policy.scannedHelperRoots).toContain('tests/helpers/replay');
+    expect(policy.scannedHelperRoots).toContain('tests/helpers/capsule');
     for (const root of policy.scannedHelperRoots) {
-      expect(keys.some((key) => key.startsWith(`${root}/`)), `the scan finds no context under ${root}`).toBe(true);
+      expect(files.some((file) => file.startsWith(`${root}/`)), `the scan reads no file under ${root}`).toBe(true);
     }
-    expect(keys).toContain(contextKey('tests/helpers/replay/settled-feature-walk.ts', 'state-document-file'));
+    expect(keys).toContain(contextKey('tests/helpers/capsule/bootstrap-store.ts', 'prepare-scope-git'));
   });
 });

@@ -113,7 +113,7 @@ describe('runtime import cycles (dependency-cruiser acceptance)', () => {
 
   /**
    * The one-way import from the event fold to the projection proves the graph has the live edge.
-   * An import in the reverse direction would create a cycle.
+   * An import in the reverse direction creates a cycle.
    */
   it(
     'eventFoldProjectionSeam_NoRuntimeBackEdge',

@@ -20,9 +20,8 @@ import {
   EVENT_EMISSION_REGISTRY,
   EventTypes,
   getValidEventTypes,
-  registerEventType,
-  unregisterEventType,
 } from '../../../src/events/schemas.js';
+import { registerEventType, unregisterEventType } from '../../../tools/test-helpers/events/registry-fixture.js';
 import type { EventRegistration } from '../../../src/events/event-registration.js';
 import {
   EVENT_DECLARATION_AUTHORITY,

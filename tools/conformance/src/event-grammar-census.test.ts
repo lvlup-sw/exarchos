@@ -16,9 +16,8 @@ import {
   EVENT_NAME_PATTERN,
   EventTypes,
   getValidEventTypes,
-  registerEventType,
-  unregisterEventType,
 } from '../../../src/events/schemas.js';
+import { registerEventType, unregisterEventType } from '../../test-helpers/events/registry-fixture.js';
 import { classifyEventName, WORD_SEPARATORS } from '../../../src/events/event-name.js';
 import { censusLiveEventNameGrammar } from './bindings/events.js';
 import {
