@@ -43,8 +43,8 @@ const TEST_FILE_NAME = /\.test\.[cm]?[jt]s$/;
  */
 const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'runs']);
 
-/** The scan reads at least this many files. The scope held 1,235 after the analytic views and the sync tool retired. */
-const MIN_FILES_SCANNED = 1200;
+/** The scan reads at least this many files. The scope held 1,196 after the workflow views retired. */
+const MIN_FILES_SCANNED = 1150;
 
 /** The scan reads at least this many files outside `tests/`. The scope held 66 when this was written. */
 const MIN_FILES_OUTSIDE_TESTS = 60;
