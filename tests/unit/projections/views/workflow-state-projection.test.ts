@@ -1482,3 +1482,34 @@ describe('the settlement stage fold', () => {
     expect(later.reviews).toMatchObject({ review: { status: 'failed' } });
   });
 });
+
+/**
+ * The judged stages of a compiler 10 settlement record. A single-agent stage and a verify stage set their facts.
+ * A document stage sets its pinned fact from the claimed paths.
+ */
+describe('the judged stage fold', () => {
+  const TIP = 'a'.repeat(40);
+  const started = makeEvent('workflow.started', { featureId: 'f', workflowType: 'refactor' });
+  const fold = (events: readonly WorkflowEvent[]) => events.reduce(
+    (state, event) => workflowStateProjection.apply(state, event), workflowStateProjection.init());
+
+  /** The single-agent, verify and document stages of one record set implementation.complete, validation.testsPass and validation.docsUpdated. */
+  it('JudgedStages_SingleAgentVerifyAndDocs_SetTheirFacts', () => {
+    const view = fold([started, makeEvent('execution.settled', { operationId: 'settle:x', judgedStages: [
+      { kind: 'single-agent', stepId: 'polish-implement', taskId: 'tidy' },
+      { kind: 'verify', stepId: 'polish-validate', tip: TIP, suiteEvidenceDigest: 'c'.repeat(64) },
+      { kind: 'document', stepId: 'polish-update-docs', fact: 'validation.docsUpdated', head: TIP, paths: ['docs/notes.md'] },
+    ] })]);
+    expect(view).toMatchObject({ implementation: { complete: true }, validation: { testsPass: true, docsUpdated: true } });
+  });
+
+  /** A sources document sets the path list, and a report document sets its first path. A malformed entry changes nothing. */
+  it('JudgedStages_DiscoveryDocuments_SetTheSourcesAndTheReport', () => {
+    const view = fold([started, makeEvent('execution.settled', { operationId: 'settle:x', judgedStages: [
+      { kind: 'document', stepId: 'gathering', fact: 'artifacts.sources', head: TIP, paths: ['a.md', 'b.md'] },
+      { kind: 'document', stepId: 'synthesizing', fact: 'artifacts.report', head: TIP, paths: ['report.md'] },
+      { kind: 'document', stepId: 'broken', fact: 'artifacts.report', head: TIP },
+    ] })]);
+    expect(view.artifacts).toMatchObject({ sources: ['a.md', 'b.md'], report: 'report.md' });
+  });
+});
