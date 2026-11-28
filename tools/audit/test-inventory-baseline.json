@@ -7,7 +7,7 @@
     "testFiles": 1349,
     "parsedFiles": 1305,
     "shellFiles": 44,
-    "cases": 15031,
+    "cases": 15033,
     "dynamicTitles": 313,
     "unparseableFiles": 0
   },
@@ -68440,6 +68440,16 @@
         {
           "suite": "the bootstrap prefix of every built-in",
           "name": "Bootstrap_AnUnapprovedRecord_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "bootstrap spec coverage test paths",
+          "name": "TypedTestPath_WhitespaceRejectedBeforeGlobOrExistence",
+          "dynamic": false
+        },
+        {
+          "suite": "bootstrap spec coverage test paths",
+          "name": "TypedTestPath_PinnedProfileGlobsControlTheBootstrap",
           "dynamic": false
         }
       ]
