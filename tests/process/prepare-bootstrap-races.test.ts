@@ -201,7 +201,7 @@ describe('packaged compatibility document repair', () => {
   it('Race_RepairAfterLaterMove_KeepsLaterAttempt', async () => {
     await withRaceRepository(async fixture => {
       const request = await prepareRequest(fixture, { workflowType: 'release-check' });
-      expect((await fixture.cli(['event', 'query', '--stream', STREAM])).exitCode).toBe(0);
+      expect((await fixture.cli(['describe', '--feature-id', STREAM])).exitCode).toBe(0);
       changeDatabase(fixture.database, `CREATE TRIGGER refuse_s6_document BEFORE INSERT ON workflow_state
         WHEN NEW.featureId = 's6-process-race' BEGIN SELECT RAISE(ABORT, 'fixture insert refused'); END`);
       const refused = await fixture.cli(request.cli);
@@ -282,7 +282,7 @@ describe('packaged compatibility document repair', () => {
   /**
    * The historical stream is seeded in this process with data registration, so no executable configuration seeds it.
    * The checkout then holds an `exarchos.config.js` that registers the type and writes a marker when it runs.
-   * The packaged binary decodes the old stream cold, refuses a new start of the type, and never evaluates the file.
+   * The packaged binary decodes the old stream cold, refuses the retired generic append of a new start, and never evaluates the file.
    */
   it('Acceptance_PackagedHistoricalConstructor_DecodesColdAndRequiresRegistrationForNewStarts', async () => {
     await withRaceRepository(async fixture => {
@@ -313,11 +313,9 @@ describe('packaged compatibility document repair', () => {
       })];
       const cold = await fixture.mcp('exarchos_view', { action: 'workflow_status', workflowId: legacy });
       expect(data(cold)).toMatchObject({ workflowType: 'constructor', phase: 'started' });
-      const hydrated = await fixture.mcp('exarchos_workflow', { action: 'rehydrate', featureId: legacy });
-      expect(data(hydrated)).toMatchObject({ workflowState: { workflowType: 'constructor', phase: '' } });
       const unregistered = await fixture.cli(append('unregistered-constructor'), {}, checkout);
       expect(unregistered.exitCode).not.toBe(0);
-      expect(unregistered.envelope).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } });
+      expect(unregistered.envelope).toMatchObject({ success: false, error: { code: 'ACTION_RETIRED' } });
       expect(fixture.ledger('unregistered-constructor').rows).toEqual([]);
       await expect(access(marker)).rejects.toMatchObject({ code: 'ENOENT' });
     });

@@ -8,10 +8,14 @@
  *
  * No module under `src/` or `tools/` imports this module.
  */
+import path from 'node:path';
+
 import type { WorkflowEvent } from '../../src/events/schemas.js';
-import type { EventStore } from '../../src/events/store.js';
+import { EventStore } from '../../src/events/store.js';
+import { SqliteBackend } from '../../src/storage/sqlite-backend.js';
+import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
 import { CURRENT_ES_VERSION } from '../../src/workflow/handlers/shared.js';
-import { initStateFile, reconcileFromEvents } from '../../src/workflow/state-store.js';
+import { configureStateStoreBackend, initStateFile, reconcileFromEvents } from '../../src/workflow/state-store.js';
 import type { WorkflowType } from '../../src/workflow/types.js';
 
 /** One row that a test appends as setup: its type and its data, with optional envelope fields. */
@@ -117,4 +121,24 @@ export async function seedWorkflow(eventStore: EventStore, featureId: string, op
     await seedTransition(eventStore, featureId, from, to);
   }
   if (options.stateDir !== undefined && rowsAfterStart) await seedStateDocument(options.stateDir, featureId, eventStore);
+}
+
+/**
+ * Opens the SQLite store of a state directory, as the packaged binary reads it, and runs `seed` on it.
+ * The state store uses the same backend while `seed` runs, so a state document is the `workflow_state` row.
+ * It closes the store before it returns, so a spawned binary can open the directory next.
+ */
+export async function withSeedStore(stateDir: string, seed: (store: EventStore) => Promise<void>): Promise<void> {
+  const backend = new SqliteBackend(path.join(stateDir, STORE_DB_FILENAME));
+  backend.initialize();
+  const store = new EventStore(stateDir, { backend });
+  await store.initialize();
+  configureStateStoreBackend(backend);
+  try {
+    await seed(store);
+  } finally {
+    configureStateStoreBackend(undefined);
+    store.close();
+    backend.close();
+  }
 }

@@ -33,6 +33,8 @@ import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 import { scopedRepository, type FixtureFiles } from '../helpers/scoped-repository.js';
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
+import { storedRows } from '../helpers/stored-rows.js';
 
 const TASK = 'task-1';
 const BATCH = 'batch-1';
@@ -179,12 +181,9 @@ async function prepareOverMcp(fixture: Fixture, checkout: string): Promise<{ env
   return { envelope, capsuleVersion };
 }
 
-/** The number of rows of one type on the stream of the workflow, read through the CLI. */
+/** The number of rows of one type on the stream of the workflow, read from the store. */
 async function rowCount(fixture: Fixture, type: string): Promise<number> {
-  const filter = JSON.stringify({ type });
-  const { page } = dataOf((await cli(fixture.env, ['event', 'query', '--stream', fixture.featureId, '--filter', filter, '--fields', 'type'])).envelope);
-  if (!isRecord(page) || typeof page.total !== 'number') throw new Error(`the event query returned no page: ${JSON.stringify(page)}`);
-  return page.total;
+  return storedRows(fixture.env.stateDir, fixture.featureId, type).length;
 }
 
 /** Starts each test with an empty stream and an approved typed file in a real checkout. */
@@ -254,7 +253,7 @@ describe('packaged bootstrap parity', () => {
       for (const type of ['workflow.started', 'task.assigned', 'workflow.prepared']) {
         expect(await rowCount(fixture, type), type).toBe(1);
       }
-      const { events } = dataOf((await cli(env, ['event', 'query', '--stream', featureId, '--filter', '{"type":"workflow.started"}'])).envelope);
+      const events = storedRows(env.stateDir, featureId, 'workflow.started');
       expect(events).toMatchObject([{ schemaVersion: '1.1', data: { initialPhase: 'plan' } }]);
     });
   }, CASE_TIMEOUT_MS);
@@ -376,8 +375,8 @@ describe('packaged bootstrap parity', () => {
         expect(dataOf(status)).toMatchObject({ featureId, workflowType: 'release-check', phase: 'build' });
         const pipeline = await call('exarchos_view', { action: 'pipeline', scope: 'all', detail: true });
         expect(dataOf(pipeline)).toMatchObject({ workflows: [{ featureId, workflowType: 'release-check', phase: 'build' }] });
-        const rehydrated = await call('exarchos_workflow', { action: 'rehydrate', featureId });
-        expect(dataOf(rehydrated)).toMatchObject({ workflowState: { featureId, workflowType: 'release-check', phase: 'build' } });
+        const described = await call('exarchos_view', { action: 'inspect', featureId });
+        expect(dataOf(described)).toMatchObject({ featureId, state: { workflowType: 'release-check', phase: 'build' } });
       });
     });
   }, CASE_TIMEOUT_MS);
@@ -544,8 +543,10 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
     await withHermeticEnv(async (env) => {
       const fixture: Fixture = { env, featureId: `parity-refusal-${env.testId.slice(0, 8)}`, worktree: env.gitDir };
       const prepareCall = { action: 'prepare', featureId: fixture.featureId, repoRoot: env.gitDir };
+      await withSeedStore(env.stateDir, async (store) => {
+        await seedWorkflowStart(store, fixture.featureId, { workflowType: 'feature', stateDir: env.stateDir });
+      });
       const [mcpPrepare, mcpSettle] = await withMcp(env, async (call) => {
-        dataOf(await call('exarchos_workflow', { action: 'init', featureId: fixture.featureId, workflowType: 'feature' }));
         return [await call('exarchos_orchestrate', prepareCall), await call('exarchos_orchestrate', settleCall(fixture, 1))];
       });
       expect(mcpPrepare.error).toMatchObject({ code: 'PHASE_NOT_PREPARABLE' });
