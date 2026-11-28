@@ -10,7 +10,9 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { classifyStep, compilableSteps, locateStages, locateStep } from '../../../../src/verbs/prepare/step-locator.js';
+import {
+  classifyStep, compilableSteps, locateStages, locateStep, locateWorkflowStages, stageKindOf,
+} from '../../../../src/verbs/prepare/step-locator.js';
 import {
   BUILT_IN_WORKFLOW_TYPES,
   builtInDefinition,
@@ -367,5 +369,54 @@ describe('the step locator', () => {
       } },
     };
     expect(locateStages(withRoute, 'build')).toStrictEqual(stages);
+  });
+});
+
+/**
+ * The stage kind of each built-in step and the compiler 10 stage path of each track.
+ * The kind comes from the step type and from the facts that the exits of the step read, never from its id.
+ */
+describe('the compiler 10 stage path', () => {
+  /** The stage kind of each built-in step, written by hand from the five definition files. A step with no kind is in a bootstrap prefix or is blocked or final. */
+  it('StageKindOf_EachBuiltInStep_HasItsKind', () => {
+    const kinds = Object.fromEntries(BUILT_IN_WORKFLOW_TYPES.map((type) => {
+      const definition = builtInDefinition(type);
+      return [type, definition.steps.flatMap((step) => {
+        const stage = stageKindOf(definition, step.stepId);
+        return stage === undefined ? [] : [`${stage.kind}:${step.stepId}${stage.fact === undefined ? '' : `:${stage.fact}`}`];
+      })];
+    }));
+    expect(kinds).toStrictEqual({
+      feature: ['task-batch:delegate', 'critic:review', 'boundary:synthesize'],
+      debug: ['single-agent:debug-implement', 'verify:debug-validate', 'critic:debug-review', 'single-agent:hotfix-implement',
+        'verify:hotfix-validate', 'boundary:synthesize'],
+      refactor: ['single-agent:polish-implement', 'verify:polish-validate', 'document:polish-update-docs:validation.docsUpdated',
+        'task-batch:overhaul-delegate', 'critic:overhaul-review', 'document:overhaul-update-docs:validation.docsUpdated', 'boundary:synthesize'],
+      oneshot: ['single-agent:implementing', 'boundary:synthesize'],
+      discovery: ['document:gathering:artifacts.sources', 'document:synthesizing:artifacts.report'],
+    });
+  });
+
+  /** Each track and synthesis policy gives its own stage path from the first stage to completed. */
+  it.each<[BuiltInWorkflowType, string, Record<string, string | boolean>, readonly string[]]>([
+    ['feature', 'delegate', {}, ['task-batch:delegate', 'critic:review', 'boundary:synthesize']],
+    ['debug', 'debug-implement', { track: 'thorough' }, ['single-agent:debug-implement', 'verify:debug-validate', 'critic:debug-review', 'boundary:synthesize']],
+    ['debug', 'hotfix-implement', { track: 'hotfix', 'synthesis.requested': false }, ['single-agent:hotfix-implement', 'verify:hotfix-validate']],
+    ['debug', 'hotfix-implement', { track: 'hotfix', 'synthesis.requested': true }, ['single-agent:hotfix-implement', 'verify:hotfix-validate', 'boundary:synthesize']],
+    ['refactor', 'polish-implement', { track: 'polish' }, ['single-agent:polish-implement', 'verify:polish-validate', 'document:polish-update-docs']],
+    ['refactor', 'overhaul-delegate', { track: 'overhaul' },
+      ['task-batch:overhaul-delegate', 'critic:overhaul-review', 'document:overhaul-update-docs', 'boundary:synthesize']],
+    ['oneshot', 'implementing', { 'oneshot.synthesisPolicy': 'never' }, ['single-agent:implementing']],
+    ['oneshot', 'implementing', { 'oneshot.synthesisPolicy': 'always' }, ['single-agent:implementing', 'boundary:synthesize']],
+    ['discovery', 'gathering', {}, ['document:gathering', 'document:synthesizing']],
+  ])('LocateWorkflowStages_%s_From_%s_FollowsThePlanFacts', (type, first, facts, expected) => {
+    const path = locateWorkflowStages(builtInDefinition(type), first, facts);
+    expect(path.ok ? path.stages.map((stage) => `${stage.kind}:${stage.stepId}`) : path.message).toStrictEqual(expected);
+  });
+
+  /** A step that is no stage gives no path, and so does a oneshot with no synthesis policy, because no route admits. */
+  it('LocateWorkflowStages_NoStageOrNoAdmittedExit_GivesNoPath', () => {
+    expect(locateWorkflowStages(builtInDefinition('debug'), 'triage', {})).toMatchObject({ ok: false });
+    expect(locateWorkflowStages(builtInDefinition('oneshot'), 'implementing', {})).toMatchObject({ ok: false });
   });
 });
