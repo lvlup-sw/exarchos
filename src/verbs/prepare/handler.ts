@@ -940,6 +940,11 @@ async function prepareFromSnapshot(
   const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: location.step.stepId, workflowType });
   if (!catalog.ok) return refused(catalog.refusal);
   const catalogInvariants = catalog.invariants;
+  const criticStep = compilerPolicy(compilerVersion).stages ? stages.find((stage) => stage.kind === 'critic')?.stepId : undefined;
+  const criticCatalog = criticStep === undefined ? undefined
+    : catalogOf(deps, { checkout, config: loaded.config, phase: criticStep, workflowType });
+  if (criticCatalog !== undefined && !criticCatalog.ok) return refused(criticCatalog.refusal);
+  const criticCatalogInvariants = criticCatalog?.invariants;
 
   const staticAnalysis = staticAnalysisRefusal(checkout, gateSeverityOf('check_static_analysis', projectConfig, workflowType));
   if (staticAnalysis !== undefined) return refused(staticAnalysis);
@@ -997,7 +1002,8 @@ async function prepareFromSnapshot(
         acceptedChanges: changes.changes, compilerVersion, baseRef, ...(integrationRef === undefined ? {} : { integrationRef }),
         pin: { scope, baseCommit }, verificationProfile,
         executionProfile: { capabilities }, verificationSequence: sequenceOf, disabledGates,
-        ...(skipPhases === undefined ? {} : { skipPhases }), stages, compiledAt: (deps.now ?? (() => new Date().toISOString()))() });
+        ...(skipPhases === undefined ? {} : { skipPhases }), stages,
+        ...(criticCatalogInvariants === undefined ? {} : { criticCatalogInvariants }), compiledAt: (deps.now ?? (() => new Date().toISOString()))() });
       if (!candidate.ok) return refused(candidate.refusal);
       const candidates = new Map<string, Extract<Awaited<ReturnType<typeof resolveTaskStanding>>, { kind: 'accepted' | 'provisional' }>['proof']>();
       const reopened = new Set(recompile?.invalidatedTasks ?? []);
@@ -1032,6 +1038,7 @@ async function prepareFromSnapshot(
     definitionVersion: lowered.definitionVersion,
     batch,
     catalogInvariants,
+    ...(criticCatalogInvariants === undefined ? {} : { criticCatalogInvariants }),
     designRef: designRef ?? null,
     designVersion,
     compilerVersion,
@@ -1124,6 +1131,7 @@ async function prepareFromSnapshot(
       disabledGates,
       ...(skipPhases !== undefined ? { skipPhases } : {}),
       stages,
+      ...(criticCatalogInvariants === undefined ? {} : { criticCatalogInvariants }),
       compiledAt: (deps.now ?? (() => new Date().toISOString()))(),
     });
     if (!compiled.ok) return refused(compiled.refusal);

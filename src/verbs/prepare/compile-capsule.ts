@@ -254,6 +254,11 @@ export interface CompileCapsuleInput {
    * A compiler 9 compilation with no stages gets the task-batch stage alone.
    */
   readonly stages?: readonly LocatedStage[];
+  /**
+   * The effective catalog at the step of the critic stage. The authority binds these invariants too, and the critic stage pins their ids.
+   * The catalog of the batch step does not hold an invariant whose phase affinity names only the critic step.
+   */
+  readonly criticCatalogInvariants?: readonly CatalogInvariant[];
 }
 
 export type CompileOutcome =
@@ -440,15 +445,16 @@ function designChangeStatements(
 /** The most invariant ids that the review context of a critic stage pins. The capsule schema has the same bound. */
 const REVIEW_INVARIANT_ID_LIMIT = 64;
 
-/** The ids of the bound authority invariants, once each and sorted. */
-function boundInvariantIdsOf(authority: ExarchosCapsuleAuthorityV1): string[] {
-  return [...new Set(authority.invariants.flatMap((invariant) => invariant.id === undefined ? [] : [invariant.id]))].sort();
+/** The ids of the critic catalog that the authority binds, once each and sorted. An entry that the binder skips is not pinned. */
+function reviewInvariantIdsOf(authority: ExarchosCapsuleAuthorityV1, catalog: readonly CatalogInvariant[]): string[] {
+  const bound = new Set(authority.invariants.flatMap((invariant) => invariant.id === undefined ? [] : [invariant.id]));
+  return [...new Set(catalog.map((entry) => entry.id))].filter((id) => bound.has(id)).sort();
 }
 
 /**
  * The stage list of a compiler 9 capsule. The task-batch stage names the step of the batch.
- * The critic stage pins the review context: the computeVerdict rule, the ids of the bound invariants and the critic result contract.
- * The caller refuses the compilation when the bound invariants are more than the limit, so no id is left out.
+ * The critic stage pins the review context: the computeVerdict rule, the ids of the critic catalog and the critic result contract.
+ * The caller refuses the compilation when the critic catalog holds more ids than the limit, so no id is left out.
  */
 function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | undefined, invariantIds: readonly string[]): CapsuleStage[] {
   const stages = located ?? [{ kind: 'task-batch', stepId }];
@@ -509,7 +515,8 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
       },
     };
   }
-  const authority = bindCatalogInvariants(definitionAuthority.data, input.catalogInvariants);
+  const criticCatalog = input.criticCatalogInvariants ?? [];
+  const authority = bindCatalogInvariants(bindCatalogInvariants(definitionAuthority.data, input.catalogInvariants), criticCatalog);
 
   const condition = EdgeConditionNodeSchema.parse(TASKS_COMPLETE_CONDITION.node);
   const facts: { ref: string; at: string }[] = [];
@@ -523,14 +530,14 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
 
   const policy = compilerPolicy(input.compilerVersion);
   const firstStep = batch.tasks[0]?.stepId ?? '';
-  const invariantIds = boundInvariantIdsOf(authority);
+  const invariantIds = reviewInvariantIdsOf(authority, criticCatalog);
   if (policy.stages && invariantIds.length > REVIEW_INVARIANT_ID_LIMIT) {
     return {
       ok: false,
       refusal: {
         code: 'CAPSULE_UNSOUND',
         message:
-          `the critic stage pins at most ${REVIEW_INVARIANT_ID_LIMIT} invariant ids, and the authority binds ${invariantIds.length}. ` +
+          `the critic stage pins at most ${REVIEW_INVARIANT_ID_LIMIT} invariant ids, and the catalog of the critic step holds ${invariantIds.length}. ` +
           'Remove invariants from the catalog, or split the catalog, so that the critic checks each bound invariant',
       },
     };

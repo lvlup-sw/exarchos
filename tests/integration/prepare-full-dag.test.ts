@@ -180,6 +180,25 @@ describe('complete approved graph compilation', () => {
     expect(receipt.capsule.settlementContract.verificationMode).toBe('immutable-task-diff-v1');
   });
 
+  /**
+   * The typed prepare resolves the catalog again at the critic step. The critic stage pins the ids of that catalog, and the authority binds both catalogs.
+   * An invariant whose phase affinity names only review is in the critic catalog and not in the catalog of the batch step.
+   */
+  it('DefaultTypedCompiler_PinsTheCatalogOfTheCriticStep', async () => {
+    const s = await fixture(textOf(threeWaves()));
+    const phases: string[] = [];
+    const receipt = await s.prepare({ compilerVersion: undefined, catalogInvariants: (_type, phase) => {
+      phases.push(phase);
+      return phase === 'review'
+        ? [{ id: 'REVIEW-2', summary: 'a review statement' }, { id: 'REVIEW-1', summary: 'another review statement' }]
+        : [{ id: 'BATCH-1', summary: 'a batch statement' }];
+    } });
+    expect(phases).toContain('review');
+    const critic = receipt.capsule.graph.stages?.find(stage => stage.kind === 'critic');
+    expect(critic?.kind === 'critic' ? critic.reviewContext.invariantIds : undefined).toEqual(['REVIEW-1', 'REVIEW-2']);
+    expect(receipt.capsule.authority.invariants.map(invariant => invariant.id)).toEqual(expect.arrayContaining(['BATCH-1', 'REVIEW-1', 'REVIEW-2']));
+  });
+
   it('WholeGraph_InvalidDisconnectedComponent_RefusesWithoutCustody', async () => {
     const s = await fixture(textOf([task('root'), task('bad', { blockedBy: ['missing'] })]));
     const rows = await s.events.query(STREAM);
