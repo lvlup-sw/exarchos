@@ -4,7 +4,11 @@ import { ViewMaterializer } from '../../../../src/projections/views/materializer
 import { workflowStateProjection, WORKFLOW_STATE_VIEW } from '../../../../src/projections/views/workflow-state-projection.js';
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
 
-/** The generated event types. The workflow-state projection folds them as stored history. */
+/**
+ * The generated event types. The workflow-state projection folds `workflow.transition` into the
+ * phase, the attempt id and the history. It leaves `gate.executed` and `benchmark.completed`
+ * unchanged, so these two types check that an ignored event still moves the high-water mark.
+ */
 const RELEVANT_EVENT_TYPES = [
   'gate.executed',
   'benchmark.completed',
@@ -42,6 +46,9 @@ const arbBenchmarkEvent = fc.record({
   ),
 });
 
+/** Generates a feature phase, so the folded phase depends on the order of the transitions. */
+const arbTransitionTarget = fc.constantFrom('ideate', 'plan', 'plan-review', 'delegate', 'review', 'synthesize');
+
 /** Generate a WorkflowEvent with a specific sequence number. */
 function arbWorkflowEvent(sequence: number, streamId: string): fc.Arbitrary<WorkflowEvent> {
   return arbRelevantEventType.chain((type) => {
@@ -65,14 +72,21 @@ function arbWorkflowEvent(sequence: number, streamId: string): fc.Arbitrary<Work
         data,
       }));
     }
-    return fc.constant({
+    return arbTransitionTarget.map((to) => ({
       streamId,
       sequence,
       timestamp: new Date(Date.now() + sequence * 1000).toISOString(),
       type: 'workflow.transition' as const,
       schemaVersion: '1.0',
-      data: { from: 'plan', to: 'delegate', trigger: 'execute-transition', featureId: 'test' },
-    });
+      data: {
+        from: 'plan',
+        to,
+        trigger: 'execute-transition',
+        featureId: 'test',
+        phaseAttemptId: `attempt-${sequence}`,
+        historyUpdates: { [`step-${sequence}`]: to },
+      },
+    }));
   });
 }
 
