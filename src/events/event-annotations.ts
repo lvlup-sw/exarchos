@@ -252,7 +252,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'cancel.ready': { lifecycle: 'retired', tier: 'substrate', rationale: 'compensation-record' },
 
   'stack.enqueued': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with the code-quality view, whose regression detector wrote it. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  /** Retired with the code-quality view, whose regression detector wrote it. The schema stays so that old logs stay readable as data. No code writes this event, and no view folds it. */
   'quality.regression': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'quality.hint.generated': {
     lifecycle: 'active',
