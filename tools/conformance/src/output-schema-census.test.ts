@@ -375,9 +375,9 @@ describe('DR-4: outputSchema vacuity census', () => {
 
     expect(sites).toHaveLength(waiverSites + cappedSites);
     expect(literalVacuousSites).toBe(0);
-    expect(waiverSites).toBe(12);
-    expect(cappedSites).toBe(11);
-    expect(waiverSites + cappedSites).toBe(23);
+    expect(waiverSites).toBe(3);
+    expect(cappedSites).toBe(8);
+    expect(waiverSites + cappedSites).toBe(11);
     expect(namedBindingSites).toBe(0);
 
     const factoryDuplicates = report.total - sites.length;
@@ -386,13 +386,13 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(report.vacuousCount).toBe(waiverSites + factoryDuplicates);
     expect(report.substantiveCount).toBe(cappedSites);
 
-    expect(report.total).toBe(24);
-    expect(report.vacuousCount).toBe(13);
-    expect(report.substantiveCount).toBe(11);
+    expect(report.total).toBe(12);
+    expect(report.vacuousCount).toBe(4);
+    expect(report.substantiveCount).toBe(8);
     expect(countByReason(report)).toEqual({
-      'unknown-data': 13,
+      'unknown-data': 4,
       'wrapped-unknown-data': 0,
-      'typed-data': 11,
+      'typed-data': 8,
       'unreadable-envelope': 0,
     });
 

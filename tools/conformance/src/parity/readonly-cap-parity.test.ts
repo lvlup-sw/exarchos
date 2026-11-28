@@ -5,9 +5,9 @@
 // `ctx.capabilityResolver` and stop identically under `{mcp:exarchos:readonly}`. Both arms run
 // with the same readonly resolver and the same state dir:
 //
-//   1. An allowed read action (`exarchos_view pipeline`, CLI `vw ls`) returns equal payloads after
-//      normalization. `exarchos_view` is wholly read-only, so a difference comes from a facade.
-//   2. A denied mutating action (`workflow transition`) returns the same `CAPABILITY_DENIED`
+//   1. An allowed read action (`exarchos_view inspect`, CLI `vw inspect`) returns equal payloads
+//      after normalization. `exarchos_view` is wholly read-only, so a difference comes from a facade.
+//   2. A denied mutating action (`workflow feedback`) returns the same `CAPABILITY_DENIED`
 //      envelope on both facades.
 //
 // A gate that splits into per-facade copies and drifts fails this suite.
@@ -84,16 +84,16 @@ describe('CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)', () => 
   });
 
   it('Readonly_AllowedReadAction_CLI_AndMCP_ReturnEqualPayload', async () => {
-    const args = { limit: 10, offset: 0 };
+    const args = { featureId: 'readonly-parity-cold-probe' };
 
     const mcpResult = await harnessCallMcp(fixture.ctx, 'exarchos_view', {
-      action: 'pipeline',
+      action: 'inspect',
       ...args,
     });
     const { result: cliResult, exitCode } = await harnessCallCli(
       fixture.ctx,
       'vw',
-      'ls',
+      'inspect',
       args,
     );
 
