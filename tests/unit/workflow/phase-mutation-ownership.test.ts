@@ -24,13 +24,9 @@ const SRC_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../src');
 const PHASE_MUTATION_PRIMITIVE = 'executeTransition';
 
 /**
- * The modules that can reference the primitive in shipped source.
- * `state-machine.ts` defines the primitive.
- * `hsm-transition-guard.ts` is the one production authority. Each phase mutation goes through it, `cancel` and `cleanup` included.
- * `cancel.ts` and `cleanup.ts` are not owners, so a live reference in either trips `UNAUTHORIZED_PHASE_MUTATION`.
+ * The legacy definition remains during cutover. Only its declaration can reference the primitive.
  */
 const PHASE_MUTATION_OWNERS: readonly string[] = Object.freeze([
-  'workflow/hsm-transition-guard.ts',
   'workflow/state-machine.ts',
 ]);
 
@@ -72,14 +68,10 @@ function bootstrapPlannerImportViolations(source: string): string[] {
 
 /**
  * The modules that can reference the decide primitive in shipped source.
- * `emit.ts` defines it. The transition, cancel and cleanup handlers each build the rows of their move with it.
- * The settle commit uses it for its phase move. The bootstrap planner uses it for provisional rows.
+ * The definition, settle handler and bootstrap planner can reference the row builder.
  */
 const DECIDE_PRIMITIVE_OWNERS: readonly string[] = Object.freeze([
   'workflow/decide/emit.ts',
-  'workflow/handlers/set.ts',
-  'workflow/cancel.ts',
-  'workflow/cleanup.ts',
   'verbs/settle/handler.ts',
   BOOTSTRAP_ROW_PLANNER,
 ]);
@@ -180,10 +172,8 @@ export function runPhaseMutationOwnershipCensus(
         line: ref.line,
         message:
           `Module "${ref.module}" references ${primitive} at line ${ref.line} ` +
-          `(${ref.snippet}) outside the phase-mutation authority surface. DR-7 requires exactly ` +
-          `one action to mutate a phase: route the transition through the guarded primitive in ` +
-          `workflow/hsm-transition-guard.ts (hsmTransitionGuard.attempt) so the mutation is ` +
-          `shadow-observed and leaves no partial event trail.`,
+          `(${ref.snippet}) outside the phase-mutation authority surface. ` +
+          `Only prepare and settle can commit phase rows.`,
       });
     }
   }
@@ -313,7 +303,7 @@ describe('runPhaseMutationOwnershipCensus — verdict logic', () => {
     expect(result.ok).toBe(false);
     const finding = result.diagnostics.find((d) => d.code === 'UNAUTHORIZED_PHASE_MUTATION');
     expect(finding?.module).toBe('workflow/cleanup.ts');
-    expect(finding?.message).toContain('hsm-transition-guard.ts');
+    expect(finding?.message).toContain('Only prepare and settle can commit phase rows.');
   });
 
   it('flags an owner that claims no reference as STALE_PHASE_MUTATION_OWNER', () => {
@@ -335,17 +325,15 @@ describe('EXIT PROOF — single phase-mutation authority (DR-7)', () => {
     expect(result.refCount).toBeGreaterThan(0);
   });
 
-  it('exactly ONE production module other than the definition invokes the primitive', async () => {
+  it('only the declaration of the retired primitive remains in shipped source', async () => {
     const refs = await scanPhaseMutationRefs(SRC_ROOT);
-    const invokers = [...new Set(refs.map((r) => r.module))]
-      .filter((m) => m !== 'workflow/state-machine.ts')
-      .sort();
-    expect(invokers).toEqual(['workflow/hsm-transition-guard.ts']);
+    expect(refs).toHaveLength(1);
+    expect(refs[0]?.snippet).toContain('export function executeTransition(');
   });
 
-  it('the retired bypass sites (cancel.ts, cleanup.ts) hold no live reference', async () => {
-    const refs = await scanPhaseMutationRefs(SRC_ROOT);
-    const modules = new Set(refs.map((r) => r.module));
+  it('the retired cancel and cleanup writers stay absent', async () => {
+    const files = await collectShippedFiles(SRC_ROOT);
+    const modules = new Set(files.map((file) => relative(SRC_ROOT, file).replaceAll('\\', '/')));
     expect(modules.has('workflow/cancel.ts')).toBe(false);
     expect(modules.has('workflow/cleanup.ts')).toBe(false);
   });
@@ -370,7 +358,7 @@ describe('EXIT PROOF — single phase-mutation authority (DR-7)', () => {
     ).toBe(true);
   });
 
-  it('KILL PROBE — renaming the guard away from the owner set FAILS as stale cover', async () => {
+  it('KILL PROBE — a phantom owner of the retired primitive fails the census', async () => {
     const live = await scanPhaseMutationRefs(SRC_ROOT);
     const result = runPhaseMutationOwnershipCensus(live, [
       ...PHASE_MUTATION_OWNERS,

@@ -1189,6 +1189,8 @@ decisions:
       D9a: transition retires behind the ACTION_RETIRED refusal. The settle warning PHASE_LEVEL_FAILED names no transition call. It says that the rows are authoritative, that exarchos describe reads the phase from them, and that the next settlement that moves the phase levels the document again. To recover a stayed or not-decided move, the operator settles again (a corrective batch) or prepares again.
       Forgeable routes A (a generic event append writes a guard fact) and B (a workflow update writes a guard fact) of the drift row completion-gate-row close, because the generic writers are deleted. Tests start a stream with tests/helpers/seed-workflow.ts, which appends the start and patch rows through the store appender.
     rationale: "#1927 S11: the forgeable routes close when the generic writers are deleted. #2218: the old-protocol actions retire behind one closed refusal. C1 (two verbs, local facts only) and C5 (the phase machine, protocol actions and effects leave)."
+    known: >-
+      The admission event suite checks that the disagreement disposition is retired and its historical payload still parses. The gate ownership census removes the two generic writers from its acknowledged append sites. The phase ownership census permits only the legacy definition of executeTransition and binds phaseMoveEvents to prepare, settle and its definition. The retired event-query and finalization suites leave with their subjects. The live inspect follow and event-store transaction tests keep their coverage.
     status: "Recorded on twoverb/s7-workflow-event-retire."
 
 build_order:

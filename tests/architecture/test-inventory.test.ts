@@ -410,6 +410,8 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/core/process/reserved-event-append.test.ts', subject: 'src/events/tools.ts' },
   { path: 'tests/helpers/event-replay.test.ts', subject: 'tests/helpers/event-replay.ts' },
   { path: 'tests/process/parity-event-query.test.ts', subject: 'src/events/tools.ts' },
+  { path: 'tests/unit/workflow/decide/finalization.test.ts', subject: 'src/workflow/decide/finalization.ts' },
+  { path: 'tests/unit/lifecycle/event-query.test.ts', subject: 'src/lifecycle/event-query.ts' },
   { path: 'tests/process/parity-workflow-rehydrate.test.ts', subject: 'src/workflow/rehydrate.ts' },
   { path: 'tests/unit/workflow/admission/evidence-provenance.test.ts', subject: 'src/workflow/handlers/set.ts' },
   { path: 'tests/unit/adapters/cli/checkpoint-cli-flags.test.ts', subject: 'src/workflow/handlers/checkpoint.ts' },

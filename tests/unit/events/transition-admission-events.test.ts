@@ -220,8 +220,8 @@ const validEvents = {
 
 describe('internal transition admission event schemas', () => {
   /**
-   * Each type in `autoEmitted` has an automatic producer, so the registry must
-   * mark it `auto`. The registry must mark every other admission event `planned`.
+   * The registry marks active producers as automatic and keeps retired rows readable.
+   * The other admission events stay planned.
    */
   it('AdmissionEvents_AllPayloads_RoundTripThroughRealRegistry', () => {
     expect(Object.keys(validEvents)).toEqual(INTERNAL_ADMISSION_EVENT_TYPES);
@@ -231,10 +231,13 @@ describe('internal transition admission event schemas', () => {
       const autoEmitted = new Set([
         'admission.evidence-recorded',
         'admission.shadow-attempt',
-        'admission.disagreement-disposition',
         'admission.cutover-ready',
       ]);
-      const retired = new Set(['admission.rollout-decision', 'admission.enforcement-enabled']);
+      const retired = new Set([
+        'admission.disagreement-disposition',
+        'admission.rollout-decision',
+        'admission.enforcement-enabled',
+      ]);
       const expectedSource = autoEmitted.has(type) ? 'auto' : retired.has(type) ? 'retired' : 'planned';
       expect(EVENT_EMISSION_REGISTRY[type as keyof typeof EVENT_EMISSION_REGISTRY])
         .toBe(expectedSource);
