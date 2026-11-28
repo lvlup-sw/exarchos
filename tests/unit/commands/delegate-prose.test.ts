@@ -8,10 +8,10 @@ const REPO_ROOT = path.resolve(__dirname, '../../..');
 /** The delegate skill source. The `delegate` command is a shim that points to this skill. */
 const DELEGATE_SKILL = path.join(REPO_ROOT, 'content/delivery/skills/delegate/SKILL.md');
 
-describe('delegate skill canonical event + transition discipline (#1370 PR-2; DR-3 fold-in)', () => {
+describe('delegate skill canonical event and CLI discipline', () => {
   /**
-   * The runtime appends `task.assigned`. The skill must name `prepare` and
-   * `prepare_delegation` as the announcers, and must not instruct an append of that event.
+   * The runtime appends `task.assigned`. The skill must name `prepare` as the announcer, and must
+   * not instruct an append of that event.
    */
   it('DelegateSkill_AnnouncesNoTaskItself_TheRuntimeLeavesTheAssignment', () => {
     const body = fs.readFileSync(DELEGATE_SKILL, 'utf8');
@@ -19,13 +19,19 @@ describe('delegate skill canonical event + transition discipline (#1370 PR-2; DR
     expect(body, 'delegate skill must name prepare as an announcer').toMatch(
       /`prepare`[^\n]*announces[^\n]*`task\.assigned`|announces[^\n]*`task\.assigned`[^\n]*`prepare`/,
     );
-    expect(body, 'delegate skill must name prepare_delegation as the primitive-path announcer').toMatch(
-      /prepare_delegation[^\n]*announces[^\n]*`task\.assigned`|`task\.assigned`[^\n]*prepare_delegation/,
-    );
     expect(
       body,
       'delegate skill must not instruct a task.assigned append',
     ).not.toMatch(/type:\s*["']task\.assigned["']/);
+  });
+
+  /** Every Exarchos call of the skill goes through the CLI placeholder: no MCP tool call and no MCP prefix. */
+  it('DelegateSkill_CallsExarchosThroughTheCliOnly', () => {
+    const body = fs.readFileSync(DELEGATE_SKILL, 'utf8');
+    expect(body).toMatch(/\{\{EXARCHOS_CLI\}\} prepare/);
+    expect(body).toMatch(/\{\{EXARCHOS_CLI\}\} settle/);
+    expect(body).not.toMatch(/\{\{MCP_PREFIX\}\}/);
+    expect(body).not.toMatch(/exarchos_(?:workflow|event|orchestrate|view)\b/);
   });
 
   /**

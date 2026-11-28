@@ -4,7 +4,7 @@
  * The harness of the coordinator owns these writes.
  *
  * No Markdown source under `content/` tells the agent to read PR, CI or review state through an Exarchos action.
- * The agent reads that state with its own tools, such as `gh`, and records shepherd events with `exarchos_event`.
+ * The agent reads that state with its own tools, such as `gh`, and records no shepherd event in Exarchos.
  * A skill that uses VCS operations must hold a VCS provider preamble.
  * No Markdown source under `content/` names a retired action.
  */
@@ -15,7 +15,6 @@ import { join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { skillPath as resolveSkillPath, skillReference as resolveSkillReference } from '../../../tools/test-helpers/content-tree.js';
-import { extractToolExamples } from '../../../src/projections/quality/skill-example-validator.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -67,7 +66,7 @@ function formatViolations(violations: readonly Violation[]): string {
 }
 
 const AGENT_READ_GUIDANCE =
-  'The agent reads PR, CI and review state with its own tools, such as gh, and records shepherd events with exarchos_event.';
+  'The agent reads PR, CI and review state with its own tools, such as gh, and records no shepherd event in Exarchos.';
 
 /** Retired action names, and the retired `merge-orchestrate` CLI verb. Each pattern matches a whole word only. */
 const RETIRED_ACTION_PATTERNS = [
@@ -276,26 +275,6 @@ describe('skill-migration — harness-owned VCS writes and agent-owned VCS reads
   });
 
   /**
-   * Each `validate_pr_body` example under `content/` checks a body text. No example passes `pr`, because the action takes no PR number and reads no PR.
-   * The case also asserts that it found at least one example, so it cannot pass on an empty set.
-   */
-  it('ValidatePrBody_ExamplesCheckBodyTextOnly', () => {
-    const examples = collectMarkdownFiles(SKILLS_SRC_DIR).flatMap((file) =>
-      extractToolExamples(readFileSync(file, 'utf8'), relToSkillsSrc(file)).filter(
-        (example) => example.tool === 'exarchos_orchestrate' && example.action === 'validate_pr_body',
-      ),
-    );
-    const withPr = examples.filter((example) => 'pr' in example.params);
-    const withoutBody = examples.filter(
-      (example) => !('bodyFile' in example.params) && !('body' in example.params),
-    );
-
-    expect(examples.length).toBeGreaterThan(0);
-    expect(withPr.map((example) => `${example.file}:${example.line}`)).toEqual([]);
-    expect(withoutBody.map((example) => `${example.file}:${example.line}`)).toEqual([]);
-  });
-
-  /**
    * Each skill in `SKILLS_REQUIRING_VCS_PREAMBLE` must hold a `## VCS Provider` section.
    * `resolveSkillPath` finds each skill in its domain, and it throws for a skill that no domain holds.
    * The case also asserts that each of the six skills resolves, so it cannot pass on an empty set.
@@ -371,20 +350,19 @@ describe('skill-migration — harness-owned VCS writes and agent-owned VCS reads
   });
 
   /**
-   * The shepherd skill and its references append `shepherd.iteration` and no other `shepherd.*` event.
-   * The other four shepherd types are retired as emissions, so no example appends them.
+   * The shepherd skill and its references append no `shepherd.*` event. Shepherd is harness work after the boundary
+   * settle, and it makes no Exarchos call.
    */
-  it('AgentReads_Shepherd_AppendsOnlyShepherdIteration', () => {
+  it('AgentReads_Shepherd_AppendsNoShepherdEvent', () => {
     const texts = [
       readFileSync(resolveSkillPath('shepherd'), 'utf8'),
       readFileSync(resolveSkillReference('shepherd', 'escalation-criteria.md'), 'utf8'),
-      readFileSync(resolveSkillReference('shepherd', 'shepherd-event-schemas.md'), 'utf8'),
+      readFileSync(resolveSkillReference('shepherd', 'fix-strategies.md'), 'utf8'),
     ];
-    const appended = new Set(texts.flatMap((text) => [...text.matchAll(/type: "(shepherd\.[a-z_]+)"/g)].map((m) => m[1])));
+    const appended = texts.flatMap((text) => [...text.matchAll(/type: "(shepherd\.[a-z_]+)"/g)].map((m) => m[1]));
 
-    expect([...appended]).toEqual(['shepherd.iteration']);
-    expect(texts[0]).toContain('No Exarchos action reads a PR or appends a `shepherd.*` event for you.');
-    expect(texts[0]).toContain('`shepherd.iteration` is the only `shepherd.*` event that you append.');
+    expect(appended).toEqual([]);
+    expect(texts[0]).toContain('It makes no Exarchos call, and it records nothing in Exarchos.');
   });
 
   /**

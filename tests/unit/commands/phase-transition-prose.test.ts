@@ -1,7 +1,7 @@
 /**
- * Each skill that changes the workflow phase must use the canonical mechanism, and never
+ * Each skill that changes the workflow phase must name the canonical mechanism, and never
  * `action: "update"` with `updates: { phase: ... }`. The runtime rejects a `phase` key in
- * `updates` with `INVALID_INPUT`.
+ * `updates` with `INVALID_INPUT`. For the review and synthesize skills the mechanism is the settle.
  *
  * The suite reads the skill sources, because each command is a shim that points to its skill.
  * A skill names a transition target as a phase name in prose, so the target check is a
@@ -24,8 +24,10 @@ const SKILLS_WITH_PHASE_TRANSITIONS: ReadonlyArray<{
 }> = [
   /** `finalize_oneshot` resolves the choice between `completed` and `synthesize`, so that verb is the marker. */
   { name: 'oneshot', file: 'content/delivery/skills/oneshot/SKILL.md', mechanism: /finalize_oneshot/, expectedTargets: ['implementing'] },
-  { name: 'review', file: 'content/review/skills/review/SKILL.md', mechanism: /action:\s*["']transition["']/, expectedTargets: ['synthesize', 'delegate', 'blocked'] },
-  { name: 'synthesize', file: 'content/synthesis/skills/synthesize/SKILL.md', mechanism: /action:\s*["']transition["']/, expectedTargets: ['completed'] },
+  /** The review skill moves the phase only through the settle of its critic claim. */
+  { name: 'review', file: 'content/review/skills/review/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['synthesize', 'delegate', 'blocked'] },
+  /** Synthesis starts after the boundary settle, which moved the workflow to completed in its commit. */
+  { name: 'synthesize', file: 'content/synthesis/skills/synthesize/SKILL.md', mechanism: /The settle that judges the boundary moves the workflow to `completed`/, expectedTargets: ['completed'] },
 ];
 
 /** Escape regex metacharacters so dynamic target strings are matched literally. */
