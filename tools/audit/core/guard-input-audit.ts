@@ -35,7 +35,6 @@ import {
 } from '../../../src/projections/guard-input/fold.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
 import { resolveStateDir, STORE_DB_FILENAME, type StorePathResolutionInputs } from '../../../src/utils/paths.js';
-import { collectCleanupEvidence } from '../../../src/workflow/cleanup.js';
 import { frozenFloorOf, mergeFloors, phaseMoveEvents, statedCoordinate } from '../../../src/workflow/decide/emit.js';
 import { decide, type DecideOutcome } from '../../../src/workflow/decide/decide.js';
 import { compileDecideDefinition, type DecideDefinition, type DecideEdge } from '../../../src/workflow/decide/edges.js';
@@ -182,10 +181,56 @@ const START_ROW_TYPE = 'workflow.started';
 /** The kinds, in the order of the checks. */
 const DOCUMENT_KINDS: readonly DocumentKind[] = ['notOnLedger', 'noRows', 'noStartRow', 'foldError'];
 
+/** The first artifact reference of a state field: a non-empty trimmed string, or the first such string in a list. */
+function firstArtifactRef(value: unknown): string | null {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed === '' ? null : trimmed;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const ref = firstArtifactRef(item);
+      if (ref !== null) return ref;
+    }
+  }
+  return null;
+}
+
+/** True when each review entry, or each nested sub-review, with a `status` reads `approved`. */
+function reviewsApproved(reviews: unknown): boolean {
+  if (typeof reviews !== 'object' || reviews === null) return true;
+  for (const value of Object.values(reviews)) {
+    if (typeof value !== 'object' || value === null) continue;
+    const entry = value as Record<string, unknown>;
+    if (typeof entry.status === 'string') {
+      if (entry.status !== 'approved') return false;
+      continue;
+    }
+    for (const subValue of Object.values(entry)) {
+      if (typeof subValue !== 'object' || subValue === null) continue;
+      const sub = subValue as Record<string, unknown>;
+      if (typeof sub.status === 'string' && sub.status !== 'approved') return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * The merge evidence that the retired cleanup read from a state, so the audit folds an old cleanup row as that cleanup did.
+ * It holds when every review with a status is approved and a merge artifact reference is in `synthesis.prUrl`, `artifacts.pr`
+ * or `synthesis.mergedBranches`.
+ */
+function cleanupEvidenceVerified(state: Record<string, unknown>): boolean {
+  const synthesis = state.synthesis as Record<string, unknown> | undefined;
+  const artifacts = state.artifacts as Record<string, unknown> | undefined;
+  const mergeArtifact = firstArtifactRef(synthesis?.prUrl) ?? firstArtifactRef(artifacts?.pr) ?? firstArtifactRef(synthesis?.mergedBranches);
+  return reviewsApproved(state.reviews) && mergeArtifact !== null;
+}
+
 /** The options of each side. Each side computes its config from its own tier and its cleanup evidence from its own state. */
 const SIDE_OPTIONS: GuardInputOptions = {
   config: {},
-  cleanupEvidence: (state) => collectCleanupEvidence(state).verified,
+  cleanupEvidence: (state) => cleanupEvidenceVerified(state),
 };
 
 /** A task key of a comparison. The count by key folds each task id into one key. */
