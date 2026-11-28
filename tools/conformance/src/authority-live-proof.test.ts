@@ -612,8 +612,8 @@ describe('authority census — the live proof fails closed', () => {
 describe('authority census — the phase-events row, live', () => {
   /**
    * Every declared row names its event as a literal. The gate tables and the playbook rows are
-   * computed from the contract, so they bind. The prepare and settle skills are scanned live and name
-   * no phase event, so the row has no prose representation and no finding at any wave.
+   * computed from the contract, so they bind. The live scan finds no phase event in the prepare and
+   * settle skills. So the row has no prose representation and no finding at any wave.
    */
   it('AuthorityCensus_PhaseEventsRow_DerivedSurfacesAreBoundAndNoProseRepresentationIsMeasured', () => {
     const sources = readPhaseEventsSources();

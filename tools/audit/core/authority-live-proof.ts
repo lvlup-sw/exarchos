@@ -1147,8 +1147,8 @@ function typeNameOf(type: ts.TypeNode | undefined): string | undefined {
  * gate tables and the playbook rows must be computed from the contract, through
  * a projection that the file imports from the contract module. A playbook row
  * can also copy a measured row. The gate projection must take the contract table
- * itself. The prepare and settle skills name no phase event. A name in them is an
- * unbound prose representation that the committed row does not list.
+ * itself. A phase event name in the prepare and settle skills is an unbound prose
+ * representation that the committed row does not list.
  */
 export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundary {
   const contractRows = measureDeclaredEventRows(sources.contract, PHASE_EVENTS_SOURCES.contract);
