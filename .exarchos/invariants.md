@@ -174,9 +174,10 @@ invariants:
       - observability
     summary: >
       Every long-running operation emits <surface>.executing_started at entry
-      and a paired terminal event (success/failure) at exit. v2.12 lifecycle
-      verbs (ps, describe, wait) query these events generically; no per-feature
-      lifecycle code is needed. The protocol replaces active polling and
+      and a paired terminal event (success/failure) at exit. The paired rows
+      stay stored history: exarchos describe and exarchos export read them as
+      data, and no per-feature lifecycle code is needed. The ps and wait views
+      retired with the workflow views. The protocol replaces active polling and
       heartbeat infrastructure.
     citations:
       - "Conductor durable execution:
@@ -190,7 +191,7 @@ invariants:
         https://learn.microsoft.com/en-us/azure/architecture/patterns/scheduler\
         -agent-supervisor"
     references:
-      - src/events/liveness-registry.ts
+      - src/events/schemas.ts
       - lvlup-sw/docs:exarchos/docs/architecture/runtime.md#§6
 
   - id: INV-11
