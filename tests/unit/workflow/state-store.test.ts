@@ -898,7 +898,7 @@ describe('StateStoreError reserved-field data (#1360)', () => {
       expect(sse.data).toBeDefined();
       expect(sse.data?.rejectedPath).toBe('phase');
       expect(sse.data?.rule).toMatch(/immutable/i);
-      expect(sse.data?.alternateWritePath).toMatch(/transition/i);
+      expect(sse.data?.alternateWritePath).toMatch(/exarchos settle/);
     }
   });
 
