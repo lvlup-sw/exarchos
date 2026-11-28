@@ -7,8 +7,8 @@
     "testFiles": 1085,
     "parsedFiles": 1041,
     "shellFiles": 44,
-    "cases": 11197,
-    "dynamicTitles": 232,
+    "cases": 11203,
+    "dynamicTitles": 233,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -7060,6 +7060,21 @@
           "dynamic": false
         },
         {
+          "suite": "",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "shipped defaults kept by a twin",
+          "name": "ShippedDefaultTwins_EachContextThatTurnsADefaultOff_HasATwinOrAReason",
+          "dynamic": false
+        },
+        {
+          "suite": "shipped defaults kept by a twin",
+          "name": "ShippedDefaultTwins_KillFixture_ARecordDroppedOrATwinMissing_IsReported",
+          "dynamic": false
+        },
+        {
           "suite": "shipped defaults kept by a twin",
           "name": "ShippedDefaultTwins_TheHelperRoots_AreScanned",
           "dynamic": false
@@ -10254,6 +10269,11 @@
           "dynamic": false
         },
         {
+          "suite": "S7 historical writer custody as data",
+          "name": "HistoricalExport_ReportsIncompleteCustodyOnlyAfterTheCustodyEpoch",
+          "dynamic": false
+        },
+        {
           "suite": "a call of the retired execute_intent",
           "name": "ExecuteIntent_OfAnImportedCustody_RefusesActionRetiredWithNoEffect",
           "dynamic": false
@@ -11646,6 +11666,11 @@
         {
           "suite": "discoverProtectedFiles — generated from the LIVE tree, not hand-listed",
           "name": "finds the shared CLI and MCP parity suite by explicit name",
+          "dynamic": false
+        },
+        {
+          "suite": "discoverProtectedFiles — generated from the LIVE tree, not hand-listed",
+          "name": "finds the projections/views/parity and events/parity area files (literal name, not suffix-matched)",
           "dynamic": false
         },
         {
@@ -41631,6 +41656,11 @@
         },
         {
           "suite": "resolveWorkspace roots branch (#1290)",
+          "name": "WorkspaceDiscovery_SymlinkRoot_ResolvesAnEventOnlyWorkflow",
+          "dynamic": false
+        },
+        {
+          "suite": "resolveWorkspace roots branch (#1290)",
           "name": "WorkspaceDiscovery_OneRootsMatch_ResolvesAndEmitsEvent",
           "dynamic": false
         },
@@ -66991,7 +67021,7 @@
         },
         {
           "suite": "the delegate skill reads the phase move of the settle receipt",
-          "name": "DelegateSkill_MovedPhaseNamesTheReceiptAndDescribe",
+          "name": "DelegateSkill_MovedPhaseNamesTheReceiptAndDescribeForRecovery",
           "dynamic": false
         },
         {
