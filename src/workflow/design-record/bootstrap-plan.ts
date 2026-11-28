@@ -136,7 +136,7 @@ function validateInputs(input: BootstrapPlanInput, def: DecideDefinition): Bound
   if (artifacts?.design !== snapshot.reference || artifacts.plan !== snapshot.reference || review?.approved !== true) {
     refuse('DESIGN_APPROVAL_MISMATCH', 'Bootstrap compatibility facts must name the approved design record.');
   }
-  const blockRefusal = workflowBlockRefusal(input.definition, snapshot.workflow, input.refactor);
+  const blockRefusal = workflowBlockRefusal(input.definition, snapshot.workflow, state.track, input.refactor);
   if (blockRefusal !== undefined) refuse('BOOTSTRAP_UNSUPPORTED', blockRefusal);
   return { phase: initialPhase, phaseAttemptId: attempt.data, index: 0 };
 }

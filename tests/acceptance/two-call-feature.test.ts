@@ -1,7 +1,7 @@
 // @oracle-sources: real Git merges on the integration branch observed by the constrained observer, the local check executor that runs the suite at the observed tip, and the stored stream rows folded by the workflow-state projection
 /**
  * One typed feature workflow runs with two Exarchos calls: prepare, then settle.
- * Prepare compiles compiler 9 by default, so the capsule lists the task batch, the critic and the boundary.
+ * Prepare compiles compiler 10 by default, so the capsule lists the task batch, the critic and the boundary.
  * The harness lands every task on the integration ref, and one settle judges the tasks, the critic claim and the synthesis boundary.
  * The settle walks delegate, review, synthesize and completed in one commit, with no transition call.
  * The other cases show the critic and boundary outcomes that keep the phase short of completed.
@@ -187,7 +187,7 @@ describe('the two-call feature workflow', () => {
    */
   it('TwoCallFeature_PrepareThenSettle_ReachesCompleted', async () => {
     const f = await fixture(['alpha', 'beta']);
-    expect(f.capsule.provenance.compilerVersion).toBe('exarchos-prepare-9');
+    expect(f.capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
     expect(f.capsule.graph.stages?.map(stage => `${stage.kind}:${stage.stepId}`)).toEqual(['task-batch:delegate', 'critic:review', 'boundary:synthesize']);
     expect(await f.phase()).toBe('delegate');
     const bootstrapRows = (await f.rows()).length;

@@ -97,12 +97,13 @@ export function workflowPlanFactsOf(
 /**
  * The refusal text for a workflow block that the definition cannot use, or undefined for a usable block.
  * The policy `on-request` refuses, because no settlement writes the synthesis request.
- * A track must be a value of a track route of the definition, and a definition with track routes requires one.
+ * The track is the folded track of the compatibility patch. It must be a value of a track route, and a definition with track routes requires one.
  * Each other field must name a fact that an edge of the definition reads.
  */
 export function workflowBlockRefusal(
   definition: ExarchosDefinition,
   workflow: DesignWorkflow | undefined,
+  foldedTrack: unknown,
   refactor?: RefactorTerms,
 ): string | undefined {
   if (workflow?.synthesisPolicy === 'on-request') {
@@ -116,7 +117,7 @@ export function workflowBlockRefusal(
   const leaves = definitionLeaves(definition);
   const read = new Set(leaves.map((leaf) => leaf.field));
   const tracks = new Set(leaves.flatMap((leaf) => leaf.field === 'track' && typeof leaf.value === 'string' ? [leaf.value] : []));
-  const track = refactor?.track ?? workflow?.track;
+  const track = typeof foldedTrack === 'string' && foldedTrack.length > 0 ? foldedTrack : undefined;
   if (tracks.size > 0 && track === undefined) {
     return `The '${definition.name}' definition routes on a track, so the workflow block names one of: ${[...tracks].sort().join(', ')}.`;
   }

@@ -188,7 +188,21 @@ function bend(
   return { name, kind, findingClass, at, capsule: mutate(baseValidCapsule()), claims, deviations, context };
 }
 
+/** A capsule with a document stage `notes` after its task batch, which sets `validation.docsUpdated`. */
+function withDocumentStage(capsule: ExarchosCapsuleV1): ExarchosCapsuleV1 {
+  return { ...capsule, graph: { ...capsule.graph, stages: [
+    { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },
+    { kind: 'document', stageId: 'notes', stepId: 'notes', fact: 'validation.docsUpdated' },
+  ] } };
+}
+
 const CASES: readonly AdjudicationCase[] = [
+  bend('a document claim whose head tree lacks a claimed path', 'document-unverified', 'unresolved', 'documents[0].paths',
+    [passingClaim()], withDocumentStage, undefined, {
+      evidenceResolves: () => true, verification: new Map([['task-verify', { kind: 'verified' }]]),
+      documents: [{ stageId: 'notes', head: OBSERVED_TIP, paths: ['docs/notes.md'] }],
+      documentObservations: new Map([['notes', { kind: 'observed', head: OBSERVED_TIP, missing: ['docs/notes.md'] }]]),
+    }),
   bend('a critic claim for a stage the capsule does not name', 'unknown-stage', 'refuse', 'critic.stageId',
     [passingClaim()], withCriticStage, undefined, { evidenceResolves: () => true, critic: approving({ stageId: 'ghost' }) }),
   bend('a critic claim with a blocked reason', 'critic-blocked', 'hold', 'critic.blockedReason',
@@ -446,12 +460,13 @@ describe('settlement adjudication', () => {
 
   /**
    * The class table holds each declared kind and no other key. One kind is stale, and two hold: a deviation and a blocked critic.
-   * Each other kind refuses the batch, so eleven kinds do not refuse.
+   * Each other kind refuses the batch, so twelve kinds do not refuse.
    *
-   * Eight leave a task or a stage unresolved. The first is a failed verification, and three more are the statuses of an incomplete claim.
-   * The next is a claimed worktree out of scope. The last three are critic kinds: a stale tip, a critic that needs fixes and a failed integration tip.
+   * Nine leave a task or a stage unresolved. The first is a failed verification, and three more are the statuses of an incomplete claim.
+   * The next is a claimed worktree out of scope. Three are critic kinds: a stale tip, a critic that needs fixes and a failed integration tip.
+   * The last is a document claim whose head tree lacks a path.
    */
-  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheElevenThatDoNotRefuse', () => {
+  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheTwelveThatDoNotRefuse', () => {
     expect(Object.keys(SETTLEMENT_FINDING_CLASSES).sort()).toEqual([...SETTLEMENT_FINDING_KINDS].sort());
     const kindsOf = (findingClass: SettlementFindingClass): SettlementFindingKind[] =>
       SETTLEMENT_FINDING_KINDS.filter((kind) => SETTLEMENT_FINDING_CLASSES[kind] === findingClass);
@@ -466,8 +481,9 @@ describe('settlement adjudication', () => {
       'critic-stale-tip',
       'critic-needs-fixes',
       'critic-integration-failed',
+      'document-unverified',
     ]);
-    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 11);
+    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 12);
   });
 
   /** The six outcome names. The first three are the names that stored rows, bundles and claims carry. */
@@ -1662,6 +1678,7 @@ describe('the findings that stop verification', () => {
       'critic-stale-tip',
       'critic-needs-fixes',
       'critic-integration-failed',
+      'document-unverified',
     ]);
   });
 
