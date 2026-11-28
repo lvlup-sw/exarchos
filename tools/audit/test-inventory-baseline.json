@@ -7,7 +7,7 @@
     "testFiles": 1125,
     "parsedFiles": 1081,
     "shellFiles": 44,
-    "cases": 12265,
+    "cases": 12262,
     "dynamicTitles": 265,
     "unparseableFiles": 0
   },
@@ -4644,27 +4644,12 @@
       "cases": [
         {
           "suite": "action admission dispatch parity",
-          "name": "Dispatch_UnchangedWorkflowSubject_IsNotAdmissionDenied",
-          "dynamic": false
-        },
-        {
-          "suite": "action admission dispatch parity",
           "name": "Dispatch_ChangedEvidence_FailsBeforeHandler",
           "dynamic": false
         },
         {
           "suite": "action admission dispatch parity",
           "name": "Dispatch_Denied_FailsBeforeEffects",
-          "dynamic": false
-        },
-        {
-          "suite": "action admission dispatch parity",
-          "name": "Dispatch_Transition_StillUsesHsmGuard",
-          "dynamic": false
-        },
-        {
-          "suite": "action admission dispatch parity",
-          "name": "Dispatch_PhaseVerbThenTransition_IsNotAdmissionDenied",
           "dynamic": false
         }
       ]
@@ -4746,23 +4731,18 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "action-contract advertise / execute / ensure / HSM closure",
+          "suite": "action-contract advertise / execute / ensure closure",
           "name": "ActionContract_Advertised_DispatchesOnUnchangedTrustedState",
           "dynamic": false
         },
         {
-          "suite": "action-contract advertise / execute / ensure / HSM closure",
+          "suite": "action-contract advertise / execute / ensure closure",
           "name": "ActionContract_ChangedEvidence_FailsBeforeHandler",
           "dynamic": false
         },
         {
-          "suite": "action-contract advertise / execute / ensure / HSM closure",
+          "suite": "action-contract advertise / execute / ensure closure",
           "name": "ActionContract_MissingEnsure_BlocksSuccess",
-          "dynamic": false
-        },
-        {
-          "suite": "action-contract advertise / execute / ensure / HSM closure",
-          "name": "ActionContract_Hsm_RemainsAuthoritative",
           "dynamic": false
         }
       ]
@@ -10291,6 +10271,11 @@
         {
           "suite": "S7 historical writer custody as data",
           "name": "ImportedCustody_ReadsBackUnchanged",
+          "dynamic": false
+        },
+        {
+          "suite": "S7 historical writer custody as data",
+          "name": "HistoricalExport_ReportsIncompleteCustodyOnlyAfterTheCustodyEpoch",
           "dynamic": false
         },
         {
