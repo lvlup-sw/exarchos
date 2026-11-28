@@ -26,7 +26,6 @@ import {
   buildInvalidInput,
   VALIDATION_ERROR_CODE,
 } from './schema-to-flags.js';
-import type { FollowSubcommand } from '../../cli/follow-formatter.js';
 import { prettyPrint, printError, toCliResult } from './cli-format.js';
 import { resolvePackageVersion } from './version.js';
 
@@ -80,22 +79,10 @@ export function createCliDispatchContext(ctx: DispatchContext): DispatchContext 
 }
 
 /**
- * Presentation table from `wait` error codes to exit codes. A shell caller can branch on the exit code alone.
- * - `WAIT_TIMEOUT` (17): the bounded `wait` expired before its predicate held.
- * - `WAIT_FAILED` (18): a terminal state that cannot satisfy the predicate arrived first.
- * The codes come from `projections/views/lifecycle/wait.ts`. They are above the generic band 0-3, so they never alias it.
- * {@link resolveExitCode} does not read this table. A test checks it against `CONTRACT_EXIT_CODES` in `contract/error-families.ts`.
- */
-export const ERROR_CODE_EXIT_CODES: Readonly<Record<string, number>> = {
-  WAIT_TIMEOUT: 17,
-  WAIT_FAILED: 18,
-};
-
-/**
  * Maps a dispatched {@link ToolResult} to its exit code. It delegates to {@link exitCodeForResult}, the one contract authority.
  * Thus the CLI and the MCP wire use the same function.
  * `success: false` never exits 0, also without an `error`, because `ToolResult` permits an error-less failure.
- * Named codes: INVALID_INPUT 1, the wait codes 17 and 18, PRESENTER_ERROR 3, and HANDLER_ERROR 2 for an unregistered code.
+ * Named codes: INVALID_INPUT 1, PRESENTER_ERROR 3, and HANDLER_ERROR 2 for an unregistered code.
  */
 export function resolveExitCode(result: ToolResult): number {
   return exitCodeForResult(result);
@@ -139,20 +126,6 @@ function startHeartbeat(actionName: string): () => void {
 }
 
 export { resolvePackageVersion } from './version.js';
-
-/**
- * `exarchos_view` actions with a CLI `--follow` mode. The set controls the option and the `FollowSubcommand` label.
- * Each member must be a pure `ViewProjection` fold: no `eventStore.append`, no `emit`, no `*.polled` events.
- * Thus repeated polls from `--follow` or MCP `tasks/get` do not change the timeline that they observe.
- * `tests/unit/cli/cli-follow-expansion.test.ts` scans the handler sources for writes.
- * The set must match the `FollowSubcommand` union in `cli/follow-formatter.ts` exactly.
- */
-export const VIEW_FOLLOW_ACTIONS: ReadonlySet<string> = new Set([
-  'workflow_status',
-  'shepherd_status',
-  'pipeline',
-  'delegation_timeline',
-]);
 
 /** Options for {@link buildCli}. Production callers pass none. */
 export interface BuildCliOptions {
@@ -496,10 +469,9 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
  * The subcommand form and the top-level hoist both use it, so both parse the same way.
  * `invokeContractAction` checks the id `<tool>.<action>` against the compiled contract before anything runs.
  *
- * The {@link VIEW_FOLLOW_ACTIONS} views poll a task with `--follow`.
- * That option is outside the schema, so the MCP schema stays one-shot. The `follow` flag of `view inspect` is in its schema.
- * A follow handler does not call `process.exit`. It awaits the follow loop, so the loop finishes its cleanup first.
- * A SIGINT ends a view or inspect follow session with exit 0.
+ * The `follow` flag of `view inspect` is in its schema, and it tails the raw event stream of one workflow.
+ * The follow handler does not call `process.exit`. It awaits the follow loop, so the loop finishes its cleanup first.
+ * A SIGINT ends an inspect follow session with exit 0.
  */
 function registerActionCommand(
   parent: Command,
@@ -525,15 +497,6 @@ function registerActionCommand(
     );
   }
 
-  const isViewFollow =
-    tool.name === 'exarchos_view' && VIEW_FOLLOW_ACTIONS.has(action.name);
-  if (isViewFollow) {
-    actionCmd.option(
-      '--follow',
-      'Stream task lifecycle transitions to stdout until terminal status or SIGINT',
-    );
-  }
-
   const isInspectFollow =
     tool.name === 'exarchos_view' && action.name === 'inspect';
 
@@ -556,97 +519,6 @@ function registerActionCommand(
         }
         fileRequest = read.value;
       }
-    }
-
-    if (isViewFollow && follow === true) {
-      if (!ctx.taskStore) {
-        const err = buildInvalidInput(
-          `${tool.name}/${action.name}: --follow requires a wired EventSourcedTaskStore; none present on this context`,
-        );
-        emitResult({ success: false, error: err }, isJson, format);
-        process.exitCode = CLI_EXIT_CODES.HANDLER_ERROR;
-        return;
-      }
-
-      const followCoerced = coerceFlags(flagOpts, action.schema);
-      const followParse = action.schema.safeParse(followCoerced);
-      if (!followParse.success) {
-        const errCtx = `${tool.name}/${action.name}`;
-        const err = formatValidationError(followParse.error, errCtx);
-        emitResult({ success: false, error: err }, isJson, format);
-        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-        return;
-      }
-
-      let pollIntervalMs: number | undefined;
-      try {
-        const { loadExarchosConfig } = await import(
-          '../../config/load-exarchos-config.js'
-        );
-        const loaded = loadExarchosConfig(process.cwd());
-        pollIntervalMs = loaded?.config.cli?.followPollIntervalMs;
-      } catch {
-        pollIntervalMs = undefined;
-      }
-
-      const controller = new AbortController();
-      const onSigint = (): void => controller.abort();
-      process.once('SIGINT', onSigint);
-
-      try {
-        const { runFollowLoop } = await import('../../cli/follow-loop.js');
-        const subcommand = action.name as FollowSubcommand;
-
-        const createResult = await invokeContractAction(
-          actionId,
-          { ...followParse.data, task: {} },
-          ctx,
-        );
-
-        const dataCandidate = (createResult as { data?: unknown }).data;
-        const taskCandidate =
-          dataCandidate && typeof dataCandidate === 'object'
-            ? (dataCandidate as { task?: { taskId?: unknown } }).task
-            : undefined;
-        const taskId =
-          taskCandidate && typeof taskCandidate.taskId === 'string'
-            ? taskCandidate.taskId
-            : undefined;
-        if (!createResult.success || !taskId) {
-          emitResult(createResult, isJson, format);
-          process.exitCode = createResult.success
-            ? CLI_EXIT_CODES.HANDLER_ERROR
-            : createResult.error?.code === VALIDATION_ERROR_CODE
-              ? CLI_EXIT_CODES.INVALID_INPUT
-              : CLI_EXIT_CODES.HANDLER_ERROR;
-          return;
-        }
-
-        const loopResult = await runFollowLoop({
-          taskStore: ctx.taskStore,
-          taskId,
-          pollIntervalMs,
-          stdout: process.stdout,
-          subcommand,
-          signal: controller.signal,
-        });
-
-        process.exitCode =
-          loopResult.terminalStatus === 'failed'
-            ? CLI_EXIT_CODES.HANDLER_ERROR
-            : CLI_EXIT_CODES.SUCCESS;
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        emitResult(
-          { success: false, error: { code: 'UNCAUGHT_EXCEPTION', message } },
-          isJson,
-          format,
-        );
-        process.exitCode = CLI_EXIT_CODES.UNCAUGHT_EXCEPTION;
-      } finally {
-        process.off('SIGINT', onSigint);
-      }
-      return;
     }
 
     if (isInspectFollow && follow === true) {

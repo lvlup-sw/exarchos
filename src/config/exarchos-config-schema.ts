@@ -25,8 +25,8 @@ const QualityHintsSchema = z
   .optional();
 
 /**
- * `followPollIntervalMs` replaces the 250ms default poll interval of the CLI `--follow` loop in `src/cli/follow-loop.ts`.
- * It has no effect on MCP `tasks/get`, where the client sets the poll interval.
+ * `followPollIntervalMs` set the poll interval of the task-polling `--follow` mode of the retired workflow views.
+ * No code reads it now. The schema keeps the key, so an old `.exarchos.yml` that sets it still loads.
  */
 const CliConfigSchema = z
   .object({

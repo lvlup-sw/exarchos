@@ -34,15 +34,12 @@ export type FailureLayer = (typeof FAILURE_LAYERS)[number];
 
 /**
  * The contract authority for CLI exit codes. Codes 0 to 3 are success, input, handler, and uncaught.
- * Codes 17 and 18 are the two bounded-`wait` outcomes, above the low band so they never alias it.
  */
 export const CONTRACT_EXIT_CODES = {
   SUCCESS: 0,
   INVALID_INPUT: 1,
   HANDLER_ERROR: 2,
   UNCAUGHT_EXCEPTION: 3,
-  WAIT_TIMEOUT: 17,
-  WAIT_FAILED: 18,
 } as const;
 
 export type ContractExitCode = (typeof CONTRACT_EXIT_CODES)[keyof typeof CONTRACT_EXIT_CODES];
@@ -235,18 +232,6 @@ export const STABLE_ERROR_REGISTRY = {
     description:
       'An idempotency key was reused with a different request payload — a ' +
       'silently-different second execution is refused.',
-  },
-  WAIT_TIMEOUT: {
-    layer: 'task',
-    exitCode: CONTRACT_EXIT_CODES.WAIT_TIMEOUT,
-    retry: 'after-backoff',
-    description: 'A bounded wait expired before its predicate held.',
-  },
-  WAIT_FAILED: {
-    layer: 'task',
-    exitCode: CONTRACT_EXIT_CODES.WAIT_FAILED,
-    retry: 'none',
-    description: 'A terminal that can never satisfy the wait predicate arrived first.',
   },
   HANDLER_ERROR: {
     layer: 'handler',
