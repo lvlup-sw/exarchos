@@ -13,7 +13,7 @@ import {
 import { z } from 'zod';
 import { declared, none, withActionContract, type ActionContract } from '../../action-contract.js';
 import { LOCAL_MUTATION } from '../../annotations.js';
-import { DELEGATE_PHASES, PLAN_PHASES, REVIEW_PHASES, ROLE_ANY } from '../../phases.js';
+import { DELEGATE_PHASES, ROLE_ANY } from '../../phases.js';
 import type { BuiltinActionDraft, BuiltinToolAction } from '../../types.js';
 
 function withContract(
@@ -72,15 +72,10 @@ export const executeActions: readonly BuiltinToolAction[] = [
       })
       .strict(),
     /**
-     * The union of the phase families of the shipped intents. Only the next-actions computer reads it.
-     * It must not equal the plan phase set, because an action with exactly that set counts as a plan gate.
-     * No shipped intent runs in `synthesize`, so that phase is not in the set.
+     * The phase family of the one intent that compiles, task-completion. Only the next-actions computer reads it.
+     * The review and plan intents no longer compile, so the review and plan phases are not in the set.
      */
-    phases: new Set<string>([
-      ...DELEGATE_PHASES,
-      ...REVIEW_PHASES,
-      ...PLAN_PHASES,
-    ]),
+    phases: new Set<string>([...DELEGATE_PHASES]),
     roles: ROLE_ANY,
     /** The leaves run in-process, and some gates run lint, typecheck, or test commands. */
     longRunning: true,
