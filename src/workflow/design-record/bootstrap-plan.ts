@@ -244,7 +244,7 @@ function noEdgeMessage(phase: string, verdicts: readonly { readonly verdict: str
 
 /** The shared decide counts admitted edges, including edges to the same target. */
 function nextEdge(def: DecideDefinition, state: GuardInput): DecideEdge {
-  const outcome = decide(def, state, { kind: 'settle' });
+  const outcome = decide(def, state);
   if (outcome.kind !== 'admit' || outcome.move.edgeKind !== 'explicit') {
     refuse('BOOTSTRAP_UNSUPPORTED', noEdgeMessage(String(state.phase), outcome.kind === 'stay' ? outcome.verdicts : []));
   }

@@ -323,6 +323,21 @@ describe('ExarchosConfigSchema — retired mutation review settings', () => {
  * The top-level `vcs` key is retired, because Exarchos builds no VCS provider. A file with the key
  * still parses, the full parse removes it, and the loader reports one migration finding.
  */
+describe('FullExarchosConfigSchema — retired workflows key', () => {
+  it('RetiredWorkflowsKey_StillParses_IsRemoved_AndNamesTheDefinitionsDirectory', () => {
+    const document = { workflows: { custom: { initialPhase: 'plan' } }, tools: { 'default-branch': 'main' } };
+    const result = FullExarchosConfigSchema.parse(document);
+    expect(result).not.toHaveProperty('workflows');
+    expect(result.tools?.['default-branch']).toBe('main');
+    expect(collectConfigDeprecations(document)).toEqual([{
+      code: 'RETIRED_WORKFLOWS_KEY',
+      key: 'workflows',
+      replacement: '.exarchos/workflows/',
+      message: expect.stringContaining('.exarchos/workflows/'),
+    }]);
+  });
+});
+
 describe('FullExarchosConfigSchema — retired vcs key', () => {
   it('RetiredVcsKey_StillParses_IsRemoved_AndGetsAMigrationFinding', () => {
     const document = { vcs: { provider: 'github' }, tools: { 'default-branch': 'main' } };

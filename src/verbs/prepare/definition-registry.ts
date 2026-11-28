@@ -103,8 +103,6 @@ export interface ResolveDefinitionInput {
   readonly workflowType: string | undefined;
   /** The locate step of the caller. The registry runs no git itself. */
   readonly locateCheckout: () => Promise<CheckoutLocation>;
-  /** The custom types of the `workflows:` key of the server config. */
-  readonly configWorkflowTypes: readonly string[];
   /** The file reads. With no reads, the registry uses `node:fs/promises`. */
   readonly reads?: DefinitionReads;
 }
@@ -314,7 +312,6 @@ function findingLines(findings: readonly RegistryFinding[]): string[] {
 /**
  * Resolves the workflow type of a stream to one registered definition, or to a refusal of prepare.
  * A stream with no type refuses, and a built-in type gives its entry with no read.
- * A type of the `workflows:` key of the server config refuses before the locate step and the read.
  * Each other type runs the locate step, then the read of the checkout. A locate refusal passes through unchanged.
  */
 export async function resolveDefinition(input: ResolveDefinitionInput): Promise<DefinitionResolution> {
@@ -324,14 +321,6 @@ export async function resolveDefinition(input: ResolveDefinitionInput): Promise<
   }
   const builtIn = BUILT_IN_ENTRIES.get(workflowType);
   if (builtIn !== undefined) return { ok: true, registered: builtIn };
-  if (input.configWorkflowTypes.includes(workflowType)) {
-    return unsupported(
-      'config-workflow',
-      `'${streamId}' is a '${workflowType}' workflow, and the workflows: key of the server config declares that type. ` +
-        'prepare compiles no type of the workflows: key, because that key retires in v3.0. ' +
-        'A definition file under .exarchos/workflows/ replaces it',
-    );
-  }
   const location = await input.locateCheckout();
   if (!location.ok) return { ok: false, refusal: location.refusal };
   const { located } = location;

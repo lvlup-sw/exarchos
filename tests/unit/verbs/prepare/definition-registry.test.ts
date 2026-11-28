@@ -246,7 +246,6 @@ describe('the registry of workflow definitions', () => {
       streamId: STREAM,
       workflowType: USER_TYPE,
       locateCheckout,
-      configWorkflowTypes: [],
     });
     const definition = checkedDefinition(releaseCheckDefinition());
 
@@ -300,7 +299,7 @@ describe('the registry of workflow definitions', () => {
     expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.exarchos/workflows/a-first.json' });
 
     const refusal = refusalOf(
-      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout), configWorkflowTypes: [] }),
+      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout) }),
     );
     expect(refusal.message.split('\n').slice(1)).toStrictEqual([
       '.exarchos/workflows/b-second.json duplicate-name .exarchos/workflows/a-first.json',
@@ -328,7 +327,7 @@ describe('the registry of workflow definitions', () => {
     const names = ['a.json', 'b.json', 'c.json', 'd.json', 'e.json', 'f.json'];
     const checkout = await checkoutWith(Object.fromEntries(names.map((name) => [name, 'not json'])));
     const refusal = refusalOf(
-      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout), configWorkflowTypes: [] }),
+      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout) }),
     );
     const lines = refusal.message.split('\n');
 
@@ -362,7 +361,6 @@ describe('the registry of workflow definitions', () => {
       streamId: STREAM,
       workflowType: 'feature',
       locateCheckout: locateAt(checkout),
-      configWorkflowTypes: [],
       reads,
     });
     expect(registeredOf(builtIn)).toBe(BUILT_IN_ENTRIES.get('feature'));
@@ -392,7 +390,7 @@ describe('the registry of workflow definitions', () => {
     expect(read.findings).toStrictEqual([{ file: '.exarchos/workflows/zz-other.json', rule: 'user-authority', path: ['authority'] }]);
 
     const refusal = refusalOf(
-      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout), configWorkflowTypes: [] }),
+      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout) }),
     );
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: definition-invalid)');
@@ -411,7 +409,7 @@ describe('the registry of workflow definitions', () => {
     expect(read).toStrictEqual({ entries: new Map(), findings: [] });
 
     const refusal = refusalOf(
-      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout), configWorkflowTypes: [] }),
+      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout) }),
     );
     expect(refusal.message).toContain('(finding: no-definition)');
   });
@@ -447,7 +445,7 @@ describe('the registry of workflow definitions', () => {
       findings: [{ file: '.exarchos/workflows/deep.json', rule: 'definition-file', path: ['depth'] }],
     });
     const refusal = refusalOf(
-      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout), configWorkflowTypes: [] }),
+      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout) }),
     );
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: definition-invalid)');
@@ -613,7 +611,6 @@ describe('the registry of workflow definitions', () => {
       streamId: STREAM,
       workflowType: USER_TYPE,
       locateCheckout: locateAt(checkout),
-      configWorkflowTypes: [],
       reads,
     });
 
@@ -634,7 +631,6 @@ describe('the registry of workflow definitions', () => {
       streamId: STREAM,
       workflowType: USER_TYPE,
       locateCheckout: async () => ({ ok: false, refusal }),
-      configWorkflowTypes: [],
       reads,
     });
 
@@ -674,27 +670,11 @@ describe('the registry of workflow definitions', () => {
   });
 
   /** A valid file of the config type changes nothing. The locate step and the reads do not run. */
-  it('DefinitionRegistry_AConfigTypeWithAFile_IsRefusedBeforeTheLocateAndTheRead', async () => {
-    const checkout = await checkoutWith({ 'release-check.json': jsonOf(releaseCheckDefinition()) });
-    const locateCheckout = locateAt(checkout);
-    const reads = spyReads();
-    const refusal = refusalOf(
-      await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout, configWorkflowTypes: [USER_TYPE], reads }),
-    );
-
-    expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
-    expect(refusal.message).toContain('(finding: config-workflow)');
-    expect(locateCheckout).not.toHaveBeenCalled();
-    expect(reads.lstat).not.toHaveBeenCalled();
-    expect(reads.readdir).not.toHaveBeenCalled();
-    expect(reads.readFile).not.toHaveBeenCalled();
-  });
-
   /** A type that no built-in, no file and no config entry declares refuses. The message names the directory of the checkout. */
   it('DefinitionRegistry_AnUnregisteredType_HasTheNoDefinitionFinding', async () => {
     const checkout = await checkoutWith({ 'release-check.json': jsonOf(releaseCheckDefinition()) });
     const refusal = refusalOf(
-      await resolveDefinition({ streamId: STREAM, workflowType: 'other-flow', locateCheckout: locateAt(checkout), configWorkflowTypes: [] }),
+      await resolveDefinition({ streamId: STREAM, workflowType: 'other-flow', locateCheckout: locateAt(checkout) }),
     );
 
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
@@ -707,7 +687,7 @@ describe('the registry of workflow definitions', () => {
   it('DefinitionRegistry_AnUntypedStream_HasTheUntypedFinding', async () => {
     const locateCheckout = locateAt(await tempDir('definition-registry-untyped-'));
     const refusal = refusalOf(
-      await resolveDefinition({ streamId: STREAM, workflowType: undefined, locateCheckout, configWorkflowTypes: [] }),
+      await resolveDefinition({ streamId: STREAM, workflowType: undefined, locateCheckout }),
     );
 
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
