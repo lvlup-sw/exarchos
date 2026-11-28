@@ -24,8 +24,11 @@ const SKILLS_WITH_PHASE_TRANSITIONS: ReadonlyArray<{
 }> = [
   /** `finalize_oneshot` resolves the choice between `completed` and `synthesize`, so that verb is the marker. */
   { name: 'oneshot', file: 'content/delivery/skills/oneshot/SKILL.md', mechanism: /finalize_oneshot/, expectedTargets: ['implementing'] },
-  /** The review skill moves the phase only through the settle of its critic claim. */
-  { name: 'review', file: 'content/review/skills/review/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['synthesize', 'delegate', 'blocked'] },
+  /**
+   * The review skill moves the phase only through the settle of its critic claim. That settle walks
+   * review to synthesize to completed, and never to delegate or blocked, so `completed` is the target.
+   */
+  { name: 'review', file: 'content/review/skills/review/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['completed'] },
   /** Synthesis starts after the boundary settle, which moved the workflow to completed in its commit. */
   { name: 'synthesize', file: 'content/synthesis/skills/synthesize/SKILL.md', mechanism: /The settle that judges the boundary moves the workflow to `completed`/, expectedTargets: ['completed'] },
 ];
