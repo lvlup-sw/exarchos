@@ -63,14 +63,13 @@ export const TASK_COMPLETION = literalRunbook({
       params: STATIC_ANALYSIS_STEP_PARAMS,
       note: '#1330: run against the agent worktree via repoRoot:auto + worktreePath template var. Run it per task with taskId: task_complete reads only the run for that task' },
     /**
-     * Terminal step. All blocking per-task gates must pass before it. The
-     * cumulative integration suite also runs once per wave in `AGENT_TEAMS_SAGA`.
+     * Terminal step. All blocking per-task gates must pass before it.
      */
     { tool: 'exarchos_orchestrate', action: 'task_complete', onFail: 'stop',
       note: 'WFQ-004: terminal step — no blocking per-task gate may follow it' },
   ],
   templateVars: ['taskId', 'featureId', 'streamId', 'branch', 'worktreePath',
-    /** The stamp from `prepare_delegation` and the task base, for the `<riskTier>`, `<boundaryTouching>` and `<baseRef>` placeholders. */
+    /** The verification coordinate of the capsule task and the task base, for the `<riskTier>`, `<boundaryTouching>` and `<baseRef>` placeholders. */
     'riskTier', 'boundaryTouching', 'baseRef'],
   /**
    * Each `check_*` gate goes through the durable gate runner. The runner emits
@@ -117,7 +116,7 @@ export const TASK_FIX: RunbookDefinition = {
         resumeAgent: 'agentId',
         fallbackAgent: 'fixer',
       },
-      note: 'CC: resume agentId with full context. Others: agent_spec("fixer") + fresh dispatch.' },
+      note: 'CC: resume agentId with full context. Others: dispatch a fresh fixer agent with the failure context.' },
     /**
      * Static-analysis gate, as in `TASK_COMPLETION`. It runs in the agent worktree
      * and binds its record to the task, so `task_complete` can accept the fix.

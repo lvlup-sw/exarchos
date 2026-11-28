@@ -1,6 +1,6 @@
 /**
  * The compiled form of an intent and its refusals.
- * `execute_intent` takes a named intent, never an action list. Thus the executor runs only steps
+ * The executor takes a named intent, never an action list. Thus it runs only steps
  * that the compiler derives from a declared runbook. `CompiledSegment` is an interim form,
  * private to `verbs/execute/`. Code outside this directory must not depend on it, so that a later
  * lowering to `WorkflowDefinitionV1` can replace it.

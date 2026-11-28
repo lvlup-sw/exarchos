@@ -9,8 +9,7 @@
  * do not import this module. The economy no-bypass gate in `dispatch.economy-seam.ts` reads the
  * `coreHandler` sites in this file.
  *
- * A custom tool needs a registry entry and its handlers, so a leaked handler cannot skip
- * registration. The store-divergence checks run only for a state dir from the ambient cascade.
+ * The store-divergence checks run only for a state dir from the ambient cascade.
  * An explicit state dir is not ambiguous, and without this scope the result depends on the stores
  * in the user's home directory.
  */

@@ -10,7 +10,6 @@ export async function handleViewDelegationReadiness(
     workflowId?: string;
     /**
      * Task IDs of the active batch. When present, the counters, blockers and `ready` flag use only this set.
-     * `prepare_delegation` applies the same scope through the same pure function.
      */
     tasks?: readonly string[];
     /** When true, the result keeps `assignedTaskIds` and `readyTaskIds`. By default, it drops them and keeps the counts. */

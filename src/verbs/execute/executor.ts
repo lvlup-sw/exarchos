@@ -1,5 +1,5 @@
 /**
- * The bounded action executor. `execute_intent` runs a compiled segment leaf by leaf and commits one record of the run.
+ * The bounded action executor. Settle calls it to run a compiled segment leaf by leaf, and it commits one record of the run.
  * The replay check runs before the first effect. A claimed operation id returns its stored receipt and runs nothing again.
  * The same id with a different request is refused.
  *

@@ -34,8 +34,8 @@ export const HOST_OBLIGATIONS: readonly HostObligation[] = [
  * The host obligations that the host must discharge before the action can run. Until one is
  * satisfied, dispatch returns the obligation and does not run the handler.
  *
- * `agent-spawn` is not in this list. The host spawns with the result of the action, for example
- * the spec from `agent_spec`. A short circuit there returns an obligation in place of that result.
+ * `agent-spawn` is not in this list, because the host spawns with the result of the action.
+ * A short circuit there returns an obligation in place of that result.
  */
 export const BLOCKING_HOST_OBLIGATIONS: readonly HostObligation[] = [
   'human-approval',

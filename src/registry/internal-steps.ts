@@ -5,7 +5,7 @@
  * The walkers that need owners, emissions, effects or gate classes read the registry with this table added.
  *
  * A call of a step name through the CLI or MCP gets the refusal of its row in the retired-action table.
- * In process, handleOrchestrate and the task-completion intent of execute_intent still reach the steps.
+ * In process, handleOrchestrate and the segments that settle runs through the executor reach the steps.
  */
 import { coercedNonnegativeInt, coercedPositiveInt, coercedRecord } from '../coerce.js';
 import { unregisteredActionOutputSchema, withCappedShape } from '../output-schema-declaration.js';
