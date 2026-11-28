@@ -40,16 +40,7 @@ export const VACUITY_ALLOWLIST = Object.freeze({
   'exarchos_orchestrate.describe': { owner: 'orchestration', expires: '2027-02-28' },
   'exarchos_orchestrate.doctor': { owner: 'orchestration', expires: '2027-02-28' },
   'exarchos_orchestrate.onboard': { owner: 'orchestration', expires: '2027-02-28' },
-  'exarchos_view.delegation_readiness': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.delegation_timeline': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.describe': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.invariants_effective': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.pipeline': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.shepherd_status': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.stack_status': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.synthesis_readiness': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.tasks': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.workflow_status': { owner: 'views', expires: '2027-01-17' },
 }) satisfies Readonly<Record<string, VacuityWaiverEntry>>;
 
 /**
@@ -549,6 +540,51 @@ export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Ob
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
   'exarchos_view.team_performance': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.delegation_readiness': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.delegation_timeline': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.invariants_effective': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.pipeline': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.shepherd_status': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.stack_status': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.synthesis_readiness': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.tasks': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.workflow_status': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
