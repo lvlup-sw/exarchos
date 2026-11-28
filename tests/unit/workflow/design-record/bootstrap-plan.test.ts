@@ -15,6 +15,8 @@ import { releaseCheckDefinition } from '../../../helpers/definitions/user-defini
 import { buildValidatedEvent } from '../../../../src/events/event-factory.js';
 import { workflowPatchOf } from '../../../../src/workflow/design-record/workflow-facts.js';
 import type { DesignWorkflow } from '../../../../src/workflow/design-record/schema.js';
+import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
+import { pinnedTestProfile } from '../../../helpers/verification-profile.js';
 
 const BASE_TRANSITION = { fromStepId: 'scope', toStepId: 'build', transitionId: 'scope->build', isDefault: false };
 const EMPTY_EDGE = { category: 'route-condition', obligation: { kind: 'none' } } as const;
@@ -383,5 +385,51 @@ describe('the bootstrap prefix of every built-in', () => {
       data: { fields: Object.keys(fields), patch: fields } });
     expectRefusal({ ...input, seed: [start, unapproved] }, 'DESIGN_APPROVAL_MISMATCH');
     expectRefusal({ ...input, approvedDigest: '0'.repeat(64) }, 'DESIGN_APPROVAL_MISMATCH');
+  });
+});
+
+/** A typed record whose one task names `testPath` as its test file. */
+function testPathRecord(testPath: string): string {
+  const task = {
+    id: 'T-01', title: 'One task', implements: ['DR-1', 'DR-2'], blockedBy: [], files: ['src/T-01.ts'], testFiles: [testPath],
+    riskTier: 'high', boundaryTouching: true, testLayer: 'acceptance', acceptance: ['The relation stays intact.'],
+    instructions: 'Implement the authored edges.', parallelizable: false,
+  };
+  return '# Design & Rationale\n### DR-1: First\n### DR-2: Second\n## Tasks\n```exarchos-plan-v1\n'
+    + JSON.stringify({ version: 1, requirements: ['DR-1', 'DR-2'], tasks: [task] }) + '\n```\n';
+}
+
+/** The bootstrap result of the feature definition for `text` under a profile whose test globs are `globs`. */
+function bootstrapTestPath(text: string, globs: readonly string[]): ReturnType<typeof planBootstrapPrefix> {
+  const result = readDesignRecord(Buffer.from(text), 'record.md');
+  if (result.kind !== 'typed') throw new Error(JSON.stringify(result));
+  const profile = pinnedTestProfile(1, { globs: { state: 'resolved', globs: [...globs], source: 'config' } }).profile;
+  return planBootstrapPrefix({ ...prefixInput('feature', builtInDefinition('feature'), result.snapshot), profile });
+}
+
+/**
+ * The typed spec coverage plan check of prepare refuses a malformed test path before it reads a glob or the tree.
+ * These cases are the prepare halves of the consumer cases that left with the markdown spec coverage handler.
+ */
+describe('bootstrap spec coverage test paths', () => {
+  /** A test path with whitespace padding refuses, and the same path without padding passes. */
+  it('TypedTestPath_WhitespaceRejectedBeforeGlobOrExistence', () => {
+    const clean = 'tests/check.test.ts';
+    expect(bootstrapTestPath(testPathRecord(clean), [clean])).toMatchObject({ ok: true, phase: 'delegate' });
+    for (const padded of [` ${clean}`, `${clean} `, `\t${clean}`, `${clean}\n`]) {
+      expect(bootstrapTestPath(testPathRecord(padded), [clean])).toMatchObject({
+        ok: false, gate: 'spec_coverage_check', message: expect.stringContaining('holds no whitespace'),
+      });
+    }
+  });
+
+  /** A test path that no glob of the pinned profile matches refuses, and a matched path passes. */
+  it('TypedTestPath_PinnedProfileGlobsControlTheBootstrap', () => {
+    const approved = 'tests/approved.test.ts';
+    const excluded = 'tests/excluded.test.ts';
+    expect(bootstrapTestPath(testPathRecord(approved), [approved])).toMatchObject({ ok: true, phase: 'delegate' });
+    expect(bootstrapTestPath(testPathRecord(excluded), [approved])).toMatchObject({
+      ok: false, gate: 'spec_coverage_check', message: expect.stringContaining('no glob of tests.globs matches the path'),
+    });
   });
 });
