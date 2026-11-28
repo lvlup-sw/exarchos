@@ -247,7 +247,7 @@ Extended to support:
 - [ ] Spec review passed
 - [ ] PR merged
 
-**Completion guard shapes** — the thorough track exits through `synthesize` → `completed` (guard: `pr-url-exists`, requires `prUrl` in state).
+**Completion guard shapes** — the thorough track exits through `synthesize` → `completed` (guard: `synthesis-boundary`). Only settle sets `synthesis.boundaryReached`, when one settlement judges the boundary. A `prUrl` in state does not satisfy it.
 
 ## Anti-Patterns
 
