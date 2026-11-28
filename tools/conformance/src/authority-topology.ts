@@ -387,10 +387,6 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
             '`model`-sourced for an expectation, `auto`-sourced for a disclosure) and none is ' +
             'computed from it. Validation of the rows present is not a binding over the population',
         ),
-        unbound(
-          'skill prose naming events to emit',
-          'Markdown; nothing regenerates it from the registry and nothing fails when it drifts',
-        ),
       ]),
       enforceFrom: Object.freeze({
         kind: 'wave',
