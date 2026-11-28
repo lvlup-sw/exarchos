@@ -489,6 +489,8 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/unit/verbs/worktree/worktree-schemas.test.ts', subject: 'src/verbs/worktree/handlers.ts' },
   { path: 'tests/unit/views/workflow-status-view.test.ts', subject: 'src/projections/views/workflow-status-view.ts' },
   { path: 'tools/conformance/src/parity/lifecycle-verbs.parity.test.ts', subject: 'src/projections/views/lifecycle/ps.ts' },
+  { path: 'tests/unit/adapters/cli/cli.correlation-flags.test.ts', subject: 'src/projections/views/handlers/delegation-timeline.ts' },
+  { path: 'tests/unit/projections/views/parity.test.ts', subject: 'src/projections/views/handlers/pipeline.ts' },
 ];
 
 describe('test inventory', () => {
