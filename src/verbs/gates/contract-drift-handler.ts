@@ -280,7 +280,7 @@ export async function handleContractDrift(
             breaking: drift.breaking,
             report: `profile = ${profilePathOf(args, repoRoot)}\n${drift.report}`,
             ...unresolvedFields(args, repoRoot, drift),
-            ...(isCleanPass(drift) ? { next_actions: [ONE_SEMANTIC_TEST_STEER] } : {}),
+            ...(isCleanPass(drift) ? { recommendations: [ONE_SEMANTIC_TEST_STEER] } : {}),
           },
         };
       },

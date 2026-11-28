@@ -3,14 +3,14 @@
 // results, the policy identity, a stable reason code, and a remediation for each
 // unsatisfied requirement. A waiver-driven allow shows the waived failure and
 // the waiver ID. The explanation of a deny never gives an allow and does not
-// change the decided input. Each next action parses with the `NextAction` schema.
+// change the decided input. Each next action parses with the remediation schema.
 import { describe, it, expect } from 'vitest';
 
 import type {
   DecideOnceContext,
   DecideOnceDecision,
 } from '../../../../src/events/atomic-appender.js';
-import { NextAction } from '../../../../src/next-action.js';
+import { RemediationActionSchema } from '../../../../src/workflow/admission/remediation.js';
 import { STABLE_ERROR_REGISTRY } from '../../../../src/contract/error-families.js';
 import {
   runTransitionCommand,
@@ -237,9 +237,9 @@ describe('explainDecision — a denial is fully explained (no unexplained denial
     expect(unsatisfied.stableReason in STABLE_ERROR_REGISTRY).toBe(true);
 
     expect(unsatisfied.remediation.kind).toBe('action');
-    expect(explanation.nextActions).toHaveLength(1);
-    expect(explanation.nextActions[0]!.verb).toBe('run_gate');
-    expect(() => NextAction.parse(explanation.nextActions[0])).not.toThrow();
+    if (unsatisfied.remediation.kind !== 'action') throw new Error('Expected a remediation action');
+    expect(unsatisfied.remediation.action.verb).toBe('run_gate');
+    expect(() => RemediationActionSchema.parse(unsatisfied.remediation.action)).not.toThrow();
     expect(explanation.terminalReasons).toEqual([]);
   });
 
@@ -264,8 +264,9 @@ describe('explainDecision — a denial is fully explained (no unexplained denial
     expect(explanation.verdict).toBe('deny');
     expect(explanation.requirementResults.some((r) => r.status === 'satisfied')).toBe(false);
     expect(JSON.stringify(decided)).toBe(before);
-    for (const action of explanation.nextActions) {
-      for (const value of Object.values(action)) {
+    for (const { remediation } of explanation.unsatisfied) {
+      if (remediation.kind !== 'action') continue;
+      for (const value of Object.values(remediation.action)) {
         expect(typeof value).not.toBe('function');
       }
     }
@@ -273,7 +274,7 @@ describe('explainDecision — a denial is fully explained (no unexplained denial
 });
 
 describe('explainDecision — allow and waiver-driven allow', () => {
-  it('Allow_Satisfied_ReportsNoUnsatisfiedNoWaivedAndNoNextActions', async () => {
+  it('Allow_Satisfied_ReportsNoUnsatisfiedNoWaivedAndNoTerminalReasons', async () => {
     const decided = await decide({ activeEvidence: [gateEvidence('pass')] });
     const explanation = explainDecision(decided);
 
@@ -282,7 +283,6 @@ describe('explainDecision — allow and waiver-driven allow', () => {
     expect(explanation.requirementResults[0]?.status).toBe('satisfied');
     expect(explanation.unsatisfied).toEqual([]);
     expect(explanation.waivedFailures).toEqual([]);
-    expect(explanation.nextActions).toEqual([]);
     expect(explanation.terminalReasons).toEqual([]);
   });
 
@@ -333,9 +333,8 @@ describe('explainDecision — indeterminate fails closed with a retry verb', () 
     if (result?.status === 'indeterminate') {
       expect(result.code).toBe('EVALUATOR_FAILED');
       expect(result.remediation.verb).toBe('retry_transition');
-      expect(() => NextAction.parse(result.remediation)).not.toThrow();
+      expect(() => RemediationActionSchema.parse(result.remediation)).not.toThrow();
     }
-    expect(explanation.nextActions.map((a) => a.verb)).toContain('retry_transition');
   });
 });
 

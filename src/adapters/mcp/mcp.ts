@@ -25,8 +25,6 @@ import { EnvelopeSchema } from '../../contract/schemas/envelope.js';
 import { logger } from '../../logger.js';
 import { EventSourcedTaskStore } from '../../projections/task-store/event-sourced-task-store.js';
 import { attachTaskStoreToV2, describeTaskWireGap } from '../../projections/task-store/attach.js';
-import type { NextAction } from '../../next-action.js';
-import type { ToolResult } from '../../format.js';
 import {
   DEFAULT_MCP_SESSION_GRANT,
   deriveMcpCallerIdentity,
@@ -72,58 +70,6 @@ export function stampOnboardSurface(
   if (args.action !== undefined && args.action !== ONBOARD_ACTION) return args;
   if (typeof args.surface === 'string') return args;
   return { ...args, surface: MCP_ONBOARD_SURFACE };
-}
-
-/**
- * A cli-only advisory carried on an onboard apply result. Mirrors the
- * `Advisory` shape the reconciler emits (`surface`, `message`, `commands?`).
- */
-interface OnboardAdvisoryLike {
-  readonly surface: string;
-  readonly message: string;
-  readonly commands?: readonly string[];
-}
-
-/** Extract the apply-result advisories from an onboard `ToolResult`, if any. */
-function readOnboardAdvisories(result: ToolResult): readonly OnboardAdvisoryLike[] {
-  const data = result.data;
-  if (typeof data !== 'object' || data === null) return [];
-  const applyResult = (data as { result?: unknown }).result;
-  if (typeof applyResult !== 'object' || applyResult === null) return [];
-  const advisories = (applyResult as { advisories?: unknown }).advisories;
-  if (!Array.isArray(advisories)) return [];
-  return advisories.filter(
-    (a): a is OnboardAdvisoryLike =>
-      typeof a === 'object' &&
-      a !== null &&
-      typeof (a as { surface?: unknown }).surface === 'string' &&
-      typeof (a as { message?: unknown }).message === 'string',
-  );
-}
-
-/**
- * Puts a `next_actions` pointer at the CLI first when an onboard result carries a `cli-only`
- * advisory. Otherwise it returns the result unchanged. It keeps the existing `next_actions`, and it
- * adds no pointer when an `onboard` entry is already present.
- */
-export function surfaceOnboardCliAdvisory(result: ToolResult): ToolResult {
-  const cliOnly = readOnboardAdvisories(result).filter((a) => a.surface === 'cli-only');
-  if (cliOnly.length === 0) return result;
-
-  const existing: readonly NextAction[] = result.next_actions ?? [];
-  if (existing.some((a) => a.verb === ONBOARD_ACTION)) return result;
-
-  const commands = cliOnly.flatMap((a) => a.commands ?? []);
-  const cliHint: NextAction = {
-    verb: ONBOARD_ACTION,
-    reason:
-      'the skills install step is CLI-only; finish it by running onboard from the Exarchos CLI',
-    hint:
-      commands.length > 0
-        ? `run \`${commands[0]}\` from the Exarchos CLI to apply the cli-only install step`
-        : 'run `exarchos onboard` from the Exarchos CLI to apply the cli-only install step',
-  };
-  return { ...result, next_actions: [cliHint, ...existing] };
 }
 
 /**
@@ -390,14 +336,11 @@ export function createMcpServer(
       const dispatchArgs = stampOnboardSurface(args);
       let env: Envelope<unknown> | ErrorEnvelope;
       try {
-        let result = await dispatch(
+        const result = await dispatch(
           toolName,
           dispatchArgs,
           createMcpDispatchContext(dispatchCtx, mcpRuntimeContext),
         );
-        if (dispatchArgs.action === ONBOARD_ACTION) {
-          result = surfaceOnboardCliAdvisory(result);
-        }
         env = toEnvelope(result);
       } catch (error) {
         env = toEnvelope({

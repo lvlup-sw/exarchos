@@ -132,7 +132,7 @@ describe('handleContractDrift — a codegen or diff leg that does not resolve', 
     for (const carrier of [liveCarrier, pinnedCarrier]) {
       expect(carrier).toMatchObject({ passed: true, drift: false, discriminant: 'profile-unresolved' });
       expect(carrier).not.toHaveProperty('skipped');
-      expect(carrier).not.toHaveProperty('next_actions');
+      expect(carrier).not.toHaveProperty('recommendations');
       expect(textOf(carrier.report)).toContain('diff not run: contract.diff: ');
     }
     expect(textOf(liveCarrier.reason).startsWith(`resolved at ${tmpDir}. contract.diff: `)).toBe(true);

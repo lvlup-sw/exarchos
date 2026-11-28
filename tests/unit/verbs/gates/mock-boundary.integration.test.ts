@@ -60,7 +60,7 @@ function makeCtx(stateDir: string, eventStore: EventStore): DispatchContext {
 interface MockBoundaryData {
   passed: boolean;
   findings?: Array<{ file: string; identifier: string; mockedTarget: string; unowned: boolean }>;
-  next_actions?: string[];
+  recommendations?: string[];
   severity?: string;
   escapeHatch?: { acknowledged: boolean; reason: string };
   skipped?: boolean;
@@ -134,8 +134,8 @@ describe('check_mock_boundary acceptance (through handleOrchestrate)', () => {
       expect(axiosFinding).toBeDefined();
       expect(axiosFinding?.unowned).toBe(true);
 
-      expect(Array.isArray(data.next_actions)).toBe(true);
-      const steer = data.next_actions?.find((s) => s.includes('axios'));
+      expect(Array.isArray(data.recommendations)).toBe(true);
+      const steer = data.recommendations?.find((s) => s.includes('axios'));
       expect(steer).toBeDefined();
       expect(steer ?? '').toMatch(/replace the mock/i);
       expect(steer ?? '').toMatch(/third-party-http/i);
@@ -166,7 +166,7 @@ describe('check_mock_boundary acceptance (through handleOrchestrate)', () => {
       expect(success).toBe(true);
       expect(data.passed).toBe(true);
       expect(data.findings ?? []).toEqual([]);
-      expect(data.next_actions ?? []).toEqual([]);
+      expect(data.recommendations ?? []).toEqual([]);
     },
     120_000,
   );

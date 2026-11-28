@@ -2,13 +2,7 @@
 
 import type { ValidTransitionTarget } from './workflow/state-machine.js';
 import type { Correction } from './projections/telemetry/auto-correction.js';
-import type { NextAction, RegistryAdvertisement } from './next-action.js';
 import type { ProjectionDegradedDetail } from './projections/degraded-result.js';
-import {
-  ANTHROPIC_NATIVE_CACHING,
-  type CapabilityResolver,
-} from './workflow/capabilities/resolver.js';
-import { STABLE_PREFIX_KEYS } from './projections/rehydration/serialize.js';
 import { UNSPECIFIED_FAILURE_CODE } from './contract/error-families.js';
 import { ConcurrencyError } from './events/concurrency-error.js';
 import type { BundleRefV1 } from './events/bundle/digest-references.js';
@@ -124,73 +118,26 @@ export interface ToolResult {
   readonly _perf?: PerfMetrics;
   readonly _eventHints?: EventHintsPayload;
   readonly _corrections?: CorrectionsPayload;
-  /**
-   * The `envelopeWrap` result is an Envelope cast as a ToolResult, with `next_actions` at the top
-   * level. This declaration lets `toEnvelope` keep the field when it wraps the result again.
-   */
-  readonly next_actions?: readonly NextAction[];
-  readonly _cacheHints?: CacheHints;
 }
 
-/**
- * Generic HATEOAS response envelope for MCP tool results. It wraps a typed `data` payload with
- * affordance hints (`next_actions`), diagnostic metadata (`_meta`) and performance data (`_perf`).
- */
+/** The typed result, metadata and performance data of a successful response. */
 export interface Envelope<T> {
   readonly success: boolean;
   readonly data: T;
-  /**
-   * Affordance hints: the valid outbound transitions of the current workflow state in the HSM
-   * topology. The value is `[]` when the caller has no workflow context.
-   */
-  readonly next_actions: readonly NextAction[];
-  /**
-   * Allow-decided registry ActionIds. Distinct from `next_actions`: these are
-   * ActionIds plus the workflow subject they were decided against, never phase
-   * names or control verbs. Absent when nothing was advertised.
-   */
-  readonly advertised_actions?: readonly RegistryAdvertisement[];
   readonly _eventHints?: unknown;
-  /**
-   * Runtime-specific prompt-cache hint. {@link applyCacheHints} sets it only when the resolver
-   * reports `anthropic_native_caching`, so other runtimes see no foreign field.
-   */
-  readonly _cacheHints?: CacheHints;
   readonly _meta: Record<string, unknown>;
   readonly _perf: PerfMetrics;
 }
 
-/**
- * Cache-boundary hint on Anthropic-native runtimes. JSON has no inline boundary markup, so the hint
- * is a sibling field of the envelope. A consumer that knows the hint puts
- * `cache_control: { type: "ephemeral", ttl: "1h" }` around the stable prefix. `position` comes from
- * `STABLE_PREFIX_KEYS`, so the boundary follows the canonical serializer.
- */
-export interface CacheHints {
-  readonly type: 'cache_boundary';
-  readonly position: string;
-  readonly kind: 'ephemeral';
-  readonly ttl: '1h';
-}
-
-/**
- * Wraps a typed `data` payload in a HATEOAS `Envelope<T>` with `success: true`. It keeps the
- * `_meta` and `_perf` of the caller and sets each missing `_perf` field to 0. Without
- * `nextActions`, `next_actions` is `[]`.
- *
- * @example
- *   return wrap({ featureId, phase }, meta, { ms: Date.now() - started }, nextActions);
- */
+/** Wraps successful data and supplies default performance metrics. */
 export function wrap<T>(
   data: T,
   meta?: Record<string, unknown>,
   perf?: { ms: number; bytes?: number; tokens?: number },
-  nextActions?: readonly NextAction[],
 ): Envelope<T> {
   return {
     success: true,
     data,
-    next_actions: nextActions ?? [],
     _meta: meta ?? {},
     _perf: {
       ms: perf?.ms ?? 0,
@@ -230,37 +177,6 @@ export function wrapWithPassthrough<T>(
     return envelope as unknown as ToolResult;
   }
   return { ...envelope, ...passthrough } as unknown as ToolResult;
-}
-
-/**
- * Adds a runtime-conditional prompt-cache hint to an envelope. When the resolver reports
- * `anthropic_native_caching`, it returns a new envelope with `_cacheHints`. Otherwise it returns the
- * input envelope, with no `_cacheHints` key at all.
- *
- * `position` lists the full stable prefix from `STABLE_PREFIX_KEYS`, including the leading `v` and
- * `projectionSequence` keys. Thus the boundary follows a later change to the prefix order.
- *
- * @example
- *   const env = wrap(doc, meta, perf);
- *   return applyCacheHints(env, resolver);
- */
-export function applyCacheHints<T>(
-  envelope: Envelope<T>,
-  resolver: CapabilityResolver,
-): Envelope<T> {
-  if (!resolver.has(ANTHROPIC_NATIVE_CACHING)) {
-    return envelope;
-  }
-  const hints: CacheHints = {
-    type: 'cache_boundary',
-    position: `after:${STABLE_PREFIX_KEYS.join(',')}`,
-    kind: 'ephemeral',
-    ttl: '1h',
-  };
-  return {
-    ...envelope,
-    _cacheHints: hints,
-  };
 }
 
 /**
@@ -405,8 +321,7 @@ const ERROR_CARRIER_KEYS: { readonly [K in Exclude<keyof ToolResultError, BuiltE
  * The MCP and CLI adapters call it on the result from the dispatch core. It does not use
  * `wrapError`, because `result.error` is already structured and the typed error is gone.
  *
- *   - On success, it delegates to {@link wrap} and keeps `next_actions`, `warnings`,
- *     `_corrections`, `_eventHints` and `_cacheHints`, which `envelopeWrap` already set.
+ *   - On success, it preserves warnings, corrections and event hints.
  *   - On failure, it builds the error block from the code, the message and each carrier that
  *     `ERROR_CARRIER_KEYS` names. That record covers each field of the error type. Object
  *     `validTargets` become their phase strings, because `ErrorEnvelope` declares strings.
@@ -423,7 +338,7 @@ export function toEnvelope(result: ToolResult): Envelope<unknown> | ErrorEnvelop
       : {};
 
   if (result.success) {
-    const envelope = wrap(result.data, _meta, _perf, result.next_actions);
+    const envelope = wrap(result.data, _meta, _perf);
     const decorated: Record<string, unknown> = { ...envelope };
     if (result.warnings !== undefined && result.warnings.length > 0) {
       decorated.warnings = result.warnings;
@@ -433,9 +348,6 @@ export function toEnvelope(result: ToolResult): Envelope<unknown> | ErrorEnvelop
     }
     if (result._eventHints !== undefined) {
       decorated._eventHints = result._eventHints;
-    }
-    if (result._cacheHints !== undefined) {
-      decorated._cacheHints = result._cacheHints;
     }
     return decorated as unknown as Envelope<unknown>;
   }

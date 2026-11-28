@@ -1,19 +1,12 @@
 /**
  * Zod schemas for the boundary between the dispatch core and a carrier. Each schema mirrors its
- * TypeScript interface in `src/format.ts` or `src/next-action.ts`.
+ * TypeScript interface in `src/format.ts`.
  *
  * `EnvelopeSchema(dataSchema)` is the contract of one action. A handler attaches its `data` schema,
  * and MCP advertises the result as the `outputSchema` of that action.
  */
 
 import { z } from 'zod';
-import { NextAction as NextActionZ } from '../../next-action.js';
-
-/**
- * Zod schema for one HATEOAS `next_actions[]` entry. It is the same object as `NextAction` in
- * `src/next-action.ts`, so the envelope schemas share one import site without a second copy.
- */
-export const NextActionSchema = NextActionZ;
 
 /**
  * Zod schema for `PerfMetrics` in `src/format.ts`. The three fields are required, because `wrap()`
@@ -39,17 +32,6 @@ export const EventHintsSchema = z.object({
   ),
   phase: z.string(),
   checked: z.number(),
-});
-
-/**
- * Zod schema for the runtime-conditional `_cacheHints` field. The literal fields let a consumer
- * match by shape, without a parse of the position string.
- */
-export const CacheHintsSchema = z.object({
-  type: z.literal('cache_boundary'),
-  position: z.string(),
-  kind: z.literal('ephemeral'),
-  ttl: z.literal('1h'),
 });
 
 /**
@@ -104,11 +86,9 @@ export function SuccessEnvelopeSchema<T extends z.ZodType>(dataSchema: T) {
   return z.object({
     success: z.literal(true),
     data: dataSchema,
-    next_actions: z.array(NextActionSchema),
     _meta: z.record(z.string(), z.unknown()),
     _perf: PerfMetricsSchema,
     _eventHints: EventHintsSchema.optional(),
-    _cacheHints: CacheHintsSchema.optional(),
     warnings: z.array(z.string()).optional(),
     _corrections: CorrectionsSchema.optional(),
   });

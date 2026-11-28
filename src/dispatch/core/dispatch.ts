@@ -29,7 +29,6 @@ import type { ElicitationClient } from '../elicitation-dispatch.js';
 import { getFullRegistry, findActionInRegistry, type ToolAction } from '../../registry.js';
 import { enforceResponseEconomy, ECONOMY_CARRIER_KEYS } from './response-economy.js';
 export { enforceResponseEconomy, ECONOMY_CARRIER_KEYS };
-import type { NextAction } from '../../next-action.js';
 import {
   formatValidationError,
   buildInvalidInput,
@@ -109,7 +108,7 @@ export interface DispatchContext {
   /**
    * The runtime capability resolver. A composite tool that emits cache-control hints asks it whether
    * the host understands the hint shape. The default resolver reports `anthropic_native_caching`.
-   * `EXARCHOS_DISABLE_CACHE_HINTS=1` drops that token, so the wire output omits `_cacheHints`.
+   * `EXARCHOS_DISABLE_CACHE_HINTS=1` drops that token, when the process builds its capability list.
    */
   readonly capabilityResolver?: CapabilityResolver;
   /**
@@ -422,7 +421,6 @@ export async function dispatch(
     args = rest;
   }
 
-  const dispatchStartTs = Date.now();
 
   let builtInHandler: CompositeHandler | undefined;
   try {
@@ -696,26 +694,6 @@ export async function dispatch(
     result = await wrappedHandler(args);
   } else {
     result = enforceResponseEconomy(await coreHandler(args), tool, economyActionName);
-  }
-
-  if (result.success && !taskAugmented) {
-    const actionName = typeof args.action === 'string' ? args.action : undefined;
-    if (actionName !== undefined) {
-      const action = findActionInRegistry(tool, actionName);
-      if (action?.dispatch?.taskSuitable === true) {
-        const elapsedMs = Date.now() - dispatchStartTs;
-        const RETRY_WITH_TASK_THRESHOLD_MS = 10_000;
-        if (elapsedMs > RETRY_WITH_TASK_THRESHOLD_MS) {
-          const hint: NextAction = {
-            verb: 'retry_with_task',
-            reason: `this action took ${elapsedMs}ms; consider Tasks-augmented dispatch for live progress`,
-            ttl_suggestion_ms: action.dispatch.taskTtlSuggestionMs ?? 60_000,
-          };
-          const existing: readonly NextAction[] = result.next_actions ?? [];
-          result = { ...result, next_actions: [hint, ...existing] };
-        }
-      }
-    }
   }
 
   const dispatchedActionName = typeof args.action === 'string' ? args.action : '';

@@ -2,12 +2,11 @@
 //
 // Each `PolicyDenyReason` yields a safe verb or a stable terminal reason.
 // No remediation verb mutates state. An import census, a verb deny-list and behavior tests check this.
-// Each emitted next action passes the live `NextAction` schema, and that schema rejects a non-conforming action.
+// Each emitted next action passes the live remediation schema, and that schema rejects a non-conforming action.
 // Terminal reasons use codes from `STABLE_ERROR_REGISTRY`.
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 
-import { NextAction } from '../../../../src/next-action.js';
 import { STABLE_ERROR_REGISTRY } from '../../../../src/contract/error-families.js';
 import { createEvidenceSubject } from '../../../../src/workflow/admission/evidence-subject.js';
 import {
@@ -21,6 +20,7 @@ import {
   REMEDIATION_TERMINAL_REASONS,
   SAFE_REMEDIATION_VERBS,
   STATE_MUTATION_VERBS,
+  RemediationActionSchema,
   remediateDenial,
   remediateIndeterminate,
   stableErrorCodeForDenyReason,
@@ -102,7 +102,7 @@ describe('remediateDenial — exhaustive over PolicyDenyReason (no unexplained d
 
           if (outcome.kind === 'action') {
             expect(SAFE_REMEDIATION_VERBS).toContain(outcome.action.verb);
-            expect(() => NextAction.parse(outcome.action)).not.toThrow();
+            expect(() => RemediationActionSchema.parse(outcome.action)).not.toThrow();
           } else {
             expect(REMEDIATION_TERMINAL_REASONS[outcome.terminalReason]).toBeDefined();
             expect(outcome.stableErrorCode in STABLE_ERROR_REGISTRY).toBe(true);
@@ -244,7 +244,7 @@ describe('remediation is data, never a mutation', () => {
   });
 });
 
-describe('emitted next_actions conform to the live NextAction schema', () => {
+describe('remediation actions conform to the live schema', () => {
   /** The indeterminate retry verb also passes the schema. */
   it('ProducingAndWaiverActions_RoundTripThroughTheLiveSchema', () => {
     const samples: RemediationOutcome[] = [
@@ -257,20 +257,20 @@ describe('emitted next_actions conform to the live NextAction schema', () => {
     for (const sample of samples) {
       expect(sample.kind).toBe('action');
       if (sample.kind === 'action') {
-        const parsed = NextAction.parse(sample.action);
+        const parsed = RemediationActionSchema.parse(sample.action);
         expect(parsed).toEqual(sample.action);
         expect(sample.action.reason.length).toBeGreaterThan(0);
       }
     }
-    expect(() => NextAction.parse(remediateIndeterminate(phaseAttemptId))).not.toThrow();
+    expect(() => RemediationActionSchema.parse(remediateIndeterminate(phaseAttemptId))).not.toThrow();
   });
 
-  /** The schema rejects an empty `idempotencyKey` and a missing verb. A stub validator does not throw. */
+  /** The schema rejects an undeclared field and a missing verb. A stub validator does not throw. */
   it('LiveSchema_RejectsANonConformingAction_ProvingItIsTheRealGate', () => {
     expect(() =>
-      NextAction.parse({ verb: 'run_gate', reason: 'x', idempotencyKey: '' }),
+      RemediationActionSchema.parse({ verb: 'run_gate', reason: 'x', idempotencyKey: '' }),
     ).toThrow();
-    expect(() => NextAction.parse({ reason: 'x' })).toThrow();
+    expect(() => RemediationActionSchema.parse({ reason: 'x' })).toThrow();
   });
 });
 

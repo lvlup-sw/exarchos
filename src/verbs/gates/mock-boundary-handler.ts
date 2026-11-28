@@ -349,7 +349,7 @@ export async function handleMockBoundary(
       const hasFindings = findings.length > 0;
       const passed = !hasFindings || escapeHatch !== undefined || severity !== 'blocking';
 
-      const nextActions =
+      const recommendations =
         hasFindings && escapeHatch === undefined ? findings.map(steerForFinding) : [];
 
       return {
@@ -360,7 +360,7 @@ export async function handleMockBoundary(
           severity,
           profilePath: profilePathOf(args, repoRoot),
           ...(escapeHatch ? { escapeHatch } : {}),
-          ...(nextActions.length > 0 ? { next_actions: nextActions } : {}),
+          ...(recommendations.length > 0 ? { recommendations: recommendations } : {}),
           ...(configLoadError === undefined ? {} : { configLoadError }),
         },
       };

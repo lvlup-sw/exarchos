@@ -114,10 +114,10 @@ describe('check_contract_drift registration + dispatch + steer', () => {
     const result = await handleContractDrift(args, arm.ctx.stateDir, arm.ctx.eventStore);
 
     expect(result.success).toBe(true);
-    const data = result.data as { passed: boolean; next_actions?: string[] };
+    const data = result.data as { passed: boolean; recommendations?: string[] };
     expect(data.passed).toBe(true);
-    expect(data.next_actions).toBeDefined();
-    expect(data.next_actions).toContain(ONE_SEMANTIC_TEST_STEER);
+    expect(data.recommendations).toBeDefined();
+    expect(data.recommendations).toContain(ONE_SEMANTIC_TEST_STEER);
     expect(ONE_SEMANTIC_TEST_STEER).toBe(
       'contracts verify shape, not meaning — keep exactly ONE semantic test for this boundary; delete redundant shape assertions',
     );

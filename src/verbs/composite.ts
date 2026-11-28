@@ -293,7 +293,7 @@ export const ACTION_HANDLER_KEYS: readonly string[] = Object.keys(ACTION_HANDLER
 
 /**
  * Routes the `action` field to its handler and strips `action` from the forwarded args.
- * It wraps a handler result in the HATEOAS envelope through `envelopeWrap`. Sub-handlers return a raw `ToolResult` for internal callers.
+ * It wraps a handler result in the response envelope through `envelopeWrap`. Sub-handlers return a raw `ToolResult` for internal callers.
  *
  * Some actions have their own branch, because they need the full `DispatchContext`, the action list, or no `stateDir`.
  * A branch action needs both a registry entry and a branch here. Without the branch, it returns `UNKNOWN_ACTION`.
