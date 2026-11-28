@@ -112,14 +112,16 @@ describe('secondary-view telemetry dependence', () => {
   /**
    * The denominator. With an empty partition, an empty roster, or a corpus that does not
    * discriminate, the differential measures no dependence.
-   * An empty measurement equals an empty declaration table and proves nothing.
+   * The secondary views are retired, so no registered view depends on telemetry. A probe fold
+   * that counts telemetry rows must still differ, or the empty measurement proves nothing.
    */
   it('SecondaryViews_TheDifferentialCanSeeSomething_IsAsserted', () => {
     expect(TELEMETRY_EVENTS.size).toBeGreaterThan(0);
     expect(REGISTERED_VIEWS.length).toBeGreaterThan(0);
     expect(CORPUS).toHaveLength(EventTypes.length);
     expect(GOVERNANCE_ONLY.length).toBeLessThan(CORPUS.length);
-    expect([...MEASURED.values()].filter((paths) => paths.length > 0).length).toBeGreaterThan(0);
+    const probe = (events: readonly WorkflowEvent[]) => ({ telemetryRows: events.filter((event) => TELEMETRY_EVENTS.has(event.type)).length });
+    expect(measureDependence(probe)).toEqual(['telemetryRows']);
   });
 
   /**
@@ -136,15 +138,12 @@ describe('secondary-view telemetry dependence', () => {
   );
 
   /**
-   * The pinned `verdict` backlog. The list can only shrink.
+   * The pinned `verdict` backlog. The list can only shrink, and the retired views emptied it.
    * To retire a verdict, re-source the view off the telemetry type. Do not relabel the row `display`.
    * The assertion reads the set that the partition derives, so the backlog has one definition.
    */
   it('SecondaryViews_TheVerdictBacklog_MayOnlyShrink', () => {
-    expect([...VERDICT_BEARING_VIEWS].sort()).toEqual([
-      'shepherd-status',
-      'synthesis-readiness',
-    ]);
+    expect([...VERDICT_BEARING_VIEWS].sort()).toEqual([]);
   });
 
   /**
