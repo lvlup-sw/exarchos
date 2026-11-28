@@ -195,7 +195,7 @@ const featureCases: readonly LegacyTransitionFixture[] = [
     guardId: 'synthesis-boundary',
     pass: { synthesis: { boundaryReached: true } },
     fail: {},
-    failReason: 'synthesis-boundary not satisfied: a settlement must judge the synthesis boundary (synthesis.boundaryReached)',
+    failReason: 'synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it',
   }),
   ...edgeCases({
     workflowType: 'feature',
