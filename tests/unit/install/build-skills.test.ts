@@ -993,7 +993,7 @@ describe('buildAllSkills — task 009: render-time CALL macro failures', () => {
     mkdirSync(join(srcDir, 'bad-args'), { recursive: true });
     writeFileSync(
       join(srcDir, 'bad-args', 'SKILL.md'),
-      '{{CALL exarchos_workflow transition {}}}',
+      '{{CALL exarchos_view inspect {}}}',
     );
 
     let err: Error | undefined;

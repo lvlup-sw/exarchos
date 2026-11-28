@@ -840,42 +840,14 @@ export function declaredEmittingActions(): readonly {
     .map(({ action, actionId }) => ({ action, actionId }));
 }
 
-function initWorkflow(workflowType: string): EmissionProbeStep {
-  return {
-    actionId: 'exarchos_workflow.init',
-    input: { featureId: EMISSION_PROBE_FEATURE_ID, workflowType },
-  };
-}
-
 const FEATURE_INPUT = { featureId: EMISSION_PROBE_FEATURE_ID };
 
 /** The probed members. Each input matches the declared schema, and each member ran against a private state directory. */
 const EMISSION_PROBES: readonly EmissionProbe[] = [
-  { actionId: 'exarchos_workflow.init', setup: [], input: initWorkflow('feature').input },
-  {
-    actionId: 'exarchos_workflow.update',
-    setup: [initWorkflow('feature')],
-    input: { ...FEATURE_INPUT, updates: { notes: 'emission probe' } },
-  },
-  {
-    actionId: 'exarchos_workflow.cancel',
-    setup: [initWorkflow('feature')],
-    input: { ...FEATURE_INPUT, reason: 'emission probe' },
-  },
   {
     actionId: 'exarchos_workflow.feedback',
     setup: [],
     input: { ...FEATURE_INPUT, message: 'emission probe feedback' },
-  },
-  {
-    actionId: 'exarchos_workflow.rehydrate',
-    setup: [initWorkflow('feature')],
-    input: FEATURE_INPUT,
-  },
-  {
-    actionId: 'exarchos_workflow.checkpoint',
-    setup: [initWorkflow('feature')],
-    input: FEATURE_INPUT,
   },
 ];
 
@@ -885,20 +857,10 @@ const EMISSION_PROBES: readonly EmissionProbe[] = [
  */
 const HAND_AUTHORED_EXCLUSIONS: readonly ExcludedEmitter[] = [
   {
-    actionId: 'exarchos_workflow.transition',
-    reason:
-      'a phase transition is admitted only against an on-disk plan artifact, which the probe ' +
-      'would have to author in the host repository',
-  },
-  {
-    actionId: 'exarchos_workflow.cleanup',
-    reason: 'removes worktrees and branches through git — the probe would mutate the host checkout',
-  },
-  {
     actionId: 'exarchos_orchestrate.prepare',
     reason:
-      'compiles only a feature workflow standing in delegate, which the probe could reach only ' +
-      'through the phase transition this corpus already excludes',
+      'compiles only a workflow that an approved typed plan starts, which the probe would have to ' +
+      'author in the host repository',
   },
   {
     actionId: 'exarchos_orchestrate.settle',
