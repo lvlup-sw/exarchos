@@ -7,6 +7,7 @@
  * It checks recipes, not the word transition: a sentence that says "there is no phase verb" passes.
  * Each exarchos command in a code span or a fenced block names one of the eight CLI verbs.
  * The controls prove that each pattern refuses a sample recipe and that the scan reads the shipped skills.
+ * The delegate cases bind the phase-move text of the settle receipt and the land order to the skill.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -43,6 +44,10 @@ const REFUSED: readonly { readonly id: string; readonly pattern: RegExp; readonl
 /** An exarchos command and the word after it. The look-behind skips package names such as @lvlup-sw/exarchos and create-exarchos. */
 const COMMAND = /(?:\{\{EXARCHOS_CLI\}\}|(?<![\w@/.:-])exarchos)[ \t]+([a-z][a-z-]*)/g;
 
+/** The delegate skill and its worked example, as authored. `render:guard` pins `rendered/` to them. */
+const DELEGATE_SKILL = 'content/delivery/skills/delegate/SKILL.md';
+const DELEGATE_EXAMPLE = 'content/delivery/skills/delegate/references/worked-example.md';
+
 /** The fenced blocks of a Markdown text. */
 const FENCE = /^(```|~~~)[^\n]*\n([\s\S]*?)^\1/gm;
 
@@ -58,6 +63,27 @@ function markdownFiles(root: string): string[] {
   };
   walk(join(REPO_ROOT, root));
   return out.sort();
+}
+
+/** The text of a file of the repository. */
+function read(file: string): string {
+  return readFileSync(join(REPO_ROOT, file), 'utf8');
+}
+
+/** The sentences of a text. A sentence ends at a period that a space or a line end follows. */
+function sentencesOf(text: string): string[] {
+  return text
+    .split('\n')
+    .flatMap((line) => line.split(/(?<=\.)\s+/))
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0);
+}
+
+/** The one line of a text that holds a phrase. A missing or a repeated phrase throws. */
+function lineWith(text: string, phrase: string): string {
+  const lines = text.split('\n').filter((line) => line.includes(phrase));
+  if (lines.length !== 1) throw new Error(`expected one line with ${JSON.stringify(phrase)}, found ${lines.length}`);
+  return lines[0] ?? '';
 }
 
 /** The code of a Markdown text: the body of each fenced block and each inline code span outside the blocks. */
@@ -124,5 +150,44 @@ describe('the skill protocol guard', () => {
     ]) {
       expect(FILES, file).toContain(file);
     }
+  });
+});
+
+describe('the delegate skill reads the phase move of the settle receipt', () => {
+  /** The skill reads `phaseMove` of the receipt and names no other phase verb. */
+  it('DelegateSkill_PhaseMove_IsReadFromTheReceipt', () => {
+    const skill = read(DELEGATE_SKILL);
+    expect(skill).toMatch(/Read `phaseMove` of the receipt:/);
+    expect(skill).toContain('There is no other phase verb.');
+  });
+
+  /** On `stayed` and on `not-decided`, the next step is another settle or another prepare. */
+  it('DelegateSkill_StayedMove_IsRecoveredWithAnotherSettle', () => {
+    const skill = read(DELEGATE_SKILL);
+    const stayed = lineWith(skill, '| `stayed` |');
+    expect(stayed).toContain('`phaseMove.edges`');
+    expect(stayed).toContain('Correct the false facts, then settle a new batch on the same capsule');
+    expect(lineWith(skill, '| `not-decided` |')).toContain('settle again or prepare again');
+  });
+
+  /** A `PHASE_LEVEL_FAILED` warning goes to a person, and the skill calls nothing for it. */
+  it('DelegateSkill_LevelWarning_IsReportedToAPerson', () => {
+    const sentences = sentencesOf(read(DELEGATE_SKILL));
+    expect(sentences.filter((sentence) => sentence.includes('`PHASE_LEVEL_FAILED`'))).toHaveLength(1);
+    expect(sentences).toContain('Report the warning to a person.');
+  });
+
+  /** The coordinator lands each head on the integration ref before the review and the settle. */
+  it('DelegateSkill_Heads_LandBeforeTheReviewAndTheSettle', () => {
+    const skill = read(DELEGATE_SKILL);
+    const landAt = skill.indexOf('### Land each head on the integration ref');
+    const reviewAt = skill.indexOf('## Step 4: Review');
+    const settleAt = skill.indexOf('## Step 5: Settle');
+    expect(landAt).toBeGreaterThanOrEqual(0);
+    expect(reviewAt).toBeGreaterThan(landAt);
+    expect(settleAt).toBeGreaterThan(reviewAt);
+    const example = read(DELEGATE_EXAMPLE);
+    expect(example.indexOf('## 3. Collect and land')).toBeGreaterThanOrEqual(0);
+    expect(example.indexOf('## 3. Collect and land')).toBeLessThan(example.indexOf('## 5. Settle'));
   });
 });
