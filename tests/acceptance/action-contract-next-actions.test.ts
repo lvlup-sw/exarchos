@@ -15,7 +15,7 @@ import { nextActionReducer } from '../../src/projections/next-action/reducer.js'
 import { getHSMDefinition } from '../../src/workflow/state-machine.js';
 
 const ADVERTISE_AT = '2026-01-01T00:00:00.000Z';
-const GET_ACTION_ID = 'exarchos_workflow.get';
+const READ_ACTION_ID = 'exarchos_view.inspect';
 const GATED_ACTION_ID = 'exarchos_orchestrate.check_polish_scope';
 const REQUIRES_ACTION_ID = 'exarchos_orchestrate.pre_synthesis_check';
 
@@ -77,7 +77,7 @@ describe('action-contract next_actions — allow-only registry advertisements', 
     const ids = advertisedFrom(
       ok(workflowPayload({ authorization: { posture: 'read-only' } })),
     ).map((a) => a.actionId);
-    expect(ids).not.toContain(GET_ACTION_ID);
+    expect(ids).not.toContain(READ_ACTION_ID);
     expect(ids).toEqual([]);
   });
 
@@ -93,7 +93,7 @@ describe('action-contract next_actions — allow-only registry advertisements', 
     const ids = advertisedFrom(ok(workflowPayload({ authorization: faultingAuth }))).map(
       (a) => a.actionId,
     );
-    expect(ids).not.toContain(GET_ACTION_ID);
+    expect(ids).not.toContain(READ_ACTION_ID);
     expect(ids).toEqual([]);
   });
 
@@ -187,7 +187,7 @@ describe('action-contract next_actions — allow-only registry advertisements', 
         }),
       ),
     );
-    const get = advertised.find((a) => a.actionId === GET_ACTION_ID);
+    const get = advertised.find((a) => a.actionId === READ_ACTION_ID);
     expect(get).toBeDefined();
     expect(get?.subject).toEqual({ featureId: 'feat-alpha', stream: 'stream-alpha' });
     expect(get).not.toHaveProperty('target');
@@ -201,7 +201,7 @@ describe('action-contract next_actions — allow-only registry advertisements', 
         evidence: [],
         authorization: advertiseAuth(),
         hsmFacts: { phase: 'plan' },
-        actionIds: [GET_ACTION_ID],
+        actionIds: [READ_ACTION_ID],
       },
     });
     expect(viaReducer[0]?.subject).toEqual({
