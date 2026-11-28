@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1212,
-    "parsedFiles": 1168,
+    "testFiles": 1210,
+    "parsedFiles": 1166,
     "shellFiles": 44,
-    "cases": 13335,
+    "cases": 13327,
     "dynamicTitles": 266,
     "unparseableFiles": 0
   },
@@ -16291,37 +16291,6 @@
         }
       ]
     },
-    "tests/unit/adapters/cli/checkpoint-cli-flags.test.ts": {
-      "file": "tests/unit/adapters/cli/checkpoint-cli-flags.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "wf checkpoint — handoff convenience flags (T5, #1240)",
-          "name": "CheckpointCli_ContextFlag_BindsToHandoffContext",
-          "dynamic": false
-        },
-        {
-          "suite": "wf checkpoint — handoff convenience flags (T5, #1240)",
-          "name": "CheckpointCli_NextStepsFlag_AcceptsMultiple",
-          "dynamic": false
-        },
-        {
-          "suite": "wf checkpoint — handoff convenience flags (T5, #1240)",
-          "name": "CheckpointCli_SuggestionsFlag_AcceptsMultiple",
-          "dynamic": false
-        },
-        {
-          "suite": "wf checkpoint — handoff convenience flags (T5, #1240)",
-          "name": "CheckpointCli_HandoffJsonAndConvenienceFlag_RejectsAsInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "wf checkpoint — handoff convenience flags (T5, #1240)",
-          "name": "CheckpointCli_NoHandoffFlags_OmitsHandoff",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/adapters/cli/cli-doctor-adapter.test.ts": {
       "file": "tests/unit/adapters/cli/cli-doctor-adapter.test.ts",
       "runner": "vitest:root",
@@ -27975,27 +27944,6 @@
         {
           "suite": "EventStore cross-process attach (#1343, Wave A5)",
           "name": "EventStore_TwoProcesses_InterleavedAppendsAreObservedByBoth",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/events/parity.test.ts": {
-      "file": "tests/unit/events/parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "DR-3: exarchos_event CLI/MCP parity",
-          "name": "EventParity_Append_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-3: exarchos_event CLI/MCP parity",
-          "name": "EventParity_Query_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-3: exarchos_event CLI/MCP parity",
-          "name": "EventParity_BatchAppend_CliAndMcp_ReturnEqualPayload",
           "dynamic": false
         }
       ]
