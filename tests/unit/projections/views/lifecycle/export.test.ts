@@ -19,6 +19,7 @@ import { workflowStateProjection } from '../../../../../src/projections/views/wo
 import { resolveWorkflowState } from '../../../../../src/verbs/resolve-state.js';
 import { handleViewExport, ExportOutputSchema } from '../../../../../src/projections/views/lifecycle/export.js';
 import { handleView } from '../../../../../src/projections/views/composite.js';
+import { InspectOutputSchema } from '../../../../../src/projections/views/lifecycle/inspect.js';
 
 let tempDir: string;
 let eventStore: EventStore;
@@ -423,5 +424,84 @@ describe('export (DR-6 diagnostic bundle)', () => {
       }),
       { numRuns: 30 },
     );
+  });
+});
+
+/** Event types that only a retired workflow view, the worktree read or the telemetry view consumed. */
+const VIEW_ONLY_TYPES: ReadonlySet<string> = new Set([
+  'shepherd.started',
+  'shepherd.iteration',
+  'worktree.created',
+  'tool.invoked',
+  'tool.completed',
+]);
+
+/** Appends the rows that a retired view consumed, as an old log holds them. */
+async function seedViewOnlyRows(streamId: string): Promise<void> {
+  await eventStore.append(streamId, { type: 'shepherd.started', data: { featureId: streamId } });
+  await eventStore.append(streamId, {
+    type: 'shepherd.iteration',
+    data: { iteration: 1, prsAssessed: 2, fixesApplied: 1, status: 'tending' },
+  });
+  await eventStore.append(streamId, {
+    type: 'worktree.created',
+    data: { taskId: 't1', path: '/tmp/wt-t1', branch: 'feat/t1' },
+  });
+  await eventStore.append(streamId, { type: 'tool.invoked', data: { tool: 'exarchos_view' } });
+  await eventStore.append(streamId, {
+    type: 'tool.completed',
+    data: { tool: 'exarchos_view', durationMs: 4, responseBytes: 120, tokenEstimate: 30 },
+  });
+}
+
+/**
+ * An old log keeps rows that only the retired workflow views read. The workflow views are gone, so
+ * `exarchos export` and `exarchos describe` must read these rows as data and fold the same state.
+ */
+describe('export and describe of an old log with view-only rows', () => {
+  it('ExportAndDescribe_OldLogWithViewOnlyRows_ReadTheRowsAsDataAndTheSameState', async () => {
+    const legacy = 'legacy-view-rows';
+    await seedWorkflow(legacy);
+    await seedViewOnlyRows(legacy);
+    const stored = await eventStore.query(legacy);
+    expect(stored.filter((e) => VIEW_ONLY_TYPES.has(e.type))).toHaveLength(VIEW_ONLY_TYPES.size);
+
+    const exported = await handleView(
+      { action: 'export', featureId: legacy, output: path.join(tempDir, 'legacy.zip') },
+      ctx,
+    );
+    expect(exported.success).toBe(true);
+    expect(ExportOutputSchema.safeParse(exported).success).toBe(true);
+    const entries = await readZipEntries(await fs.promises.readFile(path.join(tempDir, 'legacy.zip')));
+    const bundled = entries
+      .get('events.jsonl')!
+      .toString('utf8')
+      .split('\n')
+      .filter((l) => l.length > 0)
+      .map((l) => JSON.parse(l) as WorkflowEvent);
+    expect(bundled.map((e) => e.type)).toEqual(stored.map((e) => e.type));
+    expect(bundled.map((e) => e.data)).toEqual(stored.map((e) => e.data));
+
+    const stateJson = JSON.parse(entries.get('state.json')!.toString('utf8')) as Record<string, unknown>;
+    expect(stateJson).toEqual(foldEvents(bundled));
+    const withoutViewRows = foldEvents(stored.filter((e) => !VIEW_ONLY_TYPES.has(e.type))) as Record<string, unknown>;
+    expect(stateJson.phase).toBe(withoutViewRows.phase);
+    expect(stateJson.tasks).toEqual(withoutViewRows.tasks);
+    expect(stateJson.artifacts).toEqual(withoutViewRows.artifacts);
+
+    const described = await handleView({ action: 'inspect', featureId: legacy }, ctx);
+    expect(described.success).toBe(true);
+    expect(InspectOutputSchema.safeParse(described).success).toBe(true);
+    const data = described.data as {
+      workflowExists: boolean;
+      eventCount: number;
+      recentEvents: Array<{ type: string }>;
+      state: { phase: string; workflowType: string };
+    };
+    expect(data.workflowExists).toBe(true);
+    expect(data.state.phase).toBe(stateJson.phase);
+    expect(data.state.workflowType).toBe('feature');
+    expect(data.eventCount).toBeGreaterThanOrEqual(stored.length);
+    expect(data.recentEvents.map((e) => e.type)).toEqual(expect.arrayContaining(['shepherd.iteration', 'tool.completed']));
   });
 });
