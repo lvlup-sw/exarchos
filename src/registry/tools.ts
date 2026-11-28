@@ -1,6 +1,5 @@
 import { eventActions } from './actions/event.js';
 import { orchestrateActions } from './actions/orchestrate/index.js';
-import { syncActions } from './actions/sync.js';
 import { viewActions } from './actions/view/index.js';
 import { workflowActions } from './actions/workflow.js';
 import { validateAction } from './annotations.js';
@@ -37,18 +36,10 @@ export const TOOL_REGISTRY: readonly BuiltinCompositeTool[] = [
   },
   {
     name: 'exarchos_view',
-    description: 'CQRS materialized views — pipeline, tasks, workflow status, stack, and telemetry',
+    description: 'CQRS materialized views — pipeline, tasks, workflow status and stack',
     actions: viewActions,
     cli: { alias: 'vw' },
-    slimDescription: 'CQRS materialized views for pipeline, tasks, and telemetry. Use describe(actions) for schemas.\n\nActions: pipeline, tasks, workflow_status, stack_status, telemetry, team_performance, delegation_timeline, code_quality, eval_results, quality_correlation, quality_attribution, quality_hints, delegation_readiness, synthesis_readiness, shepherd_status, convergence, session_provenance, provenance, invariants_effective, worktrees, ps, wait',
-  },
-  {
-    name: 'exarchos_sync',
-    description: 'Remote synchronization — trigger immediate sync (planned)',
-    actions: syncActions,
-    cli: { alias: 'sy' },
-    hidden: true,
-    slimDescription: 'Remote synchronization. Use describe(actions) for schemas.\n\nActions: now',
+    slimDescription: 'CQRS materialized views for pipeline, tasks and workflow status. Use describe(actions) for schemas.\n\nActions: pipeline, tasks, workflow_status, stack_status, delegation_timeline, delegation_readiness, synthesis_readiness, shepherd_status, invariants_effective, worktrees, ps, wait',
   },
 ];
 

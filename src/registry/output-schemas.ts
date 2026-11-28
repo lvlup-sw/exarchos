@@ -63,41 +63,6 @@ export const WorkflowTransitionOutputSchema = EnvelopeSchema(z.unknown()).and(
 export const WorkflowUpdateOutputSchema = EnvelopeSchema(z.unknown());
 
 /**
- * One tool entry of the `exarchos_view.telemetry` output. `actionErrors` and `actionErrorBreakdown`
- * are required, so consumers can rely on them. The entry uses `.passthrough()`, because the full
- * view adds the `durations`, `sizes`, and `tokenEstimates` arrays, which a strict object rejects.
- */
-const TelemetryToolEntrySchema = z.object({
-  tool: z.string(),
-  invocations: z.number().nonnegative(),
-  errors: z.number().nonnegative(),
-  totalDurationMs: z.number().nonnegative(),
-  totalBytes: z.number().nonnegative(),
-  totalTokens: z.number().nonnegative(),
-  p50DurationMs: z.number().nonnegative(),
-  p95DurationMs: z.number().nonnegative(),
-  p50Bytes: z.number().nonnegative(),
-  p95Bytes: z.number().nonnegative(),
-  p50Tokens: z.number().nonnegative(),
-  p95Tokens: z.number().nonnegative(),
-  /** The count of action-level failures. */
-  actionErrors: z.number().nonnegative(),
-  actionErrorBreakdown: z.record(z.string(), z.number().nonnegative()),
-}).passthrough();
-
-const TelemetryViewDataSchema = z.object({
-  session: z.object({
-    start: z.string(),
-    totalInvocations: z.number().nonnegative(),
-    totalTokens: z.number().nonnegative(),
-  }),
-  tools: z.array(TelemetryToolEntrySchema),
-  hints: z.array(z.unknown()),
-}).passthrough();
-
-export const TelemetryViewOutputSchema = EnvelopeSchema(TelemetryViewDataSchema);
-
-/**
  * The success data of `exarchos_workflow.feedback`: the recorded event. The upstream fields of older
  * releases stay with their no-endpoint values: `upstreamConfigured` false, `configuredEndpoint` null and `upstreamDelivered` false.
  */
@@ -115,30 +80,6 @@ const WorkflowFeedbackDataSchema = z
 
 /** The `outputSchema` of `exarchos_workflow.feedback`. */
 export const WorkflowFeedbackOutputSchema = EnvelopeSchema(WorkflowFeedbackDataSchema);
-
-/** The drain result of one outbox stream, as `Outbox.drain` returns it. */
-const SyncStreamResultDataSchema = z
-  .object({
-    streamId: z.string(),
-    sent: z.number().int().nonnegative(),
-    failed: z.number().int().nonnegative(),
-  })
-  .passthrough();
-
-/**
- * The success data of `exarchos_sync.now`: the count of outbox streams and a message. A drain with a
- * sender adds one result for each stream. Local mode and an empty outbox add no results.
- */
-const SyncNowDataSchema = z
-  .object({
-    streams: z.number().int().nonnegative(),
-    message: z.string(),
-    results: z.array(SyncStreamResultDataSchema).optional(),
-  })
-  .passthrough();
-
-/** The `outputSchema` of `exarchos_sync.now`. */
-export const SyncNowOutputSchema = EnvelopeSchema(SyncNowDataSchema);
 
 export { CappedDataSchema, withCappedShape } from '../output-schema-declaration.js';
 export { PreparedDetailOutputSchema } from '../verbs/prepare/schemas.js';

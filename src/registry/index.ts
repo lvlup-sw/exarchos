@@ -89,7 +89,6 @@ export {
   WorkflowSetOutputSchema,
   WorkflowTransitionOutputSchema,
   WorkflowUpdateOutputSchema,
-  TelemetryViewOutputSchema,
 } from './output-schemas.js';
 
 import { TOOL_REGISTRY } from './tools.js';

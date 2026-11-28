@@ -182,6 +182,24 @@ const EVENT_SETTLE_JUDGED: readonly string[] = ['append', 'batch_append'];
 /** The generic event read. The stored events stay readable as data through export. */
 const EVENT_EXPORT_READS: readonly string[] = ['query'];
 
+/** The analytic views. Each folds stored events, and the stored events stay readable as data through export. */
+const VIEW_EXPORT_READS: readonly string[] = [
+  'code_quality',
+  'convergence',
+  'eval_results',
+  'gate_reliability',
+  'provenance',
+  'quality_attribution',
+  'quality_correlation',
+  'quality_hints',
+  'session_provenance',
+  'team_performance',
+  'telemetry',
+];
+
+/** The remote sync trigger. No remote service is in Exarchos, so the harness owns any replication. */
+const SYNC_HARNESS_OWNED: readonly string[] = ['now'];
+
 /** The one closed code of a retired write that the harness now owns. Provider writes, worktree provisioning and local merges share it. */
 const PROVIDER_WRITE_RETIRED = 'PROVIDER_WRITE_RETIRED';
 
@@ -272,6 +290,8 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
   ...retiredTo('harness', WORKFLOW_HARNESS_OWNED, 'exarchos_workflow'),
   ...retiredTo('exarchos settle', EVENT_SETTLE_JUDGED, 'exarchos_event'),
   ...retiredTo('exarchos export', EVENT_EXPORT_READS, 'exarchos_event'),
+  ...retiredTo('exarchos export', VIEW_EXPORT_READS, 'exarchos_view'),
+  ...retiredTo('harness', SYNC_HARNESS_OWNED, 'exarchos_sync'),
 ]);
 
 /** The row that a call of `tool` with `args` names, or undefined when `args` names no retired action. */
