@@ -18,7 +18,8 @@ import type { ToolResult } from '../../format.js';
 import { lexicalRepoPath } from '../../utils/paths.js';
 import { PhaseAttemptIdSchema } from '../../workflow/admission/types.js';
 import { planBootstrapPrefix, type BootstrapPlanInput, type BootstrapPlanResult } from '../../workflow/design-record/bootstrap-plan.js';
-import { workflowPatchOf } from '../../workflow/design-record/workflow-facts.js';
+import { DesignWorkflowSchema } from '../../workflow/design-record/schema.js';
+import { workflowPatchOf, type RefactorTerms } from '../../workflow/design-record/workflow-facts.js';
 import { CURRENT_ES_VERSION } from '../../workflow/handlers/shared.js';
 import { allocateInitialPhaseAttemptId, allocatePhaseAttemptId } from '../../workflow/phase-attempt-id.js';
 import { ErrorCode } from '../../workflow/schemas.js';
@@ -226,6 +227,30 @@ const BOOTSTRAP_PATCH_KEYS: ReadonlySet<string> = new Set([
   'triage.symptom', 'explore.scopeAssessment', 'track', 'artifacts.rca', 'artifacts.fixDesign', 'oneshot.synthesisPolicy', 'synthesis.requested',
 ]);
 
+/** The approval keys of a bootstrap compatibility patch. Each other key of the patch is a fact of the workflow block. */
+const APPROVAL_PATCH_KEYS: ReadonlySet<string> = new Set(['artifacts.design', 'artifacts.plan', 'planReview.approved', 'tasks', 'synthesis.integrationBranch']);
+
+/**
+ * True when the workflow block facts of a stored patch are the patch that bootstrap writes for the type and the refactor terms.
+ * The check builds the workflow block again from the facts, then compares the patch of that block with the stored facts.
+ * The stored rows hold no approved snapshot, so this check does not compare the values with the plan.
+ * A later compile prepare compares the stage path facts of the stream with the approved plan.
+ */
+function workflowFactsConsistent(patch: Readonly<Record<string, unknown>>, workflowType: string, refactor: RefactorTerms | undefined): boolean {
+  const facts = Object.fromEntries(Object.entries(patch).filter(([key]) => !APPROVAL_PATCH_KEYS.has(key)));
+  const policy = facts['oneshot.synthesisPolicy'] ?? (facts['synthesis.requested'] === true ? 'always' : undefined);
+  const block = DesignWorkflowSchema.safeParse({
+    ...(refactor === undefined && facts.track !== undefined ? { track: facts.track } : {}),
+    ...(policy === undefined ? {} : { synthesisPolicy: policy }),
+    ...(facts['triage.symptom'] === undefined ? {} : { symptom: facts['triage.symptom'] }),
+    ...(facts['artifacts.rca'] === undefined ? {} : { rcaPath: facts['artifacts.rca'] }),
+    ...(facts['artifacts.fixDesign'] === undefined ? {} : { fixDesignPath: facts['artifacts.fixDesign'] }),
+    ...(refactor === undefined && facts['explore.scopeAssessment'] !== undefined ? { scopeAssessment: facts['explore.scopeAssessment'] } : {}),
+  });
+  return block.success && block.data.synthesisPolicy !== 'on-request'
+    && isDeepStrictEqual(workflowPatchOf(workflowType, block.data, refactor), facts);
+}
+
 /** Resolve the first marker to its real operation claim without reading custody. */
 function readAcceptedBootstrap(
   ctx: DispatchContext,
@@ -277,9 +302,8 @@ function readAcceptedBootstrap(
   const phase = bootstrapTrailPhase(rows.slice(0, index), start, request, capsule);
   if (patch['artifacts.design'] !== intent.designRef || patch['artifacts.plan'] !== intent.designRef
       || patch['synthesis.integrationBranch'] !== intent.baseRef || patch['planReview.approved'] !== true
-      || (intent.refactor !== undefined
-        && (patch.track !== intent.refactor.track || patch['explore.scopeAssessment'] !== intent.refactor.scopeAssessment))
       || Object.keys(patch).some((key) => !BOOTSTRAP_PATCH_KEYS.has(key))
+      || !workflowFactsConsistent(patch, intent.workflowType, intent.refactor)
       || capsule.graph.tasks.some(({ stepId, taskId }) => stepId !== phase
           || settlementContract.taskVerification?.[taskId]?.baseRef !== intent.baseRef)) {
     integrity('The stored bootstrap prefix does not match the approved entry and compiled task batch.');

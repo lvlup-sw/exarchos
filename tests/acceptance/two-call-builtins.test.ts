@@ -99,8 +99,9 @@ async function preparedCase(workflowType: string, tasks: readonly string[], work
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType, baseRef: 'integration', designRef: 'design.md',
     ...(refactor === undefined ? {} : { refactor }),
     approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
-  const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
-  return { repo, stateDir, events, stream, prepared };
+  const call = () => runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
+  const prepared = await call();
+  return { repo, stateDir, events, stream, prepared, replay: call };
 }
 
 /**
@@ -268,6 +269,23 @@ describe('the two-call built-in workflows', () => {
     expect(settleHops(rows)).toEqual([]);
     expect(foldWorkflowState(rows).phase).toBe('implementing');
   }, 240000);
+
+  /**
+   * The same bootstrap request replays its original claim. The replay checks that the stored workflow block facts are a patch that bootstrap writes.
+   * The cases cover the synthesis request of a debug hotfix, the default oneshot policy and the track of refactor intent terms.
+   */
+  it.each([
+    { name: 'debug hotfix always', workflowType: 'debug', workflow: { track: 'hotfix', symptom: 'The parser drops a line.', synthesisPolicy: 'always' } },
+    { name: 'oneshot with no policy', workflowType: 'oneshot', workflow: undefined },
+    { name: 'refactor intent terms', workflowType: 'refactor', workflow: undefined, refactor: { track: 'overhaul' as const, scopeAssessment: 'Three modules.' } },
+  ])('TwoCallBuiltins_BootstrapReplay_ReturnsTheOriginalClaim ($name)', async (entry) => {
+    const prepared = await preparedCase(entry.workflowType, ['change'], entry.workflow, entry.refactor);
+    expect(prepared.prepared.success, JSON.stringify(prepared.prepared)).toBe(true);
+    const before = await prepared.events.query(prepared.stream);
+    const replayed = await prepared.replay();
+    expect(replayed.success, JSON.stringify(replayed)).toBe(true);
+    expect(await prepared.events.query(prepared.stream)).toHaveLength(before.length);
+  }, 120000);
 
   /** A compile prepare reads the stage path facts of the stream. A stream policy that differs from the plan refuses before any row. */
   it('TwoCallBuiltins_CompileStreamFactDiffersFromPlan_Refuses', async () => {
