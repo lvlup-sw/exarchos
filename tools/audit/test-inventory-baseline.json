@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1349,
-    "parsedFiles": 1305,
+    "testFiles": 1292,
+    "parsedFiles": 1248,
     "shellFiles": 44,
-    "cases": 15029,
-    "dynamicTitles": 313,
+    "cases": 14219,
+    "dynamicTitles": 301,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -4666,11 +4666,6 @@
           "suite": "action admission dispatch parity",
           "name": "Dispatch_PhaseVerbThenTransition_IsNotAdmissionDenied",
           "dynamic": false
-        },
-        {
-          "suite": "action admission dispatch parity",
-          "name": "Dispatch_HostOwned_ReturnsObligationWithoutExecuting",
-          "dynamic": false
         }
       ]
     },
@@ -4918,11 +4913,6 @@
         {
           "suite": "action-contract next_actions — allow-only registry advertisements",
           "name": "NextActions_MissingAuth_OmitsCapabilityGatedActionIds",
-          "dynamic": false
-        },
-        {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_HostOwned_AdvertisedWhenLocalChecksPass",
           "dynamic": false
         },
         {
@@ -5206,11 +5196,6 @@
         {
           "suite": "host-owned actions — execute vs return the obligation",
           "name": "HostObligations_Blocking_ReturnTheObligationWithoutExecuting",
-          "dynamic": false
-        },
-        {
-          "suite": "host-owned actions — execute vs return the obligation",
-          "name": "HostObligations_AgentSpec_ReturnsTheSpecNotTheObligation",
           "dynamic": false
         },
         {
@@ -10479,38 +10464,23 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "S7 historical writer provenance",
-          "name": "LegacySynthesis_ActualTerminalAndInterruptedCustody",
-          "dynamic": false
-        },
-        {
-          "suite": "S7 historical writer provenance",
+          "suite": "S7 historical writer custody as data",
           "name": "FrozenS7_OriginalMembershipDigestAndInterruptedBoundary",
           "dynamic": false
         },
         {
-          "suite": "historical terminal admission without live compilation",
-          "name": "OriginalCustody_NoCompilerOrWriter_ExactReceiptAndAdmission",
+          "suite": "S7 historical writer custody as data",
+          "name": "FrozenS7_FailedTerminal_DecodesAsData",
           "dynamic": false
         },
         {
-          "suite": "historical terminal admission without live compilation",
-          "name": "UnfinishedOriginal_RefusesIncomplete_FreshOperationGetsTheRetiredRefusal",
+          "suite": "S7 historical writer custody as data",
+          "name": "ImportedCustody_ReadsBackUnchanged",
           "dynamic": false
         },
         {
-          "suite": "historical terminal admission without live compilation",
-          "name": "PhysicalCustodyCorruption_NoFallbackNoMutation",
-          "dynamic": false
-        },
-        {
-          "suite": "historical terminal admission without live compilation",
-          "name": "TerminalWinsDuringMissingObservation_ReauthenticatesExactRequest",
-          "dynamic": false
-        },
-        {
-          "suite": "historical terminal admission without live compilation",
-          "name": "OriginalFailedTerminal_PreservesFailureCarrierWithoutCompiler",
+          "suite": "a call of the retired execute_intent",
+          "name": "ExecuteIntent_OfAnImportedCustody_RefusesActionRetiredWithNoEffect",
           "dynamic": false
         }
       ]
@@ -10587,47 +10557,37 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "lifecycle and team routes in the local executor",
-          "name": "LocalRoutes_ApprovedLegs_RunWithNoPlainGitStart",
-          "dynamic": false
-        },
-        {
-          "suite": "lifecycle and team routes in the local executor",
-          "name": "LocalRoutes_ARetiredVerifierTerm_IsIgnored",
-          "dynamic": false
-        },
-        {
           "suite": "converted reads of the lifecycle and team routes",
           "name": "StandaloneHost_ProcessGitPath_RunsInADirtyTreeAndRefusesANonRootDirectory",
           "dynamic": false
         },
         {
-          "suite": "the mock-boundary diff and the prepare-synthesis changed files",
+          "suite": "the mock-boundary diff",
           "name": "ThreeDotReads_AdvancedBase_SeeOnlyTheTaskChanges",
           "dynamic": false
         },
         {
-          "suite": "the mock-boundary diff and the prepare-synthesis changed files",
+          "suite": "the mock-boundary diff",
           "name": "ThreeDotReads_UnrelatedHistory_FailClosed",
           "dynamic": false
         },
         {
-          "suite": "the mock-boundary diff and the prepare-synthesis changed files",
+          "suite": "the mock-boundary diff",
           "name": "MockBoundary_LargeDiffAndRename_KeepFindingsExact",
           "dynamic": false
         },
         {
-          "suite": "the mock-boundary diff and the prepare-synthesis changed files",
+          "suite": "the mock-boundary diff",
           "name": "MockBoundary_PopulatedSubmoduleMarker_NeverRuns",
           "dynamic": false
         },
         {
-          "suite": "the mock-boundary diff and the prepare-synthesis changed files",
+          "suite": "the mock-boundary diff",
           "name": "MockBoundary_RefusedNonCoordinateDiff_GivesDiffError",
           "dynamic": false
         },
         {
-          "suite": "the mock-boundary diff and the prepare-synthesis changed files",
+          "suite": "the mock-boundary diff",
           "name": "MockBoundary_CoordinateDiff_ExactCommitsAndRefusals",
           "dynamic": false
         },
@@ -10679,16 +10639,6 @@
         {
           "suite": "constrained observational reads: Git path selection",
           "name": "UnprimedProcess_SinglePathResolution_NoRelativeOrEmptyEntryRuns",
-          "dynamic": false
-        },
-        {
-          "suite": "constrained observational reads: the outcome of each site",
-          "name": "PruneRecentCommits_TipTimeAndUnreadableOutcomes_BranchNameIsOneArgument",
-          "dynamic": false
-        },
-        {
-          "suite": "constrained observational reads: the outcome of each site",
-          "name": "ShallowUndecidedAncestry_BlocksPrepareDelegationWithGitError",
           "dynamic": false
         }
       ]
@@ -11086,58 +11036,6 @@
         }
       ]
     },
-    "tests/integration/oneshot-workflow.test.ts": {
-      "file": "tests/integration/oneshot-workflow.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "oneshot workflow integration (T16)",
-          "name": "oneshotIntegration_defaultPolicy_directCommitPath",
-          "dynamic": false
-        },
-        {
-          "suite": "oneshot workflow integration (T16)",
-          "name": "oneshotIntegration_onRequestPolicyWithEvent_synthesizePath",
-          "dynamic": false
-        },
-        {
-          "suite": "oneshot workflow integration (T16)",
-          "name": "oneshotIntegration_policyAlways_synthesizePathWithoutEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "oneshot workflow integration (T16)",
-          "name": "oneshotIntegration_policyNeverWithEvent_stillDirectCommit",
-          "dynamic": false
-        },
-        {
-          "suite": "oneshot workflow integration (T16)",
-          "name": "oneshotIntegration_cancelMidImplementing_transitionsToCancelled",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/integration/prune-stale-workflows.test.ts": {
-      "file": "tests/integration/prune-stale-workflows.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "pruneIntegration_dryRunThenApply_cleansStaleWorkflows",
-          "name": "lists 2 stale candidates on dry-run and cancels them on apply",
-          "dynamic": false
-        },
-        {
-          "suite": "pruneIntegration_safeguardActiveBranchSkipsOneCandidate",
-          "name": "skips the candidate with recent commits and prunes the other",
-          "dynamic": false
-        },
-        {
-          "suite": "pruneIntegration_respectsThresholdInProduction",
-          "name": "handlePruneStaleWorkflows_respectsThresholdInProduction_readingRealStateFiles",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/integration/tools-call.test.ts": {
       "file": "tests/integration/tools-call.test.ts",
       "runner": "vitest:root",
@@ -11421,22 +11319,6 @@
         {
           "suite": "Three-field correlation threading at dispatch boundary (#1291)",
           "name": "EventStore_TwoDispatches_ProduceDistinctOperationIds",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/outcome/dispatch-preflight-events-end-to-end.test.ts": {
-      "file": "tests/outcome/dispatch-preflight-events-end-to-end.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "dispatch.preflight + stash.detected end-to-end (#1261)",
-          "name": "PrepareDelegation_AllGuardsPass_EmitsOneDispatchPreflightPassedTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch.preflight + stash.detected end-to-end (#1261)",
-          "name": "PrepareDelegation_AncestryFails_EmitsDispatchPreflightPassedFalse",
           "dynamic": false
         }
       ]
@@ -11821,17 +11703,17 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "packaged typed activation",
+          "suite": "packaged compiler 8-vcs activation",
           "name": "TypedActivation_FreshPrepareHarnessLandingAndSettle_AcceptsAtTheTip",
           "dynamic": false
         },
         {
-          "suite": "packaged typed activation",
+          "suite": "packaged compiler 8-vcs activation",
           "name": "TypedActivation_UnmergedTaskHead_FailsVerificationWithNoSuiteRun",
           "dynamic": false
         },
         {
-          "suite": "packaged typed activation",
+          "suite": "packaged compiler 8-vcs activation",
           "name": "TypedActivation_WrongIntegrationCheckout_RefusesBeforeAnyClaim",
           "dynamic": false
         }
@@ -17613,7 +17495,7 @@
         },
         {
           "suite": "createMcpServer",
-          "name": "MCPDispatch_RejectsTaskFail_UnderReadonly",
+          "name": "MCPDispatch_RejectsSettle_UnderReadonly",
           "dynamic": false
         },
         {
@@ -21459,6 +21341,16 @@
         {
           "suite": "validateConfig",
           "name": "ValidateConfig_EmptyObject_Succeeds",
+          "dynamic": false
+        },
+        {
+          "suite": "validateConfig",
+          "name": "ValidateConfig_RetiredToolsKey_LoadsWithRetiredKeyFinding",
+          "dynamic": false
+        },
+        {
+          "suite": "validateConfig",
+          "name": "ValidateConfig_RetiredToolsKeyOfAnyShape_Loads",
           "dynamic": false
         },
         {
@@ -25329,31 +25221,6 @@
           "suite": "initializeContext — topology loader wired at startup (T58, DR-7)",
           "name": "Context_InitializeWithProjectRoot_LoadsTopology",
           "dynamic": false
-        },
-        {
-          "suite": "initializeContext — topology loader wired at startup (T58, DR-7)",
-          "name": "Prune_NoTopologyYaml_ScoresAgainstTheBuiltinTopology",
-          "dynamic": false
-        },
-        {
-          "suite": "initializeContext — topology loader wired at startup (T58, DR-7)",
-          "name": "Prune_NoTopologyYaml_CustomWorkflowTypeInABuiltInPhaseIsNotACandidate",
-          "dynamic": false
-        },
-        {
-          "suite": "initializeContext — topology loader wired at startup (T58, DR-7)",
-          "name": "Prune_ValidTopologyYaml_ExplicitTopologyWins",
-          "dynamic": false
-        },
-        {
-          "suite": "initializeContext — topology loader wired at startup (T58, DR-7)",
-          "name": "Prune_ValidTopologyYaml_CustomWorkflowTypeIsStillScored",
-          "dynamic": false
-        },
-        {
-          "suite": "initializeContext — topology loader wired at startup (T58, DR-7)",
-          "name": "Prune_BrokenTopologyYaml_AbortsTopologyNotLoaded",
-          "dynamic": false
         }
       ]
     },
@@ -25485,58 +25352,13 @@
           "dynamic": false
         },
         {
-          "suite": "dispatch > Custom tool dispatch",
-          "name": "Dispatch_CustomTool_ReturnsSuccess",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > Custom tool dispatch",
-          "name": "Dispatch_CustomTool_MissingAction_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > Custom tool dispatch",
-          "name": "Dispatch_CustomTool_UnknownAction_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > Custom tool dispatch",
+          "suite": "dispatch > Composite handler dispatch",
           "name": "dispatch_compositeHandler_receivesDispatchContext",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > Custom tool dispatch",
-          "name": "Dispatch_LeakedHandler_WithoutRegistration_ReturnsUnknownTool",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > Custom tool dispatch",
-          "name": "Dispatch_CustomTool_HandlerReturnsToolResult_PassesThrough",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > parent-tool default-key leak (#1188)",
-          "name": "Dispatch_LeakedSiblingDefaults_DoesNotRejectStrictPerActionSchema",
           "dynamic": false
         },
         {
           "suite": "dispatch > parent-tool default-key leak (#1188)",
           "name": "Dispatch_CallerTypo_StillRejected",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > DR-9 prune removed-knob rejection (real dispatch seam)",
-          "name": "Dispatch_PruneLegacyThresholdMinutes_ActionableRemovalError",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > DR-9 prune removed-knob rejection (real dispatch seam)",
-          "name": "Dispatch_PruneValidArgs_NotRejectedByRemovedKnobGuard",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > DR-9 prune removed-knob rejection (real dispatch seam)",
-          "name": "Dispatch_PruneNowOverride_ReachesHandlerClockValidation",
           "dynamic": false
         },
         {
@@ -25552,11 +25374,6 @@
         {
           "suite": "dispatch > doctor action wiring",
           "name": "Dispatch_DeclaredRequires_MissingStoreFacts_IsAdmissionDenied",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > execute_intent action wiring",
-          "name": "Dispatch_ExecuteIntent_ColdDispatch_ClearsAdmissionAndReachesTheHandler",
           "dynamic": false
         },
         {
@@ -25762,7 +25579,42 @@
         },
         {
           "suite": "response-economy enforcement (DR-1, Task 003)",
+          "name": "dispatchEconomy_NoWindowingParamWithADeclaredRead_NamesTheRead",
+          "dynamic": false
+        },
+        {
+          "suite": "response-economy enforcement (DR-1, Task 003)",
+          "name": "dispatchEconomy_FieldsParamWithNoWindow_HintsTheFieldsAndClaimsNoSameSummary",
+          "dynamic": false
+        },
+        {
+          "suite": "response-economy enforcement (DR-1, Task 003)",
           "name": "dispatchEconomy_LimitParam_EmitsAccurateLimitFlagHint",
+          "dynamic": false
+        },
+        {
+          "suite": "response-economy enforcement (DR-1, Task 003)",
+          "name": "dispatchEconomy_LimitWithNoOffset_SaysTheCallCannotPageAndNamesTheRead",
+          "dynamic": false
+        },
+        {
+          "suite": "response-economy enforcement (DR-1, Task 003)",
+          "name": "dispatchEconomy_OffsetWithNoLimit_OffersPagingByOffsetOnly",
+          "dynamic": false
+        },
+        {
+          "suite": "response-economy enforcement (DR-1, Task 003)",
+          "name": "dispatchEconomy_LimitOffsetAndFields_NamesEachKeyAndPages",
+          "dynamic": false
+        },
+        {
+          "suite": "response-economy enforcement (DR-1, Task 003)",
+          "name": "cappedAffordance_EachRegisteredAction_NamesAWindowOnlyWhenItsInputDeclaresOne",
+          "dynamic": false
+        },
+        {
+          "suite": "response-economy enforcement (DR-1, Task 003)",
+          "name": "cappedAffordance_EachWindowlessActionWithASummarizer_NamesItsDetailRead",
           "dynamic": false
         },
         {
@@ -37648,11 +37500,6 @@
           "dynamic": false
         },
         {
-          "suite": "Task 8: View + Orchestrate + Sync Integration Tests > Orchestrate_TaskClaim_EmitsEvent",
-          "name": "should claim a task and emit a task.claimed event",
-          "dynamic": false
-        },
-        {
           "suite": "Task 8: View + Orchestrate + Sync Integration Tests > View_Telemetry_ReturnsValidStructure",
           "name": "should return a valid telemetry view structure even with no events",
           "dynamic": false
@@ -37973,11 +37820,6 @@
         {
           "suite": "computeRegistryAdvertisements — allow-only ActionIds",
           "name": "NextActions_MissingAuth_OmitsCapabilityGatedActionIds",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_HostOwned_AdvertisedWhenLocalChecksPass",
           "dynamic": false
         },
         {
@@ -39079,36 +38921,6 @@
         {
           "suite": "generateQualityHints > hint cap and prioritization",
           "name": "should return hints for all skills when no targetSkill provided",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > event emission",
-          "name": "GenerateQualityHints_WithHints_EmitsEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > event emission",
-          "name": "GenerateQualityHints_NoHints_DoesNotEmitEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > event emission",
-          "name": "GenerateQualityHints_NoTargetSkill_EmitsGlobalSkill",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > event emission",
-          "name": "GenerateQualityHints_EventStoreNull_DoesNotThrow",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > event emission",
-          "name": "GenerateQualityHints_EventStoreAppendFails_DoesNotThrow",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > event emission",
-          "name": "GenerateQualityHints_MultipleCategories_EmitsUniqueCategories",
           "dynamic": false
         },
         {
@@ -41227,37 +41039,6 @@
         {
           "suite": "TelemetryProjection_OutputTokenHint",
           "name": "TelemetryProjection_MultipleTurns_LatestBelowThreshold_EmitsNoHint",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/telemetry/telemetry-queries.test.ts": {
-      "file": "tests/unit/projections/telemetry/telemetry-queries.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "queryRuntimeMetrics",
-          "name": "QueryRuntimeMetrics_WithTelemetryEvents_ReturnsMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "queryRuntimeMetrics",
-          "name": "QueryRuntimeMetrics_EmptyStream_ReturnsZeroMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "queryRuntimeMetrics",
-          "name": "QueryRuntimeMetrics_MaterializationFailure_ReturnsZeroMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "queryTelemetryState",
-          "name": "QueryTelemetryState_WithData_ReturnsState",
-          "dynamic": false
-        },
-        {
-          "suite": "queryTelemetryState",
-          "name": "QueryTelemetryState_MaterializationFailure_ReturnsNull",
           "dynamic": false
         }
       ]
@@ -45131,130 +44912,6 @@
         }
       ]
     },
-    "tests/unit/pruner/coordinator.test.ts": {
-      "file": "tests/unit/pruner/coordinator.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "scoreEntryThroughTopology",
-          "name": "uses the phase contract when present",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreEntryThroughTopology",
-          "name": "throws when phase has no contract (v2.11 invariant)",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreEntryThroughTopology",
-          "name": "throws when phase is absent from topology (v2.11 invariant)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/pruner/integration.test.ts": {
-      "file": "tests/unit/pruner/integration.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "pruner_integration_with_phase_contract_multi_phase_fixture",
-          "name": "routes per-phase scoring through the typed contract",
-          "dynamic": false
-        },
-        {
-          "suite": "pruner_integration_with_phase_contract_multi_phase_fixture",
-          "name": "selecting which contract to pass at the orchestration boundary is a `topology.phases[name].staleness` lookup",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/pruner/pruner.dr7-removal.test.ts": {
-      "file": "tests/unit/pruner/pruner.dr7-removal.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Pruner_PostDR7_NoSingleSignalHeuristic_TypedContractOnly",
-          "name": "pruner module source contains no single-signal heuristic markers",
-          "dynamic": false
-        },
-        {
-          "suite": "Pruner_PostDR7_NoSingleSignalHeuristic_TypedContractOnly",
-          "name": "module exports no symbol matching the single-signal heuristic name pattern",
-          "dynamic": false
-        },
-        {
-          "suite": "Pruner_PostDR7_NoSingleSignalHeuristic_TypedContractOnly",
-          "name": "contract-aware scoring is deterministic for an `all`-fresh contract",
-          "dynamic": false
-        },
-        {
-          "suite": "Pruner_PostDR7_NoSingleSignalHeuristic_TypedContractOnly",
-          "name": "contract-aware scoring is deterministic for an `any`-fresh contract",
-          "dynamic": false
-        },
-        {
-          "suite": "Pruner_PostDR7_NoSingleSignalHeuristic_TypedContractOnly",
-          "name": "scoreEntryThroughTopology with a complete topology produces deterministic typed verdicts",
-          "dynamic": false
-        },
-        {
-          "suite": "Pruner_PostDR7_NoSingleSignalHeuristic_TypedContractOnly",
-          "name": "scoreEntryThroughTopology throws when the requested phase has no contract (v2.11 invariant)",
-          "dynamic": false
-        },
-        {
-          "suite": "Pruner_PostDR7_NoSingleSignalHeuristic_TypedContractOnly",
-          "name": "scoreEntryThroughTopology throws when the requested phase is absent from topology (v2.11 invariant)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/pruner/score.test.ts": {
-      "file": "tests/unit/pruner/score.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "scoreStaleness_with_contract > freshnessRequires: all",
-          "name": "all signals fresh → not stale",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreStaleness_with_contract > freshnessRequires: all",
-          "name": "one signal stale → stale (any signal exceeding threshold flips)",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreStaleness_with_contract > freshnessRequires: all",
-          "name": "all signals stale → stale",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreStaleness_with_contract > freshnessRequires: any",
-          "name": "one signal fresh → not stale",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreStaleness_with_contract > freshnessRequires: any",
-          "name": "all declared signals stale → stale",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreStaleness_with_contract > freshnessRequires: any",
-          "name": "no declared signals are fresh and at least one is missing → stale (missing = no evidence)",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreStaleness_with_contract",
-          "name": "exposes the per-signal staleness verdicts on the result for diagnostics",
-          "dynamic": false
-        },
-        {
-          "suite": "scoreStaleness_with_contract",
-          "name": "contract present + all declared signals absent → stale via per-signal whenAbsent convention",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/registration-parity.test.ts": {
       "file": "tests/unit/registration-parity.test.ts",
       "runner": "vitest:root",
@@ -45319,22 +44976,6 @@
         {
           "suite": "Registry_OnboardAction",
           "name": "Registry_InitAction_RemovedBySwap",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/registry.prune-knob-removal.test.ts": {
-      "file": "tests/unit/registry.prune-knob-removal.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "DR-9 prune `thresholdMinutes` knob removal",
-          "name": "PruneSchema_RemovedKnob_NoLongerEmitsFlag",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-9 prune `thresholdMinutes` knob removal",
-          "name": "Registration_PruneSchema_StillBuilds",
           "dynamic": false
         }
       ]
@@ -45406,11 +45047,6 @@
         {
           "suite": "buildRegistrationSchema",
           "name": "should accept doctor format values against the real orchestrate registration schema",
-          "dynamic": false
-        },
-        {
-          "suite": "buildRegistrationSchema",
-          "name": "should expose agent_spec outputFormat on the real orchestrate registration schema",
           "dynamic": false
         },
         {
@@ -45550,7 +45186,7 @@
         },
         {
           "suite": "TOOL_REGISTRY > exarchos_orchestrate",
-          "name": "OrchestrateActions_AfterTheCheckRowsRetire_HoldThe31LiveActions",
+          "name": "OrchestrateActions_AfterTheCoordinationRowsRetire_HoldTheSixLiveActions",
           "dynamic": false
         },
         {
@@ -45561,16 +45197,6 @@
         {
           "suite": "TOOL_REGISTRY",
           "name": "Registry_CheckInvariantConformance_RegisteredReadOnlyUnder15Tools",
-          "dynamic": false
-        },
-        {
-          "suite": "TOOL_REGISTRY",
-          "name": "Registry_InvariantsScaffold_HasOutputSchemaAndAnnotations",
-          "dynamic": false
-        },
-        {
-          "suite": "TOOL_REGISTRY",
-          "name": "Registry_InvariantsAdd_DryRunDefault",
           "dynamic": false
         },
         {
@@ -45641,11 +45267,6 @@
         {
           "suite": "TOOL_REGISTRY > schema validation",
           "name": "should accept valid event append input",
-          "dynamic": false
-        },
-        {
-          "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should accept valid task_claim input",
           "dynamic": false
         },
         {
@@ -45754,43 +45375,8 @@
           "dynamic": false
         },
         {
-          "suite": "Dynamic Tool Registration",
-          "name": "RegisterCustomTool_AddsToRegistry",
-          "dynamic": false
-        },
-        {
-          "suite": "Dynamic Tool Registration",
-          "name": "RegisterCustomTool_BuiltInName_Throws",
-          "dynamic": false
-        },
-        {
-          "suite": "Dynamic Tool Registration",
-          "name": "GetFullRegistry_ReturnsBuiltInPlusCustom",
-          "dynamic": false
-        },
-        {
-          "suite": "Dynamic Tool Registration",
-          "name": "RegisterCustomTool_GeneratesValidSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "Dynamic Tool Registration",
-          "name": "UnregisterCustomTool_RemovesTool",
-          "dynamic": false
-        },
-        {
-          "suite": "Dynamic Tool Registration",
-          "name": "UnregisterCustomTool_BuiltInName_Throws",
-          "dynamic": false
-        },
-        {
-          "suite": "Dynamic Tool Registration",
-          "name": "UnregisterCustomTool_UnknownName_Throws",
-          "dynamic": false
-        },
-        {
-          "suite": "Dynamic Tool Registration",
-          "name": "RegisterCustomTool_DuplicateName_Throws",
+          "suite": "Closed Tool Registry",
+          "name": "GetFullRegistry_ReturnsTheBuiltInRegistry",
           "dynamic": false
         },
         {
@@ -45839,11 +45425,6 @@
           "dynamic": false
         },
         {
-          "suite": "Runbook action in registry",
-          "name": "RunbookAction_ExistsInOrchestrateRegistry",
-          "dynamic": false
-        },
-        {
           "suite": "Describe action in registry",
           "name": "DescribeAction_AllVisibleTools_HaveDescribeAction",
           "dynamic": false
@@ -45875,28 +45456,8 @@
         },
         {
           "suite": "Plugin Integration Registry Wiring",
-          "name": "RegistryActions_PrepareReview_Registered",
-          "dynamic": false
-        },
-        {
-          "suite": "Plugin Integration Registry Wiring",
           "name": "RegistryActions_CheckReviewVerdict_HasPluginFindingsInSchema",
           "dynamic": false
-        },
-        {
-          "suite": "Plugin Integration Registry Wiring",
-          "name": "RegistryActions_RequestSynthesize_AllowsPlanAndImplementingPhases",
-          "dynamic": false
-        },
-        {
-          "suite": "#1499 state-source migration schema (regression guard)",
-          "name": "%s accepts a stateFile-only input (featureId optional)",
-          "dynamic": false
-        },
-        {
-          "suite": "#1499 state-source migration schema (regression guard)",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
         },
         {
           "suite": "Registry_OutputSchema (T40, DR-11)",
@@ -46030,7 +45591,7 @@
         },
         {
           "suite": "Registry — taskSuitable annotations (T9, #1440 Op 2)",
-          "name": "Registry_TaskSuitableAnnotations_ThreeActionsMarked",
+          "name": "Registry_TaskSuitableAnnotations_TwoActionsMarked",
           "dynamic": false
         },
         {
@@ -46085,7 +45646,7 @@
         },
         {
           "suite": "registry economy budgets (DR-1)",
-          "name": "<dynamic-case-2>",
+          "name": "<dynamic-case-1>",
           "dynamic": true
         },
         {
@@ -46096,11 +45657,6 @@
         {
           "suite": "registry economy budgets (DR-1)",
           "name": "describeAction_OfOneAction_FitsTheSharedDescribeBudget",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 022 — registry schema batch (DR-1/DR-3/DR-8) > registrySchemas_EconomyParams_ValidateAndCoerce",
-          "name": "prepare_delegation declares the DR-4 detail/outputFormat escape hatch",
           "dynamic": false
         },
         {
@@ -46340,17 +45896,6 @@
         }
       ]
     },
-    "tests/unit/registry/repo-root-wire.test.ts": {
-      "file": "tests/unit/registry/repo-root-wire.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "the repoRoot wire field of exarchos_orchestrate",
-          "name": "OrchestrateWire_AGateCallWithRepoRootAuto_ParsesAgainstTheFlattenedSchema",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/review/check-catalog.test.ts": {
       "file": "tests/unit/review/check-catalog.test.ts",
       "runner": "vitest:root",
@@ -46397,235 +45942,6 @@
         }
       ]
     },
-    "tests/unit/review/review-triage.test.ts": {
-      "file": "tests/unit/review/review-triage.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "types > PRDiffMetadata",
-          "name": "should accept a valid PRDiffMetadata object",
-          "dynamic": false
-        },
-        {
-          "suite": "types > RiskFactor",
-          "name": "should accept a valid RiskFactor object",
-          "dynamic": false
-        },
-        {
-          "suite": "types > PRRiskScore",
-          "name": "should accept a valid PRRiskScore object",
-          "dynamic": false
-        },
-        {
-          "suite": "types > VelocityTier",
-          "name": "should accept valid velocity tier values",
-          "dynamic": false
-        },
-        {
-          "suite": "types > ReviewContext",
-          "name": "should accept a valid ReviewContext object",
-          "dynamic": false
-        },
-        {
-          "suite": "types > ReviewDispatch",
-          "name": "should accept a valid ReviewDispatch object",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should return high score for security paths",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should include API surface weight for API paths",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should include diff-complexity weight for large changes",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should include new-files weight when new files exist",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should include infra-config weight for infrastructure paths",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should include cross-module weight for paths spanning multiple directories",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should return score 1.0 when all factors match",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should return score 0.0 when no factors match",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should recommend coderabbit when score >= 0.4",
-          "dynamic": false
-        },
-        {
-          "suite": "scorePR",
-          "name": "should recommend self-hosted when score < 0.4",
-          "dynamic": false
-        },
-        {
-          "suite": "detectVelocity",
-          "name": "should return normal when no pressure",
-          "dynamic": false
-        },
-        {
-          "suite": "detectVelocity",
-          "name": "should return elevated when multiple stacks are active",
-          "dynamic": false
-        },
-        {
-          "suite": "detectVelocity",
-          "name": "should return high when pending reviews exceed 6",
-          "dynamic": false
-        },
-        {
-          "suite": "detectVelocity",
-          "name": "should return high when pending reviews override active stacks",
-          "dynamic": false
-        },
-        {
-          "suite": "detectVelocity",
-          "name": "should return normal with single stack in delegate phase",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatchReviews",
-          "name": "should send all PRs to CodeRabbit at normal velocity",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatchReviews",
-          "name": "should filter by threshold at elevated velocity",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatchReviews",
-          "name": "should only send high-risk PRs to CodeRabbit at high velocity",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatchReviews",
-          "name": "should always set selfHosted to true for all PRs",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatchReviews",
-          "name": "should include score and threshold in reason",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/review/tools.test.ts": {
-      "file": "tests/unit/review/tools.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleReviewTriage",
-          "name": "should return dispatch results for valid input with 3 PRs",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewTriage",
-          "name": "should emit review.routed events to the event store",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewTriage",
-          "name": "HandleReviewTriage_DispatchedPR_EmitsReviewRoutedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewTriage",
-          "name": "should filter coderabbit for low-risk PRs at high velocity",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewTriage",
-          "name": "should return error when featureId is missing",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewTriage",
-          "name": "should return empty dispatches for empty prs array",
-          "dynamic": false
-        },
-        {
-          "suite": "orchestrate review_triage action",
-          "name": "should route review_triage action to handleReviewTriage",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/review/types.test.ts": {
-      "file": "tests/unit/review/types.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "review types",
-          "name": "ProviderAdapter_StubImplementation_SatisfiesInterface",
-          "dynamic": false
-        },
-        {
-          "suite": "review types",
-          "name": "ReviewAdapterRegistry_StubImplementation_SatisfiesInterface",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/runbooks/decision-runbooks.test.ts": {
-      "file": "tests/unit/runbooks/decision-runbooks.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Decision runbooks",
-          "name": "decisionRunbooks_AllRegistered",
-          "dynamic": false
-        },
-        {
-          "suite": "Decision runbooks",
-          "name": "Runbook_NoMergePendingRunbook_Remains",
-          "dynamic": false
-        },
-        {
-          "suite": "Decision runbooks > <dynamic-suite-1>",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "Decision runbooks > <dynamic-suite-1>",
-          "name": "<dynamic-case-3>",
-          "dynamic": true
-        },
-        {
-          "suite": "Decision runbooks > <dynamic-suite-1>",
-          "name": "<dynamic-case-4>",
-          "dynamic": true
-        },
-        {
-          "suite": "Decision runbooks > <dynamic-suite-1>",
-          "name": "<dynamic-case-5>",
-          "dynamic": true
-        }
-      ]
-    },
     "tests/unit/runbooks/definitions.shape.test.ts": {
       "file": "tests/unit/runbooks/definitions.shape.test.ts",
       "runner": "vitest:root",
@@ -46643,11 +45959,6 @@
         {
           "suite": "Runbook parameter shape (DR-3 / T-05): delegation stamp threading",
           "name": "TaskFix_HasNoStampConsumingStep_AndDeclaresNoStamp",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook parameter shape (DR-3 / T-05): delegation stamp threading",
-          "name": "SynthesisFlow_PrepareSynthesisStep_BindsRepoRoot",
           "dynamic": false
         },
         {
@@ -46693,21 +46004,6 @@
         },
         {
           "suite": "Runbook definitions",
-          "name": "AgentTeamsSaga_HasElevenSteps",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "SynthesisFlow_HasThreeSteps",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "ShepherdIteration_HasSixSteps",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
           "name": "TaskFixRunbook_HasCorrectPhase_Delegate",
           "dynamic": false
         },
@@ -46738,56 +46034,6 @@
         },
         {
           "suite": "Runbook definitions",
-          "name": "TaskClassification_HasCorrectPhase_Delegate",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "TaskClassification_HasThreeSteps_ScaffoldingThenComplexityThenContext",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "ReviewStrategy_HasCorrectPhase_Review",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "ReviewStrategy_HasTwoSteps_SizeThenFailures",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "DesignRefinement_HasCorrectPhase_Plan",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "DesignRefinement_HasTwoSteps_ComplexityThenCompression",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "PlanCoverageCheck_HasCorrectPhase_PlanReview",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "PlanCoverageCheck_HasFourSteps_ThreeFramingsPlusConvergence",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "PhaseCompression_HasCorrectPhase_Delegate",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "PhaseCompression_HasTwoSteps_ArtifactTypeThenVerification",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
           "name": "TaskCompletionRunbook_StaticAnalysisStep_ReceivesWorktreePath",
           "dynamic": false
         },
@@ -46812,17 +46058,12 @@
           "dynamic": false
         },
         {
-          "suite": "Runbook definitions",
-          "name": "DelegateRunbook_CumulativeIntegrationSuite_RunsOnceAtWaveBoundary",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-3 — delegation stamp threading (prepare_delegation → runbook → gate)",
+          "suite": "DR-3 — delegation stamp threading (prepare → runbook → gate)",
           "name": "DelegationStamp_MissingBoundaryTouching_GivesNoPolicySkip",
           "dynamic": false
         },
         {
-          "suite": "DR-3 — delegation stamp threading (prepare_delegation → runbook → gate)",
+          "suite": "DR-3 — delegation stamp threading (prepare → runbook → gate)",
           "name": "TaskCompletion_DelegationStamp_DeliversRiskTierToGate",
           "dynamic": false
         }
@@ -46870,92 +46111,6 @@
         {
           "suite": "Runbook autoEmits ⇄ step-derived emissions (bijection)",
           "name": "RunbookAutoEmits_DerivationHasANonEmptySubject",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/runbooks/handler.test.ts": {
-      "file": "tests/unit/runbooks/handler.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_ListMode_NoParams_ReturnsAllRunbooks",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_ListMode_WithPhase_FiltersRunbooks",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_ListMode_UnknownPhase_ReturnsEmptyArray",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_DetailMode_ValidId_ReturnsResolvedSteps",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_DetailMode_ResolvesSchemaFromRegistry",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_DetailMode_ResolvesGateFromRegistry",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_DetailMode_SkipsSchemaForNativeTools",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_DetailMode_UnknownId_ReturnsErrorWithValidTargets",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "HandleRunbook_DetailMode_IncludesTemplateVarsAndAutoEmits",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "RunbookResolve_NativeTaskWithAgent_IncludesPlatformHint",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "RunbookResolve_NativeTaskWithoutAgent_NoPlatformHint",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "RunbookResolve_McpStep_NoPlatformHint",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "handleRunbook_DecisionRunbook_ReturnsDecideFields",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "handleRunbook_DecisionRunbook_NoSchemaForNoneSteps",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "handleRunbook_LinearRunbook_UnchangedResponse",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRunbook",
-          "name": "handleRunbook_ListMode_IncludesDecisionRunbooks",
           "dynamic": false
         }
       ]
@@ -47835,98 +46990,6 @@
         }
       ]
     },
-    "tests/unit/runtime/agents/dispatch-shape.prose-binding.test.ts": {
-      "file": "tests/unit/runtime/agents/dispatch-shape.prose-binding.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Delegate skill prose ⇄ POSTURE_DISPATCH_MAP (DR-25, task 056)",
-          "name": "ProseBinding_SkillTableAndPostureMap_Agree",
-          "dynamic": false
-        },
-        {
-          "suite": "Delegate skill prose ⇄ POSTURE_DISPATCH_MAP (DR-25, task 056)",
-          "name": "ProseBinding_SharedMutatingNaming_IsNowBound",
-          "dynamic": false
-        },
-        {
-          "suite": "Delegate skill prose ⇄ POSTURE_DISPATCH_MAP (DR-25, task 056)",
-          "name": "ProseBinding_SeededProseDrift_FailsTheBinding",
-          "dynamic": false
-        },
-        {
-          "suite": "Delegate skill prose ⇄ POSTURE_DISPATCH_MAP (DR-25, task 056)",
-          "name": "ProseBinding_ZeroRowsParsed_FailsClosed",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/runtime/agents/dispatch-shape.test.ts": {
-      "file": "tests/unit/runtime/agents/dispatch-shape.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "DispatchShape totality (DR-25)",
-          "name": "DispatchShape_EveryDeclaredPosture_HasExactlyOneEntry",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape totality (DR-25)",
-          "name": "DispatchShape_DeclaredPostures_BindTheDocumentedLaunchShapes",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_review emits its bound dispatch shape (DR-25)",
-          "name": "PrepareReview_ReadOnlyPosture_EmitsAnonymousAsyncShape",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_review emits its bound dispatch shape (DR-25)",
-          "name": "PrepareReview_CodeReviewScope_AlsoEmitsAnonymousAsyncShape",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape validation self-test (DR-25)",
-          "name": "DispatchShape_ShapeContradictsPosture_FailsValidation",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape validation self-test (DR-25)",
-          "name": "DispatchShape_PayloadWithoutDispatchField_FailsValidation",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape runtime resolution (DR-25, INV-4)",
-          "name": "DispatchShape_RuntimeLacksWorktreeIsolation_ResolvesDeclaredFallback",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape runtime resolution (DR-25, INV-4)",
-          "name": "DispatchShape_ClaudeDeclaresEveryCapability_ResolvesUndegraded",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape runtime resolution (DR-25, INV-4)",
-          "name": "DispatchShape_NoRuntimeSupportsRequirement_ReturnsTypedErrorNotNoOp",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape runtime resolution (DR-25, INV-4)",
-          "name": "DispatchShape_NoRuntimeDeclarationSupplied_ReturnsCanonicalShape",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape immutability (DR-25)",
-          "name": "DispatchShape_FallbackMutationAttempt_LeavesTheSharedShapeIntact",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape immutability (DR-25)",
-          "name": "DispatchShape_EveryNodeReachableFromTheTable_IsFrozenTransitively",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/runtime/agents/drift.test.ts": {
       "file": "tests/unit/runtime/agents/drift.test.ts",
       "runner": "vitest:root",
@@ -48066,57 +47129,6 @@
         {
           "suite": "Generated Agent File Drift",
           "name": "GeneratedAgentFiles_BodyContainsSystemPrompt",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/runtime/agents/handler.test.ts": {
-      "file": "tests/unit/runtime/agents/handler.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleAgentSpec",
-          "name": "AgentSpec_ValidAgent_ReturnsFullSpec",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAgentSpec",
-          "name": "AgentSpec_UnknownAgent_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAgentSpec",
-          "name": "AgentSpec_WithContext_InterpolatesTemplateVars",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAgentSpec",
-          "name": "AgentSpec_UnresolvedVars_ReportsUnresolved",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAgentSpec",
-          "name": "AgentSpec_PromptOnlyFormat_ReturnsJustPrompt",
-          "dynamic": false
-        },
-        {
-          "suite": "agentSpecSchema",
-          "name": "should accept valid full outputFormat",
-          "dynamic": false
-        },
-        {
-          "suite": "agentSpecSchema",
-          "name": "should accept valid prompt-only outputFormat",
-          "dynamic": false
-        },
-        {
-          "suite": "agentSpecSchema",
-          "name": "should default outputFormat to full",
-          "dynamic": false
-        },
-        {
-          "suite": "agentSpecSchema",
-          "name": "should accept optional context",
           "dynamic": false
         }
       ]
@@ -50465,51 +49477,6 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "handleTaskClaim",
-          "name": "valid task emits claimed event",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim",
-          "name": "missing taskId returns error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim",
-          "name": "missing streamId returns error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim",
-          "name": "missing agentId returns error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim",
-          "name": "success returns EventAck with only streamId, sequence, type keys",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim",
-          "name": "store.append() failure returns CLAIM_FAILED error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim",
-          "name": "already claimed taskId rejects with ALREADY_CLAIMED error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim",
-          "name": "different taskIds can be claimed independently",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim",
-          "name": "same agent re-claiming same taskId rejects with ALREADY_CLAIMED",
-          "dynamic": false
-        },
-        {
           "suite": "handleTaskComplete",
           "name": "with artifacts emits completed event",
           "dynamic": false
@@ -50562,61 +49529,6 @@
         {
           "suite": "handleTaskComplete evidence cannot satisfy a blocking gate (DR-2)",
           "name": "handleTaskComplete_NonManualEvidenceWithEmptyOutput_StillRequiresGates",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskFail",
-          "name": "with diagnostics emits failed event",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskFail",
-          "name": "without diagnostics still emits failed event",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskFail",
-          "name": "empty taskId returns INVALID_INPUT",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskFail",
-          "name": "missing error returns error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskFail",
-          "name": "missing streamId returns error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskFail",
-          "name": "success returns EventAck with only streamId, sequence, type keys",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskFail",
-          "name": "store.append() failure returns FAIL_FAILED error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim TOCTOU protection",
-          "name": "retries on SequenceConflictError from concurrent append",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim TOCTOU protection",
-          "name": "uses expectedSequence for optimistic concurrency",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim TOCTOU protection",
-          "name": "returns CLAIM_FAILED after max retries exhausted",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim TOCTOU protection",
-          "name": "queries all events (not just task.claimed) to get accurate sequence",
           "dynamic": false
         }
       ]
@@ -50820,58 +49732,8 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "handleTaskClaim (materialized view)",
-          "name": "should return ALREADY_CLAIMED when task-detail view shows task is claimed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim (materialized view)",
-          "name": "should return ALREADY_CLAIMED when task-detail view shows task is completed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim (materialized view)",
-          "name": "should return ALREADY_CLAIMED when task-detail view shows task is failed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim (materialized view)",
-          "name": "should return ALREADY_CLAIMED via fallback when task.completed exists without task.assigned",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim (materialized view)",
-          "name": "should return ALREADY_CLAIMED via fallback when task.failed exists without task.assigned",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim (materialized view)",
-          "name": "should allow claim when task exists but is only assigned (not yet claimed)",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim Exponential Backoff",
-          "name": "HandleTaskClaim_Retries_WithExponentialBackoff",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim Exponential Backoff",
-          "name": "HandleTaskClaim_StillReturnsClaimFailed_AfterRetries",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskClaim Exponential Backoff",
-          "name": "HandleTaskClaim_BackoffCapped_AtReasonableMax",
-          "dynamic": false
-        },
-        {
           "suite": "Task event idempotency keys",
           "name": "handleTaskComplete_EventAppend_HasIdempotencyKey",
-          "dynamic": false
-        },
-        {
-          "suite": "Task event idempotency keys",
-          "name": "handleTaskFail_EventAppend_HasIdempotencyKey",
           "dynamic": false
         },
         {
@@ -51192,6 +50054,11 @@
         {
           "suite": "handleTaskComplete workflow state sync",
           "name": "handleTaskComplete_CompletedTaskAndALaterFailingRun_RefusesTheFixUntilARunPasses",
+          "dynamic": false
+        },
+        {
+          "suite": "handleTaskComplete workflow state sync",
+          "name": "handleTaskComplete_TaskFailedAfterItsCompletion_RunsTheGateCheckBeforeTheStoredRow",
           "dynamic": false
         },
         {
@@ -51606,11 +50473,6 @@
         },
         {
           "suite": "EmittedSchemas_Use2020_12ForAllCallSites_PerFile",
-          "name": "runbooks/handler.ts emits 2020-12 $schema for resolved step schemas (no explicit target)",
-          "dynamic": false
-        },
-        {
-          "suite": "EmittedSchemas_Use2020_12ForAllCallSites_PerFile",
           "name": "adapters/schema-introspection.ts emits 2020-12 $schema via resolveSchemaRef (no explicit target)",
           "dynamic": false
         },
@@ -51689,11 +50551,6 @@
         {
           "suite": "schema descriptions are platform-neutral",
           "name": "TaskSchema.agentId comment does not mention Claude Code",
-          "dynamic": false
-        },
-        {
-          "suite": "schema descriptions are platform-neutral",
-          "name": "nativeIsolation schema description does not mention Claude Code",
           "dynamic": false
         }
       ]
@@ -52140,52 +50997,7 @@
       "cases": [
         {
           "suite": "handleOrchestrate > task actions",
-          "name": "handleOrchestrate_TaskClaim_DelegatesToHandleTaskClaim",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > task actions",
           "name": "handleOrchestrate_TaskComplete_DelegatesToHandleTaskComplete",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > task actions",
-          "name": "handleOrchestrate_TaskFail_DelegatesToHandleTaskFail",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "HandleOrchestrate_PrepareDelegation_DelegatesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "HandleOrchestrate_PrepareSynthesis_DelegatesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "Composite_InvariantsScaffold_Dispatches",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "Composite_InvariantsAdd_EmitsInvariantAuthored",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "Composite_InvariantsScaffold_InvalidTier_ReturnsInvalidInputNoHandlerCall",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "Composite_InvariantsAdd_NonObjectEntry_ReturnsInvalidInputNoHandlerCall",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "Composite_InvariantsAdd_NonStringRepoRoot_ReturnsInvalidInputNoHandlerCall",
           "dynamic": false
         },
         {
@@ -52206,36 +51018,6 @@
         {
           "suite": "handleOrchestrate > describe routing",
           "name": "HandleOrchestrate_Describe_RoutesToDescribeHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > agent spec routing",
-          "name": "OrchestrateComposite_AgentSpecAction_RoutesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > runbook routing",
-          "name": "HandleOrchestrate_RunbookList_RoutesToHandleRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > runbook routing",
-          "name": "HandleOrchestrate_RunbookDetail_RoutesToHandleRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > oneshot and pruning actions",
-          "name": "compositeHandler_pruneStaleWorkflowsAction_dispatches",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > oneshot and pruning actions",
-          "name": "compositeHandler_requestSynthesizeAction_dispatches",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > oneshot and pruning actions",
-          "name": "compositeHandler_finalizeOneshotAction_dispatches",
           "dynamic": false
         },
         {
@@ -52266,108 +51048,6 @@
         {
           "suite": "handleOrchestrate > error handling",
           "name": "handleOrchestrate_UnknownAction_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > optional-eventStore handlers",
-          "name": "SelectDebugTrack_DispatchedWithoutEventStore_DoesNotThrow",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > optional-eventStore handlers",
-          "name": "InvestigationTimer_DispatchedWithoutEventStore_DoesNotThrow",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/cutover-readiness-schema.test.ts": {
-      "file": "tests/unit/verbs/cutover-readiness-schema.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Task 083 — the cutover verbs declare substantive outputSchemas",
-          "name": "CutoverVerbs_LiveCensus_ClassifiesBothSubstantive",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the cutover verbs declare substantive outputSchemas",
-          "name": "CutoverVerbs_CensusVacuousPopulation_ExcludesBoth",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the waiver rows left the allowlist",
-          "name": "CutoverVerbs_WaiverSeed_MovedFromAllowlistToRetired",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the waiver rows left the allowlist",
-          "name": "CutoverVerbs_SeedKeySet_UnchangedBecausePaydownIsAMove",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the waiver rows left the allowlist",
-          "name": "CutoverVerbs_LiveRatchet_IsGreen",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the shrink-only ratchet, exercised in both directions",
-          "name": "VacuityRatchet_FurtherPaydownAsAMove_Accepted",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the shrink-only ratchet, exercised in both directions",
-          "name": "VacuityRatchet_NewWaiverAdded_RejectedAsSeedDrift",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the shrink-only ratchet, exercised in both directions",
-          "name": "VacuityRatchet_WaiverDeletedInsteadOfRetired_RejectedAsSeedDrift",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the shrink-only ratchet, exercised in both directions",
-          "name": "VacuityRatchet_WaiverKeptSideways_RejectedAsStale",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the declared contracts match the real emissions",
-          "name": "CutoverReadiness_ColdStoreEmission_ParsesAgainstTheRegistryDeclaration",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the declared contracts match the real emissions",
-          "name": "CutoverDecide_SatisfiedGateEmission_ParsesAgainstTheRegistryDeclaration",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the declared contracts match the real emissions",
-          "name": "CutoverVerbs_RegistryDeclarations_RejectWhatTheWaiverAccepted",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the declared contracts match the real emissions",
-          "name": "CutoverGateReport_PartialDisagreementTally_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 083 — the declared contracts match the real emissions",
-          "name": "CutoverGateReport_SelfContradictoryVerdict_IsRefused",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/dispatch-shape.kill-fixture.test.ts": {
-      "file": "tests/unit/verbs/dispatch-shape.kill-fixture.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "the pre-DR-25 prepare_review output is a live failing subject (DR-25)",
-          "name": "PrepareReview_CurrentOutput_LacksDispatchField",
-          "dynamic": false
-        },
-        {
-          "suite": "DispatchShape runtime resolution never degrades silently (DR-25, INV-4)",
-          "name": "DispatchShape_UnsupportedRuntimeCapability_ReturnsTypedError",
           "dynamic": false
         }
       ]
@@ -53259,27 +51939,6 @@
         }
       ]
     },
-    "tests/unit/verbs/execute/dispatch-replay.test.ts": {
-      "file": "tests/unit/verbs/execute/dispatch-replay.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "execute_intent replayed through dispatch()",
-          "name": "SecondDispatchOfTheSameOperationId_ReturnsTheReceiptWithNoViolation",
-          "dynamic": false
-        },
-        {
-          "suite": "execute_intent replayed through dispatch()",
-          "name": "ThirdAndFourthReplays_StayClean",
-          "dynamic": false
-        },
-        {
-          "suite": "execute_intent replayed through dispatch()",
-          "name": "SameOperationIdDifferentRequest_IsTheTypedRefusalThroughDispatchToo",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/execute/executor.test.ts": {
       "file": "tests/unit/verbs/execute/executor.test.ts",
       "runner": "vitest:root",
@@ -53661,16 +52320,6 @@
           "dynamic": false
         },
         {
-          "suite": "an oversized receipt through the registered economy path",
-          "name": "CommittedAndOverBudget_KeepsOperationIdOutcomeAndTailSequence",
-          "dynamic": false
-        },
-        {
-          "suite": "an oversized receipt through the registered economy path",
-          "name": "FailedAndOverBudget_IsReturnedVerbatimAndTheReducerStillPinsFailedLeaf",
-          "dynamic": false
-        },
-        {
           "suite": "retrieving the trace a receipt describes",
           "name": "LeafEventsByDerivedId_OperationRecordByTheOuterDispatchId",
           "dynamic": false
@@ -53709,27 +52358,6 @@
         {
           "suite": "a reject-replay leaf that already completed",
           "name": "RejectReplayLeaf_ElidedOnRetry_DoesNotFoldAPriorEmissionViolationRowIntoItsCaptures",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/execute/registration.test.ts": {
-      "file": "tests/unit/verbs/execute/registration.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "exarchos_orchestrate routes execute_intent (registration boundary)",
-          "name": "ExecuteIntent_RoutedToHandler_AndEnvelopeWrapped",
-          "dynamic": false
-        },
-        {
-          "suite": "execute_intent registered economy declaration",
-          "name": "the action is registered with a declared budget",
-          "dynamic": false
-        },
-        {
-          "suite": "execute_intent registered economy declaration",
-          "name": "ExecuteIntentEconomy_OverBudgetPlusOne_SummarizesAndKeepsPinnedFields",
           "dynamic": false
         }
       ]
@@ -53802,47 +52430,6 @@
         {
           "suite": "task-completion leaf that returns a stored completion row",
           "name": "StoredCompletionAndAStaleStateDocument_PassesOnTheStoredRowAndAppendsNoRow",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/assess-refactor-scope.test.ts": {
-      "file": "tests/unit/verbs/gates/assess-refactor-scope.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Assess Refactor Scope",
-          "name": "handleAssessRefactorScope_FewFilesSingleModule_RecommendPolish",
-          "dynamic": false
-        },
-        {
-          "suite": "Assess Refactor Scope",
-          "name": "handleAssessRefactorScope_ManyFiles_RecommendOverhaul",
-          "dynamic": false
-        },
-        {
-          "suite": "Assess Refactor Scope",
-          "name": "handleAssessRefactorScope_CrossModule_RecommendOverhaul",
-          "dynamic": false
-        },
-        {
-          "suite": "Assess Refactor Scope",
-          "name": "handleAssessRefactorScope_ReadsFromStateFile",
-          "dynamic": false
-        },
-        {
-          "suite": "Assess Refactor Scope",
-          "name": "FilelessMcpOnly_ResolvesFilesFromEventStore",
-          "dynamic": false
-        },
-        {
-          "suite": "Assess Refactor Scope",
-          "name": "handleAssessRefactorScope_NoFiles_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "Assess Refactor Scope",
-          "name": "handleAssessRefactorScope_ReportContainsAssessment",
           "dynamic": false
         }
       ]
@@ -54229,42 +52816,6 @@
         {
           "suite": "runContractDrift",
           "name": "ContractDrift_DiffOnlyLeg_NoCodegen_StillRunsDiff",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/cutover-readiness.test.ts": {
-      "file": "tests/unit/verbs/gates/cutover-readiness.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "CutoverReadiness / CutoverDecide (#1739)",
-          "name": "CutoverReadiness_UnmetConditions_NamedIndividually",
-          "dynamic": false
-        },
-        {
-          "suite": "CutoverReadiness / CutoverDecide (#1739)",
-          "name": "CutoverReadiness_AllSixSatisfied_ReportsReady",
-          "dynamic": false
-        },
-        {
-          "suite": "CutoverReadiness / CutoverDecide (#1739)",
-          "name": "CutoverDecide_NonOperatorCaller_Denied",
-          "dynamic": false
-        },
-        {
-          "suite": "CutoverReadiness / CutoverDecide (#1739)",
-          "name": "CutoverDecide_GateUnsatisfied_RefusesEnablementFact",
-          "dynamic": false
-        },
-        {
-          "suite": "CutoverReadiness / CutoverDecide (#1739)",
-          "name": "CutoverDecide_GateSatisfied_AppendsRolloutDecisionThenEnablement",
-          "dynamic": false
-        },
-        {
-          "suite": "CutoverReadiness / CutoverDecide (#1739)",
-          "name": "CutoverDecide_SameOperationRetry_DoesNotDuplicateFacts",
           "dynamic": false
         }
       ]
@@ -56493,564 +55044,6 @@
         }
       ]
     },
-    "tests/unit/verbs/invariants/add.test.ts": {
-      "file": "tests/unit/verbs/invariants/add.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleAdd — T8 validate + dry-run",
-          "name": "handleAdd_ValidEntry_DryRunReturnsRenderedDiff",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T8 validate + dry-run",
-          "name": "handleAdd_DryRunDefault_NoWrite",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T8 validate + dry-run",
-          "name": "handleAdd_CheckModeWithExecField_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T8 validate + dry-run",
-          "name": "handleAdd_UnknownLeafKind_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "allocateNextId — T9 pure helper",
-          "name": "allocateNextId_EmptyNamespace_StartsAtOne",
-          "dynamic": false
-        },
-        {
-          "suite": "allocateNextId — T9 pure helper",
-          "name": "allocateNextId_NextFreeInNamespace",
-          "dynamic": false
-        },
-        {
-          "suite": "allocateNextId — T9 pure helper",
-          "name": "allocateNextId_IgnoresOtherNamespaces",
-          "dynamic": false
-        },
-        {
-          "suite": "allocateNextId — T9 pure helper",
-          "name": "allocateNextId_HandlesGaps_UsesMaxPlusOne",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_Commit_AppendsEntryToCatalog",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_AutoId_NextFreeInNamespace",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_Commit_EmitsInvariantAuthoredAndCatalogRegistered",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_Commit_AlreadyRegisteredCatalog_NoCatalogRegisteredEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_Commit_NonSequenceInvariantsNode_RefusesStructurally",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_DevTier_UsesInvNamespace",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_DevTier_NonExarchosRepo_BlockedAsReserved",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_Commit_PreservesMarkdownBodyAndFrontmatterComments",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAdd — T9 commit",
-          "name": "handleAdd_Commit_BareYamlCatalog_StillWorks",
-          "dynamic": false
-        },
-        {
-          "suite": "appendEntryToCatalog — #1487 helper unit tests",
-          "name": "appendEntryToCatalog_Fenced_PreservesBodyCommentAndAppends",
-          "dynamic": false
-        },
-        {
-          "suite": "appendEntryToCatalog — #1487 helper unit tests",
-          "name": "appendEntryToCatalog_FrontmatterOnly_NoBody_RoundTripsClean",
-          "dynamic": false
-        },
-        {
-          "suite": "appendEntryToCatalog — #1487 helper unit tests",
-          "name": "appendEntryToCatalog_BareYaml_NoFenceAdded",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/invariants/amend.test.ts": {
-      "file": "tests/unit/verbs/invariants/amend.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleAmend — dryRun (INV-5c default)",
-          "name": "handleAmend_DryRun_RendersDiffAndWritesNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — dryRun (INV-5c default)",
-          "name": "handleAmend_DryRunIsTheDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — identity and un-named fields survive",
-          "name": "handleAmend_Commit_UnnamedFieldsSurviveVerbatim",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — identity and un-named fields survive",
-          "name": "handleAmend_Commit_IdentityIsPreserved",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — identity and un-named fields survive",
-          "name": "handleAmend_Commit_OtherEntriesBodyAndCommentsSurvive",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — identity and un-named fields survive",
-          "name": "handleAmend_Commit_ReplacesNamedFieldWholesale",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — the amendment is auditable",
-          "name": "handleAmend_Commit_EmitsInvariantAmendedNamingChangedFields",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — the amendment is auditable",
-          "name": "handleAmend_Commit_EventStoreFailure_DoesNotFailTheWrite",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — refusals",
-          "name": "handleAmend_UnknownId_FailsWithResolvedTargets",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — refusals",
-          "name": "handleAmend_PatchCarriesId_FailsAsImmutable",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — refusals",
-          "name": "handleAmend_EmptyPatch_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — refusals",
-          "name": "handleAmend_PatchViolatesSchema_FailsWithCarrierShape",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — refusals",
-          "name": "handleAmend_EnforcementDslRejectsExecutableEscape",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — refusals",
-          "name": "handleAmend_CatalogMissing_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — refusals",
-          "name": "handleAmend_DevTierOutsideExarchos_FailsReservedTier",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — non-empty denominator (DR-24)",
-          "name": "handleAmend_ZeroResolvedEntries_FailsRatherThanReportingNotFound",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — non-empty denominator (DR-24)",
-          "name": "handleAmend_UnresolvableEntryList_Refuses",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — non-empty denominator (DR-24)",
-          "name": "Amend_CatalogVanishesBetweenExistsAndRead_ReturnsCodedEnvelope",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — the catalog write returns an envelope, never throws",
-          "name": "handleAmend_CatalogWriteThrows_ReturnsCodedEnvelope",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — the catalog write returns an envelope, never throws",
-          "name": "handleAmend_CatalogWriteThrows_DoesNotReject",
-          "dynamic": false
-        },
-        {
-          "suite": "handleAmend — round-trip: the reader accepts what the writer wrote",
-          "name": "handleAmend_Commit_AmendedCatalogStillLoadsThroughTheLoader",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/invariants/catalog-splice.test.ts": {
-      "file": "tests/unit/verbs/invariants/catalog-splice.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "invariants_amend — the write is a splice, proven on raw text (DR-3)",
-          "name": "handleAmend_OneField_LeavesEveryOtherByteOfTheFileIdentical",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — the write is a splice, proven on raw text (DR-3)",
-          "name": "handleAmend_AmendingOneEntry_LeavesItsSiblingsByteIdentical: $id",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — the write is a splice, proven on raw text (DR-3)",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "invariants_amend — the write is a splice, proven on raw text (DR-3)",
-          "name": "handleAmend_AmendingTheLastEntry_AddsNoBlankLineBeforeTheClosingFence",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — the write is a splice, proven on raw text (DR-3)",
-          "name": "handleAmend_PatchToTheSameValue_LeavesTheFileByteIdentical",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — the catalog digest moves for the amendment and nothing else",
-          "name": "handleAmend_WordingChange_MovesTheAuthorityDigest",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — the catalog digest moves for the amendment and nothing else",
-          "name": "handleAmend_RestoringTheAmendedEntrysBytes_RestoresTheOriginalDigest",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — the dry-run diff names the lines the commit writes",
-          "name": "handleAmend_DryRunDiff_MatchesTheCommittedRegionLineForLine",
-          "dynamic": false
-        },
-        {
-          "suite": "locateCatalogEntry — a locate that matches nothing REFUSES",
-          "name": "locateCatalogEntry_EveryEntry_ResolvesToANonEmptySpanOfItsOwnLines",
-          "dynamic": false
-        },
-        {
-          "suite": "locateCatalogEntry — a locate that matches nothing REFUSES",
-          "name": "locateCatalogEntry_ZeroEntries_RefusesRatherThanReplacingNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "locateCatalogEntry — a locate that matches nothing REFUSES",
-          "name": "locateCatalogEntry_IdAbsent_RefusesRatherThanWritingTheFileBackUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "locateCatalogEntry — a locate that matches nothing REFUSES",
-          "name": "locateCatalogEntry_AliasedEntry_RefusesEvenThoughItsIdIsReadable",
-          "dynamic": false
-        },
-        {
-          "suite": "locateCatalogEntry — a locate that matches nothing REFUSES",
-          "name": "locateCatalogEntry_InvariantsIsNotASequence_Refuses",
-          "dynamic": false
-        },
-        {
-          "suite": "locateCatalogEntry — a locate that matches nothing REFUSES",
-          "name": "locateCatalogEntry_UnparseableFrontmatter_Refuses",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — a write that would resolve zero entries fails",
-          "name": "handleAmend_AliasedEntry_FailsWithoutWriting",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — a write that would resolve zero entries fails",
-          "name": "handleAmend_EmptyCatalog_FailsWithoutWriting",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — a CRLF checkout round-trips without corruption",
-          "name": "CatalogSplice_CrlfCatalog_MatchesTheLfWriteExactly",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_amend — the fence bytes survive shapes a rebuild normalises",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        }
-      ]
-    },
-    "tests/unit/verbs/invariants/exarchos-yml-writer.test.ts": {
-      "file": "tests/unit/verbs/invariants/exarchos-yml-writer.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "wireCatalogRegistration",
-          "name": "WireCatalog_UnregisteredPath_AppendsRegistration",
-          "dynamic": false
-        },
-        {
-          "suite": "wireCatalogRegistration",
-          "name": "WireCatalog_NoConfigFile_CreatesIt",
-          "dynamic": false
-        },
-        {
-          "suite": "wireCatalogRegistration",
-          "name": "WireCatalog_AlreadyRegistered_NoChange",
-          "dynamic": false
-        },
-        {
-          "suite": "wireCatalogRegistration",
-          "name": "WireCatalog_AlreadyRegisteredAsBareString_NoChange",
-          "dynamic": false
-        },
-        {
-          "suite": "wireCatalogRegistration",
-          "name": "WireCatalog_NonSequenceCatalogsNode_WrapsAndAppends",
-          "dynamic": false
-        },
-        {
-          "suite": "wireCatalogRegistration",
-          "name": "WireCatalog_PreservesComments",
-          "dynamic": false
-        },
-        {
-          "suite": "wireCatalogRegistration",
-          "name": "WireCatalog_SamePathDifferentTier_UpgradesInPlace",
-          "dynamic": false
-        },
-        {
-          "suite": "wireCatalogRegistration",
-          "name": "WireCatalog_SamePathSameTier_NoOp",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/invariants/id-uniqueness.test.ts": {
-      "file": "tests/unit/verbs/invariants/id-uniqueness.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "DR-24 kill fixture — colliding explicit id must fail at WRITE time",
-          "name": "handleAdd_ExplicitIdCollidesWithRealDevCatalog_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-24 kill fixture — colliding explicit id must fail at WRITE time",
-          "name": "handleAdd_ExplicitIdCollides_FailsOnDryRunToo",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-24 kill fixture — colliding explicit id must fail at WRITE time",
-          "name": "handleAdd_ExplicitIdIsFree_StillSucceeds",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-24 kill fixture — colliding explicit id must fail at WRITE time",
-          "name": "handleAdd_CollisionRejected_CatalogStillLoads",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-6 — the writer derives its verdict from the LOADER rule",
-          "name": "ReaderAndWriterAgree: $name",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-6 — the writer derives its verdict from the LOADER rule",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "DR-6 — the writer derives its verdict from the LOADER rule",
-          "name": "LoaderRule_IsTheSingleAuthority_WriterHasNoSecondCopy",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-6 — the writer derives its verdict from the LOADER rule",
-          "name": "LoaderRule_RejectionMessage_IsUnchangedFromBeforeExtraction",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-24 non-empty denominator — an unresolved id list must not read as \"no collisions\"",
-          "name": "readCatalogIds_Unresolvable_Fails: $name",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-24 non-empty denominator — an unresolved id list must not read as \"no collisions\"",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "DR-24 non-empty denominator — an unresolved id list must not read as \"no collisions\"",
-          "name": "readCatalogIds_ResolvableButEmpty_Resolves",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-24 non-empty denominator — an unresolved id list must not read as \"no collisions\"",
-          "name": "handleAdd_UnresolvableDenominator_Refuses: $name",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-24 non-empty denominator — an unresolved id list must not read as \"no collisions\"",
-          "name": "<dynamic-case-3>",
-          "dynamic": true
-        }
-      ]
-    },
-    "tests/unit/verbs/invariants/parity.test.ts": {
-      "file": "tests/unit/verbs/invariants/parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "invariants_scaffold + invariants_add CLI↔MCP parity (INV-2)",
-          "name": "InvariantsScaffold_Parity_CliEqualsMcp",
-          "dynamic": false
-        },
-        {
-          "suite": "invariants_scaffold + invariants_add CLI↔MCP parity (INV-2)",
-          "name": "InvariantsAdd_Parity_CliEqualsMcp",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/invariants/reserved-tier-guard.test.ts": {
-      "file": "tests/unit/verbs/invariants/reserved-tier-guard.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "isExarchosRepo",
-          "name": "isExarchosRepo_ExarchosPackageName_True",
-          "dynamic": false
-        },
-        {
-          "suite": "isExarchosRepo",
-          "name": "isExarchosRepo_ConsumerPackageName_False",
-          "dynamic": false
-        },
-        {
-          "suite": "isExarchosRepo",
-          "name": "isExarchosRepo_MissingPackageJson_False",
-          "dynamic": false
-        },
-        {
-          "suite": "isExarchosRepo",
-          "name": "isExarchosRepo_UnparseablePackageJson_False",
-          "dynamic": false
-        },
-        {
-          "suite": "assertDevTierAllowed",
-          "name": "assertDevTierAllowed_UserTier_AllowsRegardlessOfRepo",
-          "dynamic": false
-        },
-        {
-          "suite": "assertDevTierAllowed",
-          "name": "assertDevTierAllowed_UndefinedTier_Allows",
-          "dynamic": false
-        },
-        {
-          "suite": "assertDevTierAllowed",
-          "name": "assertDevTierAllowed_DevTierInExarchosRepo_Allows",
-          "dynamic": false
-        },
-        {
-          "suite": "assertDevTierAllowed",
-          "name": "assertDevTierAllowed_DevTierInConsumerRepo_Blocks",
-          "dynamic": false
-        },
-        {
-          "suite": "assertDevTierAllowed",
-          "name": "assertDevTierAllowed_DevTierMissingPackageJson_Blocks",
-          "dynamic": false
-        },
-        {
-          "suite": "assertDevTierAllowed",
-          "name": "assertDevTierAllowed_DevTierWithOverride_Allows",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/invariants/scaffold.test.ts": {
-      "file": "tests/unit/verbs/invariants/scaffold.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleScaffold",
-          "name": "handleScaffold_NewCatalog_WritesStarterFile",
-          "dynamic": false
-        },
-        {
-          "suite": "handleScaffold",
-          "name": "handleScaffold_ExistingFile_NoOverwrite",
-          "dynamic": false
-        },
-        {
-          "suite": "handleScaffold",
-          "name": "handleScaffold_RegistersInExarchosYml",
-          "dynamic": false
-        },
-        {
-          "suite": "handleScaffold",
-          "name": "handleScaffold_AlreadyRegistered_RegistrationIdempotent",
-          "dynamic": false
-        },
-        {
-          "suite": "handleScaffold",
-          "name": "handleScaffold_SuccessEnvelope_PublishesNextActions",
-          "dynamic": false
-        },
-        {
-          "suite": "renderStarterCatalog → loadInvariants round-trip (#1487)",
-          "name": "renderStarterCatalog_%s_ParsesViaLoadInvariantsWithoutThrowing",
-          "dynamic": false
-        },
-        {
-          "suite": "renderStarterCatalog → loadInvariants round-trip (#1487)",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "handleScaffold reserved-tier guard (#1489)",
-          "name": "handleScaffold_DevTier_NonExarchosRepo_BlockedAsReserved",
-          "dynamic": false
-        },
-        {
-          "suite": "handleScaffold reserved-tier guard (#1489)",
-          "name": "handleScaffold_DevTier_ExarchosRepo_Allows",
-          "dynamic": false
-        },
-        {
-          "suite": "handleScaffold reserved-tier guard (#1489)",
-          "name": "handleScaffold_DevTier_WithOverride_Allows",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/ladder-gate-evidence.test.ts": {
       "file": "tests/unit/verbs/ladder-gate-evidence.test.ts",
       "runner": "vitest:root",
@@ -57468,26 +55461,10 @@
         }
       ]
     },
-    "tests/unit/verbs/parity.test.ts": {
-      "file": "tests/unit/verbs/parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "exarchos_orchestrate CLI-vs-MCP parity",
-          "name": "OrchestrateParity_TaskClaim_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/phase-gate-evidence.test.ts": {
       "file": "tests/unit/verbs/phase-gate-evidence.test.ts",
       "runner": "vitest:root",
       "cases": [
-        {
-          "suite": "migrated phase gate durable evidence",
-          "name": "PrepareSynthesis_WorkflowPredatingThePhaseAttemptStamp_IsNotWedged",
-          "dynamic": false
-        },
         {
           "suite": "migrated phase gate durable evidence",
           "name": "ReviewVerdict_CompatibleCarrier_AddsPhaseAttemptEvidence",
@@ -57495,33 +55472,7 @@
         },
         {
           "suite": "migrated phase gate durable evidence",
-          "name": "PrepareSynthesis_CompatibleBlockedCarrier_AddsPhaseAttemptEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "migrated phase gate durable evidence",
           "name": "PhaseGate_EvidenceAppendFailure_BlocksSuccess",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/prepare-synthesis.production-path.test.ts": {
-      "file": "tests/unit/verbs/prepare-synthesis.production-path.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "prepare_synthesis production path (DR-8 / #1756)",
-          "name": "ProductionPath_DispatchWithRepoRoot_EveryLegRunsAgainstThatRoot",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_synthesis production path (DR-8 / #1756)",
-          "name": "ProductionPath_DispatchWithoutRepoRoot_RefusedBeforeAnyLegSpawns",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_synthesis production path (DR-8 / #1756)",
-          "name": "ActionSchema_DeclaresRepoRoot_AsRequiredString",
           "dynamic": false
         }
       ]
@@ -58374,6 +56325,117 @@
         }
       ]
     },
+    "tests/unit/verbs/prepare/task-risk.test.ts": {
+      "file": "tests/unit/verbs/prepare/task-risk.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "deriveRiskTier — high rules",
+          "name": "DeriveRiskTier_AcceptanceTestLayer_ReturnsHigh",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — high rules",
+          "name": "DeriveRiskTier_BlockedByAtLeastTwo_ReturnsHigh",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — high rules",
+          "name": "DeriveRiskTier_ThreeOrMoreFiles_ReturnsHigh",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — high rules",
+          "name": "DeriveRiskTier_SchemaContractGlobHit_ReturnsHigh",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — high rules",
+          "name": "DeriveRiskTier_HighRiskGlobsExported_NonEmpty",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — low / medium / override",
+          "name": "DeriveRiskTier_SchemaArtifacts_ReturnHigh",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — low / medium / override",
+          "name": "DeriveRiskTier_DocConfigRenameOnlyFiles_ReturnsLow",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — low / medium / override",
+          "name": "DeriveRiskTier_SingleModuleBehavior_DefaultsMedium",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — low / medium / override",
+          "name": "DeriveRiskTier_NoFilesNoSignals_DefaultsMedium",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — low / medium / override",
+          "name": "DeriveRiskTier_MixedLowAndUnknownFiles_ResolvesMedium",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — low / medium / override",
+          "name": "DeriveRiskTier_ExplicitPlannerValue_WinsOverDerivation",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — low / medium / override",
+          "name": "DeriveRiskTier_LowRiskGlobsExported_NonEmpty",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveRiskTier — low / medium / override",
+          "name": "DeriveRiskTier_Property_AlwaysValidTierAndOverrideWins",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveBoundaryTouching",
+          "name": "DeriveBoundaryTouching_IntegrationOrAcceptanceTestLayer_ReturnsTrue",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveBoundaryTouching",
+          "name": "DeriveBoundaryTouching_UnitOrPropertyTestLayer_NotBoundaryByLayer",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveBoundaryTouching",
+          "name": "DeriveBoundaryTouching_IOAdapterGlobHit_ReturnsTrue",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveBoundaryTouching",
+          "name": "DeriveBoundaryTouching_SchemaArtifactInScope_ReturnsTrue",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveBoundaryTouching",
+          "name": "DeriveBoundaryTouching_LowBlastSchemaAdapterEdit_TagIndependentOfRiskTier",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveBoundaryTouching",
+          "name": "DeriveBoundaryTouching_PlainSourceEdit_ReturnsFalse",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveBoundaryTouching",
+          "name": "DeriveBoundaryTouching_ExplicitOverride_Wins",
+          "dynamic": false
+        },
+        {
+          "suite": "deriveBoundaryTouching",
+          "name": "DeriveBoundaryTouching_BoundaryGlobsExported_NonEmpty",
+          "dynamic": false
+        }
+      ]
+    },
     "tests/unit/verbs/pure/gate-preflight.test.ts": {
       "file": "tests/unit/verbs/pure/gate-preflight.test.ts",
       "runner": "vitest:root",
@@ -58708,57 +56770,6 @@
         }
       ]
     },
-    "tests/unit/verbs/reconcile-state.test.ts": {
-      "file": "tests/unit/verbs/reconcile-state.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleReconcileState",
-          "name": "AllChecksPassing_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReconcileState",
-          "name": "StateFileNotFound_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReconcileState",
-          "name": "InvalidJsonInStateFile_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReconcileState",
-          "name": "InvalidPhaseForWorkflowType_ReturnsNotPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReconcileState",
-          "name": "MissingGitBranches_ReturnsNotPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReconcileState",
-          "name": "MissingWorktrees_ReturnsNotPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReconcileState",
-          "name": "InProgressTaskWithoutBranch_ReturnsNotPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReconcileState",
-          "name": "NoTasks_PassesBranchAndConsistencyChecks",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReconcileState",
-          "name": "UnknownWorkflowType_FailsPhaseCheckWithError",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/resolve-state.test.ts": {
       "file": "tests/unit/verbs/resolve-state.test.ts",
       "runner": "vitest:root",
@@ -58917,62 +56928,6 @@
         {
           "suite": "escalation-policy (DR-3, #1595) > DivergenceGuard_EscalationDefaults_MatchSdkRepeatUntilSemantics",
           "name": "escalates in EXACTLY the contract awaitApproval triggers, auto-fixing otherwise",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/review/investigation-timer.test.ts": {
-      "file": "tests/unit/verbs/review/investigation-timer.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "handleInvestigationTimer_WithinBudget_ReturnsContinue",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "handleInvestigationTimer_ExceededBudget_ReturnsEscalate",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "handleInvestigationTimer_ReadsFromStateFile",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "FilelessMcpOnly_ResolvesStartedAtFromEventStore",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "handleInvestigationTimer_DefaultBudget15Minutes",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "handleInvestigationTimer_MissingStartedAt_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "MissingStateFile_NoFallback_ReturnsFileNotFound",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "MalformedStateFile_ReturnsParseError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "handleInvestigationTimer_InvalidTimestamp_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleInvestigationTimer",
-          "name": "handleInvestigationTimer_ReportContainsMarkdown",
           "dynamic": false
         }
       ]
@@ -59195,92 +57150,6 @@
         {
           "suite": "handleReviewVerdict > bounded fix-loop escalation",
           "name": "SpecReview_Approved_NoEscalationFields",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/review/select-debug-track.test.ts": {
-      "file": "tests/unit/verbs/review/select-debug-track.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleSelectDebugTrack > decision tree",
-          "name": "handleSelectDebugTrack_CriticalKnown_ReturnsHotfix",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > decision tree",
-          "name": "handleSelectDebugTrack_CriticalUnknown_ReturnsThorough",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > decision tree",
-          "name": "handleSelectDebugTrack_HighKnown_ReturnsHotfix",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > decision tree",
-          "name": "handleSelectDebugTrack_HighUnknown_ReturnsThorough",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > decision tree",
-          "name": "handleSelectDebugTrack_MediumAny_ReturnsThorough",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > decision tree",
-          "name": "handleSelectDebugTrack_LowAny_ReturnsThorough",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > string rootCauseKnown normalization",
-          "name": "handleSelectDebugTrack_YesString_TreatedAsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > string rootCauseKnown normalization",
-          "name": "handleSelectDebugTrack_NoString_TreatedAsFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > validation",
-          "name": "handleSelectDebugTrack_InvalidUrgency_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > validation",
-          "name": "handleSelectDebugTrack_MissingArgs_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > state file",
-          "name": "handleSelectDebugTrack_ReadsFromStateFile_ExtractsFields",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > state file",
-          "name": "handleSelectDebugTrack_StateFileNotFound_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > state file",
-          "name": "handleSelectDebugTrack_StateFileOutsideStateDir_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > state file",
-          "name": "FilelessMcpOnly_ResolvesUrgencyAndRootCauseFromEventStore",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > state file",
-          "name": "handleSelectDebugTrack_StateFileFallbackForMissingRootCause",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSelectDebugTrack > report format",
-          "name": "handleSelectDebugTrack_ReportContainsMarkdown",
           "dynamic": false
         }
       ]
@@ -60853,66 +58722,6 @@
           "dynamic": false
         },
         {
-          "suite": "handleStackPlace",
-          "name": "valid position emits stack event",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "with prUrl includes it in event data",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "success returns EventAck with only streamId, sequence, type keys",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "missing streamId returns error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "missing taskId returns error",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "status after place reflects new position",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "multiple places accumulate positions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "negative position returns INVALID_INPUT",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "float position returns INVALID_INPUT",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "NaN position returns INVALID_INPUT",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "without optional branch and prUrl includes only required fields",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackPlace",
-          "name": "when store.append() throws returns PLACE_FAILED",
-          "dynamic": false
-        },
-        {
           "suite": "handleStackStatus error path",
           "name": "when store.query() throws returns STATUS_FAILED",
           "dynamic": false
@@ -60950,11 +58759,6 @@
         {
           "suite": "handleStackStatus CQRS rewire",
           "name": "handleStackStatus_NoStreamId_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "stack handlers shared EventStore",
-          "name": "both handlers share the same EventStore via the injected store",
           "dynamic": false
         }
       ]
@@ -61130,2088 +58934,10 @@
         }
       ]
     },
-    "tests/unit/verbs/tasks/discover-bridge.test.ts": {
-      "file": "tests/unit/verbs/tasks/discover-bridge.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleDiscoverBridge (DR-7, task 018)",
-          "name": "DiscoverBridge_NoAuthorConfirm_NoSilentSpawn",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDiscoverBridge (DR-7, task 018)",
-          "name": "DiscoverBridge_CorrelationId_StitchesReportToSpec",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDiscoverBridge (DR-7, task 018)",
-          "name": "DiscoverBridge_Confirmed_DeterministicCorrelationId",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDiscoverBridge (DR-7, task 018)",
-          "name": "DiscoverBridge_MissingArtifact_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDiscoverBridge (DR-7, task 018)",
-          "name": "DiscoverBridge_ConfirmedNoEventStore_DegradesToLinkage",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/extract-fix-tasks.test.ts": {
-      "file": "tests/unit/verbs/tasks/extract-fix-tasks.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "extracts fix tasks from state file reviews",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "uses external review report when provided",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "returns empty array when no findings exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "returns error when state file not found",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "returns error when state file contains invalid JSON",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "returns error when multiple worktrees exist with findings",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "maps findings to single worktree when only one exists",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "generates zero-padded fix task IDs",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "defaults severity to MEDIUM when not provided",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "defaults line to null when not provided",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "returns error when review report not found",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "returns error when review report contains invalid JSON",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "FilelessMcpOnly_ResolvesFindingsFromEventStore",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "BothProvided_MalformedStateFile_SurfacesParseError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractFixTasks",
-          "name": "BothProvided_MissingStateFile_FallsBackToEventStore",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/extract-intent.test.ts": {
-      "file": "tests/unit/verbs/tasks/extract-intent.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "extract-intent (DR-1 #1593)",
-          "name": "ExtractIntent_DiffDerivedFloor_WritesArtifactsIntent",
-          "dynamic": false
-        },
-        {
-          "suite": "extract-intent (DR-1 #1593)",
-          "name": "ExtractIntent_TranscriptPresent_EnrichesIntent",
-          "dynamic": false
-        },
-        {
-          "suite": "extract-intent (DR-1 #1593)",
-          "name": "ExtractIntent_WorkflowAgnostic_NoTypeBranch",
-          "dynamic": false
-        },
-        {
-          "suite": "extract-intent (DR-1 #1593)",
-          "name": "ExtractIntent_PersistWithoutWorkflow_FailsSoft",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/extract-task.test.ts": {
-      "file": "tests/unit/verbs/tasks/extract-task.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleExtractTask",
-          "name": "returns error when planPath is empty",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractTask",
-          "name": "returns error when taskId is empty",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractTask",
-          "name": "returns error when plan file does not exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractTask",
-          "name": "extracts correct task section for valid taskId",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractTask",
-          "name": "returns error with available tasks when taskId not found",
-          "dynamic": false
-        },
-        {
-          "suite": "handleExtractTask",
-          "name": "handles various header formats",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/finalize-oneshot.test.ts": {
-      "file": "tests/unit/verbs/tasks/finalize-oneshot.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_policyAlways_transitionsToSynthesize",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_policyNever_transitionsToCompleted",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_onRequestWithEvent_transitionsToSynthesize",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_onRequestNoEvent_transitionsToCompleted",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_defaultsToOnRequestWhenPolicyMissing",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_rejectsNonOneshotWorkflow",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_rejectsFromWrongPhase",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_rejectsMissingState",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_rejectsMissingFeatureId",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_policyAlwaysOverridesEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handleFinalizeOneshot",
-          "name": "handleFinalizeOneshot_policyNeverOverridesEvent",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/oneshot-state.test.ts": {
-      "file": "tests/unit/verbs/tasks/oneshot-state.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "resolveOneshotState (shared oneshot validation, DR-10)",
-          "name": "ResolveOneshotState_ValidOneshot_ReturnsOk",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveOneshotState (shared oneshot validation, DR-10)",
-          "name": "ResolveOneshotState_NonOneshot_ReturnsInvalidWorkflowTypeWithActionLabel",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveOneshotState (shared oneshot validation, DR-10)",
-          "name": "ResolveOneshotState_EmptyProjection_ReturnsStateNotFound",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveOneshotState (shared oneshot validation, DR-10)",
-          "name": "ResolveOneshotState_EventStoreError_TranslatesToStateNotFound",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/parse-task-stamps.test.ts": {
-      "file": "tests/unit/verbs/tasks/parse-task-stamps.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_HighBoundarySingleLine_LiftsBothStamps",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_RiskTierOnly_LeavesBoundaryUndefined",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_CamelCaseSpelling_Parsed",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_ThreeHashHeader_AlsoParsed",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_ExplicitBoundaryFalse_CapturedAsFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_TestLayerStamp_Parsed",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_BulletFileList_ExtractedViaProductionExtractor",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_MalformedTierValue_FallsThroughToUndefined",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_SectionHeaderEndsBlock_StampsDoNotBleed",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_TasksSectionHeader_NotParsedAsTask",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskStamps",
-          "name": "ParseTaskStamps_MultipleTasks_EachBlockScopedIndependently",
-          "dynamic": false
-        },
-        {
-          "suite": "stampForTask",
-          "name": "StampForTask_CanonicalIdMatch_MatchesAcrossSpellings",
-          "dynamic": false
-        },
-        {
-          "suite": "stampForTask",
-          "name": "StampForTask_UnknownId_ReturnsUndefined",
-          "dynamic": false
-        },
-        {
-          "suite": "extractDependencies",
-          "name": "extractDependencies_ThyphenIdFormat_ReturnsTIds",
-          "dynamic": false
-        },
-        {
-          "suite": "extractDependencies",
-          "name": "extractDependencies_NoHyphenIdFormat_ReturnsTIds",
-          "dynamic": false
-        },
-        {
-          "suite": "extractDependencies",
-          "name": "extractDependencies_NarrativeContainsRollup24h_DoesNotExtract24",
-          "dynamic": false
-        },
-        {
-          "suite": "extractDependencies",
-          "name": "extractDependencies_NoTIdsAtAll_ReturnsEmptyArray",
-          "dynamic": false
-        },
-        {
-          "suite": "extractDependencies",
-          "name": "extractDependencies_DigitsInOtherLines_NotExtracted",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "extractFiles_DottedIdentifierLikeFieldName_NotMatched",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "extractFiles_FourHashSubHeaderTerminatesScan_NoLeak",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "extractFiles_KnownExtension_Matched",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "extractFiles_UnknownExtension_NotMatched",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "extractFiles_InlineFilesHeader_CapturesPathOnSameLine",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "extractFiles_InlineFilesHeader_MultiplePaths_AllCaptured",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "ExtractFiles_ExplicitFilesNone_ReturnsEmptyAndSkipsFallback",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "ExtractFiles_NoFilesSection_FallsBackToWholeBlockInference",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/dispatch-guard.test.ts": {
-      "file": "tests/unit/verbs/team/dispatch-guard.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "validateBranchAncestry",
-          "name": "validateBranchAncestry_AncestorPresent_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "validateBranchAncestry",
-          "name": "validateBranchAncestry_AncestorMissing_ReturnsBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "validateBranchAncestry",
-          "name": "validateBranchAncestry_GitCommandFails_ReturnsGitError",
-          "dynamic": false
-        },
-        {
-          "suite": "validateBranchAncestry",
-          "name": "validateBranchAncestry_EmptyUpstream_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "assertMainWorktree",
-          "name": "assertMainWorktree_MainWorktree_ReturnsIsMainTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "assertMainWorktree",
-          "name": "assertMainWorktree_SubagentWorktree_ReturnsIsMainFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "assertMainWorktree",
-          "name": "assertMainWorktree_CustomPath_UsesProvidedPath",
-          "dynamic": false
-        },
-        {
-          "suite": "getCurrentBranch",
-          "name": "getCurrentBranch_OnFeatureBranch_ReturnsBranchName",
-          "dynamic": false
-        },
-        {
-          "suite": "getCurrentBranch",
-          "name": "getCurrentBranch_GitCommandFails_ReturnsNull",
-          "dynamic": false
-        },
-        {
-          "suite": "getCurrentBranch",
-          "name": "getCurrentBranch_DetachedHead_ReturnsNull",
-          "dynamic": false
-        },
-        {
-          "suite": "getCurrentBranch",
-          "name": "getCurrentBranch_EmptyOutput_ReturnsNull",
-          "dynamic": false
-        },
-        {
-          "suite": "assertCurrentBranchNotProtected",
-          "name": "assertCurrentBranchNotProtected_OnMain_ReturnsBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "assertCurrentBranchNotProtected",
-          "name": "assertCurrentBranchNotProtected_OnMaster_ReturnsBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "assertCurrentBranchNotProtected",
-          "name": "assertCurrentBranchNotProtected_OnFeatureBranch_ReturnsNotBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "assertCurrentBranchNotProtected",
-          "name": "assertCurrentBranchNotProtected_OnNullBranch_ReturnsNotBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "assertCurrentBranchNotProtected",
-          "name": "assertCurrentBranchNotProtected_OnMain_IncludesRemediationHint",
-          "dynamic": false
-        },
-        {
-          "suite": "constrained dispatch reads",
-          "name": "ReadObservedBranch_BranchDetachedAbsentAndRefused_GiveClosedOutcomes",
-          "dynamic": false
-        },
-        {
-          "suite": "constrained dispatch reads",
-          "name": "ValidateObservedAncestry_AncestorMissingAndUnreadable_GiveClosedOutcomes",
-          "dynamic": false
-        },
-        {
-          "suite": "probeStashAndEmit",
-          "name": "DispatchGuard_StashObservedInWorktree_EmitsStashDetected",
-          "dynamic": false
-        },
-        {
-          "suite": "probeStashAndEmit",
-          "name": "DispatchGuard_NoStashInWorktree_DoesNotEmit",
-          "dynamic": false
-        },
-        {
-          "suite": "probeStashAndEmit",
-          "name": "DispatchGuard_UnreadableStashRead_DoesNotEmit",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prepare-delegation-scope.test.ts": {
-      "file": "tests/unit/verbs/team/prepare-delegation-scope.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "PrepareDelegation_AServerOnMainAndARepoRootOnAFeatureWorktree_IsNotBlockedAsProtected",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "PrepareDelegation_AServerOnAFeatureWorktreeAndARepoRootOnMain_IsBlockedAsProtected",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "PrepareDelegation_TheAncestryPreflight_ReadsRepoRoot",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "PrepareDelegation_TheStashProbe_ReadsRepoRoot",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "PrepareDelegation_NoRepoRoot_KeepsTheServerDirectoryAndWarns",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "PrepareDelegation_ARelativePlanPath_ResolvesAgainstRepoRoot",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "applies typed stamps by exact id through the delegation handler",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "refuses malformed and unsound typed plans before announcing tasks or passing coverage",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "keeps the heuristic fallback when the plan file cannot be read",
-          "dynamic": false
-        },
-        {
-          "suite": "prepare_delegation reads the repository of the caller",
-          "name": "PrepareDelegation_ARelativeRepoRoot_IsRefusedAndRecordsNothing",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prepare-delegation.integration.test.ts": {
-      "file": "tests/unit/verbs/team/prepare-delegation.integration.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handlePrepareDelegation — event persistence (integration)",
-          "name": "persists preflight.blocked to the injected EventStore when branch is protected",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation — event persistence (integration)",
-          "name": "event persists to disk and is readable by a second EventStore instance",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation — event persistence (integration)",
-          "name": "preflight.blocked persists when dispatched via handleOrchestrate with DispatchContext",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation — event persistence (integration)",
-          "name": "preflight.blocked is visible the moment handleOrchestrate returns (no flush)",
-          "dynamic": false
-        },
-        {
-          "suite": "HandleOrchestrate_PrepareDelegation_StampsRiskTierBoundaryAndVerificationSequence",
-          "name": "stamps riskTier, boundaryTouching, and an ordered verificationSequence per task",
-          "dynamic": false
-        },
-        {
-          "suite": "HandleOrchestrate_PrepareDelegation_StampsRiskTierBoundaryAndVerificationSequence",
-          "name": "PrepareDelegation_ClassifiedTask_CarriesPolicySequenceOnDelegationRecord",
-          "dynamic": false
-        },
-        {
-          "suite": "HandleOrchestrate_PrepareDelegation_PersistsWorkflowRiskTier (DR-2)",
-          "name": "persists state.riskTier=high for a high-tier wave, and the high-tier roster requires only review",
-          "dynamic": false
-        },
-        {
-          "suite": "HandleOrchestrate_PrepareDelegation_PersistsWorkflowRiskTier (DR-2)",
-          "name": "re-raised tier survives high → medium → high (no value-keyed dedup — RVC-R9)",
-          "dynamic": false
-        },
-        {
-          "suite": "HandleOrchestrate_PrepareDelegation_PersistsWorkflowRiskTier (DR-2)",
-          "name": "an explicit caller riskTier override wins over the derived value end-to-end",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prepare-delegation.stamp.test.ts": {
-      "file": "tests/unit/verbs/team/prepare-delegation.stamp.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "#1636 registered schema retains per-task stamps",
-          "name": "RegisteredSchema_TaskWithStamps_FieldsSurviveParse",
-          "dynamic": false
-        },
-        {
-          "suite": "#1636 registered schema retains per-task stamps",
-          "name": "RegisteredSchema_UnknownTaskField_StillStripped",
-          "dynamic": false
-        },
-        {
-          "suite": "#1636 registered schema retains per-task stamps",
-          "name": "RegisteredSchema_PlanPath_Accepted",
-          "dynamic": false
-        },
-        {
-          "suite": "#1636 registered schema retains per-task stamps",
-          "name": "RegisteredSchema_BadRiskTier_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "#1636 applyPlanStamps lifts markdown stamps onto bare tasks",
-          "name": "ApplyPlanStamps_HighBoundaryStamp_ClassifiesHighBoundaryIntegration",
-          "dynamic": false
-        },
-        {
-          "suite": "#1636 applyPlanStamps lifts markdown stamps onto bare tasks",
-          "name": "ApplyPlanStamps_ExplicitCallerField_WinsOverStamp",
-          "dynamic": false
-        },
-        {
-          "suite": "#1636 applyPlanStamps lifts markdown stamps onto bare tasks",
-          "name": "ApplyPlanStamps_HeuristicDisagreesWithStamp_EmitsAdvisory",
-          "dynamic": false
-        },
-        {
-          "suite": "#1636 applyPlanStamps lifts markdown stamps onto bare tasks",
-          "name": "ApplyPlanStamps_StampAgreesWithHeuristic_NoAdvisory",
-          "dynamic": false
-        },
-        {
-          "suite": "#1636 applyPlanStamps lifts markdown stamps onto bare tasks",
-          "name": "ApplyPlanStamps_UnmatchedTask_PassesThroughUnchanged",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prepare-delegation.test.ts": {
-      "file": "tests/unit/verbs/team/prepare-delegation.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_MissingFeatureId_ReturnsInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_MalformedTaskShape_ReturnsInvalidInputNotPhaseBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NotReady_ReturnsBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_Ready_ReturnsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_ValidInput_ReturnsReadiness",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_QualityHints_IncludedInResult",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_Ready_EmitsPlanCoverageGateEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_Ready_EmitsGateEvent_IncludesPhaseInDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NotReady_DoesNotEmitGateEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "HandlePrepareDelegation_ViewReady_ReturnsReadyWithHints",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "HandlePrepareDelegation_ViewNotReady_ReturnsBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "HandlePrepareDelegation_BlockerList_MatchesDelegationReadinessView",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "HandlePrepareDelegation_ViewReady_NoSupplementaryPlanArtifactCheck",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_TaskCountExceedsStateTasks_AddsDesyncBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_StateTasksExceedPlanCount_AddsDesyncBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_TaskCountMatchesStateTasks_NoDesyncBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_PlanTaskCountZero_NoDesyncBlockerEvenIfStateEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_TasksArgSubsetReady_NoBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_TasksArgSubsetPending_ExactPendingCountInBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NoTasksArg_AllAssignedConsidered",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_TasksArgSubset_EffectiveReadinessReportsScopedWorktreeCounts",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_NativeIsolation_ExcludesWorktreeBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_NativeIsolation_PreservesNonWorktreeBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_WithoutNativeIsolation_IncludesAllBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NativeIsolationTrue_SkipsWorktreeBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NativeIsolationExpectedButNoneReady_WarnsKeepsReadyTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NativeIsolationWorktreesReady_NoSharedCheckoutWarning",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NonNativeWorktreesPending_NoSharedCheckoutWarning",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NativeIsolation_BaseRefUnset_BlocksWithRemediation",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NativeIsolation_BaseRefPinned_RunsGuardAndProceeds",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NonNativeIsolation_DoesNotRunBaseRefGuard",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NativeIsolationFalse_PreservesWorktreeBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NativeIsolationTrue_StillTracksState",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "PrepareDelegation_NativeIsolationTrue_StillRunsPreChecks",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "HandlePrepareDelegation_ReadinessIncludesWorktreeData",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_AncestryCheckFails_ReturnsBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_AncestryCheckPasses_ProceedsToClassification",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_InSubagentWorktree_ReturnsBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_OnProtectedBranch_ReturnsBlockedAndEmitsPreflightBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_UnreadableBranchRead_BlocksWithGitErrorBeforeTheProtectedGuard",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_NativeIsolationOnProtectedBranch_SkipsGuardAndProceeds",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_IntegrationBranchUnset_UsesCurrentBranchNotFeatureId",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_InMainWorktree_ProceedsNormally",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_AncestryPasses_EmitsPreflightExecutedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_AncestryBlocked_EmitsPreflightBlockedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_WorktreeBlocked_EmitsPreflightBlockedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_AboveThreshold_ReturnsCheckpointRequired",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation",
-          "name": "handlePrepareDelegation_BelowThreshold_ProceedsNormally",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Workflow riskTier persistence",
-          "name": "PrepareDelegation_HighRiskTask_PersistsWorkflowRiskTierHigh_ViaStatePatched",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Workflow riskTier persistence",
-          "name": "PrepareDelegation_AllMediumTasks_PersistsDerivedMedium",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Workflow riskTier persistence",
-          "name": "PrepareDelegation_ExplicitRiskTierOverride_WinsOverDerived",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Workflow riskTier persistence",
-          "name": "PrepareDelegation_OverrideWinsDownward_OverHighDerivation",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Workflow riskTier persistence",
-          "name": "PrepareDelegation_NoTasksNoOverride_DoesNotPersistRiskTier",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Workflow riskTier persistence",
-          "name": "PrepareDelegation_InvalidRiskTierOverride_ReturnsInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "PrepareDelegation_WithTasks_ReturnsTaskClassifications",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "TaskClassification_ScaffoldingTitle_ReturnsLowScaffolder",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "TaskClassification_BoilerplateTitle_ReturnsLowScaffolder",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "TaskClassification_MultiDependencyTask_ReturnsHighImplementer",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "TaskClassification_ManyFiles_ReturnsHighImplementer",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "TaskClassification_StandardTask_ReturnsMediumImplementer",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "PrepareDelegation_NoTasks_OmitsClassifications",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "classifyTask_AcceptanceTestLayer_ReturnsHighEffort",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "classifyTask_IntegrationTestLayer_ReturnsMediumImplementer",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "classifyTask_IntegrationTestLayerLowDeps_ReturnsMediumEffort",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "classifyTask_UnitTestLayer_FallsBackToExistingHeuristics",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > Task classification",
-          "name": "classifyTask_NoTestLayer_UnchangedBehavior",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — verification-policy stamp",
-          "name": "ClassifyTask_NoVerificationConfig_StampsBuiltinSequence",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — verification-policy stamp",
-          "name": "ClassifyTask_ConfiguredPolicyCell_StampsConfigResolvedSequence",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — resolver-routing behavior-neutrality (task-004)",
-          "name": "ClassifyTask_VerificationSequence_UnchangedByResolverRouting",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — per-task implementer prompt rendering (#1586 / DR-4)",
-          "name": "ClassifyTask_LowTierTask_RendersStaticAnalysisNote_NotRGR",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — per-task implementer prompt rendering (#1586 / DR-4)",
-          "name": "ClassifyTask_HighTierTask_RendersTestAfterIntegrationBlock",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — per-task implementer prompt rendering (#1586 / DR-4)",
-          "name": "ClassifyTask_DefaultClassification_OmitsFullPrompt_CarriesNoteKey",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — per-task implementer prompt rendering (#1586 / DR-4)",
-          "name": "ClassifyTask_ImplementerPrompt_ByteIdenticalToRenderForResolvedTier",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > DR-4 — prompt dedupe (template once + per-task note deltas)",
-          "name": "prepareDelegation_EightTaskWave_ReturnsPromptTemplateOnce",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > DR-4 — prompt dedupe (template once + per-task note deltas)",
-          "name": "prepareDelegation_PerTaskDeltas_ReconstructExactPerTaskPrompt",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > DR-4 — prompt dedupe (template once + per-task note deltas)",
-          "name": "prepareDelegation_TierStamps_ThreadedEndToEnd",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > DR-4 — prompt dedupe (template once + per-task note deltas)",
-          "name": "prepareDelegation_DetailFlag_InlinesFullPerTaskPrompt",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > DR-4 — prompt dedupe (template once + per-task note deltas)",
-          "name": "prepareDelegation_InvalidOutputFormat_ReturnsInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > handler config threading",
-          "name": "PrepareDelegation_ConfiguredPolicy_StampsConfigSequenceOnClassifications",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > handler config threading",
-          "name": "PrepareDelegation_WithTasks_ClassificationsIncludeRecommendedModel",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > handler config threading",
-          "name": "PrepareDelegation_WithCtx_UsesProjectConfigForModelResolution",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > handler config threading",
-          "name": "PrepareDelegation_AnnouncesEachTaskTheStreamHasNotHeardOf_BeforeReadiness",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > handler config threading",
-          "name": "PrepareDelegation_AnnouncementRacesAnotherWriter_DecidesAgainFromAFreshRead",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > handler config threading",
-          "name": "PrepareDelegation_WithoutCtx_UsesDefaults",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > fail-closed gate-set boundary (DR-7)",
-          "name": "ResolveGateSet_ResolverThrows_AppendsPhaseBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — tier-keyed model resolution (DR-1 #1672)",
-          "name": "ClassifyTask_LowTier_ResolvesConfiguredLowModel",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — tier-keyed model resolution (DR-1 #1672)",
-          "name": "ClassifyTask_HighTierScaffoldingTitle_NeverHaiku",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — tier-keyed model resolution (DR-1 #1672)",
-          "name": "ClassifyTask_PlannerHighStamp_GetsHighTierModel",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — tier-keyed model resolution (DR-1 #1672)",
-          "name": "ClassifyTask_TierModelsOverride_FlowsThrough",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareDelegation > classifyTask — tier-keyed model resolution (DR-1 #1672)",
-          "name": "ClassifyTask_MediumDefault_ResolvesSonnet",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyTask — stamped-corpus model mix (DR-1 #1672)",
-          "name": "PrepareDelegation_StampedCorpus_ModelMixTracksTierDistribution",
-          "dynamic": false
-        },
-        {
-          "suite": "computeScopedWorktrees",
-          "name": "ComputeScopedWorktrees_HyphenedVsUnhyphenedIds_TreatedEqual",
-          "dynamic": false
-        },
-        {
-          "suite": "computeScopedWorktrees",
-          "name": "ComputeScopedWorktrees_PlainNumericInArgs_MatchesTPrefixedReady",
-          "dynamic": false
-        },
-        {
-          "suite": "computeScopedWorktrees",
-          "name": "ComputeScopedWorktrees_MismatchedIds_StillReportsPending",
-          "dynamic": false
-        },
-        {
-          "suite": "computeScopedWorktrees",
-          "name": "ComputeScopedWorktrees_GlobalReadyButWavePending_SynthesisesBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "computeScopedWorktrees",
-          "name": "ComputeScopedWorktrees_GlobalAndWaveReady_NoBlockerSynthesised",
-          "dynamic": false
-        },
-        {
-          "suite": "computeScopedWorktrees",
-          "name": "ComputeScopedWorktrees_GlobalHasPendingBlocker_RewrittenToWaveCount",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — high rules",
-          "name": "DeriveRiskTier_AcceptanceTestLayer_ReturnsHigh",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — high rules",
-          "name": "DeriveRiskTier_BlockedByAtLeastTwo_ReturnsHigh",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — high rules",
-          "name": "DeriveRiskTier_ThreeOrMoreFiles_ReturnsHigh",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — high rules",
-          "name": "DeriveRiskTier_SchemaContractGlobHit_ReturnsHigh",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — high rules",
-          "name": "DeriveRiskTier_HighRiskGlobsExported_NonEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — low / medium / override",
-          "name": "DeriveRiskTier_SchemaArtifacts_ReturnHigh",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — low / medium / override",
-          "name": "DeriveRiskTier_DocConfigRenameOnlyFiles_ReturnsLow",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — low / medium / override",
-          "name": "DeriveRiskTier_SingleModuleBehavior_DefaultsMedium",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — low / medium / override",
-          "name": "DeriveRiskTier_NoFilesNoSignals_DefaultsMedium",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — low / medium / override",
-          "name": "DeriveRiskTier_MixedLowAndUnknownFiles_ResolvesMedium",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — low / medium / override",
-          "name": "DeriveRiskTier_ExplicitPlannerValue_WinsOverDerivation",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — low / medium / override",
-          "name": "DeriveRiskTier_LowRiskGlobsExported_NonEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveRiskTier — low / medium / override",
-          "name": "DeriveRiskTier_Property_AlwaysValidTierAndOverrideWins",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveBoundaryTouching",
-          "name": "DeriveBoundaryTouching_IntegrationOrAcceptanceTestLayer_ReturnsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveBoundaryTouching",
-          "name": "DeriveBoundaryTouching_UnitOrPropertyTestLayer_NotBoundaryByLayer",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveBoundaryTouching",
-          "name": "DeriveBoundaryTouching_IOAdapterGlobHit_ReturnsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveBoundaryTouching",
-          "name": "DeriveBoundaryTouching_SchemaArtifactInScope_ReturnsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveBoundaryTouching",
-          "name": "DeriveBoundaryTouching_LowBlastSchemaAdapterEdit_TagIndependentOfRiskTier",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveBoundaryTouching",
-          "name": "DeriveBoundaryTouching_PlainSourceEdit_ReturnsFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveBoundaryTouching",
-          "name": "DeriveBoundaryTouching_ExplicitOverride_Wins",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveBoundaryTouching",
-          "name": "DeriveBoundaryTouching_BoundaryGlobsExported_NonEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-14 dispatch-boundary capability enforcement (#1546)",
-          "name": "AssertDispatchMutationCapabilities_DefaultHandshake_GrantsFsWrite",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-14 dispatch-boundary capability enforcement (#1546)",
-          "name": "AssertDispatchMutationCapabilities_HandshakeDeniesFsWrite_FailsClosed",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-14 dispatch-boundary capability enforcement (#1546)",
-          "name": "ClassifyTasksFailClosed_HappyPath_StillClassifies",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prepare-review.test.ts": {
-      "file": "tests/unit/verbs/team/prepare-review.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handlePrepareReview",
-          "name": "HandlePrepareReview_DefaultArgs_ReturnsCatalogWithAllDimensions",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview",
-          "name": "HandlePrepareReview_DimensionFilter_ReturnsOnlyRequestedDimensions",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview",
-          "name": "HandlePrepareReview_InvalidDimension_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview",
-          "name": "HandlePrepareReview_PluginStatusNoConfig_DefaultsToEnabled",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview",
-          "name": "PrepareReview_PluginStatus_OmitsAxiom",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview",
-          "name": "HandlePrepareReview_FindingFormatIncluded_IsNonEmptyString",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview",
-          "name": "HandlePrepareReview_CatalogVersion_MatchesCatalogConstant",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview",
-          "name": "HandlePrepareReview_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > config-driven plugin status",
-          "name": "HandlePrepareReview_RepoRootWithConfig_ReadsPluginStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > config-driven plugin status",
-          "name": "HandlePrepareReview_RepoRootNoConfig_DefaultsToEnabled",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > config-driven plugin status",
-          "name": "HandlePrepareReview_NoRepoRoot_DefaultsToEnabled",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > plan-review provisioning (DR-10, task 024)",
-          "name": "PlanReview_DispatchedReviewer_ReceivesNoAuthorTranscript",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > plan-review provisioning (DR-10, task 024)",
-          "name": "PlanReview_RefutationPosture_EmitsEvidenceVerdict",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > plan-review provisioning (DR-10, task 024)",
-          "name": "PlanReview_ThinDepth_UsesLightRung",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > plan-review provisioning (DR-10, task 024)",
-          "name": "PlanReview_DeepDepth_UsesMultiVoterPanel",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > plan-review provisioning (DR-10, task 024)",
-          "name": "PlanReview_AbsentDesignDepth_DefaultsStandardRung",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > plan-review provisioning (DR-10, task 024)",
-          "name": "PlanReview_NoSpec_DefaultsToUnifiedArtifact",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > plan-review provisioning (DR-10, task 024)",
-          "name": "PlanReview_MissingArtifact_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > plan-review provisioning (DR-10, task 024)",
-          "name": "PrepareReview_NonPlanScope_ServesCodeReviewCatalogUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > intent grounding (DR-1 task 005)",
-          "name": "PrepareReview_WithIntent_GroundsSpecReviewChecklist",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareReview > intent grounding (DR-1 task 005)",
-          "name": "PrepareReview_NoIntent_DegradesToDiffOnly",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-review bound at the provisioning seam (WLM-6 DR-2, task 004)",
-          "name": "PrepareReviewPlan_InitialDispatch_EmitsNoCounter",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-review bound at the provisioning seam (WLM-6 DR-2, task 004)",
-          "name": "PrepareReviewPlan_ReDispatch_EmitsCountedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-review bound at the provisioning seam (WLM-6 DR-2, task 004)",
-          "name": "PrepareReviewPlan_PastCap_RefusesWithBlockedAffordance",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-review bound at the provisioning seam (WLM-6 DR-2, task 004)",
-          "name": "PrepareReviewPlan_CrashRetrySameOrdinal_IdempotentByKey",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-review bound at the provisioning seam (WLM-6 DR-2, task 004)",
-          "name": "PrepareReviewPlan_MissingArtifact_RefusesBeforeAnyEmission",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-review bound regressions (WLM-6 DR-2, task 005)",
-          "name": "PlanReview_ReprovisionWithoutTransition_StillCountedAndCapped",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-review bound regressions (WLM-6 DR-2, task 005)",
-          "name": "PlanReview_OffByOne_PermitsExactlyNCycles",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-review bound regressions (WLM-6 DR-2, task 005)",
-          "name": "PlanReview_SurvivesVerdict_ConsumesZero",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prepare-synthesis.test.ts": {
-      "file": "tests/unit/verbs/team/prepare-synthesis.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_MissingFeatureId_ReturnsInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TasksIncomplete_ReturnsBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_MaterializerDisagreesWithEventLog_NoPhantomBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TestsRun_EmitsTestResultEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TypecheckRun_EmitsTypecheckEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TestSuiteGateEvent_IncludesPhaseInDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TypecheckGateEvent_IncludesPhaseInDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "verifyStack_UsesGitLog_NotGtLog",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "verifyStack_NonMainDefaultBranch_UsesDetectedBranch",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_AllGreen_ReturnsReady",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_ValidInput_ReturnsReadiness",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TestsRun_EmitsGateExecutedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TypecheckRun_EmitsGateExecutedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TestsFail_ReturnsNotReady",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_TypecheckFails_ReturnsNotReady",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_GoModule_RunsTheResolvedTestCommand",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_ConfiguredCommands_RunInArgumentForm",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_LocalRoute_RunsBothLegsInOneLifecycleCheck",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_CommandThatResolvesOnlyOnALaterRead_NeverRuns",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_NoTestCommandResolves_IsNotReady",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_UnparseableTypecheckCommand_IsNotReady",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_DocBearingSurfaceNoDocChange_FailsDocumentLeg",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_AdvisoryUncoveredDoc_EmitsGateButDoesNotBlock",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_RepoRootDiffersFromCwd_LegsRunAgainstRepoRoot",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_RepoRootMissingAfterTasksComplete_RefusesRatherThanDefaultingToCwd",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_RelativeRepoRoot_IsRefusedLikeAMissingOne",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_LocalRefusal_ReturnsTheRefusalBeforeAnyGateEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_BaseName_OriginHeadTargetThenMainFallback",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePrepareSynthesis",
-          "name": "PrepareSynthesis_RefusedObservationOrNoMergeBase_FailsClosed",
-          "dynamic": false
-        },
-        {
-          "suite": "evaluateDocumentLeg (DR-2)",
-          "name": "DocumentLeg_NoSurfaceTouched_AutoWaives",
-          "dynamic": false
-        },
-        {
-          "suite": "evaluateDocumentLeg (DR-2)",
-          "name": "DocumentLeg_SurfaceTouchedDocsChanged_Covered",
-          "dynamic": false
-        },
-        {
-          "suite": "evaluateDocumentLeg (DR-2)",
-          "name": "DocumentLeg_SurfaceTouchedNoDocs_FailsWithMessage",
-          "dynamic": false
-        },
-        {
-          "suite": "documentLegBlocks (DR-2)",
-          "name": "DocumentLeg_DefaultSeverity_IsAdvisory",
-          "dynamic": false
-        },
-        {
-          "suite": "documentLegBlocks (DR-2)",
-          "name": "DocumentLeg_SeverityConfig_ResolvesAdvisoryToBlocking",
-          "dynamic": false
-        },
-        {
-          "suite": "documentLegBlocks (DR-2)",
-          "name": "DocumentLegBlocks_CoveredLeg_NeverBlocks",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prune-safeguards.test.ts": {
-      "file": "tests/unit/verbs/team/prune-safeguards.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "defaultSafeguards",
-          "name": "DefaultSafeguards_HoldsNoOpenPrCheck",
-          "dynamic": false
-        },
-        {
-          "suite": "defaultSafeguards",
-          "name": "HasRecentCommits_UndefinedBranch_ReturnsFalseWithoutAnyRead",
-          "dynamic": false
-        },
-        {
-          "suite": "defaultSafeguards",
-          "name": "HasRecentCommits_UnsafeBranchName_KeepsCandidateWithoutAnyRead",
-          "dynamic": false
-        },
-        {
-          "suite": "defaultSafeguards",
-          "name": "HasRecentCommits_UnreadableCheckout_KeepsCandidate",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prune-stale-workflows.test.ts": {
-      "file": "tests/unit/verbs/team/prune-stale-workflows.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "selectPruneCandidates",
-          "name": "excludes terminal phases (completed, cancelled)",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "excludes fresh workflows (within default threshold)",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "includes stale non-terminal entries",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "respects a custom threshold (60 min)",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "excludes oneshot workflows when includeOneShot is false",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "includes oneshot workflows by default (includeOneShot defaults to true)",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "selectPruneCandidates_DelegatePhase_ExcludedByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "selectPruneCandidates_ReviewPhase_ExcludedByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "selectPruneCandidates_SynthesizePhase_ExcludedByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "selectPruneCandidates_CustomExclusions_Honored",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "selectPruneCandidates_phaseStuckButReadActive_flagsAsStale",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "selectPruneCandidates_branchInactiveAndPhaseStuck_flagsAsStale",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "selectPruneCandidates_recentTransitionAndCommit_doesNotFlag",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "SelectPruneCandidates_EntryWithPhaseAbsentFromTopology_ExcludedNotThrown",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "SelectPruneCandidates_TypeOutsideCoveredWorkflowTypes_ExcludedAsWorkflowTypeNotInTopology",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "SelectPruneCandidates_NoCoveredWorkflowTypes_ScoresEveryWorkflowType",
-          "dynamic": false
-        },
-        {
-          "suite": "selectPruneCandidates",
-          "name": "SelectPruneCandidates_WithTopologyArgument_ReturnsCandidatesScoredByPhaseContract",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "PruneStaleWorkflows_TopologyYamlFailedToLoad_SkipsPruningWithLoggedReason",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "PruneStaleWorkflows_NoTopologyYamlApplyMode_CustomWorkflowTypeInABuiltInPhaseIsNotCancelled",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "PruneStaleWorkflows_ExplicitTopology_CustomWorkflowTypeIsStillScored",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "dry run returns candidates without calling cancel",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "apply mode calls handleCancel for each approved candidate",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "safeguard (recent commits) skips candidate and records reason",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "force=true bypasses safeguards and emits skippedSafeguards in event payload",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "emits workflow.pruned event per successful cancel",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "skips the safeguard when branchName missing, still prunes",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePruneStaleWorkflows_eventAppendThrows_recordsInSkippedNotPruned",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePruneStaleWorkflows_applyModeWithoutEventStore_returnsStructuredError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePruneStaleWorkflows_dryRunWithoutEventStore_stillAllowed",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "reports partial failure when one of several cancels fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePruneStaleWorkflows_malformedEntries_excludedFromCandidates",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePruneStaleWorkflows_rejectsInvalidNow",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePruneStaleWorkflows_defaultThreshold_appliedWhenOmitted",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_MalformedEntries_ReturnsDiagnosticsField",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_NoMalformed_ReturnsDiagnosticsWithZeroCount",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_MalformedEntries_IncludesPerEntryReasons",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_DryRun_IncludesDiagnostics",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_CorruptState_ReturnsDiagnosticsNotThrow",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_WithMalformed_EmitsPruneDiagnosticsEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_NoMalformed_StillEmitsDiagnosticsEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_DiagnosticsAppend_SettlesBeforeTheHandlerReturns",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_DiagnosticsAppendRejects_PruneStillSucceeds",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_WithConfig_UsesConfiguredThreshold",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_NoConfig_UsesDefaultThreshold14Days",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_ExceedsBatchSize_TruncatesCandidates",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_UnderBatchSize_PrunesAll",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_BatchSizeFromConfig_Honored",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_MalformedHandlingReport_SurfacesDiagnostics",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_MalformedHandlingInclude_TreatsAsCandidates",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_MalformedHandlingSkip_SilentlyExcludes",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_ApplyWithoutPriorDryRun_RejectsWhenRequired",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_ApplyAfterDryRun_Succeeds",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_ApplyAfter_%s_RejectsWithDryRunRequired",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_AMarkedRecordAppendedThroughEventAppend_DoesNotOpenTheGuard",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_TheGuardQuery_IsBoundedToTheWindow",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_ACallerSuppliedNow_DoesNotMoveTheWindow",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_AGuardQueryThatThrows_RejectsWithDryRunRequired",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_AnEventStoreWithNoQuery_RejectsWithDryRunRequired",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_EachRun_AppendsAMarkedRecord_AlsoUnderSkip",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_FullConfigApplied_AllKnobsEffective",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePruneStaleWorkflows",
-          "name": "handlePrune_RequireDryRunFalse_SkipsEnforcement",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/request-synthesize.test.ts": {
-      "file": "tests/unit/verbs/team/request-synthesize.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_appendsSynthesizeRequestedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_isIdempotentAcrossMultipleCalls",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_rejectsNonOneshotWorkflow",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_capturesOptionalReason",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_rejectsNonExistentWorkflow",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_timestampIsISOString",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_acceptsPlanPhase",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_rejectsTerminalPhases_completed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_rejectsTerminalPhases_cancelled",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_rejectsTerminalPhases_synthesize",
-          "dynamic": false
-        },
-        {
-          "suite": "handleRequestSynthesize",
-          "name": "handleRequestSynthesize_resolvesFromEventsWhenGivenStateDir",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/worktree-baseref.test.ts": {
-      "file": "tests/unit/verbs/team/worktree-baseref.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "resolveWorktreeBaseRef",
-          "name": "resolves \"head\" from the project .claude/settings.json",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveWorktreeBaseRef",
-          "name": "returns null when baseRef is unset across the whole cascade",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveWorktreeBaseRef",
-          "name": "lists the inspected files in precedence order (local > project > user)",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveWorktreeBaseRef",
-          "name": "lets settings.local.json override the project settings",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveWorktreeBaseRef",
-          "name": "falls back to the user-level settings when project files are absent",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveWorktreeBaseRef",
-          "name": "skips a malformed settings file and falls through to the next",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveWorktreeBaseRef",
-          "name": "treats all-malformed settings as unset (fail-closed, no throw)",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveWorktreeBaseRef",
-          "name": "ignores a non-enum baseRef value",
-          "dynamic": false
-        },
-        {
-          "suite": "assertWorktreeBaseRefPinned",
-          "name": "passes when baseRef is pinned to \"head\"",
-          "dynamic": false
-        },
-        {
-          "suite": "assertWorktreeBaseRefPinned",
-          "name": "blocks with remediation when baseRef is unset",
-          "dynamic": false
-        },
-        {
-          "suite": "assertWorktreeBaseRefPinned",
-          "name": "blocks when baseRef is \"fresh\" (worktrees would still branch from origin/HEAD)",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/tools.test.ts": {
       "file": "tests/unit/verbs/tools.test.ts",
       "runner": "vitest:root",
       "cases": [
-        {
-          "suite": "OrchestrateToolResponses_AllActions_ReturnEnvelope (T038, DR-7)",
-          "name": "task_claim action returns Envelope",
-          "dynamic": false
-        },
         {
           "suite": "OrchestrateToolResponses_AllActions_ReturnEnvelope (T038, DR-7)",
           "name": "task_complete action returns Envelope",
@@ -63219,17 +58945,7 @@
         },
         {
           "suite": "OrchestrateToolResponses_AllActions_ReturnEnvelope (T038, DR-7)",
-          "name": "task_fail action returns Envelope",
-          "dynamic": false
-        },
-        {
-          "suite": "OrchestrateToolResponses_AllActions_ReturnEnvelope (T038, DR-7)",
           "name": "check_static_analysis action returns Envelope",
-          "dynamic": false
-        },
-        {
-          "suite": "OrchestrateToolResponses_AllActions_ReturnEnvelope (T038, DR-7)",
-          "name": "runbook action returns Envelope",
           "dynamic": false
         },
         {
@@ -67187,11 +62903,6 @@
           "suite": "merged PLAN phase posture (Task 009, #1581 DR-4, INV-11)",
           "name": "PostureResolver_MergedPlanPhase_ResolvesReadOnly",
           "dynamic": false
-        },
-        {
-          "suite": "shared-mutating posture (#1305 T13)",
-          "name": "CutoverDecide_Posture_ResolvesSharedMutatingWriteCaps",
-          "dynamic": false
         }
       ]
     },
@@ -67211,12 +62922,7 @@
         },
         {
           "suite": "shared-mutating posture gate — removed (INV-11)",
-          "name": "TaskIsolatedCaller_SharedMutatingAction_ReachesTheHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "shared-mutating posture gate — removed (INV-11)",
-          "name": "ReadOnlyCaller_StackPlace_IsRejected_ByTheReadonlyGate",
+          "name": "ReadOnlyCaller_Settle_IsRejected_ByTheReadonlyGate",
           "dynamic": false
         }
       ]
@@ -68508,16 +64214,6 @@
         {
           "suite": "handleSet_PlanRevisionCapInjection",
           "name": "DefaultCap_InitialReviewOnly_BlockedIsGuarded",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSet_PlanRevisionCapInjection",
-          "name": "GuardAndPrepareReview_AgreeOnTheCap_ForEachDispatchCount",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSet_PlanRevisionCapInjection",
-          "name": "Overhaul_ReReviewAfterReviseEdge_IsProvisionedAtDefaultCap",
           "dynamic": false
         },
         {
@@ -71015,7 +66711,7 @@
         },
         {
           "suite": "Feature workflow playbooks",
-          "name": "getPlaybook_FeatureSynthesize_HasPreSynthesisScript",
+          "name": "getPlaybook_FeatureSynthesize_HasNoValidationScript",
           "dynamic": false
         },
         {
@@ -71345,11 +67041,6 @@
         },
         {
           "suite": "T6: autoEmittedEvents sibling field (#1227)",
-          "name": "AutoEmittedEvents_TaskFailed_HasEmittedByMetadata",
-          "dynamic": false
-        },
-        {
-          "suite": "T6: autoEmittedEvents sibling field (#1227)",
           "name": "PhaseEvents_NoOverlapWithAutoEmitted_DelegatePhase",
           "dynamic": false
         },
@@ -71395,12 +67086,17 @@
         },
         {
           "suite": "every synthesis boundary is a settle fact",
+          "name": "SynthesizePlaybook_%s_PrerequisiteIsTheSynthesisBoundary",
+          "dynamic": false
+        },
+        {
+          "suite": "every synthesis boundary is a settle fact",
           "name": "<dynamic-case-1>",
           "dynamic": true
         },
         {
-          "suite": "every synthesis boundary is a settle fact",
-          "name": "SynthesizePlaybook_%s_PrerequisiteIsTheSynthesisBoundary",
+          "suite": "the feature synthesis boundary is a settle fact",
+          "name": "FeatureSynthesizePlaybook_Prerequisite_IsTheSynthesisBoundary",
           "dynamic": false
         }
       ]
@@ -75747,7 +71443,7 @@
       "cases": [
         {
           "suite": "PhaseContract_LoaderAndScorer_HonorsTypedContractAndEmitsMissingEvent",
-          "name": "complete contracts: pruner uses contract; scorer reduces over declared signals; no missing-event",
+          "name": "complete contracts: loader keeps each declared staleness contract",
           "dynamic": false
         },
         {
@@ -75859,8 +71555,8 @@
           "dynamic": false
         },
         {
-          "suite": "the disclosed producer is the door the model is sent through",
-          "name": "PhaseEventContracts_SynthesizeRequested_ContractPlaybookAndGuardNameOneProducer",
+          "suite": "the retired synthesis opt-in",
+          "name": "PhaseEventContracts_SynthesizeRequested_HasNoProducerAfterTheOptInRetired",
           "dynamic": false
         },
         {
@@ -80674,42 +76370,6 @@
         }
       ]
     },
-    "tests/unit/workflow/topology/builtin.test.ts": {
-      "file": "tests/unit/workflow/topology/builtin.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "getBuiltinTopology",
-          "name": "BuiltinTopology_RegistryBuiltInTypes_AreTheFiveTheTopologyCovers",
-          "dynamic": false
-        },
-        {
-          "suite": "getBuiltinTopology",
-          "name": "BuiltinTopology_AtomicPhases_CarryTheFourteenDayLastActivityContract",
-          "dynamic": false
-        },
-        {
-          "suite": "getBuiltinTopology",
-          "name": "BuiltinTopology_EveryBuiltInState_IsCoveredIffItIsAtomic",
-          "dynamic": false
-        },
-        {
-          "suite": "getBuiltinTopology",
-          "name": "BuiltinTopology_CustomWorkflowTypePhases_AreNotCovered",
-          "dynamic": false
-        },
-        {
-          "suite": "getBuiltinTopology",
-          "name": "BuiltinTopology_ParsesUnderTheLoaderSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveStalenessTopology",
-          "name": "StalenessScope_NoTopologyFileRequested_CoversOnlyTheBuiltInWorkflowTypes",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/prepare/prepare-scope.test.ts": {
       "file": "tests/unit/verbs/prepare/prepare-scope.test.ts",
       "runner": "vitest:root",
@@ -80997,17 +76657,6 @@
         {
           "suite": "a retry of a stored completion",
           "name": "TaskComplete_AStoredCompletionThatAFailureReopened_JudgesTheTreeAgain",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/prepare-delegation-baseref.test.ts": {
-      "file": "tests/unit/verbs/team/prepare-delegation-baseref.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "the base-ref guard of prepare_delegation",
-          "name": "PrepareDelegation_TheBaseRefGuard_ReadsTheSettingsOfRepoRoot",
           "dynamic": false
         }
       ]
@@ -84195,11 +79844,6 @@
           "suite": "the guard-input shadow on the transition path",
           "name": "HandleTransition_AGuardFailure_KeepsTheWarningInTheEnrichedError",
           "dynamic": false
-        },
-        {
-          "suite": "the guard-input shadow on the transition path",
-          "name": "FinalizeOneshot_ADisagreeingTransition_KeepsTheWarningOnItsResult",
-          "dynamic": false
         }
       ]
     },
@@ -85582,11 +81226,6 @@
         {
           "suite": "the transition handler decides on the ledger fold",
           "name": "HandleSet_ACustomConfigType_KeepsTheLegacyPath",
-          "dynamic": false
-        },
-        {
-          "suite": "the transition handler decides on the ledger fold",
-          "name": "FinalizeOneshot_ReadsTheFold_NotTheDocument",
           "dynamic": false
         },
         {
@@ -87046,37 +82685,6 @@
         {
           "suite": "",
           "name": "Settle_ActualClaimStreamDiffers_RefusesReceiptWithoutRepair",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/integration/design-record-adapters.test.ts": {
-      "file": "tests/integration/design-record-adapters.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "typed task adapters",
-          "name": "Stamps_TypedT01_UsesExactId",
-          "dynamic": false
-        },
-        {
-          "suite": "typed task adapters",
-          "name": "Extract_TypedTask_RendersCurrentStringContract",
-          "dynamic": false
-        },
-        {
-          "suite": "typed task adapters",
-          "name": "Adapter_InvalidTypedRecord_NeverProseFallback",
-          "dynamic": false
-        },
-        {
-          "suite": "typed task adapters",
-          "name": "rejects an unsound task outside the selected task",
-          "dynamic": false
-        },
-        {
-          "suite": "typed task adapters",
-          "name": "preserves generated exact ids and declared fields across task adapters",
           "dynamic": false
         }
       ]
