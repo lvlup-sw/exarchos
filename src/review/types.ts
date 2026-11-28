@@ -99,27 +99,3 @@ export interface ReviewAdapterRegistry {
   forReviewer(kind: ReviewerKind): ProviderAdapter | undefined;
   list(): readonly ProviderAdapter[];
 }
-
-/** Dispatch strategy that `classify_review_items` recommends for each file group of action items. */
-export type DispatchRecommendation = 'direct' | 'delegate-fixer' | 'delegate-scaffolder';
-
-export interface ClassificationGroup {
-  /** `null` for the group of items with no file, such as PR-level comments. */
-  readonly file: string | null;
-  readonly items: readonly ActionItem[];
-  /** Highest severity in the group. */
-  readonly severity: Severity;
-  readonly recommendation: DispatchRecommendation;
-  readonly rationale: string;
-}
-
-export interface ClassificationSummary {
-  readonly totalItems: number;
-  readonly directCount: number;
-  readonly delegateCount: number;
-}
-
-export interface ClassificationResult {
-  readonly groups: readonly ClassificationGroup[];
-  readonly summary: ClassificationSummary;
-}
