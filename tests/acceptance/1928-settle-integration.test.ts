@@ -29,6 +29,7 @@ import { IntegrationAttemptBindingV1Schema, IntegrationAttemptRequestV1Schema, i
 import { decodeSettlementBundle, encodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
 import { DECIDE_ONCE_CLAIM_STREAM, SEGMENT_INPUT_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
 import { handleViewInspect } from '../../src/projections/views/lifecycle/inspect.js';
+import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { settlementClaimKey } from '../../src/verbs/settle/settlement-reads.js';
 import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
