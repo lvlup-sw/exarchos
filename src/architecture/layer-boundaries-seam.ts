@@ -318,7 +318,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   allowance(
     'projections',
     [
-      'architecture', 'config', 'contract', 'describe',
+      'contract', 'describe',
       'dispatch', 'events', 'verbs', 'storage', 'utils', 'workflow',
       ROOT_LAYER,
     ],
@@ -441,7 +441,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   allowance(
     'adapters/cli',
     [
-      ROOT_LAYER, 'adapters/mcp', 'cli', 'config', 'contract', 'dispatch',
+      ROOT_LAYER, 'adapters/mcp', 'cli', 'contract', 'dispatch',
       'events', 'lifecycle', 'ndjson', 'utils', 'workflow',
     ],
     'The CLI presentation client. The one nested-sibling edge the tree actually carries — ' +
