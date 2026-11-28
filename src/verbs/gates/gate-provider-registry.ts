@@ -201,10 +201,27 @@ const SUPPORTED_GATE_CLASS_SET: ReadonlySet<string> = new Set(
 );
 
 /**
- * The gate classes whose action is retired. Each keeps its registration, so stored evidence of the class keeps its provider.
+ * The gate classes whose action is retired and has no runner. Each keeps its registration, so stored evidence of the class keeps its provider.
  * The retired-action table refuses a call of the action, so no new evidence of the class is written.
+ * The classes of the internal steps are not in this set, because settle still runs those steps.
  */
-export const RETIRED_GATE_CLASSES: ReadonlySet<SupportedGateClass> = new Set<SupportedGateClass>(['test-adequacy']);
+export const RETIRED_GATE_CLASSES: ReadonlySet<SupportedGateClass> = new Set<SupportedGateClass>([
+  'test-adequacy',
+  'plan-coverage',
+  'provenance-chain',
+  'convergence',
+  'task-decomposition',
+  'spec-coverage',
+  'context-economy',
+  'coverage-thresholds',
+  'debug-review',
+  'exploration-depth',
+  'operational-resilience',
+  'post-delegation',
+  'post-merge',
+  'pre-synthesis',
+  'workflow-determinism',
+]);
 
 /**
  * Edit distance between two strings, with two typed-array rows.
