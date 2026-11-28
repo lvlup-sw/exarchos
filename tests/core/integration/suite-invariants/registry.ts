@@ -158,14 +158,13 @@ export const ACCEPTED_GAPS: readonly AcceptedGap[] = Object.freeze([
     kind: 'shape-annotation-debt',
     files: [
       'tests/unit/verbs/gates/contract-drift.test.ts',
-      'tests/unit/verbs/gates/contract-drift.parity.test.ts',
       'tests/unit/verbs/gates/contract-drift.integration.test.ts',
     ],
     suppresses: ['oracle-sources-missing'],
     owner: 'workflow-platform',
     expires: '2027-02-28',
-    why: 'The three files test the `check_contract_drift` gate, which runs an external codegen and schema-diff tool. They no longer compare a registry baseline. The unit file drives `runContractDrift` with stub git and command runners. The parity file compares the CLI and MCP facades over a mocked drift core. The integration file runs the gate through `handleOrchestrate` against a temp git repo with an OpenAPI artifact and shell stubs for codegen and diff. None declares its two sources yet.',
-    closedBy: 'DR-11: declare the two sources of each file (the stubbed tool results and the gate verdict; the temp git repo and the OpenAPI artifact for the integration file), and show that the two facades of the parity file are not one module chain',
+    why: 'The two files test the contract-drift step of settle, which runs an external codegen and schema-diff tool. They no longer compare a registry baseline. The unit file drives `runContractDrift` with stub git and command runners. The integration file runs the gate through `handleOrchestrate` against a temp git repo with an OpenAPI artifact and shell stubs for codegen and diff. None declares its two sources yet.',
+    closedBy: 'DR-11: declare the two sources of each file (the stubbed tool results and the gate verdict; the temp git repo and the OpenAPI artifact for the integration file)',
   },
   {
     id: 'class-b/oracle-fixtures',
