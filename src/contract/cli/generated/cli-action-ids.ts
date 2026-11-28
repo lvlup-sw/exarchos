@@ -5,10 +5,7 @@
 // fresh derivation.
 
 export const CLI_ACTION_IDS: readonly string[] = [
-  'exarchos_event.append',
-  'exarchos_event.batch_append',
   'exarchos_event.describe',
-  'exarchos_event.query',
   'exarchos_orchestrate.describe',
   'exarchos_orchestrate.doctor',
   'exarchos_orchestrate.onboard',
@@ -42,15 +39,6 @@ export const CLI_ACTION_IDS: readonly string[] = [
   'exarchos_view.wait',
   'exarchos_view.workflow_status',
   'exarchos_view.worktrees',
-  'exarchos_workflow.cancel',
-  'exarchos_workflow.checkpoint',
-  'exarchos_workflow.cleanup',
   'exarchos_workflow.describe',
   'exarchos_workflow.feedback',
-  'exarchos_workflow.get',
-  'exarchos_workflow.init',
-  'exarchos_workflow.reconcile',
-  'exarchos_workflow.rehydrate',
-  'exarchos_workflow.transition',
-  'exarchos_workflow.update',
 ];
