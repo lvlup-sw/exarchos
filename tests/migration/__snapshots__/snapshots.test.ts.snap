@@ -6958,7 +6958,7 @@ Review the **combined** diff of all tasks in one view. This catches interface mi
 
 ### The review checklist
 
-\`references/review-checklist.md\` holds the checks that the reviewer runs by reading the diff: security patterns (D1), the static-analysis result (D2), context economy (D3), operational resilience (D4) and workflow determinism (D5). Record one entry for each dimension in \`dimensionResults\`.
+\`references/review-checklist.md\` holds the checks that the reviewer runs by reading the diff: security patterns (D1), the static-analysis result (D2), context economy (D3), operational resilience (D4) and workflow determinism (D5). Record one entry for each dimension in \`dimensionResults\`. Set \`passed\` to \`false\` only when the dimension has a HIGH finding. A dimension with only MEDIUM or LOW findings gets \`passed: true\` and its \`findingCount\`.
 
 Settlement runs the static analysis of each task, the integration suite at the tip, a security pattern scan and the check-mode invariants itself. The reviewer does not run them as gates, and it does not repeat their verdicts. It reports what it reads in the diff.
 
@@ -6968,7 +6968,7 @@ Settlement runs the static analysis of each task, the integration suite at the t
 
 **Answer every audit-mode id in \`reviewContext.invariantIds\`.** For each one, read its statement, judge the diff against it, and:
 
-- **Violated**: report a finding with \`category\` set to the invariant id, and \`severity\` from the severity of the invariant (\`blocking\` gives \`HIGH\`, \`advisory\` gives \`MEDIUM\`). Record \`{ "passed": false, "findingCount": <n> }\` under the invariant id in \`dimensionResults\`.
+- **Violated**: report a finding with \`category\` set to the invariant id, and \`severity\` from the severity of the invariant (\`blocking\` gives \`HIGH\`, \`advisory\` gives \`MEDIUM\`). For a \`blocking\` invariant, record \`{ "passed": false, "findingCount": <n> }\` under the invariant id in \`dimensionResults\`. For an \`advisory\` invariant, record \`{ "passed": true, "findingCount": <n> }\`, so the MEDIUM finding is counted but does not block.
 - **Satisfied**: record \`{ "passed": true, "findingCount": 0 }\` under the invariant id, so the id is visibly accounted for.
 
 An audit-mode invariant that you did not answer is **not** a passing invariant. It is a check that did not run.
@@ -7011,6 +7011,7 @@ Settlement computes the verdict from the claim at the tip that it observes. The 
 |-------|---------|
 | \`blockedReason\` is present | \`BLOCKED\` |
 | \`high\` is more than 0 | \`NEEDS_FIXES\` |
+| A \`dimensionResults\` entry has \`passed: false\` | \`NEEDS_FIXES\` |
 | Otherwise | \`APPROVED\` |
 
 A claim for another tip than the observed integration tip is stale and gets no verdict. A claim at a tip where the integration suite failed gets no verdict either.

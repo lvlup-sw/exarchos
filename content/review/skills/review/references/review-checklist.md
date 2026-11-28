@@ -1,6 +1,6 @@
 # Review Checklist
 
-The reviewer runs these checks by reading the integrated diff. They replace the review gates that the coordinator ran as separate calls. Record one `dimensionResults` entry for each dimension. A failed item is a finding with the severity that the item names.
+The reviewer runs these checks by reading the integrated diff. They replace the review gates that the coordinator ran as separate calls. Record one `dimensionResults` entry for each dimension. A failed item is a finding with the severity that the item names. Set `passed` to `false` only when the dimension has a HIGH finding, because settlement gives `NEEDS_FIXES` for any entry with `passed: false`. A dimension with only MEDIUM or LOW findings gets `passed: true` and its `findingCount`.
 
 Settlement runs the static analysis of each task, the integration suite at the tip, a security pattern scan and the check-mode invariants. Do not run them again as gates. Read their effect in the diff.
 
