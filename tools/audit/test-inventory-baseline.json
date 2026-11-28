@@ -7,7 +7,7 @@
     "testFiles": 1349,
     "parsedFiles": 1305,
     "shellFiles": 44,
-    "cases": 15033,
+    "cases": 15034,
     "dynamicTitles": 313,
     "unparseableFiles": 0
   },
@@ -87785,6 +87785,11 @@
         {
           "suite": "the internal step table",
           "name": "InternalSteps_EmissionWalkers_KeepTheOwnerOfEachDeclaredAppend",
+          "dynamic": false
+        },
+        {
+          "suite": "the internal step table",
+          "name": "InternalSteps_EachStepContract_IsClosed",
           "dynamic": false
         }
       ]
