@@ -137,7 +137,7 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
     const dryRun = await f.cli(['run-tests', '--dry-run'], nested);
     expect(dryRun.exitCode, dryRun.stderr).toBe(0);
     expect(dryRun.stdout.trim()).toBe('node test.cjs');
-    const mcpStatus = await f.mcp('exarchos_view', { action: 'workflow_status', workflowId: 'data-only' });
+    const mcpStatus = await f.mcp('exarchos_view', { action: 'inspect', featureId: 'data-only' });
     expect(mcpStatus).toMatchObject({ success: true });
 
     expect(await f.gitCalls()).toEqual([]);

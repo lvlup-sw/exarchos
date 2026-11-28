@@ -311,8 +311,8 @@ describe('packaged compatibility document repair', () => {
       const append = (stream: string) => ['event', 'append', '--stream', stream, '--event', JSON.stringify({
         ...event, data: { ...event.data, featureId: stream },
       })];
-      const cold = await fixture.mcp('exarchos_view', { action: 'workflow_status', workflowId: legacy });
-      expect(data(cold)).toMatchObject({ workflowType: 'constructor', phase: 'started' });
+      const cold = await fixture.mcp('exarchos_view', { action: 'inspect', featureId: legacy });
+      expect(data(cold)).toMatchObject({ featureId: legacy, workflowExists: true, state: { workflowType: 'constructor' } });
       const unregistered = await fixture.cli(append('unregistered-constructor'), {}, checkout);
       expect(unregistered.exitCode).not.toBe(0);
       expect(unregistered.envelope).toMatchObject({ success: false, error: { code: 'ACTION_RETIRED' } });
