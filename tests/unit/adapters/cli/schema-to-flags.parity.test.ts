@@ -55,21 +55,20 @@ afterEach(async () => {
 
 describe('CLI/MCP argument coercion failure parity (DR-5)', () => {
   /**
-   * `init` requires `featureId` and `workflowType`, and both calls omit `featureId`.
+   * `inspect` requires `featureId`, and both calls omit it.
    * Each message must name the field, in camel case or in kebab case.
    */
   it('MalformedArgs_MissingRequired_BothFacades_RejectWithSameErrorCode', async () => {
     const { result: cliResult, exitCode: cliExitCode } = await callCli(
       fixture.cliCtx,
-      'wf',
-      'init',
-      { workflowType: 'feature' },
+      'vw',
+      'inspect',
+      {},
       { captureCommanderErrors: true },
     );
 
-    const mcpResult = await callMcp(fixture.mcpCtx, 'exarchos_workflow', {
-      action: 'init',
-      workflowType: 'feature',
+    const mcpResult = await callMcp(fixture.mcpCtx, 'exarchos_view', {
+      action: 'inspect',
     });
 
     expect(cliResult.success).toBe(false);
@@ -95,16 +94,15 @@ describe('CLI/MCP argument coercion failure parity (DR-5)', () => {
   it('MalformedArgs_WrongType_BothFacades_RejectWithSameErrorCode', async () => {
     const { result: cliResult, exitCode: cliExitCode } = await callCli(
       fixture.cliCtx,
-      'wf',
-      'init',
-      { featureId: 'BAD_ID_WITH_UPPERCASE', workflowType: 'feature' },
+      'vw',
+      'inspect',
+      { featureId: 'BAD_ID_WITH_UPPERCASE' },
       { captureCommanderErrors: true },
     );
 
-    const mcpResult = await callMcp(fixture.mcpCtx, 'exarchos_workflow', {
-      action: 'init',
+    const mcpResult = await callMcp(fixture.mcpCtx, 'exarchos_view', {
+      action: 'inspect',
       featureId: 12345,
-      workflowType: 'feature',
     });
 
     expect(cliResult.success).toBe(false);
@@ -169,33 +167,32 @@ interface ToolFixture {
 }
 
 /**
- * `exarchos_view` and `exarchos_sync` have no fixture. The one sync action, `now`, declares no
- * field, so it has no field to omit and no field to give a wrong type. Add a sync fixture when a
- * sync action gets a required field that is not a boolean.
+ * `exarchos_event` and `exarchos_sync` have no fixture. The event tool keeps only `describe`, and the
+ * one sync action, `now`, declares no field, so neither has a required field to omit or to give a
+ * wrong type.
  */
 const TOOL_FIXTURES: ReadonlyArray<ToolFixture> = [
   {
-    label: 'exarchos_workflow/init',
-    tool: 'exarchos_workflow',
-    cliAlias: 'wf',
-    action: 'init',
+    label: 'exarchos_view/inspect',
+    tool: 'exarchos_view',
+    cliAlias: 'vw',
+    action: 'inspect',
     requiredField: 'featureId',
     wrongTypeField: 'featureId',
     wrongTypeValue: 12345,
-    validExtras: { workflowType: 'feature' },
+    validExtras: {},
     fieldPattern: /feature-?id/i,
   },
   {
-    label: 'exarchos_event/append',
-    tool: 'exarchos_event',
-    cliAlias: 'ev',
-    action: 'append',
-    requiredField: 'stream',
-    wrongTypeField: 'stream',
+    label: 'exarchos_workflow/feedback',
+    tool: 'exarchos_workflow',
+    cliAlias: 'wf',
+    action: 'feedback',
+    requiredField: 'message',
+    wrongTypeField: 'message',
     wrongTypeValue: 42,
-    /** `event` is also required. A valid event keeps `stream` as the only failure. */
-    validExtras: { event: { type: 'task.progressed', data: { taskId: 't-1', tddPhase: 'green' } } },
-    fieldPattern: /stream/i,
+    validExtras: {},
+    fieldPattern: /message/i,
   },
   {
     label: 'exarchos_orchestrate/read_prepared_capsule',
