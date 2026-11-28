@@ -7,8 +7,8 @@
     "testFiles": 1411,
     "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15776,
-    "dynamicTitles": 328,
+    "cases": 15784,
+    "dynamicTitles": 329,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -5537,6 +5537,46 @@
           "suite": "the two-call built-in workflows",
           "name": "<dynamic-case-1>",
           "dynamic": true
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_StreamFactOffThePinnedPath_Stays",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_BootstrapReplay_ReturnsTheOriginalClaim ($name)",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "<dynamic-case-2>",
+          "dynamic": true
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileStreamFactDiffersFromPlan_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileOnRequestPolicy_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileStreamFactsAgree_Compiles",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileStreamTrackWithNoWorkflowBlock_Compiles",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileDiscoveryWithNoIntegrationBranch_Compiles",
+          "dynamic": false
         },
         {
           "suite": "the two-call built-in workflows",
@@ -55713,12 +55753,12 @@
         },
         {
           "suite": "resolveGateSeverity per-workflow severity",
-          "name": "WORKFLOW_DEFAULT_SEVERITY_OneshotEntry_IsWarning",
+          "name": "WORKFLOW_DEFAULT_SEVERITY_HasNoOneshotEntry",
           "dynamic": false
         },
         {
           "suite": "resolveGateSeverity per-workflow severity",
-          "name": "ResolveGateSeverity_OneshotLadderGate_DefaultsToWarning",
+          "name": "ResolveGateSeverity_OneshotLadderGate_DefaultsToBlocking",
           "dynamic": false
         },
         {
