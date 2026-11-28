@@ -53,7 +53,7 @@ describe('VerbRegistration_AfterRegrouping_EveryActionStillRegisters', () => {
   const ids = registeredActionIds();
 
   it('the registry is non-empty and every id is well formed', () => {
-    expect(ids.length).toBeGreaterThan(40);
+    expect(ids.length).toBeGreaterThan(30);
     for (const id of ids) expect(id).toMatch(/^exarchos_[a-z]+\.[a-z0-9_-]+$/);
   });
 
@@ -140,7 +140,7 @@ describe('VerbRegistration_DroppedHandler_FailsTheSnapshot', () => {
    */
   it('the composite scan is reading real switch branches, not matching everything', () => {
     const routed = routedActionNames(COMPOSITES.exarchos_workflow as string);
-    expect(routed.has('rehydrate')).toBe(true);
+    expect(routed.has('feedback')).toBe(true);
     expect(routed.has('task_claim')).toBe(false);
   });
 });

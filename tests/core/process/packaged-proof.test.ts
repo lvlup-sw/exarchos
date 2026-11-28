@@ -7,8 +7,8 @@
  *   envelope. An action with a `cli.alias` runs by that alias.
  * - Host commands: each composite-tool CLI group and each top-level promoted verb.
  * - Exit codes: the exit of each observed error must equal the stable exit code of its error code.
- * - Effects: `wf init` writes the event store, and `doctor` spawns `git`.
- * - Cancellation: a `wf init` and then a `wf cancel`.
+ * - Effects: `wf feedback` writes the event store, and `doctor` spawns `git`.
+ * - Cancellation: a `wf cancel`, which the binary refuses as a retired action with a stable exit.
  *
  * The baseline records the accepted gaps: the error families `authorization`, `output`,
  * `presenter` and `task`. No ledger rule owns a network effect, so `network` is not an effect family. To write a new baseline, set
@@ -334,14 +334,14 @@ async function runSweep(binaryPath: string): Promise<SweepResult> {
   try {
     const run = await runCli(
       binaryPath,
-      ['wf', 'init', '--feature-id', 'p0502-fs-probe', '--workflow-type', 'oneshot'],
+      ['wf', 'feedback', '--message', 'p0502-fs-probe'],
       { cwd: fsCwd, stateDir: fsState, timeoutMs: CLI_TIMEOUT_MS },
     );
     const env = extractEnvelope(run.stdout);
     const wroteFiles = fs.existsSync(fsState) && fs.readdirSync(fsState).length > 0;
     filesystemProven = env?.success === true && wroteFiles;
     if (env !== undefined) {
-      exitObservations.push({ label: 'effect:fs:wf-init', code: env.error?.code, exit: run.exit });
+      exitObservations.push({ label: 'effect:fs:wf-feedback', code: env.error?.code, exit: run.exit });
     }
   } finally {
     await rmrfAsync(fsState).catch(() => undefined);
@@ -375,11 +375,6 @@ async function runSweep(binaryPath: string): Promise<SweepResult> {
   let cancelExit: number | null = null;
   let cancelCode: string | undefined;
   try {
-    await runCli(
-      binaryPath,
-      ['wf', 'init', '--feature-id', 'p0502-cancel-probe', '--workflow-type', 'oneshot'],
-      { cwd: cxCwd, stateDir: cxState, timeoutMs: CLI_TIMEOUT_MS },
-    );
     const run = await runCli(binaryPath, ['wf', 'cancel', '--feature-id', 'p0502-cancel-probe'], {
       cwd: cxCwd,
       stateDir: cxState,
@@ -552,7 +547,7 @@ describe('Stable CLI exit codes through the compiled binary (P05-02)', () => {
 });
 
 describe('Effect families through the compiled binary (P05-02)', () => {
-  it('Filesystem_WfInitWritesTheEventStore', () => {
+  it('Filesystem_WfFeedbackWritesTheEventStore', () => {
     expect(SWEEP.filesystemProven).toBe(true);
   });
 

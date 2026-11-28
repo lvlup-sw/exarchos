@@ -304,7 +304,7 @@ describe('DR-4: outputSchema vacuity census', () => {
    * A named binding hides the vacuous expression from a grep, but the census reads the schema
    * object. An intersection that constrains only `_meta` leaves `data` vacuous. The two deprecated
    * named bindings in `registry/output-schemas.ts` still count as vacuous. No live declaration uses
-   * them, so the live registry holds no named-binding site, and `transition` and `update` are typed.
+   * them, so the live registry holds no named-binding site. `transition` and `update` are retired.
    */
   it('OutputSchemaCensus_AliasedVacuousSchema_CountedVacuous', () => {
     expect(classifyOutputSchema(ALIASED_VACUOUS_ENVELOPE, OUTPUT_SCHEMA_PORTS)).toEqual({
@@ -330,8 +330,8 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(namedBindings).toEqual([]);
 
     const byAction = new Map(censusLiveOutputSchemas().records.map((r) => [r.action, r]));
-    expect(byAction.get('transition')?.reason).toBe('typed-data');
-    expect(byAction.get('update')?.reason).toBe('typed-data');
+    expect(byAction.get('transition')).toBeUndefined();
+    expect(byAction.get('update')).toBeUndefined();
   });
 
   /**
@@ -376,8 +376,8 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(sites).toHaveLength(waiverSites + cappedSites);
     expect(literalVacuousSites).toBe(0);
     expect(waiverSites).toBe(22);
-    expect(cappedSites).toBe(25);
-    expect(waiverSites + cappedSites).toBe(47);
+    expect(cappedSites).toBe(13);
+    expect(waiverSites + cappedSites).toBe(35);
     expect(namedBindingSites).toBe(0);
 
     const factoryDuplicates = report.total - sites.length;
@@ -386,33 +386,21 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(report.vacuousCount).toBe(waiverSites + factoryDuplicates);
     expect(report.substantiveCount).toBe(cappedSites);
 
-    expect(report.total).toBe(48);
+    expect(report.total).toBe(36);
     expect(report.vacuousCount).toBe(23);
-    expect(report.substantiveCount).toBe(25);
+    expect(report.substantiveCount).toBe(13);
     expect(countByReason(report)).toEqual({
       'unknown-data': 23,
       'wrapped-unknown-data': 0,
-      'typed-data': 25,
+      'typed-data': 13,
       'unreadable-envelope': 0,
     });
 
     for (const id of [
-      'exarchos_event.append',
-      'exarchos_event.batch_append',
       'exarchos_event.describe',
-      'exarchos_event.query',
       'exarchos_sync.now',
-      'exarchos_workflow.cancel',
-      'exarchos_workflow.checkpoint',
-      'exarchos_workflow.cleanup',
       'exarchos_workflow.describe',
       'exarchos_workflow.feedback',
-      'exarchos_workflow.get',
-      'exarchos_workflow.init',
-      'exarchos_workflow.reconcile',
-      'exarchos_workflow.rehydrate',
-      'exarchos_workflow.transition',
-      'exarchos_workflow.update',
     ]) {
       expect(report.substantive).toContain(id);
       expect(report.vacuous).not.toContain(id);
