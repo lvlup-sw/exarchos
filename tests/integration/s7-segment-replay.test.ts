@@ -231,7 +231,6 @@ describe('immutable segment input', () => {
     expect(() => f.backend().deleteStream(SEGMENT_INPUT_CLAIM_STREAM)).toThrow('Reserved');
     const row = before[0]; if (row === undefined) throw new Error('Missing fixture event');
     expect(() => f.backend().appendEvent(SEGMENT_INPUT_CLAIM_STREAM, row)).toThrow('Reserved');
-    expect(() => f.backend().addOutboxEntry(SEGMENT_INPUT_CLAIM_STREAM, row)).toThrow('Reserved');
     expect(f.backend().readSequenceHighWaterMark(SEGMENT_INPUT_CLAIM_STREAM)).toBe(0);
     await expect(f.backend().atomicAppend({ streamId: SEGMENT_INPUT_CLAIM_STREAM, idempotencyKey: key, n: 1,
       finalize: () => { throw new Error('must not finalize'); } })).rejects.toThrow('Reserved');

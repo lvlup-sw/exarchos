@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import type { WorkflowState } from '../../../src/workflow/types.js';
 import type { SnapshotRecord } from '../../../src/projections/snapshot-schema.js';
-import type { StorageBackend, EventSender } from '../../../src/storage/backend.js';
+import type { StorageBackend } from '../../../src/storage/backend.js';
 import { InMemoryBackend, VersionConflictError } from '../../../src/storage/memory-backend.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
@@ -56,27 +56,9 @@ function makeState(overrides: Partial<WorkflowState> = {}): WorkflowState {
   } as WorkflowState;
 }
 
-function makeSender(result: { accepted: number; streamVersion: number } = { accepted: 1, streamVersion: 1 }): EventSender {
-  return {
-    appendEvents: () => Promise.resolve(result),
-  };
-}
-
-function makeFailingSender(): EventSender {
-  return {
-    appendEvents: () => { throw new Error('Send failed'); },
-  };
-}
-
 interface BackendFactoryResult {
   backend: StorageBackend;
   cleanup: () => void;
-  /**
-   * Moves the injected clock of SqliteBackend forward by `ms`, so an outbox entry
-   * past its `nextRetryAt` is due again. It does nothing for InMemoryBackend, which
-   * has no backoff.
-   */
-  advanceClock: (ms: number) => void;
 }
 
 describe.each([
@@ -86,24 +68,20 @@ describe.each([
     return {
       backend,
       cleanup: () => { backend.close(); },
-      advanceClock: () => {},
     };
   }],
   ['SqliteBackend', (): BackendFactoryResult => {
     const dir = mkdtempSync(join(tmpdir(), 'contract-'));
-    let nowMs = Date.now();
-    const backend = new SqliteBackend(join(dir, 'test.db'), { clock: () => new Date(nowMs) });
+    const backend = new SqliteBackend(join(dir, 'test.db'));
     backend.initialize();
     return {
       backend,
       cleanup: () => { backend.close(); rmrf(dir); },
-      advanceClock: (ms: number) => { nowMs += ms; },
     };
   }],
 ])('%s contract', (_name, factory) => {
   let backend: StorageBackend;
   let cleanup: () => void;
-  let advanceClock: (ms: number) => void;
 
   afterEach(() => {
     cleanup();
@@ -113,7 +91,6 @@ describe.each([
     const result = factory();
     backend = result.backend;
     cleanup = result.cleanup;
-    advanceClock = result.advanceClock;
     return backend;
   }
 
@@ -360,78 +337,6 @@ describe.each([
     expect(ids).toEqual(['feat-1', 'feat-2', 'feat-3']);
   });
 
-  it('addOutboxEntry_ReturnsEntryId', () => {
-    const b = setup();
-    const event = makeEvent();
-
-    const id = b.addOutboxEntry('stream-a', event);
-
-    expect(typeof id).toBe('string');
-    expect(id.length).toBeGreaterThan(0);
-  });
-
-  it('drainOutbox_SuccessfulSend_DrainsBatch', async () => {
-    const b = setup();
-    const event = makeEvent();
-    b.addOutboxEntry('stream-a', event);
-
-    const sender = makeSender();
-    const result = await b.drainOutbox('stream-a', sender);
-
-    expect(result.sent).toBe(1);
-    expect(result.failed).toBe(0);
-  });
-
-  it('drainOutbox_EmptyOutbox_ReturnsZeroCounts', async () => {
-    const b = setup();
-    const sender = makeSender();
-
-    const result = await b.drainOutbox('stream-a', sender);
-
-    expect(result.sent).toBe(0);
-    expect(result.failed).toBe(0);
-  });
-
-  /**
-   * The send of entry 2 fails, so the drain stops and entry 3 stays queued behind
-   * entry 2. SqliteBackend sets a `nextRetryAt` backoff on the failed entry, so
-   * the test moves the clock forward 60 s before the second drain.
-   */
-  it('drainOutbox_FailedMidBatch_StopsAndPreservesFifoOrder', async () => {
-    const b = setup();
-    for (const seq of [1, 2, 3]) {
-      b.addOutboxEntry('stream-a', makeEvent({ sequence: seq, streamId: 'stream-a' }));
-    }
-
-    let call = 0;
-    const failOnSecond: EventSender = {
-      appendEvents: async (_streamId, events) => {
-        call++;
-        if (call === 2) throw new Error('boom');
-        return { accepted: events.length, streamVersion: call };
-      },
-    };
-
-    const result = await b.drainOutbox('stream-a', failOnSecond);
-
-    expect(result.sent).toBe(1);
-    expect(result.failed).toBe(1);
-
-    advanceClock(60_000);
-
-    const accepted: Array<{ sequence: number }> = [];
-    const recordingSender: EventSender = {
-      appendEvents: async (_streamId, events) => {
-        accepted.push(...(events as Array<{ sequence: number }>));
-        return { accepted: events.length, streamVersion: 99 };
-      },
-    };
-
-    const result2 = await b.drainOutbox('stream-a', recordingSender);
-    expect(result2.sent).toBeGreaterThanOrEqual(1);
-    if (accepted.length > 0) expect(accepted[0]?.sequence).toBe(2);
-  });
-
   it('listStreams_MultipleStreams_ReturnsAllStreamIds', () => {
     const b = setup();
 
@@ -519,62 +424,12 @@ describe.each([
   });
 });
 
-describe('SqliteBackend outbox retry behavior', () => {
-  let backend: SqliteBackend;
-  let dir: string;
-
-  afterEach(() => {
-    backend.close();
-    rmrf(dir);
-  });
-
-  /**
-   * SqliteBackend sets an exponential backoff on a failed outbox entry: 2 s after
-   * the first failure and 4 s after the second. A drain inside the backoff window
-   * skips the entry. InMemoryBackend has no backoff.
-   */
-  it('drainOutbox_FailedSend_SqliteBackendRetriesWithBackoff', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'contract-sqlite-retry-'));
-    let nowMs = Date.now();
-    backend = new SqliteBackend(join(dir, 'test.db'), { clock: () => new Date(nowMs) });
-    backend.initialize();
-
-    const event = makeEvent();
-    backend.addOutboxEntry('stream-a', event);
-
-    const failingSender = makeFailingSender();
-
-    const result1 = await backend.drainOutbox('stream-a', failingSender);
-    expect(result1.sent).toBe(0);
-    expect(result1.failed).toBe(1);
-
-    const resultDuringBackoff = await backend.drainOutbox('stream-a', failingSender);
-    expect(resultDuringBackoff.sent).toBe(0);
-    expect(resultDuringBackoff.failed).toBe(0);
-
-    nowMs += 5_000;
-    const result2 = await backend.drainOutbox('stream-a', failingSender);
-    expect(result2.sent).toBe(0);
-    expect(result2.failed).toBe(1);
-
-    nowMs += 10_000;
-    const successSender = makeSender();
-    const result3 = await backend.drainOutbox('stream-a', successSender);
-    expect(result3.sent).toBe(1);
-    expect(result3.failed).toBe(0);
-
-    const result4 = await backend.drainOutbox('stream-a', successSender);
-    expect(result4.sent).toBe(0);
-    expect(result4.failed).toBe(0);
-  });
-});
-
 /**
  * `SqliteBackend` and `InMemoryBackend` must both work through the
  * `StorageBackend` interface alone, with no cast to an implementation.
  */
 describe('StorageBackend DR-2 AC3 substitutability witness (T13)', () => {
-  /** Runs one sequence of event, state, outbox and view-cache calls on each backend through the interface. */
+  /** Runs one sequence of event, state and view-cache calls on each backend through the interface. */
   it('StorageBackend_AcceptsBothImpls_AsParametricFixture', async () => {
     const memBackend: StorageBackend = new InMemoryBackend();
     memBackend.initialize();
@@ -590,10 +445,6 @@ describe('StorageBackend DR-2 AC3 substitutability witness (T13)', () => {
 
         b.setState('witness-feat', makeState({ featureId: 'witness-feat' }));
         expect(b.getState('witness-feat')).not.toBeNull();
-
-        b.addOutboxEntry('witness-stream', makeEvent({ sequence: 1, streamId: 'witness-stream' }));
-        const drain = await b.drainOutbox('witness-stream', makeSender());
-        expect(drain).toMatchObject({ sent: expect.any(Number), failed: expect.any(Number) });
 
         b.setViewCache('witness-stream', 'witness-view', { ok: true }, 1);
         expect(b.getViewCache('witness-stream', 'witness-view')).not.toBeNull();
@@ -737,28 +588,3 @@ describe('StorageBackend projection-snapshot accessor contract', () => {
   });
 });
 
-describe('InMemoryBackend outbox retry behavior', () => {
-  /**
-   * InMemoryBackend keeps a failed outbox entry in the queue, as SqliteBackend
-   * does, so a later drain with a good sender delivers it. It has no attempt
-   * count and no backoff.
-   */
-  it('drainOutbox_FailedSend_InMemoryBackendKeepsItemForRetry', async () => {
-    const backend = new InMemoryBackend();
-    backend.initialize();
-
-    const event = makeEvent();
-    backend.addOutboxEntry('stream-a', event);
-
-    const failingSender = makeFailingSender();
-
-    const result1 = await backend.drainOutbox('stream-a', failingSender);
-    expect(result1.sent).toBe(0);
-    expect(result1.failed).toBe(1);
-
-    const successSender = makeSender();
-    const result2 = await backend.drainOutbox('stream-a', successSender);
-    expect(result2.sent).toBe(1);
-    expect(result2.failed).toBe(0);
-  });
-});

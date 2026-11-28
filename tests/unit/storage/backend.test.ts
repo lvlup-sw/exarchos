@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { StorageBackend, QueryFilters, ViewCacheEntry, DrainResult, EventSender } from '../../../src/storage/backend.js';
+import type { StorageBackend, QueryFilters, ViewCacheEntry } from '../../../src/storage/backend.js';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import type { WorkflowState } from '../../../src/workflow/types.js';
 
@@ -13,8 +13,6 @@ describe('StorageBackend Interface Contract', () => {
       getState: (_featureId: string): WorkflowState | null => null,
       setState: (_featureId: string, _state: WorkflowState, _expectedVersion?: number): void => {},
       listStates: (): Array<{ featureId: string; state: WorkflowState }> => [],
-      addOutboxEntry: (_streamId: string, _event: WorkflowEvent): string => '',
-      drainOutbox: async (_streamId: string, _sender: EventSender, _batchSize?: number): Promise<DrainResult> => ({ sent: 0, failed: 0 }),
       getViewCache: (_streamId: string, _viewName: string): ViewCacheEntry | null => null,
       setViewCache: (_streamId: string, _viewName: string, _state: unknown, _hwm: number): void => {},
       deleteStream: (_streamId: string): void => {},
@@ -31,8 +29,6 @@ describe('StorageBackend Interface Contract', () => {
     expect(typeof backend.getState).toBe('function');
     expect(typeof backend.setState).toBe('function');
     expect(typeof backend.listStates).toBe('function');
-    expect(typeof backend.addOutboxEntry).toBe('function');
-    expect(typeof backend.drainOutbox).toBe('function');
     expect(typeof backend.getViewCache).toBe('function');
     expect(typeof backend.setViewCache).toBe('function');
     expect(typeof backend.deleteStream).toBe('function');
