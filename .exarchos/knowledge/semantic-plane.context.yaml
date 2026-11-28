@@ -1193,6 +1193,16 @@ decisions:
       The admission event suite checks that the disagreement disposition is retired and its historical payload still parses. The gate ownership census removes the two generic writers from its acknowledged append sites. The phase ownership census permits only the legacy definition of executeTransition and binds phaseMoveEvents to prepare, settle and its definition. The retired event-query and finalization suites leave with their subjects. The live inspect follow and event-store transaction tests keep their coverage.
     status: "Recorded on twoverb/s7-workflow-event-retire."
 
+  - date: "2026-11-27"
+    source: "lead recommendation, 2026-11-27, pending Reed's review"
+    decision: >-
+      R3, sync part: slice 8 deletes the hidden exarchos_sync tool with its one action now, so the registry goes from 5 to 4 tools and the visible count stays 4. The row {exarchos_sync, now} goes into the retired table with ACTION_RETIRED and the successor 'harness', because C3 puts every remote service outside Exarchos. src/sync/ is deleted, with the Outbox of the dispatch context and addOutboxEntry and drainOutbox of the storage backends.
+      Slice 8 also retires eleven analytic exarchos_view rows with ACTION_RETIRED: code_quality, convergence, eval_results, gate_reliability, provenance, quality_attribution, quality_correlation, quality_hints, session_provenance, team_performance and telemetry. Each view is a fold over stored events, so the successor of each row is 'exarchos export', which reads those events as data. The registry goes from 36 to 24 registered actions.
+      R2: every event schema, event-type registration and annotation stays. A projection-consumer entry of a deleted view leaves its annotation, and an event with no consumer left is an operation record. Stored rows stay readable as data through exarchos describe and exarchos export. No deleted view replays. SQLite SCHEMA_VERSION stays 6. The outbox, view-cache and snapshot tables stay as inert DDL with no writer, and a later store-version step can drop them.
+      R22: src/projections/session/*, src/projections/task-store/*, src/projections/shared/*, src/projections/views/effective-catalog.ts, src/projections/fold-at-tail.ts and the telemetry recording path (the middleware, auto-correction, constants and the trace writer) stay. The telemetry view and its handler are deleted, and src/projections/quality/ is deleted with the analytic views that only it served.
+    rationale: "C3 (no remote services): the outbox replicates events to a remote, and no sender is configured. C2 and C5 remove the views as a surface, not the data. History is append-only, and #2218 keeps historical action names readable as data. A table drop needs a store-version step, and the decision of 2026-10-15 defers it. The session, task-store and telemetry recording modules have kept importers (the hooks, the MCP Tasks methods, dispatch and the response economy) until #2219."
+    status: "Recorded on twoverb/s8-sync-analytic-views."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
