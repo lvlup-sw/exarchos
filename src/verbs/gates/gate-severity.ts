@@ -19,15 +19,15 @@ type DimensionKey = 'D1' | 'D2' | 'D3' | 'D4' | 'D5';
 type Severity = 'blocking' | 'warning' | 'disabled';
 
 /**
- * Default severity for verification-ladder gates, keyed by workflow type. For
- * `oneshot`, a ladder-gate miss gives a warning, not a block. The default
- * applies only to gates in `VERIFICATION_GATE_NAMES`. A gate-level override or
- * a disabled dimension takes precedence. This axis is workflow-specific, so it
- * is not in `KIND_OBLIGATIONS`. The mode axis is `IMPLEMENT_PHASE_MODE` in
- * `gate-utils.ts`.
+ * Default severity for verification-ladder gates, keyed by workflow type. The table is empty.
+ * A oneshot task completes only through settle, which requires a passing static-analysis record.
+ * A warning-only default thus made prepare refuse every oneshot under the shipped config.
+ *
+ * The default applies only to gates in `VERIFICATION_GATE_NAMES`. A gate-level override or a disabled dimension takes precedence.
+ * The mode axis is `IMPLEMENT_PHASE_MODE` in `gate-utils.ts`.
  */
 export const WORKFLOW_DEFAULT_SEVERITY: Readonly<Record<string, 'warning'>> =
-  Object.freeze({ oneshot: 'warning' });
+  Object.freeze({});
 
 /** The ladder-gate names as a Set. `VERIFICATION_GATE_NAMES` is the source. */
 const LADDER_GATE_NAMES: ReadonlySet<string> = new Set(VERIFICATION_GATE_NAMES);
@@ -38,8 +38,8 @@ const LADDER_GATE_NAMES: ReadonlySet<string> = new Set(VERIFICATION_GATE_NAMES);
  * Resolution order (highest precedence first):
  * 1. Gate-level override (`review.gates[gateName]`).
  * 2. Explicit dimension disable (`enabled === false`) gives `'disabled'`. It
- *    beats the ladder default, so `oneshot` does not turn a disabled gate into
- *    a warning.
+ *    beats the ladder default, so a ladder default does not turn a disabled
+ *    gate into a warning.
  * 3. Per-workflow ladder default, when `workflowType` is given, the gate is a
  *    ladder gate, and `WORKFLOW_DEFAULT_SEVERITY` has an entry.
  * 4. Dimension-level severity (`review.dimensions[dimension].severity`).

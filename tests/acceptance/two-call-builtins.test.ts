@@ -54,10 +54,9 @@ async function git(tree: string, ...args: string[]): Promise<string> {
 
 /**
  * The checkout config of the fixture: a static-analysis command, a test probe and a resolved integration suite.
- * The oneshot default makes the ladder gates warning-only, and prepare refuses a capsule that no static-analysis record can complete.
- * So the config makes the static-analysis gate blocking.
+ * It sets no gate severity, so every case prepares under the shipped severity defaults.
  */
-const CONFIG = JSON.stringify({ review: { gates: { check_static_analysis: { enabled: true, blocking: true } } },
+const CONFIG = JSON.stringify({
   verification: { staticAnalysis: { lint: 'node command.cjs static' },
   tests: { globs: ['tests/**/*.test.cjs'], probe: { command: 'node command.cjs probe', files: 'as-arguments', failureExitCodes: [1] } },
   integration: { command: 'node command.cjs integration' } } });

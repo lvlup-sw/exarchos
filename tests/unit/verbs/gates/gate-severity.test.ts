@@ -78,24 +78,24 @@ describe('resolveGateSeverity', () => {
 const LADDER_GATE = VERIFICATION_GATE_NAMES[0];
 
 /**
- * Under a `oneshot` workflow, a ladder gate resolves to `warning`, unless `review.gates[gateName]` sets it.
- * The data table `WORKFLOW_DEFAULT_SEVERITY` holds the workflow defaults.
- * A non-ladder gate, another workflow, and an omitted `workflowType` resolve without the table.
+ * The data table `WORKFLOW_DEFAULT_SEVERITY` holds the workflow defaults, and it is empty.
+ * A oneshot ladder gate thus resolves as a feature ladder gate does, because a oneshot task completes only through settle.
+ * A gate-level override, a non-ladder gate, another workflow, and an omitted `workflowType` resolve without the table.
  */
 describe('resolveGateSeverity per-workflow severity', () => {
-  it('WORKFLOW_DEFAULT_SEVERITY_OneshotEntry_IsWarning', () => {
-    expect(WORKFLOW_DEFAULT_SEVERITY.oneshot).toBe('warning');
+  it('WORKFLOW_DEFAULT_SEVERITY_HasNoOneshotEntry', () => {
+    expect(WORKFLOW_DEFAULT_SEVERITY).toEqual({});
   });
 
-  it('ResolveGateSeverity_OneshotLadderGate_DefaultsToWarning', () => {
-    expect(resolveGateSeverity(LADDER_GATE, 'D2', DEFAULTS, 'oneshot')).toBe('warning');
+  it('ResolveGateSeverity_OneshotLadderGate_DefaultsToBlocking', () => {
+    expect(resolveGateSeverity(LADDER_GATE, 'D2', DEFAULTS, 'oneshot')).toBe('blocking');
   });
 
   it('ResolveGateSeverity_OneshotWithExplicitGateOverride_OverrideWins', () => {
     const config = configWith({
-      gates: { [LADDER_GATE]: { enabled: true, blocking: true, params: {} } },
+      gates: { [LADDER_GATE]: { enabled: true, blocking: false, params: {} } },
     });
-    expect(resolveGateSeverity(LADDER_GATE, 'D2', config, 'oneshot')).toBe('blocking');
+    expect(resolveGateSeverity(LADDER_GATE, 'D2', config, 'oneshot')).toBe('warning');
   });
 
   it('ResolveGateSeverity_OneshotNonLadderGate_UnchangedResolution', () => {
