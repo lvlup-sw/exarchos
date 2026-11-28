@@ -64,8 +64,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     tier: 'substrate',
     rationale: 'transition-record',
   },
+  /** Retired with `prepare_review`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'workflow.plan-review-dispatched': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'transition-record',
   },
@@ -75,8 +76,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     rationale: 'transition-record',
   },
   'workflow.cancel': { lifecycle: 'active', tier: 'substrate', rationale: 'transition-record' },
+  /** Retired with `request_synthesize`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'synthesize.requested': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'transition-record',
   },
@@ -138,7 +140,8 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     tier: 'substrate',
     rationale: 'session-lifecycle',
   },
-  'workflow.pruned': { lifecycle: 'active', tier: 'substrate', rationale: 'session-lifecycle' },
+  /** Retired with `prune_stale_workflows`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'workflow.pruned': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
   'workflow.cleanup': { lifecycle: 'active', tier: 'substrate', rationale: 'session-lifecycle' },
   'session.machinery_consumed': {
     lifecycle: 'active',
@@ -253,8 +256,10 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     tier: 'substrate',
     rationale: 'operation-record',
   },
-  'preflight.executed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'preflight.blocked': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `prepare_synthesis`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'preflight.executed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `prepare_synthesis`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'preflight.blocked': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'provider.unknown-tier': {
     lifecycle: 'retired',
@@ -265,10 +270,12 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'provider.parse-error': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** Retired with `classify_review_items`. The schema stays so that old logs replay the same, but no code writes this event. */
   'dispatch.classified': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** The audit line of the prune evaluation. Dashboards read it from the stream. */
-  'prune.diagnostics': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'dispatch.preflight': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'stash.detected': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `prune_stale_workflows`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'prune.diagnostics': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `prepare_delegation`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'dispatch.preflight': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `prepare_delegation`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'stash.detected': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'command.resolved': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   'spec.legacy_capabilities_array': {
     lifecycle: 'active',
@@ -280,9 +287,12 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     tier: 'substrate',
     rationale: 'operation-record',
   },
-  'invariant.authored': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'invariant.amended': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'catalog.registered': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `invariants_add`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'invariant.authored': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `invariants_amend`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'invariant.amended': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `invariants_add`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'catalog.registered': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** Retired with the mutation gate. The schema stays so that old logs replay the same, but no code writes this event. */
   'mutation.executing_started': {
     lifecycle: 'retired',
@@ -439,21 +449,14 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
    */
   'capsule.recompiled': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
 
-  /**
-   * `verbs/tasks/tools.ts` appends the three task lifecycle events. The `task_claim`,
-   * `task_complete` and `task_fail` actions of `exarchos_orchestrate` declare them.
-   */
+  /** Retired with `task_claim`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'task.claimed': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
     consumedBy: ['task-store@v1'],
   },
-  /**
-   * `prepare` appends this announcement in the same commit as the prepared record.
-   * `prepare_delegation` appends it before the readiness fold, once for each planned task that
-   * the stream does not know.
-   */
+  /** `prepare` appends this announcement in the same commit as the prepared record. */
   'task.assigned': {
     lifecycle: 'active',
     tier: 'capability',
@@ -483,8 +486,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
       'workflow-status',
     ],
   },
+  /** Retired with `task_fail`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'task.failed': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
     consumedBy: [
@@ -514,8 +518,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
       'synthesis-readiness',
     ],
   },
+  /** Retired with `stack_place`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'stack.position-filled': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
     consumedBy: ['workflow-state@v1', 'pipeline'],
@@ -527,8 +532,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     provider: 'exarchos_orchestrate',
     consumedBy: ['synthesis-readiness'],
   },
+  /** Retired with `review_triage`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'review.routed': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
     consumedBy: ['workflow-state@v1'],
@@ -754,14 +760,16 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     provider: 'exarchos_workflow',
     consumedBy: ['workflow-state@v1'],
   },
+  /** Retired with `cutover_decide`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'admission.rollout-decision': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
     consumedBy: ['workflow-state@v1'],
   },
+  /** Retired with `cutover_decide`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'admission.enforcement-enabled': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
     consumedBy: ['workflow-state@v1'],
