@@ -1,8 +1,8 @@
-// @oracle-sources: ../../../../src/verbs/execute/executor.ts, the by-hand primitive baseline this file drives — the same compiled task-completion leaves invoked one at a time through the orchestrate handler table, once per task, against a SECOND event store seeded identically, whose rows and state document are compared verbatim with what one settle call leaves
+// @oracle-sources: ../../../../src/verbs/execute/executor.ts, the by-hand primitive baseline this file drives — the same compiled task-completion leaves invoked one at a time through the internal action handler table, once per task, against a SECOND event store seeded identically, whose rows and folded projection are compared with what one settle call leaves
 //
 // Composition parity for `settle`: a settled batch leaves the same durable facts and state as completing each task by hand with the task-completion runbook.
 // Settlement has no verification of its own. It runs the executor segment, and the executor runs the registered leaves.
-// Each path runs on its own seeded store. The test compares the leaf rows, the folded workflow projection, and the task statuses on the state document.
+// Each path runs on its own seeded store. The test compares the leaf rows and the folded workflow projection.
 //
 // The comparison excludes the operation id, because settlement derives one per task from the batch.
 // It also excludes the ids and digests derived from it, and wall-clock, store-allocated, and correlation values.
@@ -286,6 +286,34 @@ function parityScopeGit(): ScopeGit {
       ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: 'd'.repeat(40) },
     isAncestor: async () => ({ kind: 'ancestor' }),
   };
+}
+
+/** The plane: one prepare, one settle, every task claimed with its worktree. */
+async function settleTheBatch(): Promise<void> {
+  const ctx = wiring(settleDir, settleStore);
+  const prepared = await runWithDispatchContext(correlation(), () =>
+    handlePrepare({ featureId: STREAM, repoRoot: canonicalPath(settleDir) }, settleDir, ctx, {
+      catalogInvariants: () => [],
+      scopeGit: parityScopeGit(),
+    }),
+  );
+  expect(prepared.success, JSON.stringify(prepared)).toBe(true);
+  const { capsuleVersion } = prepared.data as { capsuleVersion: number };
+  const settled = await runWithDispatchContext(correlation(), () =>
+    handleSettle(
+      {
+        featureId: STREAM,
+        capsuleVersion,
+        batchId: 'batch-parity',
+        claims: TASK_IDS.map((taskId) => ({ taskId, fields: { worktreePath: worktreeOf(taskId) }, evidence: [] })),
+      },
+      settleDir,
+      ctx,
+      { execute: executeDeps() },
+    ),
+  );
+  expect(settled.success, JSON.stringify(settled)).toBe(true);
+  expect((settled.data as { outcome: string }).outcome).toBe('settled');
 }
 
 describe('settlement composition — parity with completing each task by hand', () => {

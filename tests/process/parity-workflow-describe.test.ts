@@ -21,13 +21,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  * The binary that this checkout built. The test pins the MCP server and the CLI to it.
  * The `exarchos` on PATH can come from a different checkout, and then it hides a defect of this branch.
  */
+const hostOs = process.platform === 'win32' ? 'windows' : process.platform;
+const binaryExtension = process.platform === 'win32' ? '.exe' : '';
 const WORKTREE_BINARY = path.resolve(
   __dirname,
   '..',
   '..',
   'dist',
   'bin',
-  'exarchos-linux-x64',
+  `exarchos-${hostOs}-${process.arch}${binaryExtension}`,
 );
 
 describe('parity: exarchos describe — CLI ↔ MCP', () => {

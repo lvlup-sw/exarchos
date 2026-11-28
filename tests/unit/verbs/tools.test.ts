@@ -2,7 +2,7 @@
  * Envelope tests for the `exarchos_orchestrate` composite.
  *
  * Each sampled action that runs through `handleOrchestrate` must return the `Envelope<T>` shape:
- * `success`, `data`, an empty `next_actions` array, `_meta`, and `_perf.ms`.
+ * `success`, `data`, `_meta`, and `_perf.ms`.
  * The wrap site is one composite boundary, so a sample of actions is sufficient.
  * The suite mocks each handler except `describe`, so it tests only the wrap at the tool boundary.
  * It does not test error responses.
@@ -38,7 +38,7 @@ function assertEnvelopeShape(result: unknown): void {
   const env = result as Record<string, unknown>;
 
   expect(typeof env.success).toBe('boolean');
-  expect(env.success).toBe(true);
+  expect(env.success, JSON.stringify(result)).toBe(true);
 
   expect(Object.hasOwn(env, 'data')).toBe(true);
 

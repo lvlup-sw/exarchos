@@ -88,9 +88,10 @@ describe('packaged prepared authority', () => {
         const repeated = fixture.ledger();
         expect(repeated.rows).toEqual(final.rows);
         expect(repeated.operations).toEqual(final.operations);
-        expect(repeated.document).toMatchObject({
-          phase: final.document?.phase, phaseAttemptId: final.document?.phaseAttemptId, _eventSequence: final.document?._eventSequence,
-        });
+        expect(final.rows.filter(row => row.type === 'phase.entered').at(-1)?.data?.phase)
+          .toBe(changed ? 'build' : 'verify');
+        expect(final.document).toBeUndefined();
+        expect(repeated.document).toBeUndefined();
       } finally {
         await hold.release();
         await Promise.allSettled([pending]);

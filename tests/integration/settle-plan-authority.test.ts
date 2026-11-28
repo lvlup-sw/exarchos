@@ -217,13 +217,15 @@ describe('settle whole-plan authority', () => {
 describe('settle actual receipt replay', () => {
   it('Settle_UnavailableCustody_ReplaysReceiptAndRejectsChangedPayload', async () => {
     const s = await store(); await seed(s, [A, B]); await prepare(s);
+    const resolve = vi.spyOn(s.events.bundleStore, 'resolve');
     const first = await receipt(s);
+    expect(resolve).toHaveBeenCalled();
     await s.events.append(STREAM, { type: 'task.failed', data: { taskId: B } });
-    const resolve = vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('unavailable'));
+    resolve.mockClear().mockRejectedValue(new Error('unavailable'));
     expect(await receipt(s)).toEqual(first);
-    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(resolve).not.toHaveBeenCalled();
     expect((await settle(s, { claims: [{ taskId: A, fields: { changed: true }, evidence: [] }] })).error?.code).toBe('OPERATION_DIGEST_MISMATCH');
-    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(resolve).not.toHaveBeenCalled();
     expect(await settledRows(s)).toHaveLength(1);
   });
   it('Settle_SubmittedCapsuleDigest_IsStillCheckedOnReplay', async () => {

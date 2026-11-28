@@ -334,4 +334,46 @@ function terminalDeps(): ExecuteIntentDeps {
 }
 
 describe('task-completion leaf that returns a stored completion row', () => {
+  it('StoredCompletion_PassesOnTheLedgerRowAndAppendsNoRow', async () => {
+    const stored = await executorStore.append(
+      STREAM,
+      { type: 'task.completed', data: { taskId: TASK_ID, verified: false } },
+      { idempotencyKey: `${STREAM}:task.completed:${TASK_ID}` },
+    );
+
+    const executed = await runWithDispatchContext(fixtureCorrelation(), () =>
+      handleExecuteIntent(
+        {
+          intent: TERMINAL_INTENT,
+          streamId: STREAM,
+          args: INTENT_ARGS,
+          operationId: 'op-stored-completion',
+        },
+        executorDir,
+        fixtureWiring(executorDir, executorStore),
+        terminalDeps(),
+      ),
+    );
+
+    expect(executed.success, JSON.stringify(executed.error)).toBe(true);
+    const receipt = executed.data as {
+      outcome: string;
+      leaves: { action: string; status: string; events: unknown[] }[];
+    };
+    expect(receipt.outcome).toBe('committed');
+    expect(receipt.leaves.map((leaf) => [leaf.action, leaf.status, leaf.events])).toEqual([
+      ['task_complete', 'passed', []],
+    ]);
+    const completions = await executorStore.query(STREAM, { type: 'task.completed' });
+    expect(completions.map((row) => row.sequence)).toEqual([stored.sequence]);
+    expect(await executorStore.query(STREAM, { type: 'emission.violated' })).toEqual([]);
+    const { workflowStateProjection } = await import(
+      '../../../../src/projections/views/workflow-state-projection.js'
+    );
+    const state = (await executorStore.query(STREAM)).reduce(
+      (view, row) => workflowStateProjection.apply(view, row),
+      workflowStateProjection.init(),
+    );
+    expect(state.tasks.find(task => task.id === TASK_ID)?.status).toBe('complete');
+  });
 });

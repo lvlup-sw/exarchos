@@ -1,5 +1,5 @@
 /**
- * Checks competing bootstrap calls and document repair through the packaged binary.
+ * Checks bootstrap races and replay integrity through the packaged binary.
  * A bootstrap compiles compiler 8-vcs, so the settle case first lands the task branch on the integration branch, as a harness does.
  * @oracle-sources: Recorded Git observations, SQLite ledger and claim rows, and approved bytes.
  */
@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   PLAN, STREAM, TASKS, changeDatabase, data, digest, gitBarrier, makeBarrier, prepareRequest, prepareRows,
-  record, settleArgs, typedTasks, withRaceRepository, type RaceRepository,
+  typedTasks, withRaceRepository, type RaceRepository,
 } from '../helpers/capsule/s6-process-race.js';
 import { textOf } from '../helpers/capsule/prepared-authority.js';
 import { EventStore } from '../../src/events/store.js';
@@ -24,18 +24,31 @@ interface BootstrapModel {
   readonly claims: number;
   readonly phase: unknown;
   readonly cursor: unknown;
+  readonly claimTail: number | undefined;
+  readonly rowTail: number | undefined;
+  readonly hasDocument: boolean;
 }
 
 function stateOf(fixture: RaceRepository): BootstrapModel {
   const { rows, operations, document } = fixture.ledger();
-  return { rowTypes: rows.map(row => row.type), claims: operations.length, phase: document?.phase, cursor: document?._eventSequence };
+  const claim = operations[0];
+  return {
+    rowTypes: rows.map(row => row.type),
+    claims: operations.length,
+    phase: rows.filter(row => row.type === 'phase.entered').at(-1)?.data?.phase,
+    cursor: claim?.result.tailSequence,
+    claimTail: claim?.sequences.at(-1),
+    rowTail: rows.at(-1)?.sequence,
+    hasDocument: document !== undefined,
+  };
 }
 
 function accepted(model: BootstrapModel): boolean {
   return model.claims === 1 && model.rowTypes.filter(type => type === 'workflow.started').length === 1
     && model.rowTypes.filter(type => type === 'workflow.prepared').length === 1
     && model.rowTypes.filter(type => type === 'task.assigned').length === 1
-    && model.phase === 'delegate' && model.cursor === model.rowTypes.length;
+    && model.phase === 'delegate' && !model.hasDocument && model.rowTail !== undefined
+    && model.cursor === model.claimTail && model.cursor === model.rowTail;
 }
 
 /** Both processes observe the empty stream before either caller can commit. */
@@ -190,12 +203,7 @@ describe.skipIf(process.platform === 'win32')('packaged bootstrap schedules', ()
   }, PROCESS_TIMEOUT);
 });
 
-function representsMove(document: Record<string, unknown> | undefined, target: unknown, attempt: unknown, cursor: unknown): boolean {
-  return document?.phase === target && document?.phaseAttemptId === attempt && document?._eventSequence === cursor;
-}
-
-describe('packaged compatibility document repair', () => {
-
+describe('packaged bootstrap replay and historical reads', () => {
   it('Race_BootstrapReplay_RefusesADamagedAttemptChain', async () => {
     await withRaceRepository(async fixture => {
       const request = await prepareRequest(fixture);
@@ -209,7 +217,11 @@ describe('packaged compatibility document repair', () => {
       if (last === undefined) throw new Error('Missing bootstrap transition');
       const replacedAttempt = `phase-attempt:${'b'.repeat(64)}`;
       expect(accepted.rows.map(row => row.data?.phaseAttemptId)).not.toContain(replacedAttempt);
-      expect(accepted.document).toMatchObject({ phase: 'delegate', phaseAttemptId: last.data?.phaseAttemptId });
+      expect(last.data).toMatchObject({ to: 'delegate', phaseAttemptId: expect.any(String) });
+      const finalEntry = accepted.rows.filter(row => row.type === 'phase.entered').at(-1);
+      expect(finalEntry?.data?.phase).toBe('delegate');
+      expect(finalEntry?.sequence).toBeGreaterThan(last.sequence);
+      expect(accepted.document).toBeUndefined();
 
       changeDatabase(fixture.database,
         "UPDATE events SET data = json_set(data, '$.phaseAttemptId', ?), payload = json_set(payload, '$.data.phaseAttemptId', ?) WHERE streamId = ? AND sequence = ?",
