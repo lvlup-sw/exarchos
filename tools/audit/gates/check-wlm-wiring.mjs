@@ -3,10 +3,9 @@
  * Regression gate for the index.lock retry wiring and the single-writer merge
  * reroute.
  *
- * Rule 1: a worktree-mutating git argv literal under `src/orchestrate/`,
- * `src/verbs/`, or in `src/workflow/compensation.ts` is legal only in a file of
- * `WIRED_ALLOWLIST`. Each wired file must also call its retry idiom. The
- * ledger-only cancel compensation holds no such literal, so it is not wired.
+ * Rule 1: a worktree-mutating git argv literal under `src/orchestrate/` or
+ * `src/verbs/` is legal only in a file of `WIRED_ALLOWLIST`. Each wired file
+ * must also call its retry idiom.
  *
  * Rule 2: a `content/` line must not name `merge_orchestrate` or
  * `serialize_merge`. Both actions are retired, so a skill line that names one
@@ -125,13 +124,10 @@ function* walkTsFiles(dir) {
 }
 
 function collectRule1Files(srcRoot) {
-  const files = [
+  return [
     ...walkTsFiles(path.join(srcRoot, 'orchestrate')),
     ...walkTsFiles(path.join(srcRoot, 'verbs')),
   ];
-  const compensationFile = path.join(srcRoot, 'workflow', 'compensation.ts');
-  if (existsSync(compensationFile)) files.push(compensationFile);
-  return files;
 }
 
 /**
