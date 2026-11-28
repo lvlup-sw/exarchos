@@ -1,4 +1,3 @@
-export const MAX_OUTBOX_RETRIES = 5;
 
 /**
  * `workflowType` for a summary row: the `streams` registry column, else the copy

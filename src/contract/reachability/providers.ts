@@ -39,7 +39,6 @@ export interface EffectProvider {
 export const EFFECT_PROVIDERS: readonly EffectProvider[] = Object.freeze([
   { tool: 'exarchos_event', area: 'events/', owner: 'event-store-fs', effectClass: 'filesystem' },
   { tool: 'exarchos_orchestrate', area: 'verbs/', owner: 'orchestrate-fs', effectClass: 'filesystem' },
-  { tool: 'exarchos_sync', area: 'sync/', owner: 'sync-fs', effectClass: 'filesystem' },
   { tool: 'exarchos_view', area: 'projections/views/', owner: 'view-fs', effectClass: 'filesystem' },
   { tool: 'exarchos_workflow', area: 'workflow/', owner: 'workflow-fs', effectClass: 'filesystem' },
 ] as const);

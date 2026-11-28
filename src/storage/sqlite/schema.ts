@@ -5,6 +5,10 @@
  */
 export const SCHEMA_VERSION = 6;
 
+/**
+ * The DDL of the store. The outbox table has no writer and stays as inert DDL.
+ * A drop of the table needs a store-version step, and the schema version stays the same until then.
+ */
 export const SCHEMA_DDL = `
 CREATE TABLE IF NOT EXISTS events (
   streamId       TEXT NOT NULL,
