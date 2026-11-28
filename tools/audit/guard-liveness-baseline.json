@@ -1,10 +1,10 @@
 {
   "capturedAt": "2026-11-28",
-  "trackedFiles": 2881,
+  "trackedFiles": 2808,
   "surfaces": {
     "depcruise:no-domain-core-to-io-adapters:from": {
       "kind": "module-set",
-      "matched": 125,
+      "matched": 105,
       "detail": {
         "pattern": "^src/(events|workflow)/"
       }
@@ -18,15 +18,15 @@
     },
     "codeowners:*": {
       "kind": "ownership",
-      "matched": 2881
+      "matched": 2808
     },
     "codeowners:src/": {
       "kind": "ownership",
-      "matched": 635
+      "matched": 611
     },
     "codeowners:tools/": {
       "kind": "ownership",
-      "matched": 368
+      "matched": 367
     },
     "codeowners:content/": {
       "kind": "ownership",
@@ -38,7 +38,7 @@
     },
     "codeowners:tests/": {
       "kind": "ownership",
-      "matched": 1451
+      "matched": 1403
     },
     "codeowners:.exarchos/": {
       "kind": "ownership",
@@ -117,9 +117,9 @@
     },
     "protected-suites:files": {
       "kind": "test-protection",
-      "matched": 27,
+      "matched": 26,
       "detail": {
-        "declared": 27,
+        "declared": 26,
         "generatedFrom": "tests/unit"
       }
     },
@@ -133,7 +133,7 @@
     },
     "lint:eslint-cli-glob": {
       "kind": "lint-scope",
-      "matched": 2087,
+      "matched": 2015,
       "detail": {
         "glob": "{src,tools,tests}/**/*.{ts,mts,cts,js,mjs,cjs} *.{ts,mts,cts,js,mjs,cjs}"
       }
@@ -154,7 +154,7 @@
     },
     "knip:workspace:.": {
       "kind": "dead-code",
-      "matched": 2429,
+      "matched": 2356,
       "detail": {
         "glob": "src/**/*.ts tests/**/*.ts !tests/evals/**/runs/** tools/audit/**/*.ts tools/conformance/src/**/*.ts tools/evals/**/*.ts tools/evals-pkg/**/*.ts tools/git-hooks/**/*.ts tools/release/**/*.ts tools/test-helpers/**/*.ts docs/.vitepress/**/*.ts src/install/runtimes/load.js"
       }
