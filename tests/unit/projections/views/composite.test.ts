@@ -419,12 +419,6 @@ describe('handleView', () => {
  * The `ps` action reaches the real worktree handler. `ps` answers the liveness of
  * a launcher session from the `launch.executing_started` and `launch.executed`
  * pair in the `worktrees@v1` fold, with no process scan. The composite adds a
-});
-
-/**
- * The `ps` action reaches the real worktree handler. `ps` answers the liveness of
- * a launcher session from the `launch.executing_started` and `launch.executed`
- * pair in the `worktrees@v1` fold, with no process scan. The composite adds a
  * `next_actions` hint that states this.
  */
 describe('ps — launcher-session liveness (DR-7, Task 018)', () => {
