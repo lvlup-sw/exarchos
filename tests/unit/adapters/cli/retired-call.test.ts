@@ -61,11 +61,12 @@ describe('refuseRetiredCliCall', () => {
     ['sync', 'exarchos_sync', 'now'],
     ['vw', 'exarchos_view', 'telemetry'],
     ['view', 'exarchos_view', 'code_quality'],
-  ])('RetiredRow_%sCall_RefusesWithItsRow', async (group, tool, action) => {
+    ['vw', 'exarchos_view', 'pipeline', 'ls'],
+  ])('RetiredRow_%sCall_RefusesWithItsRow', async (group, tool, action, word = action) => {
     const row = retiredActionOf(tool, { action });
     expect(row?.code).toBe(ACTION_RETIRED);
 
-    const refused = await refuseRetiredCliCall(['node', 'exarchos', group, action, '--json']);
+    const refused = await refuseRetiredCliCall(['node', 'exarchos', group, word, '--json']);
 
     expect(refused).toBe(true);
     expect(process.exitCode).toBe(2);

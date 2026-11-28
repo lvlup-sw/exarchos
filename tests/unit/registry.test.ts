@@ -2972,6 +2972,7 @@ describe('the closed retired-action table', () => {
       expect(retiredActionOf(entry.tool, { action: entry.action })).toBe(entry);
       expect(retiredActionResult(entry)).toEqual({ success: false, error: { code: entry.code, message: entry.message } });
     }
+    expect(retiredActionOf('exarchos_view', { action: 'pipeline' })?.aliases).toEqual(['ls']);
     expect(retiredActionOf('exarchos_orchestrate', { action: 'settle' })).toBeUndefined();
     expect(retiredActionOf('exarchos_view', { action: 'mutation-adequacy' })).toBeUndefined();
     expect(retiredActionOf('exarchos_orchestrate', {})).toBeUndefined();

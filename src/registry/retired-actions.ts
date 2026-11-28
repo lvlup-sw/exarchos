@@ -217,6 +217,8 @@ const VIEW_DESCRIBE_READS: readonly string[] = [
 const VIEW_EXPORT_FOLDS: readonly string[] = ['pipeline', 'ps', 'wait', 'worktrees'];
 
 /** The top-level CLI verbs of the retired liveness views. A call of `exarchos ps` or `exarchos wait` gets the refusal of its row. */
+const VIEW_EXPORT_ALIASES = Object.freeze({ pipeline: ['ls'] });
+
 const VIEW_TOP_LEVELS: Readonly<Record<string, string>> = Object.freeze({ ps: 'ps', wait: 'wait' });
 
 /** The remote sync trigger. No remote service is in Exarchos, so the harness owns any replication. */
@@ -314,7 +316,7 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
   ...retiredTo('exarchos export', EVENT_EXPORT_READS, 'exarchos_event'),
   ...retiredTo('exarchos export', VIEW_EXPORT_READS, 'exarchos_view'),
   ...retiredTo('exarchos describe', VIEW_DESCRIBE_READS, 'exarchos_view'),
-  ...retiredTo('exarchos export', VIEW_EXPORT_FOLDS, 'exarchos_view', {}, VIEW_TOP_LEVELS),
+  ...retiredTo('exarchos export', VIEW_EXPORT_FOLDS, 'exarchos_view', VIEW_EXPORT_ALIASES, VIEW_TOP_LEVELS),
   ...retiredTo('harness', SYNC_HARNESS_OWNED, 'exarchos_sync'),
 ]);
 
