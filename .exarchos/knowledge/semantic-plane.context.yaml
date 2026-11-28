@@ -1345,6 +1345,10 @@ drift:
     design: "a stored shape that an earlier build cannot read comes with a store version step"
     built: "the settlement vocabulary changes the execution.settled row, the settlement bundle and the claim trace, and SCHEMA_VERSION stays 6. The upgrade from 2.12 to 3 is one-way and recorded (decision of 2026-10-15). The stored shapes have a digest and a version decision in tools/audit/registered-actions-snapshot.json, and a changed shape with no new decision fails a check."
     resolution: "decided 2026-10-15: no step for now. Follow-up: a step that only stamps the version, once the freshness gate of #2106 is repaired (no owner)."
+  - id: "retired-action-affordances"
+    design: "no text that an agent reads names a retired action as a call to make (#2218)"
+    built: "after slice 6, three phase-machine texts still name retired orchestrate actions. The synthesis-opted-in guard of src/workflow/guards.ts gives the suggestedFix exarchos_orchestrate request_synthesize. The playbooks of src/workflow/playbooks.ts tell the agent to call prepare_review (feature plan-review compactGuidance) and request_synthesize (oneshot implementing tools row and compactGuidance). A caller who follows any of them gets ACTION_RETIRED. tests/unit/workflow/__fixtures__/built-in.golden.json pins the guard suggestedFix and the playbook rows, so an edit moves the golden of the phase machine. The delegation readiness blocker that named prepare_delegation is reworded on twoverb/s6-coordination-retire."
+    resolution: "unresolved until the phase-machine slices of the two-verb stack (slices 10 and 11), which delete the next_actions affordance, the playbooks and the guards with the HSM. No skill names these calls (the skill protocol guard), and R20 refuses the on-request policy at bootstrap, so no typed workflow reaches the guard."
 
 # ─── measured facts (re-check before relying on them) ────────────────────────
 
