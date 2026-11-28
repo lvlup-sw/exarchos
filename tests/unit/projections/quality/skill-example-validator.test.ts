@@ -146,7 +146,7 @@ describe('validateExample against the LIVE registry — seeded drift FAILS', () 
   });
 
   it('flags a capsule version under its minimum of 1 (real bounded param)', () => {
-    const md = fence('exarchos_orchestrate({ action: "task_complete", taskId: "t", capsuleVersion: 0 })');
+    const md = fence('exarchos_orchestrate({ action: "settle", featureId: "f", capsuleVersion: 0 })');
     const issues = validateMarkdown(md, 'seed.md', oracle);
     expect(issues.some((i) => i.code === 'RANGE_MISMATCH' && i.param === 'capsuleVersion')).toBe(true);
   });

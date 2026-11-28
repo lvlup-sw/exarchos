@@ -50,6 +50,9 @@ import { InMemoryBackend } from '../../../../src/storage/memory-backend.js';
 import type { StorageBackend } from '../../../../src/storage/backend.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
+vi.mock('../../../../src/registry.js', async (importOriginal) =>
+  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+
 describe('dispatch', () => {
   let tmpDir: string;
   let eventStore: EventStore;
@@ -459,10 +462,9 @@ describe('dispatch', () => {
       const result = await dispatch(
         'exarchos_orchestrate',
         {
-          action: 'check_integration_suite',
+          action: 'prepare_synthesis',
           featureId: 'typo-test',
-          taskId: 'T1',
-          branch: 'feat/typo-test',
+          repoRoot: '/tmp/typo-test',
           totallyMadeUpKey: 'this is a typo',
         },
         ctx(),
