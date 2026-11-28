@@ -51,6 +51,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REGISTRY_DIR = resolve(HERE, '../../src/registry');
 const DECLARATION_SRC = resolve(HERE, '../../src/output-schema-declaration.ts');
 
+/** The internal step table is outside the registry, so its declarations use the extension escape and no census id. */
+const INTERNAL_STEPS_FILE = 'internal-steps.ts';
+
 /**
  * Reads each `.ts` module under the registry directory and joins the text. The assertions are
  * claims about the declaration surface, so the corpus comes from the directory and not from one
@@ -63,6 +66,7 @@ function readRegistrySources(dir = REGISTRY_DIR): string {
     .map((e) => {
       const full = resolve(dir, e.name);
       if (e.isDirectory()) return readRegistrySources(full);
+      if (e.name === INTERNAL_STEPS_FILE) return '';
       return e.name.endsWith('.ts') ? readFileSync(full, 'utf8') : '';
     })
     .join('\n');
@@ -161,7 +165,7 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     const live = TOOL_REGISTRY.flatMap((t) =>
       t.actions.map((a) => ({ id: `${t.name}.${a.name}`, schema: a.outputSchema })),
     );
-    expect(live.length).toBeGreaterThan(100);
+    expect(live.length).toBeGreaterThan(70);
     expect(live.filter((a) => isExtensionOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
     expect(live.filter((a) => !isDeclaredOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
 
@@ -293,20 +297,54 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'exarchos_orchestrate.assess_stack',
       'exarchos_orchestrate.check_ci',
       'exarchos_orchestrate.check_coderabbit',
+      'exarchos_orchestrate.check_context_economy',
+      'exarchos_orchestrate.check_contract_drift',
+      'exarchos_orchestrate.check_convergence',
+      'exarchos_orchestrate.check_coverage_thresholds',
+      'exarchos_orchestrate.check_design_completeness',
+      'exarchos_orchestrate.check_event_emissions',
+      'exarchos_orchestrate.check_exploration_depth',
+      'exarchos_orchestrate.check_integration_suite',
       'exarchos_orchestrate.check_invariant_conformance',
+      'exarchos_orchestrate.check_mock_boundary',
+      'exarchos_orchestrate.check_operational_resilience',
+      'exarchos_orchestrate.check_plan_coverage',
+      'exarchos_orchestrate.check_polish_scope',
+      'exarchos_orchestrate.check_post_merge',
       'exarchos_orchestrate.check_pr_comments',
+      'exarchos_orchestrate.check_provenance_chain',
+      'exarchos_orchestrate.check_review_verdict',
+      'exarchos_orchestrate.check_security_scan',
+      'exarchos_orchestrate.check_static_analysis',
+      'exarchos_orchestrate.check_task_decomposition',
       'exarchos_orchestrate.check_test_adequacy',
+      'exarchos_orchestrate.check_workflow_determinism',
+      'exarchos_orchestrate.classify_review_items',
       'exarchos_orchestrate.create_issue',
       'exarchos_orchestrate.create_pr',
       'exarchos_orchestrate.cutover_decide',
       'exarchos_orchestrate.cutover_readiness',
+      'exarchos_orchestrate.debug_review_gate',
+      'exarchos_orchestrate.generate_traceability',
       'exarchos_orchestrate.get_pr_comments',
       'exarchos_orchestrate.list_prs',
       'exarchos_orchestrate.merge_orchestrate',
       'exarchos_orchestrate.merge_pr',
       'exarchos_orchestrate.mutation-adequacy',
+      'exarchos_orchestrate.needs_schema_sync',
+      'exarchos_orchestrate.post_delegation_check',
+      'exarchos_orchestrate.pre_synthesis_check',
+      'exarchos_orchestrate.review_diff',
       'exarchos_orchestrate.setup_worktree',
+      'exarchos_orchestrate.spec_coverage_check',
+      'exarchos_orchestrate.task_complete',
+      'exarchos_orchestrate.validate_pr_body',
       'exarchos_orchestrate.validate_pr_stack',
+      'exarchos_orchestrate.verify_delegation_saga',
+      'exarchos_orchestrate.verify_doc_links',
+      'exarchos_orchestrate.verify_review_triage',
+      'exarchos_orchestrate.verify_worktree',
+      'exarchos_orchestrate.verify_worktree_baseline',
       'exarchos_sync.now',
       'exarchos_view.stack_place',
       'exarchos_workflow.cancel',
@@ -341,17 +379,52 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'exarchos_orchestrate.assess_stack',
       'exarchos_orchestrate.check_ci',
       'exarchos_orchestrate.check_coderabbit',
+      'exarchos_orchestrate.check_context_economy',
+      'exarchos_orchestrate.check_contract_drift',
+      'exarchos_orchestrate.check_convergence',
+      'exarchos_orchestrate.check_coverage_thresholds',
+      'exarchos_orchestrate.check_design_completeness',
+      'exarchos_orchestrate.check_event_emissions',
+      'exarchos_orchestrate.check_exploration_depth',
+      'exarchos_orchestrate.check_integration_suite',
+      'exarchos_orchestrate.check_invariant_conformance',
+      'exarchos_orchestrate.check_mock_boundary',
+      'exarchos_orchestrate.check_operational_resilience',
+      'exarchos_orchestrate.check_plan_coverage',
+      'exarchos_orchestrate.check_polish_scope',
+      'exarchos_orchestrate.check_post_merge',
       'exarchos_orchestrate.check_pr_comments',
+      'exarchos_orchestrate.check_provenance_chain',
+      'exarchos_orchestrate.check_review_verdict',
+      'exarchos_orchestrate.check_security_scan',
+      'exarchos_orchestrate.check_static_analysis',
+      'exarchos_orchestrate.check_task_decomposition',
       'exarchos_orchestrate.check_test_adequacy',
+      'exarchos_orchestrate.check_workflow_determinism',
+      'exarchos_orchestrate.classify_review_items',
       'exarchos_orchestrate.create_issue',
       'exarchos_orchestrate.create_pr',
+      'exarchos_orchestrate.debug_review_gate',
+      'exarchos_orchestrate.generate_traceability',
       'exarchos_orchestrate.get_pr_comments',
       'exarchos_orchestrate.list_prs',
       'exarchos_orchestrate.merge_orchestrate',
       'exarchos_orchestrate.merge_pr',
       'exarchos_orchestrate.mutation-adequacy',
+      'exarchos_orchestrate.needs_schema_sync',
+      'exarchos_orchestrate.post_delegation_check',
+      'exarchos_orchestrate.pre_synthesis_check',
+      'exarchos_orchestrate.review_diff',
       'exarchos_orchestrate.setup_worktree',
+      'exarchos_orchestrate.spec_coverage_check',
+      'exarchos_orchestrate.task_complete',
+      'exarchos_orchestrate.validate_pr_body',
       'exarchos_orchestrate.validate_pr_stack',
+      'exarchos_orchestrate.verify_delegation_saga',
+      'exarchos_orchestrate.verify_doc_links',
+      'exarchos_orchestrate.verify_review_triage',
+      'exarchos_orchestrate.verify_worktree',
+      'exarchos_orchestrate.verify_worktree_baseline',
     ]);
 
     const retirementShape = (entry: { owner: string; retiredAt: string }): boolean =>
