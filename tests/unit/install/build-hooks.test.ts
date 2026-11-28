@@ -105,7 +105,7 @@ describe('buildAllHooks — binding block (#1485 T4; neutralized DR-5)', () => {
   });
 
   /**
-   * The block holds the logical `exarchos:exarchos_*` form and no per-harness `mcp__` prefix,
+   * The block names the two CLI verbs and no MCP tool or per-harness `mcp__` prefix,
    * so the same bytes serve each harness.
    */
   it('bindingStandardBlock_SameContentForAllRuntimes', () => {
@@ -114,7 +114,9 @@ describe('buildAllHooks — binding block (#1485 T4; neutralized DR-5)', () => {
       join(bindingOutDir, 'standard', 'block.md'),
       'utf8',
     );
-    expect(block).toContain('exarchos:exarchos_');
+    expect(block).toContain('exarchos prepare');
+    expect(block).toContain('exarchos settle');
+    expect(block).not.toContain('exarchos_');
     expect(block).not.toContain('mcp__');
     expect(block).not.toContain('{{');
   });
@@ -145,7 +147,7 @@ describe('buildAllHooks — Claude plugin hooks.json (shrink DR-7)', () => {
   });
 
   /**
-   * The payload holds the logical form, no `mcp__` prefix and no unrendered token. Its size is
+   * The payload names the two CLI verbs, no `mcp__` prefix and no unrendered token. Its size is
    * at most 4 KiB. It equals `oneLineDirective` of the `binding/standard/block.md` text
    * without the markers.
    */
@@ -155,7 +157,8 @@ describe('buildAllHooks — Claude plugin hooks.json (shrink DR-7)', () => {
       .SessionStart[0].hooks[0].command;
     const directive = directiveOf(cmd);
 
-    expect(directive).toContain('exarchos:exarchos_');
+    expect(directive).toContain('exarchos prepare');
+    expect(directive).toContain('exarchos settle');
     expect(directive).not.toContain('mcp__');
     expect(directive).not.toContain('{{');
 

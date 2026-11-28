@@ -40,6 +40,9 @@ detection:
 placeholders:
   MCP_PREFIX: "mcp__exarchos__"
   COMMAND_PREFIX: ""
+  # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
+  # two verbs, prepare and settle, through it.
+  EXARCHOS_CLI: "exarchos"
   TASK_TOOL: "[sequential execution]"
   CHAIN: "[Invoke the exarchos:{{next}} skill with args: {{args}}]"
   SPAWN_AGENT_CALL: "Execute each task sequentially in the current session, one at a time, against the prepared worktrees."

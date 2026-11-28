@@ -69,6 +69,9 @@ detection:
 placeholders:
   MCP_PREFIX: "mcp__plugin_exarchos_exarchos__"
   COMMAND_PREFIX: "/exarchos:"
+  # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
+  # two verbs, prepare and settle, through it.
+  EXARCHOS_CLI: "exarchos"
   TASK_TOOL: "Task"
   CHAIN: 'Skill({ skill: "exarchos:{{next}}", args: "{{args}}" })'
   SPAWN_AGENT_CALL: |
