@@ -21345,7 +21345,7 @@
         },
         {
           "suite": "validateConfig",
-          "name": "ValidateConfig_RetiredToolsKey_LoadsWithRetiredKeyFinding",
+          "name": "ValidateConfig_RetiredToolsKey_LoadsWithoutTheKey",
           "dynamic": false
         },
         {
