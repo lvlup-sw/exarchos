@@ -7,7 +7,7 @@
     "testFiles": 1177,
     "parsedFiles": 1133,
     "shellFiles": 44,
-    "cases": 12855,
+    "cases": 12854,
     "dynamicTitles": 268,
     "unparseableFiles": 0
   },
@@ -37289,11 +37289,6 @@
         {
           "suite": "#1855 — a spent observation clears",
           "name": "DegradedRow_SurvivingRead_IsClearedByTheViewChokepoint",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — a spent observation clears",
-          "name": "WorkflowMutationsAndRecoveryActions_StayUnguarded",
           "dynamic": false
         }
       ]
