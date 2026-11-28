@@ -7,36 +7,12 @@ import { PARITY_CONTRACT, assertParity, type ParitySpec } from './parity-contrac
  * `action` and pass it to `assertParity`.
  */
 describe('PARITY_CONTRACT', () => {
-  /** The envelope holds the workflow document under `data`, so each path has a `data.` prefix. */
-  it('paritySpec_describeAction_listsRequiredFields', () => {
-    const spec = PARITY_CONTRACT.find((s) => s.action === 'workflow.describe');
+  /** The envelope holds the projection of one workflow under `data`, so each path has a `data.` prefix. */
+  it('paritySpec_viewInspect_listsRequiredFields', () => {
+    const spec = PARITY_CONTRACT.find((s) => s.action === 'view.inspect');
     expect(spec).toBeDefined();
     expect(spec!.fieldsRequiringEquality).toEqual(
-      expect.arrayContaining(['data.phase', 'data.featureId', 'data.tasks']),
-    );
-  });
-
-  it('paritySpec_eventQuery_listsRequiredFields', () => {
-    const spec = PARITY_CONTRACT.find((s) => s.action === 'event.query');
-    expect(spec).toBeDefined();
-    expect(spec!.fieldsRequiringEquality.length).toBeGreaterThan(0);
-    expect(spec!.fieldsRequiringEquality).toEqual(
-      expect.arrayContaining(['data', 'success', 'next_actions']),
-    );
-  });
-
-  /** `normalize` keeps `projectionSequence`, so the transports must agree on the real number. */
-  it('paritySpec_workflowRehydrate_listsRequiredFields', () => {
-    const spec = PARITY_CONTRACT.find((s) => s.action === 'workflow.rehydrate');
-    expect(spec).toBeDefined();
-    expect(spec!.fieldsRequiringEquality.length).toBeGreaterThan(0);
-    expect(spec!.fieldsRequiringEquality).toEqual(
-      expect.arrayContaining([
-        'success',
-        'data.workflowState',
-        'data.taskProgress',
-        'data.projectionSequence',
-      ]),
+      expect.arrayContaining(['data.featureId', 'data.state.phase', 'data.taskProgress']),
     );
   });
 

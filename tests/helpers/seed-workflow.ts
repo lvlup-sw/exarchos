@@ -6,12 +6,12 @@
  * The rows have the shape that the retired writers stored, so the workflow-state fold reads them as before.
  * `seedStateDocument` folds the rows into the state document of the stream, as the retired init and update did.
  *
- * No module under `src/` or `tools/` imports this module.
+ * No module under `src/` or `tools/` imports this module. It loads the state store only when a seed writes the document,
+ * because the process tier runs under Node and the state store reaches the SQLite backend.
  */
 import type { WorkflowEvent } from '../../src/events/schemas.js';
 import { EventStore } from '../../src/events/store.js';
 import { CURRENT_ES_VERSION } from '../../src/workflow/handlers/shared.js';
-import { initStateFile, reconcileFromEvents } from '../../src/workflow/state-store.js';
 import type { WorkflowType } from '../../src/workflow/types.js';
 
 /** One row that a test appends as setup: its type and its data, with optional envelope fields. */
@@ -65,6 +65,7 @@ export async function seedWorkflowStart(eventStore: EventStore, featureId: strin
       phaseAttemptId: event.data?.phaseAttemptId,
       ...(options.workflowType === 'oneshot' && options.synthesisPolicy !== undefined ? { oneshot: { synthesisPolicy: options.synthesisPolicy } } : {}),
     };
+    const { initStateFile } = await import('../../src/workflow/state-store.js');
     await initStateFile(options.stateDir, featureId, options.workflowType as WorkflowType, extraFields);
   }
   return event;
@@ -97,6 +98,7 @@ export async function seedEvents(eventStore: EventStore, featureId: string, even
 
 /** Folds the stored rows of the stream into its state document. It creates the document from the start row when none exists. */
 export async function seedStateDocument(stateDir: string, featureId: string, eventStore: EventStore): Promise<void> {
+  const { reconcileFromEvents } = await import('../../src/workflow/state-store.js');
   await reconcileFromEvents(stateDir, featureId, eventStore);
 }
 

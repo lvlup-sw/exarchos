@@ -10,14 +10,17 @@ import { generateKeyPairSync } from 'node:crypto';
 import { constants } from 'node:fs';
 import { access, chmod, lstat, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { delimiter, dirname, join, resolve } from 'node:path';
-import { expect, it } from 'vitest';
+import { vi, expect, it } from 'vitest';
 import { runCli } from '../helpers/cli-runner.js';
 import { spawnMcpClient } from '../helpers/mcp-client.js';
 import { extractEnvelope } from '../helpers/mcp-envelope.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 import { data, prepareRequest, record, withRaceRepository } from '../helpers/capsule/s6-process-race.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { seedEvents, seedStateDocument, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
+import { seedEvents, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
+
+/** The state store of the seed helper reaches the SQLite backend, so the Node process tier loads the Node shim of `bun:sqlite`. */
+vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 /** Resolve one executable from the PATH of the test process, before any shim directory goes first. */
 async function onPath(name: string): Promise<string> {
@@ -148,10 +151,9 @@ it.runIf(process.platform === 'linux')('DataOnly_OldTerminalWorkflow_ReadsWithNo
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'README.md': 'fixture\n' } });
   try {
     await withSeedStore(f.stateDir, async (store) => {
-      await seedWorkflowStart(store, 'old-terminal', { workflowType: 'feature', stateDir: f.stateDir });
+      await seedWorkflowStart(store, 'old-terminal', { workflowType: 'feature' });
       await seedEvents(store, 'old-terminal', [{ type: 'workflow.cancel', data: { featureId: 'old-terminal', reason: 'fixture' } }]);
       await seedTransition(store, 'old-terminal', 'ideate', 'cancelled');
-      await seedStateDocument(f.stateDir, 'old-terminal', store);
     });
     const elsewhere = join(f.root, 'no-checkout');
     await mkdir(elsewhere);
