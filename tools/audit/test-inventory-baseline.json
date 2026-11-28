@@ -7,8 +7,8 @@
     "testFiles": 1411,
     "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15785,
-    "dynamicTitles": 329,
+    "cases": 15787,
+    "dynamicTitles": 330,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -88957,37 +88957,6 @@
         }
       ]
     },
-    "tests/architecture/settle-phase-move-skill-text.test.ts": {
-      "file": "tests/architecture/settle-phase-move-skill-text.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_ReadsPhaseMoveAndCallsNoPhaseVerb",
-          "dynamic": false
-        },
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_RecoversAStayedMoveWithAnotherSettle",
-          "dynamic": false
-        },
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_ReportsALevelWarning",
-          "dynamic": false
-        },
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_LandsBeforeTheReviewAndTheSettle",
-          "dynamic": false
-        },
-        {
-          "suite": "each skill text of an implementation-complete edge names the field",
-          "name": "SkillText_EachImplementationCompleteEdge_NamesTheField",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/integration/idempotent-transition-dispatch.test.ts": {
       "file": "tests/integration/idempotent-transition-dispatch.test.ts",
       "runner": "vitest:root",
@@ -91892,6 +91861,47 @@
         {
           "suite": "",
           "name": "EnvelopeAdapter_BooleanOptions_ResolveActualHandlersAndRefuseUnsupportedShapes",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/architecture/skill-protocol-guard.test.ts": {
+      "file": "tests/architecture/skill-protocol-guard.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_ContentAndRendered_HoldNoRefusedRecipe",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_ExarchosCommands_NameOnlyTheEightVerbs",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_RefusedPattern_MatchesItsSample ($id)",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_WordsWithoutARecipe_Pass",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_ForeignCommand_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_Scan_ReadsTheShippedSkills",
           "dynamic": false
         }
       ]
