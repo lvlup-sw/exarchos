@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1408,
-    "parsedFiles": 1364,
+    "testFiles": 1349,
+    "parsedFiles": 1305,
     "shellFiles": 44,
-    "cases": 15764,
-    "dynamicTitles": 332,
+    "cases": 15031,
+    "dynamicTitles": 313,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -8895,7 +8895,7 @@
         },
         {
           "suite": "Effect families through the compiled binary (P05-02)",
-          "name": "Process_ReviewDiffSpawnsGit",
+          "name": "Process_DoctorSpawnsGit",
           "dynamic": false
         },
         {
@@ -8962,7 +8962,7 @@
         },
         {
           "suite": "packaged task completion chain",
-          "name": "PackagedCompletionChain_ForgedRowRefusedThenGateRun_TaskCompleteRecordsTheCompletion",
+          "name": "PackagedCompletionChain_ForgedRowAndDirectStepCallsAreRefused_NoRowLands",
           "dynamic": false
         }
       ]
@@ -10581,27 +10581,7 @@
         },
         {
           "suite": "lifecycle and team routes in the local executor",
-          "name": "LocalRoutes_ConfigDisabledGate_RecordsTheSkipWithNoRun",
-          "dynamic": false
-        },
-        {
-          "suite": "lifecycle and team routes in the local executor",
-          "name": "LocalRoutes_ThroughRealDispatch_RunInTheLocalExecutor",
-          "dynamic": false
-        },
-        {
-          "suite": "lifecycle and team routes in the local executor",
           "name": "LocalRoutes_ARetiredVerifierTerm_IsIgnored",
-          "dynamic": false
-        },
-        {
-          "suite": "converted reads of the lifecycle and team routes",
-          "name": "PreSynthesis_NoPrStackLeg_DetachedHeadChangesNothingAndNoProviderStarts",
-          "dynamic": false
-        },
-        {
-          "suite": "converted reads of the lifecycle and team routes",
-          "name": "DebugReviewReads_ProcessGitPath_RefusedBaseAndDetachedGiveDiffFailed",
           "dynamic": false
         },
         {
@@ -10637,11 +10617,6 @@
         {
           "suite": "the mock-boundary diff and the prepare-synthesis changed files",
           "name": "MockBoundary_CoordinateDiff_ExactCommitsAndRefusals",
-          "dynamic": false
-        },
-        {
-          "suite": "the mock-boundary diff and the prepare-synthesis changed files",
-          "name": "MockBoundary_DiffErrorThroughRealDispatch_KeepsItsCode",
           "dynamic": false
         },
         {
@@ -10691,11 +10666,6 @@
         },
         {
           "suite": "constrained observational reads: Git path selection",
-          "name": "PrimedGitPath_ReviewSchemaSyncAndPolishScope_NoShimGitStarts",
-          "dynamic": false
-        },
-        {
-          "suite": "constrained observational reads: Git path selection",
           "name": "UnprimedProcess_SinglePathResolution_NoRelativeOrEmptyEntryRuns",
           "dynamic": false
         },
@@ -10706,17 +10676,7 @@
         },
         {
           "suite": "constrained observational reads: the outcome of each site",
-          "name": "ShallowUndecidedMergeBase_GivesDiffFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "constrained observational reads: the outcome of each site",
           "name": "ShallowUndecidedAncestry_BlocksPrepareDelegationWithGitError",
-          "dynamic": false
-        },
-        {
-          "suite": "constrained observational reads: the outcome of each site",
-          "name": "ReviewAndPolishScope_RefusedLoadedConfig_GiveDiffFailed",
           "dynamic": false
         }
       ]
@@ -11762,16 +11722,6 @@
           "suite": "",
           "name": "<dynamic-case-4>",
           "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "LocalSpecCoverage_PostImplementationRunsTheDeclaredTestsInTheCheckoutAndPlanningRunsNone",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-5>",
-          "dynamic": true
         }
       ]
     },
@@ -11791,72 +11741,12 @@
         },
         {
           "suite": "",
-          "name": "LocalLifecycle_ARetryOfTheSameOperation_ReplaysTheStoredRunWithoutARerun",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "LocalLifecycle_DirtyTreeRefusesOnlyTheLifecycleCheck_WrongDirectoryAndProgramInsideTheCheckoutRefuseWithNoRun",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-3>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "LocalLifecycle_APreparedStream_ConfinesTheCheckToTheWorkflowRepository",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-4>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "LocalLifecycle_AnUnpreparedStream_ConfinesTheCheckToTheWorkflowWorktrees",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-5>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "LocalLifecycle_StoredEvidenceWithNoLocalObservation_ReplaysTheOriginalVerdictWithNoRun",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-6>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
           "name": "LocalLifecycle_StopAfterTestFailureTimeCapAndMissingProgram_GiveNoFalseVerdict",
           "dynamic": false
         },
         {
           "suite": "",
-          "name": "<dynamic-case-7>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "LocalLifecycle_LeakDetection_ClassifiesTheDirtyPathsWithTheClosedListings",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-8>",
+          "name": "<dynamic-case-2>",
           "dynamic": true
         }
       ]
@@ -11873,46 +11763,6 @@
         {
           "suite": "",
           "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "ObservationalReads_AnyProcess_ResolvesOnceFromPathAndRunsTheConstrainedFlags",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "ObservationalReads_EmptyAndRelativePathEntries_NeverRun",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-3>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "ObservationalReads_OldProvisioningFile_ReadsResolveFromPathOnly",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-4>",
-          "dynamic": true
-        },
-        {
-          "suite": "",
-          "name": "ObservationalReads_ConvertedCallers_PathShimRunsOnlyConstrainedReads",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "<dynamic-case-5>",
           "dynamic": true
         }
       ]
@@ -17751,7 +17601,7 @@
         },
         {
           "suite": "createMcpServer",
-          "name": "MCPDispatch_RejectsTaskComplete_UnderReadonly",
+          "name": "MCPDispatch_RejectsTaskFail_UnderReadonly",
           "dynamic": false
         },
         {
@@ -45688,7 +45538,7 @@
         },
         {
           "suite": "TOOL_REGISTRY > exarchos_orchestrate",
-          "name": "should have 71 actions for task management, review triage, gate checks, validation handlers, runbooks, agent spec, oneshot/pruning, onboard (DR-2 task 011), doctor, VCS, classify_review_items (#1159), merge_orchestrate (DR-MO-1), check_integration_suite (#1329), check_invariant_conformance (DR-3), invariants_scaffold/invariants_add (invariants-catalog-wizard P2), check_contract_drift + check_mock_boundary (verification-ladder slice 1), and composite actions",
+          "name": "OrchestrateActions_AfterTheCheckRowsRetire_HoldThe31LiveActions",
           "dynamic": false
         },
         {
@@ -46018,11 +45868,6 @@
         },
         {
           "suite": "Plugin Integration Registry Wiring",
-          "name": "RegistryActions_ClassifyReviewItems_IncludesSynthesizePhase",
-          "dynamic": false
-        },
-        {
-          "suite": "Plugin Integration Registry Wiring",
           "name": "RegistryActions_CheckReviewVerdict_HasPluginFindingsInSchema",
           "dynamic": false
         },
@@ -46039,16 +45884,6 @@
         {
           "suite": "#1499 state-source migration schema (regression guard)",
           "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "#1499 state-source migration schema (regression guard)",
-          "name": "%s requires featureId — the stream its declared evidence records against",
-          "dynamic": false
-        },
-        {
-          "suite": "#1499 state-source migration schema (regression guard)",
-          "name": "<dynamic-case-2>",
           "dynamic": true
         },
         {
@@ -46238,7 +46073,7 @@
         },
         {
           "suite": "registry economy budgets (DR-1)",
-          "name": "<dynamic-case-3>",
+          "name": "<dynamic-case-2>",
           "dynamic": true
         },
         {
@@ -46314,6 +46149,11 @@
         {
           "suite": "the closed retired-action table",
           "name": "RetiredActions_EachRowNamesAnUnregisteredActionOfARegisteredTool",
+          "dynamic": false
+        },
+        {
+          "suite": "the closed retired-action table",
+          "name": "RetiredActions_TwoVerbCutRows_CarryOneCodeAndOneMessagePerSuccessor",
           "dynamic": false
         }
       ]
@@ -46541,72 +46381,6 @@
         {
           "suite": "CheckCatalog",
           "name": "CheckCatalog_Version_IsSemver",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/review/classifier.test.ts": {
-      "file": "tests/unit/review/classifier.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "groupItemsByFile",
-          "name": "GroupItemsByFile_TwoItemsSameFile_ReturnsOneGroup",
-          "dynamic": false
-        },
-        {
-          "suite": "groupItemsByFile",
-          "name": "GroupItemsByFile_ItemsAcrossFiles_ReturnsOneGroupPerFile",
-          "dynamic": false
-        },
-        {
-          "suite": "groupItemsByFile",
-          "name": "GroupItemsByFile_ItemsWithoutFile_GroupedUnderNullKey",
-          "dynamic": false
-        },
-        {
-          "suite": "recommendForGroup",
-          "name": "RecommendForGroup_SingleNonHighItem_RecommendsDirect",
-          "dynamic": false
-        },
-        {
-          "suite": "recommendForGroup",
-          "name": "RecommendForGroup_MultipleItemsSameFile_RecommendsDelegateFixer",
-          "dynamic": false
-        },
-        {
-          "suite": "recommendForGroup",
-          "name": "RecommendForGroup_AnyHighSeverity_RecommendsDelegateFixer",
-          "dynamic": false
-        },
-        {
-          "suite": "recommendForGroup",
-          "name": "RecommendForGroup_AllLowWithDocNitKeyword_RecommendsScaffolder",
-          "dynamic": false
-        },
-        {
-          "suite": "recommendForGroup",
-          "name": "RecommendForGroup_LowSeverityNoDocNitKeyword_RecommendsDirect",
-          "dynamic": false
-        },
-        {
-          "suite": "recommendForGroup",
-          "name": "RecommendForGroup_PopulatesRationale",
-          "dynamic": false
-        },
-        {
-          "suite": "recommendForGroup",
-          "name": "RecommendForGroup_MaxSeverityIsHighWhenMixed",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyReviewItems",
-          "name": "ClassifyReviewItems_MixedItems_ProducesGroupsAndSummary",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyReviewItems",
-          "name": "ClassifyReviewItems_PartitionInvariant",
           "dynamic": false
         }
       ]
@@ -46907,17 +46681,12 @@
         },
         {
           "suite": "Runbook definitions",
-          "name": "QualityEvaluation_HasFiveSteps",
+          "name": "AgentTeamsSaga_HasTwelveSteps",
           "dynamic": false
         },
         {
           "suite": "Runbook definitions",
-          "name": "AgentTeamsSaga_HasThirteenSteps",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "SynthesisFlow_HasFourSteps",
+          "name": "SynthesisFlow_HasThreeSteps",
           "dynamic": false
         },
         {
@@ -46953,11 +46722,6 @@
         {
           "suite": "Runbook definitions",
           "name": "SynthesisCloseout_IsNoLongerARunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Runbook definitions",
-          "name": "PlanCloseout_HasThreeSteps_TwoBlockingGatesFirst",
           "dynamic": false
         },
         {
@@ -52414,27 +52178,17 @@
         },
         {
           "suite": "handleOrchestrate > composite actions",
-          "name": "HandleOrchestrate_CheckPostMerge_DelegatesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
           "name": "HandleOrchestrate_LifecycleActions_DropACallerCopyOfARetiredVerifierTerm",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "HandleOrchestrate_CheckDesignCompleteness_DelegatesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "HandleOrchestrate_CheckPlanCoverage_DelegatesToHandler",
           "dynamic": false
         },
         {
           "suite": "handleOrchestrate > removed team actions",
           "name": "should reject removed team actions",
+          "dynamic": false
+        },
+        {
+          "suite": "handleOrchestrate > describe routing",
+          "name": "HandleOrchestrate_DescribeOfARetiredCheck_RefusesWithItsRow",
           "dynamic": false
         },
         {
@@ -53478,7 +53232,7 @@
         },
         {
           "suite": "compileIntent over the live registry",
-          "name": "EveryOtherRunbook_IsNotCompilable_ThreeIntentsShip",
+          "name": "EveryOtherRunbook_IsNotCompilable_OneIntentShips",
           "dynamic": false
         },
         {
@@ -53947,181 +53701,6 @@
         }
       ]
     },
-    "tests/unit/verbs/execute/plan-closeout-compile.test.ts": {
-      "file": "tests/unit/verbs/execute/plan-closeout-compile.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "plan-closeout compiles against the live registry",
-          "name": "PlanCloseout_CompilesToTheThreeShippedLeaves_InRunbookOrder",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout compiles against the live registry",
-          "name": "PlanCloseout_OneSpecPath_BindsOntoBothLeafSpellings",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout compiles against the live registry",
-          "name": "PlanCloseout_WithoutSpecPath_RefusedByTheIntentSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout compiles against the live registry",
-          "name": "PlanCloseout_UnknownKey_Refused",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout compiles against the live registry",
-          "name": "PlanCloseout_ValidatedArgsWithoutTheVariable_HitTheUnboundFence",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/execute/plan-closeout-executor.test.ts": {
-      "file": "tests/unit/verbs/execute/plan-closeout-executor.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "plan-closeout over the live handler table",
-          "name": "PlanCloseout_CoherentSpec_CommitsOneOperationRecord",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout over the live handler table",
-          "name": "PlanCloseout_EachGateLeaf_HoldsItsOwnEvidenceAndSignal",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout over the live handler table",
-          "name": "PlanCloseout_SameOperationIdSameRequest_ReplaysWithoutReExecuting",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout over the live handler table",
-          "name": "PlanCloseout_CrashedMidSegmentThenRetried_LeavesOneRowPerGateLeaf",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout over the live handler table",
-          "name": "PlanCloseout_SameOperationIdDifferentRequest_IsRefused",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout over the live handler table",
-          "name": "PlanCloseout_BlockingLeafFails_HaltsAndStillCommits",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-closeout over the live handler table",
-          "name": "PlanCloseout_FailedSegment_ReplaysToTheSameFailedReceipt",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/execute/quality-evaluation-compile.test.ts": {
-      "file": "tests/unit/verbs/execute/quality-evaluation-compile.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "quality-evaluation compiles against the live registry",
-          "name": "QualityEvaluation_CompilesToTheFiveShippedLeaves_InRunbookOrder",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation compiles against the live registry",
-          "name": "QualityEvaluation_SubjectIdentity_ReachesEveryLeafThatDeclaresIt",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation compiles against the live registry",
-          "name": "QualityEvaluation_FindingCounts_ReachTheVerdictLeafAsNumbers",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation compiles against the live registry",
-          "name": "QualityEvaluation_Without%s_RefusesNamingTheField",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation compiles against the live registry",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "quality-evaluation compiles against the live registry",
-          "name": "QualityEvaluation_WithoutDiffContent_Refuses",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation compiles against the live registry",
-          "name": "QualityEvaluation_UnknownKey_Refuses",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation compiles against the live registry",
-          "name": "QualityEvaluation_FeatureIdArgument_Refused_SubjectIsNotACallerArgument",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/execute/quality-evaluation-executor.test.ts": {
-      "file": "tests/unit/verbs/execute/quality-evaluation-executor.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "quality-evaluation over the deterministic leaf subset",
-          "name": "QualityEvaluation_WithoutTheReviewFloor_HaltsAtInvariantConformance",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation over the deterministic leaf subset",
-          "name": "QualityEvaluation_WithTheReviewFloorSeeded_Commits",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation over the deterministic leaf subset",
-          "name": "QualityEvaluation_EveryLeaf_HoldsItsEvidenceAndSignal",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation over the deterministic leaf subset",
-          "name": "QualityEvaluation_Replay_ReturnsThePersistedReceiptAndRunsNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation over the deterministic leaf subset",
-          "name": "QualityEvaluation_CrashedMidSegmentThenRetried_LeavesOneRowPerLeaf",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation over the deterministic leaf subset",
-          "name": "QualityEvaluation_GateRevertedToABareAppend_IsRefusedByTheExecutor",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation over the deterministic leaf subset",
-          "name": "QualityEvaluation_RepairedGates_AllThreeDeclareDurableEvidence",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/execute/quality-evaluation-parity.test.ts": {
-      "file": "tests/unit/verbs/execute/quality-evaluation-parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "quality-evaluation over the no-shell leaf subset",
-          "name": "ExecutorAndPrimitiveBaseline_ProduceTheSameFacts",
-          "dynamic": false
-        },
-        {
-          "suite": "quality-evaluation over the no-shell leaf subset",
-          "name": "BothPathsLeaveTheSameWorkflowProjection",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/execute/registration.test.ts": {
       "file": "tests/unit/verbs/execute/registration.test.ts",
       "runner": "vitest:root",
@@ -54256,108 +53835,6 @@
         }
       ]
     },
-    "tests/unit/verbs/gates/check-convergence.test.ts": {
-      "file": "tests/unit/verbs/gates/check-convergence.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_AllDimensionsConverged_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_SomeDimensionsFailing_ReturnsNotPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_EmptyView_ReturnsNotPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_EmitsGateEvent_FireAndForget",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_EmitsGateEvent_IncludesPhaseInDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_GateEventAppendFails_WithholdsTheSuccessCarrier",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_UsesWorkflowIdAsStreamId",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_WithPhaseFilter_ReturnsOnlyMatchingGateResults",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_WithoutPhaseFilter_ReturnsAllResults",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckConvergence",
-          "name": "CheckConvergence_DimensionSummary_IncludesGateCounts",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/check-coverage-thresholds.test.ts": {
-      "file": "tests/unit/verbs/gates/check-coverage-thresholds.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleCheckCoverageThresholds",
-          "name": "handleCheckCoverageThresholds_AllAbove_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckCoverageThresholds",
-          "name": "handleCheckCoverageThresholds_LineBelowThreshold_ReturnsFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckCoverageThresholds",
-          "name": "handleCheckCoverageThresholds_BranchBelowThreshold_ReturnsFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckCoverageThresholds",
-          "name": "handleCheckCoverageThresholds_MissingCoverageFile_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckCoverageThresholds",
-          "name": "handleCheckCoverageThresholds_InvalidJson_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckCoverageThresholds",
-          "name": "handleCheckCoverageThresholds_ReportContainsMarkdownTable",
-          "dynamic": false
-        },
-        {
-          "suite": "handleCheckCoverageThresholds",
-          "name": "handleCheckCoverageThresholds_DefaultThresholds",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/gates/check-event-emissions.test.ts": {
       "file": "tests/unit/verbs/gates/check-event-emissions.test.ts",
       "runner": "vitest:root",
@@ -54470,97 +53947,6 @@
         {
           "suite": "handleCheckEventEmissions",
           "name": "CheckEventEmissions_UsesWorkflowIdAsStreamId",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOrchestrate integration",
-          "name": "HandleOrchestrate_CheckEventEmissions_HandlerExists",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/check-exploration-depth.test.ts": {
-      "file": "tests/unit/verbs/gates/check-exploration-depth.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "check_exploration_depth gate (DR-4)",
-          "name": "routes through handleOrchestrate (not UNKNOWN_ACTION)",
-          "dynamic": false
-        },
-        {
-          "suite": "check_exploration_depth gate (DR-4)",
-          "name": "deep spec without `### Exploration` section fails the gate",
-          "dynamic": false
-        },
-        {
-          "suite": "check_exploration_depth gate (DR-4)",
-          "name": "deep spec with a path + correlationId Exploration section passes",
-          "dynamic": false
-        },
-        {
-          "suite": "check_exploration_depth gate (DR-4)",
-          "name": "standard depth self-skips the gate",
-          "dynamic": false
-        },
-        {
-          "suite": "check_exploration_depth gate (DR-4)",
-          "name": "thin depth self-skips the gate",
-          "dynamic": false
-        },
-        {
-          "suite": "check_exploration_depth gate (DR-4)",
-          "name": "reports INVALID_INPUT when featureId is missing",
-          "dynamic": false
-        },
-        {
-          "suite": "check_exploration_depth gate (DR-4)",
-          "name": "ExplorationDepth_GateEventAppendFails_WithholdsTheSuccessCarrier (self-skip path)",
-          "dynamic": false
-        },
-        {
-          "suite": "check_exploration_depth gate (DR-4)",
-          "name": "ExplorationDepth_GateEventAppendFails_WithholdsTheSuccessCarrier (deep path)",
-          "dynamic": false
-        },
-        {
-          "suite": "checkExplorationDepth (pure)",
-          "name": "extractExplorationSection returns null when the header is absent",
-          "dynamic": false
-        },
-        {
-          "suite": "checkExplorationDepth (pure)",
-          "name": "extractExplorationSection stops at the next h3 heading",
-          "dynamic": false
-        },
-        {
-          "suite": "checkExplorationDepth (pure)",
-          "name": "fails when the Exploration section is missing",
-          "dynamic": false
-        },
-        {
-          "suite": "checkExplorationDepth (pure)",
-          "name": "fails when the section cites a path but no correlationId",
-          "dynamic": false
-        },
-        {
-          "suite": "checkExplorationDepth (pure)",
-          "name": "fails when the section cites a correlationId but no path",
-          "dynamic": false
-        },
-        {
-          "suite": "checkExplorationDepth (pure)",
-          "name": "passes when the section cites both path and correlationId",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveExplorationSkip (pure)",
-          "name": "skips at thin and standard, and when the stamp is absent",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveExplorationSkip (pure)",
-          "name": "does not skip at deep",
           "dynamic": false
         }
       ]
@@ -54681,17 +54067,6 @@
         }
       ]
     },
-    "tests/unit/verbs/gates/check-invariant-conformance.parity.test.ts": {
-      "file": "tests/unit/verbs/gates/check-invariant-conformance.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "exarchos check_invariant_conformance CLI↔MCP parity (DR-3/T-15, INV-2)",
-          "name": "CheckInvariantConformance_CliVsMcp_IdenticalToolResult",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/gates/check-invariant-conformance.test.ts": {
       "file": "tests/unit/verbs/gates/check-invariant-conformance.test.ts",
       "runner": "vitest:root",
@@ -54753,133 +54128,6 @@
         }
       ]
     },
-    "tests/unit/verbs/gates/check-polish-scope.test.ts": {
-      "file": "tests/unit/verbs/gates/check-polish-scope.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Check Polish Scope",
-          "name": "under limits — 3 files, 1 module → scopeOk: true",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "file count exceeds 5 → scopeOk: false",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "module boundaries crossed (>2 dirs) → scopeOk: false",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "missing test files → scopeOk: false",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "architectural docs needed — structural files across >1 module → scopeOk: false",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "multiple triggers fire together",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "empty diff → scopeOk: true",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "both git diff attempts fail → DIFF_FAILED error",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "default baseBranch is \"main\"",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "CheckPolishScope_UnreadableChecksAndGitPath_GiveDiffFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "Check Polish Scope",
-          "name": "CheckPolishScope_UnrelatedBase_ReadsFromTheBaseDirectly",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/context-economy.test.ts": {
-      "file": "tests/unit/verbs/gates/context-economy.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleContextEconomy > input validation",
-          "name": "handleContextEconomy_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy > clean code",
-          "name": "handleContextEconomy_CleanCode_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy > findings detected",
-          "name": "handleContextEconomy_Findings_ReturnsFailWithCount",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy > gate event emission",
-          "name": "handleContextEconomy_EmitsGateEvent_WithD3Dimension",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy > phase in gate event details",
-          "name": "handleContextEconomy_EmitsGateEvent_IncludesPhaseInDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy > git diff failure",
-          "name": "handleContextEconomy_GitDiffFails_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy > telemetry integration",
-          "name": "handleContextEconomy_WithTelemetryData_IncludesRuntimeMetricsInResult",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy > telemetry integration",
-          "name": "handleContextEconomy_WithoutTelemetryData_ReturnsZeroMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy > gate event append failure",
-          "name": "ContextEconomy_GateEventAppendFails_WithholdsTheSuccessCarrier",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy constrained base diff",
-          "name": "ContextEconomy_NoMergeBase_GivesDiffErrorAndNoFindings",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy constrained base diff",
-          "name": "ContextEconomy_HeadBase_GivesDiffErrorAndNoFindings",
-          "dynamic": false
-        },
-        {
-          "suite": "handleContextEconomy constrained base diff",
-          "name": "ContextEconomy_NoGitPath_GivesDiffErrorAndNoFindings",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/gates/contract-drift-handler.test.ts": {
       "file": "tests/unit/verbs/gates/contract-drift-handler.test.ts",
       "runner": "vitest:root",
@@ -54928,17 +54176,6 @@
         {
           "suite": "check_contract_drift acceptance (through handleOrchestrate)",
           "name": "HandleOrchestrate_CheckContractDrift_NoToolResolves_SkippedAdvisory",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/contract-drift.parity.test.ts": {
-      "file": "tests/unit/verbs/gates/contract-drift.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "exarchos check_contract_drift CLI↔MCP parity (INV-2)",
-          "name": "ContractDrift_CliVsMcp_IdenticalResultForSameInput",
           "dynamic": false
         }
       ]
@@ -55016,37 +54253,6 @@
         {
           "suite": "CutoverReadiness / CutoverDecide (#1739)",
           "name": "CutoverDecide_SameOperationRetry_DoesNotDuplicateFacts",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/design-completeness.test.ts": {
-      "file": "tests/unit/verbs/gates/design-completeness.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleDesignCompleteness (deprecated alias → check_plan_coverage, #1581 task 013) > input validation",
-          "name": "handleDesignCompleteness_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDesignCompleteness (deprecated alias → check_plan_coverage, #1581 task 013) > delegation",
-          "name": "CheckDesignCompleteness_DeprecatedAlias_DelegatesToPlanCoverage",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDesignCompleteness (deprecated alias → check_plan_coverage, #1581 task 013) > delegation",
-          "name": "handleDesignCompleteness_ResolvesArtifactFromState_WhenNoExplicitPath",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDesignCompleteness (deprecated alias → check_plan_coverage, #1581 task 013) > delegation",
-          "name": "handleDesignCompleteness_DelegationFailure_ReturnedVerbatim",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDesignCompleteness (deprecated alias → check_plan_coverage, #1581 task 013) > artifact resolution failure",
-          "name": "handleDesignCompleteness_UnresolvableArtifact_ReturnsDeprecationError",
           "dynamic": false
         }
       ]
@@ -55797,57 +55003,6 @@
         }
       ]
     },
-    "tests/unit/verbs/gates/generate-traceability.test.ts": {
-      "file": "tests/unit/verbs/gates/generate-traceability.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleGenerateTraceability > DR-N sections resolved via **Implements:** annotations (#1544)",
-          "name": "marks a DR-N section Covered when a task implements it (agrees with provenance)",
-          "dynamic": false
-        },
-        {
-          "suite": "handleGenerateTraceability > design with sections + plan with matching tasks",
-          "name": "returns covered table with matched task IDs",
-          "dynamic": false
-        },
-        {
-          "suite": "handleGenerateTraceability > design sections with no matching tasks",
-          "name": "returns uncovered status for unmatched sections",
-          "dynamic": false
-        },
-        {
-          "suite": "handleGenerateTraceability > match via plan body content",
-          "name": "marks section as covered with \"?\" task ID for body-only matches",
-          "dynamic": false
-        },
-        {
-          "suite": "handleGenerateTraceability > no design sections found",
-          "name": "returns error when design has no ## or ### headers",
-          "dynamic": false
-        },
-        {
-          "suite": "handleGenerateTraceability > design file not found",
-          "name": "returns error when design file does not exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleGenerateTraceability > plan file not found",
-          "name": "returns error when plan file does not exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleGenerateTraceability > output to file",
-          "name": "writes markdown table to outputFile when specified",
-          "dynamic": false
-        },
-        {
-          "suite": "handleGenerateTraceability > case-insensitive matching",
-          "name": "matches design sections to tasks regardless of case",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/gates/mock-boundary-handler.test.ts": {
       "file": "tests/unit/verbs/gates/mock-boundary-handler.test.ts",
       "runner": "vitest:root",
@@ -55906,17 +55061,6 @@
         {
           "suite": "check_mock_boundary acceptance (through handleOrchestrate)",
           "name": "GateEvent_EscapeHatch_LoggedInPayload",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/mock-boundary.parity.test.ts": {
-      "file": "tests/unit/verbs/gates/mock-boundary.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "exarchos check_mock_boundary CLI↔MCP parity (INV-2)",
-          "name": "MockBoundary_CliVsMcp_IdenticalResultForSameInput",
           "dynamic": false
         }
       ]
@@ -55983,764 +55127,6 @@
         {
           "suite": "detectMockFindings > finding shape",
           "name": "honors a testGlobs override for classification",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/needs-schema-sync.test.ts": {
-      "file": "tests/unit/verbs/gates/needs-schema-sync.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleNeedsSchemaSync > input validation",
-          "name": "returns error when repoRoot is empty",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > no API files changed",
-          "name": "returns syncNeeded: false when no files match API patterns",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > Endpoints.cs changed",
-          "name": "returns syncNeeded: true when Endpoints.cs is modified",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > Models/*.cs changed",
-          "name": "returns syncNeeded: true when Models/*.cs is modified",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > multiple API patterns matched",
-          "name": "returns all matched API files",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > non-API .cs files",
-          "name": "returns syncNeeded: false for non-API .cs files",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > diffFile mode",
-          "name": "parses pre-computed diff to extract file paths",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > diffFile mode",
-          "name": "returns error when diffFile does not exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > empty diff",
-          "name": "returns syncNeeded: false when diff is empty",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > default baseBranch",
-          "name": "defaults baseBranch to \"main\"",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > default baseBranch",
-          "name": "uses custom baseBranch when provided",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > git error handling",
-          "name": "returns GIT_ERROR when all git diff attempts fail",
-          "dynamic": false
-        },
-        {
-          "suite": "handleNeedsSchemaSync > uncommitted changes",
-          "name": "NeedsSchemaSync_UncommittedApiChange_IsNotReported",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/operational-resilience.test.ts": {
-      "file": "tests/unit/verbs/gates/operational-resilience.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleOperationalResilience > input validation",
-          "name": "handleOperationalResilience_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOperationalResilience > clean code",
-          "name": "handleOperationalResilience_CleanCode_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOperationalResilience > findings detected",
-          "name": "handleOperationalResilience_Findings_ReturnsFailWithCount",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOperationalResilience > gate event emission",
-          "name": "handleOperationalResilience_EmitsGateEvent_WithD4Dimension",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOperationalResilience > git diff failure",
-          "name": "handleOperationalResilience_GitDiffFails_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOperationalResilience > gate event append failure",
-          "name": "OperationalResilience_GateEventAppendFails_WithholdsTheSuccessCarrier",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOperationalResilience constrained base diff",
-          "name": "OperationalResilience_NoMergeBase_GivesDiffErrorAndNoFindings",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOperationalResilience constrained base diff",
-          "name": "OperationalResilience_HeadBase_GivesDiffErrorAndNoFindings",
-          "dynamic": false
-        },
-        {
-          "suite": "handleOperationalResilience constrained base diff",
-          "name": "OperationalResilience_NoGitPath_GivesDiffErrorAndNoFindings",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/plan-coverage.parity.test.ts": {
-      "file": "tests/unit/verbs/gates/plan-coverage.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > parseDesignSections",
-          "name": "full coverage design — extracts 3 sections under Technical Design",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > parseDesignSections",
-          "name": "gap design — extracts 3 sections including Cache Layer",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > parseDesignSections",
-          "name": "design without Technical Design section — returns empty array",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > parsePlanTasks",
-          "name": "full plan — extracts 3 tasks with correct ids and titles",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > parsePlanTasks",
-          "name": "gap plan — extracts 2 tasks",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > parsePlanTasks",
-          "name": "no tasks — returns empty array",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > computeCoverage",
-          "name": "full coverage — PASS (3/3 sections covered)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > computeCoverage",
-          "name": "coverage gap — FAIL (1/3 have gaps), Cache Layer uncovered",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > computeCoverage",
-          "name": "deferred section — counts as deferred, not a gap, PASS",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-plan-coverage.sh > computeCoverage",
-          "name": "multiple gaps — FAIL (2/3 have gaps)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/plan-coverage.test.ts": {
-      "file": "tests/unit/verbs/gates/plan-coverage.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "parseDesignSections",
-          "name": "ParseDesignSections_TechnicalDesignHeader_ExtractsSubsections",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignSections",
-          "name": "ParseDesignSections_RequirementsHeader_ExtractsSubsections",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignSections",
-          "name": "ParseDesignSections_CaseInsensitive_AcceptsLowercaseHeaders",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignSections",
-          "name": "ParseDesignSections_HierarchicalPreference_PrefersH4OverH3",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignSections",
-          "name": "ParseDesignSections_MixedHierarchy_UsesH4WhenAvailableH3Otherwise",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignSections",
-          "name": "ParseDesignSections_NoDesignSection_ReturnsEmptyArray",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignSections",
-          "name": "ParseDesignSections_RequirementsAlternateHeader_Works",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignRequirements — canonical unified spec (WFQ-006)",
-          "name": "ParseDesignRequirements_UnifiedSpec_ExtractsDrHeadings",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignRequirements — canonical unified spec (WFQ-006)",
-          "name": "ParseDesignRequirements_IgnoresImplementsReferencesInDecomposition",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignRequirements — canonical unified spec (WFQ-006)",
-          "name": "ParseDesignRequirements_BulletFormDr_NotTreatedAsRequirement",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDesignRequirements — canonical unified spec (WFQ-006)",
-          "name": "ParseDesignSections_UnifiedSpec_PrefersDrRequirements",
-          "dynamic": false
-        },
-        {
-          "suite": "computeCoverage — DR-N traceability at plan time (WFQ-006)",
-          "name": "ComputeCoverage_DrImplementedByTask_Covered",
-          "dynamic": false
-        },
-        {
-          "suite": "computeCoverage — DR-N traceability at plan time (WFQ-006)",
-          "name": "ComputeCoverage_DrWithNoImplementingTask_IsTraceabilityGap",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage — canonical unified spec (WFQ-006)",
-          "name": "HandlePlanCoverage_UnifiedSpec_NoNoDesignSectionsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage — canonical unified spec (WFQ-006)",
-          "name": "HandlePlanCoverage_UnifiedSpecUncoveredDr_ReportsGap",
-          "dynamic": false
-        },
-        {
-          "suite": "parsePlanTasks",
-          "name": "ParsePlanTasks_StandardFormat_ExtractsTitles",
-          "dynamic": false
-        },
-        {
-          "suite": "parsePlanTasks",
-          "name": "ParsePlanTasks_NumericFormat_ExtractsTitles",
-          "dynamic": false
-        },
-        {
-          "suite": "parsePlanTasks",
-          "name": "ParsePlanTasks_NoTasks_ReturnsEmptyArray",
-          "dynamic": false
-        },
-        {
-          "suite": "parsePlanTasks",
-          "name": "ParsePlanTasks_MixedFormats_ExtractsAll",
-          "dynamic": false
-        },
-        {
-          "suite": "extractKeywords",
-          "name": "ExtractKeywords_StopWordsFiltered_ReturnsSignificantWords",
-          "dynamic": false
-        },
-        {
-          "suite": "extractKeywords",
-          "name": "ExtractKeywords_ShortWordsFiltered_SkipsUnderThreeChars",
-          "dynamic": false
-        },
-        {
-          "suite": "extractKeywords",
-          "name": "ExtractKeywords_CaseInsensitive_ReturnsLowercase",
-          "dynamic": false
-        },
-        {
-          "suite": "extractKeywords",
-          "name": "ExtractKeywords_NonAlphaStripped_SplitsOnPunctuation",
-          "dynamic": false
-        },
-        {
-          "suite": "keywordMatch",
-          "name": "KeywordMatch_TwoKeywordsFound_ReturnsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "keywordMatch",
-          "name": "KeywordMatch_OneKeywordOnly_ReturnsFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "keywordMatch",
-          "name": "KeywordMatch_SingleKeyword_MatchesOnOne",
-          "dynamic": false
-        },
-        {
-          "suite": "keywordMatch",
-          "name": "KeywordMatch_CaseInsensitive_MatchesAcrossCase",
-          "dynamic": false
-        },
-        {
-          "suite": "keywordMatch",
-          "name": "KeywordMatch_NoKeywordsMatch_ReturnsFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDeferredSections",
-          "name": "ParseDeferredSections_TraceabilityTable_ExtractsDeferredNames",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDeferredSections",
-          "name": "ParseDeferredSections_NoDeferredRows_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDeferredSections",
-          "name": "ParseDeferredSections_NumberPrefix_StripsPrefix",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDeferredSections",
-          "name": "ParseDeferredSections_CaseInsensitive_MatchesDeferred",
-          "dynamic": false
-        },
-        {
-          "suite": "parseDeferredSections",
-          "name": "ParseDeferredSections_OutsideTraceabilityTable_IgnoresRows",
-          "dynamic": false
-        },
-        {
-          "suite": "computeCoverage",
-          "name": "ComputeCoverage_AllSectionsCovered_ReturnsPass",
-          "dynamic": false
-        },
-        {
-          "suite": "computeCoverage",
-          "name": "ComputeCoverage_DeferredSection_CountedAsDeferred",
-          "dynamic": false
-        },
-        {
-          "suite": "computeCoverage",
-          "name": "ComputeCoverage_MissingSections_ReportsGaps",
-          "dynamic": false
-        },
-        {
-          "suite": "computeCoverage",
-          "name": "ComputeCoverage_DeferredAndGap_ReportsOnlyGapsAsFailing",
-          "dynamic": false
-        },
-        {
-          "suite": "computeCoverage",
-          "name": "ComputeCoverage_KeywordMatchInPlanBody_CountsAsCovered",
-          "dynamic": false
-        },
-        {
-          "suite": "detectGwtSections",
-          "name": "DetectGwtSections_GivenWhenThenPresent_ReturnsSectionName",
-          "dynamic": false
-        },
-        {
-          "suite": "detectGwtSections",
-          "name": "DetectGwtSections_NoneHaveGwt_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "parseAcceptanceTestTasks",
-          "name": "ParseAcceptanceTestTasks_TestLayerAcceptance_ReturnsTask",
-          "dynamic": false
-        },
-        {
-          "suite": "parseAcceptanceTestTasks",
-          "name": "ParseAcceptanceTestTasks_NoAcceptanceTasks_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "acceptance test coverage in computeCoverage",
-          "name": "checkPlanCoverage_DRWithGivenWhenThen_RequiresAcceptanceTestTask",
-          "dynamic": false
-        },
-        {
-          "suite": "acceptance test coverage in computeCoverage",
-          "name": "checkPlanCoverage_AcceptanceTestTaskPresent_Passes",
-          "dynamic": false
-        },
-        {
-          "suite": "acceptance test coverage in computeCoverage",
-          "name": "checkPlanCoverage_DRWithBulletPoints_NoAcceptanceTestRequired",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-coverage folds design-completeness acceptance-criteria (Task 011, #1581 DR-6)",
-          "name": "CheckPlanCoverage_FoldsDesignCompletenessChecks_ReproducesFindings",
-          "dynamic": false
-        },
-        {
-          "suite": "plan-coverage folds design-completeness acceptance-criteria (Task 011, #1581 DR-6)",
-          "name": "CheckPlanCoverage_AllDrCarryCriteria_NoFoldedAdvisory",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage > input validation",
-          "name": "handlePlanCoverage_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage > input validation",
-          "name": "handlePlanCoverage_MissingDesignPath_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage > input validation",
-          "name": "handlePlanCoverage_MissingPlanPath_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage > HandlePlanCoverage_RealDesignDoc_NoCrash",
-          "name": "handlePlanCoverage_WithValidContent_ReturnsStructuredResult",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage > gate event emission",
-          "name": "handlePlanCoverage_EmitsGateExecutedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage > file read errors",
-          "name": "handlePlanCoverage_FileNotFound_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage > empty design",
-          "name": "handlePlanCoverage_NoDesignSections_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePlanCoverage > no tasks in plan",
-          "name": "handlePlanCoverage_NoTasks_ReturnsFailResult",
-          "dynamic": false
-        },
-        {
-          "suite": "",
-          "name": "Coverage_LegacyFixture_PreservesContract",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/post-merge.test.ts": {
-      "file": "tests/unit/verbs/gates/post-merge.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_SuitePassing_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_Regression_ReturnsFailWithFindings",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_EmitsGateExecutedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_EmitsGateEvent_IncludesPhaseInDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_MissingPrUrl_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_MissingMergeSha_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_PassesOnlyTheLocalTestRunner",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_LocalTestRunner_RunsInRepoRoot",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_LocalRefusal_ReturnsTheRefusalWithNoGateEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_MissingOrRelativeRepoRoot_ReturnsErrorWithoutRunning",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "PostMerge_GateEventAppendFails_WithholdsTheSuccessCarrier",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_LocalExecutor_TheLegExitCodeReadsAsTheSuiteResult",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostMerge",
-          "name": "handlePostMerge_MissingLeg_GivesNoVerdict",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/pre-synthesis-check.test.ts": {
-      "file": "tests/unit/verbs/gates/pre-synthesis-check.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "AllChecksPass_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "NoPrStackLeg_ReadsNoBranchAndNoProvider",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "StateFileNotFound_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "PhaseNotSynthesize_ReturnsFailWithGuidance",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "IncompleteTasks_ReturnsFailWithDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "ReviewsNotPassed_ReturnsFailWithDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "TasksNeedsFixes_ReturnsFailWithDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "SkipTests_SkipsTestExecution",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "MultipleReviewShapes_AllHandledCorrectly",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "NestedReviewShape_FailingSubReview_Detected",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "LegacyReviewShape_PassedFalse_Detected",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "InvalidJson_ReturnsFailWithDetail",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "NoTasks_ReturnsFailWithDetail",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "NoReviews_ReturnsFailWithDetail",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "RefactorOverhaulUpdateDocs_ShowsTransitionGuidance",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "DebugReviewPhase_ShowsTransitionGuidance",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "RefactorPolishTrack_NotSynthesisEligible",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "FilelessMcpOnly_ResolvesFromEventStore_NoStateFileRequired",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "MalformedStateFileWithEventStoreFallback_SurfacesInvalidJson",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "LocalRoute_TestsRunThroughOneStoppingLifecycleCheck",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "TestCommandOverride_BecomesTheApprovedTestLeg",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePreSynthesisCheck",
-          "name": "LocalRefusal_ReturnsTheRefusalAndSkipTestsRunsNoCheck",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/provenance-chain.test.ts": {
-      "file": "tests/unit/verbs/gates/provenance-chain.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should reject missing featureId",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should reject missing designPath",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should reject missing planPath",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should return passed:true when provenance chain passes",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should return passed:false when gaps are found",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should return error when provenance check has error status",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should emit gate.executed event with dimension D1",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "handleProvenanceChain_EmitsGateEvent_IncludesPhasePlanInDetails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should return a structured failure when shadow gate emission fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleProvenanceChain",
-          "name": "should report orphan refs from the TS result",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/review-gate-evidence-dispatch.test.ts": {
-      "file": "tests/unit/verbs/gates/review-gate-evidence-dispatch.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "review gates that declare durable evidence pay it on dispatch",
-          "name": "CheckSecurityScan_Dispatched_SucceedsAndRecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "review gates that declare durable evidence pay it on dispatch",
-          "name": "CheckConvergence_Dispatched_SucceedsAndRecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "review gates that declare durable evidence pay it on dispatch",
-          "name": "CheckInvariantConformance_Dispatched_SucceedsAndRecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "review gates that declare durable evidence pay it on dispatch",
-          "name": "CheckConvergence_WorkflowIdNamingAnotherStream_StillRecordsOnTheSubject",
-          "dynamic": false
-        },
-        {
-          "suite": "review gates that declare durable evidence pay it on dispatch",
-          "name": "CheckTaskDecomposition_Dispatched_SucceedsAndRecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "review gates that declare durable evidence pay it on dispatch",
-          "name": "SpecCoverageCheck_Dispatched_SucceedsAndRecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "review gates that declare durable evidence pay it on dispatch",
-          "name": "CheckTaskDecomposition_SameOperationRetried_LeavesOneGateExecutedRow",
-          "dynamic": false
-        },
-        {
-          "suite": "review gates that declare durable evidence pay it on dispatch",
-          "name": "EachGate_AttachesTheEvidenceItRecorded_ToItsOwnCarrier",
           "dynamic": false
         }
       ]
@@ -56924,189 +55310,6 @@
         {
           "suite": "a direct diff-gate run with no base",
           "name": "MockBoundary_ADirectRunWithNoBase_ReportsBaseMissingAndDoesNotBlock",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/spec-coverage-check.boundary.test.ts": {
-      "file": "tests/unit/verbs/gates/spec-coverage-check.boundary.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "spec_coverage_check — the dispatch boundary (WFQ-010)",
-          "name": "registrySchema_PlanPhaseArg_SurvivesTheParse",
-          "dynamic": false
-        },
-        {
-          "suite": "spec_coverage_check — the dispatch boundary (WFQ-010)",
-          "name": "registrySchema_PostImplementationPhaseArg_SurvivesTheParse",
-          "dynamic": false
-        },
-        {
-          "suite": "spec_coverage_check — the dispatch boundary (WFQ-010)",
-          "name": "registrySchema_UnknownPhaseValue_IsRejected",
-          "dynamic": false
-        },
-        {
-          "suite": "spec_coverage_check — the dispatch boundary (WFQ-010)",
-          "name": "registrySchema_BuildsWithoutAFieldCollision",
-          "dynamic": false
-        },
-        {
-          "suite": "spec_coverage_check — the dispatch boundary (WFQ-010)",
-          "name": "registrySchema_FeatureIdOmitted_IsRejected",
-          "dynamic": false
-        },
-        {
-          "suite": "spec_coverage_check — the dispatch boundary (WFQ-010)",
-          "name": "registrySchema_PhaseOmitted_StillParses",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/spec-coverage-check.test.ts": {
-      "file": "tests/unit/verbs/gates/spec-coverage-check.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "allTestFilesExistAndPass_returnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "missingTestFile_returnsFailedWithMissingList",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "noTestFilesInPlan_returnsFailedWithZeroTests",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "testExecutionFails_returnsFailedWithReport",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "skipRunTrue_skipsExecutionOnlyChecksExistence",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "planFileNotFound_returnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "multipleTestFilesSomeMissing_partialReport",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "repoRootNotFound_returnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck",
-          "name": "report_containsMarkdownStructure",
-          "dynamic": false
-        },
-        {
-          "suite": "extractTestFiles",
-          "name": "extractsLegacyTestFileDeclarations",
-          "dynamic": false
-        },
-        {
-          "suite": "extractTestFiles",
-          "name": "extractsTestPathsFromUnifiedFilesList",
-          "dynamic": false
-        },
-        {
-          "suite": "extractTestFiles",
-          "name": "deduplicatesRepeatedTestPaths",
-          "dynamic": false
-        },
-        {
-          "suite": "testPathWellFormednessError",
-          "name": "acceptsRepoRelativeTestPath",
-          "dynamic": false
-        },
-        {
-          "suite": "testPathWellFormednessError",
-          "name": "rejectsNonTestFile",
-          "dynamic": false
-        },
-        {
-          "suite": "testPathWellFormednessError",
-          "name": "rejectsAbsolutePath",
-          "dynamic": false
-        },
-        {
-          "suite": "testPathWellFormednessError",
-          "name": "rejectsParentEscape",
-          "dynamic": false
-        },
-        {
-          "suite": "testPathWellFormednessError",
-          "name": "rejectsEmptyPath",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — plan-syntax phase (WFQ-010)",
-          "name": "planPhase_NotYetCreatedTestPaths_Passes",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — plan-syntax phase (WFQ-010)",
-          "name": "planPhase_DoesNotProbeTestPathsOnDisk",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — plan-syntax phase (WFQ-010)",
-          "name": "planPhase_RepoRootNeedNotExist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — plan-syntax phase (WFQ-010)",
-          "name": "planPhase_MalformedTestPath_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — plan-syntax phase (WFQ-010)",
-          "name": "planPhase_NoTestFilesDeclared_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — post-implementation phase (WFQ-010)",
-          "name": "postImplementationPhase_SamePathsMissing_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — post-implementation phase (WFQ-010)",
-          "name": "postImplementationPhase_FilesExistAndPass_Passes",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — post-implementation phase (WFQ-010)",
-          "name": "postImplementationPhase_FilesExistButTestsFail_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSpecCoverageCheck — post-implementation phase (WFQ-010)",
-          "name": "defaultsToPostImplementationPhase",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/static-analysis.parity.test.ts": {
-      "file": "tests/unit/verbs/gates/static-analysis.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "exarchos check_static_analysis CLI↔MCP parity (#1330, INV-2)",
-          "name": "StaticAnalysis_CliVsMcp_IdenticalResultForSameRepoRoot",
           "dynamic": false
         }
       ]
@@ -57538,286 +55741,6 @@
         {
           "suite": "DR-6 — a skipped constituent renders DEGRADED, never PASS",
           "name": "LintScript_ConfiguredEngine_ReportsViolationAsError",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/unrunbooked-gate-evidence-dispatch.test.ts": {
-      "file": "tests/unit/verbs/gates/unrunbooked-gate-evidence-dispatch.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "CheckCoverageThresholds_Dispatched_RecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "DebugReviewGate_Dispatched_RecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "PostDelegationCheck_Dispatched_RecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "PreSynthesisCheck_Dispatched_RecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "CheckContextEconomy_Dispatched_RecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "CheckOperationalResilience_Dispatched_RecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "CheckWorkflowDeterminism_Dispatched_RecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "CheckPostMerge_Dispatched_RecordsEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "CheckExplorationDepth_Dispatched_RecordsEvidenceOnTheSkipPath",
-          "dynamic": false
-        },
-        {
-          "suite": "gates that declare durable evidence pay it on dispatch",
-          "name": "EachGate_AttachesTheEvidenceItRecorded_ToItsOwnCarrier",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/verify-doc-links.test.ts": {
-      "file": "tests/unit/verbs/gates/verify-doc-links.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "returns error when both docFile and docsDir are missing",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "returns passed: true when all links are valid",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "returns passed: false when a broken internal link is found",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "skips external URLs (http:// and https://)",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "skips anchor-only links (#section)",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "strips anchors from file links and checks the file part",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "finds .md files recursively in directory mode",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "returns passed: true for an empty file with no links",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "returns error when docFile does not exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDocLinks",
-          "name": "returns error when docsDir does not exist",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/verify-worktree-baseline.test.ts": {
-      "file": "tests/unit/verbs/gates/verify-worktree-baseline.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "NodeProject_TestsPass_ReturnsPassedTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "DotNetProject_TestsPass_ReturnsPassedTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "RustProject_TestsPass_ReturnsPassedTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "UnknownProjectType_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "TestsFail_ReturnsPassedFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "PathDoesNotExist_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "NotAGitWorktree_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "detectProjectType_PythonProject_ReturnsPytestNow",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "detectProjectType_BunProject_ReturnsBunTest",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "ConfigSourcedTestCommand_KnownRunner_HonoredByHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "ConfigSourcedTestCommand_UnknownRunner_GetsConfiguredLabel",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "detectProjectType_PnpmProject_ReturnsPnpmTest",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "VerifyWorktreeBaseline_LeakedEditByteIdenticalToCommittedAgentChange_IsDetected",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "VerifyWorktreeBaseline_CleanWorktreeWithLeakRequest_ReportsNoLeakAndRunsTheBaseline",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "VerifyWorktreeBaseline_UnreadableTreeOrBranch_CountsAsDirtyWithACause",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktreeBaseline",
-          "name": "VerifyWorktreeBaseline_LocalRefusalAndPendingRun_KeepTheirCodes",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/verify-worktree.test.ts": {
-      "file": "tests/unit/verbs/gates/verify-worktree.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleVerifyWorktree",
-          "name": "returns passed when path is inside a worktree",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktree",
-          "name": "returns failed when path is not in a worktree",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktree",
-          "name": "returns error for non-existent directory",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktree",
-          "name": "defaults to process.cwd() when no cwd arg provided",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyWorktree",
-          "name": "resolves relative paths correctly",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/workflow-determinism.test.ts": {
-      "file": "tests/unit/verbs/gates/workflow-determinism.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleWorkflowDeterminism > input validation",
-          "name": "handleWorkflowDeterminism_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleWorkflowDeterminism > clean code",
-          "name": "handleWorkflowDeterminism_CleanCode_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleWorkflowDeterminism > findings detected",
-          "name": "handleWorkflowDeterminism_Findings_ReturnsFailWithCount",
-          "dynamic": false
-        },
-        {
-          "suite": "handleWorkflowDeterminism > gate event emission",
-          "name": "handleWorkflowDeterminism_EmitsGateEvent_WithD5Dimension",
-          "dynamic": false
-        },
-        {
-          "suite": "handleWorkflowDeterminism > git diff failure",
-          "name": "handleWorkflowDeterminism_GitDiffFails_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleWorkflowDeterminism > gate event append failure",
-          "name": "WorkflowDeterminism_GateEventAppendFails_WithholdsTheSuccessCarrier",
-          "dynamic": false
-        },
-        {
-          "suite": "handleWorkflowDeterminism constrained base diff",
-          "name": "WorkflowDeterminism_NoMergeBase_GivesDiffErrorAndNoFindings",
-          "dynamic": false
-        },
-        {
-          "suite": "handleWorkflowDeterminism constrained base diff",
-          "name": "WorkflowDeterminism_HeadBase_GivesDiffErrorAndNoFindings",
-          "dynamic": false
-        },
-        {
-          "suite": "handleWorkflowDeterminism constrained base diff",
-          "name": "WorkflowDeterminism_NoGitPath_GivesDiffErrorAndNoFindings",
           "dynamic": false
         }
       ]
@@ -59539,27 +57462,7 @@
       "cases": [
         {
           "suite": "exarchos_orchestrate CLI-vs-MCP parity",
-          "name": "OrchestrateParity_CheckDesignCompleteness_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "exarchos_orchestrate CLI-vs-MCP parity",
-          "name": "OrchestrateParity_CheckPlanCoverage_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "exarchos_orchestrate CLI-vs-MCP parity",
           "name": "OrchestrateParity_TaskClaim_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "exarchos_orchestrate CLI-vs-MCP parity",
-          "name": "OrchestrateParity_TaskComplete_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "exarchos_orchestrate CLI-vs-MCP parity",
-          "name": "OrchestrateParity_CheckEventEmissions_ReviewRoutedAuto_CliAndMcp_ReturnEqualPayload",
           "dynamic": false
         }
       ]
@@ -59570,22 +57473,7 @@
       "cases": [
         {
           "suite": "migrated phase gate durable evidence",
-          "name": "PlanCoverage_CompatibleCarrier_AddsPlanSpecEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "migrated phase gate durable evidence",
-          "name": "PlanCoverage_WorkflowPredatingThePhaseAttemptStamp_StillRunsTheGate",
-          "dynamic": false
-        },
-        {
-          "suite": "migrated phase gate durable evidence",
           "name": "PrepareSynthesis_WorkflowPredatingThePhaseAttemptStamp_IsNotWedged",
-          "dynamic": false
-        },
-        {
-          "suite": "migrated phase gate durable evidence",
-          "name": "ProvenanceChain_CompatibleCarrier_AddsPlanSpecEvidence",
           "dynamic": false
         },
         {
@@ -60474,315 +58362,6 @@
         }
       ]
     },
-    "tests/unit/verbs/pure/context-economy.parity.test.ts": {
-      "file": "tests/unit/verbs/pure/context-economy.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "behavioral parity with check-context-economy.sh",
-          "name": "clean diff — passes all 4 checks with zero findings",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-context-economy.sh",
-          "name": "long file diff (450 lines) — MEDIUM finding for source file exceeding 400 lines",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-context-economy.sh",
-          "name": "wide diff (35 files) — MEDIUM finding for exceeding 30-file breadth threshold",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-context-economy.sh",
-          "name": "generated file (1501 lines with @generated) — two findings: source length + generated marker",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-context-economy.sh",
-          "name": "empty diff — passes with zero checks (bash: 4/4 hardcoded, TS: 0/0 no files)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/context-economy.test.ts": {
-      "file": "tests/unit/verbs/pure/context-economy.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "checkContextEconomy > input validation",
-          "name": "returns pass with empty diff",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > input validation",
-          "name": "handles whitespace-only diff",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > source file length",
-          "name": "passes when added lines are within budget (400 lines)",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > source file length",
-          "name": "flags .ts files exceeding 400 added lines",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > source file length",
-          "name": "flags .js files exceeding 400 added lines",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > source file length",
-          "name": "ignores non-ts/js files even if they exceed 400 lines",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > source file length",
-          "name": "counts only added lines (lines starting with +), not context or removed",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > function length",
-          "name": "skips function length check in diff-only mode (no repo root)",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > diff breadth",
-          "name": "passes when 30 or fewer files changed",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > diff breadth",
-          "name": "flags when more than 30 files changed",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > diff breadth",
-          "name": "exactly 30 files does not trigger finding (boundary)",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > large generated files",
-          "name": "flags files with >1000 added lines and auto-generated marker",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > large generated files",
-          "name": "flags files with >1000 added lines even without marker as possible generated",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > large generated files",
-          "name": "does not flag files with 1000 or fewer added lines",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > large generated files",
-          "name": "detects various auto-generated markers",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > file-level aggregation",
-          "name": "aggregates findings across multiple files",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > result structure",
-          "name": "returns checksRun and checksPassed counts",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > result structure",
-          "name": "pass is true when no findings",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > result structure",
-          "name": "pass is false when findings exist",
-          "dynamic": false
-        },
-        {
-          "suite": "checkContextEconomy > result structure",
-          "name": "findings have severity and message fields",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/design-completeness.parity.test.ts": {
-      "file": "tests/unit/verbs/pure/design-completeness.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkRequiredSections",
-          "name": "complete design with all 7 TS sections — passes with no missing sections",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkRequiredSections",
-          "name": "complete design without ## Requirements — known divergence from bash",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkRequiredSections",
-          "name": "missing Technical Design section — reports it as missing (bash: exit 1)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkRequiredSections",
-          "name": "missing Technical Design — the 6 bash-era sections report correctly",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkRequiredSections",
-          "name": "section matching is case-insensitive",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkMultipleOptions",
-          "name": "complete design with 3 options — passes with count 3 (bash: 3 options found)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkMultipleOptions",
-          "name": "incomplete design with 2 options — passes with count 2 (bash: 2 options found)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkMultipleOptions",
-          "name": "single option — fails (below minimum of 2)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-ideate-artifacts.sh > checkMultipleOptions",
-          "name": "no options — fails with count 0",
-          "dynamic": false
-        },
-        {
-          "suite": "full evaluation parity",
-          "name": "complete design with all sections — handleDesignCompleteness returns all-pass result",
-          "dynamic": false
-        },
-        {
-          "suite": "full evaluation parity",
-          "name": "incomplete design (missing Technical Design) — handleDesignCompleteness returns failure",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/design-completeness.test.ts": {
-      "file": "tests/unit/verbs/pure/design-completeness.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "resolveDesignFile",
-          "name": "ResolveDesignFile_ExplicitPath_ReturnsPath",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveDesignFile",
-          "name": "ResolveDesignFile_FromStateJson_ReadsArtifactsDesign",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveDesignFile",
-          "name": "ResolveDesignFile_DocsDir_FindsLatestByDate",
-          "dynamic": false
-        },
-        {
-          "suite": "checkRequiredSections",
-          "name": "CheckRequiredSections_AllPresent_Passes",
-          "dynamic": false
-        },
-        {
-          "suite": "checkRequiredSections",
-          "name": "CheckRequiredSections_MissingRequirements_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "checkRequiredSections",
-          "name": "CheckRequiredSections_CaseInsensitive_AcceptsVariations",
-          "dynamic": false
-        },
-        {
-          "suite": "checkMultipleOptions",
-          "name": "CheckMultipleOptions_ThreeOptions_Passes",
-          "dynamic": false
-        },
-        {
-          "suite": "checkMultipleOptions",
-          "name": "CheckMultipleOptions_OneOption_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "checkStateDesignPath",
-          "name": "CheckStateDesignPath_ValidJson_ReturnsPath",
-          "dynamic": false
-        },
-        {
-          "suite": "checkStateDesignPath",
-          "name": "CheckStateDesignPath_InvalidJson_ReturnsFail",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDesignCompleteness",
-          "name": "HandleDesignCompleteness_FullIntegration_PassesAllChecks",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "checkDesignCompleteness_GivenWhenThenPresent_PassesValidation",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "checkDesignCompleteness_BulletPointFallback_StillPasses",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "checkDesignCompleteness_NoAcceptanceCriteria_ReportsAdvisoryFinding",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "CheckAcceptanceCriteria_BoldHeader_Recognized",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "CheckAcceptanceCriteria_HeadingForm_Recognized",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "CheckAcceptanceCriteria_SingleLineGWT_Recognized",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "CheckAcceptanceCriteria_ContinuationGWT_Recognized",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "CheckAcceptanceCriteria_BulletHeader_StillRecognized",
-          "dynamic": false
-        },
-        {
-          "suite": "checkAcceptanceCriteria",
-          "name": "CheckAcceptanceCriteria_NoCriteria_StillFlagged",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDesignCompleteness_AcceptanceCriteria",
-          "name": "handleDesignCompleteness_MissingAcceptanceCriteria_EmitsAdvisoryFinding",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/pure/gate-preflight.test.ts": {
       "file": "tests/unit/verbs/pure/gate-preflight.test.ts",
       "runner": "vitest:root",
@@ -60881,392 +58460,6 @@
         {
           "suite": "runIntegrationSuite through a real spawned runner (WFQ-003)",
           "name": "IntegrationSuite_RealProcessGreenWithPreamble_ReportsPass",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/operational-resilience.parity.test.ts": {
-      "file": "tests/unit/verbs/pure/operational-resilience.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "behavioral parity with check-operational-resilience.sh",
-          "name": "clean diff — passes with zero findings",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-operational-resilience.sh",
-          "name": "empty catch block — HIGH finding",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-operational-resilience.sh",
-          "name": "console.log in source file — MEDIUM finding",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-operational-resilience.sh",
-          "name": "console.log in test file — excluded, passes cleanly",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-operational-resilience.sh",
-          "name": "multiple findings — empty catch (HIGH) + console.log (MEDIUM)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/operational-resilience.test.ts": {
-      "file": "tests/unit/verbs/pure/operational-resilience.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "checkOperationalResilience > input validation",
-          "name": "returns pass with empty diff",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > input validation",
-          "name": "handles whitespace-only diff",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > empty catch blocks",
-          "name": "detects empty catch block: catch (e) { }",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > empty catch blocks",
-          "name": "detects empty catch block without parameter: catch { }",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > empty catch blocks",
-          "name": "does not flag catch blocks with body",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > empty catch blocks",
-          "name": "detects empty catch blocks in .js files",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > empty catch blocks",
-          "name": "ignores non-source files",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > swallowed errors",
-          "name": "detects catch block without throw/console/return",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > swallowed errors",
-          "name": "does not flag catch block that rethrows",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > swallowed errors",
-          "name": "does not flag catch block that logs with console.error",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > swallowed errors",
-          "name": "does not flag catch block with reject call",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > swallowed errors",
-          "name": "does not double-report empty catch blocks as swallowed errors",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > console.log in production code",
-          "name": "flags console.log in source files",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > console.log in production code",
-          "name": "excludes test files from console.log check",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > console.log in production code",
-          "name": "does not flag console.error or console.warn",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > console.log in production code",
-          "name": "ignores non-source files",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > unbounded retries",
-          "name": "flags while(true) without break or max",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > unbounded retries",
-          "name": "flags for(;;) without break or max",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > unbounded retries",
-          "name": "does not flag while(true) with break",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > unbounded retries",
-          "name": "does not flag while(true) with maxRetries",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > unbounded retries",
-          "name": "flags while(true) when MAX_ constant exists but is not used in loop body",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > unbounded retries",
-          "name": "does not flag while(true) when MAX_ constant is used in loop body",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > unbounded retries",
-          "name": "excludes test files from unbounded retry check",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > test file exclusion",
-          "name": "excludes .test.ts files from console.log and unbounded retry checks",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > test file exclusion",
-          "name": "excludes .spec.js files from console.log and unbounded retry checks",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > test file exclusion",
-          "name": "excludes __tests__ directory files",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > clean diff",
-          "name": "passes with properly written code",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > multiple findings",
-          "name": "reports findings across multiple files",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > result structure",
-          "name": "returns findingCount in result",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > result structure",
-          "name": "pass is true when no findings",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > result structure",
-          "name": "pass is false when findings exist",
-          "dynamic": false
-        },
-        {
-          "suite": "checkOperationalResilience > result structure",
-          "name": "findings have severity and message fields",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/post-merge.parity.test.ts": {
-      "file": "tests/unit/verbs/pure/post-merge.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "behavioral parity with check-post-merge.sh",
-          "name": "tests pass yields PASS (1/1)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-post-merge.sh",
-          "name": "test fail — test suite failure yields FAIL (1/1)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/post-merge.test.ts": {
-      "file": "tests/unit/verbs/pure/post-merge.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "checkPostMerge",
-          "name": "clean merge (test suite passes) returns pass",
-          "dynamic": false
-        },
-        {
-          "suite": "checkPostMerge",
-          "name": "test regression after merge returns fail",
-          "dynamic": false
-        },
-        {
-          "suite": "checkPostMerge",
-          "name": "reads no CI status and runs only the test command",
-          "dynamic": false
-        },
-        {
-          "suite": "checkPostMerge",
-          "name": "report output is structured markdown",
-          "dynamic": false
-        },
-        {
-          "suite": "checkPostMerge",
-          "name": "runs the resolved test command for a Go module",
-          "dynamic": false
-        },
-        {
-          "suite": "checkPostMerge",
-          "name": "fails the test suite check when no test command resolves",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/provenance-chain.parity.test.ts": {
-      "file": "tests/unit/verbs/pure/provenance-chain.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "behavioral parity with verify-provenance-chain.sh",
-          "name": "full coverage — 3/3 requirements traced yields PASS",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-provenance-chain.sh",
-          "name": "gap — DR-3 not covered yields FAIL with 1 gap and 0 orphans",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-provenance-chain.sh",
-          "name": "traceability matrix shows GAP marker for unmapped requirements",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-provenance-chain.sh",
-          "name": "missing design file returns error status",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-provenance-chain.sh",
-          "name": "missing plan file returns error status",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-provenance-chain.sh",
-          "name": "orphan — DR-99 referenced in plan but not in design yields FAIL with 1 orphan",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with verify-provenance-chain.sh",
-          "name": "combined — gap (DR-3 missing) AND orphan (DR-99) yields FAIL with both findings",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/provenance-chain.test.ts": {
-      "file": "tests/unit/verbs/pure/provenance-chain.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "verifyProvenanceChain > usage errors",
-          "name": "missing design file returns error status",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > usage errors",
-          "name": "missing plan file returns error status",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > usage errors",
-          "name": "design with no DR-N identifiers returns error status",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > unified single-artifact traceability (#1581 DR-6, task 012)",
-          "name": "ProvenanceChain_SingleArtifact_ResolvesTaskToDrN",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > unified single-artifact traceability (#1581 DR-6, task 012)",
-          "name": "Traceability_MissingDrN_StillFlagged",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > full coverage",
-          "name": "complete chain returns pass",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > full coverage",
-          "name": "output contains report header",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > full coverage",
-          "name": "single task implementing multiple DRs returns pass",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > partial coverage",
-          "name": "missing DR in plan returns fail with gap count",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > partial coverage",
-          "name": "output shows gap details",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > orphan references",
-          "name": "DR in plan not in design returns fail",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > orphan references",
-          "name": "output shows orphan details",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > no implements fields",
-          "name": "tasks without implements fields result in all gaps",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > case insensitive implements",
-          "name": "lowercase implements: is accepted",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > traceability matrix",
-          "name": "output contains a markdown traceability matrix table",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > traceability matrix",
-          "name": "gap rows show GAP marker",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > deduplication",
-          "name": "duplicate DR-N in design are counted once",
-          "dynamic": false
-        },
-        {
-          "suite": "verifyProvenanceChain > zero parsed tasks (issue #1543)",
-          "name": "h4 tasks yield a distinct zero-tasks error, not an N/N-unmapped FAIL",
           "dynamic": false
         }
       ]
@@ -61503,108 +58696,6 @@
         }
       ]
     },
-    "tests/unit/verbs/pure/workflow-determinism.parity.test.ts": {
-      "file": "tests/unit/verbs/pure/workflow-determinism.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "behavioral parity with workflow-determinism.sh",
-          "name": "clean test diff passes all checks with zero findings",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with workflow-determinism.sh",
-          "name": "describe.only produces HIGH finding for test focus modifier",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with workflow-determinism.sh",
-          "name": "Date.now() without fake timers produces findings for non-deterministic time",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/pure/workflow-determinism.test.ts": {
-      "file": "tests/unit/verbs/pure/workflow-determinism.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "clean diff with no issues returns pass",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": ".only found in test files returns findings",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": ".skip found in test files returns findings",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "Date.now() in test without fake timers returns finding",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "Math.random() in test without mock returns finding",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "debugger statement in test returns finding",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "console.log in test file returns finding",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "multiple issues all reported",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "non-test file patterns not flagged",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "empty diff returns pass",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "report output is structured markdown",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "pass report shows check count",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "findings report shows finding count",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "new Date() in test without fake timers returns finding",
-          "dynamic": false
-        },
-        {
-          "suite": "checkWorkflowDeterminism",
-          "name": "Date.now() with fake timers in context is not flagged",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/reconcile-state.test.ts": {
       "file": "tests/unit/verbs/reconcile-state.test.ts",
       "runner": "vitest:root",
@@ -61723,133 +58814,6 @@
         {
           "suite": "classifyStateFile",
           "name": "ClassifyStateFile_ValidJson_ReturnsOk",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/review/classify-review-items.test.ts": {
-      "file": "tests/unit/verbs/review/classify-review-items.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_GivenItems_ReturnsClassificationResult",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_OnInvocation_EmitsDispatchClassifiedEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_MissingFeatureId_ReturnsInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_NoEventStore_StillReturnsResult",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_DispatchClassifiedEvent_UsesIdempotencyKey",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_SameInputs_ProducesSameIdempotencyKey",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_ReorderedItems_ProducesSameIdempotencyKey",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_DifferentSeverity_ProducesDifferentIdempotencyKey",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_DifferentReviewer_ProducesDifferentIdempotencyKey",
-          "dynamic": false
-        },
-        {
-          "suite": "handleClassifyReviewItems",
-          "name": "OrchestrateClassifyReviewItems_EventStoreThrows_StillReturnsResult",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/review/debug-review-gate.test.ts": {
-      "file": "tests/unit/verbs/review/debug-review-gate.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "runs the tests in the local executor with no verifier provisioning",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "returns passed when test files exist and tests pass",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "returns failed when no test files in diff",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "returns failed when no changed files found",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "returns failed when the resolved test command fails",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "skips test execution when skipRun is true",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "returns error when repoRoot does not exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "detects all supported test file extensions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "runs the resolved test command for a Go module",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "fails the test check when no test command resolves",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "returns error when baseBranch is empty",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "DebugReviewGate_LocalRefusalAndNoGit_FailClosed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate",
-          "name": "DebugReviewGate_ConstrainedDiff_ThreeDotThenTwoDotThenDiffFailed",
           "dynamic": false
         }
       ]
@@ -61997,67 +58961,6 @@
         {
           "suite": "handleInvestigationTimer",
           "name": "handleInvestigationTimer_ReportContainsMarkdown",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/review/review-diff.test.ts": {
-      "file": "tests/unit/verbs/review/review-diff.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_ValidWorktree_ReturnsFormattedDiff",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_MissingWorktree_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_FileNotDirectory_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_NotGitRepo_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_ThreeDotFails_FallsBackToTwoDot",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_EmptyDiff_ReturnsNoDiff",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_DefaultsToMainAndCwd",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "reviewDiff_LargeDiff_EmbedsEachHunkAtMostOnce",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "reviewDiff_LargeDiffFixture_StaysUnderBudget",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_DetachedUnknownBaseAndUnusableGit_KeepTheirOutcomes",
-          "dynamic": false
-        },
-        {
-          "suite": "handleReviewDiff",
-          "name": "handleReviewDiff_Rename_KeepsRenameDetection",
           "dynamic": false
         }
       ]
@@ -62366,72 +59269,6 @@
         {
           "suite": "handleSelectDebugTrack > report format",
           "name": "handleSelectDebugTrack_ReportContainsMarkdown",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/review/verify-review-triage.test.ts": {
-      "file": "tests/unit/verbs/review/verify-review-triage.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "passes when all PRs have review.routed events with self-hosted destination",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "fails when a PR is missing a review.routed event",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "passes when high-risk PR is sent to CodeRabbit",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "fails when high-risk PR is NOT sent to CodeRabbit",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "passes when self-hosted review is enabled",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "fails when self-hosted review is NOT enabled",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "returns error when state file is not found",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "returns error when event stream is not found",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "returns error when no PRs found in state file",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "uses the latest review.routed event for each PR",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "builds a markdown report with table format",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyReviewTriage",
-          "name": "FilelessMcpOnly_ResolvesPrsAndRoutedEventsFromEventStore",
           "dynamic": false
         }
       ]
@@ -64635,259 +61472,6 @@
           "suite": "stampForTask",
           "name": "StampForTask_UnknownId_ReturnsUndefined",
           "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/task-decomposition.fixtures.test.ts": {
-      "file": "tests/unit/verbs/tasks/task-decomposition.fixtures.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "check_task_decomposition / agency-csl-auto-pr fixture",
-          "name": "taskDecomposition_AgencyCslAutoPr_AllTasksWellDecomposed",
-          "dynamic": false
-        },
-        {
-          "suite": "check_task_decomposition / agency-csl-auto-pr fixture",
-          "name": "taskDecomposition_AgencyCslAutoPr_NoCycleDetected",
-          "dynamic": false
-        },
-        {
-          "suite": "check_task_decomposition / agency-csl-auto-pr fixture",
-          "name": "taskDecomposition_AgencyCslAutoPr_NoFalseFileConflicts",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/task-decomposition.parity.test.ts": {
-      "file": "tests/unit/verbs/tasks/task-decomposition.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > parseTaskBlocks",
-          "name": "well-decomposed plan — parses 3 task blocks with correct IDs",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > parseTaskBlocks",
-          "name": "each block contains its full content",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > parseTaskBlocks",
-          "name": "missing description plan — parses 1 task block",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > parseTaskBlocks",
-          "name": "plan with no tasks — returns empty array",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > validateTaskStructure",
-          "name": "well-decomposed task — PASS with description >10 words, files, and tests (bash: PASS)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > validateTaskStructure",
-          "name": "terse description but files+tests present — PASS (#1544 relaxation)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > validateDependencyDAG",
-          "name": "well-decomposed plan — valid DAG with no cycles (bash: valid DAG)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > validateDependencyDAG",
-          "name": "circular dependency — invalid DAG",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > checkParallelSafety",
-          "name": "well-decomposed plan — no file conflicts (bash: no parallel conflicts)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > checkParallelSafety",
-          "name": "overlapping files in parallel tasks — reports conflicts",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > handleTaskDecomposition (handler integration)",
-          "name": "well-decomposed plan — passes with 3/3 tasks, valid DAG, parallel safe (bash: exit 0)",
-          "dynamic": false
-        },
-        {
-          "suite": "behavioral parity with check-task-decomposition.sh > handleTaskDecomposition (handler integration)",
-          "name": "terse-description plan — passes when files+tests present (#1544 relaxation)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/tasks/task-decomposition.test.ts": {
-      "file": "tests/unit/verbs/tasks/task-decomposition.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "parseTaskBlocks",
-          "name": "ParseTaskBlocks_StandardFormat_ExtractsBlocks",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskBlocks",
-          "name": "ParseTaskBlocks_NumericFormat_ExtractsBlocks",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskBlocks — #1670 majority-4-hash corpus (DR-5)",
-          "name": "ParseTaskBlocks_FourHashCorpusSpec_ExtractsTiers",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskBlocks — #1670 majority-4-hash corpus (DR-5)",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "parseTaskBlocks — #1670 majority-4-hash corpus (DR-5)",
-          "name": "ParseTaskBlocks_ThreeHashLegacyId_StillParses",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskBlocks — #1670 majority-4-hash corpus (DR-5)",
-          "name": "ParseTaskBlocks_Depth-%s_Id-%s_ParsesWithTier",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskBlocks — #1670 majority-4-hash corpus (DR-5)",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "parseTaskBlocks — #1670 majority-4-hash corpus (DR-5)",
-          "name": "ValidateTaskStructure_FourHashHeading_DoesNotCountHeadingPrefixAsDescription",
-          "dynamic": false
-        },
-        {
-          "suite": "parseTaskBlocks — #1670 majority-4-hash corpus (DR-5)",
-          "name": "ValidateTaskStructure_FourHashTemplateShape_CreditsHeadingDescription",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ValidateTaskStructure_CompleteTask_Passes",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ValidateTaskStructure_ShortDescriptionWithFilesAndTests_DoesNotFailOnWordCount",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ValidateTaskStructure_PythonFilePath_CountedAsFile",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ValidateTaskStructure_MissingDescription_ReportsGracefully",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ValidateTaskStructure_BlankLinesInDescription_CountsAllWords",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ValidateTaskStructure_MethodScenarioOutcome_DetectsTests",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure > validateTaskStructure — hasTests scales by riskTier (#1544)",
-          "name": "ValidateTaskStructure_LowTierNoTests_StatusPass",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure > validateTaskStructure — hasTests scales by riskTier (#1544)",
-          "name": "ValidateTaskStructure_MediumTierNoTests_StatusPass",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure > validateTaskStructure — hasTests scales by riskTier (#1544)",
-          "name": "ValidateTaskStructure_HighTierNoTests_StatusFail",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure > validateTaskStructure — hasTests scales by riskTier (#1544)",
-          "name": "ValidateTaskStructure_UnstampedNoTests_StatusFail_ConservativeDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure > validateTaskStructure — hasTests scales by riskTier (#1544)",
-          "name": "ValidateTaskStructure_CanonicalTemplateRiskTierStamp_LowTierNoTests_StatusPass",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure > validateTaskStructure — hasTests scales by riskTier (#1544)",
-          "name": "ValidateTaskStructure_HyphenatedTierSuffix_NotTreatedAsStamp",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure > validateTaskStructure — hasTests scales by riskTier (#1544)",
-          "name": "ValidateTaskStructure_ProseMentionsTierWords_NotTreatedAsStamp",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure > validateTaskStructure — hasTests scales by riskTier (#1544)",
-          "name": "ValidateTaskStructure_HighTierWithTests_StatusPass",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "validateTaskStructure_TaskWithGoalSection_CountsGoalProseAsDescription",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "validateTaskStructure_TaskWithMultipleSections_DescriptionStopsAtNextFieldHeader",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ExtractDescription_TaskBeginsWithFilesHeader_DoesNotCountFilesAsDescription",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ExtractDescription_TaskBeginsWithDependenciesHeader_DoesNotCountDepsAsDescription",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "validateTaskStructure_NoFieldHeaders_FullBodyCounted",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ValidateTaskStructure_TemplateShapedTask_HasDescription",
-          "dynamic": false
-        },
-        {
-          "suite": "validateTaskStructure",
-          "name": "ValidateTaskStructure_FilesListOnly_NotCountedAsDescription",
-          "dynamic": false
-        },
-        {
-          "suite": "validateDependencyDAG",
-          "name": "ValidateDependencyDAG_NoCycles_ReturnsValid",
-          "dynamic": false
-        },
-        {
-          "suite": "validateDependencyDAG",
-          "name": "ValidateDependencyDAG_CycleDetected_ReportsPath",
-          "dynamic": false
         },
         {
           "suite": "extractDependencies",
@@ -64952,66 +61536,6 @@
         {
           "suite": "extractFiles",
           "name": "ExtractFiles_NoFilesSection_FallsBackToWholeBlockInference",
-          "dynamic": false
-        },
-        {
-          "suite": "extractFiles",
-          "name": "checkParallelSafety_AgencyCslLikeNarrative_NoFalseConflicts",
-          "dynamic": false
-        },
-        {
-          "suite": "checkParallelSafety",
-          "name": "CheckParallelSafety_NoConflicts_Passes",
-          "dynamic": false
-        },
-        {
-          "suite": "checkParallelSafety",
-          "name": "CheckParallelSafety_FileOverlap_ReportsConflict",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition",
-          "name": "HandleTaskDecomposition_MissingFeatureId_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition",
-          "name": "HandleTaskDecomposition_MissingPlanPath_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition",
-          "name": "HandleTaskDecomposition_FullIntegration_ReturnsStructuredResult",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition",
-          "name": "TaskDecomposition_GateEventAppendFails_WithholdsTheSuccessCarrier",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition — plausibility (P02-06)",
-          "name": "HandleTaskDecomposition_48TasksUniformLowNoBoundary_ChallengesButPasses",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition — plausibility (P02-06)",
-          "name": "HandleTaskDecomposition_OversizedTask_ChallengesHistoricalSize",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition — plausibility (P02-06)",
-          "name": "HandleTaskDecomposition_WellDecomposedPlan_NoPlausibilityChallenge",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition — plausibility (P02-06)",
-          "name": "HandleTaskDecomposition_BreadthOverrideWithRationale_SuppressesChallenge",
-          "dynamic": false
-        },
-        {
-          "suite": "handleTaskDecomposition — plausibility (P02-06)",
-          "name": "HandleTaskDecomposition_BreadthOverrideMissing_DoesNotSuppress",
           "dynamic": false
         }
       ]
@@ -65123,77 +61647,6 @@
         {
           "suite": "probeStashAndEmit",
           "name": "DispatchGuard_UnreadableStashRead_DoesNotEmit",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/team/post-delegation-check.test.ts": {
-      "file": "tests/unit/verbs/team/post-delegation-check.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "allTasksComplete_testsPass_returnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "localRoute_checksEachWorktreeInTheLocalExecutor",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "worktreeGoModule_runsTheResolvedTestCommand",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "worktreeWithoutResolvableTestCommand_failsTheCheck",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "stateSourceUnreadable_returnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "noStateSource_returnsNoStateSource",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "noTasks_returnsNotPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "incompleteTasks_returnsNotPassedWithList",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "skipTests_skipsWorktreeTestExecution",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "localRefusal_returnsTheRefusalWithNoGateEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "worktreeDirNotFound_failsForThatWorktree",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "tasksMissingIdOrStatus_consistencyFail",
-          "dynamic": false
-        },
-        {
-          "suite": "handlePostDelegationCheck",
-          "name": "report_includesTaskStatusTable",
           "dynamic": false
         }
       ]
@@ -66702,72 +63155,6 @@
         }
       ]
     },
-    "tests/unit/verbs/team/verify-delegation-saga.test.ts": {
-      "file": "tests/unit/verbs/team/verify-delegation-saga.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "ValidSagaOrdering_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "NoTeamEvents_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "PlannedBeforeSpawned_ReturnsViolation",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "DispatchedBeforePlanned_ReturnsViolation",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "EventsAfterDisbanded_ReturnsViolation",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "DispatchedTaskNotPlanned_ReturnsViolation",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "EventFileNotFound_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "EmptyEventFile_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "DefaultStateDir_UsesHomePath",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "BatchedTaskIds_AllTrackedAsPlanned",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "OtherTeamEventAfterDisbanded_ReturnsViolation",
-          "dynamic": false
-        },
-        {
-          "suite": "handleVerifyDelegationSaga",
-          "name": "DispatchedBeforeSpawned_ReturnsViolation",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/team/worktree-baseref.test.ts": {
       "file": "tests/unit/verbs/team/worktree-baseref.test.ts",
       "runner": "vitest:root",
@@ -66829,52 +63216,6 @@
         }
       ]
     },
-    "tests/unit/verbs/template-roundtrip.test.ts": {
-      "file": "tests/unit/verbs/template-roundtrip.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "TemplateRoundTrip_ShippedTemplates_PassTheirGates > design-template.md → design-completeness",
-          "name": "DerivedDesign_AllSevenRequiredSectionsPresent",
-          "dynamic": false
-        },
-        {
-          "suite": "TemplateRoundTrip_ShippedTemplates_PassTheirGates > design-template.md → design-completeness",
-          "name": "DerivedDesign_HasAtLeastTwoOptions",
-          "dynamic": false
-        },
-        {
-          "suite": "TemplateRoundTrip_ShippedTemplates_PassTheirGates > design-template.md → design-completeness",
-          "name": "DerivedDesign_EveryDrHasAcceptanceCriteria",
-          "dynamic": false
-        },
-        {
-          "suite": "TemplateRoundTrip_ShippedTemplates_PassTheirGates > design-template.md → design-completeness",
-          "name": "DerivedDesign_HandleDesignCompletenessPasses_NoAcceptanceAdvisory",
-          "dynamic": false
-        },
-        {
-          "suite": "TemplateRoundTrip_ShippedTemplates_PassTheirGates > design-template.md + plan-document-template.md → provenance-chain",
-          "name": "DerivedDesignAndPlan_NoOrphanOrUncoveredDrs",
-          "dynamic": false
-        },
-        {
-          "suite": "TemplateRoundTrip_ShippedTemplates_PassTheirGates > design-template.md + plan-document-template.md → plan-coverage",
-          "name": "DerivedDesignAndPlan_ComputeCoverageParsesSectionsAndTasks",
-          "dynamic": false
-        },
-        {
-          "suite": "TemplateRoundTrip_ShippedTemplates_PassTheirGates > task-template.md → task-decomposition",
-          "name": "DerivedTask_ValidateTaskStructure_WellDecomposed",
-          "dynamic": false
-        },
-        {
-          "suite": "TemplateRoundTrip_ShippedTemplates_PassTheirGates > task-template.md → task-decomposition",
-          "name": "DerivedTask_DependencyDagValid_AndParallelSafe",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/tools.test.ts": {
       "file": "tests/unit/verbs/tools.test.ts",
       "runner": "vitest:root",
@@ -66928,97 +63269,6 @@
         {
           "suite": "VCS action routing registration",
           "name": "VcsActions_CompositeImportsNoRetiredReadHandler",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/vcs/validate-pr-body.test.ts": {
-      "file": "tests/unit/verbs/vcs/validate-pr-body.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleValidatePrBody",
-          "name": "AllSectionsPresent_ReturnsPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "MissingSection_ReturnsFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "MissingSectionUnderEnforce_ReturnsRefusalNamingTheSections",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "AllSectionsPresentUnderEnforce_StillReturnsThePassingCarrier",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "PrNumberOnly_RefusedWithoutAnyProcess",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "ReadsFromBodyFile",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "ReadsFromDirectBody",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "NoInputSource_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "ReportListsMissingSections",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "BotShapedBody_NoSkipPath_SectionsChecked",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "TemplateExtractsSections",
-          "dynamic": false
-        },
-        {
-          "suite": "handleValidatePrBody",
-          "name": "CaseInsensitiveMatching",
-          "dynamic": false
-        },
-        {
-          "suite": "ValidatePrBody_WithIntent_GroundsBody (DR-1 task 006)",
-          "name": "GroundedBody_IntentReferenced_AdvisoryGroundedTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "ValidatePrBody_WithIntent_GroundsBody (DR-1 task 006)",
-          "name": "UngroundedBody_IntentNotReferenced_AdvisoryGroundedFalse_PassUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "ValidatePrBody_WithIntent_GroundsBody (DR-1 task 006)",
-          "name": "Advisory_NeverChangesPassed_OnMissingSections",
-          "dynamic": false
-        },
-        {
-          "suite": "ValidatePrBody_WithIntent_GroundsBody (DR-1 task 006)",
-          "name": "NoFeatureId_GroundingFieldsAbsent_LegacyResult",
-          "dynamic": false
-        },
-        {
-          "suite": "ValidatePrBody_WithIntent_GroundsBody (DR-1 task 006)",
-          "name": "EmptyIntent_NotMeaningful_GroundingFieldsAbsent",
           "dynamic": false
         }
       ]
@@ -74235,7 +70485,7 @@
         },
         {
           "suite": "plan-structure resolver (DR-9)",
-          "name": "ResolveGateSet_PlanKind_MatchesRegistryPlanPhasesBinding",
+          "name": "ResolveGateSet_PlanKind_MatchesThePreparePlanChecks",
           "dynamic": false
         },
         {
@@ -74245,7 +70495,7 @@
         },
         {
           "suite": "plan-structure resolver (DR-9)",
-          "name": "PlanStructureResolver_StandardDepth_MatchesRegistryPlanPhasesBinding",
+          "name": "PlanStructureResolver_StandardDepth_MatchesThePreparePlanChecks",
           "dynamic": false
         },
         {
@@ -85747,189 +81997,6 @@
         }
       ]
     },
-    "tests/unit/verbs/gates/spec-coverage-profile.test.ts": {
-      "file": "tests/unit/verbs/gates/spec-coverage-profile.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "classification of a declared test",
-          "name": "SpecCoverage_ACommandStringInBackticks_IsNotATestPath",
-          "dynamic": false
-        },
-        {
-          "suite": "classification of a declared test",
-          "name": "SpecCoverage_ADeclaredDotnetTest_MatchesTheResolvedGlobs",
-          "dynamic": false
-        },
-        {
-          "suite": "classification of a declared test",
-          "name": "SpecCoverage_ASnapshotPathInAFilesList_IsNotADeclaredTest",
-          "dynamic": false
-        },
-        {
-          "suite": "classification of a declared test",
-          "name": "SpecCoverage_AFixtureAndAConftestPathInAPythonRoot_AreNotDeclaredTests",
-          "dynamic": false
-        },
-        {
-          "suite": "classification of a declared test",
-          "name": "SpecCoverage_AnExplicitRustTestDeclaration_IsWellFormed",
-          "dynamic": false
-        },
-        {
-          "suite": "classification of a declared test",
-          "name": "SpecCoverage_ALineAnchorAndAGlobInBackticks_AreNotDeclaredTests",
-          "dynamic": false
-        },
-        {
-          "suite": "classification of a declared test",
-          "name": "SpecCoverage_APathWithParentheses_IsADeclaredTest",
-          "dynamic": false
-        },
-        {
-          "suite": "the run of the declared tests",
-          "name": "SpecCoverage_PostImplementation_RunsTheProbeCommandForEachFile",
-          "dynamic": false
-        },
-        {
-          "suite": "the run of the declared tests",
-          "name": "SpecCoverage_TheNoneForm_RunsTheCommandOnceAndSaysTheRunIsUnscoped",
-          "dynamic": false
-        },
-        {
-          "suite": "the run of the declared tests",
-          "name": "SpecCoverage_AnUnknownExitCode_FailsWithNoVerdict",
-          "dynamic": false
-        },
-        {
-          "suite": "the run of the declared tests",
-          "name": "SpecCoverage_ADeclaredTestThatTheProbeCannotRun_FailsAndNamesBothKeys",
-          "dynamic": false
-        },
-        {
-          "suite": "the run of the declared tests",
-          "name": "SpecCoverage_ACoLocatedTestInASolutionRoot_FailsAndRunsNoCommand",
-          "dynamic": false
-        },
-        {
-          "suite": "a term that is not resolved",
-          "name": "SpecCoverage_AnUnresolvedProbe_FailsWithProfileUnresolved",
-          "dynamic": false
-        },
-        {
-          "suite": "a term that is not resolved",
-          "name": "SpecCoverage_AnUnresolvedProbeInThePlanPhase_DoesNotFail",
-          "dynamic": false
-        },
-        {
-          "suite": "a term that is not resolved",
-          "name": "SpecCoverage_AnUnresolvedGlobTerm_FailsInEachPhaseWithProfileUnresolved",
-          "dynamic": false
-        },
-        {
-          "suite": "spec coverage in the local executor",
-          "name": "SpecCoverage_TheDeclaredTests_RunOnlyInTheLocalExecutor",
-          "dynamic": false
-        },
-        {
-          "suite": "the outcome of one leg of the probe command",
-          "name": "ProbeRunOutcome_ExitZero_IsGreen",
-          "dynamic": false
-        },
-        {
-          "suite": "the outcome of one leg of the probe command",
-          "name": "ProbeRunOutcome_ARedExitCode_IsRed",
-          "dynamic": false
-        },
-        {
-          "suite": "the outcome of one leg of the probe command",
-          "name": "ProbeRunOutcome_AnUnknownExitCode_GivesNoVerdict",
-          "dynamic": false
-        },
-        {
-          "suite": "the outcome of one leg of the probe command",
-          "name": "ProbeRunOutcome_ATimeout_GivesNoVerdict",
-          "dynamic": false
-        },
-        {
-          "suite": "the outcome of one leg of the probe command",
-          "name": "ProbeRunOutcome_AnOutputLimit_GivesNoVerdictWithTheOverflowCause",
-          "dynamic": false
-        },
-        {
-          "suite": "the outcome of one leg of the probe command",
-          "name": "ProbeRunOutcome_ASignal_GivesNoVerdictAndNamesTheSignal",
-          "dynamic": false
-        },
-        {
-          "suite": "the outcome of one leg of the probe command",
-          "name": "ProbeRunOutcome_ARefusedLeg_DidNotStart",
-          "dynamic": false
-        },
-        {
-          "suite": "the outcome of one leg of the probe command",
-          "name": "ProbeRunOutcome_AnUnavailableLeg_DidNotStart",
-          "dynamic": false
-        },
-        {
-          "suite": "the time limit of one probe run",
-          "name": "RunTimeoutOf_TheNoneForm_GetsTheWholeSuiteLimitAndEachScopedFormTheScopedLimit",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/review/debug-review-gate-profile.test.ts": {
-      "file": "tests/unit/verbs/review/debug-review-gate-profile.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleDebugReviewGate — the test globs of the profile",
-          "name": "DebugReviewGate_AGoTestFile_CountsAsANewTest",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate — the test globs of the profile",
-          "name": "DebugReviewGate_ASnapshotOnlyFix_AddsNoNewTest",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate — the test globs of the profile",
-          "name": "DebugReviewGate_ACSharpTestInANodeRootBesideASolution_CountsAsANewTest",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate — the test globs of the profile",
-          "name": "DebugReviewGate_AnUnresolvedGlobSet_FailsWithProfileUnresolved",
-          "dynamic": false
-        },
-        {
-          "suite": "handleDebugReviewGate — the test globs of the profile",
-          "name": "DebugReviewGate_AConfigThatDoesNotLoad_FailsWithProfileUnresolved",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/worktree-baseline-label.test.ts": {
-      "file": "tests/unit/verbs/gates/worktree-baseline-label.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "the label of the worktree baseline",
-          "name": "VerifyWorktreeBaseline_AGoRepository_GetsTheLabelOfItsRegistryRow",
-          "dynamic": false
-        },
-        {
-          "suite": "the label of the worktree baseline",
-          "name": "VerifyWorktreeBaseline_TheLabel_ComesFromTheRegistry",
-          "dynamic": false
-        },
-        {
-          "suite": "the label of the worktree baseline",
-          "name": "VerifyWorktreeBaseline_TheRefusal_NamesTheMarkersOfTheRegistry",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/gates/contract-drift-one-leg.test.ts": {
       "file": "tests/unit/verbs/gates/contract-drift-one-leg.test.ts",
       "runner": "vitest:root",
@@ -85947,17 +82014,6 @@
         {
           "suite": "handleContractDrift — a codegen or diff leg that does not resolve",
           "name": "ContractDrift_TwoUnresolvedLegs_TheSkipReportDoesNotClaimAMissingBlock",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/gates/spec-coverage-unfit-unresolved-probe.test.ts": {
-      "file": "tests/unit/verbs/gates/spec-coverage-unfit-unresolved-probe.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "an unresolved probe command beside a declared test that its globs do not hold",
-          "name": "SpecCoverage_AnUnresolvedProbeWithAnUnfitDeclaredTest_FailsWithProfileUnresolved",
           "dynamic": false
         }
       ]
@@ -86862,22 +82918,12 @@
       "cases": [
         {
           "suite": "packaged prepared authority",
-          "name": "Race_NewPinDuringTransition_RejectsOldPlanAdmission",
-          "dynamic": false
-        },
-        {
-          "suite": "packaged prepared authority",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "packaged prepared authority",
           "name": "Race_NewPinAfterTaskSegment_NoUnsafeMove (changed pin %s)",
           "dynamic": false
         },
         {
           "suite": "packaged prepared authority",
-          "name": "<dynamic-case-2>",
+          "name": "<dynamic-case-1>",
           "dynamic": true
         }
       ]
@@ -91007,87 +87053,6 @@
         }
       ]
     },
-    "tests/integration/design-record-consumers.test.ts": {
-      "file": "tests/integration/design-record-consumers.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "Consumers_T01WithMisleadingTitle_AgreeOnEdges",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "generated relations agree across real wrappers and shared evaluators",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "Consumers_InvalidTypedBlock_AllRefuse: %s",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "whole graph refuses %s despite full coverage",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "TypedTraceability_Uncovered_ReplacesPassingReport",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "TypedDecomposition_ExplicitBaseline_ControlsAdvisory",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "TypedTestPath_WhitespaceRejectedBeforeGlobOrExistence",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "TypedTestPath_PinnedProfileControlsBothCoveragePhases",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "classifies both sources and refuses different typed or legacy bytes",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "unified absolute paths are captured once by coverage traceability and pure provenance",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "typed coverage and decomposition advisories do not block a sound graph",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "Provenance_FileChangesAfterRead_DigestMatchesVerdict typed=%s",
-          "dynamic": false
-        },
-        {
-          "suite": "typed consumer adoption; prepare remains deferred to its own task",
-          "name": "<dynamic-case-3>",
-          "dynamic": true
-        }
-      ]
-    },
     "tests/integration/design-record-adapters.test.ts": {
       "file": "tests/integration/design-record-adapters.test.ts",
       "runner": "vitest:root",
@@ -91104,27 +87069,12 @@
         },
         {
           "suite": "typed task adapters",
-          "name": "SpecCoverage_ForwardDeclaredProfilePath_PassesWithoutExecution",
-          "dynamic": false
-        },
-        {
-          "suite": "typed task adapters",
-          "name": "uses the resolved probe for each on-disk typed declaration",
-          "dynamic": false
-        },
-        {
-          "suite": "typed task adapters",
-          "name": "keeps a typed path outside the resolved globs as malformed in both phases",
-          "dynamic": false
-        },
-        {
-          "suite": "typed task adapters",
           "name": "Adapter_InvalidTypedRecord_NeverProseFallback",
           "dynamic": false
         },
         {
           "suite": "typed task adapters",
-          "name": "rejects an unsound task outside the selected task and keeps the completeness verdict",
+          "name": "rejects an unsound task outside the selected task",
           "dynamic": false
         },
         {
@@ -91794,6 +87744,37 @@
         {
           "suite": "the delegate skill reads the phase move of the settle receipt",
           "name": "DelegateSkill_Heads_LandBeforeTheReviewAndTheSettle",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/registry/internal-steps.test.ts": {
+      "file": "tests/unit/registry/internal-steps.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the internal step table",
+          "name": "InternalSteps_EightSettleChecks_AreOutsideTheRegistryAndTheirRowsNameSettle",
+          "dynamic": false
+        },
+        {
+          "suite": "the internal step table",
+          "name": "InternalSteps_EachSegmentStep_ResolvesToAStepThatTheHandlerTableRuns",
+          "dynamic": false
+        },
+        {
+          "suite": "the internal step table",
+          "name": "InternalSteps_TaskCompletionSegment_CompilesItsLeavesFromTheSteps",
+          "dynamic": false
+        },
+        {
+          "suite": "the internal step table",
+          "name": "InternalSteps_EachVerificationGate_KeepsItsGateClass",
+          "dynamic": false
+        },
+        {
+          "suite": "the internal step table",
+          "name": "InternalSteps_EmissionWalkers_KeepTheOwnerOfEachDeclaredAppend",
           "dynamic": false
         }
       ]
