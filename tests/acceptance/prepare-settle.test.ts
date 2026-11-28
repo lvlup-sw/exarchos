@@ -48,6 +48,7 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
 import { seedPatch, seedStateDocument } from '../helpers/seed-workflow.js';
+import { retiredActionOf } from '../../src/registry/retired-actions.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
   (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -175,6 +176,18 @@ async function completedClaims(taskIds: readonly string[] = TASKS.map((task) => 
   const claims: Record<string, unknown>[] = [];
   for (const taskId of taskIds) claims.push(claimOn(taskId, await repository.worktreeFor(taskId)));
   return claims;
+}
+
+/**
+ * A call of a retired generic writer fails, because the registry holds no such action. The CLI and MCP adapters refuse
+ * the same name first with ACTION_RETIRED, so no route appends a reserved row or writes a guard fact.
+ */
+function expectRetiredGenericWrite(result: { readonly success: boolean; readonly error?: { readonly code?: string } }): void {
+  expect(result.success).toBe(false);
+  expect(result.error?.code).toBe('INVALID_INPUT');
+  for (const [tool, action] of [['exarchos_event', 'append'], ['exarchos_event', 'batch_append'], ['exarchos_workflow', 'update']] as const) {
+    expect(retiredActionOf(tool, { action })?.code, `${tool} ${action}`).toBe('ACTION_RETIRED');
+  }
 }
 
 /** The task list of the stream, as exarchos describe reads it. */
@@ -2216,10 +2229,7 @@ describe('prepare then settle, through the dispatcher', () => {
       },
       callerContext(),
     );
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'workflow.prepared' },
-    });
+    expectRetiredGenericWrite(result);
     expect(await rowsOf('workflow.prepared')).toEqual([]);
   });
 
@@ -2249,10 +2259,7 @@ describe('prepare then settle, through the dispatcher', () => {
       },
       callerContext(),
     );
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'deviation.decided' },
-    });
+    expectRetiredGenericWrite(result);
     expect(await rowsOf('deviation.decided')).toEqual([]);
   });
 
@@ -2282,10 +2289,7 @@ describe('prepare then settle, through the dispatcher', () => {
       { action: 'append', stream: STREAM, event: { type: 'design.revised', data } },
       callerContext(),
     );
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'design.revised' },
-    });
+    expectRetiredGenericWrite(result);
     expect(await rowsOf('design.revised')).toEqual([]);
   });
 
@@ -2317,18 +2321,14 @@ describe('prepare then settle, through the dispatcher', () => {
       { action: 'append', stream: STREAM, event: { type: 'capsule.recompiled', data } },
       callerContext(),
     );
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'capsule.recompiled' },
-    });
+    expectRetiredGenericWrite(result);
     expect(await rowsOf('capsule.recompiled')).toEqual([]);
   });
 
   /**
    * Settlement takes a completion row as the result of a required task, and it runs no gate for
    * that task again. If a generic surface can write the row, a caller can complete a task that no
-   * gate checked. The append, the batch append and a write of `_events` through `update` refuse
-   * it and leave no row. The gated writer, the `task_complete` step of settle, still writes it after the gate
+   * gate checked. The retired append, batch append and `update` refuse it and leave no row. The gated writer, the `task_complete` step of settle, still writes it after the gate
    * passed, so the refusal names settle.
    */
   it('PrepareSettle_ACompletionRow_CannotBeAppendedByAnyoneButTaskComplete', async () => {
@@ -2337,29 +2337,21 @@ describe('prepare then settle, through the dispatcher', () => {
     const row = { type: 'task.completed', data: { taskId: 'task-a', worktreePath: worktree } };
 
     const appended = await call('exarchos_event', { action: 'append', stream: STREAM, event: row });
-    expect(appended).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'task.completed' },
-    });
-    expect(appended.error).not.toHaveProperty('registeredHandler');
-    expect(appended.error?.message).toContain('exarchos settle');
+    expectRetiredGenericWrite(appended);
 
     const batched = await call('exarchos_event', {
       action: 'batch_append',
       stream: STREAM,
       events: [{ type: 'task.progressed', data: { taskId: 'task-a', tddPhase: 'green' } }, row],
     });
-    expect(batched).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'task.completed', batchIndex: 1 },
-    });
+    expectRetiredGenericWrite(batched);
 
     const patched = await call('exarchos_workflow', {
       action: 'update',
       featureId: STREAM,
       updates: { _events: [row] },
     });
-    expect(patched).toMatchObject({ success: false, error: { code: 'RESERVED_FIELD' } });
+    expectRetiredGenericWrite(patched);
     expect(await rowsOf('task.completed')).toEqual([]);
     expect(await rowsOf('task.progressed')).toEqual([]);
 
@@ -2384,7 +2376,7 @@ describe('prepare then settle, through the dispatcher', () => {
   /**
    * `task_complete` takes the static-analysis runner row of a task as proof that the gate ran. If
    * the generic surface can append that row, one append and one call complete a task that no gate
-   * checked. The append refuses the runner-shaped row with the gate guidance. Then `task_complete`
+   * checked. The retired append refuses the runner-shaped row and appends nothing. Then `task_complete`
    * refuses the task and writes no completion row.
    */
   it('PrepareSettle_AGateRow_CannotBeAppendedToCompleteATask', async () => {
@@ -2402,11 +2394,7 @@ describe('prepare then settle, through the dispatcher', () => {
         },
       },
     });
-    expect(forged).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'gate.executed' },
-    });
-    expect(forged.error?.message).toContain('check_static_analysis with taskId');
+    expectRetiredGenericWrite(forged);
     expect(await rowsOf('gate.executed')).toEqual([]);
 
     const completed = await call('exarchos_orchestrate', {
