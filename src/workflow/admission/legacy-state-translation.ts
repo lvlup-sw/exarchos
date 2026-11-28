@@ -190,7 +190,7 @@ function readNumber(value: unknown): number {
 
 /**
  * The plan-revision cap when none is injected, the same as `DEFAULT_MAX_PLAN_REVISIONS` in `guards.ts`.
- * `handleSet` injects config values, such as `_maxPlanRevisions`, onto the state before the guards run.
+ * The guard config injection of `guard-input/config.ts` puts config values, such as `_maxPlanRevisions`, onto the state before the guards run.
  * The projection reads the same fields, so the IR has no second threshold that drifts toward over-admission.
  * The defaults here are copied as data, because this module cannot import `guards.ts`.
  * `legacy-guard-parity.test.ts` pins them against the real guards.

@@ -97,7 +97,8 @@ describe('prettyPrint', () => {
     expect(stderrOutput).toContain('- review.started: Start review');
   });
 
-  it('PrettyPrint_WithCheckpointAdvised_PrintsWarningToStderr', () => {
+  /** No kept action advises a checkpoint, and the retired checkpoint call is not named. */
+  it('PrettyPrint_WithCheckpointAdvised_NamesNoRetiredCall', () => {
     const result = {
       success: true,
       data: { ok: true },
@@ -107,8 +108,8 @@ describe('prettyPrint', () => {
     prettyPrint(result);
 
     const stderrOutput = stderrSpy.mock.calls.map(c => c[0]).join('');
-    expect(stderrOutput).toContain('Checkpoint advised');
-    expect(stderrOutput).toContain('exarchos wf checkpoint');
+    expect(stderrOutput).not.toContain('Checkpoint advised');
+    expect(stderrOutput).not.toContain('exarchos wf checkpoint');
   });
 
   it('PrettyPrint_WithCorrections_PrintsNoticeToStderr', () => {

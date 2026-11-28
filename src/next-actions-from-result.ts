@@ -26,7 +26,7 @@ import { getHSMDefinition } from './workflow/state-machine.js';
 export const nextActionsLogger = logger.child({ subsystem: 'next-actions' });
 
 /**
- * Shape 1: the handler payload of `handleInit`, `handleGet` and `handleSet`. `.passthrough()`
+ * Shape 1: a payload that holds a workflow state with `phase` and `workflowType`. `.passthrough()`
  * keeps the other handler fields, and the schema validates only the fields that this helper reads.
  */
 export const ShapeOneSchema = z
@@ -52,7 +52,7 @@ export const ShapeOneSchema = z
   })
   .passthrough();
 
-/** Shape 2: the rehydration document of `handleRehydrate`. */
+/** Shape 2: a rehydration document, as stored receipts hold it. */
 export const ShapeTwoSchema = z
   .object({
     workflowState: WorkflowStateSchema,
@@ -64,9 +64,9 @@ export const ResultDataSchema = z.union([ShapeOneSchema, ShapeTwoSchema]);
 
 /**
  * Discriminator keys of shape 1. A payload advertises a shape when it carries every key of that
- * shape, and an advertised shape must then parse. A check on some keys is wrong: `handleCheckpoint`
- * and the idempotent `handleSet` return `{ phase }` without `workflowType`. Such a receipt then
- * fails the parse and logs a false "malformed" warning.
+ * shape, and an advertised shape must then parse. A check on some keys is wrong: a receipt can
+ * return `{ phase }` without `workflowType`. Such a receipt then fails the parse and logs a false
+ * "malformed" warning.
  */
 const SHAPE_ONE_DISCRIMINATOR_KEYS = ['phase', 'workflowType'] as const;
 /** Discriminator keys of shape 2. */
@@ -78,8 +78,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Extracts the admission facts from a shape-1 payload, or `undefined` when the payload is not a
- * full state read. A `fields` or `query` projection from `handleGet` lacks the facts that
- * it did not request. Admission over such a payload denies almost every edge.
+ * full state read. A projection of some fields lacks the facts that it did not request. Admission over such a payload denies almost every edge.
  * `BaseWorkflowStateSchema` requires the four marker keys, so a full state always has them.
  *
  * `updatedAt` is the evaluation instant, so the helper reads no clock and stays deterministic.

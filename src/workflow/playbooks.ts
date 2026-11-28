@@ -1151,7 +1151,7 @@ export function serializePhasePlaybookEntry(
 
 /**
  * Resolves and serializes the playbook for one workflow type and phase.
- * `handleRehydrate` and `handleCheckpoint` attach the result to the rehydration envelope.
+ * The retired rehydrate and checkpoint actions attached the result to the rehydration envelope. No kept action calls it.
  * It returns `null` when no playbook exists for the pair.
  * The `phasePlaybook` field of the envelope is nullable and not optional, so callers can use the result directly.
  */

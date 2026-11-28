@@ -31,8 +31,8 @@ export function rankOf(status: string): number {
 /**
  * Map a status value to `TaskStatus`. An unknown value becomes `pending`.
  *
- * `state.patched` events from `handleSet` skip the `TaskStatusSchema` preprocess,
- * so old events keep the legacy words. This function maps `'completed'` to
+ * The `state.patched` events of old logs skip the `TaskStatusSchema` preprocess,
+ * so they keep the legacy words. This function maps `'completed'` to
  * `'complete'` and `'assigned'` to `'in_progress'`, the same as
  * `upgradeRehydrationDocumentV3toV4`. Without that map, those tasks fall back to
  * `pending` and the counts go wrong.

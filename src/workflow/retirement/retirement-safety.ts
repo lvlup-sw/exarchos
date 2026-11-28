@@ -318,16 +318,15 @@ export const LEGACY_AUTHORITIES: readonly LegacyAuthority[] = Object.freeze([
     kind: 'legacy-guard',
     summary:
       'The legacy HSM transition-guard registry — guard predicates (guards.ts), ' +
-      'composite guards (hsm-definitions.ts) and the guard executor (hsm-transition-guard.ts). ' +
+      'composite guards (hsm-definitions.ts). ' +
       'The edge conditions of the definitions decide each built-in ' +
       'transition. The registry still decides the custom types of the workflows config key, and it gives the ' +
       'denial text and feeds the admission live shadow until cutover.',
     modules: [
       'workflow/guards.ts',
       'workflow/hsm-definitions.ts',
-      'workflow/hsm-transition-guard.ts',
     ],
-    liveBehaviorTests: ['workflow/guards.test.ts', 'workflow/hsm-transition-guard.test.ts'],
+    liveBehaviorTests: ['workflow/guards.test.ts'],
     cutoverGated: true,
   },
   {
