@@ -637,18 +637,18 @@ describe('validateCallMacro', () => {
   /** `featureId` must be a string, and the fixture passes a number. */
   it('ValidateCallMacro_InvalidArgs_FailsWithZodError', () => {
     const ast: CallMacroAst = {
-      tool: 'exarchos_workflow',
-      action: 'transition',
-      args: { featureId: 123, target: 'plan' },
+      tool: 'exarchos_view',
+      action: 'inspect',
+      args: { featureId: 123 },
     };
     expect(() => validateCallMacro(ast)).toThrow(/validation|invalid|expected/i);
   });
 
   it('ValidateCallMacro_ValidCall_Passes', () => {
     const ast: CallMacroAst = {
-      tool: 'exarchos_workflow',
-      action: 'transition',
-      args: { featureId: 'my-feature', target: 'plan' },
+      tool: 'exarchos_view',
+      action: 'inspect',
+      args: { featureId: 'my-feature' },
     };
     expect(() => validateCallMacro(ast)).not.toThrow();
   });

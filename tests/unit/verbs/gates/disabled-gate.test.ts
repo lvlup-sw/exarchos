@@ -49,6 +49,7 @@ import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { deriveRepoKey } from '../../../../src/utils/paths.js';
 import { seedActivePhaseAttempt, withTrustedCaller } from '../../../../tools/test-helpers/trusted-context.js';
+import { seedWorkflowStart } from '../../../helpers/seed-workflow.js';
 
 vi.mock('../../../../src/registry.js', async (importOriginal) =>
   (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -163,8 +164,7 @@ async function startedWorkflow(featureId: string, projectConfig?: ResolvedProjec
     enableTelemetry: false,
     ...(projectConfig === undefined ? {} : { projectConfig }),
   });
-  const init = await dispatch('exarchos_workflow', { action: 'init', featureId, workflowType: 'feature' }, ctx);
-  expect(init.success, JSON.stringify(init.error)).toBe(true);
+  await seedWorkflowStart(store, featureId, { workflowType: 'feature', stateDir });
   return ctx;
 }
 

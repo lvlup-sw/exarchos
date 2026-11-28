@@ -37,6 +37,7 @@ import type { ConstrainedDiffRange } from '../../../../src/verbs/gates/gate-util
 import { execFileAsync, isolatedSync } from '../../../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt, withTrustedCaller } from '../../../../tools/test-helpers/trusted-context.js';
+import { seedWorkflowStart } from '../../../helpers/seed-workflow.js';
 
 vi.mock('../../../../src/registry.js', async (importOriginal) =>
   (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -139,8 +140,7 @@ function correlation(sessionId: string): CorrelationContext {
 /** The dispatch context of one started workflow. */
 async function startedWorkflow(featureId: string): Promise<HandlerContext> {
   const ctx = withTrustedCaller({ stateDir, eventStore: store, enableTelemetry: false });
-  const init = await dispatch('exarchos_workflow', { action: 'init', featureId, workflowType: 'feature' }, ctx);
-  expect(init.success, JSON.stringify(init.error)).toBe(true);
+  await seedWorkflowStart(store, featureId, { workflowType: 'feature', stateDir });
   return ctx;
 }
 
