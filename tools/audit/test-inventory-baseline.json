@@ -7,7 +7,7 @@
     "testFiles": 1085,
     "parsedFiles": 1041,
     "shellFiles": 44,
-    "cases": 11203,
+    "cases": 11204,
     "dynamicTitles": 233,
     "unparseableFiles": 0
   },
@@ -11577,7 +11577,7 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "parity: exarchos workflow describe — CLI ↔ MCP",
+          "suite": "parity: exarchos describe — CLI ↔ MCP",
           "name": "workflowDescribe_cliVsMcp_envelopesMatchAfterNormalize",
           "dynamic": false
         }
@@ -45900,6 +45900,11 @@
           "suite": "task-completion over the no-shell leaf subset",
           "name": "BothPathsLeaveTheSameWorkflowProjection",
           "dynamic": false
+        },
+        {
+          "suite": "task-completion leaf that returns a stored completion row",
+          "name": "StoredCompletion_PassesOnTheLedgerRowAndAppendsNoRow",
+          "dynamic": false
         }
       ]
     },
@@ -63891,17 +63896,17 @@
           "dynamic": false
         },
         {
-          "suite": "packaged compatibility document repair",
+          "suite": "packaged bootstrap replay and historical reads",
           "name": "Race_BootstrapReplay_RefusesADamagedAttemptChain",
           "dynamic": false
         },
         {
-          "suite": "packaged compatibility document repair",
+          "suite": "packaged bootstrap replay and historical reads",
           "name": "Acceptance_PackagedHistoricalConstructor_DecodesColdAndRefusesGenericStarts",
           "dynamic": false
         },
         {
-          "suite": "packaged compatibility document repair",
+          "suite": "packaged bootstrap replay and historical reads",
           "name": "Race_BoundedBootstrapContention_RecordsFreshAndReplayTimings",
           "dynamic": false
         }
@@ -64112,7 +64117,7 @@
         },
         {
           "suite": "typed prepare",
-          "name": "Prepare_ConfigWorkflowCollision_RefusesBeforeCheckout",
+          "name": "Prepare_RetiredConfigWorkflow_DoesNotSupplyADefinition",
           "dynamic": false
         },
         {
