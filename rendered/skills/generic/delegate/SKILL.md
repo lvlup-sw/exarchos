@@ -415,7 +415,7 @@ If context compaction occurs during delegation:
 
 ## When integration advances mid-wave
 
-The integration ref can advance while workers run (another landing, a rebase). Settlement measures each task diff from its pinned `baseCommit` or `forkCommit`, so an advance does not change the verdict of a task. A head that no longer merges cleanly is a harness problem: rebase the task branch onto the integration tip in its own worktree, commit, and land it. Then review the new tip and settle. See `references/troubleshooting.md`.
+The integration ref can advance while workers run (another landing, a rebase). Settlement measures each task diff from its pinned `baseCommit` or `forkCommit`, so an advance does not change the verdict of a task. A head that no longer merges cleanly is a harness problem. Resolve it in the integration checkout with a merge commit: run `git merge <task branch>`, resolve the conflict, and commit. Keep the task head unchanged. Never rebase or squash a claimed or accepted head, because the new commit is not the head that settlement judges, and the synthesis boundary then does not hold. Then review the new tip and settle. See `references/troubleshooting.md`.
 
 ## References
 
