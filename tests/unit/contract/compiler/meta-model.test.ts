@@ -83,7 +83,7 @@ describe('deriveMetaModel — derived from the live registry', () => {
   it('DerivesEveryActionWithAllTenPolicyDimensions', () => {
     const mm = deriveMetaModel();
     expect(mm.surfaceVersion).toBe(CONTRACT_SURFACE_VERSION);
-    expect(mm.actions.length).toBeGreaterThan(30);
+    expect(mm.actions.length).toBeGreaterThanOrEqual(36);
     for (const entry of mm.actions) {
       expect(ActionMetaModelSchema.safeParse(entry).success).toBe(true);
       for (const dim of POLICY_DIMENSIONS) {
@@ -222,7 +222,7 @@ describe('DR-11 — the meta-model is audited against the shipped runtime surfac
     const live = deriveMetaModel();
 
     expect(auditMetaModel(live, surface)).toEqual([]);
-    expect(live.actions.length).toBeGreaterThan(30);
+    expect(live.actions.length).toBeGreaterThanOrEqual(36);
 
     const emitter = live.actions.find((e) => e.policy.evidence.autoEmits.length > 0);
     expect(emitter).toBeDefined();
