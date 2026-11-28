@@ -27,12 +27,6 @@ import { configureStateStoreBackend } from '../../src/workflow/state-store.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrf } from '../../tools/test-helpers/temp-dir.js';
 
-const AUTH_DENIAL = new Set([
-  'CAPABILITY_DENIED',
-  'ADMISSION_DENIED',
-  'TRUSTED_CALLER_REQUIRED',
-]);
-
 interface ToolEnvelope {
   readonly success: boolean;
   readonly data?: unknown;
@@ -368,6 +362,7 @@ describe('reviewer MCP session cannot use the operator grant', () => {
    * Static analysis runs the project lint script. The script writes a marker file.
    * The call names one project. A second project must not run.
    * The feature stream must gain no gate evidence and no other event.
+   * Static analysis is an internal step of settle, so the MCP adapter refuses the call with its retired row.
    */
   it('cli_mcp_refuses_project_lint_command', async () => {
     const stateDir = mkdtempSync(path.join(tmpdir(), 'reviewer-mcp-'));
@@ -386,9 +381,7 @@ describe('reviewer MCP session cannot use the operator grant', () => {
       });
       const events = await streamEvents(opened.client, 'reviewer-lint');
       expectNoSideEffect(events, [marker, otherMarker]);
-      expect(AUTH_DENIAL.has(refusalCode(env)), `${refusalCode(env)} ${env.error?.message ?? ''}`).toBe(
-        true,
-      );
+      expect(refusalCode(env), env.error?.message ?? '').toBe('ACTION_RETIRED');
       expect(existsSync(path.join(process.cwd(), 'reviewer-ran.txt'))).toBe(false);
     } finally {
       await opened.close();
@@ -406,10 +399,6 @@ export const UNTESTED_SHARED_OPERATIONS: readonly string[] = [
   'exarchos_orchestrate.prepare_delegation',
   'exarchos_orchestrate.onboard',
   'exarchos_orchestrate.doctor',
-  'exarchos_orchestrate.check_integration_suite',
-  'exarchos_orchestrate.post_delegation_check',
-  'exarchos_orchestrate.verify_worktree_baseline',
-  'exarchos_orchestrate.pre_synthesis_check',
   'exarchos_sync.now',
 ];
 
