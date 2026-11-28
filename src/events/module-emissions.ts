@@ -207,17 +207,6 @@ export const MODULE_EMISSIONS: readonly ModuleEmission[] = Object.freeze([
     rationale: PROJECTION_HEALTH,
   },
   {
-    event: 'quality.regression',
-    module: 'projections/quality/regression-detector.ts',
-    trigger: 'read-path-publisher',
-    rationale:
-      'The detector OBSERVES consecutive gate failures while the code-quality view folds its ' +
-      'stream, and the view handler publishes what it saw. A view reports; it does not effect. The ' +
-      'failures being reported were produced by other actions on earlier dispatches, and the ' +
-      'append is fire-and-forget with its own errors swallowed, so no invocation reliably ' +
-      'produces it.',
-  },
-  {
     event: 'task.created',
     module: 'projections/task-store/event-sourced-task-store.ts',
     trigger: 'store-internal',
