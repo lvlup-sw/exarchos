@@ -305,12 +305,14 @@ describe('WorkflowReplay', () => {
     expect(fromTarget).toEqual(fromSource);
   });
 
-  /** The prepared capsule and settlement receipts give the expected phase independently of the copied phase rows. */
+  /**
+   * The prepared capsule and settlement receipts give the expected phase independently of the copied phase rows.
+   * The two seed moves serve as the bootstrap moves that a fresh prepare supplies.
+   */
   it('WorkflowReplay_TheCopy_FoldsToThePhaseAndTasksFromTheReceipts', async () => {
     const state = stateOf(await resolveWorkflowState({ featureId: walk.streamId, eventStore: target }));
     expect(walk.transitions).toEqual(['plan-review', 'delegate', 'review']);
     let phase = walk.preparations[0]?.phase;
-    /** The two historical fixture moves stand in for the bootstrap prefix of a fresh prepare. */
     expect(walk.transitions.slice(0, 2)).toEqual(['plan-review', 'delegate']);
     expect(phase).toBe('delegate');
     let moves = 0;

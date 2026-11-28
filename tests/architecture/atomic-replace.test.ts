@@ -15,6 +15,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
+import { listTrackedFiles, trackedFilesMissedBy } from '../../tools/test-helpers/tracked-population.js';
+
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 
 /** The one module that can rename a file over its target. */
@@ -25,9 +27,6 @@ const RENAME_NAMES: ReadonlySet<string> = new Set(['rename', 'renameSync']);
 
 /** Source files the guard parses. */
 const SOURCE_FILE = /\.[cm]?[jt]s$/;
-
-/** Lower bound on the files under src/. A wrong root parses far fewer. The tree held 627 after the workflow views retired. */
-const MIN_SOURCE_FILES = 600;
 
 /** Lower bound on seam bindings in src/. A count of zero means that the binding matcher is dead. */
 const MIN_SEAM_BINDINGS = 9;
@@ -172,10 +171,14 @@ describe('atomic replace owns every rename in src/', () => {
    * A guard that parses nothing finds no offender. This test asserts the
    * denominators: the file count, the seam bindings, and the known sites.
    */
-  it('AtomicReplaceGuard_ParsesTheSourceTreeAndFindsItsKnownSites', () => {
+  it('AtomicReplaceGuard_ParsesTheSourceTreeAndFindsItsKnownSites', async () => {
     const bindings = [...scans.values()].reduce((sum, scan) => sum + scan.bindings, 0);
 
-    expect(scans.size).toBeGreaterThanOrEqual(MIN_SOURCE_FILES);
+    const tracked = await listTrackedFiles(REPO_ROOT, {
+      extensions: ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'],
+      exclude: (file) => !file.startsWith('src/'),
+    });
+    expect(trackedFilesMissedBy(scans.keys(), tracked), 'tracked source files the scan missed').toEqual([]);
     expect(bindings).toBeGreaterThanOrEqual(MIN_SEAM_BINDINGS);
     expect(scans.get(PRIMITIVE)?.uses.length ?? 0).toBeGreaterThan(0);
     for (const rel of Object.keys(EXEMPTIONS)) {

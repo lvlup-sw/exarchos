@@ -152,11 +152,11 @@ describe('the skill protocol guard', () => {
 });
 
 describe('the delegate skill reads the phase move of the settle receipt', () => {
-  /** The skill reads `phaseMove` of the receipt and names no other phase verb. */
+  /** The skill reads the phase move from the receipt of the same commit. */
   it('DelegateSkill_PhaseMove_IsReadFromTheReceipt', () => {
     const skill = read(DELEGATE_SKILL);
     expect(skill).toMatch(/Read `phaseMove` of the receipt:/);
-    expect(skill).toContain('There is no other phase verb.');
+    expect(lineWith(skill, 'Settle records the phase move')).toContain('same commit as the receipt');
   });
 
   /** On `stayed` and on `not-decided`, the next step is another settle or another prepare. */
@@ -168,11 +168,13 @@ describe('the delegate skill reads the phase move of the settle receipt', () => 
     expect(lineWith(skill, '| `not-decided` |')).toContain('settle again or prepare again');
   });
 
-  /** A successful movement is read through the receipt or describe. */
-  it('DelegateSkill_MovedPhaseNamesTheReceiptAndDescribe', () => {
+  /** The receipt gives the new phase. The recovery section tells the coordinator how to read it after compaction. */
+  it('DelegateSkill_MovedPhaseNamesTheReceiptAndDescribeForRecovery', () => {
     const skill = read(DELEGATE_SKILL);
     expect(lineWith(skill, '| `moved` |')).toContain('phaseMove.to');
-    expect(skill).toContain('exarchos describe');
+    expect(lineWith(skill, 'Settle records the phase move')).toContain('Read `phaseMove.to` for the new phase.');
+    const recovery = skill.split('## Context Compaction Recovery\n')[1]?.split('\n## ')[0];
+    expect(recovery).toContain('`{{EXARCHOS_CLI}} describe -f <featureId> --json`');
     expect(skill).not.toContain('PHASE_LEVEL_FAILED');
   });
 

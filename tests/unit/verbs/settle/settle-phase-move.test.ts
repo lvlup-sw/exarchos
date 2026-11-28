@@ -1,10 +1,8 @@
-import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
 /**
  * Tests for the phase move of the settle commit.
  *
  * Each case seeds a stream as rows of a SQLite store, commits a capsule by hand and settles one batch through `handleSettle`.
- * The state store uses the same SQLite backend, so the state document is the `workflow_state` row.
- * A case that reads or writes the document uses `getState` and `setState` of that backend.
+ * Cases that seed or inspect a historical `workflow_state` row use the SQLite backend directly.
  * The commit decides on the ledger fold of its own rows under the pinned definition. It moves the phase only when
  * exactly one plain explicit edge out of the batch step admits. It appends the rows of the move before its record.
  *
@@ -30,6 +28,7 @@ import type { WorkflowEvent } from '../../../../src/events/schemas.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
 import { foldWorkflowState } from '../../../../src/projections/guard-input/fold.js';
+import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
 import { contractEmissionsOf } from '../../../../src/registry/action-contract.js';
 import { findActionInRegistry, findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';

@@ -23,6 +23,8 @@ import {
   type ModuleReader,
 } from '../../tools/test-helpers/live-checkout-writes.js';
 
+import { listTrackedFiles, trackedFilesMissedBy } from '../../tools/test-helpers/tracked-population.js';
+
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 
 /** The test-support code that the scan enters when a test passes it a path. */
@@ -179,13 +181,19 @@ describe('no test writes into the live checkout (#2030)', () => {
   }, SCAN_TIMEOUT_MS);
 
   /** The scan must cover the test tree, or a clean result means nothing. */
-  it('NoLiveCheckoutWrites_ScansTheWholeTestPopulation', () => {
+  it('NoLiveCheckoutWrites_ScansTheWholeTestPopulation', async () => {
     const { population, sinkCallCount } = scanTestCode();
     const sandboxUsers = population.modules.filter((file) =>
       readFileSync(file, 'utf8').includes('test-helpers/repo-sandbox.js'),
     );
 
-    expect(population.testFiles.length).toBeGreaterThanOrEqual(1050);
+    const tracked = await listTrackedFiles(REPO_ROOT, {
+      extensions: ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'],
+      exclude: (file) => !(file.startsWith('tests/') || file.startsWith('tools/')) ||
+        file.split('/').some((segment) => SKIPPED_DIRECTORIES.has(segment)) || !TEST_FILE.test(file),
+    });
+    const walked = population.testFiles.map((file) => path.relative(REPO_ROOT, file).split(path.sep).join('/'));
+    expect(trackedFilesMissedBy(walked, tracked), 'tracked test files the scan missed').toEqual([]);
     expect(population.setupFiles.length).toBeGreaterThanOrEqual(4);
     expect(population.modules.length).toBeGreaterThan(population.testFiles.length);
     expect(sinkCallCount).toBeGreaterThanOrEqual(2500);
