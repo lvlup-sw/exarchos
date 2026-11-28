@@ -12,7 +12,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 
 import { EventStore } from '../../src/events/store.js';
-import { handleInit } from '../../src/workflow/tools.js';
+import { seedWorkflowStart } from '../helpers/seed-workflow.js';
 import { dispatch } from '../../src/dispatch/core/dispatch.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import type { RootsClient } from '../../src/runtime/workspace/discovery.js';
@@ -28,8 +28,8 @@ function fileUriFor(p: string): string {
 
 describe('Roots-based dispatch boundary discovery (#1290)', () => {
   /**
-   * `.exarchos.yml` marks the directory as a workspace, and `handleInit` creates the workflow that
-   * discovery finds. The test accepts a failed `get` when the error is not `INVALID_INPUT` for
+   * `.exarchos.yml` marks the directory as a workspace, and the seed helper starts the workflow that
+   * discovery finds. The test accepts a failed `inspect` when the error is not `INVALID_INPUT` for
    * `featureId`. A `workspace.resolved` event with `source: 'roots'` must be on the resolved
    * stream.
    */
@@ -43,12 +43,7 @@ describe('Roots-based dispatch boundary discovery (#1290)', () => {
     try {
       const eventStore = new EventStore(stateDir);
       await eventStore.initialize();
-      const initResult = await handleInit(
-        { featureId, workflowType: 'feature' },
-        stateDir,
-        eventStore,
-      );
-      expect(initResult.success).toBe(true);
+      await seedWorkflowStart(eventStore, featureId, { workflowType: 'feature', stateDir });
 
       const resolver = createInMemoryResolver([]);
       resolver.snapshot({ capabilities: { roots: { listChanged: true } } });
@@ -60,8 +55,8 @@ describe('Roots-based dispatch boundary discovery (#1290)', () => {
       };
 
       const result = await dispatch(
-        'exarchos_workflow',
-        { action: 'get' },
+        'exarchos_view',
+        { action: 'inspect' },
         {
           stateDir,
           eventStore,

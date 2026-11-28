@@ -19,10 +19,6 @@ import { EventStore } from '../../src/events/store.js';
 import { withTelemetry } from '../../src/projections/telemetry/middleware.js';
 import type { CoreHandler } from '../../src/projections/telemetry/middleware.js';
 import { handleViewTelemetry } from '../../src/projections/telemetry/tools.js';
-import {
-  handleInit,
-  handleUpdate,
-} from '../../src/workflow/tools.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
 interface TelemetryToolEntry {
@@ -42,11 +38,16 @@ interface TelemetryEnvelope {
   readonly tools: readonly TelemetryToolEntry[];
 }
 
+/** A handler that returns a structured failure with the code `RESERVED_FIELD` and does not throw. */
+const refusingHandler: CoreHandler = async () => ({
+  success: false,
+  error: { code: 'RESERVED_FIELD', message: 'the handler refused a reserved field' },
+});
+
 describe('telemetry action/transport split outcome (#1364)', () => {
   /**
-   * A real workflow exists first, so the failing update has state to act on. `workflowType` is a
-   * top-level immutable key, so the update returns `RESERVED_FIELD` and does not throw. The
-   * structured failure must add to `actionErrors` and not to `errors`.
+   * The handler returns `RESERVED_FIELD` and does not throw. The structured failure must add to
+   * `actionErrors` and not to `errors`.
    */
   it('Telemetry_AfterStructuredFailure_IncrementsActionErrorsNotTransportErrors', async () => {
     const stateDir = await fs.mkdtemp(
@@ -54,31 +55,9 @@ describe('telemetry action/transport split outcome (#1364)', () => {
     );
     try {
       const eventStore = new EventStore(stateDir);
-
-      const featureId = 'outcome-1364-action';
-      const initResult = await handleInit(
-        { featureId, workflowType: 'feature' },
-        stateDir,
-        eventStore,
-      );
-      expect(initResult.success).toBe(true);
-
       const toolName = 'exarchos_workflow';
-      const wrapped: CoreHandler = withTelemetry(
-        async (args) =>
-          handleUpdate(
-            args as { featureId: string; updates: Record<string, unknown> },
-            stateDir,
-            eventStore,
-          ),
-        toolName,
-        eventStore,
-      );
-
-      const failure = await wrapped({
-        featureId,
-        updates: { workflowType: 'debug' },
-      });
+      const wrapped: CoreHandler = withTelemetry(refusingHandler, toolName, eventStore);
+      const failure = await wrapped({ action: 'feedback', message: 'refused' });
       expect(failure.success).toBe(false);
       expect(failure.error?.code).toBe('RESERVED_FIELD');
 
@@ -102,31 +81,9 @@ describe('telemetry action/transport split outcome (#1364)', () => {
     );
     try {
       const eventStore = new EventStore(stateDir);
-
-      const featureId = 'outcome-1364-breakdown';
-      const initResult = await handleInit(
-        { featureId, workflowType: 'feature' },
-        stateDir,
-        eventStore,
-      );
-      expect(initResult.success).toBe(true);
-
       const toolName = 'exarchos_workflow';
-      const wrapped: CoreHandler = withTelemetry(
-        async (args) =>
-          handleUpdate(
-            args as { featureId: string; updates: Record<string, unknown> },
-            stateDir,
-            eventStore,
-          ),
-        toolName,
-        eventStore,
-      );
-
-      const failure = await wrapped({
-        featureId,
-        updates: { workflowType: 'debug' },
-      });
+      const wrapped: CoreHandler = withTelemetry(refusingHandler, toolName, eventStore);
+      const failure = await wrapped({ action: 'feedback', message: 'refused' });
       expect(failure.success).toBe(false);
       expect(failure.error?.code).toBe('RESERVED_FIELD');
 

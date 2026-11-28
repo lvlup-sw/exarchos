@@ -23,7 +23,7 @@ import {
   INFERRABLE_FIELDS,
 } from '../../src/dispatch/core/inferred-values.js';
 import { EventStore } from '../../src/events/store.js';
-import { handleInit } from '../../src/workflow/tools.js';
+import { seedWorkflowStart } from '../helpers/seed-workflow.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import type { RootsClient } from '../../src/runtime/workspace/discovery.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -100,15 +100,14 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
   });
 
   /**
-   * Names six actions that must not receive an inferred `featureId`, so a wrong predicate fails on
-   * a named action and not inside a count. `exarchos_workflow` `get` must stay eligible, or the
+   * Names five actions that must not receive an inferred `featureId`, so a wrong predicate fails on
+   * a named action and not inside a count. `exarchos_view` `inspect` must stay eligible, or the
    * predicate disables inference for every action.
    */
   it('RootsInference_NamedRegressionVictims_AreIneligible', () => {
     const victims: readonly ActionRef[] = [
-      { tool: 'exarchos_event', action: 'append' },
-      { tool: 'exarchos_event', action: 'batch_append' },
-      { tool: 'exarchos_event', action: 'query' },
+      { tool: 'exarchos_event', action: 'describe' },
+      { tool: 'exarchos_workflow', action: 'describe' },
       { tool: 'exarchos_orchestrate', action: 'doctor' },
       { tool: 'exarchos_view', action: 'pipeline' },
       { tool: 'exarchos_workflow', action: 'feedback' },
@@ -124,8 +123,8 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
       ).toBe(false);
     }
 
-    const beneficiary = TOOL_REGISTRY.find((t) => t.name === 'exarchos_workflow')?.actions.find(
-      (a) => a.name === 'get',
+    const beneficiary = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view')?.actions.find(
+      (a) => a.name === 'inspect',
     );
     expect(beneficiary).toBeDefined();
     expect(actionAcceptsInferredValue(beneficiary!, 'featureId')).toBe(true);
@@ -147,7 +146,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
     const featureId = 'outcome-1838-wiring';
     const eventStore = new EventStore(stateDir);
     await eventStore.initialize();
-    expect((await handleInit({ featureId, workflowType: 'feature' }, stateDir, eventStore)).success).toBe(true);
+    await seedWorkflowStart(eventStore, featureId, { workflowType: 'feature', stateDir });
 
     const resolver = createInMemoryResolver([]);
     resolver.snapshot({ capabilities: { roots: { listChanged: true } } });
@@ -189,10 +188,10 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
 
   /**
    * The client declares roots and the root resolves, which is the condition for the defect. The
-   * `append` call must succeed, and its error message must not report `featureId` as an
-   * unrecognized parameter.
+   * `feedback` call takes no `featureId`. It must succeed, and its error message must not report
+   * `featureId` as an unrecognized parameter.
    */
-  it('Dispatch_EventAppendUnderResolvingRoots_IsNotRefusedForInjectedFeatureId', async () => {
+  it('Dispatch_FeedbackUnderResolvingRoots_IsNotRefusedForInjectedFeatureId', async () => {
     const workspace = await mkWorkspace('outcome-1838-');
     const stateDir = path.join(workspace, 'docs', 'workflow-state');
     await fs.mkdir(stateDir, { recursive: true });
@@ -201,8 +200,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
     const featureId = 'outcome-1838-roots';
     const eventStore = new EventStore(stateDir);
     await eventStore.initialize();
-    const init = await handleInit({ featureId, workflowType: 'feature' }, stateDir, eventStore);
-    expect(init.success).toBe(true);
+    await seedWorkflowStart(eventStore, featureId, { workflowType: 'feature', stateDir });
 
     const resolver = createInMemoryResolver([]);
     resolver.snapshot({ capabilities: { roots: { listChanged: true } } });
@@ -213,12 +211,8 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
     };
 
     const result = await dispatch(
-      'exarchos_event',
-      {
-        action: 'append',
-        stream: featureId,
-        event: { type: 'task.assigned', data: { taskId: 'T-01', title: 'guard' } },
-      },
+      'exarchos_workflow',
+      { action: 'feedback', message: 'roots inference guard' },
       {
         stateDir,
         eventStore,
@@ -234,6 +228,6 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
       message,
       `dispatch refused a parameter it injected itself: ${message}`,
     ).not.toMatch(/unrecognized parameter\(s\).*featureId/);
-    expect(result.success, `append failed: ${message}`).toBe(true);
+    expect(result.success, `feedback failed: ${message}`).toBe(true);
   });
 });
