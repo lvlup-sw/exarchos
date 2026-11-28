@@ -861,8 +861,8 @@ describe('the capped settle receipt', () => {
   /**
    * The unresolved entries are the last part that a trim removes, and the trim takes them from the
    * end. This receipt has sixteen unresolved tasks with the longest ids. Its summary has no
-   * findings page and no outcome, and it lists the first thirteen tasks. It counts all sixteen,
-   * and it says that it omits three. One more entry puts the summary over the budget.
+   * findings page and no outcome, and it lists the first twelve tasks. It counts all sixteen,
+   * and it says that it omits four. One more entry puts the summary over the budget.
    */
   it('SettleEconomy_ASummaryStillOverTheBudget_DropsUnresolvedEntriesFromTheEndAndNeverTheCount', () => {
     const receipt = decidedCorrectiveReceiptOf(16, MAX_TASK_ID_LENGTH);
@@ -873,23 +873,23 @@ describe('the capped settle receipt', () => {
 
     expect(summary.firstPage).toStrictEqual([]);
     expect(summary.verification).toStrictEqual([]);
-    expect(summary.unresolved).toStrictEqual(named.slice(0, 13));
-    expect(summary.unresolved?.[12]).toStrictEqual({
-      taskId: taskIdOf(12, MAX_TASK_ID_LENGTH),
+    expect(summary.unresolved).toStrictEqual(named.slice(0, 12));
+    expect(summary.unresolved?.[11]).toStrictEqual({
+      taskId: taskIdOf(11, MAX_TASK_ID_LENGTH),
       cause: 'verification-failed',
     });
     expect(summary.counts.unresolved).toBe(16);
-    expect(summary.counts.unresolvedOmitted).toBe(3);
+    expect(summary.counts.unresolvedOmitted).toBe(4);
     expect(summary.summary).toBe(
       `batch '${SMALL_BATCH.batchId}' of capsule v${SMALL_BATCH.magnitude} corrective-capsule — ` +
         '0 task(s) accepted, 16 task(s) unresolved, 16 finding(s); 0 shown; ' +
-        '0 of 16 verification outcome(s) shown; 13 of 16 unresolved task(s) shown',
+        '0 of 16 verification outcome(s) shown; 12 of 16 unresolved task(s) shown',
     );
     expect(coreOf(summary)).toStrictEqual(requiredCoreOf(receipt));
     expect(JSON.stringify(summary)).not.toContain('settle-task:');
     expect(JSON.stringify(summary)).not.toContain(FAILED_LEAF);
     expect(estimateOutputTokens(summary)).toBeLessThanOrEqual(SETTLE_ECONOMY_BUDGET_TOKENS);
-    expect(estimateOutputTokens({ ...summary, unresolved: named.slice(0, 14) })).toBeGreaterThan(
+    expect(estimateOutputTokens({ ...summary, unresolved: named.slice(0, 13) })).toBeGreaterThan(
       SETTLE_ECONOMY_BUDGET_TOKENS,
     );
 
@@ -907,8 +907,8 @@ describe('the capped settle receipt', () => {
    */
   it.each([
     ['ADecisionRoundThatRevisedTheDesign', maximalDecidedReceipt(), 0],
-    ['ADecisionRoundThatRevisedNothing', maximalDecidedReceipt(false), 7],
-    ['ASubmittingRound', maximalSubmittedCorrectiveReceipt(), 19],
+    ['ADecisionRoundThatRevisedNothing', maximalDecidedReceipt(false), 3],
+    ['ASubmittingRound', maximalSubmittedCorrectiveReceipt(), 15],
   ] satisfies [string, WireReceipt, number][])(
     'SettleEconomy_TheCorrectiveReceiptOf_%s_AtTheInputBounds_KeepsTheCountAndListsTheEntriesThatFit',
     (_form, receipt, listed) => {
