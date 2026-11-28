@@ -104,8 +104,9 @@ describe('action-contract closure live tree', () => {
       classifyActionContractExecute({ success: false, errorCode: 'INVALID_TRANSITION' }),
     ).toBe('hsm-deny');
 
-    const transition = liveActionContractSubject('exarchos_workflow.transition');
-    expect(transition, 'live tree names workflow.transition').toBeDefined();
-    expect(actionContractRequiresIsNone(transition?.contract)).toBe(true);
+    const feedback = liveActionContractSubject('exarchos_workflow.feedback');
+    expect(feedback, 'live tree names workflow.feedback').toBeDefined();
+    expect(actionContractRequiresIsNone(feedback?.contract)).toBe(true);
+    expect(liveActionContractSubject('exarchos_workflow.transition'), 'transition is retired').toBeUndefined();
   });
 });
