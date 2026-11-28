@@ -1,18 +1,18 @@
-# Worked Example: Spec Review — Workflow Transition Validation
+# Worked Example: Review of the Integrated Diff
 
 ## Context
 
-Feature: HSM phase transition guards for the Exarchos MCP server. The orchestrator dispatches a spec-review subagent after all tasks complete. The subagent receives the integrated diff and the state file path.
+Feature: guard conditions for a request router. The coordinator lands the heads of all tasks on the integration ref, and dispatches one reviewer. The reviewer receives the integrated diff, the integration tip, the design record path and the `reviewContext` of the critic stage.
 
 ## Inputs Received
 
-- **Diff:** `git diff main...feature/hsm-guards` (420 lines)
-- **State file:** Contains design path, plan path, and 4 completed tasks
-- **Task ID:** Combined review (all tasks)
+- **Diff:** `git diff 4f1c2e9a...9a7e3b10` (420 lines)
+- **Tip:** `9a7e3b10…`, the integration tip after the last landing
+- **Design record:** `docs/specs/2026-02-15-router-guards.md`, with 4 tasks
 
 ## Step 1: Read Spec Artifacts
 
-Subagent reads the unified spec (`docs/specs/2026-02-15-hsm-guards.md`) from state. Its Design & Rationale section specifies 5 guard conditions; the decomposition section breaks them into 4 tasks with 12 test cases.
+The reviewer reads the design record (`docs/specs/2026-02-15-router-guards.md`). Its Design & Rationale section specifies 5 guard conditions; the decomposition section breaks them into 4 tasks with 12 test cases.
 
 ## Step 2: Run Verification Commands
 
@@ -47,21 +47,26 @@ Subagent initially flags "Missing rate-limit guard" as a spec gap. On re-reading
 
 **Agent reasoning:** "Rate limiting appears in the design's Future Work section (not Technical Design). Flagging it would be scope creep. Removing from issues list."
 
-## Verdict
+## Critic Claim
 
 ```json
 {
-  "verdict": "fail",
   "summary": "4 of 5 spec requirements met. Missing guard failure error messages.",
   "issues": [{
     "severity": "HIGH",
     "category": "spec",
     "file": "src/guards.ts",
+    "line": 34,
     "description": "Guards return boolean without error messages",
     "required_fix": "Return { allowed: boolean, reason: string } per design spec"
   }],
-  "test_results": { "passed": 47, "failed": 0, "coverage_percent": 89 }
+  "critic": {
+    "stageId": "review",
+    "reviewedTip": "9a7e3b10…",
+    "high": 1, "medium": 0, "low": 0,
+    "dimensionResults": { "D1": { "passed": true, "findingCount": 0 }, "D2": { "passed": true, "findingCount": 0 } }
+  }
 }
 ```
 
-State updated with `reviews["spec-review"].status = "fail"`. Orchestrator dispatches fix task automatically.
+The coordinator settles the claim. Settlement computes `NEEDS_FIXES`, because `high` is 1. The outcome is `corrective-capsule` with the cause `critic-needs-fixes`, and the phase stays at review. The coordinator dispatches a fixer, lands the fix, and asks for a review of the new tip.
