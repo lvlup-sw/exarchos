@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1207,
-    "parsedFiles": 1163,
+    "testFiles": 1178,
+    "parsedFiles": 1134,
     "shellFiles": 44,
-    "cases": 13301,
+    "cases": 12863,
     "dynamicTitles": 268,
     "unparseableFiles": 0
   },
@@ -11267,27 +11267,6 @@
         }
       ]
     },
-    "tests/outcome/telemetry-action-errors.test.ts": {
-      "file": "tests/outcome/telemetry-action-errors.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "telemetry action/transport split outcome (#1364)",
-          "name": "Telemetry_AfterStructuredFailure_IncrementsActionErrorsNotTransportErrors",
-          "dynamic": false
-        },
-        {
-          "suite": "telemetry action/transport split outcome (#1364)",
-          "name": "Telemetry_ActionErrorBreakdown_KeyedByErrorCode",
-          "dynamic": false
-        },
-        {
-          "suite": "telemetry action/transport split outcome (#1364)",
-          "name": "Telemetry_AfterJsThrow_IncrementsTransportErrors",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/process/1928-data-only.test.ts": {
       "file": "tests/process/1928-data-only.test.ts",
       "runner": "vitest:root",
@@ -16585,11 +16564,6 @@
           "suite": "CLI correlation filter flags — Commander option registration",
           "name": "Cli_AllViewSubcommands_RegisterAllThreeCorrelationFlags",
           "dynamic": false
-        },
-        {
-          "suite": "CLI correlation filter — end-to-end smoke",
-          "name": "CliVwTelemetry_CorrelationIdFlag_FiltersTelemetryEventsEndToEnd",
-          "dynamic": false
         }
       ]
     },
@@ -16946,7 +16920,12 @@
         },
         {
           "suite": "resolveSchemaRef",
-          "name": "ResolveSchemaRef_EventAppend_ReturnsJsonSchema",
+          "name": "ResolveSchemaRef_EventDescribe_ReturnsJsonSchema",
+          "dynamic": false
+        },
+        {
+          "suite": "resolveSchemaRef",
+          "name": "ResolveSchemaRef_RetiredEventAppend_ThrowsError",
           "dynamic": false
         },
         {
@@ -19277,11 +19256,6 @@
         },
         {
           "suite": "runFollowLoop — #1440 Op 1 expansion to additional view actions",
-          "name": "CliFollow_ConvergenceAction_EmitsNdjsonFrames",
-          "dynamic": false
-        },
-        {
-          "suite": "runFollowLoop — #1440 Op 1 expansion to additional view actions",
           "name": "CliFollow_DelegationTimelineAction_EmitsNdjsonFrames",
           "dynamic": false
         },
@@ -19289,17 +19263,6 @@
           "suite": "view handlers — #1440 Op 1 idempotency cross-check (T1 audit)",
           "name": "<dynamic-case-1>",
           "dynamic": true
-        }
-      ]
-    },
-    "tests/unit/cli/envelope-parity.test.ts": {
-      "file": "tests/unit/cli/envelope-parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "EnvelopeParity_OutputTokensHigh (#1262)",
-          "name": "Envelope_OutputTokensHighHint_CLIAndMCPIdentical",
-          "dynamic": false
         }
       ]
     },
@@ -23809,7 +23772,7 @@
         },
         {
           "suite": "the shipped route table covers the live public action surface",
-          "name": "reads exactly the registry action set for every composite tool",
+          "name": "reads exactly the registry action set, with the internal steps, for every composite tool",
           "dynamic": false
         },
         {
@@ -25183,11 +25146,6 @@
         },
         {
           "suite": "dispatch > T-12 session.machinery_consumed interceptor",
-          "name": "T12_RehydrateActionItself_DoesNotTriggerSessionMachineryConsumed",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > T-12 session.machinery_consumed interceptor",
           "name": "T12_NoWorkflowRehydratedOnStream_NoEmission",
           "dynamic": false
         },
@@ -25242,11 +25200,6 @@
           "dynamic": false
         },
         {
-          "suite": "dispatch > T1 — DR-5 dispatch validation for newly registered view actions",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
           "suite": "dispatch > extractSingleMissingRequiredField — Zod v4 issue shape (#1451)",
           "name": "ExtractSingleMissingRequiredField_ZodV4MissingFieldNoReceivedProperty_ReturnsKey",
           "dynamic": false
@@ -25258,27 +25211,7 @@
         },
         {
           "suite": "dispatch > retry_with_task hint (Preview-4 §4.4)",
-          "name": "RetryWithTaskHint_TaskSuitableActionWithoutTaskTtlExceededThreshold_PrependsHint",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > retry_with_task hint (Preview-4 §4.4)",
-          "name": "RetryWithTaskHint_ElapsedBelowThreshold_HintNotEmitted",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > retry_with_task hint (Preview-4 §4.4)",
           "name": "RetryWithTaskHint_ActionNotTaskSuitable_HintNotEmitted",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > retry_with_task hint (Preview-4 §4.4)",
-          "name": "RetryWithTaskHint_TaskTtlAlreadyThreaded_HintNotEmitted",
-          "dynamic": false
-        },
-        {
-          "suite": "dispatch > retry_with_task hint (Preview-4 §4.4)",
-          "name": "Dispatch_SlowTaskSuitableAction_EmitsRetryWithTaskHintInMeta",
           "dynamic": false
         },
         {
@@ -27799,11 +27732,6 @@
         {
           "suite": "GateExecutedDetailsSchema",
           "name": "GateExecutedDetailsSchema_WithAllFields_ParsesSuccessfully",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView - promptVersion",
-          "name": "CodeQualityView_GateWithPromptVersion_StoresInMetrics",
           "dynamic": false
         }
       ]
@@ -36613,83 +36541,43 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > Workflow_InitGetTransition_RoundTrip",
-          "name": "should init, get, transition, and get again with correct state",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > Event_AppendQuery_RoundTrip",
-          "name": "should append and query events round-trip",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > Event_BatchAppend_SequenceOrdering",
-          "name": "should batch-append events and return them in sequence order",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > UnknownAction_AllTools_ReturnsError",
+          "suite": "Unknown actions and kept composite reads > UnknownAction_AllTools_ReturnsError",
           "name": "should return UNKNOWN_ACTION for handleWorkflow",
           "dynamic": false
         },
         {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > UnknownAction_AllTools_ReturnsError",
+          "suite": "Unknown actions and kept composite reads > UnknownAction_AllTools_ReturnsError",
           "name": "should return UNKNOWN_ACTION for handleEvent",
           "dynamic": false
         },
         {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > UnknownAction_AllTools_ReturnsError",
+          "suite": "Unknown actions and kept composite reads > UnknownAction_AllTools_ReturnsError",
           "name": "should return UNKNOWN_ACTION for handleView",
           "dynamic": false
         },
         {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > UnknownAction_AllTools_ReturnsError",
+          "suite": "Unknown actions and kept composite reads > UnknownAction_AllTools_ReturnsError",
           "name": "should return UNKNOWN_ACTION for handleOrchestrate",
           "dynamic": false
         },
         {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > UnknownAction_AllTools_ReturnsError",
-          "name": "should return UNKNOWN_ACTION for handleSync",
+          "suite": "Describe_RetiredName_RefusesWithItsRow",
+          "name": "%s describe of %s refuses with ACTION_RETIRED and the %s successor",
           "dynamic": false
         },
         {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > InvalidSchema_WorkflowInit_MissingFields_ThrowsStateStoreError",
-          "name": "should return error when featureId is missing from init",
-          "dynamic": false
+          "suite": "Describe_RetiredName_RefusesWithItsRow",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
         },
         {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > InvalidSchema_WorkflowInit_MissingFields_ThrowsStateStoreError",
-          "name": "should return error when workflowType is missing from init",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 7: Workflow + Event Round-Trip Tests > InvalidSchema_WorkflowInit_MissingFields_ThrowsStateStoreError",
-          "name": "should return error for init with invalid featureId format",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 8: View + Orchestrate + Sync Integration Tests > View_Pipeline_MaterializesFromEvents",
+          "suite": "Task 8: View + Orchestrate Integration Tests > View_Pipeline_MaterializesFromEvents",
           "name": "should return pipeline view reflecting workflow events",
           "dynamic": false
         },
         {
-          "suite": "Task 8: View + Orchestrate + Sync Integration Tests > View_Telemetry_ReturnsValidStructure",
-          "name": "should return a valid telemetry view structure even with no events",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 8: View + Orchestrate + Sync Integration Tests > Sync_Now_ReturnsValidResult",
-          "name": "should return a valid sync result with no outbox streams",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 9: Cross-Tool Lifecycle Integration Tests > CrossTool_WorkflowLifecycle_InitTransitionView",
-          "name": "should maintain consistency across init, transition, event query, and view",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 9: Cross-Tool Lifecycle Integration Tests > CrossTool_EventAppend_ViewMaterialization_Consistency",
-          "name": "should keep events and views consistent across append and materialization",
+          "suite": "Task 9: Cross-Tool Integration Tests > CrossTool_SeededRows_ViewMaterialization_Consistency",
+          "name": "should keep events and views consistent across seeded rows and materialization",
           "dynamic": false
         }
       ]
@@ -37779,463 +37667,6 @@
         {
           "suite": "projectAt — snapshot warm-start equivalence (T3)",
           "name": "projectAt_untilTimestampNonPrefix_bypassesWarmStartAndColdFolds",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/quality/attribution.test.ts": {
-      "file": "tests/unit/projections/quality/attribution.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_BySkill_ReturnsPerSkillMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_ByModel_ReturnsPerModelMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_ByGate_ReturnsPerGateMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_ByPromptVersion_ReturnsPerVersionMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_WithTimeRange_FiltersEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_EmptyData_ReturnsEmptyEntries",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_IncludesSampleSize",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_BySkill_FiltersBySkillName",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeCorrelations_TwoFactors_ReturnsStrength",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_BySkill_TrendDetection",
-          "dynamic": false
-        },
-        {
-          "suite": "computeAttribution",
-          "name": "ComputeAttribution_BySkill_NoEvalData_UsesCodeQualityOnly",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/quality/calibrated-correlation.test.ts": {
-      "file": "tests/unit/projections/quality/calibrated-correlation.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "deriveSignalConfidence",
-          "name": "DeriveSignalConfidence_AllThresholdsMet_ReturnsHigh",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveSignalConfidence",
-          "name": "DeriveSignalConfidence_InsufficientVolume_ReturnsMedium",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveSignalConfidence",
-          "name": "DeriveSignalConfidence_CalibratedButLowEvalRuns_ReturnsMedium",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveSignalConfidence",
-          "name": "DeriveSignalConfidence_CalibratedButLowGateExecutions_ReturnsMedium",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveSignalConfidence",
-          "name": "DeriveSignalConfidence_NotCalibrated_ReturnsLow",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveSignalConfidence",
-          "name": "DeriveSignalConfidence_BelowTPRThreshold_ReturnsLow",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveSignalConfidence",
-          "name": "DeriveSignalConfidence_BelowTNRThreshold_ReturnsLow",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveSignalConfidence",
-          "name": "DeriveSignalConfidence_ExactThresholds_ReturnsHigh",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateWithCalibration",
-          "name": "CorrelateWithCalibration_CalibratedJudge_ReturnsHighConfidence",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateWithCalibration",
-          "name": "CorrelateWithCalibration_UncalibratedJudge_ReturnsLowConfidence",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateWithCalibration",
-          "name": "CorrelateWithCalibration_CalibratedButLowData_ReturnsMediumConfidence",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateWithCalibration",
-          "name": "CorrelateWithCalibration_BelowThresholdTPR_ReturnsLowConfidence",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateWithCalibration",
-          "name": "CorrelateWithCalibration_NoEvalResults_SkillExcluded",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateWithCalibration",
-          "name": "CorrelateWithCalibration_MultipleSkills_CorrectCalibrationPerSkill",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateWithCalibration",
-          "name": "CorrelateWithCalibration_MultipleCalibrations_UsesLatest",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateWithCalibration",
-          "name": "CorrelateWithCalibration_PreservesBaseCorrelationFields",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/quality/flywheel-integration.test.ts": {
-      "file": "tests/unit/projections/quality/flywheel-integration.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Flywheel Integration",
-          "name": "FlywheelLoop_GateFailures_ProducesRefinementSignal",
-          "dynamic": false
-        },
-        {
-          "suite": "Flywheel Integration",
-          "name": "FlywheelLoop_CalibratedJudge_HighConfidenceSignal",
-          "dynamic": false
-        },
-        {
-          "suite": "Flywheel Integration",
-          "name": "FlywheelLoop_UncalibratedJudge_NoSignalEmitted",
-          "dynamic": false
-        },
-        {
-          "suite": "Flywheel Integration",
-          "name": "FlywheelLoop_AttributionOutlier_SuggestsModelChange",
-          "dynamic": false
-        },
-        {
-          "suite": "Flywheel Integration",
-          "name": "FlywheelLoop_EndToEnd_EventsFlowThroughAllComponents",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/quality/hints.test.ts": {
-      "file": "tests/unit/projections/quality/hints.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "generateQualityHints > empty and missing state",
-          "name": "should return empty array for empty state",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > empty and missing state",
-          "name": "should return empty array when no skills in state",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > targetSkill filtering",
-          "name": "should scope hints to targetSkill only",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > targetSkill filtering",
-          "name": "should return hints for all skills when no targetSkill",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > gate pass rate rule",
-          "name": "should return warning hint when gate pass rate is below threshold",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > gate pass rate rule",
-          "name": "should return no hint when gate pass rate is at threshold",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > gate pass rate rule",
-          "name": "should return no hint when gate pass rate is above threshold",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > consecutive failures rule",
-          "name": "should return warning hint when consecutive failures >= 3",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > consecutive failures rule",
-          "name": "should return no hint when consecutive failures < 3",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > consecutive failures rule",
-          "name": "should return no hint when no regressions exist",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > benchmark regression rule",
-          "name": "should return warning hint when benchmark is degrading",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > benchmark regression rule",
-          "name": "should return no hint when benchmark is stable",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > benchmark regression rule",
-          "name": "should return no hint when benchmark is improving",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > self-correction rate rule",
-          "name": "should return info hint when self-correction rate is high",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > self-correction rate rule",
-          "name": "should return no hint when self-correction rate is low",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > PBT failure rule",
-          "name": "should return warning hint when PBT gate failure rate is above threshold",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > PBT failure rule",
-          "name": "should return no hint when PBT gate pass rate is high",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > PBT failure rule",
-          "name": "should return no hint when no PBT gate exists",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > hint cap and prioritization",
-          "name": "should return at most 5 hints when more are generated",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > hint cap and prioritization",
-          "name": "should prioritize warnings over info hints",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > hint cap and prioritization",
-          "name": "should filter to targetSkill only",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > hint cap and prioritization",
-          "name": "should return empty array when targetSkill is not in state",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > hint cap and prioritization",
-          "name": "should return hints for all skills when no targetSkill provided",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > telemetry hint integration",
-          "name": "GenerateQualityHints_WithTelemetryHints_IncludesTelemetryCategory",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > telemetry hint integration",
-          "name": "GenerateQualityHints_WithoutTelemetryState_OmitsTelemetryHints",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > telemetry hint integration",
-          "name": "GenerateQualityHints_TelemetryHintsSortedWithOthers",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > telemetry hint integration",
-          "name": "GenerateQualityHints_TelemetryNoThresholdsExceeded_NoTelemetryHints",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > telemetry hint integration",
-          "name": "GenerateQualityHints_TelemetryHintsCountTowardsCap",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > calibration context enrichment",
-          "name": "GenerateQualityHints_WithCalibration_IncludesConfidenceLevel",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > calibration context enrichment",
-          "name": "GenerateQualityHints_LowConfidence_MarksAsAdvisory",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > calibration context enrichment",
-          "name": "GenerateQualityHints_HighConfidence_MarksAsActionable",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > calibration context enrichment",
-          "name": "GenerateQualityHints_WithRefinementSuggestion_IncludesPromptPaths",
-          "dynamic": false
-        },
-        {
-          "suite": "generateQualityHints > calibration context enrichment",
-          "name": "GenerateQualityHints_NoCalibrationData_DefaultsToLowConfidence",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/quality/quality-correlation.test.ts": {
-      "file": "tests/unit/projections/quality/quality-correlation.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "correlateQualityAndEvals",
-          "name": "CorrelateQualityAndEvals_MatchingSkills_ReturnsJoinedMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateQualityAndEvals",
-          "name": "CorrelateQualityAndEvals_NoOverlappingSkills_ReturnsEmptySkills",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateQualityAndEvals",
-          "name": "CorrelateQualityAndEvals_EmptyViews_ReturnsEmptySkills",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateQualityAndEvals",
-          "name": "CorrelateQualityAndEvals_OneViewEmpty_ReturnsEmptySkills",
-          "dynamic": false
-        },
-        {
-          "suite": "correlateQualityAndEvals",
-          "name": "CorrelateQualityAndEvals_MultipleSkills_OnlySomeOverlap_ReturnsIntersection",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/quality/refinement-signal.test.ts": {
-      "file": "tests/unit/projections/quality/refinement-signal.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "evaluateRefinementSignals",
-          "name": "EvaluateRefinementSignals_RegressionWithHighConfidence_EmitsSignal",
-          "dynamic": false
-        },
-        {
-          "suite": "evaluateRefinementSignals",
-          "name": "EvaluateRefinementSignals_RegressionWithLowConfidence_DoesNotEmit",
-          "dynamic": false
-        },
-        {
-          "suite": "evaluateRefinementSignals",
-          "name": "EvaluateRefinementSignals_TrendDegradation_EmitsSignal",
-          "dynamic": false
-        },
-        {
-          "suite": "evaluateRefinementSignals",
-          "name": "EvaluateRefinementSignals_AttributionOutlier_EmitsSignal",
-          "dynamic": false
-        },
-        {
-          "suite": "evaluateRefinementSignals",
-          "name": "EvaluateRefinementSignals_IncludesAffectedPromptPaths",
-          "dynamic": false
-        },
-        {
-          "suite": "evaluateRefinementSignals",
-          "name": "EvaluateRefinementSignals_IncludesEvidence",
-          "dynamic": false
-        },
-        {
-          "suite": "buildSuggestedAction",
-          "name": "BuildSuggestedAction_Regression_DescribesGateCategory",
-          "dynamic": false
-        },
-        {
-          "suite": "buildSuggestedAction",
-          "name": "BuildSuggestedAction_TrendDegradation_SuggestsGitLog",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/quality/regression-detector.test.ts": {
-      "file": "tests/unit/projections/quality/regression-detector.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "detectRegressions",
-          "name": "detectRegressions_ThreeConsecutiveFailures_ReturnsRegression",
-          "dynamic": false
-        },
-        {
-          "suite": "detectRegressions",
-          "name": "detectRegressions_TwoFailures_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "detectRegressions",
-          "name": "detectRegressions_FailureThenPass_ResetsCounter",
-          "dynamic": false
-        },
-        {
-          "suite": "emitRegressionEvents",
-          "name": "emitRegressionEvents_RegressionDetected_EmitsQualityRegressionEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "emitRegressionEvents",
-          "name": "emitRegressionEvents_NoRegressions_EmitsNothing",
           "dynamic": false
         }
       ]
@@ -39538,16 +38969,6 @@
         },
         {
           "suite": "matchCorrection",
-          "name": "MatchCorrectionRule_EventQueryExceedsThreshold_NoLimit_ReturnsLimitCorrection",
-          "dynamic": false
-        },
-        {
-          "suite": "matchCorrection",
-          "name": "MatchCorrectionRule_WorkflowGetExceedsThreshold_NoFieldsNoQuery_ReturnsFieldsCorrection",
-          "dynamic": false
-        },
-        {
-          "suite": "matchCorrection",
           "name": "MatchCorrectionRule_ExplicitFieldsProvided_ReturnsNull",
           "dynamic": false
         },
@@ -39646,59 +39067,7 @@
       "cases": [
         {
           "suite": "Telemetry Integration",
-          "name": "should include telemetry metrics in view response when events exist",
-          "dynamic": false
-        },
-        {
-          "suite": "Telemetry Integration",
           "name": "should emit tool.invoked and tool.completed events when instrumented handler runs",
-          "dynamic": false
-        },
-        {
-          "suite": "Telemetry Integration",
-          "name": "should materialize telemetry view from event stream",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/telemetry/benchmarks/latency.bench.ts": {
-      "file": "tests/unit/projections/telemetry/benchmarks/latency.bench.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Telemetry latency budgets",
-          "name": "handler_Bare",
-          "dynamic": false
-        },
-        {
-          "suite": "Telemetry latency budgets",
-          "name": "handler_WithTelemetry",
-          "dynamic": false
-        },
-        {
-          "suite": "Telemetry latency budgets",
-          "name": "viewTelemetry_100Events",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/telemetry/benchmarks/token-economy.test.ts": {
-      "file": "tests/unit/projections/telemetry/benchmarks/token-economy.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Token Economy Benchmarks",
-          "name": "telemetry view compact response should be under 400 tokens for 5 tools",
-          "dynamic": false
-        },
-        {
-          "suite": "Token Economy Benchmarks",
-          "name": "telemetry view with tool filter should be under 150 tokens",
-          "dynamic": false
-        },
-        {
-          "suite": "Token Economy Benchmarks",
-          "name": "_perf field adds less than 15 tokens overhead per response",
           "dynamic": false
         }
       ]
@@ -39736,107 +39105,6 @@
         {
           "suite": "Telemetry Event Types",
           "name": "should query telemetry stream and return all 3 events",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/telemetry/hints.test.ts": {
-      "file": "tests/unit/projections/telemetry/hints.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "generateHints > view_tasks hints",
-          "name": "should suggest fields projection when p95Bytes > 1200",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > view_tasks hints",
-          "name": "should not hint when p95Bytes < 800",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > workflow_get hints",
-          "name": "should suggest query parameter when p95Bytes > 600",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > workflow_get hints",
-          "name": "should not hint when p95Bytes < 400",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > event_query hints",
-          "name": "should suggest limit parameter when p95Bytes > 2000",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > event_query hints",
-          "name": "should not hint when p95Bytes < 800",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > workflow_set hints",
-          "name": "should suggest batching when p95DurationMs > 200",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > workflow_set hints",
-          "name": "should name an action that the workflow tool declares",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > workflow_set hints",
-          "name": "should not hint when p95DurationMs <= 200",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > event_query invocation hints",
-          "name": "should suggest exarchos_view when invocations > 20",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > event_query invocation hints",
-          "name": "should not hint when invocations <= 20",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > generic error rate hints",
-          "name": "should warn when error rate > 20%",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > generic error rate hints",
-          "name": "should not hint when error rate is 10%",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > generic error rate hints",
-          "name": "should not hint when invocations is 0 (avoids division by zero)",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > team_status hints",
-          "name": "should suggest summary mode when invocations > 10",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > team_status hints",
-          "name": "should not hint when invocations <= 10",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > edge cases",
-          "name": "should return empty array for empty tools map",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > edge cases",
-          "name": "should return empty array when all tools have low metrics",
-          "dynamic": false
-        },
-        {
-          "suite": "generateHints > edge cases",
-          "name": "should return hints for multiple tools at once",
           "dynamic": false
         }
       ]
@@ -39962,340 +39230,6 @@
         }
       ]
     },
-    "tests/unit/projections/telemetry/percentile.test.ts": {
-      "file": "tests/unit/projections/telemetry/percentile.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "percentile",
-          "name": "should return 0 for empty array",
-          "dynamic": false
-        },
-        {
-          "suite": "percentile",
-          "name": "should return the single value for array of one",
-          "dynamic": false
-        },
-        {
-          "suite": "percentile",
-          "name": "should compute p50 for odd-length array",
-          "dynamic": false
-        },
-        {
-          "suite": "percentile",
-          "name": "should compute p95 for small array",
-          "dynamic": false
-        },
-        {
-          "suite": "percentile",
-          "name": "should compute p95 for 10-element array",
-          "dynamic": false
-        },
-        {
-          "suite": "percentile",
-          "name": "should not mutate the original array",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/telemetry/quality-hints.test.ts": {
-      "file": "tests/unit/projections/telemetry/quality-hints.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "QualityHintCatalog",
-          "name": "QualityHint_OutputTokensHighType_RegisteredInCatalog",
-          "dynamic": false
-        },
-        {
-          "suite": "QualityHintCatalog",
-          "name": "QualityHint_GetByName_ReturnsTypedEntry",
-          "dynamic": false
-        },
-        {
-          "suite": "QualityHintCatalog",
-          "name": "QualityHint_GetByName_UnknownReturnsUndefined",
-          "dynamic": false
-        },
-        {
-          "suite": "QualityHintCatalog",
-          "name": "QualityHint_OutputTokensHighType_ReasonTemplateReferencesTokens",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/telemetry/telemetry-projection.test.ts": {
-      "file": "tests/unit/projections/telemetry/telemetry-projection.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "TelemetryProjection > init",
-          "name": "should return empty state with default window size",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > TELEMETRY_VIEW constant",
-          "name": "should export the view name",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > initToolMetrics",
-          "name": "should return zeroed metrics with empty arrays",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.budget_exceeded",
-          "name": "TelemetryProjection_BudgetExceeded_CountsPerTool",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.budget_exceeded",
-          "name": "TelemetryProjection_BudgetExceeded_SurvivesTheNextCompletion",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.budget_exceeded",
-          "name": "TelemetryProjection_BudgetExceededWithoutATool_IsIdentity",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.budget_exceeded",
-          "name": "TelemetryProjection_BudgetExceededWithoutData_IsIdentity",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.completed",
-          "name": "should create tool entry on first completed event",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.completed",
-          "name": "should accumulate metrics across multiple events for same tool",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.completed",
-          "name": "should track separate entries for different tools",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.completed",
-          "name": "should compute percentiles correctly for durations, sizes, and tokens",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.errored",
-          "name": "should increment error count",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.errored",
-          "name": "should track errors alongside invocations",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.errored",
-          "name": "should not add to durations or sizes arrays for errored events",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.invoked",
-          "name": "should ignore tool.invoked events (invocations counted via completed)",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - unrelated events",
-          "name": "should return state unchanged for unrelated event types",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > rolling window",
-          "name": "should cap arrays at windowSize (1000)",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > rolling window",
-          "name": "should still compute correct totals beyond window cap",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.completed guard (T12)",
-          "name": "Apply_ToolCompleted_ValidData_UpdatesMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.completed guard (T12)",
-          "name": "Apply_ToolCompleted_MissingFields_ReturnsViewUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.completed guard (T12)",
-          "name": "Apply_ToolCompleted_NonStringTool_ReturnsViewUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.completed guard (T12)",
-          "name": "Apply_ToolCompleted_NonNumericOptionals_DefaultsToZero",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.errored guard (T13)",
-          "name": "Apply_ToolErrored_ValidData_UpdatesMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.errored guard (T13)",
-          "name": "Apply_ToolErrored_MissingFields_ReturnsViewUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection > apply - tool.errored guard (T13)",
-          "name": "Apply_ToolErrored_NonStringTool_ReturnsViewUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_ActionErrored_AggregatesByTool",
-          "name": "folds action-errored events into per-tool actionErrors + breakdown",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_ActionErrored_AggregatesByTool",
-          "name": "initToolMetrics_HasActionErrorFields_ZeroInitialized",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_ActionErrored_AggregatesByTool",
-          "name": "Apply_ActionErrored_MissingFields_ReturnsViewUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_ActionErrored_AggregatesByTool",
-          "name": "Apply_ActionErrored_NewTool_CreatesEntry",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_OutputTokenHint",
-          "name": "TelemetryProjection_ThresholdCrossed_EmitsHint",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_OutputTokenHint",
-          "name": "TelemetryProjection_BelowThreshold_NoHint",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_OutputTokenHint",
-          "name": "TelemetryProjection_TurnCompleted_NonNumericOutputTokens_IgnoresEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_OutputTokenHint",
-          "name": "TelemetryProjection_MultipleTurns_LatestAboveThreshold_EmitsOneHint",
-          "dynamic": false
-        },
-        {
-          "suite": "TelemetryProjection_OutputTokenHint",
-          "name": "TelemetryProjection_MultipleTurns_LatestBelowThreshold_EmitsNoHint",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/telemetry/tools.test.ts": {
-      "file": "tests/unit/projections/telemetry/tools.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleViewTelemetry > compact mode (default)",
-          "name": "should return summary without rolling window arrays",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > full mode",
-          "name": "should include durations/sizes/tokenEstimates arrays",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > filter by tool",
-          "name": "should return only the specified tool",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > sort by tokens",
-          "name": "should sort tools descending by total tokens",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > sort by invocations",
-          "name": "should sort tools descending by invocation count",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > sort by duration",
-          "name": "should sort tools descending by total duration",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > limit results",
-          "name": "should return only top N tools",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > empty state",
-          "name": "should return empty tools when no events exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > hints included",
-          "name": "should include hints when thresholds are exceeded",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTelemetry > error handling",
-          "name": "should return error result when materializer throws",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 / B-4 — telemetry --compact reduces output (Task 014)",
-          "name": "viewTelemetry_CompactFlag_ReducesMeasuredOutput",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 / B-4 — telemetry --compact reduces output (Task 014)",
-          "name": "viewTelemetry_DefaultAndCompact_AreEquivalentCompactByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "toToolEntry — action-error fields (Sentry follow-up #1364)",
-          "name": "handleViewTelemetry_CompactEntry_IncludesActionErrorFields",
-          "dynamic": false
-        },
-        {
-          "suite": "toToolEntry — action-error fields (Sentry follow-up #1364)",
-          "name": "handleViewTelemetry_CompactEntry_ConformsToTelemetryViewOutputSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "Wave 5 — handleViewTelemetry honors correlation filters (#1437)",
-          "name": "handleViewTelemetry_WithCorrelationIdFilter_RolsUpOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "Wave 5 — handleViewTelemetry honors correlation filters (#1437)",
-          "name": "handleViewTelemetry_WithOperationIdFilter_RolsUpOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "Wave 5 — handleViewTelemetry honors correlation filters (#1437)",
-          "name": "handleViewTelemetry_WithCausationIdFilter_RolsUpOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "Telemetry projection registered in materializer",
-          "name": "should have telemetry view registered after materializer creation",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/projections/telemetry/trace-writer.test.ts": {
       "file": "tests/unit/projections/telemetry/trace-writer.test.ts",
       "runner": "vitest:root",
@@ -40353,197 +39287,6 @@
         }
       ]
     },
-    "tests/unit/projections/views/code-quality-view.test.ts": {
-      "file": "tests/unit/projections/views/code-quality-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "CodeQualityView > init",
-          "name": "codeQualityProjection_Init_ReturnsEmptyState",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - gate.executed",
-          "name": "Apply_GateExecuted_Passed_UpdatesGateMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - gate.executed",
-          "name": "Apply_GateExecuted_Failed_UpdatesGateMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - gate.executed",
-          "name": "Apply_GateExecuted_UpdatesSkillMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - gate.executed",
-          "name": "Apply_GateExecuted_MultipleEvents_CalculatesAverageDuration",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - ci.check_observed",
-          "name": "CodeQuality_CiCheckObserved_NeverEntersTheGateNamespace",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - ci.check_observed",
-          "name": "CodeQuality_CiCheckObserved_KeepsThePerSkillOutcome",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - ci.check_observed",
-          "name": "CodeQuality_CiCheckObservedWithoutASkill_IsIdentity",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - benchmark.completed",
-          "name": "Apply_BenchmarkCompleted_AppendsTrend",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - benchmark.completed",
-          "name": "Apply_BenchmarkCompleted_UpdatesTrendDirection",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - regression detection",
-          "name": "Apply_ThreeConsecutiveGateFailures_CreatesRegression",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - regression detection",
-          "name": "Apply_GatePass_ResetsFailureCounter",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - per-model attribution",
-          "name": "Apply_GateExecuted_WithModel_UpdatesModelMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - per-model attribution",
-          "name": "Apply_GateExecuted_WithoutModel_DoesNotCreateModelEntry",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - per-model attribution",
-          "name": "Apply_GateExecuted_MultipleModels_TracksIndependently",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - per-model attribution",
-          "name": "Init_IncludesEmptyModelsRecord",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - topFailureCategories",
-          "name": "CodeQualityView_GateFailedWithReason_PopulatesTopFailureCategories",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - topFailureCategories",
-          "name": "CodeQualityView_MultipleFailureReasons_SortedByCount",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - topFailureCategories",
-          "name": "CodeQualityView_MoreThan10Categories_TruncatesToTop10",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - topFailureCategories",
-          "name": "CodeQualityView_GatePassedNoReason_DoesNotAddCategory",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - topFailureCategories",
-          "name": "CodeQualityView_FailureNoReason_UsesGateNameAsCategory",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - topFailureCategories",
-          "name": "CodeQualityView_SameCategory_IncrementsCount",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - remediation.succeeded",
-          "name": "CodeQualityView_RemediationSucceeded_UpdatesSelfCorrectionRate",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - remediation.succeeded",
-          "name": "CodeQualityView_RemediationSucceeded_UpdatesAvgRemediationAttempts",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - remediation.succeeded",
-          "name": "CodeQualityView_MultipleRemediations_CorrectRunningAverage",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - remediation.succeeded",
-          "name": "CodeQualityView_RemediationForUnknownSkill_CreatesSkillEntry",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - remediation.succeeded",
-          "name": "CodeQualityView_NoRemediations_RateRemainsZero",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - remediation.succeeded",
-          "name": "CodeQualityView_RemediationAfterGateFailure_CorrelatesCorrectly",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - unrelated events",
-          "name": "Apply_UnrelatedEvent_ReturnsViewUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView > apply - unrelated events",
-          "name": "Apply_NullData_ReturnsViewUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView - mutation-score trend (W2-6, #1525)",
-          "name": "CodeQuality_FoldsMutationScore_ExposesPerSkillTrend",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView - mutation-score trend (W2-6, #1525)",
-          "name": "CodeQuality_MutationScore_AttributesPerSkillIndependently",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView - mutation-score trend (W2-6, #1525)",
-          "name": "CodeQuality_GateWithoutMutationScore_LeavesTrendUntouched",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView - mutation-score trend (W2-6, #1525)",
-          "name": "CodeQuality_NonMutationGateWithNumericMutationScore_IsIgnored",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView - internal trackers survive the fold",
-          "name": "CodeQuality_ObservationBetweenFailures_StillDetectsTheRegression",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView - internal trackers survive the fold",
-          "name": "CodeQuality_ObservationBetweenRemediations_KeepsTheCounter",
-          "dynamic": false
-        },
-        {
-          "suite": "CodeQualityView - internal trackers survive the fold",
-          "name": "CodeQuality_EveryHandledEventType_KeepsBothTrackers",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/projections/views/composite.envelope.test.ts": {
       "file": "tests/unit/projections/views/composite.envelope.test.ts",
       "runner": "vitest:root",
@@ -40571,22 +39314,6 @@
         {
           "suite": "ViewToolResponses_AllActions_ReturnEnvelope (T039, DR-7)",
           "name": "describe action returns Envelope",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/composite.output-token-hint.test.ts": {
-      "file": "tests/unit/projections/views/composite.output-token-hint.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "CompositeViewTelemetry_OutputTokenHint_EndToEnd (#1262)",
-          "name": "CompositeViewTelemetry_AboveThreshold_HintInNextActions",
-          "dynamic": false
-        },
-        {
-          "suite": "CompositeViewTelemetry_OutputTokenHint_EndToEnd (#1262)",
-          "name": "CompositeViewTelemetry_BelowThreshold_NoHint",
           "dynamic": false
         }
       ]
@@ -40626,68 +39353,8 @@
           "dynamic": false
         },
         {
-          "suite": "handleView > telemetry",
-          "name": "should delegate to handleViewTelemetry",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > team_performance",
-          "name": "handleView_TeamPerformanceAction_DispatchesToHandler",
-          "dynamic": false
-        },
-        {
           "suite": "handleView > delegation_timeline",
           "name": "handleView_DelegationTimelineAction_DispatchesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > code_quality",
-          "name": "HandleView_CodeQuality_RoutesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > quality_hints",
-          "name": "handleView_QualityHintsAction_ReturnsHints",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > quality_hints",
-          "name": "handleView_QualityHintsWithSkillFilter_ReturnsFilteredHints",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > quality_hints",
-          "name": "handleView_QualityHintsNoData_ReturnsEmptyArray",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > eval_results",
-          "name": "handleView_EvalResultsAction_DispatchesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > quality_correlation",
-          "name": "HandleView_QualityCorrelation_DispatchesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > quality_correlation",
-          "name": "HandleView_QualityCorrelation_NoWorkflowId_DelegatesWithoutIt",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > session_provenance",
-          "name": "exarchosView_SessionProvenance_BySession_ReturnsSessionData",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > session_provenance",
-          "name": "exarchosView_SessionProvenance_ByWorkflow_ReturnsAggregatedData",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > session_provenance",
-          "name": "exarchosView_SessionProvenance_InvalidQuery_ReturnsError",
           "dynamic": false
         },
         {
@@ -40706,11 +39373,6 @@
           "dynamic": false
         },
         {
-          "suite": "handleView > provenance",
-          "name": "handleView_Provenance_DelegatesToHandler",
-          "dynamic": false
-        },
-        {
           "suite": "handleView > unknown action",
           "name": "HandleView_UnknownAction_IncludesAllViewActions",
           "dynamic": false
@@ -40721,28 +39383,13 @@
           "dynamic": false
         },
         {
-          "suite": "handleView > quality_attribution",
-          "name": "HandleViewAttribution_ValidQuery_ReturnsAttributionResult",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > quality_attribution",
-          "name": "HandleViewAttribution_InvalidDimension_ReturnsError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > quality_attribution",
-          "name": "HandleViewAttribution_WithSkillFilter_FiltersResults",
-          "dynamic": false
-        },
-        {
           "suite": "handleView > missing action",
           "name": "should return error when action is not provided",
           "dynamic": false
         },
         {
           "suite": "handleView > Wave 5 — ExarchosViewDescribe_TelemetryActions_ExposeCorrelationFilters",
-          "name": "describe action returns schemas including operationId/correlationId/causationId for all six telemetry actions",
+          "name": "describe action returns schemas including operationId/correlationId/causationId for the kept correlated view action",
           "dynamic": false
         },
         {
@@ -40753,77 +39400,6 @@
         {
           "suite": "ps — launcher-session liveness (DR-7, Task 018)",
           "name": "psView_LauncherSpawnedSession_AnswersFromLaunchEventsAlone",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/convergence-view.test.ts": {
-      "file": "tests/unit/projections/views/convergence-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "ConvergenceView",
-          "name": "exports the correct view name constant",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > init",
-          "name": "ConvergenceView_Init_ReturnsDefaultState",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > the unrecoverable-dimension hazard",
-          "name": "ConvergenceView_FailedGateNameThatNeverReRuns_PinsTheDimensionForever",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > the unrecoverable-dimension hazard",
-          "name": "ConvergenceView_BudgetExceededRecord_IsIdentity",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - gate.executed with dimension",
-          "name": "ConvergenceView_GateEventWithDimension_AddsToDimension",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - dimension convergence",
-          "name": "ConvergenceView_AllGatesPass_DimensionConverges",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - mixed results",
-          "name": "ConvergenceView_MixedResults_DimensionNotConverged",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - gate.executed without dimension",
-          "name": "ConvergenceView_GateEventWithoutDimension_Ignored",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - overall convergence",
-          "name": "ConvergenceView_AllDimensionsConverge_OverallConverged",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - gate.executed with phase",
-          "name": "handleGateExecuted_WithPhaseInDetails_StoresPhaseOnGateResult",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - gate.executed with phase",
-          "name": "handleGateExecuted_WithoutPhase_StoresUndefinedPhase",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - non-gate events",
-          "name": "ConvergenceView_NonGateEvent_Ignored",
-          "dynamic": false
-        },
-        {
-          "suite": "ConvergenceView > apply - skipped gate (T-10)",
-          "name": "convergenceView_D2GateSkipped_RendersAsSkipNotPass",
           "dynamic": false
         }
       ]
@@ -41199,159 +39775,6 @@
         }
       ]
     },
-    "tests/unit/projections/views/eval-results-view.test.ts": {
-      "file": "tests/unit/projections/views/eval-results-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "EvalResultsView > init",
-          "name": "evalResultsProjection_Init_ReturnsEmptyState",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.run.completed",
-          "name": "evalResultsProjection_EvalRunCompleted_AddsRunRecord",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.run.completed",
-          "name": "evalResultsProjection_EvalRunCompleted_UpdatesSkillMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.run.completed",
-          "name": "evalResultsProjection_MultipleRuns_SameSkill_IncrementsTotalRuns",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.run.completed",
-          "name": "evalResultsProjection_ThreeImprovingRuns_TrendIsImproving",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.run.completed",
-          "name": "evalResultsProjection_ThreeDegradingRuns_TrendIsDegrading",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.run.completed",
-          "name": "evalResultsProjection_StableScores_TrendIsStable",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.run.completed",
-          "name": "evalResultsProjection_LessThanThreeRuns_TrendIsStable",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.case.completed (regression detection)",
-          "name": "evalResultsProjection_EvalCaseCompleted_TracksPassHistory",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.case.completed (regression detection)",
-          "name": "evalResultsProjection_CasePreviouslyPassedNowFails_DetectsRegression",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.case.completed (regression detection)",
-          "name": "evalResultsProjection_CaseFailsThenPasses_ClearsRegression",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — eval.case.completed (regression detection)",
-          "name": "evalResultsProjection_ConsecutiveFailures_IncrementsRegressionCount",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > apply — unknown event",
-          "name": "evalResultsProjection_UnknownEventType_ReturnsUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > view name constant",
-          "name": "EVAL_RESULTS_VIEW_HasCorrectValue",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > integration — CLI eval event sequences",
-          "name": "EvalResultsView_AfterEvalRunEvents_MaterializesSkillMetrics",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView > integration — CLI eval event sequences",
-          "name": "EvalResultsView_MultipleRuns_TracksRegression",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/gate-reliability-view.production.test.ts": {
-      "file": "tests/unit/projections/views/gate-reliability-view.production.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "gate-reliability view production wiring (BASE-002)",
-          "name": "GateReliability_ProductionMaterializer_RegistersProjection",
-          "dynamic": false
-        },
-        {
-          "suite": "gate-reliability view production wiring (BASE-002)",
-          "name": "GateReliability_ToolRegistry_ExposesReadOnlyViewAction",
-          "dynamic": false
-        },
-        {
-          "suite": "gate-reliability view production wiring (BASE-002)",
-          "name": "GateReliability_HandleView_ReturnsDiagnosticOnlyPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "gate-reliability view production wiring (BASE-002)",
-          "name": "GateReliability_HandleView_Detail_RestoresFoldInputs",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/gate-reliability-view.test.ts": {
-      "file": "tests/unit/projections/views/gate-reliability-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "gate reliability diagnostic projection",
-          "name": "GateReliability_RetiredPrStackEvidence_ReadsItsOriginalVerdict",
-          "dynamic": false
-        },
-        {
-          "suite": "gate reliability diagnostic projection",
-          "name": "GateReliability_VerdictAndContradiction_FoldsAttributably",
-          "dynamic": false
-        },
-        {
-          "suite": "gate reliability diagnostic projection",
-          "name": "GateReliability_FoldOrderAndIncrementalReplay_AreDeterministic",
-          "dynamic": false
-        },
-        {
-          "suite": "gate reliability diagnostic projection",
-          "name": "GateReliability_SampleAccounting_MatchesNormalizedVerdicts",
-          "dynamic": false
-        },
-        {
-          "suite": "gate reliability diagnostic projection",
-          "name": "GateReliability_ContradictionEffects_CountEachAttributedPassOnce",
-          "dynamic": false
-        },
-        {
-          "suite": "gate reliability diagnostic projection",
-          "name": "GateReliability_UnobservedExecutionsAndIncompleteContradictions_AreExcluded",
-          "dynamic": false
-        },
-        {
-          "suite": "gate reliability diagnostic projection",
-          "name": "GateReliability_ProvenanceRetainsEveryCountedSource",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/projections/views/handlers.legacy.test.ts": {
       "file": "tests/unit/projections/views/handlers.legacy.test.ts",
       "runner": "vitest:root",
@@ -41533,16 +39956,6 @@
           "dynamic": false
         },
         {
-          "suite": "View Handlers > handleViewTeamPerformance",
-          "name": "handleViewTeamPerformance_WithTeamEvents_ReturnsMaterializedView",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewTeamPerformance",
-          "name": "handleViewTeamPerformance_SurfacesTokenTelemetry",
-          "dynamic": false
-        },
-        {
           "suite": "View Handlers > handleViewDelegationTimeline",
           "name": "handleViewDelegationTimeline_WithTeamEvents_ReturnsTimeline",
           "dynamic": false
@@ -41553,113 +39966,8 @@
           "dynamic": false
         },
         {
-          "suite": "View Handlers > handleViewCodeQuality",
-          "name": "HandleViewCodeQuality_ReturnsEmptyState_WhenNoEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewCodeQuality",
-          "name": "HandleViewCodeQuality_WithWorkflowId_FiltersToStream",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewCodeQuality",
-          "name": "HandleViewCodeQuality_WithSkillFilter_ReturnsOnlyMatchingSkill",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewCodeQuality",
-          "name": "HandleViewCodeQuality_WithGateFilter_ReturnsOnlyMatchingGate",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewCodeQuality",
-          "name": "HandleViewCodeQuality_WithRegressions_EmitsQualityRegressionEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewCodeQuality",
-          "name": "HandleViewCodeQuality_CalledTwice_DoesNotEmitDuplicateRegressions",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewCodeQuality",
-          "name": "HandleViewCodeQuality_WithLimit_LimitsArrays",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewCodeQuality",
-          "name": "HandleViewCodeQuality_SurfacesMutationScoreTrend_PerSkill",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewCodeQuality_WithCorrelationIdFilter_ReturnsOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewCodeQuality_WithOperationIdFilter_ReturnsOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewCodeQuality_WithCausationIdFilter_ReturnsOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
           "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
           "name": "handleViewDelegationTimeline_WithCorrelationIdFilter_ReturnsOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupB_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewEvalResults_WithCorrelationIdFilter_ReturnsOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupB_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewEvalResults_WithOperationIdFilter_ReturnsOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupB_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewQualityCorrelation_WithCorrelationIdFilter_ReturnsOnlyMatchingSlice",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupB_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewQualityAttribution_WithCorrelationIdFilter_AttributesOnlyMatchingSlice",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewEvalResults",
-          "name": "handleViewEvalResults_NoEvents_ReturnsEmptyState",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewEvalResults",
-          "name": "handleViewEvalResults_WithSkillFilter_FiltersResults",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewEvalResults",
-          "name": "handleViewEvalResults_WithLimit_LimitsRunsAndRegressions",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewProvenance",
-          "name": "handleViewProvenance_ReturnsProvenanceState",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewQualityCorrelation",
-          "name": "HandleViewQualityCorrelation_NoEvents_ReturnsEmptyCorrelation",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewQualityCorrelation",
-          "name": "HandleViewQualityCorrelation_WithMatchingEvents_ReturnsCorrelatedData",
           "dynamic": false
         },
         {
@@ -41683,11 +39991,6 @@
           "dynamic": false
         },
         {
-          "suite": "View Handlers > Fix 2 — convergence falls back to state.reviews.findingsByDimension",
-          "name": "Convergence_StateFindingsCoverDimensions_RemovesFromUnchecked",
-          "dynamic": false
-        },
-        {
           "suite": "Delta Query (sinceSequence)",
           "name": "handleViewWorkflowStatus_WarmCall_QueriesOnlyDeltaEvents",
           "dynamic": false
@@ -41700,11 +40003,6 @@
         {
           "suite": "Delta Query (sinceSequence)",
           "name": "handleViewPipeline_WarmCall_QueriesOnlyDeltaEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "Delta Query (sinceSequence)",
-          "name": "handleViewTeamPerformance_WarmCall_QueriesOnlyDeltaEvents",
           "dynamic": false
         },
         {
@@ -41735,16 +40033,6 @@
         {
           "suite": "Backend Integration (Task 12) > handleViewPipeline infra-stream filter (#1187)",
           "name": "Pipeline_WithInfraStreams_ExcludesPhantomRows",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewTelemetry_OutputSchema_IncludesActionErrorFields",
-          "name": "the registered outputSchema validates per-tool entries with actionErrors + actionErrorBreakdown",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewTelemetry_OutputSchema_IncludesActionErrorFields",
-          "name": "per-tool data shape advertised by the outputSchema includes actionErrors + actionErrorBreakdown",
           "dynamic": false
         }
       ]
@@ -42723,82 +41011,6 @@
         }
       ]
     },
-    "tests/unit/projections/views/provenance-view.test.ts": {
-      "file": "tests/unit/projections/views/provenance-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_Init_ReturnsEmptyState",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_TaskCompletedWithProvenance_TracksRequirementCoverage",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_MultipleTasksSameRequirement_AggregatesTasks",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_TaskWithoutImplements_DetectedAsOrphan",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_CoverageComputation_CorrectFraction",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_UnrelatedEvent_NoStateChange",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_WorkflowStarted_CapturesFeatureId",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_TaskWithEmptyImplements_DetectedAsOrphan",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_CoverageComputation_MultipleTasks_CorrectFraction",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_ViewName_IsCorrect",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_TaskWithAcceptanceTestRef_TracesLink",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_AcceptanceTestCoverage_ReportsAcceptanceStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_OrphanTaskCompletesAcceptanceRef_RecalculatesCoverage",
-          "dynamic": false
-        },
-        {
-          "suite": "ProvenanceView",
-          "name": "ProvenanceView_UnresolvedAcceptanceTestRef_DoesNotCountAsCoverage",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/projections/views/registry.test.ts": {
       "file": "tests/unit/projections/views/registry.test.ts",
       "runner": "vitest:root",
@@ -43282,87 +41494,6 @@
         }
       ]
     },
-    "tests/unit/projections/views/team-performance-view.test.ts": {
-      "file": "tests/unit/projections/views/team-performance-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "TeamPerformanceView > view name constant",
-          "name": "should export team_performance as view name",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > init",
-          "name": "init_ReturnsEmptyState_NoTeammates",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - teammate metrics",
-          "name": "apply_TeamTaskCompleted_IncrementsTeammateTaskCount",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - teammate metrics",
-          "name": "apply_TeamTaskCompleted_UpdatesAvgDuration",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - teammate metrics",
-          "name": "apply_TeamTaskCompleted_TracksModuleExpertise",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - teammate metrics",
-          "name": "apply_TeamTaskFailed_IncrementsFailCount",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - teammate metrics",
-          "name": "apply_TeamTaskCompleted_CalculatesPassRate",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - module metrics",
-          "name": "apply_TeamTaskCompleted_DeduplicatesModulesFromSameDirectory",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - module metrics",
-          "name": "apply_TeamTaskCompleted_TracksModuleDuration",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - module metrics",
-          "name": "apply_WorkflowFixCycle_IncrementsModuleFixCycleRate",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - team sizing",
-          "name": "apply_TeamSpawned_UpdatesTeamSizingDataPoints",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - team sizing",
-          "name": "apply_TeamDisbanded_CalculatesAvgTasksPerTeammate",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - subagent.tokens_used",
-          "name": "TeamPerformance_FoldsTokenAtom_AttributesTokensToTeammate",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - subagent.tokens_used",
-          "name": "TeamPerformance_TokenAtom_SurvivesSubsequentTaskCompleted",
-          "dynamic": false
-        },
-        {
-          "suite": "TeamPerformanceView > apply - subagent.tokens_used",
-          "name": "TeamPerformance_TokenAtom_IgnoresMissingTeammateOrTokens",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/projections/views/tools.asof.test.ts": {
       "file": "tests/unit/projections/views/tools.asof.test.ts",
       "runner": "vitest:root",
@@ -43385,27 +41516,6 @@
         {
           "suite": "handleViewWorkflowStatus asOf (T7, #1555)",
           "name": "handleView_asOfTasksTotal_usesFoldNotTipStateJson (#1555 review)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/tools.ctx-default.test.ts": {
-      "file": "tests/unit/projections/views/tools.ctx-default.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Wave 2 — handlers honor AsyncLocalStorage ctx-default (#1448)",
-          "name": "HandleViewCodeQuality_NoArgsInsideDispatch_DefaultsToCtxCorrelationId",
-          "dynamic": false
-        },
-        {
-          "suite": "Wave 2 — handlers honor AsyncLocalStorage ctx-default (#1448)",
-          "name": "HandleViewTelemetry_NoArgsInsideDispatch_DefaultsToCtxCorrelationId",
-          "dynamic": false
-        },
-        {
-          "suite": "Wave 2 — handlers honor AsyncLocalStorage ctx-default (#1448)",
-          "name": "HandleViewCodeQuality_ExplicitOperationIdInsideDispatch_DoesNotInheritCorrelation",
           "dynamic": false
         }
       ]
@@ -43547,57 +41657,12 @@
         },
         {
           "suite": "DR-8 inventory view contract (Task 013)",
-          "name": "viewsContract_TeamPerformance_CompactByDefault_DetailRestoresModules",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 inventory view contract (Task 013)",
           "name": "viewsContract_WorkflowStatus_CompactStripsInternalTaskStore",
           "dynamic": false
         },
         {
           "suite": "DR-8 inventory view contract (Task 013)",
           "name": "viewsContract_Tasks_FilterScope_ReportsUnscopedTotalOnMeta",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_AnalyticViews_ReturnPageAndScopeMetadata",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_AnalyticView_StaysUnderEffectiveBudget",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_CodeQuality_StaysUnderEffectiveBudget_StripsModelsByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_EvalResults_StaysUnderEffectiveBudget_StripsCalibrationsByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_QualityHints_StaysUnderEffectiveBudget_PagesHints",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_QualityCorrelation_StaysUnderEffectiveBudget_StripsSkillTrendsByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_QualityAttribution_StaysUnderEffectiveBudget_PagesEntriesStripsCorrelations",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_SessionProvenance_StaysUnderEffectiveBudget_StripsFileListsByDefault",
           "dynamic": false
         },
         {
@@ -43613,16 +41678,6 @@
         {
           "suite": "DR-8 analytic view contract (Task 024)",
           "name": "viewsContract_ShepherdStatus_StaysUnderEffectiveBudget_PagesPrs",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_Provenance_StaysUnderEffectiveBudget_StripsInternalTaskIdsPagesRequirements",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_Convergence_StaysUnderEffectiveBudget_StripsGateResultsByDefault",
           "dynamic": false
         }
       ]
@@ -44318,7 +42373,7 @@
         },
         {
           "suite": "TOOL_REGISTRY",
-          "name": "should have exactly 5 composites",
+          "name": "should have exactly 4 composites",
           "dynamic": false
         },
         {
@@ -44338,7 +42393,7 @@
         },
         {
           "suite": "TOOL_REGISTRY > exarchos_workflow",
-          "name": "should have 11 actions: init, get, transition, update, cancel, cleanup, reconcile, rehydrate, checkpoint, feedback, describe",
+          "name": "WorkflowActions_AfterTheWritersRetire_HoldFeedbackAndDescribe",
           "dynamic": false
         },
         {
@@ -44378,22 +42433,7 @@
         },
         {
           "suite": "TOOL_REGISTRY > view actions include new team views",
-          "name": "TOOL_REGISTRY_ViewActions_IncludesTeamPerformance",
-          "dynamic": false
-        },
-        {
-          "suite": "TOOL_REGISTRY > view actions include new team views",
           "name": "TOOL_REGISTRY_ViewActions_IncludesDelegationTimeline",
-          "dynamic": false
-        },
-        {
-          "suite": "TOOL_REGISTRY > view actions include new team views",
-          "name": "ViewActions_IncludesCodeQuality",
-          "dynamic": false
-        },
-        {
-          "suite": "TOOL_REGISTRY > view actions include new team views",
-          "name": "TOOL_REGISTRY_viewActions_IncludesSessionProvenanceAndProvenance",
           "dynamic": false
         },
         {
@@ -44413,17 +42453,12 @@
         },
         {
           "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should accept valid workflow init input",
+          "name": "should accept valid workflow feedback input",
           "dynamic": false
         },
         {
           "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should reject invalid featureId format for workflow init",
-          "dynamic": false
-        },
-        {
-          "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should accept valid event append input",
+          "name": "should reject an empty workflow feedback message",
           "dynamic": false
         },
         {
@@ -44433,12 +42468,7 @@
         },
         {
           "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should coerce string filter and limit in event query schema",
-          "dynamic": false
-        },
-        {
-          "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should accept empty input for sync now",
+          "name": "should coerce string filter and limit in view tasks schema",
           "dynamic": false
         },
         {
@@ -44468,17 +42498,7 @@
         },
         {
           "suite": "CLI hints on core workflow actions",
-          "name": "InitAction_HasFlagAliases",
-          "dynamic": false
-        },
-        {
-          "suite": "CLI hints on core workflow actions",
-          "name": "GetAction_HasStatusAlias",
-          "dynamic": false
-        },
-        {
-          "suite": "CLI hints on core workflow actions",
-          "name": "TransitionAction_HasFlagAliases",
+          "name": "FeedbackAction_HasMessageFlagAlias",
           "dynamic": false
         },
         {
@@ -44507,23 +42527,13 @@
           "dynamic": false
         },
         {
-          "suite": "CLI hints on core workflow actions",
-          "name": "SyncTool_HasCliAlias",
-          "dynamic": false
-        },
-        {
           "suite": "CLI examples on common actions",
           "name": "CliHints_ExamplesPresent_ForCommonActions",
           "dynamic": false
         },
         {
           "suite": "CLI examples on common actions",
-          "name": "InitAction_ExamplesContainExpectedContent",
-          "dynamic": false
-        },
-        {
-          "suite": "CLI examples on common actions",
-          "name": "GetAction_ExamplesContainExpectedContent",
+          "name": "FeedbackAction_ExamplesContainExpectedContent",
           "dynamic": false
         },
         {
@@ -44587,16 +42597,6 @@
           "dynamic": false
         },
         {
-          "suite": "quality_hints view action",
-          "name": "ViewActions_IncludesQualityHintsAction",
-          "dynamic": false
-        },
-        {
-          "suite": "quality_hints view action",
-          "name": "QualityHints_SchemaAcceptsWorkflowIdAndSkill",
-          "dynamic": false
-        },
-        {
           "suite": "AutoEmits Drift Tests",
           "name": "RegistryDrift_AutoEmitsMatchEventEmissionRegistry",
           "dynamic": false
@@ -44614,11 +42614,6 @@
         {
           "suite": "Plugin Integration Registry Wiring",
           "name": "RegistryActions_CheckReviewVerdict_HasPluginFindingsInSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "Registry_OutputSchema (T40, DR-11)",
-          "name": "Registry_OutputSchema_TransitionDeclaresSetDataAndNoDeprecationSlot",
           "dynamic": false
         },
         {
@@ -44747,28 +42742,13 @@
           "dynamic": false
         },
         {
-          "suite": "Registry — taskSuitable annotations (T9, #1440 Op 2)",
-          "name": "Registry_TaskSuitableAnnotations_TwoActionsMarked",
-          "dynamic": false
-        },
-        {
           "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_getAction_asOfUntilSequence_parses",
-          "dynamic": false
-        },
-        {
-          "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_getAction_asOfBothBounds_rejects",
+          "name": "registry_workflowStatusAction_asOfBothBounds_rejects",
           "dynamic": false
         },
         {
           "suite": "asOf registry schema (T6, #1555)",
           "name": "registry_workflowStatusAction_asOfUntilSequence_parses",
-          "dynamic": false
-        },
-        {
-          "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_getAction_outputSchemaUnchanged",
           "dynamic": false
         },
         {
@@ -44914,13 +42894,8 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "event, workflow, and sync action contracts",
-          "name": "Registry_EventWorkflowSyncActions_HaveCompleteContracts",
-          "dynamic": false
-        },
-        {
-          "suite": "event, workflow, and sync action contracts",
-          "name": "Registry_GenericAppendRequires_NamesEachReservedType",
+          "suite": "event and workflow action contracts",
+          "name": "Registry_EventWorkflowActions_HaveCompleteContracts",
           "dynamic": false
         }
       ]
@@ -47378,26 +45353,6 @@
         },
         {
           "suite": "%s contract",
-          "name": "addOutboxEntry_ReturnsEntryId",
-          "dynamic": false
-        },
-        {
-          "suite": "%s contract",
-          "name": "drainOutbox_SuccessfulSend_DrainsBatch",
-          "dynamic": false
-        },
-        {
-          "suite": "%s contract",
-          "name": "drainOutbox_EmptyOutbox_ReturnsZeroCounts",
-          "dynamic": false
-        },
-        {
-          "suite": "%s contract",
-          "name": "drainOutbox_FailedMidBatch_StopsAndPreservesFifoOrder",
-          "dynamic": false
-        },
-        {
-          "suite": "%s contract",
           "name": "listStreams_MultipleStreams_ReturnsAllStreamIds",
           "dynamic": false
         },
@@ -47432,11 +45387,6 @@
           "dynamic": false
         },
         {
-          "suite": "SqliteBackend outbox retry behavior",
-          "name": "drainOutbox_FailedSend_SqliteBackendRetriesWithBackoff",
-          "dynamic": false
-        },
-        {
           "suite": "StorageBackend DR-2 AC3 substitutability witness (T13)",
           "name": "StorageBackend_AcceptsBothImpls_AsParametricFixture",
           "dynamic": false
@@ -47454,11 +45404,6 @@
         {
           "suite": "StorageBackend projection-snapshot accessor contract",
           "name": "MemoryBackend_ProjectionSnapshot_RoundTrip",
-          "dynamic": false
-        },
-        {
-          "suite": "InMemoryBackend outbox retry behavior",
-          "name": "drainOutbox_FailedSend_InMemoryBackendKeepsItemForRetry",
           "dynamic": false
         }
       ]
@@ -47521,7 +45466,7 @@
       "cases": [
         {
           "suite": "Lifecycle with SqliteBackend",
-          "name": "compactWorkflow_SqliteBackend_DeletesEventsStateOutboxRows",
+          "name": "compactWorkflow_SqliteBackend_DeletesEventsAndStateRows",
           "dynamic": false
         },
         {
@@ -47675,11 +45620,6 @@
         {
           "suite": "InMemoryBackend State Operations",
           "name": "InMemoryBackend_setState_CASCreate_IgnoresStateVersion",
-          "dynamic": false
-        },
-        {
-          "suite": "InMemoryBackend Outbox Operations",
-          "name": "InMemoryBackend_addOutboxEntry_DrainOutbox_SendsAndRemoves",
           "dynamic": false
         },
         {
@@ -48178,31 +46118,6 @@
           "dynamic": false
         },
         {
-          "suite": "SqliteBackend Outbox Operations",
-          "name": "SqliteBackend_addOutboxEntry_CreatesWithPendingStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "SqliteBackend Outbox Operations",
-          "name": "SqliteBackend_drainOutbox_SendsPendingAndUpdatesStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "SqliteBackend Outbox Operations",
-          "name": "SqliteBackend_drainOutbox_FailedEntry_SetsRetryAndIncrementsAttempts",
-          "dynamic": false
-        },
-        {
-          "suite": "SqliteBackend Outbox Operations",
-          "name": "SqliteBackend_drainOutbox_NextRetryAtFuture_ExcludesEntryFromBatch",
-          "dynamic": false
-        },
-        {
-          "suite": "SqliteBackend Outbox Operations",
-          "name": "SqliteBackend_drainOutbox_MaxRetries_MarksDeadLetter",
-          "dynamic": false
-        },
-        {
           "suite": "SqliteBackend View Cache Operations",
           "name": "SqliteBackend_getViewCache_SetViewCache_Roundtrip",
           "dynamic": false
@@ -48215,11 +46130,6 @@
         {
           "suite": "SqliteBackend View Cache Operations",
           "name": "SqliteBackend_getViewCache_ReturnsNullWhenEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "SqliteBackend Transactional Operations",
-          "name": "SqliteBackend_appendEvent_WithOutbox_BothInSameTransaction",
           "dynamic": false
         },
         {
@@ -48265,11 +46175,6 @@
         {
           "suite": "SqliteBackend Property Tests",
           "name": "CAS linearizability: concurrent setState with same expectedVersion — exactly one succeeds",
-          "dynamic": false
-        },
-        {
-          "suite": "SqliteBackend Property Tests",
-          "name": "Outbox drain idempotence: drain(drain(x)) === drain(x) for confirmed entries",
           "dynamic": false
         },
         {
@@ -48386,245 +46291,6 @@
         {
           "suite": "SqliteBackend WAL Concurrency (file-based)",
           "name": "SqliteBackend_twoReaders_ConsistentSnapshotsDuringWrite",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/sync/composite.test.ts": {
-      "file": "tests/unit/sync/composite.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleSyncNow",
-          "name": "handleSyncNow_DiscoverStreams_ReturnsStreamList",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow",
-          "name": "handleSyncNow_DrainOutbox_CallsSenderForPendingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow",
-          "name": "handleSyncNow_NoStreams_ReturnsZeroCounts",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow",
-          "name": "handleSyncNow_SenderFailure_ReportsFailedCount",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/sync/outbox.legacy.test.ts": {
-      "file": "tests/unit/sync/outbox.legacy.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Outbox > addEntry",
-          "name": "should create an outbox entry and persist to file",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > addEntry",
-          "name": "should append to existing entries",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > loadEntries",
-          "name": "should return entries from file",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > loadEntries",
-          "name": "should return empty array when file does not exist",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > loadEntries",
-          "name": "should return empty array for empty file",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > updateEntry",
-          "name": "should modify entry in place",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > updateEntry",
-          "name": "should not affect other entries",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > removeEntry",
-          "name": "should remove entry from file",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > removeEntry",
-          "name": "should preserve other entries",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > drain",
-          "name": "should send pending entries via client and mark confirmed",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > drain",
-          "name": "should increment attempts on failure and calculate backoff",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > drain",
-          "name": "should dead-letter after 10 attempts",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > drain",
-          "name": "should return noop when no pending entries",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > drain",
-          "name": "should respect batch size",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > calculateNextRetry",
-          "name": "should use exponential backoff: 1s, 2s, 4s, 8s...",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > calculateNextRetry",
-          "name": "should cap at 60s",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > cleanup",
-          "name": "should remove confirmed entries older than maxAge",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > cleanup",
-          "name": "should preserve dead-letter entries",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > cleanup",
-          "name": "should preserve recent confirmed entries",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > replayDeadLetters",
-          "name": "should reset dead-letter entry to pending with attempts=0 and leave others unchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > replayDeadLetters",
-          "name": "should return 0 when no dead-letter entries exist",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > replayDeadLetters",
-          "name": "should clear error, nextRetryAt, and lastAttemptAt fields",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox > replayDeadLetters",
-          "name": "should replay all dead-letter entries and return the count",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/sync/outbox.test.ts": {
-      "file": "tests/unit/sync/outbox.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Outbox drain idempotencyKey propagation",
-          "name": "should propagate idempotencyKey to remote client when draining",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox drain idempotencyKey propagation",
-          "name": "should not include idempotencyKey when event does not have one",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox drain batch I/O",
-          "name": "drain_BatchOfN_LoadsEntriesOnce",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox drain batch I/O",
-          "name": "drain_BatchOfN_SavesEntriesOnce",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox StorageBackend Integration",
-          "name": "Outbox_addEntry_WithBackend_DelegatesToBackend",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox StorageBackend Integration",
-          "name": "Outbox_drain_WithBackend_DelegatesToBackend",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox StorageBackend Integration",
-          "name": "Outbox_addEntry_WithoutBackend_UsesJSONFile",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox StorageBackend Integration",
-          "name": "Outbox_TwoOutboxesWriteOneStreamInOneMillisecond_BothResolveAndTheFileIsWhole",
-          "dynamic": false
-        },
-        {
-          "suite": "Outbox StorageBackend Integration",
-          "name": "Outbox_addEntry_WithBackend_ReturnsEntryWithId",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/sync/sync-handler.test.ts": {
-      "file": "tests/unit/sync/sync-handler.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleSyncNow",
-          "name": "should drain pending outbox entries for discovered streams when sender provided",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow",
-          "name": "should return success with 0 streams when no outbox files exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow",
-          "name": "should use ctx.outbox when provided instead of creating a new instance",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow",
-          "name": "should include local-mode message when no sender is provided",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow",
-          "name": "should skip outbox drain in local mode and leave entries pending",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow",
-          "name": "should drain outbox when a sender is provided",
-          "dynamic": false
-        },
-        {
-          "suite": "handleSyncNow output schema",
-          "name": "SyncNow_EverySuccessReply_ParsesAgainstTheDeclaredSchema",
           "dynamic": false
         }
       ]
@@ -63515,16 +61181,6 @@
           "dynamic": false
         },
         {
-          "suite": "MCP Server Entry Point > createServer",
-          "name": "should include telemetry action in exarchos_view",
-          "dynamic": false
-        },
-        {
-          "suite": "MCP Server Entry Point > createServer",
-          "name": "should mention telemetry in exarchos_view description",
-          "dynamic": false
-        },
-        {
           "suite": "MCP Server Entry Point > composite handler routing",
           "name": "should route exarchos_workflow to handleWorkflow",
           "dynamic": false
@@ -70018,26 +67674,6 @@
           "suite": "EventTypes — eval.judge.calibrated",
           "name": "EventTypes_IncludesJudgeCalibrated",
           "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView — eval.judge.calibrated handler",
-          "name": "EvalResultsView_JudgeCalibratedEvent_TracksCalibrationHistory",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView — eval.judge.calibrated handler",
-          "name": "EvalResultsView_JudgeCalibratedEvent_UpdatesLatestCalibration",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView — eval.judge.calibrated handler",
-          "name": "EvalResultsView_MultipleCalibrations_KeepsHistory",
-          "dynamic": false
-        },
-        {
-          "suite": "EvalResultsView — eval.judge.calibrated handler",
-          "name": "EvalResultsView_JudgeCalibratedEvent_NoData_ReturnsUnchanged",
-          "dynamic": false
         }
       ]
     },
@@ -76355,7 +73991,7 @@
       "cases": [
         {
           "suite": "reviewer MCP session cannot use the operator grant",
-          "name": "reviewer_session_can_query_an_empty_stream",
+          "name": "reviewer_session_can_describe_an_unknown_workflow",
           "dynamic": false
         },
         {
@@ -76370,7 +74006,7 @@
         },
         {
           "suite": "reviewer MCP session cannot use the operator grant",
-          "name": "createServer_refuses_event_append",
+          "name": "createServer_refuses_a_feedback_write",
           "dynamic": false
         },
         {
