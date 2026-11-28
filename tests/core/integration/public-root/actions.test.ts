@@ -40,10 +40,11 @@ import { TOOL_REGISTRY, type CompositeTool, type ToolAction } from '../../../../
  * deleted actions cannot make the sweep pass.
  *
  * The retired rows took the surface from 126 to 108 actions, and the check rows took it to 73.
- * The coordination rows took it to 48, the workflow and event writers to 36, and the analytic views and the sync tool to 24.
+ * The coordination rows took it to 48 and the workflow and event writers took it to 36.
+ * The analytic views and the sync tool took it to 24. The workflow views took it to 12.
  * Raise the floor when the surface grows. A lower floor needs a review.
  */
-const ACTION_COVERAGE_FLOOR = 24;
+const ACTION_COVERAGE_FLOOR = 12;
 
 /**
  * The floor for actions whose outcome comes from the composite handler when

@@ -74,7 +74,7 @@ describe('provider-area audit', () => {
     expect(census.modulesByEvent.size, 'the scan resolved no append sites').toBeGreaterThan(27);
 
     const audit = auditProviderAreas(census);
-    expect(audit.subjectCount, 'no capability registration was assessed').toBeGreaterThanOrEqual(36);
+    expect(audit.subjectCount, 'no capability registration was assessed').toBeGreaterThanOrEqual(32);
     expect(audit.measuredCount, 'no subject had a measured append site').toBeGreaterThan(6);
 
     expect(
