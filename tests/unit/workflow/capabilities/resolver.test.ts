@@ -291,22 +291,3 @@ describe('merged PLAN phase posture (Task 009, #1581 DR-4, INV-11)', () => {
   });
 });
 
-/**
- * `cutover_decide` changes the store-wide enforcement posture, which is shared state, without worktree isolation.
- * Its registration must declare `posture: 'shared-mutating'`, so the resolver mints `fs:write` and `shell:exec`.
- * That tier holds no `isolation:worktree`.
- */
-describe('shared-mutating posture (#1305 T13)', () => {
-  it('CutoverDecide_Posture_ResolvesSharedMutatingWriteCaps', () => {
-    const action = findActionInRegistry('exarchos_orchestrate', 'cutover_decide');
-    expect(action).toBeDefined();
-
-    expect(action!.posture).toBe('shared-mutating');
-
-    const effective = resolvePosture({ posture: action!.posture }, {});
-    expect(effective.has('fs:write')).toBe(true);
-    expect(effective.has('shell:exec')).toBe(true);
-    expect(effective.has('fs:read')).toBe(true);
-    expect(effective.has('isolation:worktree')).toBe(false);
-  });
-});

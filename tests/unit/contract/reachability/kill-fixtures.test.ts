@@ -132,7 +132,7 @@ describe('the census baseline is a real number, not a definition', () => {
   it('the untouched live tree is fully closed', () => {
     expect(BASELINE.ok).toBe(true);
     expect(BASELINE.closedActions).toBe(BASELINE.totalActions);
-    expect(BASELINE.totalActions).toBeGreaterThan(70);
+    expect(BASELINE.totalActions).toBeGreaterThan(40);
   });
 });
 
@@ -155,13 +155,13 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
     const file = mutatedSource(
       path.join(SOURCE_ROOT, 'verbs', 'composite.ts'),
       'verbs-composite-dropped.ts',
-      (text) => text.replace(/^\s*task_claim:.*$/m, ''),
+      (text) => text.replace(/^\s*prepare: async.*$/m, ''),
     );
     const report = censusFor({
       compiled: COMPILED,
       routerSources: routersWith('exarchos_orchestrate', file),
     });
-    expectKilled(report, BASELINE, 'route', 'exarchos_orchestrate.task_claim');
+    expectKilled(report, BASELINE, 'route', 'exarchos_orchestrate.prepare');
     expect(report.closedActions).toBe(BASELINE.closedActions - 1);
   });
 
@@ -327,12 +327,12 @@ describe('KILL: event — an emission the catalog never registered drops the cen
    * The test first asserts that the action declares the event and that the live catalog holds it.
    */
   it('deleting a declared event from the live catalog breaks the event hop', () => {
-    const target = 'exarchos_orchestrate.task_claim';
-    const declared = 'task.claimed';
+    const target = 'exarchos_orchestrate.doctor';
+    const declared = 'diagnostic.executed';
 
-    const taskClaim = (TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')?.actions ?? [])
-      .find((a) => a.name === 'task_claim');
-    const declaredHere = contractEmissionsOf(taskClaim ?? {}).some((e) => e.event === declared);
+    const doctor = (TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')?.actions ?? [])
+      .find((a) => a.name === 'doctor');
+    const declaredHere = contractEmissionsOf(doctor ?? {}).some((e) => e.event === declared);
     expect(declaredHere, `${target} no longer declares ${declared}`).toBe(true);
     expect(EVENT_ANNOTATIONS[declared], `${declared} is not in the catalog`).toBeDefined();
 

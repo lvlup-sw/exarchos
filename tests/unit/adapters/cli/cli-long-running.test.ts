@@ -70,8 +70,6 @@ const HEARTBEAT_PATTERN = /\[heartbeat\].*\n/;
  * The registry states the reason for each flag: each action runs shell tools or the action executor.
  */
 const EXPECTED_LONG_RUNNING_ACTIONS: ReadonlySet<string> = new Set([
-  'prepare_synthesis',
-  'execute_intent',
   'settle',
 ]);
 
@@ -96,11 +94,10 @@ describe('orchestrate action registry — longRunning metadata (DR-5)', () => {
 /** The extra required flags of each flagged action under test. */
 const EXTRA_ARGS_PER_ACTION: Record<string, string[]> = {
   /**
-   * The `prepare_synthesis` schema requires `repoRoot`. Without the flag, the CLI rejects the input
+   * The `settle` schema requires `batchId`. Without the flag, the CLI rejects the input
    * before dispatch, and the test never reaches the heartbeat path.
    */
-  prepare_synthesis: ['--repo-root', process.cwd()],
-  execute_intent: ['--intent', 'task-completion'],
+  settle: ['--batch-id', 'batch-dr5'],
 };
 
 /**
@@ -150,7 +147,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
   });
 
   /** The same test runs for each listed action, so the result does not depend on the registry order. */
-  describe.each(['prepare_synthesis', 'execute_intent'] as const)(
+  describe.each(['settle'] as const)(
     'flagged action: %s',
     (actionName) => {
       /**
@@ -213,11 +210,11 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
     },
   );
 
-  /** The control case. `prepare_delegation` has no flag, so a slow dispatch must write no heartbeat. */
+  /** The control case. `read_prepared_capsule` has no flag, so a slow dispatch must write no heartbeat. */
   it('NonLongRunningAction_CliInvocation_DoesNotEmitHeartbeats', async () => {
     const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
-    const nonFlagged = orchestrate!.actions.find((a) => a.name === 'prepare_delegation');
-    expect(nonFlagged, 'need prepare_delegation for control case').toBeDefined();
+    const nonFlagged = orchestrate!.actions.find((a) => a.name === 'read_prepared_capsule');
+    expect(nonFlagged, 'need read_prepared_capsule for control case').toBeDefined();
     expect(nonFlagged!.longRunning).not.toBe(true);
 
     dispatchDelayMs.current = 2400;
@@ -228,8 +225,10 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
       'exarchos',
       'orch',
       nonFlagged!.cli?.alias ?? nonFlagged!.name,
-      '--feature-id',
+      '--stream-id',
       'dr5-test',
+      '--capsule-version',
+      '1',
       '--json',
     ]);
 

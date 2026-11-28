@@ -275,11 +275,11 @@ describe('MCP Server Entry Point', () => {
     it('should route exarchos_orchestrate to handleOrchestrate', async () => {
       await createServer('/tmp/test-state-dir', { grant: 'operator' });
       await toolRegistrations.get('exarchos_orchestrate')!.handler({
-        action: 'task_claim', taskId: 'T1', agentId: 'agent-1', streamId: 'feat-1',
+        action: 'doctor', format: 'json',
       });
 
       expect(mockHandleOrchestrate).toHaveBeenCalledWith(
-        expect.objectContaining({ action: 'task_claim', taskId: 'T1' }),
+        expect.objectContaining({ action: 'doctor', format: 'json' }),
         expect.objectContaining({ stateDir: '/tmp/test-state-dir' }),
       );
     });

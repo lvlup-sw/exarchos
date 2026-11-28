@@ -198,26 +198,15 @@ const TOOL_FIXTURES: ReadonlyArray<ToolFixture> = [
     fieldPattern: /stream/i,
   },
   {
-    label: 'exarchos_orchestrate/task_claim',
+    label: 'exarchos_orchestrate/read_prepared_capsule',
     tool: 'exarchos_orchestrate',
     cliAlias: 'orch',
-    action: 'task_claim',
-    requiredField: 'taskId',
-    wrongTypeField: 'taskId',
-    wrongTypeValue: 99,
-    validExtras: { agentId: 'agent-parity', streamId: 'stream-parity' },
-    fieldPattern: /task-?id/i,
-  },
-  /** `stack_place` appends `stack.position-filled`, so the orchestrate tool carries it. */
-  {
-    label: 'exarchos_orchestrate/stack_place',
-    tool: 'exarchos_orchestrate',
-    cliAlias: 'orch',
-    action: 'stack_place',
+    action: 'read_prepared_capsule',
     requiredField: 'streamId',
-    wrongTypeField: 'streamId',
-    wrongTypeValue: 7,
-    validExtras: { position: 0, taskId: 't-parity' },
+    /** A string stream id is a valid CLI value, so the wrong type goes on the numeric capsule version. */
+    wrongTypeField: 'capsuleVersion',
+    wrongTypeValue: 'one',
+    validExtras: { capsuleVersion: 1 },
     fieldPattern: /stream-?id/i,
   },
 ];

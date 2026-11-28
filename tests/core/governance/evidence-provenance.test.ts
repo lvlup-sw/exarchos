@@ -472,14 +472,14 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
   it('Governance_EvidenceTier_DrivesRealCompositeHandlers', async () => {
     await withHarness({}, async (h) => {
       await h.runAction('exarchos_workflow', 'get', { featureId: 'gov-t2-degraded' });
-      await h.runAction('exarchos_orchestrate', 'runbook', { id: 'task-completion' });
+      await h.runAction('exarchos_orchestrate', 'describe', { actions: ['settle'] });
       await h.probe('exarchos_event', { action: 'append', stream: 'gov-t2-noop', event: {} });
 
       const verified = await assertNoStubbedCompositeHandlers();
       expect(verified).toContain('exarchos_workflow');
       expect(verified).toContain('exarchos_orchestrate');
       expect(verified).toContain('exarchos_event');
-      expect(h.reachedActionIds()).toContain('exarchos_orchestrate.runbook');
+      expect(h.reachedActionIds()).toContain('exarchos_orchestrate.describe');
     });
   }, 120_000);
 });

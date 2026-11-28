@@ -40,9 +40,10 @@ describe('no compiled segment leaf declares reject-replay', () => {
     expect(offenders).toEqual([]);
   });
 
+  /** The last reject-replay action, prune_stale_workflows, retired, so the registry and the internal steps hold none. */
   it('RejectReplayActions_AreNamedByNoRunbookStep', () => {
     const rejectReplay = [...replayKinds()].filter(([, kind]) => kind === 'reject-replay').map(([id]) => id);
-    expect(rejectReplay).toEqual(['exarchos_orchestrate.prune_stale_workflows']);
+    expect(rejectReplay).toEqual([]);
     const stepIds = new Set(ALL_RUNBOOKS.flatMap((runbook) => runbook.steps.map((step) => `${step.tool}.${step.action}`)));
     expect(rejectReplay.filter((id) => stepIds.has(id))).toEqual([]);
   });

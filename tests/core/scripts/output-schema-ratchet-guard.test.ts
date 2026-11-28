@@ -679,7 +679,7 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(LIVE_SUBJECT.runwayBudgetDays).toBe(VACUITY_RUNWAY_BUDGET_DAYS);
 
     const red = invoke({ today: FIRST_DEAD_DAY });
-    for (const id of ['exarchos_view.workflow_status', 'exarchos_view.tasks', 'exarchos_orchestrate.task_claim']) {
+    for (const id of ['exarchos_view.workflow_status', 'exarchos_view.tasks', 'exarchos_orchestrate.doctor']) {
       expect(red.err, id).toContain(id);
     }
     expect(red.err).toContain("'exarchos_view.workflow_status' (owner:");

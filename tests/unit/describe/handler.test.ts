@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { handleDescribe, handleEventTypeDescribe, handleEventDescribe } from '../../../src/describe/handler.js';
-import { EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS, TOOL_REGISTRY, resolveEconomyBudget } from '../../../src/registry.js';
+import { EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS, INTERNAL_STEPS, TOOL_REGISTRY, resolveEconomyBudget } from '../../../src/registry.js';
 import type { ToolAction } from '../../../src/registry.js';
 import { getValidEventTypes } from '../../../src/events/schemas.js';
 import { envelopeWrap } from '../../../src/envelope-wrap.js';
@@ -117,10 +117,9 @@ describe('handleDescribe', () => {
 
   /** The `gate` key is always present. Its value is `null` when the action declares no gate metadata. */
   it('HandleDescribe_GateMetadata_IncludedWhenPresent', async () => {
-    const orchTool = TOOL_REGISTRY.find(t => t.name === 'exarchos_orchestrate')!;
-    const result = await handleDescribe({ actions: ['prepare_synthesis'] }, orchTool.actions);
+    const result = await handleDescribe({ actions: ['check_static_analysis'] }, INTERNAL_STEPS);
     expect(result.success).toBe(true);
-    const desc = (result.data as Record<string, unknown>)['prepare_synthesis'] as Record<string, unknown>;
+    const desc = (result.data as Record<string, unknown>)['check_static_analysis'] as Record<string, unknown>;
     expect('gate' in desc).toBe(true);
   });
 

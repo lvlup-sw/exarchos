@@ -160,24 +160,4 @@ describe('schema descriptions are platform-neutral', () => {
     }
   });
 
-  it('nativeIsolation schema description does not mention Claude Code', async () => {
-    const { getFullRegistry } = await import('../../../src/registry.js');
-    const registry = getFullRegistry();
-
-    let found = false;
-    for (const tool of registry) {
-      for (const action of tool.actions) {
-        if (action.name === 'prepare_delegation') {
-          const shape = action.schema.shape as Record<string, { description?: string }>;
-          if (shape['nativeIsolation']) {
-            const desc = shape['nativeIsolation'].description;
-            expect(desc).not.toContain('Claude Code');
-            expect(desc).toContain('the host platform handles isolation natively');
-            found = true;
-          }
-        }
-      }
-    }
-    expect(found).toBe(true);
-  });
 });

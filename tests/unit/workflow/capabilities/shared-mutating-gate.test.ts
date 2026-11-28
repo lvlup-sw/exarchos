@@ -69,47 +69,14 @@ describe('shared-mutating posture gate — removed (INV-11)', () => {
   });
 
   /**
-   * A `task-isolated` caller of the `shared-mutating` action `cutover_decide` must reach the handler and not get CAPABILITY_DENIED.
-   * Admission takes capabilities from the trusted caller, so the context sets `callerIdentity`.
-   * Without an identity, admission counts no capability for the caller and refuses the call before the handler.
-   * The spy call is the proof, because a result without CAPABILITY_DENIED can still come from an earlier refusal.
-   */
-  it('TaskIsolatedCaller_SharedMutatingAction_ReachesTheHandler', async () => {
-    const resolver = createInMemoryResolver(taskIsolatedCaps);
-    expect(resolver.has('isolation:worktree')).toBe(true);
-
-    const taskIsolatedCtx: DispatchContext = {
-      ...ctx,
-      capabilityResolver: resolver,
-      callerIdentity: deriveLocalOperatorIdentity(tmpDir),
-    };
-    const compositeSpy = vi.fn(async () => ({ success: true as const, data: {} }));
-    const restore = stubCompositeHandler('exarchos_orchestrate', compositeSpy);
-    try {
-      const result = await dispatch(
-        'exarchos_orchestrate',
-        {
-          action: 'cutover_decide',
-        },
-        taskIsolatedCtx,
-      );
-
-      expect(result.error?.code).not.toBe('CAPABILITY_DENIED');
-      expect(compositeSpy).toHaveBeenCalled();
-    } finally {
-      restore();
-    }
-  });
-
-  /**
    * The absent posture gate must not widen state authority, so the read-only gate still rejects a registered
    * mutating action. The code is the proof, because an unknown or retired action fails before the gate runs.
    */
-  it('ReadOnlyCaller_StackPlace_IsRejected_ByTheReadonlyGate', async () => {
+  it('ReadOnlyCaller_Settle_IsRejected_ByTheReadonlyGate', async () => {
     const resolver = createInMemoryResolver(readOnlyCaps);
     expect(resolver.has('mcp:exarchos:readonly')).toBe(true);
     expect(resolver.has('mcp:exarchos')).toBe(false);
-    expect(READ_ONLY_ACTIONS.exarchos_orchestrate).not.toContain('stack_place');
+    expect(READ_ONLY_ACTIONS.exarchos_orchestrate).not.toContain('settle');
 
     const readOnlyCtx: DispatchContext = { ...ctx, capabilityResolver: resolver };
     const streamsBefore = eventStore.listStreams();
@@ -119,7 +86,7 @@ describe('shared-mutating posture gate — removed (INV-11)', () => {
     try {
       const result = await dispatch(
         'exarchos_orchestrate',
-        { action: 'stack_place', featureId: 'readonly-gate', taskId: 'task-a' },
+        { action: 'settle', featureId: 'readonly-gate', batchId: 'batch-a' },
         readOnlyCtx,
       );
 

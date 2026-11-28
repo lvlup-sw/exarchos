@@ -130,8 +130,8 @@ describe('gate provider registry', () => {
 
     const ownedActions = orchestrate!.actions.filter((action) => action.gate?.gateClass);
     expect(ownedActions).toHaveLength(SUPPORTED_GATE_CLASSES.length - RETIRED_GATE_CLASSES.size);
-    expect(ownedActions).toHaveLength(8);
-    expect(RETIRED_GATE_CLASSES.size).toBe(15);
+    expect(ownedActions).toHaveLength(7);
+    expect(RETIRED_GATE_CLASSES.size).toBe(16);
 
     for (const provider of BUILTIN_GATE_PROVIDER_REGISTRY.list()) {
       expect(provider.providerRef).toBe(provider.actionName);

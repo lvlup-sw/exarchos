@@ -165,7 +165,7 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     const live = TOOL_REGISTRY.flatMap((t) =>
       t.actions.map((a) => ({ id: `${t.name}.${a.name}`, schema: a.outputSchema })),
     );
-    expect(live.length).toBeGreaterThan(70);
+    expect(live.length).toBeGreaterThan(40);
     expect(live.filter((a) => isExtensionOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
     expect(live.filter((a) => !isDeclaredOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
 
@@ -345,6 +345,26 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'exarchos_orchestrate.verify_review_triage',
       'exarchos_orchestrate.verify_worktree',
       'exarchos_orchestrate.verify_worktree_baseline',
+      'exarchos_orchestrate.agent_spec',
+      'exarchos_orchestrate.assess_refactor_scope',
+      'exarchos_orchestrate.discover_bridge',
+      'exarchos_orchestrate.extract_fix_tasks',
+      'exarchos_orchestrate.extract_task',
+      'exarchos_orchestrate.finalize_oneshot',
+      'exarchos_orchestrate.invariants_add',
+      'exarchos_orchestrate.invariants_scaffold',
+      'exarchos_orchestrate.investigation_timer',
+      'exarchos_orchestrate.prepare_delegation',
+      'exarchos_orchestrate.prepare_review',
+      'exarchos_orchestrate.prepare_synthesis',
+      'exarchos_orchestrate.prune_stale_workflows',
+      'exarchos_orchestrate.reconcile_state',
+      'exarchos_orchestrate.request_synthesize',
+      'exarchos_orchestrate.review_triage',
+      'exarchos_orchestrate.runbook',
+      'exarchos_orchestrate.select_debug_track',
+      'exarchos_orchestrate.task_claim',
+      'exarchos_orchestrate.task_fail',
       'exarchos_sync.now',
       'exarchos_view.stack_place',
       'exarchos_workflow.cancel',
@@ -368,7 +388,7 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     const census = censusLiveOutputSchemas();
     for (const id of retiredIds) {
       expect(VACUITY_ALLOWLIST_IDS).not.toContain(id);
-      if (deletedIds.has(id)) {
+      if (deletedIds.has(id) || deletedIds.has(currentIdOf(id))) {
         expect([...census.substantive, ...census.vacuous]).not.toContain(id);
       } else {
         expect(census.substantive).toContain(currentIdOf(id));
@@ -376,6 +396,8 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     }
     expect([...deletedIds].filter((id) => retiredIds.includes(id)).sort()).toEqual([
       'exarchos_orchestrate.add_pr_comment',
+      'exarchos_orchestrate.agent_spec',
+      'exarchos_orchestrate.assess_refactor_scope',
       'exarchos_orchestrate.assess_stack',
       'exarchos_orchestrate.check_ci',
       'exarchos_orchestrate.check_coderabbit',
@@ -404,9 +426,18 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'exarchos_orchestrate.classify_review_items',
       'exarchos_orchestrate.create_issue',
       'exarchos_orchestrate.create_pr',
+      'exarchos_orchestrate.cutover_decide',
+      'exarchos_orchestrate.cutover_readiness',
       'exarchos_orchestrate.debug_review_gate',
+      'exarchos_orchestrate.discover_bridge',
+      'exarchos_orchestrate.extract_fix_tasks',
+      'exarchos_orchestrate.extract_task',
+      'exarchos_orchestrate.finalize_oneshot',
       'exarchos_orchestrate.generate_traceability',
       'exarchos_orchestrate.get_pr_comments',
+      'exarchos_orchestrate.invariants_add',
+      'exarchos_orchestrate.invariants_scaffold',
+      'exarchos_orchestrate.investigation_timer',
       'exarchos_orchestrate.list_prs',
       'exarchos_orchestrate.merge_orchestrate',
       'exarchos_orchestrate.merge_pr',
@@ -414,10 +445,21 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'exarchos_orchestrate.needs_schema_sync',
       'exarchos_orchestrate.post_delegation_check',
       'exarchos_orchestrate.pre_synthesis_check',
+      'exarchos_orchestrate.prepare_delegation',
+      'exarchos_orchestrate.prepare_review',
+      'exarchos_orchestrate.prepare_synthesis',
+      'exarchos_orchestrate.prune_stale_workflows',
+      'exarchos_orchestrate.reconcile_state',
+      'exarchos_orchestrate.request_synthesize',
       'exarchos_orchestrate.review_diff',
+      'exarchos_orchestrate.review_triage',
+      'exarchos_orchestrate.runbook',
+      'exarchos_orchestrate.select_debug_track',
       'exarchos_orchestrate.setup_worktree',
       'exarchos_orchestrate.spec_coverage_check',
+      'exarchos_orchestrate.task_claim',
       'exarchos_orchestrate.task_complete',
+      'exarchos_orchestrate.task_fail',
       'exarchos_orchestrate.validate_pr_body',
       'exarchos_orchestrate.validate_pr_stack',
       'exarchos_orchestrate.verify_delegation_saga',

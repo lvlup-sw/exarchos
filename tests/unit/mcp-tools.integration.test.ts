@@ -258,46 +258,6 @@ describe('Task 8: View + Orchestrate + Sync Integration Tests', () => {
     });
   });
 
-  describe('Orchestrate_TaskClaim_EmitsEvent', () => {
-    /** The `task.assigned` event tells the materializer about the task before the claim. */
-    it('should claim a task and emit a task.claimed event', async () => {
-      await handleEvent(
-        {
-          action: 'append',
-          stream: 'claim-test',
-          event: {
-            type: 'task.assigned',
-            data: { taskId: 'T1', title: 'Test Task', status: 'pending' },
-          },
-        },
-        ctx(),
-      );
-
-      const claimResult = await handleOrchestrate(
-        {
-          action: 'task_claim',
-          taskId: 'T1',
-          agentId: 'agent-1',
-          streamId: 'claim-test',
-        },
-        ctx(),
-      );
-      expect(claimResult.success).toBe(true);
-
-      const queryResult = await handleEvent(
-        { action: 'query', stream: 'claim-test' },
-        ctx(),
-      );
-      expect(queryResult.success).toBe(true);
-
-      const events = (queryResult.data as { events: Array<Record<string, unknown>> }).events;
-      const claimedEvent = events.find((e) => e.type === 'task.claimed');
-      expect(claimedEvent).toBeDefined();
-      expect((claimedEvent!.data as Record<string, unknown>).taskId).toBe('T1');
-      expect((claimedEvent!.data as Record<string, unknown>).agentId).toBe('agent-1');
-    });
-  });
-
   describe('View_Telemetry_ReturnsValidStructure', () => {
     it('should return a valid telemetry view structure even with no events', async () => {
       const viewResult = await handleView(
