@@ -4,7 +4,7 @@
   "counts": {
     "tools": 5,
     "visibleTools": 4,
-    "actions": 48,
+    "actions": 36,
     "eventTypes": 186
   },
   "tools": [
@@ -12,10 +12,7 @@
       "name": "exarchos_event",
       "hidden": false,
       "actions": [
-        "append",
-        "batch_append",
-        "describe",
-        "query"
+        "describe"
       ]
     },
     {
@@ -73,17 +70,8 @@
       "name": "exarchos_workflow",
       "hidden": false,
       "actions": [
-        "cancel",
-        "checkpoint",
-        "cleanup",
         "describe",
-        "feedback",
-        "get",
-        "init",
-        "reconcile",
-        "rehydrate",
-        "transition",
-        "update"
+        "feedback"
       ]
     }
   ],
@@ -100,7 +88,7 @@
     },
     {
       "type": "admission.disagreement-disposition",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -167,49 +155,49 @@
     },
     {
       "type": "cancel.compensation-completed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "compensation-record"
     },
     {
       "type": "cancel.compensation-failed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "compensation-record"
     },
     {
       "type": "cancel.compensation-requested",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "compensation-record"
     },
     {
       "type": "cancel.compensation-retry-scheduled",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "compensation-record"
     },
     {
       "type": "cancel.manual-intervention-required",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "compensation-record"
     },
     {
       "type": "cancel.ownership-acquired",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "concurrency-outcome"
     },
     {
       "type": "cancel.ready",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "compensation-record"
     },
     {
       "type": "cancel.requested",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "compensation-record"
     },
@@ -227,13 +215,13 @@
     },
     {
       "type": "checkpoint.enforced",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "checkpoint.state_missing",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -925,19 +913,19 @@
     },
     {
       "type": "workflow.cancel",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "transition-record"
     },
     {
       "type": "workflow.cas-failed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "concurrency-outcome"
     },
     {
       "type": "workflow.checkpoint",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "session-lifecycle"
     },
@@ -955,7 +943,7 @@
     },
     {
       "type": "workflow.checkpoint_written",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "session-lifecycle"
     },
@@ -967,13 +955,13 @@
     },
     {
       "type": "workflow.cleanup",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "session-lifecycle"
     },
     {
       "type": "workflow.compensation",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "compensation-record"
     },
@@ -991,7 +979,7 @@
     },
     {
       "type": "workflow.fix-cycle",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -1037,7 +1025,7 @@
     },
     {
       "type": "workflow.rehydrated",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "session-lifecycle"
     },
