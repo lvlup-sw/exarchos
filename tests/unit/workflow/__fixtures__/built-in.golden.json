@@ -2520,7 +2520,7 @@
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'all-tasks-complete+team-disbanded' failed: all-tasks-complete not satisfied: 1 task(s) incomplete (001). Only task_complete or settle marks a task complete. Call exarchos_orchestrate task_complete for each task after its gates pass, or settle its batch.",
+        "errorMessage": "Guard 'all-tasks-complete+team-disbanded' failed: all-tasks-complete not satisfied: 1 task(s) incomplete (001). Only settle marks a task complete. Settle the batch that holds each task with exarchos settle.",
         "guardDescription": "All tasks must be complete and team must be disbanded",
         "guardExpectedShape": {
           "tasks": [
@@ -2533,9 +2533,8 @@
         "guardSuggestedFix": {
           "tool": "exarchos_orchestrate",
           "params": {
-            "action": "task_complete",
-            "featureId": "<featureId>",
-            "taskId": "001"
+            "action": "settle",
+            "featureId": "<featureId>"
           }
         }
       }
@@ -5773,7 +5772,7 @@
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'all-tasks-complete' failed: all-tasks-complete not satisfied: 1 task(s) incomplete (001). Only task_complete or settle marks a task complete. Call exarchos_orchestrate task_complete for each task after its gates pass, or settle its batch.",
+        "errorMessage": "Guard 'all-tasks-complete' failed: all-tasks-complete not satisfied: 1 task(s) incomplete (001). Only settle marks a task complete. Settle the batch that holds each task with exarchos settle.",
         "guardDescription": "All tasks must be complete",
         "guardExpectedShape": {
           "tasks": [
@@ -5786,9 +5785,8 @@
         "guardSuggestedFix": {
           "tool": "exarchos_orchestrate",
           "params": {
-            "action": "task_complete",
-            "featureId": "<featureId>",
-            "taskId": "001"
+            "action": "settle",
+            "featureId": "<featureId>"
           }
         }
       }

@@ -64,7 +64,7 @@ describe('AllTasksComplete Structured Failure', () => {
       expect(obj.reason).toContain('2 task(s) incomplete (2, 3)');
       expect(obj.suggestedFix).toEqual({
         tool: 'exarchos_orchestrate',
-        params: { action: 'task_complete', featureId: 'feat-123', taskId: '2' },
+        params: { action: 'settle', featureId: 'feat-123' },
       });
     });
   });

@@ -479,7 +479,7 @@ describe('the transition handler decides on the ledger fold', () => {
     expect(result.error?.expectedShape).toEqual({ tasks: [{ id: '<task-id>', status: 'complete' }] });
     expect(result.error?.suggestedFix).toEqual({
       tool: 'exarchos_orchestrate',
-      params: { action: 'task_complete', featureId: FEATURE_ID, taskId: 't1' },
+      params: { action: 'settle', featureId: FEATURE_ID },
     });
   });
 

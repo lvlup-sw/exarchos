@@ -274,15 +274,14 @@ export const guards = {
         passed: false,
         reason:
           `all-tasks-complete not satisfied: ${incomplete.length} task(s) incomplete ` +
-          `(${incompleteIds.join(', ')}). Only task_complete or settle marks a task complete. ` +
-          'Call exarchos_orchestrate task_complete for each task after its gates pass, or settle its batch.',
+          `(${incompleteIds.join(', ')}). Only settle marks a task complete. ` +
+          'Settle the batch that holds each task with exarchos settle.',
         expectedShape: { tasks: [{ id: '<task-id>', status: 'complete' }] },
         suggestedFix: {
           tool: 'exarchos_orchestrate',
           params: {
-            action: 'task_complete',
+            action: 'settle',
             featureId,
-            taskId: incompleteIds[0] ?? '<task-id>',
           },
         },
       };
