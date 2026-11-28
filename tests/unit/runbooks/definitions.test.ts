@@ -6,7 +6,6 @@ import type { RunbookDefinition, RunbookStep } from '../../../src/runbooks/types
 import { findActionInRegistry } from '../../../src/registry.js';
 import {
   TASK_COMPLETION,
-  QUALITY_EVALUATION,
   AGENT_TEAMS_SAGA,
   SYNTHESIS_FLOW,
   SHEPHERD_ITERATION,
@@ -14,7 +13,6 @@ import {
   TASK_CLASSIFICATION,
   REVIEW_STRATEGY,
   DESIGN_REFINEMENT,
-  PLAN_CLOSEOUT,
   PLAN_COVERAGE_CHECK,
   PHASE_COMPRESSION,
   ALL_RUNBOOKS,
@@ -88,28 +86,19 @@ describe('Runbook definitions', () => {
     expect(TASK_COMPLETION.phase).toBe('delegate');
   });
 
-  it('QualityEvaluation_HasFiveSteps', () => {
-    expect(QUALITY_EVALUATION.steps).toHaveLength(5);
-    expect(QUALITY_EVALUATION.steps[0].action).toBe('check_static_analysis');
-    expect(QUALITY_EVALUATION.steps[3].action).toBe('check_invariant_conformance');
-    expect(QUALITY_EVALUATION.steps[4].action).toBe('check_review_verdict');
-    expect(QUALITY_EVALUATION.phase).toBe('review');
-  });
-
   /** The saga emits `team.spawned` first, and its last step is the workflow transition. */
-  it('AgentTeamsSaga_HasThirteenSteps', () => {
-    expect(AGENT_TEAMS_SAGA.steps).toHaveLength(13);
+  it('AgentTeamsSaga_HasTwelveSteps', () => {
+    expect(AGENT_TEAMS_SAGA.steps).toHaveLength(12);
     expect(AGENT_TEAMS_SAGA.phase).toBe('delegate');
     expect(AGENT_TEAMS_SAGA.steps[0].tool).toBe('exarchos_event');
     expect(AGENT_TEAMS_SAGA.steps[0].params?.type).toBe('team.spawned');
-    expect(AGENT_TEAMS_SAGA.steps[12].tool).toBe('exarchos_workflow');
-    expect(AGENT_TEAMS_SAGA.steps[12].action).toBe('transition');
+    expect(AGENT_TEAMS_SAGA.steps[11].tool).toBe('exarchos_workflow');
+    expect(AGENT_TEAMS_SAGA.steps[11].action).toBe('transition');
   });
 
-  it('SynthesisFlow_HasFourSteps', () => {
+  it('SynthesisFlow_HasThreeSteps', () => {
     expect(SYNTHESIS_FLOW.steps.map((step) => step.action)).toEqual([
       'prepare_synthesis',
-      'validate_pr_body',
       'gh_pr_create',
       'append',
     ]);
@@ -152,7 +141,7 @@ describe('Runbook definitions', () => {
   });
 
   it('AllRunbooks_Count', () => {
-    expect(ALL_RUNBOOKS).toHaveLength(18);
+    expect(ALL_RUNBOOKS).toHaveLength(16);
   });
 
   /** The harness opens the pull request, so no runbook compiles synthesis closeout or names a provider writer. */
@@ -162,20 +151,6 @@ describe('Runbook definitions', () => {
     for (const writer of ['create_pr', 'merge_pr', 'add_pr_comment', 'create_issue']) {
       expect(actions).not.toContain(writer);
     }
-  });
-
-  /** The two gates stop the segment on failure. The matrix generator is not a gate, so its failure does not stop the segment. */
-  it('PlanCloseout_HasThreeSteps_TwoBlockingGatesFirst', () => {
-    expect(PLAN_CLOSEOUT.phase).toBe('plan');
-    expect(PLAN_CLOSEOUT.steps).toHaveLength(3);
-    expect(PLAN_CLOSEOUT.steps[0].action).toBe('check_plan_coverage');
-    expect(PLAN_CLOSEOUT.steps[1].action).toBe('check_provenance_chain');
-    expect(PLAN_CLOSEOUT.steps[2].action).toBe('generate_traceability');
-    expect(PLAN_CLOSEOUT.steps.map((step) => step.onFail)).toEqual([
-      'stop',
-      'stop',
-      'continue',
-    ]);
   });
 
   it('TaskClassification_HasCorrectPhase_Delegate', () => {
@@ -331,7 +306,7 @@ describe('Runbook definitions', () => {
   /**
    * Per-task gates can pass while the integration tip fails, as when a file fails at
    * import. Thus the cumulative suite runs one time per wave in `AGENT_TEAMS_SAGA`,
-   * before `post_delegation_check` and the transition, and a failure stops the saga.
+   * before the transition, and a failure stops the saga.
    * It runs in the integration worktree. `repoRoot: 'auto'` cannot resolve that path
    * from a task or an agent, so the step binds `<repoRoot>` for the orchestrator to fill.
    */
@@ -351,7 +326,6 @@ describe('Runbook definitions', () => {
     if (integrationIndex === undefined) return;
     const transitionIndex = waveActions.lastIndexOf('transition');
     expect(integrationIndex).toBeLessThan(transitionIndex);
-    expect(waveActions.indexOf('post_delegation_check')).toBeGreaterThan(integrationIndex);
 
     const integrationStep = AGENT_TEAMS_SAGA.steps[integrationIndex];
     expect(integrationStep).toBeDefined();

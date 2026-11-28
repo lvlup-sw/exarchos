@@ -25,7 +25,7 @@ vi.mock('../../../../src/verbs/gates/durable-gate-producer.js', async (importOri
 
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { gateActions } from '../../../../src/registry/actions/orchestrate/gates.js';
+import { INTERNAL_STEPS } from '../../../../src/registry/internal-steps.js';
 import { runCommandSync } from '../../../../src/utils/process.js';
 import { execCommandRunner, handleCheckIntegrationSuite } from '../../../../src/verbs/gates/check-integration-suite.js';
 import { NO_EXIT_STATUS } from '../../../../src/verbs/pure/integration-suite.js';
@@ -84,7 +84,7 @@ describe('check_integration_suite guardrails', () => {
    * sends the scoped tests of one task to the task worktree.
    */
   it('IntegrationSuite_TheActionDescription_SaysWhenNotToUseIt', () => {
-    const action = gateActions.find((candidate) => candidate.name === 'check_integration_suite');
+    const action = INTERNAL_STEPS.find((candidate) => candidate.name === 'check_integration_suite');
     if (action === undefined) throw new Error('no check_integration_suite action is registered');
 
     expect(action.description).toMatch(/Do NOT use for one task's scoped tests: run them in the task worktree\./);

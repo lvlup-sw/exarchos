@@ -8,7 +8,7 @@ import * as path from 'node:path';
 import { EventStore } from '../../../../src/events/store.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { handleOrchestrate } from '../../../../src/verbs/composite.js';
-import { TOOL_REGISTRY } from '../../../../src/registry.js';
+import { findInternalStep } from '../../../../src/registry.js';
 import {
   handleContractDrift,
   ONE_SEMANTIC_TEST_STEER,
@@ -65,9 +65,7 @@ describe('check_contract_drift registration + dispatch + steer', () => {
    * When the import of `registry.ts` throws, the test fails before it reaches an assertion.
    */
   it('CheckContractDrift_Registration_DoesNotThrow', () => {
-    const action = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')!.actions.find(
-      (a) => a.name === 'check_contract_drift',
-    );
+    const action = findInternalStep('exarchos_orchestrate', 'check_contract_drift');
     expect(action).toBeDefined();
     expect(action!.outputSchema).toBeDefined();
   });
