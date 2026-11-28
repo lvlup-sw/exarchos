@@ -16,6 +16,8 @@ export interface RetiredAction {
   readonly topLevel?: string;
   /** The command or owner that replaces the retired action. Each successor class has one message. */
   readonly successor?: RetiredActionSuccessor;
+  /** The CLI aliases of the action word that the retired action owned. A CLI call of an alias gets the same refusal. */
+  readonly aliases?: readonly string[];
 }
 
 /** The closed set of successors of an action that the two-verb cut retires. */
@@ -54,12 +56,23 @@ const SUCCESSOR_MESSAGES: Readonly<Partial<Record<RetiredActionSuccessor, string
 
 /**
  * The frozen rows of `actions` of `tool`, each with the code ACTION_RETIRED, the successor and the message of that successor.
- * The default tool is `exarchos_orchestrate`.
+ * The default tool is `exarchos_orchestrate`. `aliases` gives the CLI aliases of an action word that had them.
  */
-function retiredTo(successor: RetiredActionSuccessor, actions: readonly string[], tool = 'exarchos_orchestrate'): readonly RetiredAction[] {
+function retiredTo(
+  successor: RetiredActionSuccessor,
+  actions: readonly string[],
+  tool = 'exarchos_orchestrate',
+  aliases: Readonly<Record<string, readonly string[]>> = {},
+): readonly RetiredAction[] {
   const message = SUCCESSOR_MESSAGES[successor];
   if (message === undefined) throw new Error(`the successor '${successor}' has no message`);
-  return actions.map((action) => Object.freeze({ tool, action, code: ACTION_RETIRED, message, successor }));
+  return actions.map((action) => {
+    const actionAliases = aliases[action];
+    return Object.freeze({
+      tool, action, code: ACTION_RETIRED, message, successor,
+      ...(actionAliases === undefined ? {} : { aliases: Object.freeze([...actionAliases]) }),
+    });
+  });
 }
 
 /** The checks that settle runs as internal steps of its segments. */
@@ -157,6 +170,9 @@ const WORKFLOW_SETTLE_JUDGED: readonly string[] = ['transition'];
 /** The workflow actions that only read the stored workflow. */
 const WORKFLOW_DESCRIBE_READS: readonly string[] = ['get', 'rehydrate', 'reconcile'];
 
+/** The CLI aliases of the retired workflow reads. The published `exarchos wf status` command was the alias of get. */
+const WORKFLOW_DESCRIBE_READ_ALIASES: Readonly<Record<string, readonly string[]>> = Object.freeze({ get: ['status'] });
+
 /** The workflow actions whose work the harness owns: an abandoned workflow is an inert stream, and the harness owns session resume. */
 const WORKFLOW_HARNESS_OWNED: readonly string[] = ['cancel', 'cleanup', 'checkpoint'];
 
@@ -252,7 +268,7 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
   ...retiredTo('harness', HARNESS_OWNED),
   ...retiredTo('exarchos prepare', WORKFLOW_PREPARE_COMPILED, 'exarchos_workflow'),
   ...retiredTo('exarchos settle', WORKFLOW_SETTLE_JUDGED, 'exarchos_workflow'),
-  ...retiredTo('exarchos describe', WORKFLOW_DESCRIBE_READS, 'exarchos_workflow'),
+  ...retiredTo('exarchos describe', WORKFLOW_DESCRIBE_READS, 'exarchos_workflow', WORKFLOW_DESCRIBE_READ_ALIASES),
   ...retiredTo('harness', WORKFLOW_HARNESS_OWNED, 'exarchos_workflow'),
   ...retiredTo('exarchos settle', EVENT_SETTLE_JUDGED, 'exarchos_event'),
   ...retiredTo('exarchos export', EVENT_EXPORT_READS, 'exarchos_event'),

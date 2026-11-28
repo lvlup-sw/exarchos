@@ -8,13 +8,14 @@ import { RETIRED_ACTIONS, TOOL_REGISTRY, retiredActionResult, type RetiredAction
 /**
  * The retired row that a CLI argument vector names, or undefined.
  * The vector starts with the runtime path and the script path. The group is the tool alias or the tool name without its prefix.
+ * The action word is the action name or one of the CLI aliases of the row.
  */
 function retiredCliCallOf(argv: readonly string[]): RetiredAction | undefined {
   const [, , group, action] = argv;
   if (group === undefined) return undefined;
   return RETIRED_ACTIONS.find((entry) => {
     if (entry.topLevel !== undefined && group === entry.topLevel) return true;
-    if (action === undefined || entry.action !== action) return false;
+    if (action === undefined || (entry.action !== action && entry.aliases?.includes(action) !== true)) return false;
     const alias = TOOL_REGISTRY.find((tool) => tool.name === entry.tool)?.cli?.alias;
     return group === entry.tool.replace(/^exarchos_/, '') || group === alias;
   });

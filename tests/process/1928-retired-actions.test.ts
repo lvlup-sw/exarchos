@@ -402,6 +402,11 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
       expect(bare.stdout).toBe('');
       expect(bare.stderr).toContain(`Error [ACTION_RETIRED]: ${row?.refusal.error.message ?? ''}`);
     }
+    for (const group of ['wf', 'workflow']) {
+      const status = await f.cli([group, 'status', '--feature-id', 'retired-writer', '--json']);
+      expect(status.exitCode, `${group} status ${status.stderr}`).toBe(2);
+      expect(JSON.parse(status.stdout), `${group} status`).toMatchObject(DESCRIBE_READ_REFUSAL);
+    }
     expect(await readdir(f.stateDir)).toEqual([]);
     expect(await f.gitCalls()).toEqual([]);
     expect(await exists(f.marker('config'))).toBe(false);
