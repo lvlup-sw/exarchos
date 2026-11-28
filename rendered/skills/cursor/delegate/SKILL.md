@@ -333,7 +333,7 @@ The receipt names one outcome:
 | `stayed` | No edge admitted, or the walk stopped (`phaseMove.reason`). `phaseMove.edges` gives the verdict of each edge and its `falseFacts` | Correct the false facts, then settle a new batch on the same capsule |
 | `not-decided` | Settlement did not decide the phase. `phaseMove.reason` says why | Correct the cause that the reason names, then settle again or prepare again |
 
-There is no other phase verb. The coordinator never moves the phase by hand. When a warning of the receipt starts with `PHASE_LEVEL_FAILED`, the stream holds the move, and the state document did not follow it. Report the warning to a person.
+Settle records the phase move in the same commit as the receipt. Use `exarchos describe -f <featureId>` to read the committed phase.
 
 **The critic and the boundary.** The receipt carries `critic` (the verdict at the reviewed tip) and `boundary` (whether the synthesis boundary holds):
 
