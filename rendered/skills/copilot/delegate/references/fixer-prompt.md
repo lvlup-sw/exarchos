@@ -1,6 +1,6 @@
 # Fixer Prompt Template
 
-Use this template when dispatching fix tasks via the Task tool after review failures.
+Use this template when you dispatch fix tasks through the spawn primitive of the runtime, after a settle receipt names unresolved work or a critic finding. The fixer makes no Exarchos call.
 
 ## Adversarial Verification Posture
 
@@ -16,7 +16,7 @@ This posture exists because subagent self-assessment is an unreliable signal. Im
 
 ## The Fix Continues the Earlier Branch
 
-A fix continues the branch of the earlier attempt of the task. It does not start a new branch. The static-analysis evidence of a task keys on its branch, and settlement passes the claimed branch to that gate. A failing record on another branch stays active, so `task_complete` refuses a fix on a new branch.
+A fix continues the branch of the earlier attempt of the task. It does not start a new branch. The static-analysis evidence of a task keys on its branch, and settlement passes the claimed branch to that gate. A failing record on another branch stays active, so settlement refuses a fix on a new branch.
 
 Before the dispatch, the orchestrator puts the fixer on the earlier branch. The recipe depends on the runtime:
 
@@ -25,7 +25,9 @@ Before the dispatch, the orchestrator puts the fixer on the earlier branch. The 
 
 In both cases the fixer rebases the branch onto `<baseCommit>` when HEAD does not hold it, and it keeps the branch name. When the rebase stops on a conflict, the fixer runs `git rebase --abort`, then stops and reports it. Its claim names the worktree of the fixer and the same `branch` as the earlier claim, or no branch when the earlier claim named none.
 
-**A fix on a new branch halts.** After a static-analysis failure, a fix on a new branch halts at the completion leaf, because the failing record of the earlier branch stays active. The recovery: run `check_static_analysis` with `taskId`, the earlier branch as `branch`, `repoRoot: 'auto'` and the `worktreePath` of the new tree. Then settle the claim under a new batch id.
+**A fix on a new branch halts.** After a static-analysis failure, a fix on a new branch halts at the completion step of settlement, because the failing record of the earlier branch stays active. The recovery: move the fix commits onto the earlier branch of the task, and settle the claim with that branch under a new batch id.
+
+A fix of a critic finding has no task branch. It works on a new branch from the integration tip, and the coordinator lands it on the integration ref.
 
 ## Template
 

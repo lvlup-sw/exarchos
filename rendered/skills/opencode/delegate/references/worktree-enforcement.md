@@ -43,10 +43,9 @@ root base.
 **When a check fails:** do not dispatch. Fix the failed step, or remove the
 worktree with `git worktree remove` and add it again.
 
-## Worktree State Tracking
+## Worktree Tracking
 
-Track worktrees in the workflow state file using `mcp__plugin_exarchos_exarchos__exarchos_workflow` with `action: "update"`:
-- Set `worktrees.<worktree-id>` to an object containing `branch`, `status`, and either `taskId` (single task) or `tasks` (array of task IDs for multi-task worktrees)
+Exarchos does not track worktrees. The claim of each task names its worktree (`worktreePath`), and settlement observes that worktree with git. List the live worktrees with `git worktree list`.
 
 ## Implementer Prompt Requirements
 
@@ -65,12 +64,12 @@ A `node_modules` that is a symbolic link needs an ignore rule without a trailing
 
 ## Native Worktree Isolation
 
-When the `exarchos-implementer` agent definition includes `isolation: worktree` in its frontmatter, Claude Code handles worktree creation natively. The `prepare_delegation` action accepts `nativeIsolation: true` to skip manual worktree creation while preserving quality pre-checks. The worktree verification in the agent system prompt remains as defense-in-depth.
+When the `exarchos-implementer` agent definition includes `isolation: worktree` in its frontmatter, the harness makes the worktree and owns its lifecycle. The worktree verification of the agent prompt stays as a second defense.
 
 When using native isolation:
-- Claude Code creates and manages the worktree lifecycle
-- The `prepare_delegation` action skips `setup-worktree.sh` but still validates state, checks quality signals, and detects benchmarks
-- The worktree verification block in the implementer prompt acts as a safety net — if native isolation fails silently, the agent self-aborts rather than modifying the main project root
+- The harness creates and removes the worktree
+- No Exarchos call makes or checks a worktree
+- The worktree verification block in the implementer prompt is a safety net. If native isolation fails silently, the agent stops before it changes the main project root
 
 ## Anti-Patterns
 

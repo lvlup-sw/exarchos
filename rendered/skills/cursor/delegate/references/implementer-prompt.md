@@ -1,12 +1,8 @@
 # Implementer Prompt Template
 
-**Note:** On runtimes with native agent definitions (e.g. Claude Code), this template is compiled into `servers/exarchos-mcp/src/agents/definitions.ts` (IMPLEMENTER spec) and the rendered agent file (e.g. `agents/exarchos-implementer.md`) is generated from the registry at build time. This reference document is the canonical prompt evolution record and is used directly by runtime clients without native agent support (Cursor, Copilot CLI, etc.).
+**Note:** On runtimes with native agent definitions (e.g. Claude Code), this template is compiled into `src/runtime/agents/definitions.ts` (IMPLEMENTER spec) and the rendered agent file (e.g. `agents/exarchos-implementer.md`) is generated from the registry at build time. This reference document is the canonical prompt evolution record and is used directly by runtime clients without native agent support (Cursor, Copilot CLI, etc.).
 
 Use this template when dispatching tasks via the runtime's spawn primitive.
-
-## Quality Hints Integration
-
-Before dispatch, query `exarchos_view` with `action: 'quality_hints'` and `skill: '<skill-name>'` to retrieve quality signals for the target skill. If the returned `hints` array is non-empty, include the **Quality Signals** section in the prompt. If empty, omit it entirely.
 
 ## Template
 
@@ -101,7 +97,7 @@ This applies to test files exactly as it does to production.
 
 <!--
   This section is ASSEMBLED FROM THE DELEGATION-RECORD STAMP, not pasted whole.
-  `renderImplementerPrompt` (servers/exarchos-mcp/src/agents/definitions.ts) reads
+  `renderImplementerPrompt` (src/runtime/agents/definitions.ts) reads
   the task's `riskTier` / `boundaryTouching` — pure DATA, never a `workflow.type`
   branch (INV-6) — and selects exactly ONE of the tier blocks below, then appends
   the BOUNDARY block when `boundaryTouching` is true. Dispatch the SELECTED block
@@ -194,19 +190,6 @@ describe('[ComponentName]', () => {
 - [ ] No extra code beyond requirements
 - [ ] All tests in worktree pass
 
-
-## Quality Signals
-<!-- Populated at dispatch time by orchestrator when quality hints are available. -->
-<!-- Query: exarchos_view with action: 'quality_hints' and skill: '<skill-name>' -->
-<!-- If hints array is non-empty, include this section. If empty, omit entirely. -->
-
-Based on historical quality data for this skill:
-
-{{#each hints}}
-- **{{category}}** ({{severity}}): {{hint}}
-{{/each}}
-
-Use these signals to guide your implementation. Address warnings proactively.
 
 ## Code Exploration Tools
 
@@ -511,3 +494,4 @@ describe('validateEmail', () => {
 4. **Verification scaled to risk** - Include the tier-appropriate verification block (the ladder), not blanket TDD
 5. **Git-First** - Standard git commit + push. PR creation handled by synthesis phase.
 6. **Clear Success Criteria** - Checkboxes for completion
+

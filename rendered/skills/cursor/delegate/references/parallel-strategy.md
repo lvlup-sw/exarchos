@@ -2,7 +2,8 @@
 
 ## Identifying Parallel Groups
 
-For compiler 8, group ready nodes from the pinned graph and respect all fan-in blockers. Use authored order for ties. A dependent starts from a clean fork containing the direct blocker heads; record its full `forkCommit`. Partial batches keep the same applicable capsule, while corrected claims use a new batchId. For compiler 7 and the primitive path, use the matching approved implementation plan:
+Group the ready nodes of the pinned capsule graph, and respect every fan-in blocker. Use the authored order for ties. A dependent task starts from a clean fork that holds the heads of its direct blockers, and it records its full `forkCommit`. Partial batches keep the same capsule while its terms apply, and a corrected claim takes a new `batchId`.
+
 ```markdown
 ## Parallel Groups
 
@@ -15,10 +16,12 @@ Group B (depends on Group A):
 - Task 004: API handlers
 ```
 
+Dispatch Group B only after the heads of Group A have landed on the integration ref.
+
 
 ## Dispatching Parallel Tasks
 
-**Critical:** Use a single message with multiple subagent invocations — the runtime's spawn primitive renders the parallel dispatch:
+**Critical:** Use a single message with multiple subagent invocations. The spawn primitive of the runtime renders the parallel dispatch:
 
 ```typescript
 // CORRECT: Single message, parallel execution
@@ -40,16 +43,10 @@ Task({
 
 ## Dispatch Shape by Posture
 
-The launch shape is chosen by **what the agent is allowed to touch**, not by convenience.
-Each provisioning verb emits a `dispatch` field next to `posture` that binds the shape
-(DR-25) — `prepare_delegation` for a mutating wave, `prepare_review` for a reviewer or
-plan-review panel. **Read the shape off that emitted field**, which carries its own
-`requires` and `fallback` so a host can resolve it against the runtime it is actually
-launching on. Nothing in this file is a second source of truth: where prose and an emitted
-`dispatch` disagree, the emitted field wins.
+**What the agent can touch** decides the launch shape, not convenience. Each role has one posture, and each posture has one shape. The table below is that map. Where a runtime cannot launch a shape, the shape resolves to its fallback (below), not to an improvised form.
 
 
-The shapes you will see emitted:
+The shapes:
 
 | Posture | Emitted launch shape | At the call site |
 |---------|----------------------|------------------|
@@ -59,9 +56,7 @@ The shapes you will see emitted:
 
 ### Read-Only Dispatch: Never Name It
 
-Reviewers, plan-review panels, and researchers are `read-only`. Worktree isolation buys
-nothing (they write nothing), so the shape is a plain anonymous async subagent — and
-`naming: "anonymous"` is a prohibition, not a default:
+Reviewers, plan-review panels and researchers are `read-only`. Worktree isolation buys nothing, because they write nothing. The shape is a plain anonymous async subagent, and `naming: "anonymous"` is a prohibition, not a default:
 
 ```typescript
 // CORRECT — anonymous fan-out of a read-only panel, no name on any spawn
@@ -82,56 +77,35 @@ Task({
 // never runs the prompt. Only a fresh anonymous dispatch does the work.
 ```
 
-That WRONG form is the one failure in this file you cannot detect by watching: the spawn
-succeeds, the agent looks alive, and nothing runs. A plan-review panel dispatched that way
-produced phantom agents and **zero verdicts**.
+You cannot see that WRONG form fail: the spawn succeeds, the agent looks alive, and nothing runs. A plan-review panel dispatched that way produced phantom agents and **zero verdicts**. Verify a read-only wave by its verdicts, never by its liveness.
 
-Verify a read-only wave by its verdicts, never by its liveness — see
-`references/workflow-steps.md` Step 5 for the full recognition checklist.
+A `task-isolated` wave is the opposite case, and the two shapes must not be blended. It carries a name **because** it is worktree-isolated and the coordinator lands its branch. A name buys nothing without a worktree, and it costs the entire dispatch.
 
-A `task-isolated` wave is the opposite case, and the reason the two shapes must not be
-blended: it carries a name **because** it is worktree-isolated and must be addressed for
-merge. A name buys nothing without a worktree, and costs you the entire dispatch.
-
-When a runtime does not natively support subagent spawn, the emitted `dispatch` resolves
-to its declared `fallback` rather than being improvised: read-only work runs inline in the
-caller's own context (degraded — no longer fresh-context, which the caller must surface),
-and a `task-isolated` wave falls back to an **anonymous** dispatch into the shared
-checkout, serialized by the caller. Deliberately not named-without-isolation: a fallback
-must still run the prompt.
-
+When a runtime does not support subagent spawn, each shape resolves to its fallback. Read-only work runs inline in the context of the caller. That is degraded, because it is no longer fresh-context, and the caller must say so. A `task-isolated` wave falls back to an **anonymous** dispatch into the shared checkout, one task at a time. A fallback is never named-without-isolation, because a fallback must still run the prompt.
 
 
 ## Dispatch Properties
-
-Subagent dispatch is the universal parallelism mode on runtimes that
-support `subagent:spawn`. On runtimes with the `agent-teams` capability, a
-second canonical table follows that places Subagent and Agent Teams modes
-side-by-side across every dispatch property — use it when choosing between
-modes or comparing their semantics.
 
 | Property | Subagent Mode |
 |----------|------------------------------------------------------------------------|
 | Parallel dispatch | Multiple subagent invocations in one message (see example above) |
 | Waiting / monitoring | `Task() reply (inline)` (no live visibility) |
 | Visibility | None (background) |
-| Cross-task deps | Orchestrator manages phases |
-| State updates | Orchestrator updates state |
-| Quality gates | `settle` runs each task's gates when the batch is submitted; `check_integration_suite` once per wave |
-| Model control | The capsule's `taskVerification[taskId].riskTier` via `agents.tier-models` (`recommendedModel` on the primitive path) |
+| Cross-task deps | The coordinator dispatches a dependent task after its blockers land |
+| State updates | None. `settle` records the result of each task |
+| Quality gates | `settle` runs the gates of each claimed task and the integration suite at the tip |
+| Model control | The capsule term `taskVerification[taskId].riskTier` through `agents.tier-models` |
 | Max parallelism | Unlimited |
-| Resume on crash | Task results preserved |
-
-
+| Resume on crash | The worktrees and their commits survive |
 
 ## Waiting for Parallel Completion
 
 ```text
-// Wait for all background tasks via the runtime's result-collection primitive
+// Wait for all background tasks through the result-collection primitive of the runtime
 Task() reply (inline)
-// (poll/await per task_id on poll-based runtimes; inline on runtimes that return replies in the dispatching turn)
+// (poll or await each task_id on poll-based runtimes; inline on runtimes that return replies in the dispatching turn)
 ```
 
 ## Model Selection Guide
 
-Model selection is config-driven via `.exarchos.yml`. The tier is the capsule's `settlementContract.taskVerification[taskId].riskTier`, resolved through `agents.tier-models` (per-agent override, then default-model, then fallback); on the primitive path `prepare_delegation` returns the same resolution as `recommendedModel` per task classification. Override per-task via the dispatch primitive's `model` parameter when needed.
+Model selection comes from `.exarchos.yml`. The tier is the capsule term `settlementContract.taskVerification[taskId].riskTier`, resolved through `agents.tier-models` (per-agent override, then default-model, then fallback). Override the model of one task through the `model` parameter of the dispatch primitive when needed.

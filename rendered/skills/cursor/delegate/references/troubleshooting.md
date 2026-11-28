@@ -1,17 +1,22 @@
-# Delegation Troubleshooting
+# Troubleshooting
 
-## MCP Tool Call Failed
-If an Exarchos MCP tool returns an error:
-1. Check the error message — it usually contains specific guidance
-2. Verify the workflow state exists: call `exarchos_workflow` with `action: "get"` and the featureId
-3. If "version mismatch": another process updated state — retry the operation
-4. If state is corrupted: call `exarchos_workflow` with `action: "cancel"` and `dryRun: true`
+## An Exarchos Call Failed
 
-## State Desync
-If workflow state doesn't match git reality:
-1. Run `rehydrate <featureId>` — the rehydration projection folds events newer than the last snapshot
-2. If manual check still needed: compare the rehydration document's `workflowState` / `artifacts` with `git log` and branch state
-3. Update state via `exarchos_workflow` with `action: "update"` to match git truth
+`exarchos prepare` and `exarchos settle` return one JSON envelope with `--json`. A failed call has `success: false` and an `error.code`. The exit code is `1` for invalid input, `2` for a refusal of the handler and `3` for an uncaught failure.
+
+1. Read `error.code` and `error.message`. The message names the cause and the recovery.
+2. Read the workflow with `exarchos describe -f <featureId> --json`. `_meta.workflowExists` says whether the stream exists. A missing `.state.json` file is not a signal.
+3. Run `exarchos doctor` when the cause is the install, the config or the runtime.
+4. A retry of the same request with the same `batchId` (settle) or the same bootstrap request (prepare) returns the recorded receipt and appends nothing.
+
+## Workflow State Does Not Match Git
+
+The stream records what settlement accepted. Git records what the harness landed. When they disagree:
+1. Compare `exarchos describe -f <featureId>` with `git log` of the integration ref and `git worktree list`.
+2. A task that settlement accepted and the harness did not land: land its head, then settle the critic for the new tip.
+3. A head that the harness landed and settlement did not accept: claim the task in a new batch on the same capsule.
+
+Do not write workflow state by hand. Only `settle` and `prepare` write it.
 
 ## Worktree Creation Failed
 If `git worktree add` fails:
@@ -40,19 +45,19 @@ After the recovery, claim the task in a new batch on the same capsule. A complet
 
 **A linked `node_modules` gives `uncommitted-changes`.** The ignore pattern `node_modules/` matches a directory, not a symbolic link, so git lists a linked `node_modules` as untracked. Add `node_modules`, without a trailing slash, to `.gitignore` or to the exclude file of the common dir.
 
-## `task_complete` Refuses a Named Tree (`GATE_NOT_PASSED`)
+## A Halted Gate (`verification-failed`)
 
-`task_complete` accepts only a pass on the tree and the commit that `result.worktreePath` names. The refusal names its cause and its recovery:
+Settlement runs the gates of each claimed task in its worktree. A halt gives the cause `verification-failed` and the `failedLeaf`. Run the same check with the project tools in the worktree of the task to see the cause:
 
-| Cause | Meaning | Recovery |
-|-------|---------|----------|
-| `other-tree` | The latest passing static-analysis run scanned another tree or another commit, or a run of an earlier build names no tree | Run `check_static_analysis` with `taskId`, `repoRoot: 'auto'` and the `worktreePath` of the tree, then call `task_complete` again |
-| `tree-unnamed` | The stream holds a prepared capsule, and the completion names no tree | Name the worktree of the task in `result.worktreePath`, and record a pass there |
-| `tree-out-of-scope` | With a scoped capsule, the named tree fails a scope rule: `not-a-worktree-root`, `other-repository`, `the-checkout`, `on-the-base-branch`, `other-branch`, `base-not-held`, or `shared-worktree` for the tree of the completion row of another task | Fork a worktree of the pinned repository from `<baseRef>` at `<baseCommit>`, on a branch of its own, and record a pass there. With no `capsuleVersion` in the call, also pass the version of the batch of the task |
-| `repo-root-missing` | The latest run named the task and no `repoRoot`, so it scanned nothing | Run `check_static_analysis` again with `repoRoot: 'auto'` and the `worktreePath` |
-| `disabled-by-config` | The config disables `check_static_analysis`, so its provider did not run | Make the gate enabled and blocking in the `.exarchos.yml` of the checkout, then run it again |
+| `failedLeaf` | Check to run in the worktree |
+|--------------|------------------------------|
+| `check_static_analysis` | The lint and the typecheck of the project |
+| `check_contract_drift` | The contract or schema generator of the project, then `git diff` |
+| `check_mock_boundary` | The tests of the task, and a search for mocks of first-party modules |
+| `check_integration_suite` | The integration suite of the project at the tip that settlement observed |
+| `task_complete` | Nothing to run. Read the finding message: it names the refusal |
 
-Under `settle`, correct the cause and settle the claim under a new batch id.
+When the config disables `check_static_analysis`, settlement refuses at prepare (`SCOPE_UNRESOLVED`). Make the gate enabled and blocking in the `.exarchos.yml` of the checkout. Then fix the task and settle the claim under a new `batchId`.
 
 ## `prepare` Refuses `SCOPE_UNRESOLVED` or `BASE_UNRESOLVED`
 
@@ -68,9 +73,17 @@ Under `settle`, correct the cause and settle the claim under a new batch id.
 
 `BASE_UNRESOLVED` has three causes:
 
-- The workflow records no integration branch. Set `synthesis.integrationBranch`.
+- The workflow records no integration branch. Supply it in `intent.baseRef` of the prepare request.
 - The repository of the checkout holds no commit of the integration branch. Create the branch, or pass as `repoRoot` a worktree of the repository that holds it.
-- A completed blocker of a batch task has a landed commit that the base commit does not hold. Land the accepted head of the blocker on the integration branch through the harness landing (a fast-forward or a merge commit, delegate Step 4), then `prepare` again. A blocker that already landed by a squash or a rebase needs a `merge.executed` row: `taskId` of the blocker, `targetBranch` the integration branch, `mergeSha` the commit that landed (an ancestor of the integration branch), with `sourceBranch` and `rollbackSha`. An `idempotencyKey` built from the `taskId` and the `mergeSha` keeps a resent append from adding a second row. Append that row, then `prepare` again. The row satisfies `prepare` only. `settle` still needs a `forkCommit` that holds the accepted blocker head, so it refuses a compiler 8 dependent whose fork does not hold that head.
+- A completed blocker of a batch task has a landed commit that the base commit does not hold. Land the accepted head of the blocker on the integration branch with a fast-forward or a merge commit (delegate Step 3), then `prepare` again. Do not land a head by a squash or a rebase: the landed commit then holds no accepted head, and settlement keeps the boundary open.
+
+## `settle` Refuses `CAPSULE_UNRESOLVED`
+
+When a batch needs a segment, settlement refuses three more kinds of capsule, and it records nothing:
+
+- **A capsule that pins no scope**, from an earlier compiler, or a task with no `baseCommit`. On a submission, `prepare` again under a compiler that pins the scope, then claim the tasks in a new batch. On a decision round, decide by rejecting, which runs no segment, or `prepare` again and claim the tasks in a new batch.
+- **A capsule that pins no verification profile**, from a compiler before `exarchos-prepare-5`. On a submission, `prepare` again with this build, whose compiler pins the profile, then claim the tasks in a new batch. On a decision round, decide by rejecting, which runs no segment, or `prepare` again and claim the tasks in a new batch.
+- **A config that changed after `prepare`.** The digest of `.exarchos.yml` and `.exarchos.yaml` at the checkout differs from `scope.configDigest`. On a submission, `prepare` again with the same `repoRoot`, then claim the tasks in a new batch. On a decision round, a new `prepare` does not help, because a held batch stays on its capsule version. Put the config files back to the bytes that `prepare` read and send the same decision again, or decide by rejecting, then `prepare` again and propose the deviation again in a new batch.
 
 ## `settle` Refuses `CAPSULE_UNRESOLVED`
 
@@ -81,78 +94,15 @@ When a batch needs a segment, settlement refuses three more kinds of capsule, an
 - **A config that changed after `prepare`.** The digest of `.exarchos.yml` and `.exarchos.yaml` at the checkout differs from `scope.configDigest`. On a submission, `prepare` again with the same `repoRoot`, then claim the tasks in a new batch. On a decision round, a new `prepare` does not help, because a held batch stays on its capsule version. Put the config files back to the bytes that `prepare` read and send the same decision again, or decide by rejecting, then `prepare` again and propose the deviation again in a new batch.
 
 ## Subagent Not Responding
-If a spawned subagent doesn't respond:
-1. Check task output via the runtime's result-collection primitive (`Task() reply (inline)`)
-2. If the subagent is stuck: stop it with the runtime's task-stop primitive and re-dispatch
+If a spawned subagent does not respond:
+1. Check the task output through the result-collection primitive of the runtime (`Task() reply (inline)`)
+2. If the subagent is stuck: stop it with the task-stop primitive of the runtime and dispatch it again
 
-## Task Claim Conflict
-If `exarchos_orchestrate` with `action: "task_claim"` returns ALREADY_CLAIMED:
-1. Another agent already claimed this task — skip it
-2. Check task status via `exarchos_view` with `action: "tasks"` and `filter: { "taskId": "<id>" }`
-3. Do not re-dispatch — the other agent is handling it
+## The Synthesis Boundary Stays Open
 
-## Common Workflow Errors
+The settle accepted every task, and the phase did not reach `completed`. Read `boundary` and `critic` of the receipt:
 
-### Error: `all-tasks-complete not satisfied: N task(s) incomplete`
-
-**Cause:** A task is not complete after settlement. Its batch has an unresolved task (`corrective-capsule`), or the batch was rejected, held or stale, and in this build settlement verified nothing at its read. A replayed `rejected` receipt of an earlier build can name verified tasks. A task is unresolved when its verification failed, or when its claim reported it as `failed`, `blocked` or `skipped`. Read the outcome and the `findings` of the settlement receipt: a task that settlement did not verify is not complete, whatever the worker reported. Without the receipt, read the settlement record: `exarchos_event({ action: "query", stream: "<featureId>", filter: { type: "execution.settled" } })` returns one row for each settlement round, with its `outcome` and, under `corrective-capsule`, its `unresolvedTasks`. Or, on the primitive path, a task has no completion: its gates did not pass, or nobody called `task_complete` for it. The `all-tasks-complete` guard checks the exarchos workflow `tasks[]` array, NOT any runtime-native task list.
-
-
-
-**Solution:** On the capsule path, make the next call that the outcome names (Step 3 of the skill). For `corrective-capsule`, read the `cause` of each unresolved task. Fix the task, remove its block, or dispatch it. Then settle a new batch id on the same capsule that claims those tasks. Settlement marks each task that passes complete. On the primitive path, run the task-completion runbook for each incomplete task (`exarchos_orchestrate({ action: "runbook", id: "task-completion" })`), or call `task_complete` for the task after its gates pass. `task_complete` marks the task complete in the event stream and in workflow state. If the stream already holds the `task.completed` row of the task, run `exarchos_workflow({ action: "reconcile", featureId: "<id>" })`, then transition again. Do not write `tasks[].status` by hand: only `task_complete` or settlement marks a task complete.
-
-### Error: `Expected object, received array` when setting reviews
-
-**Cause:** The `reviews` field requires a keyed object, not an array.
-
-**Solution:** Use named keys for each review:
-```json
-{
-  "reviews": {
-    "spec-review": { "status": "pass", "issues": [] },
-    "quality-review": { "status": "pass", "issues": [] }
-  }
-}
-```
-
-### Error: `No transition from 'explore' to 'plan'`
-
-**Cause:** Refactor workflows use different phase names than feature workflows. Feature uses `plan`, refactor uses `overhaul-plan` (overhaul track) or `polish-implement` (polish track).
-
-**Solution:** Check the `validTargets` array in the error response. For refactor overhaul: use `overhaul-plan`. For refactor polish: use `polish-implement`. Use `exarchos_workflow get` with `query: "phase"` to confirm the current phase. The response `data` is `{ "phase": "<current-phase>" }`.
-
-### Error: `invalid_enum_value` on event type (e.g., `wave.completed`)
-
-**Cause:** The event type string doesn't match the enum. Common mistakes: `wave.completed` (not a valid type), `task.progress` (use `task.progressed`).
-
-**Solution:** Use exact type strings from the Event Emission Contract table in SKILL.md. Valid team delegation types: `team.spawned`, `team.task.planned`, `team.teammate.dispatched`, `team.disbanded`, `team.task.completed`, `team.task.failed`.
-
-### Error: `Guard 'triage-complete' failed: triage-complete not satisfied`
-
-**Cause:** The guard checks for `state.triage.symptom`, not `state.triage.complete` or `state.triageComplete`.
-
-**Solution:** Set the `triage.symptom` field:
-```json
-{
-  "action": "update",
-  "featureId": "<id>",
-  "updates": {
-    "triage": { "symptom": "<description of the bug or issue>" }
-  }
-}
-```
-
-### Error: `Guard 'root-cause-found' failed`
-
-**Cause:** Guard checks `state.investigation.rootCause`, not `state.rootCause`.
-
-**Solution:** Set `investigation.rootCause`:
-```json
-{
-  "action": "update",
-  "featureId": "<id>",
-  "updates": {
-    "investigation": { "rootCause": "<root cause description>" }
-  }
-}
-```
+- A head is not on the integration ref: land it, review the new tip and settle a critic-only batch.
+- The integration suite failed at the tip: fix the tip, land the fix, review the new tip and settle a critic-only batch.
+- The critic claim named another tip: review the current tip and settle a critic-only batch.
+- The critic verdict is `NEEDS_FIXES`: fix the HIGH findings (fix-mode.md), then settle a critic-only batch.
