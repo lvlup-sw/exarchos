@@ -24,7 +24,7 @@ describe('#1436 — elicitation-roundtrip fixture smoke', () => {
 });
 
 /**
- * The client declares `capabilities.elicitation: {}`. Dispatch finds no `featureId` on `exarchos_workflow init` and starts the hand-off.
+ * The client declares `capabilities.elicitation: {}`. Dispatch finds no `featureId` on `exarchos_view inspect` and starts the hand-off.
  * The mock handler accepts with a valid `featureId`, and dispatch validates again with that value.
  * `elicitation.requested` and `elicitation.fulfilled` must be on the stream of the operation.
  */
@@ -49,8 +49,8 @@ describe('#1436 — elicitation-roundtrip accept path', () => {
 
     try {
       const result = (await pair.client.callTool({
-        name: 'exarchos_workflow',
-        arguments: { action: 'init', workflowType: 'feature' },
+        name: 'exarchos_view',
+        arguments: { action: 'inspect' },
       })) as {
         structuredContent?: {
           success?: boolean;
@@ -82,7 +82,7 @@ describe('#1436 — elicitation-roundtrip accept path', () => {
 /**
  * The client declares elicitation, and the mock handler declines.
  * The hand-off emits `elicitation.declined`, and dispatch returns the `INVALID_INPUT` envelope with no retry.
- * The `init` handler must not run, so no `workflow.started` event exists.
+ * The `inspect` handler must not run, so no stream outside `elicitation/` exists.
  */
 describe('#1436 — elicitation-roundtrip decline path', () => {
   /**
@@ -102,8 +102,8 @@ describe('#1436 — elicitation-roundtrip decline path', () => {
 
     try {
       const result = (await pair.client.callTool({
-        name: 'exarchos_workflow',
-        arguments: { action: 'init', workflowType: 'feature' },
+        name: 'exarchos_view',
+        arguments: { action: 'inspect' },
       })) as {
         structuredContent?: {
           success?: boolean;
@@ -163,8 +163,8 @@ describe('#1436 — elicitation-roundtrip capability-absent path', () => {
 
     try {
       const result = (await pair.client.callTool({
-        name: 'exarchos_workflow',
-        arguments: { action: 'init', workflowType: 'feature' },
+        name: 'exarchos_view',
+        arguments: { action: 'inspect' },
       })) as {
         structuredContent?: {
           success?: boolean;

@@ -3,7 +3,7 @@
  * The observational callers read Git only through the constrained reader with the process-wide Git path.
  * The lifecycle and team routes run their approved legs in the local executor and read Git only through that path.
  * A caller copy of a retired verifier term selects no Git path and changes no route.
- * The repository key, workflow init, the pipeline view and the worktree boundary walk start no Git process.
+ * The repository key, the pipeline view and the worktree boundary walk start no Git process.
  * A PATH Git shim logs every plain Git start and then runs the real Git, so the fixtures stay real.
  */
 
@@ -21,8 +21,6 @@ import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver
 import { EventStore } from '../../src/events/store.js';
 import type { ToolResult } from '../../src/format.js';
 import { handleOrchestrate } from '../../src/verbs/composite.js';
-import { handleWorkflow } from '../../src/workflow/composite.js';
-import { handleView } from '../../src/projections/views/composite.js';
 import { resetMaterializerCache } from '../../src/projections/views/tools.js';
 import { standaloneTestHost } from '../../src/verbs/verification/lifecycle-check.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
@@ -558,29 +556,6 @@ describe('process-free repository walks', () => {
       resetRepoKeyMemo();
       expect(deriveRepoKey(dir), dir).toBe(key);
     }
-    expect(await shimCalls()).toHaveLength(0);
-  });
-
-  /** Workflow init in a linked worktree subdirectory records the main key, and the pipeline view from a main subdirectory finds it. No Git process starts. */
-  it('WorkflowInitAndPipeline_UnderPathShim_ShareTheMainKey', async () => {
-    const root = await tempRoot('observational-init-');
-    const dirs = await layouts(root);
-    const stateDir = await tempRoot('observational-init-state-');
-    const store = new EventStore(stateDir);
-    await store.initialize();
-    cleanups.push(async () => { store.close(); });
-    const shimCalls = await pathShim(root);
-    const ctx = (cwd: string): DispatchContext => ({ stateDir, eventStore: store, enableTelemetry: false, cwd });
-
-    const init = await runAsTrustedCaller(stateDir, () => handleWorkflow({ action: 'init', featureId: 'wf-shim-key', workflowType: 'oneshot' }, ctx(dirs.linkedSub)));
-    const fromMain = await runAsTrustedCaller(stateDir, () => handleView({ action: 'pipeline' }, ctx(dirs.mainSub)));
-    const fromOutside = await runAsTrustedCaller(stateDir, () => handleView({ action: 'pipeline' }, ctx(dirs.outside)));
-
-    expect(init.success, JSON.stringify(init.error)).toBe(true);
-    const started = await store.query('wf-shim-key', { type: 'workflow.started' });
-    expect((started[0]?.data as { repoRoot?: string } | undefined)?.repoRoot).toBe(realpathSync(dirs.main));
-    expect(JSON.stringify(fromMain.data)).toContain('wf-shim-key');
-    expect(JSON.stringify(fromOutside.data)).not.toContain('wf-shim-key');
     expect(await shimCalls()).toHaveLength(0);
   });
 
