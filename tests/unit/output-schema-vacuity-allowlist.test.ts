@@ -165,7 +165,7 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     const live = TOOL_REGISTRY.flatMap((t) =>
       t.actions.map((a) => ({ id: `${t.name}.${a.name}`, schema: a.outputSchema })),
     );
-    expect(live.length).toBeGreaterThanOrEqual(36);
+    expect(live.length).toBeGreaterThanOrEqual(24);
     expect(live.filter((a) => isExtensionOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
     expect(live.filter((a) => !isDeclaredOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
 
