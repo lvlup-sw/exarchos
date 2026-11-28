@@ -35,8 +35,7 @@ const HEADER = `# .exarchos.yml — Exarchos project configuration.
 const INVARIANTS_STANZA = `
 # Architectural invariants (opt-in). Authoring guide:
 # docs/guides/authoring-invariants.md. After uncommenting, validate with
-# \`exarchos doctor\` (invariants-catalog check) and inspect the resolved
-# catalog with the \`invariants_effective\` view.
+# \`exarchos doctor\` (invariants-catalog check).
 # invariants:
 #   # Register catalog files to load (paths relative to this file). A catalog
 #   # surfaces at /ideate and the check_invariant_conformance gate ONLY when it
