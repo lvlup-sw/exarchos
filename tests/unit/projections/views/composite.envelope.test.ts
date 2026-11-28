@@ -16,29 +16,16 @@ vi.mock('../../../../src/projections/views/tools.js', async (importOriginal) => 
     handleViewPipeline: vi.fn().mockResolvedValue({ success: true, data: { workflows: [], total: 0 } }),
     handleViewTasks: vi.fn().mockResolvedValue({ success: true, data: [] }),
     handleViewWorkflowStatus: vi.fn().mockResolvedValue({ success: true, data: { phase: 'ideate' } }),
-    handleViewTeamPerformance: vi.fn().mockResolvedValue({ success: true, data: { teammates: {}, modules: {}, teamSizing: { avgTasksPerTeammate: 0, dataPoints: 0 } } }),
     handleViewDelegationTimeline: vi.fn().mockResolvedValue({ success: true, data: { featureId: '', tasks: [], bottleneck: null } }),
     handleViewDelegationReadiness: vi.fn().mockResolvedValue({ success: true, data: { ready: false, blockers: [] } }),
-    handleViewCodeQuality: vi.fn().mockResolvedValue({ success: true, data: { skills: {}, gates: {}, regressions: [], benchmarks: [] } }),
-    handleViewQualityHints: vi.fn().mockResolvedValue({ success: true, data: { hints: [], generatedAt: '2024-01-01T00:00:00.000Z' } }),
-    handleViewEvalResults: vi.fn().mockResolvedValue({ success: true, data: { skills: {}, runs: [], regressions: [] } }),
-    handleViewQualityCorrelation: vi.fn().mockResolvedValue({ success: true, data: { skills: {} } }),
-    handleViewSessionProvenance: vi.fn().mockResolvedValue({ success: true, data: { sessionId: 'sess-1' } }),
-    handleViewQualityAttribution: vi.fn().mockResolvedValue({ success: true, data: { dimension: 'skill', entries: [], totalExecutions: 0 } }),
     handleViewSynthesisReadiness: vi.fn().mockResolvedValue({ success: true, data: { ready: false, blockers: [] } }),
     handleViewShepherdStatus: vi.fn().mockResolvedValue({ success: true, data: { overallStatus: 'unknown', prs: [], iteration: 0, maxIterations: 5 } }),
-    handleViewProvenance: vi.fn().mockResolvedValue({ success: true, data: { featureId: '', requirements: [], coverage: 0, orphanTasks: [] } }),
-    handleViewConvergence: vi.fn().mockResolvedValue({ success: true, data: { workflows: [] } }),
   };
 });
 
 vi.mock('../../../../src/verbs/stack/tools.js', () => ({
   handleStackStatus: vi.fn().mockResolvedValue({ success: true, data: [] }),
   handleStackPlace: vi.fn().mockResolvedValue({ success: true, data: { streamId: 's1', sequence: 1, type: 'stack.position-filled' } }),
-}));
-
-vi.mock('../../../../src/projections/telemetry/tools.js', () => ({
-  handleViewTelemetry: vi.fn().mockResolvedValue({ success: true, data: { session: { totalInvocations: 5 }, tools: [], hints: [] } }),
 }));
 
 vi.mock('../../../../src/describe/handler.js', () => ({
