@@ -21,9 +21,9 @@ Tests use `Method_Scenario_Outcome` format:
 
 ## The Probe Command of Declared Tests
 
-`spec_coverage_check` runs each test file that the plan declares with the probe
-command, one file at a time, and each run must pass. The probe selects its command
-in this order:
+The verification profile resolves the probe command of the test files that the
+plan declares. Run each declared file with it, one file at a time, and each run
+must pass. The probe selects its command in this order:
 
 1. When `.exarchos.yml` sets `verification.tests.probe`, the probe runs its `command`.
 2. When `package.json` has a `test:files` script, the probe runs

@@ -4,14 +4,14 @@ How to address common issues found during shepherd assessment.
 
 ## Decision: Fix Directly vs. Delegate
 
-The `classify_review_items` orchestrate action owns this decision.
-Pass it the action items that you built from your own reads in Step 1 of
-the shepherd loop, and consume the `recommendation` field on each returned
-group:
+Group the action items that you built from your own reads in Step 1 of the
+shepherd loop by file. Then apply the first rule that matches each group:
 
-- `direct` — handle inline in the shepherd loop
-- `delegate-fixer` — spawn the fixer subagent (batched / HIGH severity)
-- `delegate-scaffolder` — cheap scaffolder dispatch for doc nits
+- `delegate-scaffolder` — every item is LOW severity, and one item is a doc
+  nit. Dispatch the cheap scaffolder.
+- `delegate-fixer` — the group has a HIGH item, or more than one item on the
+  file. Spawn the fixer subagent, so that one fixer reads the file once.
+- `direct` — one item that is not HIGH. Fix it inline in the shepherd loop.
 
 Test changes still warrant inline handling regardless of recommendation —
 keep the TDD cycle tight rather than delegating test edits.
