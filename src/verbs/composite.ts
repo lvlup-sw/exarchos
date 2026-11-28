@@ -9,58 +9,26 @@ import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import type { EventType } from '../events/schemas.js';
 import type { EventStore } from '../events/store.js';
 import { handleDescribe } from '../describe/handler.js';
-import { handleRunbook } from '../runbooks/handler.js';
 import { INTERNAL_STEPS, TOOL_REGISTRY, isInternalStep, type ToolAction } from '../registry.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 import { orchestrateLogger } from '../logger.js';
 
 const orchestrateActions = TOOL_REGISTRY.find(t => t.name === 'exarchos_orchestrate')!.actions;
 
-import {
-  handleTaskClaim,
-  handleTaskComplete,
-  handleTaskFail,
-} from './tasks/tools.js';
-import { handleReviewTriage } from '../review/tools.js';
-import { handlePrepareDelegation } from './team/prepare-delegation.js';
-import { handlePrepareSynthesis } from './team/prepare-synthesis.js';
 import { handleContractDrift } from './gates/contract-drift-handler.js';
 import { handleMockBoundary } from './gates/mock-boundary-handler.js';
 import { handleStaticAnalysis } from './gates/static-analysis.js';
 import { handleCheckIntegrationSuite } from './gates/check-integration-suite.js';
 import { handleSecurityScan } from './gates/security-scan.js';
 import { handleReviewVerdict } from './review/review-verdict.js';
-import { handleAgentSpec } from '../runtime/agents/handler.js';
-import { handleExtractTask } from './tasks/extract-task.js';
-import { handleSelectDebugTrack } from './review/select-debug-track.js';
-import { handleInvestigationTimer } from './review/investigation-timer.js';
-import { handleAssessRefactorScope } from './gates/assess-refactor-scope.js';
-import { handleExtractFixTasks } from './tasks/extract-fix-tasks.js';
-import { handleReconcileState } from './reconcile-state.js';
-import { handlePrepareReview } from './team/prepare-review.js';
-import { handleDiscoverBridge } from './tasks/discover-bridge.js';
 import { handleCheckInvariantConformance } from './gates/check-invariant-conformance.js';
-import { handlePruneStaleWorkflows } from './team/prune-stale-workflows.js';
-import { handleRequestSynthesize } from './team/request-synthesize.js';
-import { handleFinalizeOneshot } from './tasks/finalize-oneshot.js';
 import { handleDoctor } from './doctor/index.js';
 import { handleOnboard } from './onboard/index.js';
-import { handleStackPlace } from './stack/tools.js';
-import {
-  handleCutoverDecide,
-  handleCutoverReadiness,
-} from './gates/cutover-readiness.js';
-import { handleScaffold } from './invariants/scaffold.js';
-import type { HandleScaffoldArgs } from './invariants/scaffold.js';
-import { handleAdd } from './invariants/add.js';
-import { handleAmend } from './invariants/amend.js';
-import type { HandleAmendArgs } from './invariants/amend.js';
-import type { HandleAddArgs } from './invariants/add.js';
-import { realScaffoldDeps } from './invariants/fs-deps.js';
 import { withGateSeverity, type GateSeverityDescriptor } from './gates/gate-severity.js';
 import { resolveWorkflowState } from './resolve-state.js';
 import { TASK_COMPLETION } from '../runbooks/definitions.js';
-import { handleExecuteIntent, productionExecuteDeps, derivedLeafOperationId } from './execute/executor.js';
+import { productionExecuteDeps, derivedLeafOperationId } from './execute/executor.js';
+import { handleTaskComplete } from './tasks/tools.js';
 import { handlePrepare } from './prepare/handler.js';
 import { handleReadPreparedCapsule } from './prepare/read-prepared-capsule.js';
 import { handleSettle } from './settle/handler.js';
@@ -81,31 +49,6 @@ function withoutPrivateTerms(args: Record<string, unknown>): Record<string, unkn
 /** The handler `inner` with a caller copy of the retired verifier terms removed from the args. */
 function privateTermsRemoved(inner: ActionHandler): ActionHandler {
   return (args, stateDir, ctx) => inner(withoutPrivateTerms(args), stateDir, ctx);
-}
-
-/** Wraps a typed handler as an ActionHandler. The handler reads the args as its own type. */
-function adapt<T>(handler: (args: T, stateDir: string) => Promise<ToolResult>): ActionHandler {
-  return (args, stateDir) => handler(args as unknown as T, stateDir);
-}
-
-/** Wraps a typed handler that takes only args (no stateDir) and can be sync or async. */
-function adaptArgs<T>(handler: (args: T) => ToolResult | Promise<ToolResult>): ActionHandler {
-  return async (args) => handler(args as unknown as T);
-}
-
-/** Wraps a typed handler that receives (args, stateDir, ctx?). */
-function adaptWithCtx<T>(
-  handler: (args: T, stateDir: string, ctx?: DispatchContext) => Promise<ToolResult>,
-): ActionHandler {
-  return async (args, stateDir, ctx) => handler(args as unknown as T, stateDir, ctx);
-}
-
-/** Wraps a typed handler that needs eventStore from DispatchContext injected into args. */
-function adaptArgsWithEventStore<T>(handler: (args: T) => ToolResult | Promise<ToolResult>): ActionHandler {
-  return async (args, _stateDir, ctx) => {
-    const enriched = ctx?.eventStore ? { ...args, eventStore: ctx.eventStore } : args;
-    return handler(enriched as unknown as T);
-  };
 }
 
 /**
@@ -129,7 +72,7 @@ function adaptWithEventStore<T>(
 /**
  * Like {@link adaptWithEventStore}, but it also copies `ctx.projectConfig` into the handler args.
  * An explicit `projectConfig` in the args, such as from a test, wins.
- * It serves a handler that needs both the event store and the resolved config, such as `prepare_synthesis`.
+ * It serves a handler that needs both the event store and the resolved config, such as the review verdict step.
  */
 function adaptWithEventStoreAndConfig<T>(
   handler: (args: T, stateDir: string, eventStore: EventStore) => Promise<ToolResult>,
@@ -277,34 +220,6 @@ function withSeverityOfEachGate(
 }
 
 /**
- * Like {@link adaptWithEventStore}, but the `eventStore` argument is optional, and the adapter does not throw without it.
- * The handlers can serve a dispatch with no event store.
- * For example, `select_debug_track` and `investigation_timer` resolve state from `stateFile`, or from `featureId` with the event store.
- */
-function adaptWithOptionalEventStore<T>(
-  handler: (args: T, stateDir: string, eventStore?: EventStore) => Promise<ToolResult>,
-): ActionHandler {
-  return async (args, stateDir, ctx) => handler(args as unknown as T, stateDir, ctx?.eventStore);
-}
-
-/**
- * Wraps a handler that takes one args object, and adds `stateDir` and `ctx.eventStore` to that object.
- * An example is `handleFinalizeOneshot`, whose `FinalizeOneshotArgs` holds both fields.
- */
-function adaptArgsWithStateDirAndEventStore<T>(
-  handler: (args: T) => ToolResult | Promise<ToolResult>,
-): ActionHandler {
-  return async (args, stateDir, ctx) => {
-    const enriched = {
-      ...args,
-      stateDir,
-      ...(ctx?.eventStore ? { eventStore: ctx.eventStore } : {}),
-    };
-    return handler(enriched as unknown as T);
-  };
-}
-
-/**
  * The tool that owns `ACTION_HANDLERS`.
  * The executor uses it to refuse a leaf whose tool differs from this owner. It does not assume that every key belongs to `exarchos_orchestrate`.
  */
@@ -313,7 +228,7 @@ const ACTION_HANDLERS_TOOL = 'exarchos_orchestrate';
 /**
  * The routing table and the segment table. The bounded action executor calls a compiled leaf through the same entry that this composite routes to.
  * A second copy of the mapping can drift from the registry, so this table is the only copy.
- * The executor gets the table as an argument from the `execute_intent` entry and does not import it, so the modules form no runtime import cycle.
+ * The executor gets the table as an argument from the `settle` entry and does not import it, so the modules form no runtime import cycle.
  *
  * It also holds the handlers of the internal steps, which settle runs as leaves. Dispatch validates each action against the registry, and the adapters refuse a retired name first.
  * So only an in-process caller of this router reaches an internal step.
@@ -322,7 +237,6 @@ const ACTION_HANDLERS_TOOL = 'exarchos_orchestrate';
  * Thus a direct call and a compiled leaf get one severity. The literal keeps its typed form, because the route scanner and the handler-throw rule read it.
  */
 export const ACTION_HANDLERS: Readonly<Record<string, ActionHandler>> = {
-  task_claim: adaptWithEventStore(handleTaskClaim),
   task_complete: async (args, stateDir, ctx) => {
     if (ctx === undefined) throw new Error('Task completion requires dispatch context');
     const refusal = coordinateRefusal(args, ctx, true);
@@ -343,10 +257,6 @@ export const ACTION_HANDLERS: Readonly<Record<string, ActionHandler>> = {
     return adaptWithEventStore((typedArgs: Parameters<typeof handleTaskComplete>[0], dir, store) =>
       handleTaskComplete(typedArgs, dir, store, ctx.treeObserver, authority))(args, stateDir, ctx);
   },
-  task_fail: adaptWithEventStore(handleTaskFail),
-  review_triage: adaptWithEventStore(handleReviewTriage),
-  prepare_delegation: adaptWithCtx(handlePrepareDelegation),
-  prepare_synthesis: privateTermsRemoved(adaptWithEventStoreAndConfig(handlePrepareSynthesis)),
   /** Verification-ladder gate. {@link adaptLadderGate} copies the dispatch config into the args, and the severity wrapper applies the severity. */
   check_contract_drift: adaptLadderGate(handleContractDrift, true),
   check_mock_boundary: adaptLadderGate(handleMockBoundary, true),
@@ -354,41 +264,7 @@ export const ACTION_HANDLERS: Readonly<Record<string, ActionHandler>> = {
   check_integration_suite: adaptLadderGate(handleCheckIntegrationSuite, true),
   check_security_scan: adaptWithEventStore(handleSecurityScan),
   check_review_verdict: adaptWithEventStoreAndConfig(handleReviewVerdict),
-  agent_spec: adapt(handleAgentSpec),
-  extract_task: adapt(handleExtractTask),
-  select_debug_track: adaptWithOptionalEventStore(handleSelectDebugTrack),
-  investigation_timer: adaptWithOptionalEventStore(handleInvestigationTimer),
-  assess_refactor_scope: adaptArgsWithEventStore(handleAssessRefactorScope),
-  extract_fix_tasks: adaptArgsWithStateDirAndEventStore(handleExtractFixTasks),
-  reconcile_state: adaptArgsWithEventStore(handleReconcileState),
-  prepare_review: adaptWithEventStore(handlePrepareReview),
-  discover_bridge: adaptWithOptionalEventStore(handleDiscoverBridge),
   check_invariant_conformance: adaptWithEventStore(handleCheckInvariantConformance),
-  /**
-   * `handlePruneStaleWorkflows` takes `(args, stateDir, ctx?, deps?)`, and `deps` defaults to `productionDeps(ctx)`.
-   * The router calls it with three arguments, so at runtime it is a complete `ActionHandler`. The fourth parameter is a test seam only.
-   * TypeScript rejects the extra parameter against the strict `ActionHandler` signature, so a cast bridges the two types.
-   */
-  prune_stale_workflows: handlePruneStaleWorkflows as ActionHandler,
-  request_synthesize: adaptArgsWithStateDirAndEventStore(handleRequestSynthesize),
-  finalize_oneshot: adaptArgsWithStateDirAndEventStore(handleFinalizeOneshot),
-  /** Records a stack position and appends `stack.position-filled`. Its registration names this tool as the effect provider. */
-  stack_place: adaptWithEventStore(handleStackPlace),
-  /**
-   * Cutover promotion: the read action. Its pair, `cutover_decide`, is the decision that an operator gates.
-   * Both handlers take `(args, stateDir, eventStore)`. The fourth parameter is a test seam, left at its default.
-   */
-  cutover_readiness: adaptWithEventStore(handleCutoverReadiness),
-  cutover_decide: adaptWithEventStore(handleCutoverDecide),
-  /**
-   * The bounded action executor. `handleExecuteIntent` requires a `DispatchContext`, because it re-enters admission and the store for each leaf.
-   * The entry hands the table in, because an import of it from the executor makes a runtime cycle through the dispatch core.
-   * The closure reads `ACTION_HANDLERS` only at call time, after the gate entries are wrapped, so the self-reference is safe.
-   */
-  execute_intent: async (args, stateDir, ctx) => {
-    if (!ctx) throw new Error('DispatchContext required for execute_intent');
-    return handleExecuteIntent(args, stateDir, ctx, productionExecuteDeps(ACTION_HANDLERS, ACTION_HANDLERS_TOOL));
-  },
   /**
    * The settlement endpoint. It needs a real `DispatchContext`, because it reads the operation claim and commits through the store.
    * A settled batch runs the task-completion segment of each accepted task through the executor, so the entry also hands in the table.
@@ -416,150 +292,11 @@ Object.assign(ACTION_HANDLERS, withSeverityOfEachGate(ACTION_HANDLERS));
 export const ACTION_HANDLER_KEYS: readonly string[] = Object.keys(ACTION_HANDLERS);
 
 /**
- * Guard-clause validation for the fields that `invariants_scaffold`, `invariants_add`, and `invariants_amend` share.
- * It returns an `INVALID_INPUT` result for the first bad field, or `null`. It runs before the unchecked `rest.*` casts reach a handler.
- * When present, `repoRoot`, `path`, `catalog`, and `id` must be strings, `tier` must be `'dev'` or `'user'`, and `allowReservedTier` must be a boolean.
- */
-function validateInvariantsCommonArgs(
-  rest: Record<string, unknown>,
-): ToolResult | null {
-  const stringFields: ReadonlyArray<'repoRoot' | 'path' | 'catalog' | 'id'> = [
-    'repoRoot',
-    'path',
-    'catalog',
-    'id',
-  ];
-  for (const field of stringFields) {
-    if (rest[field] !== undefined && typeof rest[field] !== 'string') {
-      return {
-        success: false,
-        error: {
-          code: 'INVALID_INPUT',
-          message: `${field} must be a string when provided`,
-        },
-      };
-    }
-  }
-  if (
-    rest.tier !== undefined &&
-    rest.tier !== 'dev' &&
-    rest.tier !== 'user'
-  ) {
-    return {
-      success: false,
-      error: {
-        code: 'INVALID_INPUT',
-        message: "tier must be 'dev' or 'user' when provided",
-        expectedShape: { tier: "'dev' | 'user'" },
-      },
-    };
-  }
-  if (
-    rest.allowReservedTier !== undefined &&
-    typeof rest.allowReservedTier !== 'boolean'
-  ) {
-    return {
-      success: false,
-      error: {
-        code: 'INVALID_INPUT',
-        message: 'allowReservedTier must be a boolean when provided',
-        expectedShape: { allowReservedTier: 'boolean' },
-      },
-    };
-  }
-  return null;
-}
-
-/**
- * Guard-clause validation for `invariants_add`. It runs the common checks, then requires `entry` to be a plain object.
- * It returns an `INVALID_INPUT` result, or `null`.
- */
-function validateInvariantsAddArgs(
-  rest: Record<string, unknown>,
-): ToolResult | null {
-  const common = validateInvariantsCommonArgs(rest);
-  if (common) return common;
-  if (
-    rest.entry === undefined ||
-    rest.entry === null ||
-    typeof rest.entry !== 'object' ||
-    Array.isArray(rest.entry)
-  ) {
-    return {
-      success: false,
-      error: {
-        code: 'INVALID_INPUT',
-        message: 'entry must be an object describing the invariant to add',
-        expectedShape: { entry: { dimension: 'string', summary: 'string' } },
-      },
-    };
-  }
-  return null;
-}
-
-/**
- * Guard-clause validation for `invariants_amend`. It runs the common checks, then requires `id` and a plain-object `patch`.
- * `id` is required here, because it names the entry to correct. For `invariants_add`, `id` is an optional override.
- * It builds the handler args from the narrowed values, so the call site needs no `as` cast.
- */
-function validateInvariantsAmendArgs(
-  rest: Record<string, unknown>,
-): { ok: false; result: ToolResult } | { ok: true; args: HandleAmendArgs } {
-  const common = validateInvariantsCommonArgs(rest);
-  if (common) return { ok: false, result: common };
-
-  const { id, patch, repoRoot, catalog, tier, dryRun, allowReservedTier } = rest;
-
-  if (typeof id !== 'string' || id.length === 0) {
-    return {
-      ok: false,
-      result: {
-        success: false,
-        error: {
-          code: 'INVALID_INPUT',
-          message:
-            'id is required and must name the existing invariant entry to amend',
-          expectedShape: { id: 'INV-17' },
-        },
-      },
-    };
-  }
-  if (patch === undefined || patch === null || typeof patch !== 'object' || Array.isArray(patch)) {
-    return {
-      ok: false,
-      result: {
-        success: false,
-        error: {
-          code: 'INVALID_INPUT',
-          message:
-            'patch must be an object naming the top-level entry fields to replace',
-          expectedShape: { patch: { summary: 'the corrected summary text' } },
-        },
-      },
-    };
-  }
-
-  return {
-    ok: true,
-    args: {
-      repoRoot: typeof repoRoot === 'string' ? repoRoot : process.cwd(),
-      id,
-      patch: { ...patch },
-      ...(typeof catalog === 'string' ? { catalog } : {}),
-      ...(tier === 'dev' || tier === 'user' ? { tier } : {}),
-      dryRun: dryRun === undefined ? true : Boolean(dryRun),
-      ...(typeof allowReservedTier === 'boolean' ? { allowReservedTier } : {}),
-    },
-  };
-}
-
-/**
  * Routes the `action` field to its handler and strips `action` from the forwarded args.
  * It wraps a handler result in the HATEOAS envelope through `envelopeWrap`. Sub-handlers return a raw `ToolResult` for internal callers.
  *
  * Some actions have their own branch, because they need the full `DispatchContext`, the action list, or no `stateDir`.
  * A branch action needs both a registry entry and a branch here. Without the branch, it returns `UNKNOWN_ACTION`.
- * The `invariants_*` branches validate their args before the handler gets them.
  *
  * The `no-handler-throw` rule reads these `if (action === '<verb>')` branches to find the handlers that are not in `ACTION_HANDLERS`.
  * It reports a branch shape that it cannot read.
@@ -595,71 +332,13 @@ export async function handleOrchestrate(
     return envelopeWrap(await handleOnboard(rest as Parameters<typeof handleOnboard>[0], ctx), startedAt);
   }
 
-  if (action === 'invariants_scaffold') {
-    const invalid = validateInvariantsCommonArgs(rest);
-    if (invalid) return envelopeWrap(invalid, startedAt);
-    const scaffoldArgs: HandleScaffoldArgs = {
-      repoRoot: typeof rest.repoRoot === 'string' ? rest.repoRoot : process.cwd(),
-      path: rest.path as string | undefined,
-      tier: rest.tier as 'dev' | 'user' | undefined,
-      allowReservedTier: rest.allowReservedTier as boolean | undefined,
-    };
-    return envelopeWrap(await handleScaffold(scaffoldArgs, realScaffoldDeps()), startedAt);
-  }
-
-  if (action === 'invariants_add') {
-    const invalid = validateInvariantsAddArgs(rest);
-    if (invalid) return envelopeWrap(invalid, startedAt);
-    const addArgs: HandleAddArgs = {
-      repoRoot: typeof rest.repoRoot === 'string' ? rest.repoRoot : process.cwd(),
-      entry: rest.entry as Record<string, unknown>,
-      catalog: rest.catalog as string | undefined,
-      tier: rest.tier as 'dev' | 'user' | undefined,
-      id: rest.id as string | undefined,
-      dryRun: rest.dryRun === undefined ? true : Boolean(rest.dryRun),
-      allowReservedTier: rest.allowReservedTier as boolean | undefined,
-    };
-    return envelopeWrap(await handleAdd(addArgs, ctx, realScaffoldDeps()), startedAt);
-  }
-
-  if (action === 'invariants_amend') {
-    const validated = validateInvariantsAmendArgs(rest);
-    if (!validated.ok) return envelopeWrap(validated.result, startedAt);
-    return envelopeWrap(
-      await handleAmend(validated.args, ctx, realScaffoldDeps()),
-      startedAt,
-    );
-  }
-
-  if (action === 'runbook') {
-    if (rest.phase !== undefined && typeof rest.phase !== 'string') {
-      return {
-        success: false,
-        error: {
-          code: 'INVALID_INPUT',
-          message: 'runbook phase must be a string if provided',
-        },
-      };
-    }
-    if (rest.id !== undefined && typeof rest.id !== 'string') {
-      return {
-        success: false,
-        error: {
-          code: 'INVALID_INPUT',
-          message: 'runbook id must be a string if provided',
-        },
-      };
-    }
-    return envelopeWrap(await handleRunbook(rest as { phase?: string; id?: string }), startedAt);
-  }
-
   const handler = typeof action === 'string' ? ACTION_HANDLERS[action] : undefined;
   if (!handler) {
     return {
       success: false,
       error: {
         code: 'UNKNOWN_ACTION',
-        message: `Unknown orchestrate action '${String(action)}'. Valid actions: ${Object.keys(ACTION_HANDLERS).filter((name) => !isInternalStep(name)).join(', ')}, describe, runbook, doctor, onboard, invariants_scaffold, invariants_add, invariants_amend`,
+        message: `Unknown orchestrate action '${String(action)}'. Valid actions: ${Object.keys(ACTION_HANDLERS).filter((name) => !isInternalStep(name)).join(', ')}, describe, doctor, onboard`,
       },
     };
   }

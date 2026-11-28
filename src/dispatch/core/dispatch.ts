@@ -277,17 +277,7 @@ export const READ_ONLY_ACTIONS = {
    * Most actions that append events or change state are absent. `doctor` is absent, because its
    * handler appends an event on each call.
    */
-  exarchos_orchestrate: [
-    'describe',
-    'runbook',
-    'read_prepared_capsule',
-    'agent_spec',
-    'extract_task',
-    'select_debug_track',
-    'investigation_timer',
-    'assess_refactor_scope',
-    'prepare_review',
-  ],
+  exarchos_orchestrate: ['describe', 'read_prepared_capsule'],
   exarchos_view: '*',
 } as const;
 
