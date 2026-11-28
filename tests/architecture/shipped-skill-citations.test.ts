@@ -32,8 +32,11 @@ const ALIASES_ROOT = 'rendered/command-aliases';
 /** A citation of a skill path. The path starts with a skill name, so a placeholder such as `<name>` is not a citation. */
 const CITATION = /@skills\/([A-Za-z0-9_][A-Za-z0-9._/-]*)/g;
 
-/** The fewest runtime trees, shipped files and citations that the live check must read. A smaller count means a broken scan. */
-const FLOOR = { runtimes: 6, files: 220, citations: 400 } as const;
+/**
+ * The fewest runtime trees, shipped files and citations that the live check must read. A smaller count means a broken scan.
+ * The scan read 212 files and 264 citations after the checkpoint and prune skills were deleted and the workflow skills were rewritten.
+ */
+const FLOOR = { runtimes: 6, files: 205, citations: 250 } as const;
 
 /** A shipped file that an install of the runtime carries. */
 interface ShippedFile {

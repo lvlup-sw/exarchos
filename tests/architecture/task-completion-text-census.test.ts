@@ -34,8 +34,8 @@ const GUARD_MODULES: readonly string[] = ['src/workflow/guards.ts', 'src/workflo
 /** The fields of a guard reply that tell a caller what to write. */
 const REPLY_FIELDS: ReadonlySet<string> = new Set(['suggestedFix', 'expectedShape']);
 
-/** The census reads at least this many Markdown files. The content tree held 117 after the delivery skills spoke prepare and settle. */
-const MIN_CONTENT_FILES = 110;
+/** The census reads at least this many Markdown files. The content tree held 98 after every workflow skill spoke prepare and settle. */
+const MIN_CONTENT_FILES = 92;
 
 /** The census reads at least this many guard reply fields. The guard modules held 48 when this was written. */
 const MIN_GUARD_REPLIES = 40;
