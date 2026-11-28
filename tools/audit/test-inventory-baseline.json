@@ -7,7 +7,7 @@
     "testFiles": 1411,
     "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15789,
+    "cases": 15790,
     "dynamicTitles": 329,
     "unparseableFiles": 0
   },
@@ -64122,6 +64122,11 @@
         {
           "suite": "judgeSettlement — the outcome of each task from the facts and the runs",
           "name": "SettlementFactsOf_ARevisionAfterThePin_MakesTheBatchStale",
+          "dynamic": false
+        },
+        {
+          "suite": "judgeSettlement — the judged stages of a compiler 10 batch",
+          "name": "JudgeSettlement_TaskCorrectiveBatch_JudgesNoDocumentStage",
           "dynamic": false
         },
         {
