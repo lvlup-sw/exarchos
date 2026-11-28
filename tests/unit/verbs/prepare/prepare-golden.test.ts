@@ -108,6 +108,7 @@ const CATALOG: readonly CatalogInvariant[] = listAt(INPUTS.catalog, 'inputs.cata
  * the claim key and the bundle reference, and the definition gains the `exarchos` key. The compiler name moves twice.
  * The retirement of the source-revert kill probe drops `test-adequacy` from the evidence kinds and from the two pattern texts.
  * The deletion of the merge-pending step drops it from the definition steps and transitions and from the non-goals.
+ * The deletion of the checkpoint skill moves the fix text of the two unresolved command reasons to `exarchos doctor`.
  */
 const NAMED_DELTA: readonly string[] = [
   '.capsule.contracts.evidenceKinds',
@@ -118,6 +119,8 @@ const NAMED_DELTA: readonly string[] = [
   '.capsule.provenance.compilerVersion',
   '.capsule.provenance.sources[0].digest',
   '.capsule.settlementContract',
+  '.capsule.settlementContract.verificationProfile.integration.command.reason',
+  '.capsule.settlementContract.verificationProfile.tests.probe.command.reason',
   '.capsuleDigest',
   '.definition',
   '.definition.steps',
