@@ -165,7 +165,7 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     const live = TOOL_REGISTRY.flatMap((t) =>
       t.actions.map((a) => ({ id: `${t.name}.${a.name}`, schema: a.outputSchema })),
     );
-    expect(live.length).toBeGreaterThan(40);
+    expect(live.length).toBeGreaterThanOrEqual(36);
     expect(live.filter((a) => isExtensionOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
     expect(live.filter((a) => !isDeclaredOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
 
@@ -467,7 +467,19 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'exarchos_orchestrate.verify_review_triage',
       'exarchos_orchestrate.verify_worktree',
       'exarchos_orchestrate.verify_worktree_baseline',
-    ]);
+      'exarchos_event.append',
+      'exarchos_event.batch_append',
+      'exarchos_event.query',
+      'exarchos_workflow.cancel',
+      'exarchos_workflow.checkpoint',
+      'exarchos_workflow.cleanup',
+      'exarchos_workflow.get',
+      'exarchos_workflow.init',
+      'exarchos_workflow.reconcile',
+      'exarchos_workflow.rehydrate',
+      'exarchos_workflow.transition',
+      'exarchos_workflow.update',
+    ].sort());
 
     const retirementShape = (entry: { owner: string; retiredAt: string }): boolean =>
       entry.owner.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(entry.retiredAt);

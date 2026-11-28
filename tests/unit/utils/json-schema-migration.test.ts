@@ -30,19 +30,19 @@ describe('EmittedSchemas_Use2020_12ForAllCallSites_PerFile', () => {
     expect(workflowTool, 'workflow tool present in registry').toBeDefined();
 
     const result = await handleDescribe(
-      { actions: ['init'] },
+      { actions: ['feedback'] },
       workflowTool!.actions,
     );
     expect(result.success).toBe(true);
 
     const data = result.data as Record<string, Record<string, unknown>>;
-    const schema = data.init.schema as Record<string, unknown>;
+    const schema = data.feedback.schema as Record<string, unknown>;
     expect(schema).toBeDefined();
     expect(schema.$schema).toBe(JSON_SCHEMA_2020_12_URI);
   });
 
   it('adapters/schema-introspection.ts emits 2020-12 $schema via resolveSchemaRef (no explicit target)', () => {
-    const schema = resolveSchemaRef('workflow.init');
+    const schema = resolveSchemaRef('workflow.feedback');
     expect(schema.$schema).toBe(JSON_SCHEMA_2020_12_URI);
   });
 
