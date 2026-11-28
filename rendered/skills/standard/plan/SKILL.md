@@ -31,4 +31,4 @@ Read the completed file as raw bytes and retain its bare lowercase SHA-256 hex d
 
 Planning makes no Exarchos call. The approval of the file is a term of the first prepare.
 
-Give the coordinator the feature ID, absolute integration checkout, checkout-relative design reference, selected depth, and the approval decision and digest. For a new workflow also carry its type and integration base ref. A plan for a workflow other than `feature` states its track and synthesis policy in the workflow block of the plan (`references/spec-template.md`), so the handoff carries no separate track terms. The coordinator uses this handoff in the first `exarchos prepare` of the workflow.
+Give the coordinator the feature ID, absolute integration checkout, checkout-relative design reference, selected depth, and the approval decision and digest. For a new workflow also carry its type and integration base ref. A plan for a workflow other than `feature` states its track and synthesis policy in the workflow block of the plan (`references/spec-template.md`), so the handoff carries no separate track terms. The coordinator uses this handoff in the first prepare of the workflow.
