@@ -1233,6 +1233,17 @@ decisions:
     rationale: "C2 and C5 remove the views as a surface, not the data. #2218 keeps eight to twelve commands. The pipeline, delegation-readiness and wait views read the phase machine and next_actions, so they leave before slices 10 and 11."
     status: "Built on twoverb/s9-workflow-views. The #2220 row 'Views and their projections (C2, C5)' is built. INV-10 references the event schemas in place of the deleted liveness registry. The shared describe action of exarchos_view keeps its vacuity waiver, because it is a kept action and a real output schema is a schema change, not a deletion."
 
+  - date: "2026-11-27"
+    source: "lead recommendation, 2026-11-27, pending Reed's review"
+    decision: >-
+      R17 removes next_actions from the live tool envelope and removes the rehydration projection.
+      The prepare receipt keeps the typed detail read. The settle receipt keeps its bundle references.
+      Historical event and bundle bytes stay readable as data. Export reads the event rows and verifies
+      each named settlement bundle digest before adding its original bytes to the archive.
+      The prefix fingerprint and prose gates stay in CI. The fingerprint checks the live envelope and
+      workflow tool description. The prose gate checks the authored rehydrate skill.
+    status: "Built on twoverb/s10-next-actions. The next_actions part of #2220 is built. The slice 4 protocol guard checks canonical skills for the retired recipe."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
