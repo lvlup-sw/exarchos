@@ -22,6 +22,7 @@ import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identi
 import { findLocalDepcruise } from '../../../src/config/boundary-adapters.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type FixtureFiles } from '../../helpers/scoped-repository.js';
+import { seedWorkflowStart } from '../../helpers/seed-workflow.js';
 
 vi.mock('../../../src/registry.js', async (importOriginal) =>
   (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -157,7 +158,7 @@ beforeAll(async () => {
   harness = await createPublicRootHarness({
     overrides: { callerIdentity: deriveLocalOperatorIdentity('gov-boundary-leg') },
   });
-  await harness.runAction('exarchos_workflow', 'init', { featureId: FEATURE_ID, workflowType: 'feature' });
+  await seedWorkflowStart(harness.eventStore, FEATURE_ID, { workflowType: 'feature', stateDir: harness.stateDir });
 }, 120_000);
 
 afterAll(async () => {

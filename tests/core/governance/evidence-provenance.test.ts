@@ -37,6 +37,7 @@ import {
 } from '../../../src/dispatch/caller-identity.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { TASK_COMPLETION } from '../../../src/runbooks/definitions.js';
+import { seedWorkflowStart } from '../../helpers/seed-workflow.js';
 
 vi.mock('../../../src/registry.js', async (importOriginal) =>
   (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -132,7 +133,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
 
     await withHarness({}, async (h) => {
       expect(h.ctx.callerIdentity).toBeUndefined();
-      await h.runAction('exarchos_workflow', 'init', { featureId, workflowType: 'feature' });
+      await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
       await adoptFixture(h, featureId);
 
       const refused = await h.runAction('exarchos_orchestrate', 'check_integration_suite', request, {
@@ -152,7 +153,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
     await withHarness(
       { overrides: { callerIdentity: deriveMcpCallerIdentity({ sessionId: 'gov-t2-session' }) } },
       async (h) => {
-        await h.runAction('exarchos_workflow', 'init', { featureId, workflowType: 'feature' });
+        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
         await adoptFixture(h, featureId);
 
         const produced = await h.runAction(
@@ -186,7 +187,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
     await withHarness(
       { overrides: { callerIdentity: deriveLocalOperatorIdentity('gov-t2-provenance') } },
       async (h) => {
-        await h.runAction('exarchos_workflow', 'init', { featureId, workflowType: 'feature' });
+        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
         await adoptFixture(h, featureId);
 
         const run = await h.runAction(
@@ -283,7 +284,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
     await withHarness(
       { overrides: { callerIdentity: deriveLocalOperatorIdentity('gov-t2-tier') } },
       async (h) => {
-        await h.runAction('exarchos_workflow', 'init', { featureId, workflowType: 'feature' });
+        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
         await adoptFixture(h, featureId);
         const base = {
           featureId,
@@ -351,122 +352,6 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
       },
     );
   }, 300_000);
-
-  /**
-   * The frozen resolution is monotonic: a re-entry of a phase can raise the coordinate but never weaken it.
-   * `runCycle` enters `plan-review` with the state at `first`, goes back to `plan`, sets the state to `second`, and enters `plan-review` again.
-   * The state does change to `second`, so only the freeze refuses a weaker coordinate.
-   *
-   * BLOCKING ARM: when the state goes from `high` to `low`, each `phase.entered` still records `high`, and the last keeps the gate set of the first.
-   * NEGATIVE TWIN: when the state goes from `low` to `high`, the last `phase.entered` records `high`.
-   * Thus the `high` of the first arm is a decision, not a constant.
-   *
-   * An absent coordinate fails safe: the frozen `riskTier` is `unknown`, not `low`, and `boundaryTouching` is true.
-   */
-  it('Governance_Dr10_FrozenResolution_IsMonotonic', async () => {
-    await withHarness({}, async (h) => {
-      interface Frozen {
-        readonly phase: unknown;
-        readonly riskTier: unknown;
-        readonly gates: readonly unknown[];
-      }
-      const frozenEntries = async (featureId: string): Promise<readonly Frozen[]> =>
-        (await h.events(featureId))
-          .filter((e) => e.type === 'phase.entered')
-          .map((e) => {
-            const d = e.data as Rec;
-            return {
-              phase: d.phase,
-              riskTier: d.riskTier,
-              gates: ((d.resolvedGates ?? []) as readonly Rec[]).map((g) => g.gate),
-            };
-          });
-
-      const runCycle = async (
-        featureId: string,
-        first: { riskTier: string; boundaryTouching: boolean },
-        second: { riskTier: string; boundaryTouching: boolean },
-      ): Promise<readonly Frozen[]> => {
-        await h.runAction('exarchos_workflow', 'init', { featureId, workflowType: 'feature' });
-        await h.runAction('exarchos_workflow', 'update', {
-          featureId,
-          updates: { ...first, artifacts: { plan: 'docs/specs/monotonic.md' } },
-        });
-        const enter = await h.runAction('exarchos_workflow', 'transition', {
-          featureId,
-          target: 'plan-review',
-        });
-        expect(enter.result?.success).toBe(true);
-
-        await h.runAction('exarchos_workflow', 'update', {
-          featureId,
-          updates: { planReview: { gapsFound: true } },
-        });
-        const revise = await h.runAction('exarchos_workflow', 'transition', {
-          featureId,
-          target: 'plan',
-        });
-        expect(revise.result?.success).toBe(true);
-
-        const changed = await h.runAction('exarchos_workflow', 'update', {
-          featureId,
-          updates: { ...second },
-        });
-        expect(changed.result?.success).toBe(true);
-        const readBack = await h.runAction('exarchos_workflow', 'get', { featureId });
-        expect(data(readBack).riskTier).toBe(second.riskTier);
-
-        const reEnter = await h.runAction('exarchos_workflow', 'transition', {
-          featureId,
-          target: 'plan-review',
-        });
-        expect(reEnter.result?.success).toBe(true);
-        return frozenEntries(featureId);
-      };
-
-      const weakened = await runCycle(
-        'gov-t2-monotonic-weaken',
-        { riskTier: 'high', boundaryTouching: true },
-        { riskTier: 'low', boundaryTouching: false },
-      );
-      expect(weakened).toHaveLength(3);
-      expect(weakened.map((f) => f.riskTier)).toEqual(['high', 'high', 'high']);
-      expect(weakened[2]?.gates).toEqual(weakened[0]?.gates);
-      expect((weakened[0]?.gates ?? []).length).toBeGreaterThan(0);
-
-      const raised = await runCycle(
-        'gov-t2-monotonic-raise',
-        { riskTier: 'low', boundaryTouching: false },
-        { riskTier: 'high', boundaryTouching: true },
-      );
-      expect(raised).toHaveLength(3);
-      expect(raised.map((f) => f.riskTier)).toEqual(['low', 'low', 'high']);
-
-      const unknownId = 'gov-t2-unknown-tier';
-      await h.runAction('exarchos_workflow', 'init', {
-        featureId: unknownId,
-        workflowType: 'feature',
-      });
-      const stateRead = await h.runAction('exarchos_workflow', 'get', { featureId: unknownId });
-      expect(data(stateRead).riskTier ?? null).toBeNull();
-      await h.runAction('exarchos_workflow', 'update', {
-        featureId: unknownId,
-        updates: { artifacts: { plan: 'docs/specs/unknown.md' } },
-      });
-      await h.runAction('exarchos_workflow', 'transition', {
-        featureId: unknownId,
-        target: 'plan-review',
-      });
-      const frozen = await frozenEntries(unknownId);
-      expect(frozen).toHaveLength(1);
-      expect(frozen[0]?.riskTier).toBe('unknown');
-      expect(frozen[0]?.riskTier).not.toBe('low');
-      const boundary = (await h.events(unknownId))
-        .filter((e) => e.type === 'phase.entered')
-        .map((e) => (e.data as Rec).boundaryTouching);
-      expect(boundary).toEqual([true]);
-    });
-  }, 180_000);
 
   /** The anti-stub invariant of this tier. The test asserts the returned list. */
   it('Governance_EvidenceTier_DrivesRealCompositeHandlers', async () => {

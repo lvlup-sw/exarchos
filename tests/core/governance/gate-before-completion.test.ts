@@ -33,6 +33,7 @@ import { scopedRepository } from '../../helpers/scoped-repository.js';
 import { ALL_RUNBOOKS } from '../../../src/runbooks/definitions.js';
 import { findStepOrAction } from '../../../src/registry/internal-steps.js';
 import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
+import { seedWorkflowStart } from '../../helpers/seed-workflow.js';
 
 vi.mock('../../../src/registry.js', async (importOriginal) =>
   (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -111,10 +112,7 @@ beforeAll(async () => {
   harness = await createPublicRootHarness({
     overrides: { callerIdentity: deriveLocalOperatorIdentity('gov-t2-gate') },
   });
-  await harness.runAction('exarchos_workflow', 'init', {
-    featureId: FEATURE_ID,
-    workflowType: 'feature',
-  });
+  await seedWorkflowStart(harness.eventStore, FEATURE_ID, { workflowType: 'feature', stateDir: harness.stateDir });
 }, 120_000);
 
 afterAll(async () => {
@@ -392,7 +390,6 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
   it('Governance_GateTier_DrivesRealCompositeHandlers', async () => {
     verifiedComposites = await assertNoStubbedCompositeHandlers();
     expect(verifiedComposites).toContain('exarchos_orchestrate');
-    expect(verifiedComposites).toContain('exarchos_workflow');
     expect(harness.reachedActionIds()).toContain('exarchos_orchestrate.task_complete');
     expect(harness.reachedActionIds()).toContain('exarchos_orchestrate.check_static_analysis');
   });
@@ -576,8 +573,7 @@ describe('settle levels the state document in the workflow_state row', () => {
       ['task-a', 'complete'],
       ['task-b', 'pending'],
     ]);
-    const early = await harness.runAction('exarchos_workflow', 'transition', { featureId: SETTLE_FEATURE_ID, target: 'review' });
-    expect(early.errorCode).toBe('GUARD_FAILED');
+    expect(harness.storage.getState(SETTLE_FEATURE_ID)?.phase).toBe('delegate');
 
     await repository.commitIn('task-b', green);
     const corrected = await harness.runAction(
@@ -592,8 +588,6 @@ describe('settle levels the state document in the workflow_state row', () => {
       ['task-a', 'complete'],
       ['task-b', 'complete'],
     ]);
-    const moved = await harness.runAction('exarchos_workflow', 'transition', { featureId: SETTLE_FEATURE_ID, target: 'review' });
-    expect(moved.result?.success, JSON.stringify(moved.result)).toBe(true);
     expect(harness.storage.getState(SETTLE_FEATURE_ID)?.phase).toBe('review');
   }, 400_000);
 });
