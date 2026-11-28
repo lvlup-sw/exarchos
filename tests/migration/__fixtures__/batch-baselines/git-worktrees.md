@@ -159,12 +159,12 @@ When delegation skill spawns parallel tasks:
 3. Verify baseline tests
 4. Dispatch subagent with worktree path
 5. Track progress
-6. Land the accepted head commit of each settled task through the harness, one worktree at a time, in dependency order
+6. Land the head of each task on the integration ref through the harness, one worktree at a time, in dependency order, before the review and the settle
 7. Clean up each worktree after its accepted head has landed
 
 ## Landing Handoff
 
-The coordinator lands each settled worktree through its harness, as the delegate skill describes (`@skills/delegate/SKILL.md`, section "Worktree-Bearing Tasks"). From the integration worktree, on the integration branch and with an empty `git status --porcelain`, it lands the accepted head commit of the task with `git merge --ff-only <accepted head commit>`. It lands one worktree at a time, in dependency order, and it lands the accepted head, never a branch name. Before a landing is tried again, `git merge-base --is-ancestor <accepted head> <integration-branch>` exits 0 to skip the worktree or 1 to land it, and any other exit stops the landing. The normal landing makes no Exarchos call and appends no `merge.executed` row. Settle observes the landing by ancestry.
+The coordinator lands the head of each task through its harness, as the delegate skill describes (`@skills/delegate/SKILL.md`, section "Land each head on the integration ref"). It lands each head on `settlementContract.integration.ref` before the review and before the settle, because the critic and the synthesis boundary read the integration tip. It lands one head at a time, in dependency order, from the integration checkout with an empty `git status --porcelain`. Use a fast-forward or a merge commit, for example `git merge --no-edit <task branch>`. Never squash or rebase a head: the landed commit then holds no claimed head, and settlement keeps the boundary open. Before a landing is tried again, `git merge-base --is-ancestor <task head> <integration-branch>` exits 0 to skip the worktree or 1 to land it, and any other exit stops the landing. The landing makes no Exarchos call. Settle observes the landing by ancestry.
 
 Worktree cleanup (step 7 above) runs after `git merge-base --is-ancestor <accepted head> <integration-branch>` exits 0 for that worktree.
 

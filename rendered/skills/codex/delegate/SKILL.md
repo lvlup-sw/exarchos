@@ -235,6 +235,8 @@ Before the settle, land the head of each task on `settlementContract.integration
 git -C <integration checkout> merge --no-edit <task branch>
 ```
 
+Use a fast-forward or a merge commit. Never squash or rebase a head, because the landed commit then holds no claimed head. Before a landing is tried again, `git merge-base --is-ancestor <task head> <integration ref>` exits 0 to skip the task or 1 to land it, and any other exit stops the landing.
+
 Settlement checks that every accepted head is an ancestor of the integration tip. A head that did not land keeps the synthesis boundary open. Record the integration tip after the last landing: `git -C <integration checkout> rev-parse HEAD`. The reviewer reviews that tip.
 
 ---
