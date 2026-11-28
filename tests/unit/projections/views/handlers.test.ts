@@ -12,6 +12,10 @@ import {
   handleViewSynthesisReadiness,
 } from '../../../../src/projections/views/tools.js';
 import { EventStore } from '../../../../src/events/store.js';
+import {
+  mintDispatchContext,
+  runWithDispatchContext,
+} from '../../../../src/dispatch/dispatch-context.js';
 import { TOOL_REGISTRY } from '../../../../src/registry.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
@@ -167,7 +171,66 @@ describe('View Handlers', () => {
       expect(tasks).toHaveLength(1);
       expect(tasks[0].taskId).toBe('task-X');
     });
+
+    /**
+     * A call with no correlation args, inside a dispatch context for `cor-X`, takes `cor-X` as its
+     * correlation filter. Only the `cor-X` task shows, and the view scope is `correlation`.
+     */
+    it('handleViewDelegationTimeline_NoArgsInsideDispatch_DefaultsToCtxCorrelationId', async () => {
+      const streamId = 'ctx-timeline-wf';
+      await appendAssignedTask(streamId, 1, 'op-X', 'cor-X', 'task-X');
+      await appendAssignedTask(streamId, 2, 'op-Y', 'cor-Y', 'task-Y');
+
+      const ctx = mintDispatchContext({ correlationId: 'cor-X' });
+      const result = await runWithDispatchContext(ctx, () =>
+        handleViewDelegationTimeline({ workflowId: streamId }, tmpDir, store),
+      );
+
+      expect(result.success).toBe(true);
+      const data = result.data as { tasks: Array<{ taskId: string }>; scope: string; unscopedTotal: number };
+      expect(data.tasks.map((t) => t.taskId)).toEqual(['task-X']);
+      expect(data.scope).toBe('correlation');
+      expect(data.unscopedTotal).toBe(2);
+    });
+
+    /**
+     * An explicit correlation arg replaces the `correlationId` of the context. The `op-explicit-z`
+     * task carries `cor-Z` and shows. The `cor-X` task of the context does not show.
+     */
+    it('handleViewDelegationTimeline_ExplicitOperationIdInsideDispatch_DoesNotInheritCorrelation', async () => {
+      const streamId = 'ctx-explicit-timeline-wf';
+      await appendAssignedTask(streamId, 1, 'op-irrelevant', 'cor-X', 'task-X');
+      await appendAssignedTask(streamId, 2, 'op-explicit-z', 'cor-Z', 'task-Z');
+
+      const ctx = mintDispatchContext({ correlationId: 'cor-X' });
+      const result = await runWithDispatchContext(ctx, () =>
+        handleViewDelegationTimeline({ workflowId: streamId, operationId: 'op-explicit-z' }, tmpDir, store),
+      );
+
+      expect(result.success).toBe(true);
+      const data = result.data as { tasks: Array<{ taskId: string }> };
+      expect(data.tasks.map((t) => t.taskId)).toEqual(['task-Z']);
+    });
   });
+
+  async function appendAssignedTask(
+    streamId: string,
+    sequence: number,
+    operationId: string,
+    correlationId: string,
+    taskId: string,
+  ): Promise<void> {
+    await store.append(streamId, {
+      streamId,
+      sequence,
+      timestamp: new Date().toISOString(),
+      type: 'team.task.assigned',
+      operationId,
+      correlationId,
+      data: { taskId, teammateName: `worker-${taskId}`, worktreePath: `/tmp/wt-${taskId}`, modules: [] },
+      schemaVersion: '1.0',
+    });
+  }
 
   async function writeStateJson(
     dir: string,
