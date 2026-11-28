@@ -62,6 +62,7 @@ import { frozenFloorOf, mergeFloors, phaseMoveEvents, statedCoordinate } from '.
 import { phaseRowsOf } from '../../workflow/decide/rows.js';
 import { pinnedExtensionOf, transitionOptionsOf } from '../../workflow/decide/pinned.js';
 import { validateExtension } from '../../workflow/definitions/extension.js';
+import { stageKindOf } from '../../workflow/definitions/step-locator.js';
 import { allocatePhaseAttemptId, readPhaseAttemptId } from '../../workflow/phase-attempt-id.js';
 import {
   levelPhaseInStateDocument,
@@ -1896,14 +1897,19 @@ function isWalkableEdge(def: DecideDefinition, edge: DecideEdge, routes: boolean
 
 /**
  * True when a move from a step of the pinned stage path stays on that path.
- * The target is the next stage step, or a terminal step after the last stage. A step that is no stage gives false.
+ * The target is the next stage step. After the last stage, the target is a terminal step or a step that is no stage of the pinned definition.
+ * The locator ends the path before such a step. A source step that is no stage gives false.
  */
 function onPinnedPath(def: DecideDefinition, call: SettlementCall, from: string, to: string): boolean {
   const stages = call.inputs.capsule.graph.stages ?? [];
   const index = stages.findIndex(stage => stage.stepId === from);
   if (index < 0) return false;
   const next = stages[index + 1]?.stepId;
-  return next === undefined ? def.steps.some(step => step.stepId === to && step.isFinal) : to === next;
+  if (next !== undefined) return to === next;
+  if (def.steps.some(step => step.stepId === to && step.isFinal)) return true;
+  const extension = pinnedExtensionOf(call.pinnedDefinition);
+  return extension !== undefined && def.steps.some(step => step.stepId === to)
+    && stageKindOf({ ...call.pinnedDefinition, exarchos: extension }, to) === undefined;
 }
 
 /**

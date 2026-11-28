@@ -269,7 +269,8 @@ function specificity(node: EdgeConditionNode | undefined, presence: unknown): nu
  * Each step of the path is a stage. The walk adds the facts of each stage, then takes the one exit that admits under the facts.
  *
  * It never takes a fix-cycle exit, a revision exit or an exit to the cancel target. When more than one exit admits, the most specific exit wins.
- * The walk ends at a terminal step. A step that is no stage, an exit that no rule selects, or a repeated step gives no path.
+ * The walk ends at a terminal step, or before a later step that is no stage, as the compiler 9 locator does.
+ * A first step that is no stage, an exit that no rule selects, or a repeated step gives no path.
  */
 export function locateWorkflowStages(
   definition: ExarchosDefinition,
@@ -284,6 +285,7 @@ export function locateWorkflowStages(
   for (;;) {
     if (stages.some((stage) => stage.stepId === stepId)) return { ok: false, message: `The stage path repeats step '${stepId}'.` };
     const stage = stageKindOf(definition, stepId);
+    if (stage === undefined && stages.length > 0) return { ok: true, stages };
     if (stage === undefined) return { ok: false, message: `Step '${stepId}' is no stage of the '${definition.name}' definition.` };
     stages.push(stage);
     Object.assign(fields, stageFacts(stage));

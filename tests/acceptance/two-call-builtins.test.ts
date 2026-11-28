@@ -25,6 +25,7 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { runAsTrustedCaller } from '../../tools/test-helpers/trusted-context.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 import { task } from '../helpers/capsule/prepared-authority.js';
+import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
@@ -88,9 +89,10 @@ function recordText(tasks: readonly string[], workflow?: Record<string, unknown>
 }
 
 /** Prepare one typed plan of a case with the default compiler, in a fresh repository and store. */
-async function preparedCase(workflowType: string, tasks: readonly string[], workflow?: Record<string, unknown>, refactor?: BuiltInCase['refactor']) {
+async function preparedCase(workflowType: string, tasks: readonly string[], workflow?: Record<string, unknown>, refactor?: BuiltInCase['refactor'],
+  files: Readonly<Record<string, string>> = {}) {
   const text = recordText(tasks, workflow);
-  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': CONFIG } });
+  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': CONFIG, ...files } });
   cleanup.push(() => rmrfAsync(repo.root));
   const stateDir = makeTempDir('two-call-builtins-');
   const events = new EventStore(stateDir); await events.initialize();
@@ -332,6 +334,27 @@ describe('the two-call built-in workflows', () => {
     const state = foldWorkflowState(await events.query(stream));
     expect(state.phase).toBe('completed');
     expect(valueAt(state, 'synthesis.boundaryReached')).toBe(true);
+  }, 240000);
+
+  /**
+   * A typed prepare of a user definition compiles compiler 10. The exit of the review step reads a fact that no stage sets,
+   * so that step is no stage. The stage path ends before it, as the compiler 9 locator ends, and the settle walk moves the phase onto it.
+   */
+  it('TwoCallBuiltins_UserDefinitionWithAStepThatIsNoStage_Compiles', async () => {
+    const definition = structuredClone(releaseCheckDefinition());
+    const exarchos = definition.exarchos as { edges: Record<string, { obligation: { presence: unknown } }> };
+    const verify = exarchos.edges['verify->completed'];
+    if (verify === undefined) throw new Error('The fixture lacks the verify exit');
+    verify.obligation.presence = { kind: 'factEquals', field: 'planReview.approved', value: true };
+    const prepared = await preparedCase('release-check', ['alpha'], undefined, undefined,
+      { '.exarchos/workflows/release-check.json': `${JSON.stringify(definition, null, 2)}\n` });
+    const capsule = await preparedCapsuleOf(prepared);
+    expect(capsule.graph.stages?.map(stage => `${stage.kind}:${stage.stepId}`)).toEqual(['task-batch:build']);
+    const result = await settleEveryClaim(prepared, capsule, { name: 'release-check', workflowType: 'release-check', tasks: ['alpha'],
+      entry: 'build', stages: ['task-batch:build'], path: ['build->verify'], facts: {} });
+    expect(result.success, JSON.stringify(result)).toBe(true);
+    expect(result.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'moved', from: 'build', to: 'verify' } });
+    expect(foldWorkflowState(await prepared.events.query(prepared.stream)).phase).toBe('verify');
   }, 240000);
 
   /** A compile prepare reads the stage path facts of the stream. A stream policy that differs from the plan refuses before any row. */

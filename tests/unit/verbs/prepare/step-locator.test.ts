@@ -414,9 +414,21 @@ describe('the compiler 10 stage path', () => {
     expect(path.ok ? path.stages.map((stage) => `${stage.kind}:${stage.stepId}`) : path.message).toStrictEqual(expected);
   });
 
-  /** A step that is no stage gives no path, and so does a oneshot with no synthesis policy, because no route admits. */
+  /** A first step that is no stage gives no path, and so does a oneshot with no synthesis policy, because no route admits. */
   it('LocateWorkflowStages_NoStageOrNoAdmittedExit_GivesNoPath', () => {
     expect(locateWorkflowStages(builtInDefinition('debug'), 'triage', {})).toMatchObject({ ok: false });
     expect(locateWorkflowStages(builtInDefinition('oneshot'), 'implementing', {})).toMatchObject({ ok: false });
+  });
+
+  /** A later step that is no stage ends the path before it, as the compiler 9 locator ends, so a user definition still compiles. */
+  it('LocateWorkflowStages_LaterStepThatIsNoStage_EndsThePath', () => {
+    const document = structuredClone(releaseCheckDefinition());
+    const edges = (document.exarchos as { edges: Record<string, { obligation: { presence: unknown } }> }).edges;
+    const verify = edges['verify->completed'];
+    if (verify === undefined) throw new Error('The fixture lacks the verify exit');
+    verify.obligation.presence = { kind: 'factEquals', field: 'planReview.approved', value: true };
+    const definition = checked(document);
+    expect(stageKindOf(definition, 'verify')).toBeUndefined();
+    expect(locateWorkflowStages(definition, 'build', {})).toStrictEqual({ ok: true, stages: [{ kind: 'task-batch', stepId: 'build' }] });
   });
 });
