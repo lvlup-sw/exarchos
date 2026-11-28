@@ -7,7 +7,7 @@
     "testFiles": 1411,
     "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15786,
+    "cases": 15788,
     "dynamicTitles": 329,
     "unparseableFiles": 0
   },
@@ -5556,6 +5556,11 @@
         {
           "suite": "the two-call built-in workflows",
           "name": "TwoCallBuiltins_OverhaulFailedDocumentClaim_SettlesTheFirstCapsuleAgain",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_UserDefinitionWithAStepThatIsNoStage_Compiles",
           "dynamic": false
         },
         {
@@ -87750,6 +87755,11 @@
         {
           "suite": "the compiler 10 stage path",
           "name": "LocateWorkflowStages_NoStageOrNoAdmittedExit_GivesNoPath",
+          "dynamic": false
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "LocateWorkflowStages_LaterStepThatIsNoStage_EndsThePath",
           "dynamic": false
         }
       ]
