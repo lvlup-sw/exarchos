@@ -20,7 +20,6 @@ import { fileURLToPath } from 'node:url';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { gateRunnerObservationSource } from '../../../src/verbs/gates/gate-runner.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
 import {
@@ -210,14 +209,12 @@ describe('packaged task completion chain', () => {
   const gateName = 'static-analysis';
 
   /**
-   * The three steps share one workflow, one task and one stream. The workflow state names the project as the worktree of the task.
-   * The generic append refuses a
-   * forged static-analysis row and writes no `gate.executed` row. The gate handler then runs static
-   * analysis for the task and writes one runner row. Last, `task_complete` records one
-   * `task.completed` row for the task. A binary without the reservation accepts the forged row, so
-   * the case fails at the first step.
+   * The generic append refuses a forged static-analysis row and writes no `gate.executed` row.
+   * A direct call of the static-analysis step or of `task_complete` gets the ACTION_RETIRED refusal and writes no row.
+   * Settle is the only route to a runner row and a `task.completed` row. A binary without the reservation accepts the forged row,
+   * so the case fails at the first step.
    */
-  it('PackagedCompletionChain_ForgedRowRefusedThenGateRun_TaskCompleteRecordsTheCompletion', async () => {
+  it('PackagedCompletionChain_ForgedRowAndDirectStepCallsAreRefused_NoRowLands', async () => {
     const project = await makePassingNodeProject();
     const fx = await openFixture(BINARY_PATH, REPO_ROOT);
     try {
@@ -227,12 +224,6 @@ describe('packaged task completion chain', () => {
         workflowType: 'feature',
       });
       expect(init.success, JSON.stringify(init.error)).toBe(true);
-      const worktree = await call(fx, 'exarchos_workflow', {
-        action: 'update',
-        featureId,
-        updates: { worktrees: { 'chain-worktree': { branch: 'main', taskId, status: 'active', path: project } } },
-      });
-      expect(worktree.success, JSON.stringify(worktree.error)).toBe(true);
 
       const forged = await call(fx, 'exarchos_event', {
         action: 'append',
@@ -244,7 +235,6 @@ describe('packaged task completion chain', () => {
       });
       expect(forged.success, JSON.stringify(forged)).toBe(false);
       expect(forged.error?.code).toBe('RESERVED_EVENT_TYPE');
-      expect(await rowsOfType(fx, featureId, 'gate.executed')).toEqual([]);
 
       const gate = await call(fx, 'exarchos_orchestrate', {
         action: 'check_static_analysis',
@@ -252,25 +242,19 @@ describe('packaged task completion chain', () => {
         taskId,
         repoRoot: project,
       });
-      expect(gate.success, JSON.stringify(gate)).toBe(true);
-      expect(gate.data).toMatchObject({ passed: true, failCount: 0 });
-      const runnerRows = await rowsOfType(fx, featureId, 'gate.executed');
-      expect(
-        runnerRows.map((row) => [row.source, row.data?.gateName, row.data?.details?.taskId, row.data?.passed]),
-      ).toEqual([[gateRunnerObservationSource(gateName), gateName, taskId, true]]);
+      expect(gate.success, JSON.stringify(gate)).toBe(false);
+      expect(gate.error?.code).toBe('ACTION_RETIRED');
 
       const done = await call(fx, 'exarchos_orchestrate', {
         action: 'task_complete',
         taskId,
         streamId: featureId,
       });
-      expect(done.success, JSON.stringify(done)).toBe(true);
-      expect(done.data).toMatchObject({ streamId: featureId, type: 'task.completed' });
-      const completed = done.data as { readonly sequence?: number } | undefined;
-      const completions = await rowsOfType(fx, featureId, 'task.completed');
-      expect(completions.map((row) => [row.data?.taskId, row.sequence])).toEqual([
-        [taskId, completed?.sequence],
-      ]);
+      expect(done.success, JSON.stringify(done)).toBe(false);
+      expect(done.error?.code).toBe('ACTION_RETIRED');
+
+      expect(await rowsOfType(fx, featureId, 'gate.executed')).toEqual([]);
+      expect(await rowsOfType(fx, featureId, 'task.completed')).toEqual([]);
     } finally {
       await closeFixture(fx);
       await rmrfAsync(project).catch(() => undefined);
