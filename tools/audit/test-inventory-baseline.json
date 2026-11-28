@@ -7,7 +7,7 @@
     "testFiles": 1408,
     "parsedFiles": 1364,
     "shellFiles": 44,
-    "cases": 15763,
+    "cases": 15764,
     "dynamicTitles": 332,
     "unparseableFiles": 0
   },
@@ -91755,6 +91755,11 @@
           "suite": "the skill protocol guard",
           "name": "<dynamic-case-1>",
           "dynamic": true
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_PrefixedMcpToolName_IsRefused",
+          "dynamic": false
         },
         {
           "suite": "the skill protocol guard",
