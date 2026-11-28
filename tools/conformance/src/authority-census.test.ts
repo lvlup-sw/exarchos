@@ -723,7 +723,7 @@ describe('authority census — the live topology', () => {
   /**
    * Pins the full finding tuples of the live census, not counts. The tree is not closed. A removed
    * finding, a finding on another boundary or a changed kind fails the test. Only `action-contract`
-   * is closed. The denominators derive from `topologyRows()` and `bindingSubjects()`, not from
+   * and `phase-events` are closed. The denominators derive from `topologyRows()` and `bindingSubjects()`, not from
    * transcribed numbers.
    */
   it('AuthorityCensus_LiveTopology_ReportsTheMeasuredFindingPopulation', () => {
@@ -737,7 +737,6 @@ describe('authority census — the live topology', () => {
       'event-catalog | binding | missing | skill prose naming events to emit',
       'event-catalog | binding | missing | the PHASE_EVENT_CONTRACTS rows (`workflow/topology/phase-events.ts`)',
       'event-catalog | binding | missing | the registry emission rows',
-      'phase-events | binding | missing | the skill passages that say what the gate checks',
       'phase-sequencing | binding | missing | the PHASE_EVENT_CONTRACTS rows (`workflow/topology/phase-events.ts`)',
       'phase-sequencing | binding | missing | the phase playbooks',
       'response-shape | binding | missing | Envelope<T>',
@@ -748,8 +747,8 @@ describe('authority census — the live topology', () => {
     expect(tuplesOf(report)).toEqual(expected);
     expect(report.ok).toBe(false);
 
-    expect(report.closedBoundaries).toEqual(['action-contract']);
-    expect(report.openBoundaries).toHaveLength(8);
+    expect(report.closedBoundaries).toEqual(['action-contract', 'phase-events']);
+    expect(report.openBoundaries).toHaveLength(7);
 
     const rows = topologyRows();
     expect(report.rowCount).toBe(rows.length);
@@ -770,7 +769,7 @@ describe('authority census — the live topology', () => {
    */
   it('AuthorityCensus_LiveTopology_BlocksPerRowFromItsOwnEnforceFromWave', () => {
     const perWave = ENFORCEMENT_WAVES.map((wave) => runAuthorityCensus(undefined, { atWave: wave }));
-    expect(perWave.map((r) => r.blocking.length)).toEqual([4, 5, 8, 10, 14]);
+    expect(perWave.map((r) => r.blocking.length)).toEqual([4, 5, 8, 10, 13]);
     expect(perWave.map((r) => r.ok)).toEqual([false, false, false, false, false]);
 
     const wave1 = perWave[0];
