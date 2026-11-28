@@ -42,12 +42,16 @@ import { EnvelopeSchema } from '../../../src/contract/schemas/envelope.js';
  */
 const REGISTRY_DIR = fromSubjectSrc('registry');
 
+/** The internal step table is outside the registry, so the census of registered declarations does not read it. */
+const INTERNAL_STEPS_FILE = 'internal-steps.ts';
+
 function readRegistryActionSources(dir = REGISTRY_DIR): string {
   return readdirSync(dir, { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((e) => {
       const abs = join(dir, e.name);
       if (e.isDirectory()) return readRegistryActionSources(abs);
+      if (e.name === INTERNAL_STEPS_FILE) return '';
       return e.name.endsWith('.ts') ? readFileSync(abs, 'utf8') : '';
     })
     .join('\n');
@@ -371,9 +375,9 @@ describe('DR-4: outputSchema vacuity census', () => {
 
     expect(sites).toHaveLength(waiverSites + cappedSites);
     expect(literalVacuousSites).toBe(0);
-    expect(waiverSites).toBe(76);
-    expect(cappedSites).toBe(31);
-    expect(waiverSites + cappedSites).toBe(107);
+    expect(waiverSites).toBe(42);
+    expect(cappedSites).toBe(30);
+    expect(waiverSites + cappedSites).toBe(72);
     expect(namedBindingSites).toBe(0);
 
     const factoryDuplicates = report.total - sites.length;
@@ -382,13 +386,13 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(report.vacuousCount).toBe(waiverSites + factoryDuplicates);
     expect(report.substantiveCount).toBe(cappedSites);
 
-    expect(report.total).toBe(108);
-    expect(report.vacuousCount).toBe(77);
-    expect(report.substantiveCount).toBe(31);
+    expect(report.total).toBe(73);
+    expect(report.vacuousCount).toBe(43);
+    expect(report.substantiveCount).toBe(30);
     expect(countByReason(report)).toEqual({
-      'unknown-data': 77,
+      'unknown-data': 43,
       'wrapped-unknown-data': 0,
-      'typed-data': 31,
+      'typed-data': 30,
       'unreadable-envelope': 0,
     });
 
@@ -397,7 +401,6 @@ describe('DR-4: outputSchema vacuity census', () => {
       'exarchos_event.batch_append',
       'exarchos_event.describe',
       'exarchos_event.query',
-      'exarchos_orchestrate.check_invariant_conformance',
       'exarchos_orchestrate.cutover_decide',
       'exarchos_orchestrate.cutover_readiness',
       'exarchos_sync.now',
