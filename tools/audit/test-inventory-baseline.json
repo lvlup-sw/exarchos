@@ -39504,8 +39504,8 @@
           "dynamic": false
         },
         {
-          "suite": "live documentation ↔ registered schema agreement (WFQ-011 drift guard)",
-          "name": "every exarchos_* example in content/ and commands/ validates clean",
+          "suite": "live documentation holds no MCP tool example",
+          "name": "content/ holds no exarchos_* tool example",
           "dynamic": false
         },
         {
@@ -47210,18 +47210,18 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_DebugSkill_ReferencesTriageDecisionRunbook",
+          "suite": "Skill coverage — track rules in skill text",
+          "name": "SkillCoverage_DebugSkill_StatesTheTrackRule",
           "dynamic": false
         },
         {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_DebugSkill_ReferencesInvestigationDecisionRunbook",
+          "suite": "Skill coverage — track rules in skill text",
+          "name": "SkillCoverage_DebugSkill_StatesTheInvestigationTimeBox",
           "dynamic": false
         },
         {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_RefactorSkill_ReferencesScopeDecisionRunbook",
+          "suite": "Skill coverage — track rules in skill text",
+          "name": "SkillCoverage_RefactorSkill_StatesTheScopeRule",
           "dynamic": false
         }
       ]
