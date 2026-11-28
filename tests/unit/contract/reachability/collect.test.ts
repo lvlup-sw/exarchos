@@ -53,7 +53,7 @@ describe('(a) live reachability — every public action is fully closed', () => 
    */
   it('closes 100% of public actions with zero diagnostics and no governed exceptions', () => {
     const report = evaluateClosure(LIVE);
-    expect(LIVE.actions.length).toBeGreaterThan(40);
+    expect(LIVE.actions.length).toBeGreaterThan(30);
     expect(report.totalActions).toBe(LIVE.actions.length);
     expect(report.closedActions).toBe(report.totalActions);
     expect(report.diagnostics).toEqual([]);

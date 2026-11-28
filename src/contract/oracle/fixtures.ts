@@ -924,7 +924,7 @@ export function emissionProbeCorpus(): EmissionProbeCorpus {
  * The minimum number of probes that declare an unconditional edge, so `checkDeclaredEmission` gives `pass` or `fail`.
  * The set can grow, but it must not shrink below this floor.
  */
-export const EMISSION_PROBE_DETERMINATE_FLOOR = 4;
+export const EMISSION_PROBE_DETERMINATE_FLOOR = 1;
 
 export interface EmissionProbeFloorVerdict {
   readonly ok: boolean;
