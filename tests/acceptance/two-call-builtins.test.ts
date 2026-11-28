@@ -101,6 +101,26 @@ async function preparedCase(workflowType: string, tasks: readonly string[], work
   return { repo, stateDir, events, stream, prepared };
 }
 
+/**
+ * Prepares a typed plan in compile mode on a stream that a start row and a state patch recorded, with the default compiler.
+ * The patch holds the stream facts of the case, and the integration branch unless the case leaves it out.
+ */
+async function compiledCase(workflowType: string, initialPhase: string, workflow: Record<string, unknown>, patch: Record<string, unknown>, branch = true) {
+  const text = recordText(['change'], workflow);
+  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': CONFIG } });
+  cleanup.push(() => rmrfAsync(repo.root));
+  const stateDir = makeTempDir('two-call-builtins-');
+  const events = new EventStore(stateDir); await events.initialize();
+  cleanup.push(async () => { events.close(); await rmrfAsync(stateDir); });
+  const stream = `compiled-${workflowType}`;
+  await events.append(stream, { type: 'workflow.started', schemaVersion: '1.1', data: { featureId: stream, workflowType, initialPhase } });
+  const recorded = { ...(branch ? { 'synthesis.integrationBranch': 'integration' } : {}), ...patch };
+  if (Object.keys(recorded).length > 0) await events.append(stream, { type: 'state.patched', data: { patch: recorded } });
+  const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
+    approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
+  return runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
+}
+
 /** The settle hops of a stream, in order, as `from->to`. */
 function settleHops(rows: readonly { readonly type: string; readonly data?: unknown }[]): string[] {
   return rows.flatMap(row => {
@@ -240,6 +260,24 @@ describe('the two-call built-in workflows', () => {
     expect(settleHops(rows)).toEqual([]);
     expect(foldWorkflowState(rows).phase).toBe('implementing');
   }, 240000);
+
+  /** A compile prepare reads the stage path facts of the stream. A stream policy that differs from the plan refuses before any row. */
+  it('TwoCallBuiltins_CompileStreamFactDiffersFromPlan_Refuses', async () => {
+    const prepared = await compiledCase('oneshot', 'implementing', { synthesisPolicy: 'never' }, { 'oneshot.synthesisPolicy': 'always' });
+    expect(prepared).toMatchObject({ success: false, error: { code: 'PLAN_UNSOUND', message: expect.stringContaining("'oneshot.synthesisPolicy'") } });
+  }, 120000);
+
+  /** A compile prepare refuses the plan policy on-request, as the bootstrap does. */
+  it('TwoCallBuiltins_CompileOnRequestPolicy_Refuses', async () => {
+    const prepared = await compiledCase('oneshot', 'implementing', { synthesisPolicy: 'on-request' }, { 'oneshot.synthesisPolicy': 'never' });
+    expect(prepared).toMatchObject({ success: false, error: { code: 'PLAN_UNSOUND', message: expect.stringContaining('on-request') } });
+  }, 120000);
+
+  /** A compile prepare whose stream facts agree with the plan compiles the stage path of the plan. */
+  it('TwoCallBuiltins_CompileStreamFactsAgree_Compiles', async () => {
+    const prepared = await compiledCase('oneshot', 'implementing', { synthesisPolicy: 'always' }, { 'oneshot.synthesisPolicy': 'always' });
+    expect(prepared.success, JSON.stringify(prepared)).toBe(true);
+  }, 120000);
 
   /** The synthesis policy on-request refuses, because no settlement writes the synthesis request. */
   it('TwoCallBuiltins_OnRequestPolicy_Refuses', async () => {

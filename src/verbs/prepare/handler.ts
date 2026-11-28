@@ -39,7 +39,7 @@ import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
 import { ConcurrencyError } from '../../events/concurrency-error.js';
 import { validateEventRowData } from '../../events/event-validation.js';
 import { DesignRevisedData, WorkflowStartedData, type DesignRevised, type WorkflowEvent } from '../../events/schemas.js';
-import { foldWorkflowState, rowStatusByTask } from '../../projections/guard-input/fold.js';
+import { foldGuardInput, foldWorkflowState, rowStatusByTask } from '../../projections/guard-input/fold.js';
 import type { ToolResult } from '../../format.js';
 import { findActionInRegistry } from '../../registry.js';
 import { ALL_RUNBOOKS } from '../../runbooks/definitions.js';
@@ -95,7 +95,9 @@ import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from '
 import {
   compilerPolicy, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, WORKFLOW_COMPILER_VERSION,
 } from '../../contract/capsule/compiler-policy.js';
-import { workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
+import { projectStateToFacts } from '../../workflow/admission/legacy-state-translation.js';
+import type { FactScalar } from '../../workflow/admission/edge-condition.js';
+import { workflowBlockRefusal, workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
 import { constrainedBranchRef } from '../../utils/git-tree.js';
 
 /** The runbook that settlement composes for each accepted task. Its leaf needs are the batch needs. */
@@ -529,6 +531,39 @@ function workflowStagesOf(
   return { ok: true, first, stages: path.stages };
 }
 
+/**
+ * The stage path facts of a compile prepare on a recorded stream. Settle decides on the facts of the stream, so the path reads them too.
+ * A plan fact that differs from the stream fact refuses, because settle then takes an edge off the pinned path.
+ * A stream track fills a plan with no track. The stream policy `on-request` refuses, because no settlement writes the synthesis request.
+ */
+function compileStageFactsOf(
+  rows: readonly WorkflowEvent[], workflowType: string, planFacts: Readonly<Record<string, FactScalar>>,
+): { readonly ok: true; readonly facts: Record<string, FactScalar> } | { readonly ok: false; readonly refusal: PrepareRefusal } {
+  let fields: Readonly<Record<string, FactScalar>>;
+  try {
+    fields = projectStateToFacts({ ...foldGuardInput(rows) }).fields;
+  } catch {
+    return { ok: false, refusal: unsoundRecord('The stream does not fold to the facts of the stage path.') };
+  }
+  const stream: Record<string, FactScalar> = {};
+  if (typeof fields.track === 'string' && fields.track.length > 0) stream.track = fields.track;
+  if (workflowType === 'oneshot' && typeof fields['oneshot.synthesisPolicy'] === 'string') {
+    stream['oneshot.synthesisPolicy'] = fields['oneshot.synthesisPolicy'];
+  }
+  stream['synthesis.requested'] = fields['synthesis.requested'] === true;
+  if (stream['oneshot.synthesisPolicy'] === 'on-request') {
+    return { ok: false, refusal: unsoundRecord("The stream holds the synthesis policy 'on-request'. No settlement writes the synthesis request, so prepare compiles only 'never' or 'always'.") };
+  }
+  const facts: Record<string, FactScalar> = { ...planFacts };
+  for (const [fact, value] of Object.entries(stream)) {
+    if (Object.hasOwn(planFacts, fact) && planFacts[fact] !== value) {
+      return { ok: false, refusal: unsoundRecord(`The stream fact '${fact}' differs from the workflow block of the plan.`) };
+    }
+    facts[fact] = value;
+  }
+  return { ok: true, facts };
+}
+
 function branchOf(state: Record<string, unknown>): unknown {
   return isRecord(state.synthesis) ? state.synthesis.integrationBranch : undefined;
 }
@@ -876,8 +911,16 @@ async function prepareFromSnapshot(
   let stepKind: LocatedStage['kind'];
   let stages: readonly LocatedStage[];
   if (compilerPolicy(compilerVersion).workflowStages) {
-    const selection = workflowStagesOf(registered.definition, workflowType, phase,
-      workflowPlanFactsOf(workflowType, snapshot?.workflow, approvedIntent?.refactor));
+    let facts = workflowPlanFactsOf(workflowType, snapshot?.workflow, approvedIntent?.refactor);
+    if (planned === undefined) {
+      const compiled = compileStageFactsOf(events, workflowType, facts);
+      const blockRefusal = workflowBlockRefusal(registered.definition, snapshot?.workflow,
+        compiled.ok ? compiled.facts.track : facts.track, approvedIntent?.refactor);
+      if (blockRefusal !== undefined) return refused(unsoundRecord(blockRefusal));
+      if (!compiled.ok) return refused(compiled.refusal);
+      facts = compiled.facts;
+    }
+    const selection = workflowStagesOf(registered.definition, workflowType, phase, facts);
     if (!selection.ok) return refused(selection.refusal);
     stepId = selection.first.stepId;
     stepKind = selection.first.kind;
