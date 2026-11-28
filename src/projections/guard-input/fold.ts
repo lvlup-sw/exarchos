@@ -113,19 +113,3 @@ export function foldGuardInput(rows: readonly WorkflowEvent[], options: GuardInp
   applySharedSteps(state, options);
   return state;
 }
-
-/**
- * Gives the guard input of the state document, as the transition handler builds it.
- * The input is a clone of the document with `_events` from the rows. Then the steps of `options` apply.
- * The document keeps each task status as it is, and the function does not change the document.
- */
-export function documentGuardInput(
-  document: GuardInput,
-  rows: readonly WorkflowEvent[],
-  options: GuardInputOptions = {},
-): GuardInput {
-  const state: Record<string, unknown> = structuredClone(document);
-  state._events = toGuardEvents(rows);
-  applySharedSteps(state, options);
-  return state;
-}

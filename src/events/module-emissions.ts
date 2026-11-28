@@ -68,13 +68,6 @@ const TASK_STORE =
   'method surface for long-running tasks, which is not the registry action surface, so there is no ' +
   'action whose declared effect this could be.';
 
-const SHADOW_OBSERVER =
-  'Appended on the observer sink drain, from a target installed when the process is wired. The ' +
-  'event records what the shadow evaluation OBSERVED about a transition somebody else performed, ' +
-  'so there is no action whose effect it is: the action that triggered the transition did not ' +
-  'emit it, and the observer is not an action. The reserved append registry confirms the same ' +
-  'reading from the other side — a caller-minted one is refused.';
-
 /**
  * The declared non-action emitters. Delete a row only when its append moves under an
  * action. The phantom check fails each row whose site is gone. A new row for a real
@@ -116,28 +109,6 @@ export const MODULE_EMISSIONS: readonly ModuleEmission[] = Object.freeze([
     module: 'projections/telemetry/middleware.ts',
     trigger: 'dispatch-wrapper',
     rationale: TELEMETRY_WRAPPER,
-  },
-  {
-    event: 'admission.cutover-ready',
-    module: 'workflow/admission/cutover-auto-export.ts',
-    trigger: 'success-hook',
-    rationale:
-      'The append runs inside a durable-append SUCCESS HOOK configured at context initialization ' +
-      "and fired from the shadow observer's settlement chain. Its trigger is another event " +
-      'landing, not an action being dispatched, and it is single-flight and self-suppressing once ' +
-      'it has exported — so no action invocation reliably produces it and none of them owns it.',
-  },
-  {
-    event: 'admission.shadow-attempt',
-    module: 'workflow/admission/live-shadow-observer.ts',
-    trigger: 'observer-drain',
-    rationale: SHADOW_OBSERVER,
-  },
-  {
-    event: 'admission.disagreement-disposition',
-    module: 'workflow/admission/live-shadow-observer.ts',
-    trigger: 'observer-drain',
-    rationale: SHADOW_OBSERVER,
   },
   {
     event: 'subagent.tokens_used',
