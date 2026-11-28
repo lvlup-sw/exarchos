@@ -1,20 +1,20 @@
 {
   "totals": {
-    "emissionEdges": 64,
-    "edgesCarryingRole": 64,
-    "edgesCarryingOwner": 64,
-    "distinctEventsWithEdges": 44,
+    "emissionEdges": 45,
+    "edgesCarryingRole": 45,
+    "edgesCarryingOwner": 45,
+    "distinctEventsWithEdges": 28,
     "distinctOwners": 3,
     "registeredEvents": 186,
     "moduleEmitterRows": 21
   },
   "keys": {
     "per-event-type/primary-edges": {
-      "populationSize": 44,
-      "satisfyingCount": 36,
+      "populationSize": 28,
+      "satisfyingCount": 21,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
-      "multiPrimaryCount": 8,
+      "multiPrimaryCount": 7,
       "zeroPrimary": [],
       "unownedPrimary": [],
       "multiPrimary": [
@@ -35,12 +35,12 @@
         },
         {
           "key": "gate.executed",
-          "primaryEdges": 8,
+          "primaryEdges": 7,
           "primaryOwners": [
             "orchestrate"
           ],
           "unattributedPrimaryEdges": 0,
-          "declaringEdges": 8,
+          "declaringEdges": 7,
           "declaredBy": [
             "exarchos_orchestrate.check_contract_drift",
             "exarchos_orchestrate.check_integration_suite",
@@ -48,8 +48,7 @@
             "exarchos_orchestrate.check_mock_boundary",
             "exarchos_orchestrate.check_review_verdict",
             "exarchos_orchestrate.check_security_scan",
-            "exarchos_orchestrate.check_static_analysis",
-            "exarchos_orchestrate.prepare_synthesis"
+            "exarchos_orchestrate.check_static_analysis"
           ]
         },
         {
@@ -85,24 +84,10 @@
             "workflow"
           ],
           "unattributedPrimaryEdges": 0,
-          "declaringEdges": 3,
-          "declaredBy": [
-            "exarchos_orchestrate.discover_bridge",
-            "exarchos_orchestrate.prepare",
-            "exarchos_workflow.update"
-          ]
-        },
-        {
-          "key": "task.assigned",
-          "primaryEdges": 2,
-          "primaryOwners": [
-            "orchestrate"
-          ],
-          "unattributedPrimaryEdges": 0,
           "declaringEdges": 2,
           "declaredBy": [
             "exarchos_orchestrate.prepare",
-            "exarchos_orchestrate.prepare_delegation"
+            "exarchos_workflow.update"
           ]
         },
         {
@@ -134,10 +119,7 @@
         }
       ],
       "satisfyingKeys": [
-        "admission.enforcement-enabled",
-        "admission.rollout-decision",
         "capsule.recompiled",
-        "catalog.registered",
         "design.revised",
         "deviation.decided",
         "deviation.proposed",
@@ -146,43 +128,31 @@
         "export.executed",
         "export.requested",
         "feedback.recorded",
-        "invariant.amended",
-        "invariant.authored",
         "onboard.executed",
         "onboard.requested",
-        "orchestrate.intent_executed",
-        "prune.diagnostics",
-        "quality.hint.generated",
-        "review.routed",
-        "stack.position-filled",
-        "stash.detected",
-        "synthesize.requested",
-        "task.claimed",
+        "task.assigned",
         "task.completed",
-        "task.failed",
         "workflow.cancel",
         "workflow.checkpoint",
         "workflow.cleanup",
         "workflow.compensation",
         "workflow.compound-entry",
         "workflow.fix-cycle",
-        "workflow.plan-review-dispatched",
         "workflow.prepared",
-        "workflow.pruned",
         "workflow.rehydrated"
       ],
       "arms": {
         "multiArmReachable": true,
         "zeroArmReachable": true,
         "probedWith": {
-          "multi": "admission.enforcement-enabled",
-          "zero": "admission.enforcement-enabled"
+          "multi": "admission.evidence-recorded",
+          "zero": "capsule.recompiled"
         }
       }
     },
     "per-event-type/primary-owners": {
-      "populationSize": 44,
-      "satisfyingCount": 44,
+      "populationSize": 28,
+      "satisfyingCount": 28,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
@@ -190,11 +160,8 @@
       "unownedPrimary": [],
       "multiPrimary": [],
       "satisfyingKeys": [
-        "admission.enforcement-enabled",
         "admission.evidence-recorded",
-        "admission.rollout-decision",
         "capsule.recompiled",
-        "catalog.registered",
         "design.revised",
         "deviation.decided",
         "deviation.proposed",
@@ -204,33 +171,20 @@
         "export.requested",
         "feedback.recorded",
         "gate.executed",
-        "invariant.amended",
-        "invariant.authored",
         "onboard.executed",
         "onboard.requested",
-        "orchestrate.intent_executed",
         "phase.entered",
         "phase.exited",
-        "prune.diagnostics",
-        "quality.hint.generated",
-        "review.routed",
-        "stack.position-filled",
-        "stash.detected",
         "state.patched",
-        "synthesize.requested",
         "task.assigned",
-        "task.claimed",
         "task.completed",
-        "task.failed",
         "workflow.cancel",
         "workflow.checkpoint",
         "workflow.cleanup",
         "workflow.compensation",
         "workflow.compound-entry",
         "workflow.fix-cycle",
-        "workflow.plan-review-dispatched",
         "workflow.prepared",
-        "workflow.pruned",
         "workflow.rehydrated",
         "workflow.started",
         "workflow.transition"
@@ -239,15 +193,15 @@
         "multiArmReachable": true,
         "zeroArmReachable": true,
         "probedWith": {
-          "multi": "admission.enforcement-enabled",
-          "zero": "admission.enforcement-enabled"
+          "multi": "admission.evidence-recorded",
+          "zero": "capsule.recompiled"
         }
       }
     },
     "per-emission-site/primary-edges": {
-      "populationSize": 64,
-      "satisfyingCount": 61,
-      "zeroPrimaryCount": 3,
+      "populationSize": 45,
+      "satisfyingCount": 43,
+      "zeroPrimaryCount": 2,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
       "zeroPrimary": [
@@ -270,29 +224,16 @@
           "declaredBy": [
             "exarchos_orchestrate.doctor"
           ]
-        },
-        {
-          "key": "state.patched@exarchos_orchestrate.discover_bridge",
-          "primaryEdges": 0,
-          "primaryOwners": [],
-          "unattributedPrimaryEdges": 0,
-          "declaringEdges": 1,
-          "declaredBy": [
-            "exarchos_orchestrate.discover_bridge"
-          ]
         }
       ],
       "unownedPrimary": [],
       "multiPrimary": [],
       "satisfyingKeys": [
-        "admission.enforcement-enabled@exarchos_orchestrate.cutover_decide",
         "admission.evidence-recorded@exarchos_orchestrate.check_contract_drift",
         "admission.evidence-recorded@exarchos_orchestrate.check_integration_suite",
         "admission.evidence-recorded@exarchos_orchestrate.check_mock_boundary",
         "admission.evidence-recorded@exarchos_orchestrate.check_static_analysis",
-        "admission.rollout-decision@exarchos_orchestrate.cutover_decide",
         "capsule.recompiled@exarchos_orchestrate.prepare",
-        "catalog.registered@exarchos_orchestrate.invariants_add",
         "design.revised@exarchos_orchestrate.settle",
         "deviation.decided@exarchos_orchestrate.settle",
         "deviation.proposed@exarchos_orchestrate.settle",
@@ -308,38 +249,23 @@
         "gate.executed@exarchos_orchestrate.check_review_verdict",
         "gate.executed@exarchos_orchestrate.check_security_scan",
         "gate.executed@exarchos_orchestrate.check_static_analysis",
-        "gate.executed@exarchos_orchestrate.prepare_synthesis",
-        "invariant.amended@exarchos_orchestrate.invariants_amend",
-        "invariant.authored@exarchos_orchestrate.invariants_add",
         "onboard.executed@exarchos_orchestrate.onboard",
         "onboard.requested@exarchos_orchestrate.onboard",
-        "orchestrate.intent_executed@exarchos_orchestrate.execute_intent",
         "phase.entered@exarchos_orchestrate.prepare",
         "phase.entered@exarchos_orchestrate.settle",
         "phase.exited@exarchos_orchestrate.prepare",
         "phase.exited@exarchos_orchestrate.settle",
-        "prune.diagnostics@exarchos_orchestrate.prune_stale_workflows",
-        "quality.hint.generated@exarchos_orchestrate.prepare_delegation",
-        "review.routed@exarchos_orchestrate.review_triage",
-        "stack.position-filled@exarchos_orchestrate.stack_place",
-        "stash.detected@exarchos_orchestrate.prepare_delegation",
         "state.patched@exarchos_orchestrate.prepare",
         "state.patched@exarchos_workflow.update",
-        "synthesize.requested@exarchos_orchestrate.request_synthesize",
         "task.assigned@exarchos_orchestrate.prepare",
-        "task.assigned@exarchos_orchestrate.prepare_delegation",
-        "task.claimed@exarchos_orchestrate.task_claim",
         "task.completed@exarchos_orchestrate.task_complete",
-        "task.failed@exarchos_orchestrate.task_fail",
         "workflow.cancel@exarchos_workflow.cancel",
         "workflow.checkpoint@exarchos_workflow.checkpoint",
         "workflow.cleanup@exarchos_workflow.cleanup",
         "workflow.compensation@exarchos_workflow.cancel",
         "workflow.compound-entry@exarchos_orchestrate.prepare",
         "workflow.fix-cycle@exarchos_workflow.transition",
-        "workflow.plan-review-dispatched@exarchos_orchestrate.prepare_review",
         "workflow.prepared@exarchos_orchestrate.prepare",
-        "workflow.pruned@exarchos_orchestrate.prune_stale_workflows",
         "workflow.rehydrated@exarchos_workflow.rehydrate",
         "workflow.started@exarchos_orchestrate.prepare",
         "workflow.started@exarchos_workflow.init",
@@ -351,14 +277,14 @@
         "multiArmReachable": false,
         "zeroArmReachable": true,
         "probedWith": {
-          "multi": "admission.enforcement-enabled",
-          "zero": "admission.enforcement-enabled"
+          "multi": "admission.evidence-recorded",
+          "zero": "capsule.recompiled"
         }
       }
     },
     "per-event-and-tool/primary-owners": {
-      "populationSize": 47,
-      "satisfyingCount": 47,
+      "populationSize": 31,
+      "satisfyingCount": 31,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
@@ -366,11 +292,8 @@
       "unownedPrimary": [],
       "multiPrimary": [],
       "satisfyingKeys": [
-        "admission.enforcement-enabled@exarchos_orchestrate",
         "admission.evidence-recorded@exarchos_orchestrate",
-        "admission.rollout-decision@exarchos_orchestrate",
         "capsule.recompiled@exarchos_orchestrate",
-        "catalog.registered@exarchos_orchestrate",
         "design.revised@exarchos_orchestrate",
         "deviation.decided@exarchos_orchestrate",
         "deviation.proposed@exarchos_orchestrate",
@@ -380,34 +303,21 @@
         "export.requested@exarchos_view",
         "feedback.recorded@exarchos_workflow",
         "gate.executed@exarchos_orchestrate",
-        "invariant.amended@exarchos_orchestrate",
-        "invariant.authored@exarchos_orchestrate",
         "onboard.executed@exarchos_orchestrate",
         "onboard.requested@exarchos_orchestrate",
-        "orchestrate.intent_executed@exarchos_orchestrate",
         "phase.entered@exarchos_orchestrate",
         "phase.exited@exarchos_orchestrate",
-        "prune.diagnostics@exarchos_orchestrate",
-        "quality.hint.generated@exarchos_orchestrate",
-        "review.routed@exarchos_orchestrate",
-        "stack.position-filled@exarchos_orchestrate",
-        "stash.detected@exarchos_orchestrate",
         "state.patched@exarchos_orchestrate",
         "state.patched@exarchos_workflow",
-        "synthesize.requested@exarchos_orchestrate",
         "task.assigned@exarchos_orchestrate",
-        "task.claimed@exarchos_orchestrate",
         "task.completed@exarchos_orchestrate",
-        "task.failed@exarchos_orchestrate",
         "workflow.cancel@exarchos_workflow",
         "workflow.checkpoint@exarchos_workflow",
         "workflow.cleanup@exarchos_workflow",
         "workflow.compensation@exarchos_workflow",
         "workflow.compound-entry@exarchos_orchestrate",
         "workflow.fix-cycle@exarchos_workflow",
-        "workflow.plan-review-dispatched@exarchos_orchestrate",
         "workflow.prepared@exarchos_orchestrate",
-        "workflow.pruned@exarchos_orchestrate",
         "workflow.rehydrated@exarchos_workflow",
         "workflow.started@exarchos_orchestrate",
         "workflow.started@exarchos_workflow",
@@ -418,8 +328,8 @@
         "multiArmReachable": false,
         "zeroArmReachable": true,
         "probedWith": {
-          "multi": "admission.enforcement-enabled",
-          "zero": "admission.enforcement-enabled"
+          "multi": "admission.evidence-recorded",
+          "zero": "capsule.recompiled"
         }
       }
     }
@@ -427,18 +337,12 @@
   "perTier": [
     {
       "tier": "capability",
-      "eventCount": 11,
+      "eventCount": 5,
       "events": [
-        "admission.enforcement-enabled",
         "admission.evidence-recorded",
-        "admission.rollout-decision",
         "gate.executed",
-        "review.routed",
-        "stack.position-filled",
         "task.assigned",
-        "task.claimed",
         "task.completed",
-        "task.failed",
         "workflow.fix-cycle"
       ],
       "zeroPrimaryEvents": [],
@@ -446,10 +350,9 @@
     },
     {
       "tier": "substrate",
-      "eventCount": 33,
+      "eventCount": 23,
       "events": [
         "capsule.recompiled",
-        "catalog.registered",
         "design.revised",
         "deviation.decided",
         "deviation.proposed",
@@ -458,26 +361,17 @@
         "export.executed",
         "export.requested",
         "feedback.recorded",
-        "invariant.amended",
-        "invariant.authored",
         "onboard.executed",
         "onboard.requested",
-        "orchestrate.intent_executed",
         "phase.entered",
         "phase.exited",
-        "prune.diagnostics",
-        "quality.hint.generated",
-        "stash.detected",
         "state.patched",
-        "synthesize.requested",
         "workflow.cancel",
         "workflow.checkpoint",
         "workflow.cleanup",
         "workflow.compensation",
         "workflow.compound-entry",
-        "workflow.plan-review-dispatched",
         "workflow.prepared",
-        "workflow.pruned",
         "workflow.rehydrated",
         "workflow.started",
         "workflow.transition"
