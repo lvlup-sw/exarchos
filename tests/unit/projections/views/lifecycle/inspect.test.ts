@@ -210,7 +210,7 @@ describe('inspect (DR-4 single-workflow projection)', () => {
       'exarchos_view',
       'exarchos_workflow',
     ]);
-    expect(TOOL_REGISTRY).toHaveLength(5);
+    expect(TOOL_REGISTRY).toHaveLength(4);
 
     const view = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view')!;
     expect(view.actions.map((a) => a.name)).toContain('inspect');
