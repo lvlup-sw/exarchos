@@ -31,8 +31,6 @@ import { handleEventAppend } from '../../../src/events/tools.js';
 import type { ToolResult } from '../../../src/format.js';
 import { VersionConflictError as BackendVersionConflictError } from '../../../src/storage/memory-backend.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
-import { handleFinalizeOneshot } from '../../../src/verbs/tasks/finalize-oneshot.js';
-import { handleRequestSynthesize } from '../../../src/verbs/team/request-synthesize.js';
 import { flushLiveShadowEvidence, liveShadowEvidenceStreamId } from '../../../src/workflow/admission/live-shadow-observer.js';
 import { allocatePhaseAttemptId } from '../../../src/workflow/phase-attempt-id.js';
 import { getPlaybook } from '../../../src/workflow/playbooks.js';
@@ -515,7 +513,7 @@ describe('the transition handler decides on the ledger fold', () => {
     await init(store, FEATURE_ID, 'oneshot');
     await update(store, FEATURE_ID, { 'artifacts.plan': PLAN_ARTIFACT });
     await transition(store, FEATURE_ID, 'implementing');
-    requireSuccess('request synthesize', await handleRequestSynthesize({ featureId: FEATURE_ID, stateDir: store.stateDir, eventStore: store.eventStore }));
+    await store.eventStore.append(FEATURE_ID, { type: 'synthesize.requested', data: { featureId: FEATURE_ID, timestamp: new Date().toISOString() } });
     await transition(store, FEATURE_ID, 'synthesize');
     const before = (await rowsOf(store, FEATURE_ID)).length;
 
@@ -597,20 +595,6 @@ describe('the transition handler decides on the ledger fold', () => {
     expect(moved[0]?.idempotencyKey).toBe(`${FEATURE_ID}:transition:plan:plan-review:1`);
   });
 
-  /** `finalize_oneshot` picks its target on the fold. The document alone claims the `always` policy, so the rows pick `completed`. */
-  it('FinalizeOneshot_ReadsTheFold_NotTheDocument', async () => {
-    const store = await openStore();
-    await init(store, FEATURE_ID, 'oneshot');
-    await update(store, FEATURE_ID, { 'artifacts.plan': PLAN_ARTIFACT });
-    await transition(store, FEATURE_ID, 'implementing');
-    await forgeDocument(store, FEATURE_ID, (document) => ({ ...document, oneshot: { ...recordOf(document.oneshot), synthesisPolicy: 'always' } }));
-
-    const result = await handleFinalizeOneshot({ featureId: FEATURE_ID, stateDir: store.stateDir, eventStore: store.eventStore });
-
-    expect(result.success).toBe(true);
-    expect(recordOf(result.data).newPhase).toBe('completed');
-  });
-
   /** Each playbook step whose edge needs the implementation fact tells the agent to write `implementation.complete`. */
   it('Playbooks_EachImplementationCompleteStep_NamesTheField', () => {
     const steps: readonly (readonly [string, string])[] = [
@@ -678,7 +662,6 @@ describe('the transition handler decides on the ledger fold', () => {
   );
 });
 
-
 describe('complete document projection', () => {
   it('HandleSet_CombinedUpdates_CommitBeforeThePhaseInOneTransaction', async () => {
     const store = await openStore();
@@ -719,7 +702,6 @@ describe('complete document projection', () => {
       phaseObligation: current.phaseObligation, _eventSequence: rows.at(-1)?.sequence, artifacts: { plan: PLAN_ARTIFACT }, planReview: { approved: true } });
   });
 });
-
 
 describe('document synchronization races', () => {
   it('HandleSet_ARealSecondMoveDuringDocumentRetry_KeepsLatestProjection', async () => {
@@ -793,7 +775,6 @@ describe('document synchronization races', () => {
   });
 });
 
-
 describe('combined patch atomicity', () => {
   it('HandleSet_CombinedUpdates_ATransactionFailureCommitsNothing', async () => {
     const store = await openStore();
@@ -834,7 +815,6 @@ describe('combined patch atomicity', () => {
     expect((await rowsOf(store, FEATURE_ID)).filter((row) => row.type === 'state.patched')).toHaveLength(1);
   });
 });
-
 
 describe('field patch ownership on retry', () => {
   it('HandleSet_AnIdenticalPatchClaim_ReplaysWithoutDuplicate', async () => {

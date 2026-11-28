@@ -16,7 +16,6 @@ import { getHSMDefinition } from '../../src/workflow/state-machine.js';
 
 const ADVERTISE_AT = '2026-01-01T00:00:00.000Z';
 const GET_ACTION_ID = 'exarchos_workflow.get';
-const HOST_OWNED_ACTION_ID = 'exarchos_orchestrate.agent_spec';
 const GATED_ACTION_ID = 'exarchos_orchestrate.check_polish_scope';
 const REQUIRES_ACTION_ID = 'exarchos_orchestrate.pre_synthesis_check';
 
@@ -158,19 +157,6 @@ describe('action-contract next_actions — allow-only registry advertisements', 
     const ids = advertisedFrom(ok(withoutAuth)).map((a) => a.actionId);
     expect(ids).not.toContain(GATED_ACTION_ID);
     expect(ids).toEqual([]);
-  });
-
-  it('NextActions_HostOwned_AdvertisedWhenLocalChecksPass', () => {
-    const advertised = advertisedFromWrap(
-      workflowPayload({ authorization: advertiseAuth(['fs:read', 'shell:exec', 'subagent:spawn']) }),
-    );
-    const hostOwned = advertised.find((a) => a.actionId === HOST_OWNED_ACTION_ID);
-    expect(hostOwned).toBeDefined();
-    expect(hostOwned?.subject).toEqual({
-      featureId: 'feat-advertise',
-      stream: 'feat-advertise',
-    });
-    expect(isRegistryAdvertisement(hostOwned)).toBe(true);
   });
 
   /** A rehydrate envelope in `delegate` with an old pending merge state publishes the edge to `review` and no retired `merge_orchestrate`. */

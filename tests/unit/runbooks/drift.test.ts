@@ -9,8 +9,8 @@
 // about the events that a tool emits.
 import { describe, it, expect } from 'vitest';
 import { zodToJsonSchema } from '../../../src/utils/json-schema.js';
-import { ALL_RUNBOOKS, TASK_COMPLETION } from '../../../src/runbooks/definitions.js';
-import { contractEmissionsOf, findStepOrAction, getFullRegistry } from '../../../src/registry.js';
+import { ALL_RUNBOOKS, CRITIC_STAGE, TASK_COMPLETION, TASK_FIX } from '../../../src/runbooks/definitions.js';
+import { contractEmissionsOf, findStepOrAction, getFullRegistry, withInternalSteps } from '../../../src/registry.js';
 import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
 import type { RunbookDefinition } from '../../../src/runbooks/types.js';
 
@@ -109,18 +109,12 @@ describe('Runbook drift detection', () => {
   });
 
   /**
-   * `KNOWN_UNRUNBOOKED_GATES` lists the blocking gates that no runbook holds. When a runbook
-   * gets one of these gates, remove that gate from the list so the test covers it.
+   * Each blocking gate is an internal step of settle, so the loop reads the registry with the internal steps added.
+   * The critic stage compiles through its own reader, so its steps count beside the segment runbooks.
    */
   it('RunbookDrift_EveryBlockingGateAppearsInRunbook', () => {
-    const KNOWN_UNRUNBOOKED_GATES = new Set([
-      'exarchos_orchestrate.check_exploration_depth',
-      'exarchos_orchestrate.debug_review_gate',
-      'exarchos_orchestrate.pre_synthesis_check',
-    ]);
-
     const blockingGateActions: Array<{ tool: string; action: string }> = [];
-    for (const tool of getFullRegistry()) {
+    for (const tool of withInternalSteps(getFullRegistry())) {
       for (const action of tool.actions) {
         if (action.gate?.blocking === true) {
           blockingGateActions.push({ tool: tool.name, action: action.name });
@@ -131,7 +125,7 @@ describe('Runbook drift detection', () => {
     expect(blockingGateActions.length).toBeGreaterThan(0);
 
     const runbookStepPairs = new Set<string>();
-    for (const runbook of ALL_RUNBOOKS) {
+    for (const runbook of [...ALL_RUNBOOKS, CRITIC_STAGE]) {
       for (const step of runbook.steps) {
         runbookStepPairs.add(`${step.tool}.${step.action}`);
       }
@@ -139,7 +133,6 @@ describe('Runbook drift detection', () => {
 
     for (const gateAction of blockingGateActions) {
       const key = `${gateAction.tool}.${gateAction.action}`;
-      if (KNOWN_UNRUNBOOKED_GATES.has(key)) continue;
       expect(
         runbookStepPairs.has(key),
         `Blocking gate action '${key}' should appear in at least one runbook`,
@@ -233,9 +226,9 @@ describe('Runbook autoEmits ⇄ step-derived emissions (bijection)', () => {
   /**
    * If a runbook does not declare an emission, the agent appends a second record.
    *
-   * The `agent-teams-saga` runbook proves that the condition filter does the work. The registry
-   * declares `deviation.proposed` as conditional for its settle step, and the runbook does not
-   * declare that event. The `'every'` subject reports the event, and `'unconditional'` does not.
+   * A fixture with one `doctor` step proves that the condition filter does the work. The registry
+   * declares `diagnostic.executed` as conditional for `doctor`, and the fixture does not declare
+   * that event. The `'every'` subject reports the event, and `'unconditional'` does not.
    */
   it('RunbookAutoEmits_StepEmitsButNotDeclared_FailsBijection', () => {
     for (const runbook of ALL_RUNBOOKS) {
@@ -248,31 +241,28 @@ describe('Runbook autoEmits ⇄ step-derived emissions (bijection)', () => {
       /which it does not declare in autoEmits/,
     );
 
-    const conditionalUnderDeclarer = ALL_RUNBOOKS.find((r) => r.id === 'agent-teams-saga');
-    expect(conditionalUnderDeclarer).toBeDefined();
-    if (conditionalUnderDeclarer !== undefined) {
-      const declared = new Set(conditionalUnderDeclarer.autoEmits);
-      expect(
-        stepDerivedAutoEmits(conditionalUnderDeclarer, 'every').filter((e) => !declared.has(e)),
-      ).toContain('deviation.proposed');
-      expect(
-        stepDerivedAutoEmits(conditionalUnderDeclarer, 'unconditional').filter(
-          (e) => !declared.has(e),
-        ),
-      ).toEqual([]);
-    }
+    const conditionalUnderDeclarer: RunbookDefinition = {
+      ...TASK_FIX,
+      id: 'conditional-fixture',
+      steps: [{ tool: 'exarchos_orchestrate', action: 'doctor', onFail: 'stop' }],
+      autoEmits: [],
+    };
+    expect(stepDerivedAutoEmits(conditionalUnderDeclarer, 'every')).toContain('diagnostic.executed');
+    expect(stepDerivedAutoEmits(conditionalUnderDeclarer, 'unconditional')).toEqual([]);
   });
 
   /**
    * A derivation that returns no event passes the check for undeclared emissions with no
-   * evidence. Thus some runbooks must derive emissions, and some must derive none. For
-   * `TASK_COMPLETION` the derived count equals the declared count, so a derivation that returns
-   * every event also fails.
+   * evidence. Thus each segment runbook must derive emissions, and a fixture of native steps only
+   * must derive none. For `TASK_COMPLETION` the derived count equals the declared count, so a
+   * derivation that returns every event also fails.
    */
   it('RunbookAutoEmits_DerivationHasANonEmptySubject', () => {
     const emitting = ALL_RUNBOOKS.filter((r) => stepDerivedAutoEmits(r, 'unconditional').length > 0);
-    expect(emitting.length).toBeGreaterThan(0);
-    expect(ALL_RUNBOOKS.length).toBeGreaterThan(emitting.length);
+    expect(emitting.length).toBe(ALL_RUNBOOKS.length);
+    const nativeOnly: RunbookDefinition = { ...TASK_FIX, steps: TASK_FIX.steps.filter((step) => step.tool.startsWith('native:')) };
+    expect(nativeOnly.steps.length).toBeGreaterThan(0);
+    expect(stepDerivedAutoEmits(nativeOnly, 'unconditional')).toEqual([]);
 
     const derived = stepDerivedAutoEmits(TASK_COMPLETION, 'unconditional');
     expect(derived.length).toBe(TASK_COMPLETION.autoEmits.length);

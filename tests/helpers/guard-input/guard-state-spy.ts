@@ -11,7 +11,6 @@ import path from 'node:path';
 
 import { EventStore } from '../../../src/events/store.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
-import { handleRequestSynthesize } from '../../../src/verbs/team/request-synthesize.js';
 import { flushLiveShadowEvidence } from '../../../src/workflow/admission/live-shadow-observer.js';
 import { hsmTransitionGuard, type GuardContext } from '../../../src/workflow/hsm-transition-guard.js';
 import { configureStateStoreBackend } from '../../../src/workflow/state-store.js';
@@ -286,7 +285,7 @@ async function captureTransition(
         await eventStore.append(featureId, { type: 'task.completed', data: { taskId } });
       },
       requestSynthesize: async () => {
-        requireSuccess('request synthesize', await handleRequestSynthesize({ featureId, stateDir, eventStore }));
+        await eventStore.append(featureId, { type: 'synthesize.requested', data: { featureId, timestamp: new Date().toISOString() } });
       },
     });
     const capture = await captureGuardStates(

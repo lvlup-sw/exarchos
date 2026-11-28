@@ -9,10 +9,7 @@ import {
   coercedNonnegativeInt,
   coercedStringArray,
   TOOL_REGISTRY,
-  registerCustomTool,
-  unregisterCustomTool,
   getFullRegistry,
-  clearCustomTools,
   findActionInRegistry,
   ActionAnnotationsSchema,
   validateAnnotations,
@@ -24,7 +21,6 @@ import {
   DEFAULT_ECONOMY_BUDGET_TOKENS,
   DESCRIBE_ECONOMY_BUDGET_TOKENS,
   EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS,
-  RUNBOOK_ECONOMY_BUDGET_TOKENS,
   RETIRED_ACTIONS,
   retiredActionOf,
   retiredActionResult,
@@ -362,25 +358,6 @@ describe('buildRegistrationSchema', () => {
     expect(schema.safeParse({ action: 'onboard', format: 'json' }).success).toBe(true);
   });
 
-  it('should expose agent_spec outputFormat on the real orchestrate registration schema', () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')!;
-    const schema = buildRegistrationSchema(orchestrate.actions);
-
-    expect(
-      schema.safeParse({
-        action: 'agent_spec',
-        agent: 'implementer',
-        outputFormat: 'full',
-      }).success,
-    ).toBe(true);
-    expect(
-      schema.safeParse({
-        action: 'agent_spec',
-        agent: 'implementer',
-        outputFormat: 'prompt-only',
-      }).success,
-    ).toBe(true);
-  });
 });
 
 describe('coercedRecord', () => {
@@ -662,37 +639,11 @@ describe('TOOL_REGISTRY', () => {
      * The count alone passes when a different action takes the place of a named action.
      * Each new capability is an action on this tool and not a new visible tool.
      */
-    it('OrchestrateActions_AfterTheCheckRowsRetire_HoldThe31LiveActions', () => {
+    it('OrchestrateActions_AfterTheCoordinationRowsRetire_HoldTheSixLiveActions', () => {
       const composite = findComposite('exarchos_orchestrate');
       expect(composite).toBeDefined();
-      expect(composite!.actions).toHaveLength(31);
-
       const actionNames = composite!.actions.map((a) => a.name);
-      expect(actionNames).toEqual(
-        expect.arrayContaining([
-          'task_claim',
-          'task_fail',
-          'review_triage',
-          'prepare_delegation',
-          'prepare_synthesis',
-          'extract_task',
-          'select_debug_track',
-          'investigation_timer',
-          'assess_refactor_scope',
-          'extract_fix_tasks',
-          'reconcile_state',
-          'prepare_review',
-          'prune_stale_workflows',
-          'request_synthesize',
-          'finalize_oneshot',
-          'onboard',
-          'invariants_scaffold',
-          'invariants_add',
-          'prepare',
-          'settle',
-          'read_prepared_capsule',
-        ]),
-      );
+      expect(actionNames).toEqual(['doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle', 'describe']);
       for (const retired of RETIRED_ACTIONS) expect(actionNames).not.toContain(retired.action);
     });
   });
@@ -712,14 +663,7 @@ describe('TOOL_REGISTRY', () => {
 
     const { ACTION_HANDLER_KEYS } = await import('../../src/verbs/composite.js');
 
-    const SPECIAL_ACTIONS = new Set([
-      'describe',
-      'runbook',
-      'doctor',
-      'invariants_scaffold',
-      'invariants_add',
-      'invariants_amend',
-    ]);
+    const SPECIAL_ACTIONS = new Set(['describe', 'doctor']);
 
     const SPECIAL_BRANCH_DISPATCH = new Set([...SPECIAL_ACTIONS, 'onboard']);
 
@@ -768,23 +712,8 @@ describe('TOOL_REGISTRY', () => {
 
       const minimalArgs: Record<string, Record<string, unknown>> = {
         describe: { action: 'describe', actions: ['doctor'] },
-        runbook: { action: 'runbook' },
         doctor: { action: 'doctor' },
         onboard: { action: 'onboard', dryRun: true, surface: 'cli' },
-        invariants_scaffold: { action: 'invariants_scaffold', repoRoot: base },
-        invariants_add: {
-          action: 'invariants_add',
-          repoRoot: base,
-          entry: { dimension: 'x', summary: 'y' },
-          dryRun: true,
-        },
-        invariants_amend: {
-          action: 'invariants_amend',
-          repoRoot: base,
-          id: 'U-1',
-          patch: { summary: 'y' },
-          dryRun: true,
-        },
       };
 
       for (const name of [...SPECIAL_BRANCH_DISPATCH]) {
@@ -823,58 +752,6 @@ describe('TOOL_REGISTRY', () => {
     expect(action!.phases.has('review')).toBe(true);
     expect(action!.roles.has('lead')).toBe(true);
     expect(contractEmissionsOf(action!).some((e) => e.event === 'gate.executed')).toBe(true);
-
-    const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
-    expect(visibleTools.length).toBeLessThanOrEqual(15);
-  });
-
-  /**
-   * `invariants_scaffold` is an action on `exarchos_orchestrate`, not a fifth visible tool.
-   * It writes files, so its safety class is `local-mutation`.
-   * Its description must tell the agent when not to use it.
-   */
-  it('Registry_InvariantsScaffold_HasOutputSchemaAndAnnotations', () => {
-    const action = findAction('exarchos_orchestrate', 'invariants_scaffold');
-    expect(action, 'invariants_scaffold must be registered on exarchos_orchestrate').toBeDefined();
-
-    expect(action!.annotations).toBeDefined();
-    expect(action!.annotations!.safety).toBe('local-mutation');
-    expect(action!.annotations!.readOnly).toBe(false);
-    expect(action!.annotations!.destructive).toBe(false);
-    expect(action!.annotations!.openWorld).toBe(false);
-    expect(action!.outputSchema).toBeDefined();
-
-    expect(action!.description.toLowerCase()).toContain('do not use');
-
-    const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
-    expect(visibleTools.length).toBeLessThanOrEqual(15);
-  });
-
-  /**
-   * `invariants_add` declares the `invariant.authored` and `catalog.registered` emissions.
-   * The dispatch branch in `composite.ts` applies the dry-run default, so the `dryRun` schema field stays optional.
-   * A Zod default on `dryRun` collides in `buildRegistrationSchema` with the actions that declare `dryRun` with no default.
-   * The test parses the schema with `dryRun` omitted. It does not dispatch the action.
-   */
-  it('Registry_InvariantsAdd_DryRunDefault', () => {
-    const action = findAction('exarchos_orchestrate', 'invariants_add');
-    expect(action, 'invariants_add must be registered on exarchos_orchestrate').toBeDefined();
-
-    expect(action!.annotations!.safety).toBe('local-mutation');
-    expect(action!.annotations!.readOnly).toBe(false);
-    expect(action!.outputSchema).toBeDefined();
-    expect(action!.description.toLowerCase()).toContain('do not use');
-
-    const events = contractEmissionsOf(action!).map((e) => e.event);
-    expect(events).toContain('invariant.authored');
-    expect(events).toContain('catalog.registered');
-
-    const parsed = action!.schema.safeParse({
-      entry: { dimension: 'd' },
-      catalog: '.exarchos/invariants.md',
-      tier: 'user',
-    });
-    expect(parsed.success).toBe(true);
 
     const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
     expect(visibleTools.length).toBeLessThanOrEqual(15);
@@ -1155,18 +1032,6 @@ describe('TOOL_REGISTRY', () => {
       expect(result.success).toBe(true);
     });
 
-    it('should accept valid task_claim input', () => {
-      const action = findAction('exarchos_orchestrate', 'task_claim');
-      expect(action).toBeDefined();
-
-      const result = action!.schema.safeParse({
-        taskId: 'task-1',
-        agentId: 'agent-1',
-        streamId: 'workflow-123',
-      });
-      expect(result.success).toBe(true);
-    });
-
     it('should accept valid view pipeline input', () => {
       const action = findAction('exarchos_view', 'pipeline');
       expect(action).toBeDefined();
@@ -1363,144 +1228,12 @@ describe('CLI examples on common actions', () => {
   });
 });
 
-describe('Dynamic Tool Registration', () => {
-  const fixtureContract: ActionContract = {
-    requires: none('custom fixture has no additional obligations'),
-    ensures: none('custom fixture has no durable postcondition'),
-    needs: none('custom fixture declares no capabilities'),
-    touches: {
-      frame: 'single-machine',
-      resources: none('custom fixture touches no durable resources'),
-    },
-    executionAuthority: { kind: 'local' },
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: none('custom fixture emits no events'),
-  };
-
-  const customTool: CompositeTool = {
-    name: 'exarchos_deploy',
-    description: 'Custom deployment tool',
-    actions: [
-      {
-        name: 'trigger',
-        description: 'Trigger a deployment',
-        schema: z.object({ target: z.string() }),
-        phases: new Set(['deploy']),
-        roles: new Set(['lead']),
-        actionContract: fixtureContract,
-      },
-      {
-        name: 'status',
-        description: 'Get deployment status',
-        schema: z.object({ deployId: z.string().optional() }),
-        phases: new Set(['deploy']),
-        roles: new Set(['any']),
-        actionContract: fixtureContract,
-      },
-    ],
-  };
-
-  afterEach(() => {
-    clearCustomTools();
-  });
-
-  it('RegisterCustomTool_AddsToRegistry', () => {
-    registerCustomTool(customTool);
-
-    const full = getFullRegistry();
-    const found = full.find((t) => t.name === 'exarchos_deploy');
-    expect(found).toBeDefined();
-    expect(found!.description).toBe('Custom deployment tool');
-    expect(found!.actions).toHaveLength(2);
-  });
-
-  it('RegisterCustomTool_BuiltInName_Throws', () => {
-    const builtInNames = [
-      'exarchos_workflow',
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
-      'exarchos_sync',
-    ];
-
-    for (const name of builtInNames) {
-      const badTool: CompositeTool = {
-        name,
-        description: 'trying to override',
-        actions: [
-          {
-            name: 'a',
-            description: 'a',
-            schema: z.object({}),
-            phases: new Set(['ideate']),
-            roles: new Set(['any']),
-          },
-          {
-            name: 'b',
-            description: 'b',
-            schema: z.object({}),
-            phases: new Set(['ideate']),
-            roles: new Set(['any']),
-          },
-        ],
-      };
-      expect(
-        () => registerCustomTool(badTool),
-        `Should throw for built-in tool name: ${name}`,
-      ).toThrow(/built-in/i);
-    }
-  });
-
-  it('GetFullRegistry_ReturnsBuiltInPlusCustom', () => {
-    expect(getFullRegistry()).toHaveLength(TOOL_REGISTRY.length);
-
-    registerCustomTool(customTool);
-    expect(getFullRegistry()).toHaveLength(TOOL_REGISTRY.length + 1);
-
-    const names = getFullRegistry().map((t) => t.name);
-    expect(names).toContain('exarchos_workflow');
-    expect(names).toContain('exarchos_deploy');
-  });
-
-  it('RegisterCustomTool_GeneratesValidSchema', () => {
-    registerCustomTool(customTool);
-
-    const full = getFullRegistry();
-    const tool = full.find((t) => t.name === 'exarchos_deploy')!;
-    const schema = buildRegistrationSchema(tool.actions);
-
-    const result = schema.safeParse({ action: 'trigger', target: 'production' });
-    expect(result.success).toBe(true);
-
-    const invalid = schema.safeParse({ action: 'nonexistent' });
-    expect(invalid.success).toBe(false);
-  });
-
-  it('UnregisterCustomTool_RemovesTool', () => {
-    registerCustomTool(customTool);
-    expect(getFullRegistry().find((t) => t.name === 'exarchos_deploy')).toBeDefined();
-
-    unregisterCustomTool('exarchos_deploy');
-    expect(getFullRegistry().find((t) => t.name === 'exarchos_deploy')).toBeUndefined();
-  });
-
-  it('UnregisterCustomTool_BuiltInName_Throws', () => {
-    expect(
-      () => unregisterCustomTool('exarchos_workflow'),
-    ).toThrow(/built-in|cannot unregister/i);
-  });
-
-  it('UnregisterCustomTool_UnknownName_Throws', () => {
-    expect(
-      () => unregisterCustomTool('exarchos_nonexistent'),
-    ).toThrow(/not registered|not found/i);
-  });
-
-  it('RegisterCustomTool_DuplicateName_Throws', () => {
-    registerCustomTool(customTool);
-    expect(
-      () => registerCustomTool(customTool),
-    ).toThrow(/already registered/i);
+/** The registry is a closed command set: no tool registers at run time, so the full registry is the built-in registry. */
+describe('Closed Tool Registry', () => {
+  it('GetFullRegistry_ReturnsTheBuiltInRegistry', () => {
+    expect(getFullRegistry()).toBe(TOOL_REGISTRY);
+    expect(findActionInRegistry('exarchos_orchestrate', 'settle')?.name).toBe('settle');
+    expect(findActionInRegistry('exarchos_deploy', 'trigger')).toBeUndefined();
   });
 });
 
@@ -1592,19 +1325,6 @@ describe('findActionInRegistry', () => {
   });
 });
 
-describe('Runbook action in registry', () => {
-  it('RunbookAction_ExistsInOrchestrateRegistry', () => {
-    const orchTool = findComposite('exarchos_orchestrate');
-    expect(orchTool).toBeDefined();
-    const runbookAction = orchTool!.actions.find(a => a.name === 'runbook');
-    expect(runbookAction, 'exarchos_orchestrate should have a runbook action').toBeDefined();
-    expect(runbookAction!.description).toBeTruthy();
-    expect(runbookAction!.schema.safeParse({}).success).toBe(true);
-    expect(runbookAction!.schema.safeParse({ phase: 'delegate' }).success).toBe(true);
-    expect(runbookAction!.schema.safeParse({ id: 'task-completion' }).success).toBe(true);
-  });
-});
-
 describe('Describe action in registry', () => {
   it('DescribeAction_AllVisibleTools_HaveDescribeAction', () => {
     for (const tool of TOOL_REGISTRY) {
@@ -1677,7 +1397,7 @@ describe('AutoEmits Drift Tests', () => {
     }
 
     expect(populatedCount, 'declared autoEmits population dropped below the floor').toBeGreaterThan(
-      34,
+      20,
     );
     expect(violations, `AutoEmits drift:\n${violations.join('\n')}`).toEqual([]);
   });
@@ -1728,24 +1448,6 @@ describe('AutoEmits Drift Tests', () => {
 });
 
 describe('Plugin Integration Registry Wiring', () => {
-  it('RegistryActions_PrepareReview_Registered', () => {
-    const orchTool = findComposite('exarchos_orchestrate');
-    expect(orchTool).toBeDefined();
-    const prepareReview = orchTool!.actions.find((a) => a.name === 'prepare_review');
-    expect(prepareReview, 'exarchos_orchestrate should have a prepare_review action').toBeDefined();
-    expect(prepareReview!.description).toBeTruthy();
-    expect(prepareReview!.schema.safeParse({ featureId: 'test-feature' }).success).toBe(true);
-    expect(prepareReview!.schema.safeParse({
-      featureId: 'test-feature',
-      scope: 'full',
-      dimensions: ['error-handling'],
-    }).success).toBe(true);
-    expect(prepareReview!.phases.has('review')).toBe(true);
-    expect(prepareReview!.phases.has('overhaul-review')).toBe(true);
-    expect(prepareReview!.phases.has('debug-review')).toBe(true);
-    expect(prepareReview!.roles.has('lead')).toBe(true);
-  });
-
   /** The parsed data must keep `pluginFindings`. A schema that does not declare the field strips it. */
   it('RegistryActions_CheckReviewVerdict_HasPluginFindingsInSchema', () => {
     const action = findAction('exarchos_orchestrate', 'check_review_verdict');
@@ -1787,34 +1489,6 @@ describe('Plugin Integration Registry Wiring', () => {
     expect(resultWithout.success).toBe(true);
   });
 
-  /**
-   * A caller can request synthesis in `plan`, before the work starts.
-   * The request event stays in the stream until `finalize_oneshot` reads it.
-   */
-  it('RegistryActions_RequestSynthesize_AllowsPlanAndImplementingPhases', () => {
-    const action = findAction('exarchos_orchestrate', 'request_synthesize');
-    expect(action, 'exarchos_orchestrate should have a request_synthesize action').toBeDefined();
-    expect(action!.phases.has('plan')).toBe(true);
-    expect(action!.phases.has('implementing')).toBe(true);
-  });
-});
-
-describe('#1499 state-source migration schema (regression guard)', () => {
-  /**
-   * The skill callers of this action can pass only `stateFile`, so `featureId` must stay optional.
-   * A call with only `featureId` reads the event store, and it must also validate.
-   */
-  it.each([
-    'extract_fix_tasks',
-  ])('%s accepts a stateFile-only input (featureId optional)', (action) => {
-    const found = findActionInRegistry('exarchos_orchestrate', action);
-    expect(found, `${action} must be registered`).toBeDefined();
-    expect(
-      found!.schema.safeParse({ stateFile: '/tmp/wf.state.json' }).success,
-      `${action} must accept stateFile-only`,
-    ).toBe(true);
-    expect(found!.schema.safeParse({ featureId: 'wf-x' }).success).toBe(true);
-  });
 });
 
 /**
@@ -2397,19 +2071,18 @@ describe('ToolAction.dispatch - DispatchHints shape', () => {
 });
 
 /**
- * Three long-running actions must declare `dispatch: { taskSuitable: true, taskTtlSuggestionMs: 60_000 }`.
- * The actions are `request_synthesize`, `cleanup` and `rehydrate`.
+ * Two long-running actions must declare `dispatch: { taskSuitable: true, taskTtlSuggestionMs: 60_000 }`.
+ * The actions are `cleanup` and `rehydrate`.
  * The block is advisory, so the test pins only the registry declaration and not the dispatch behavior.
  */
 describe('Registry — taskSuitable annotations (T9, #1440 Op 2)', () => {
-  it('Registry_TaskSuitableAnnotations_ThreeActionsMarked', () => {
+  it('Registry_TaskSuitableAnnotations_TwoActionsMarked', () => {
     const orchestrateTool = TOOL_REGISTRY.find(t => t.name === 'exarchos_orchestrate');
     const workflowTool = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow');
     expect(orchestrateTool, 'exarchos_orchestrate tool must exist').toBeDefined();
     expect(workflowTool, 'exarchos_workflow tool must exist').toBeDefined();
 
     const targets: Array<{ tool: 'exarchos_orchestrate' | 'exarchos_workflow'; action: string }> = [
-      { tool: 'exarchos_orchestrate', action: 'request_synthesize' },
       { tool: 'exarchos_workflow', action: 'cleanup' },
       { tool: 'exarchos_workflow', action: 'rehydrate' },
     ];
@@ -2588,33 +2261,8 @@ const EXPECTED_EFFECTIVE_BUDGETS: Readonly<Record<string, number>> = {
   'exarchos_event.query': 2000,
   'exarchos_event.batch_append': 2000,
   'exarchos_event.describe': 16000,
-  'exarchos_orchestrate.task_claim': 2000,
-  'exarchos_orchestrate.task_fail': 2000,
-  'exarchos_orchestrate.review_triage': 2000,
-  'exarchos_orchestrate.prepare_delegation': 2000,
-  'exarchos_orchestrate.prepare_synthesis': 2000,
-  'exarchos_orchestrate.extract_task': 2000,
-  'exarchos_orchestrate.select_debug_track': 2000,
-  'exarchos_orchestrate.investigation_timer': 2000,
-  'exarchos_orchestrate.assess_refactor_scope': 2000,
-  'exarchos_orchestrate.extract_fix_tasks': 2000,
-  'exarchos_orchestrate.reconcile_state': 2000,
-  'exarchos_orchestrate.stack_place': 2000,
-  'exarchos_orchestrate.prepare_review': 2000,
-  'exarchos_orchestrate.discover_bridge': 2000,
-  'exarchos_orchestrate.prune_stale_workflows': 2000,
-  'exarchos_orchestrate.request_synthesize': 2000,
-  'exarchos_orchestrate.finalize_oneshot': 2000,
-  'exarchos_orchestrate.runbook': 4000,
-  'exarchos_orchestrate.agent_spec': 2000,
   'exarchos_orchestrate.doctor': 2000,
   'exarchos_orchestrate.onboard': 2000,
-  'exarchos_orchestrate.invariants_scaffold': 2000,
-  'exarchos_orchestrate.invariants_add': 2000,
-  'exarchos_orchestrate.invariants_amend': 2000,
-  'exarchos_orchestrate.cutover_readiness': 2000,
-  'exarchos_orchestrate.cutover_decide': 2000,
-  'exarchos_orchestrate.execute_intent': 1000,
   'exarchos_orchestrate.prepare': 8000,
   'exarchos_orchestrate.read_prepared_capsule': 8000,
   'exarchos_orchestrate.settle': 1000,
@@ -2682,7 +2330,7 @@ describe('registry economy budgets (DR-1)', () => {
   });
 
   /**
-   * Each `describe` action and `runbook` must declare an explicit budget above the default.
+   * Each `describe` action must declare an explicit budget above the default.
    * The event `describe` budget must exceed the base `describe` budget, because its `emissionGuide` parameter returns the full event catalog.
    * The last assertion pins the full list of actions that declare an economy block, so a new declaration fails here.
    */
@@ -2700,7 +2348,6 @@ describe('registry economy budgets (DR-1)', () => {
       { tool: 'exarchos_orchestrate', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
       { tool: 'exarchos_view', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
       { tool: 'exarchos_event', action: 'describe', expected: EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS },
-      { tool: 'exarchos_orchestrate', action: 'runbook', expected: RUNBOOK_ECONOMY_BUDGET_TOKENS },
     ];
 
     for (const { tool, action, expected } of verbose) {
@@ -2726,10 +2373,8 @@ describe('registry economy budgets (DR-1)', () => {
       [
         'exarchos_event.describe',
         'exarchos_orchestrate.describe',
-        'exarchos_orchestrate.execute_intent',
         'exarchos_orchestrate.prepare',
         'exarchos_orchestrate.read_prepared_capsule',
-        'exarchos_orchestrate.runbook',
         'exarchos_orchestrate.settle',
         'exarchos_view.describe',
         'exarchos_workflow.describe',
@@ -2738,11 +2383,11 @@ describe('registry economy budgets (DR-1)', () => {
   });
 
   /**
-   * These two actions declare a budget below the default, as a ceiling measured on a real response.
+   * This action declares a budget below the default, as a ceiling measured on a real response.
    * Each one also declares a `summarize` function and does not use the generic capped fallback.
    * The names are literals, because no predicate on a declaration can tell that a budget was measured.
    */
-  it.each(['execute_intent', 'settle'])(
+  it.each(['settle'])(
     'registryEconomy_%s_DeclaresAMeasuredBudgetAndARealSummarizer',
     (name) => {
       const action = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')?.actions.find(
@@ -2759,7 +2404,7 @@ describe('registry economy budgets (DR-1)', () => {
   it('describeAction_WithBudget_SurfacesBudgetTokens', async () => {
     const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')!;
     const result = await handleDescribe(
-      { actions: ['describe', 'runbook', 'task_claim'] },
+      { actions: ['describe', 'doctor'] },
       orchestrate.actions,
     );
 
@@ -2768,11 +2413,10 @@ describe('registry economy budgets (DR-1)', () => {
     const data = result.data as Record<string, { economyBudgetTokens?: unknown }>;
 
     expect(data.describe.economyBudgetTokens).toBe(DESCRIBE_ECONOMY_BUDGET_TOKENS);
-    expect(data.runbook.economyBudgetTokens).toBe(RUNBOOK_ECONOMY_BUDGET_TOKENS);
-    expect(data.task_claim.economyBudgetTokens).toBe(DEFAULT_ECONOMY_BUDGET_TOKENS);
+    expect(data.doctor.economyBudgetTokens).toBe(DEFAULT_ECONOMY_BUDGET_TOKENS);
 
-    const taskClaim = orchestrate.actions.find((a) => a.name === 'task_claim')!;
-    expect(data.task_claim.economyBudgetTokens).toBe(resolveEconomyBudget(taskClaim));
+    const doctor = orchestrate.actions.find((a) => a.name === 'doctor')!;
+    expect(data.doctor.economyBudgetTokens).toBe(resolveEconomyBudget(doctor));
   });
 
   /**
@@ -2863,39 +2507,6 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
     };
   }
 
-  const emptyDisagreementTally = {
-    'agree': 0,
-    'legacy-allow-admission-deny': 0,
-    'legacy-deny-admission-allow': 0,
-    'admission-indeterminate': 0,
-    'shadow-error': 0,
-  };
-  const cutoverGateReport = {
-    satisfied: false,
-    conditions: [
-      { id: 'live-observer-health', met: false, detail: 'no attempts observed' },
-    ],
-    unmet: ['live-observer-health'],
-    unexplainedDisagreements: 0,
-    liveAttemptCount: 0,
-    comparableLiveAttemptCount: 0,
-    nonComparableLiveAttemptCount: 0,
-    liveDisagreementClasses: { ...emptyDisagreementTally },
-    durableAttemptCount: 0,
-    nonComparableDurableAttemptCount: 0,
-    durableDisagreementClasses: { ...emptyDisagreementTally },
-    observerStatus: 'unobserved',
-    coveredPhaseKinds: [],
-    missingPhaseKinds: ['IMPLEMENT'],
-    hasAllowOutcome: false,
-    hasDenyOutcome: false,
-  };
-  const cutoverDurableEvidence = {
-    featureIds: [],
-    attemptCount: 0,
-    dispositionTally: {},
-  };
-
   const baselineDataByAction: Record<string, Record<string, unknown> | readonly Record<string, unknown>[]> = {
     'exarchos_event.append': { streamId: 'f', sequence: 1, type: 'task.progressed' },
     'exarchos_event.batch_append': [{ streamId: 'f', sequence: 1, type: 'task.assigned' }],
@@ -2914,40 +2525,16 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       inFlight: [], count: 0, launches: [], launchCount: 0, prunes: [], pruneCount: 0,
     },
     'exarchos_view.wait': { resolved: true, waitedMs: 5 },
-    'exarchos_orchestrate.stack_place': {
-      streamId: 'f', sequence: 1, type: 'stack.position-filled',
-    },
     'exarchos_view.inspect': {
       featureId: 'f', workflowExists: false, recentEvents: [], eventCount: 0,
     },
     'exarchos_view.export': {
       featureId: 'f', workflowExists: false, exported: false,
     },
-    'exarchos_orchestrate.invariants_amend': {
-      committed: false, id: 'INV-17', tier: 'dev',
-      catalog: '.exarchos/invariants.md', patchedFields: ['summary'],
-      next_actions: [],
-    },
     'exarchos_orchestrate.check_invariant_conformance': {
       verdict: 'APPROVED', high: 0, medium: 0, low: 0, findings: [],
       auditPrompt: '', auditInvariantIds: [], auditProjection: 'no-audit-entries',
       applicableCount: 0, report: 'PASS',
-    },
-    'exarchos_orchestrate.cutover_readiness': {
-      report: cutoverGateReport,
-      durableEvidence: cutoverDurableEvidence,
-    },
-    'exarchos_orchestrate.cutover_decide': {
-      outcome: 'continue-shadow',
-      rolloutDecisionId: 'rollout-decision:abc',
-      enablementId: 'enforcement-enabled:abc',
-      report: cutoverGateReport,
-      durableEvidence: cutoverDurableEvidence,
-    },
-    'exarchos_orchestrate.execute_intent': {
-      operationId: 'op-1', intent: 'task-completion', outcome: 'committed',
-      leaves: [], tailSequence: 0, requestDigest: `sha256:${'a'.repeat(64)}`,
-      interaction: { leavesExecuted: 0, eventsAppended: 0, requests: 1, deferred: [] },
     },
     'exarchos_orchestrate.settle': {
       operationId: 'op-1', streamId: 'feat-x',
@@ -3087,31 +2674,6 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      * Zod strips an undeclared field on the MCP path, and the CLI builds no flag for it.
      * An omitted `outputFormat` takes the schema default `full`.
      */
-    it('prepare_delegation declares the DR-4 detail/outputFormat escape hatch', () => {
-      const schema = findAction('exarchos_orchestrate', 'prepare_delegation').schema;
-
-      const withDetail = schema.safeParse({ featureId: 'feat-x', detail: true });
-      expect(withDetail.success, 'detail:true must survive schema parse').toBe(true);
-      if (withDetail.success) {
-        expect((withDetail.data as Record<string, unknown>).detail).toBe(true);
-      }
-
-      const withPromptOnly = schema.safeParse({ featureId: 'feat-x', outputFormat: 'prompt-only' });
-      expect(withPromptOnly.success, "outputFormat:'prompt-only' must survive schema parse").toBe(true);
-      if (withPromptOnly.success) {
-        expect((withPromptOnly.data as Record<string, unknown>).outputFormat).toBe('prompt-only');
-      }
-
-      const omitted = schema.safeParse({ featureId: 'feat-x' });
-      expect(omitted.success).toBe(true);
-      if (omitted.success) {
-        expect((omitted.data as Record<string, unknown>).outputFormat).toBe('full');
-      }
-
-      const invalid = schema.safeParse({ featureId: 'feat-x', outputFormat: 'verbose' });
-      expect(invalid.success).toBe(false);
-    });
-
     /** Each listed view action must keep `detail` and its paging fields after the parse. Zod drops a field that the schema does not declare. */
     it('DR-8 view batch declares detail + paging inputs', () => {
       const cases: Array<[string, Record<string, unknown>, string[]]> = [
@@ -3149,7 +2711,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      */
     it('every typed-output action validates a {summary,counts,firstPage} capped envelope', () => {
       const actions = typedOutputActions();
-      expect(actions.length).toBe(30);
+      expect(actions.length).toBe(25);
       for (const { tool, action } of actions) {
         const parsed = action.outputSchema.safeParse(cappedEnvelope());
         expect(
@@ -3403,7 +2965,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       expect(
         edges.length,
         'the live emission-edge denominator collapsed — totality below would be vacuous',
-      ).toBeGreaterThanOrEqual(64);
+      ).toBeGreaterThanOrEqual(45);
       expect(new Set(edges.map((e) => e.tool)).size).toBeGreaterThanOrEqual(2);
 
       const unannotated = edges
@@ -3466,7 +3028,6 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
         'phase.entered',
         'phase.exited',
         'state.patched',
-        'task.assigned',
         'workflow.started',
         'workflow.transition',
       ]);
@@ -3482,12 +3043,11 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       expect(violations, `owner-set inconsistency:\n${violations.join('\n')}`).toEqual([]);
 
       const gateExecuted = byEvent.get('gate.executed') ?? [];
-      expect(gateExecuted).toHaveLength(8);
+      expect(gateExecuted).toHaveLength(7);
       expect([...new Set(gateExecuted.map((e) => e.emission.owner))]).toEqual(['orchestrate']);
 
       const statePatched = byEvent.get('state.patched') ?? [];
       expect(statePatched.map(({ action, emission }) => [action, emission.owner, emission.role]).sort()).toEqual([
-        ['discover_bridge', 'orchestrate', 'recovery'],
         ['prepare', 'workflow', 'primary'],
         ['update', 'workflow', 'primary'],
       ]);
@@ -3702,6 +3262,31 @@ describe('the closed retired-action table', () => {
       'exarchos_orchestrate.needs_schema_sync',
       'exarchos_orchestrate.verify_doc_links',
       'exarchos_orchestrate.verify_review_triage',
+      'exarchos_orchestrate.prepare_delegation',
+      'exarchos_orchestrate.prepare_review',
+      'exarchos_orchestrate.extract_task',
+      'exarchos_orchestrate.task_claim',
+      'exarchos_orchestrate.runbook',
+      'exarchos_orchestrate.discover_bridge',
+      'exarchos_orchestrate.request_synthesize',
+      'exarchos_orchestrate.cutover_readiness',
+      'exarchos_orchestrate.cutover_decide',
+      'exarchos_orchestrate.execute_intent',
+      'exarchos_orchestrate.task_fail',
+      'exarchos_orchestrate.extract_fix_tasks',
+      'exarchos_orchestrate.prepare_synthesis',
+      'exarchos_orchestrate.finalize_oneshot',
+      'exarchos_orchestrate.reconcile_state',
+      'exarchos_orchestrate.review_triage',
+      'exarchos_orchestrate.select_debug_track',
+      'exarchos_orchestrate.investigation_timer',
+      'exarchos_orchestrate.assess_refactor_scope',
+      'exarchos_orchestrate.invariants_add',
+      'exarchos_orchestrate.invariants_amend',
+      'exarchos_orchestrate.invariants_scaffold',
+      'exarchos_orchestrate.agent_spec',
+      'exarchos_orchestrate.stack_place',
+      'exarchos_orchestrate.prune_stale_workflows',
     ]);
     expect(new Set(RETIRED_ACTIONS.filter((entry) => entry.action !== 'mutation-adequacy' && entry.action !== 'check_test_adequacy').map((entry) => entry.code))).toEqual(new Set(['PROVIDER_WRITE_RETIRED', 'PROVIDER_READ_RETIRED', 'ACTION_RETIRED']));
     expect(RETIRED_ACTIONS.filter((entry) => entry.code === 'PROVIDER_WRITE_RETIRED').map((entry) => entry.action)).toEqual(['create_pr', 'merge_pr', 'add_pr_comment', 'create_issue', 'setup_worktree', 'prune_worktrees', 'merge_orchestrate', 'serialize_merge', 'acquire_worktree', 'release_worktree', 'reconcile_worktrees']);
@@ -3721,7 +3306,7 @@ describe('the closed retired-action table', () => {
       expect(retiredActionOf(entry.tool, { action: entry.action })).toBe(entry);
       expect(retiredActionResult(entry)).toEqual({ success: false, error: { code: entry.code, message: entry.message } });
     }
-    expect(retiredActionOf('exarchos_orchestrate', { action: 'task_claim' })).toBeUndefined();
+    expect(retiredActionOf('exarchos_orchestrate', { action: 'settle' })).toBeUndefined();
     expect(retiredActionOf('exarchos_view', { action: 'mutation-adequacy' })).toBeUndefined();
     expect(retiredActionOf('exarchos_orchestrate', {})).toBeUndefined();
     expect(retiredActionOf('exarchos_orchestrate', null)).toBeUndefined();
@@ -3733,16 +3318,24 @@ describe('the closed retired-action table', () => {
    */
   it('RetiredActions_TwoVerbCutRows_CarryOneCodeAndOneMessagePerSuccessor', () => {
     const cut = RETIRED_ACTIONS.filter((entry) => entry.code === ACTION_RETIRED);
-    expect(cut).toHaveLength(35);
+    expect(cut).toHaveLength(60);
     const bySuccessor = (successor: string) => cut.filter((entry) => entry.successor === successor);
     expect(bySuccessor('settle internal step').map((entry) => entry.action).sort()).toEqual(INTERNAL_STEPS.map((step) => step.name).sort());
     expect(bySuccessor('prepare plan check').map((entry) => entry.action)).toEqual(['check_task_decomposition', 'check_plan_coverage', 'spec_coverage_check', 'check_provenance_chain', 'generate_traceability', 'check_exploration_depth']);
-    expect(bySuccessor('skill text')).toHaveLength(21);
-    for (const successor of ['settle internal step', 'prepare plan check', 'skill text']) {
+    expect(bySuccessor('skill text')).toHaveLength(28);
+    expect(bySuccessor('exarchos prepare').map((entry) => entry.action)).toEqual(['prepare_delegation', 'prepare_review', 'extract_task', 'task_claim', 'runbook', 'discover_bridge', 'request_synthesize', 'cutover_readiness', 'cutover_decide']);
+    expect(bySuccessor('exarchos settle').map((entry) => entry.action)).toEqual(['execute_intent', 'task_fail', 'extract_fix_tasks', 'prepare_synthesis', 'finalize_oneshot']);
+    expect(bySuccessor('exarchos describe').map((entry) => entry.action)).toEqual(['reconcile_state']);
+    expect(bySuccessor('harness').map((entry) => entry.action)).toEqual(['agent_spec', 'stack_place', 'prune_stale_workflows']);
+    for (const successor of ['settle internal step', 'prepare plan check', 'skill text', 'exarchos prepare', 'exarchos settle', 'exarchos describe', 'harness']) {
       expect(new Set(bySuccessor(successor).map((entry) => entry.message)).size, successor).toBe(1);
     }
     expect(bySuccessor('settle internal step')[0]?.message).toContain('exarchos settle');
     expect(bySuccessor('prepare plan check')[0]?.message).toContain('exarchos prepare');
+    expect(bySuccessor('exarchos prepare')[0]?.message).toContain('exarchos prepare');
+    expect(bySuccessor('exarchos settle')[0]?.message).toContain('exarchos settle');
+    expect(bySuccessor('exarchos describe')[0]?.message).toContain('exarchos describe');
+    expect(bySuccessor('harness')[0]?.message).toContain('harness');
     expect(RETIRED_ACTIONS.filter((entry) => entry.code !== ACTION_RETIRED).every((entry) => entry.successor === undefined)).toBe(true);
     const registered = new Set(TOOL_REGISTRY.flatMap((tool) => tool.actions.map((action) => `${tool.name}.${action.name}`)));
     expect(cut.filter((entry) => registered.has(`${entry.tool}.${entry.action}`))).toEqual([]);

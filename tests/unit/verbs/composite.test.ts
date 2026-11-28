@@ -1,6 +1,5 @@
 /**
  * Tests that `handleOrchestrate` routes each action to its handler and wraps a success in the envelope.
- * The VCS factory stub keeps provider calls away from the real `gh` CLI.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -9,73 +8,15 @@ import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../src/events/store.js';
 
 vi.mock('../../../src/verbs/tasks/tools.js', () => ({
-  handleTaskClaim: vi.fn(),
   handleTaskComplete: vi.fn(),
-  handleTaskFail: vi.fn(),
-}));
-
-vi.mock('../../../src/review/tools.js', () => ({
-  handleReviewTriage: vi.fn(),
-}));
-
-vi.mock('../../../src/verbs/team/prepare-delegation.js', () => ({
-  handlePrepareDelegation: vi.fn(),
-}));
-
-vi.mock('../../../src/verbs/team/prepare-synthesis.js', () => ({
-  handlePrepareSynthesis: vi.fn(),
-}));
-
-vi.mock('../../../src/verbs/team/prune-stale-workflows.js', () => ({
-  handlePruneStaleWorkflows: vi.fn(),
-}));
-
-vi.mock('../../../src/verbs/team/request-synthesize.js', () => ({
-  handleRequestSynthesize: vi.fn(),
-}));
-
-vi.mock('../../../src/verbs/tasks/finalize-oneshot.js', () => ({
-  handleFinalizeOneshot: vi.fn(),
 }));
 
 vi.mock('../../../src/verbs/doctor/index.js', () => ({
   handleDoctor: vi.fn(),
 }));
 
-
-
-vi.mock('../../../src/runtime/agents/handler.js', async (importOriginal) => {
-  const actual = await importOriginal() as Record<string, unknown>;
-  return {
-    ...actual,
-    handleAgentSpec: vi.fn(),
-  };
-});
-
-vi.mock('../../../src/runbooks/handler.js', () => ({
-  handleRunbook: vi.fn(),
-}));
-
-vi.mock('../../../src/verbs/invariants/scaffold.js', () => ({
-  handleScaffold: vi.fn(),
-}));
-
-vi.mock('../../../src/verbs/invariants/add.js', () => ({
-  handleAdd: vi.fn(),
-}));
-
-import { handleTaskClaim, handleTaskComplete, handleTaskFail } from '../../../src/verbs/tasks/tools.js';
-import { handleReviewTriage } from '../../../src/review/tools.js';
-import { handlePrepareDelegation } from '../../../src/verbs/team/prepare-delegation.js';
-import { handlePrepareSynthesis } from '../../../src/verbs/team/prepare-synthesis.js';
-import { handleAgentSpec } from '../../../src/runtime/agents/handler.js';
-import { handleRunbook } from '../../../src/runbooks/handler.js';
-import { handlePruneStaleWorkflows } from '../../../src/verbs/team/prune-stale-workflows.js';
-import { handleRequestSynthesize } from '../../../src/verbs/team/request-synthesize.js';
-import { handleFinalizeOneshot } from '../../../src/verbs/tasks/finalize-oneshot.js';
+import { handleTaskComplete } from '../../../src/verbs/tasks/tools.js';
 import { handleDoctor } from '../../../src/verbs/doctor/index.js';
-import { handleScaffold } from '../../../src/verbs/invariants/scaffold.js';
-import { handleAdd } from '../../../src/verbs/invariants/add.js';
 import { TOOL_REGISTRY } from '../../../src/registry.js';
 import { handleOrchestrate } from '../../../src/verbs/composite.js';
 
@@ -113,25 +54,6 @@ describe('handleOrchestrate', () => {
   });
 
   describe('task actions', () => {
-    it('handleOrchestrate_TaskClaim_DelegatesToHandleTaskClaim', async () => {
-      const expected = successResult({ streamId: 's1', sequence: 1, type: 'task.claimed' });
-      vi.mocked(handleTaskClaim).mockResolvedValue(expected);
-      const args = {
-        action: 'task_claim',
-        taskId: 't1',
-        agentId: 'agent-1',
-        streamId: 's1',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleTaskClaim).toHaveBeenCalledWith(
-        { taskId: 't1', agentId: 'agent-1', streamId: 's1' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
 
     it('handleOrchestrate_TaskComplete_DelegatesToHandleTaskComplete', async () => {
       const expected = successResult({ streamId: 's1', sequence: 2, type: 'task.completed' });
@@ -153,180 +75,19 @@ describe('handleOrchestrate', () => {
       );
     });
 
-    it('handleOrchestrate_TaskFail_DelegatesToHandleTaskFail', async () => {
-      const expected = successResult({ streamId: 's1', sequence: 3, type: 'task.failed' });
-      vi.mocked(handleTaskFail).mockResolvedValue(expected);
-      const args = {
-        action: 'task_fail',
-        taskId: 't1',
-        error: 'something broke',
-        diagnostics: { log: 'details' },
-        streamId: 's1',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleTaskFail).toHaveBeenCalledWith(
-        { taskId: 't1', error: 'something broke', diagnostics: { log: 'details' }, streamId: 's1' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
   });
 
   describe('composite actions', () => {
-    it('HandleOrchestrate_PrepareDelegation_DelegatesToHandler', async () => {
-      const expected = successResult({ ready: true, readiness: { planApproved: true, tasksExist: true } });
-      vi.mocked(handlePrepareDelegation).mockResolvedValue(expected);
-      const args = {
-        action: 'prepare_delegation',
-        featureId: 'feat-123',
-        tasks: [{ id: 't1', title: 'Task 1' }],
-      };
 
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handlePrepareDelegation).toHaveBeenCalledWith(
-        { featureId: 'feat-123', tasks: [{ id: 't1', title: 'Task 1' }] },
-        STATE_DIR,
-        CTX,
-      );
-    });
-
-    it('HandleOrchestrate_PrepareSynthesis_DelegatesToHandler', async () => {
-      const expected = successResult({ ready: true, readiness: { allPassed: true } });
-      vi.mocked(handlePrepareSynthesis).mockResolvedValue(expected);
-      const args = {
-        action: 'prepare_synthesis',
-        featureId: 'feat-456',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handlePrepareSynthesis).toHaveBeenCalledWith(
-        { featureId: 'feat-456' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-
-    it('Composite_InvariantsScaffold_Dispatches', async () => {
-      const expected = successResult({
-        catalog: { wrote: true, path: '/repo/.exarchos/invariants.md', reason: 'created' },
-        registration: { wrote: true, path: '/repo/.exarchos.yml', reason: 'registered' },
-        tier: 'user',
-        next_actions: ['doctor', 'view invariants_effective'],
-      });
-      vi.mocked(handleScaffold).mockResolvedValue(expected);
-      const args = {
-        action: 'invariants_scaffold',
-        repoRoot: '/repo',
-        path: '.exarchos/invariants.md',
-        tier: 'user',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleScaffold).toHaveBeenCalledTimes(1);
-      const callArgs = vi.mocked(handleScaffold).mock.calls[0]![0];
-      expect(callArgs).toMatchObject({
-        repoRoot: '/repo',
-        path: '.exarchos/invariants.md',
-        tier: 'user',
-      });
-    });
-
-    /** The add handler writes the catalog and emits the events, so dispatch must pass the `DispatchContext` to it. */
-    it('Composite_InvariantsAdd_EmitsInvariantAuthored', async () => {
-      const expected = successResult({
-        committed: true,
-        id: 'U-1',
-        events: ['invariant.authored', 'catalog.registered'],
-        next_actions: ['doctor', 'view invariants_effective'],
-      });
-      vi.mocked(handleAdd).mockResolvedValue(expected);
-      const args = {
-        action: 'invariants_add',
-        repoRoot: '/repo',
-        catalog: '.exarchos/invariants.md',
-        tier: 'user',
-        dryRun: false,
-        entry: {
-          dimension: 'd',
-          axis: 'authoring',
-          'cost-of-load': 'reference-only',
-          'applies-to': ['src/**'],
-          summary: 's',
-          references: [],
-          severity: { default: 'advisory' },
-          enforcement: { mode: 'audit', 'audit-prompt': 'p' },
-        },
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleAdd).toHaveBeenCalledTimes(1);
-      const callArgsLen = vi.mocked(handleAdd).mock.calls[0]!.length;
-      expect(callArgsLen).toBeGreaterThanOrEqual(2);
-    });
-
-    /** The dispatch boundary rejects malformed input before it builds the handler args. The valid tiers are `dev` and `user`. */
-    it('Composite_InvariantsScaffold_InvalidTier_ReturnsInvalidInputNoHandlerCall', async () => {
-      const args = {
-        action: 'invariants_scaffold',
-        repoRoot: '/repo',
-        tier: 'superuser',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('INVALID_INPUT');
-      expect(handleScaffold).not.toHaveBeenCalled();
-    });
-
-    it('Composite_InvariantsAdd_NonObjectEntry_ReturnsInvalidInputNoHandlerCall', async () => {
-      const args = {
-        action: 'invariants_add',
-        repoRoot: '/repo',
-        entry: 'not-an-object',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('INVALID_INPUT');
-      expect(handleAdd).not.toHaveBeenCalled();
-    });
-
-    it('Composite_InvariantsAdd_NonStringRepoRoot_ReturnsInvalidInputNoHandlerCall', async () => {
-      const args = {
-        action: 'invariants_add',
-        repoRoot: 42,
-        entry: { dimension: 'd', summary: 's' },
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('INVALID_INPUT');
-      expect(handleAdd).not.toHaveBeenCalled();
-    });
-
-    /** A caller copy of a retired verifier term never reaches a lifecycle handler. */
+    /** A caller copy of a retired verifier term never reaches the task completion handler. */
     it('HandleOrchestrate_LifecycleActions_DropACallerCopyOfARetiredVerifierTerm', async () => {
       const ctx: DispatchContext = { ...CTX };
       const expected = successResult({ passed: true });
-      vi.mocked(handlePrepareSynthesis).mockResolvedValue(expected);
+      vi.mocked(handleTaskComplete).mockResolvedValue(expected);
 
-      await handleOrchestrate({ action: 'prepare_synthesis', featureId: 'feat-1', hostCheck: 'caller copy' }, ctx);
+      await handleOrchestrate({ action: 'task_complete', featureId: 'feat-1', taskId: 'T1', hostCheck: 'caller copy' }, ctx);
 
-      expect(vi.mocked(handlePrepareSynthesis).mock.calls).toEqual([[{ featureId: 'feat-1' }, STATE_DIR, CTX.eventStore]]);
+      expect(vi.mocked(handleTaskComplete).mock.calls).toEqual([[{ featureId: 'feat-1', taskId: 'T1' }, STATE_DIR, CTX.eventStore]]);
     });
 
   });
@@ -353,133 +114,16 @@ describe('handleOrchestrate', () => {
 
     /** The file does not mock `describe`. It reads the schemas from the live registry. */
     it('HandleOrchestrate_Describe_RoutesToDescribeHandler', async () => {
-      const args = { action: 'describe', actions: ['task_claim'] };
+      const args = { action: 'describe', actions: ['settle'] };
 
       const result = await handleOrchestrate(args, CTX);
 
       expect(result.success).toBe(true);
       const data = result.data as Record<string, unknown>;
-      expect(data).toHaveProperty('task_claim');
-      const desc = data['task_claim'] as Record<string, unknown>;
+      expect(data).toHaveProperty('settle');
+      const desc = data['settle'] as Record<string, unknown>;
       expect(desc).toHaveProperty('description');
       expect(desc).toHaveProperty('schema');
-    });
-  });
-
-  describe('agent spec routing', () => {
-    it('OrchestrateComposite_AgentSpecAction_RoutesToHandler', async () => {
-      const expected = successResult({
-        agent: 'implementer',
-        systemPrompt: 'You are a TDD implementer',
-        tools: ['Read', 'Write'],
-      });
-      vi.mocked(handleAgentSpec).mockResolvedValue(expected);
-      const args = {
-        action: 'agent_spec',
-        agent: 'implementer',
-        outputFormat: 'full',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleAgentSpec).toHaveBeenCalledWith(
-        { agent: 'implementer', outputFormat: 'full' },
-        STATE_DIR,
-      );
-    });
-  });
-
-  describe('runbook routing', () => {
-    it('HandleOrchestrate_RunbookList_RoutesToHandleRunbook', async () => {
-      const expected = successResult([{ id: 'task-completion', phase: 'delegate', description: 'Complete a task', stepCount: 3 }]);
-      vi.mocked(handleRunbook).mockResolvedValue(expected);
-      const args = { action: 'runbook', phase: 'delegate' };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleRunbook).toHaveBeenCalledWith({ phase: 'delegate' });
-    });
-
-    it('HandleOrchestrate_RunbookDetail_RoutesToHandleRunbook', async () => {
-      const expected = successResult({ id: 'task-completion', steps: [] });
-      vi.mocked(handleRunbook).mockResolvedValue(expected);
-      const args = { action: 'runbook', id: 'task-completion' };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleRunbook).toHaveBeenCalledWith({ id: 'task-completion' });
-    });
-  });
-
-  describe('oneshot and pruning actions', () => {
-    /** The table registers this handler without an adapter, so it receives `(args, stateDir, ctx)`. */
-    it('compositeHandler_pruneStaleWorkflowsAction_dispatches', async () => {
-      const expected = successResult({ candidates: [], skipped: [], pruned: [] });
-      vi.mocked(handlePruneStaleWorkflows).mockResolvedValue(expected);
-      const args = {
-        action: 'prune_stale_workflows',
-        dryRun: true,
-        includeOneShot: false,
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handlePruneStaleWorkflows).toHaveBeenCalledTimes(1);
-      const call = vi.mocked(handlePruneStaleWorkflows).mock.calls[0];
-      expect(call[0]).toEqual({
-        dryRun: true,
-        includeOneShot: false,
-      });
-      expect(call[1]).toBe(STATE_DIR);
-      expect(call[2]).toBe(CTX);
-    });
-
-    /** The adapter copies `stateDir` and `eventStore` from the context into the args. */
-    it('compositeHandler_requestSynthesizeAction_dispatches', async () => {
-      const expected = successResult({ eventAppended: true });
-      vi.mocked(handleRequestSynthesize).mockResolvedValue(expected);
-      const args = {
-        action: 'request_synthesize',
-        featureId: 'feat-oneshot-1',
-        reason: 'user requested PR review',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleRequestSynthesize).toHaveBeenCalledTimes(1);
-      const call = vi.mocked(handleRequestSynthesize).mock.calls[0][0];
-      expect(call.featureId).toBe('feat-oneshot-1');
-      expect(call.reason).toBe('user requested PR review');
-      expect(call.eventStore).toBe(CTX.eventStore);
-      expect(call.stateDir).toBe(STATE_DIR);
-    });
-
-    /** The adapter copies `stateDir` and `eventStore` from the context into the args. */
-    it('compositeHandler_finalizeOneshotAction_dispatches', async () => {
-      const expected = successResult({
-        featureId: 'feat-oneshot-2',
-        previousPhase: 'implementing',
-        newPhase: 'completed',
-      });
-      vi.mocked(handleFinalizeOneshot).mockResolvedValue(expected);
-      const args = {
-        action: 'finalize_oneshot',
-        featureId: 'feat-oneshot-2',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleFinalizeOneshot).toHaveBeenCalledTimes(1);
-      const call = vi.mocked(handleFinalizeOneshot).mock.calls[0][0];
-      expect(call.featureId).toBe('feat-oneshot-2');
-      expect(call.stateDir).toBe(STATE_DIR);
-      expect(call.eventStore).toBe(CTX.eventStore);
     });
   });
 
@@ -564,30 +208,4 @@ describe('handleOrchestrate', () => {
     });
   });
 
-  /**
-   * `select_debug_track` and `investigation_timer` resolve state from a `stateFile`, or from `featureId` with the event store.
-   * Their `eventStore` parameter is optional, so dispatch without an event store must not throw.
-   */
-  describe('optional-eventStore handlers', () => {
-    const ctxNoStore = { stateDir: STATE_DIR, enableTelemetry: false } as unknown as DispatchContext;
-
-    it('SelectDebugTrack_DispatchedWithoutEventStore_DoesNotThrow', async () => {
-      const result = await handleOrchestrate(
-        { action: 'select_debug_track', urgency: 'high', rootCauseKnown: true },
-        ctxNoStore,
-      );
-
-      expect(result.success).toBe(true);
-      expect((result.data as { track: string }).track).toBe('hotfix');
-    });
-
-    it('InvestigationTimer_DispatchedWithoutEventStore_DoesNotThrow', async () => {
-      const result = await handleOrchestrate(
-        { action: 'investigation_timer', startedAt: '2026-05-30T00:00:00Z', budgetMinutes: 15 },
-        ctxNoStore,
-      );
-
-      expect(result.success).toBe(true);
-    });
-  });
 });

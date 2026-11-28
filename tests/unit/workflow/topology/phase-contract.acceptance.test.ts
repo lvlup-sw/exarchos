@@ -1,8 +1,7 @@
 /**
- * Acceptance test for the phase contract loader and scorer.
+ * Acceptance test for the phase contract loader.
  *
  * - `loadTopology()` parses `topology.yaml` into a frozen `Topology`.
- * - `scoreStaleness(state, contract)` reduces over the declared signals per `freshnessRequires`.
  * - A phase without a `staleness` block makes the loader throw. `loader.dr7-removal.test.ts` covers the detail.
  */
 import { describe, it, expect } from 'vitest';
@@ -10,7 +9,6 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { loadTopology, __resetTopologyCacheForTesting } from '../../../../src/workflow/topology/loader.js';
-import { scoreStaleness } from '../../../../src/pruner/score.js';
 
 interface CapturedEvent {
   streamId: string;
@@ -25,11 +23,8 @@ function writeTopologyFile(dir: string, body: string): string {
 }
 
 describe('PhaseContract_LoaderAndScorer_HonorsTypedContractAndEmitsMissingEvent', () => {
-  /**
-   * With `freshnessRequires: 'all'`, a phase is stale when any declared signal is stale.
-   * With `'any'`, a phase is stale only when all declared signals are stale.
-   */
-  it('complete contracts: pruner uses contract; scorer reduces over declared signals; no missing-event', async () => {
+  /** The loader keeps the declared staleness contract of each phase, with its signals and its `freshnessRequires` mode. */
+  it('complete contracts: loader keeps each declared staleness contract', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'phase-contract-acc-complete-'));
     const yaml = `
 phases:
@@ -59,43 +54,10 @@ phases:
     expect(topology.phases.design.staleness).toBeDefined();
     expect(topology.phases.implement.staleness).toBeDefined();
 
-    const designContract = topology.phases.design.staleness!;
-    const allFresh = scoreStaleness(
-      {
-        lastActivityMinutes: 10,
-        phaseTransitionMinutes: 10,
-      },
-      designContract,
-    );
-    expect(allFresh.isStale).toBe(false);
-
-    const oneStale = scoreStaleness(
-      {
-        lastActivityMinutes: 10,
-        phaseTransitionMinutes: 9999,
-      },
-      designContract,
-    );
-    expect(oneStale.isStale).toBe(true);
-
-    const implementContract = topology.phases.implement.staleness!;
-    const anyFresh = scoreStaleness(
-      {
-        lastActivityMinutes: 9999,
-        branchActivityMinutes: 10,
-      },
-      implementContract,
-    );
-    expect(anyFresh.isStale).toBe(false);
-
-    const allStale = scoreStaleness(
-      {
-        lastActivityMinutes: 9999,
-        branchActivityMinutes: 9999,
-      },
-      implementContract,
-    );
-    expect(allStale.isStale).toBe(true);
+    expect(topology.phases.design.staleness?.freshnessRequires).toBe('all');
+    expect(topology.phases.design.staleness?.signals.map((signal) => signal.name)).toEqual(['lastActivity', 'phaseTransition']);
+    expect(topology.phases.implement.staleness?.freshnessRequires).toBe('any');
+    expect(topology.phases.implement.staleness?.signals.map((signal) => signal.name)).toEqual(['lastActivity', 'branchActivity']);
   });
 
   /** The error names every phase without a `staleness` block. */

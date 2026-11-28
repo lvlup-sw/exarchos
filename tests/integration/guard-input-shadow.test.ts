@@ -20,7 +20,6 @@ import type { ToolResult } from '../../src/format.js';
 import { guardInputShadowCounts, type GuardInputShadowCounts } from '../../src/projections/guard-input/shadow.js';
 import { VersionConflictError as BackendVersionConflictError } from '../../src/storage/memory-backend.js';
 import { SqliteBackend } from '../../src/storage/sqlite-backend.js';
-import { handleFinalizeOneshot } from '../../src/verbs/tasks/finalize-oneshot.js';
 import { flushLiveShadowEvidence } from '../../src/workflow/admission/live-shadow-observer.js';
 import { extendWorkflowTypeEnum, unextendWorkflowTypeEnum } from '../../src/workflow/schemas.js';
 import { registerWorkflowType, unregisterWorkflowType } from '../../src/workflow/state-machine.js';
@@ -773,21 +772,4 @@ describe('the guard-input shadow on the transition path', () => {
     expect(oneWarningOf(result).startsWith(DISAGREEMENT)).toBe(true);
   });
 
-  /** `finalize_oneshot` builds its own success result, and that result keeps the warning of its transition. */
-  it('FinalizeOneshot_ADisagreeingTransition_KeepsTheWarningOnItsResult', async () => {
-    const store = await openStore();
-    await init(store, FEATURE_ID, 'oneshot');
-    await update(store, FEATURE_ID, { 'artifacts.plan': PLAN_ARTIFACT });
-    await transition(store, FEATURE_ID, 'implementing');
-    await forgeDocument(store, FEATURE_ID, (document) => ({
-      ...document,
-      artifacts: { ...artifactsOf(document), pr: 'https://example.com/pr/1' },
-    }));
-
-    const result = await handleFinalizeOneshot({ featureId: FEATURE_ID, stateDir: store.stateDir, eventStore: store.eventStore });
-
-    expect(result.success).toBe(true);
-    expect(result.data).toMatchObject({ newPhase: 'completed' });
-    expect(oneWarningOf(result).startsWith(DISAGREEMENT)).toBe(true);
-  });
 });

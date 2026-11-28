@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { EventStore, SequenceConflictError } from '../../../src/events/store.js';
 import { TaskCompletedData, type WorkflowEvent } from '../../../src/events/schemas.js';
-import { handleTaskClaim, handleTaskComplete, handleTaskFail, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
+import { handleTaskComplete, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
 import { resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import { initStateFile, readStateFile } from '../../../src/workflow/state-store.js';
 import { guards } from '../../../src/workflow/guards.js';
@@ -64,259 +64,6 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-describe('handleTaskClaim (materialized view)', () => {
-  it('should return ALREADY_CLAIMED when task-detail view shows task is claimed', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-mat', {
-      type: 'task.assigned',
-      data: { taskId: 't1', title: 'Test task', assignee: 'agent-1' },
-    });
-    await store.append('wf-mat', {
-      type: 'task.claimed',
-      data: { taskId: 't1', agentId: 'agent-1', claimedAt: new Date().toISOString() },
-      agentId: 'agent-1',
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't1', agentId: 'agent-2', streamId: 'wf-mat' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('ALREADY_CLAIMED');
-    expect(result.error?.message).toContain('t1');
-  });
-
-  it('should return ALREADY_CLAIMED when task-detail view shows task is completed', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-comp', {
-      type: 'task.assigned',
-      data: { taskId: 't2', title: 'Completed task', assignee: 'agent-1' },
-    });
-    await store.append('wf-comp', {
-      type: 'task.claimed',
-      data: { taskId: 't2', agentId: 'agent-1', claimedAt: new Date().toISOString() },
-      agentId: 'agent-1',
-    });
-    await store.append('wf-comp', {
-      type: 'task.completed',
-      data: { taskId: 't2' },
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't2', agentId: 'agent-2', streamId: 'wf-comp' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('ALREADY_CLAIMED');
-  });
-
-  it('should return ALREADY_CLAIMED when task-detail view shows task is failed', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-fail', {
-      type: 'task.assigned',
-      data: { taskId: 't3', title: 'Failed task', assignee: 'agent-1' },
-    });
-    await store.append('wf-fail', {
-      type: 'task.claimed',
-      data: { taskId: 't3', agentId: 'agent-1', claimedAt: new Date().toISOString() },
-      agentId: 'agent-1',
-    });
-    await store.append('wf-fail', {
-      type: 'task.failed',
-      data: { taskId: 't3', error: 'something broke' },
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't3', agentId: 'agent-2', streamId: 'wf-fail' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('ALREADY_CLAIMED');
-  });
-
-  /**
-   * The task-detail view holds an entry for this task, although the stream holds no
-   * `task.assigned` event. Thus the view check refuses the claim, and the raw-event scan of the
-   * handler does not run.
-   */
-  it('should return ALREADY_CLAIMED via fallback when task.completed exists without task.assigned', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-fb-comp', {
-      type: 'task.completed',
-      data: { taskId: 't5' },
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't5', agentId: 'agent-1', streamId: 'wf-fb-comp' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('ALREADY_CLAIMED');
-  });
-
-  /**
-   * The task-detail view holds an entry for this task, although the stream holds no
-   * `task.assigned` event. Thus the view check refuses the claim, and the raw-event scan of the
-   * handler does not run.
-   */
-  it('should return ALREADY_CLAIMED via fallback when task.failed exists without task.assigned', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-fb-fail', {
-      type: 'task.failed',
-      data: { taskId: 't6', error: 'something broke' },
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't6', agentId: 'agent-1', streamId: 'wf-fb-fail' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('ALREADY_CLAIMED');
-  });
-
-  it('should allow claim when task exists but is only assigned (not yet claimed)', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-open', {
-      type: 'task.assigned',
-      data: { taskId: 't4', title: 'Open task', assignee: 'agent-1' },
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't4', agentId: 'agent-1', streamId: 'wf-open' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(true);
-  });
-});
-
-/**
- * `Math.random` returns 0, so the jitter is zero and each delay is exact. Each test replaces
- * `setTimeout` with a spy that calls the callback at once, so `sleep` does not wait. Each test
- * seeds the stream before it installs the spies, because the `append` spy rejects every append.
- */
-describe('handleTaskClaim Exponential Backoff', () => {
-  beforeEach(() => {
-    vi.spyOn(Math, 'random').mockReturnValue(0);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  /**
-   * Every append throws `SequenceConflictError`, so the claim makes three attempts and appends
-   * once in each. The delays are 50 ms, 100 ms and 200 ms, which is `50 * 2^attempt`.
-   */
-  it('HandleTaskClaim_Retries_WithExponentialBackoff', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-backoff', {
-      type: 'task.assigned',
-      data: { taskId: 't-bo', title: 'Backoff task', assignee: 'agent-1' },
-    });
-
-    const capturedDelays: number[] = [];
-    vi.spyOn(globalThis, 'setTimeout').mockImplementation((fn: (...args: unknown[]) => void, ms?: number) => {
-      capturedDelays.push(ms ?? 0);
-      fn();
-      return 0 as unknown as ReturnType<typeof setTimeout>;
-    });
-
-    let appendCallCount = 0;
-    vi.spyOn(EventStore.prototype, 'append').mockImplementation(async function () {
-      appendCallCount++;
-      throw new SequenceConflictError(0, 1);
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't-bo', agentId: 'agent-1', streamId: 'wf-backoff' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('CLAIM_FAILED');
-
-    expect(appendCallCount).toBe(3);
-
-    expect(capturedDelays).toHaveLength(3);
-    expect(capturedDelays[0]).toBe(50);
-    expect(capturedDelays[1]).toBe(100);
-    expect(capturedDelays[2]).toBe(200);
-  });
-
-  it('HandleTaskClaim_StillReturnsClaimFailed_AfterRetries', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-retry-fail', {
-      type: 'task.assigned',
-      data: { taskId: 't-rf', title: 'Retry fail task', assignee: 'agent-1' },
-    });
-
-    vi.spyOn(globalThis, 'setTimeout').mockImplementation((fn: (...args: unknown[]) => void) => {
-      fn();
-      return 0 as unknown as ReturnType<typeof setTimeout>;
-    });
-
-    vi.spyOn(EventStore.prototype, 'append').mockImplementation(async function () {
-      throw new SequenceConflictError(0, 1);
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't-rf', agentId: 'agent-1', streamId: 'wf-retry-fail' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('CLAIM_FAILED');
-    expect(result.error?.message).toContain('retries');
-  });
-
-  /**
-   * The three delays sum to 350 ms (50 + 100 + 200). The handler applies no cap, so this sum is
-   * the only bound that the test checks.
-   */
-  it('HandleTaskClaim_BackoffCapped_AtReasonableMax', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-cap', {
-      type: 'task.assigned',
-      data: { taskId: 't-cap', title: 'Capped task', assignee: 'agent-1' },
-    });
-
-    const capturedDelays: number[] = [];
-    vi.spyOn(globalThis, 'setTimeout').mockImplementation((fn: (...args: unknown[]) => void, ms?: number) => {
-      capturedDelays.push(ms ?? 0);
-      fn();
-      return 0 as unknown as ReturnType<typeof setTimeout>;
-    });
-
-    vi.spyOn(EventStore.prototype, 'append').mockImplementation(async function () {
-      throw new SequenceConflictError(0, 1);
-    });
-
-    const result = await handleTaskClaim(
-      { taskId: 't-cap', agentId: 'agent-1', streamId: 'wf-cap' },
-      tempDir,
-      store,
-    );
-
-    const totalRequestedDelay = capturedDelays.reduce((sum, d) => sum + d, 0);
-    expect(totalRequestedDelay).toBe(350);
-    expect(result.success).toBe(false);
-  });
-});
-
 describe('Task event idempotency keys', () => {
   it('handleTaskComplete_EventAppend_HasIdempotencyKey', async () => {
     const store = new EventStore(tempDir);
@@ -354,36 +101,6 @@ describe('Task event idempotency keys', () => {
     expect(completedCalls[0].idempotencyKey).toBe('wf-idem-comp:task.completed:t-idem-1');
   });
 
-  it('handleTaskFail_EventAppend_HasIdempotencyKey', async () => {
-    const store = new EventStore(tempDir);
-    await store.append('wf-idem-fail', {
-      type: 'task.assigned',
-      data: { taskId: 't-idem-2', title: 'Idem fail test', assignee: 'agent-1' },
-    });
-
-    const appendCalls: Array<{ type: string; idempotencyKey?: string }> = [];
-    const originalAppend = store.append.bind(store);
-    vi.spyOn(EventStore.prototype, 'append').mockImplementation(async function (
-      this: EventStore,
-      streamId: string,
-      event: Parameters<EventStore['append']>[1],
-      options?: Parameters<EventStore['append']>[2],
-    ) {
-      appendCalls.push({ type: event.type, idempotencyKey: options?.idempotencyKey });
-      return originalAppend(streamId, event, options);
-    });
-
-    const result = await handleTaskFail(
-      { taskId: 't-idem-2', error: 'Something broke', streamId: 'wf-idem-fail' },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(true);
-    const failedCalls = appendCalls.filter((c) => c.type === 'task.failed');
-    expect(failedCalls.length).toBe(1);
-    expect(failedCalls[0].idempotencyKey).toBe('wf-idem-fail:task.failed:t-idem-2');
-  });
 });
 
 describe('task_complete evidence field', () => {
@@ -1096,7 +813,6 @@ describe('handleTaskComplete gate enforcement', () => {
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('GATE_NOT_PASSED');
   });
-
 
   /**
    * The schema permits a `gate.executed` event with no `data`. The handler must reject the call
@@ -2212,8 +1928,7 @@ describe('handleTaskComplete workflow state sync', () => {
     const completed = await handleTaskComplete({ taskId: 'task-1', streamId: featureId }, tempDir, store);
     expect(completed.success, JSON.stringify(completed.error)).toBe(true);
 
-    const failedTask = await handleTaskFail({ taskId: 'task-1', error: 'review found a defect', streamId: featureId }, tempDir, store);
-    expect(failedTask.success).toBe(true);
+    await store.append(featureId, { type: 'task.failed', data: { taskId: 'task-1', error: 'review found a defect' } }, { idempotencyKey: `${featureId}:task.failed:${'task-1'}` });
     const document = await readStateFile(stateFile);
     await writeFile(
       stateFile,
@@ -2259,19 +1974,12 @@ describe('handleTaskComplete workflow state sync', () => {
  */
 describe('streamId ⇄ featureId alias on the task verbs', () => {
   /**
-   * The claim and the completion pass only `featureId`. The seeded `static-analysis` gate keeps
+   * The completion passes only `featureId`. The seeded `static-analysis` gate keeps
    * the completion from a `GATE_NOT_PASSED` failure, which proves nothing about the alias.
    */
   it('TaskVerbs_FeatureIdOnly_ResolveToTheSameStreamAsStreamId', async () => {
     const store = new EventStore(tempDir);
     await store.initialize();
-
-    const claimed = await handleTaskClaim(
-      { taskId: 't-alias', agentId: 'agent-1', featureId: 'alias-feature' },
-      tempDir,
-      store,
-    );
-    expect(claimed.success, JSON.stringify(claimed.error)).toBe(true);
 
     await seedStaticAnalysisVerdict(store, { streamId: 'alias-feature', taskId: 't-alias', stateDir: tempDir });
 
@@ -2283,7 +1991,6 @@ describe('streamId ⇄ featureId alias on the task verbs', () => {
     expect(completed.success, JSON.stringify(completed.error)).toBe(true);
 
     const types = (await store.query('alias-feature')).map((e) => e.type);
-    expect(types).toContain('task.claimed');
     expect(types).toContain('task.completed');
   });
 
@@ -2295,10 +2002,10 @@ describe('streamId ⇄ featureId alias on the task verbs', () => {
     const store = new EventStore(tempDir);
     await store.initialize();
 
-    const result = await handleTaskFail(
+    await seedStaticAnalysisVerdict(store, { streamId: 'explicit-stream', taskId: 't-both', stateDir: tempDir });
+    const result = await handleTaskComplete(
       {
         taskId: 't-both',
-        error: 'boom',
         streamId: 'explicit-stream',
         featureId: 'ignored-feature',
       },
@@ -2307,7 +2014,7 @@ describe('streamId ⇄ featureId alias on the task verbs', () => {
     );
     expect(result.success, JSON.stringify(result.error)).toBe(true);
 
-    expect((await store.query('explicit-stream')).map((e) => e.type)).toContain('task.failed');
+    expect((await store.query('explicit-stream')).map((e) => e.type)).toContain('task.completed');
     expect(await store.query('ignored-feature')).toHaveLength(0);
   });
 

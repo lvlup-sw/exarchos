@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventStore, SequenceConflictError } from '../../../src/events/store.js';
 import { DesignRevisedData, WorkflowPreparedData, type WorkflowEvent } from '../../../src/events/schemas.js';
 import { latestPreparedRecordOf } from '../../../src/verbs/prepare/prepared-record.js';
-import { handleTaskComplete, handleTaskFail, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
+import { handleTaskComplete, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
 import { makeTempDir, rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
 
@@ -225,8 +225,7 @@ describe('task_complete refuses a task that a revision names after its capsule',
     await gate(TASK);
     const first = await complete(TASK, 1);
     expect(first.success, JSON.stringify(first.error)).toBe(true);
-    const failed = await handleTaskFail({ taskId: TASK, error: 'review found a defect', streamId: STREAM }, tempDir, store);
-    expect(failed.success).toBe(true);
+    await store.append(STREAM, { type: 'task.failed', data: { taskId: TASK, error: 'review found a defect' } }, { idempotencyKey: `${STREAM}:task.failed:${TASK}` });
     await gate(TASK, 'fail');
 
     const refused = await complete(TASK, 1);
@@ -281,8 +280,7 @@ describe('task_complete refuses a task that a revision names after its capsule',
     const first = await complete(TASK);
     expect(first.success, JSON.stringify(first.error)).toBe(true);
     const [stored] = await completionRows(TASK);
-    const failed = await handleTaskFail({ taskId: TASK, error: 'review found a defect', streamId: STREAM }, tempDir, store);
-    expect(failed.success).toBe(true);
+    await store.append(STREAM, { type: 'task.failed', data: { taskId: TASK, error: 'review found a defect' } }, { idempotencyKey: `${STREAM}:task.failed:${TASK}` });
     const pinned = await store.tailSequence(STREAM);
     const originalAppend = store.append.bind(store);
     const expected: (number | undefined)[] = [];

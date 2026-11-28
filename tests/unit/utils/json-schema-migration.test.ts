@@ -8,7 +8,6 @@
 import { describe, it, expect } from 'vitest';
 
 import { handleDescribe } from '../../../src/describe/handler.js';
-import { handleRunbook } from '../../../src/runbooks/handler.js';
 import { resolveSchemaRef } from '../../../src/adapters/cli/schema-introspection.js';
 import { computePrefixFingerprint } from '../../../src/projections/rehydration/fingerprint.js';
 import { StableSectionsSchema } from '../../../src/projections/rehydration/schema.js';
@@ -39,23 +38,6 @@ describe('EmittedSchemas_Use2020_12ForAllCallSites_PerFile', () => {
     const data = result.data as Record<string, Record<string, unknown>>;
     const schema = data.init.schema as Record<string, unknown>;
     expect(schema).toBeDefined();
-    expect(schema.$schema).toBe(JSON_SCHEMA_2020_12_URI);
-  });
-
-  /** Each non-native step of `task-completion` resolves its action schema through `zodToJsonSchema`. */
-  it('runbooks/handler.ts emits 2020-12 $schema for resolved step schemas (no explicit target)', async () => {
-    const result = await handleRunbook({ id: 'task-completion' });
-    expect(result.success).toBe(true);
-
-    const data = result.data as { steps: Array<{ schema: unknown }> };
-    expect(Array.isArray(data.steps)).toBe(true);
-    expect(data.steps.length).toBeGreaterThan(0);
-
-    const firstResolved = data.steps.find(
-      (s) => s.schema !== null && typeof s.schema === 'object',
-    );
-    expect(firstResolved, 'at least one resolved-schema step').toBeDefined();
-    const schema = firstResolved!.schema as Record<string, unknown>;
     expect(schema.$schema).toBe(JSON_SCHEMA_2020_12_URI);
   });
 

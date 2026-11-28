@@ -21,7 +21,7 @@ import {
   type GateName,
   type RiskTier,
 } from '../../../../src/workflow/verification-policy.js';
-import { classifyTask } from '../../../../src/verbs/team/prepare-delegation.js';
+import { ladderGateNames, resolveGateSet } from '../../../../src/workflow/phase-kind.js';
 
 describe('emitGateEvent', () => {
   it('emitGateEvent_ValidInput_AppendsGateExecutedEvent', async () => {
@@ -390,7 +390,7 @@ describe('resolvePolicySkip', () => {
 
 describe('StampAndSkip consistency', () => {
   /**
-   * For each tier, boundary, and config variant, `classifyTask` stamps a sequence.
+   * For each tier, boundary, and config variant, the IMPLEMENT gate set stamps a sequence.
    * `resolvePolicySkip` skips a gate exactly when the gate is not in that sequence.
    * The variants are no config, a custom cell, and an empty cell for the same tier and boundary.
    */
@@ -414,20 +414,9 @@ describe('StampAndSkip consistency', () => {
         ];
 
         for (const variant of variants) {
-          const classification = classifyTask(
-            {
-              id: `t-${tier}-${boundary}`,
-              title: 'round-trip task',
-              riskTier: tier,
-              boundaryTouching: boundary,
-            },
-            undefined,
-            variant.config,
+          const stamped = ladderGateNames(
+            resolveGateSet('IMPLEMENT', { riskTier: tier, boundaryTouching: boundary, config: variant.config }),
           );
-          const stamped = classification.verificationSequence;
-
-          expect(classification.riskTier).toBe(tier);
-          expect(classification.boundaryTouching).toBe(boundary);
 
           for (const gate of VERIFICATION_GATE_NAMES) {
             const skip = resolvePolicySkip({
@@ -452,12 +441,7 @@ describe('StampAndSkip consistency', () => {
     for (const tier of ALL_TIERS) {
       for (const boundary of ALL_BOUNDARY) {
         const builtin = resolveVerificationSequence(tier, boundary);
-        const stamped = classifyTask({
-          id: 't',
-          title: 'x',
-          riskTier: tier,
-          boundaryTouching: boundary,
-        }).verificationSequence;
+        const stamped = ladderGateNames(resolveGateSet('IMPLEMENT', { riskTier: tier, boundaryTouching: boundary }));
         expect(stamped).toEqual(builtin);
 
         for (const gate of VERIFICATION_GATE_NAMES) {

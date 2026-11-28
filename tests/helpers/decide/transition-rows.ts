@@ -13,7 +13,6 @@ import path from 'node:path';
 import { EventStore } from '../../../src/events/store.js';
 import type { ToolResult } from '../../../src/format.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
-import { handleRequestSynthesize } from '../../../src/verbs/team/request-synthesize.js';
 import { flushLiveShadowEvidence } from '../../../src/workflow/admission/live-shadow-observer.js';
 import { handleCleanup } from '../../../src/workflow/cleanup.js';
 import { configureStateStoreBackend } from '../../../src/workflow/state-store.js';
@@ -391,7 +390,7 @@ export async function captureTransitionRows(scenario: TransitionRowScenario): Pr
         await eventStore.append(featureId, { type: 'task.completed', data: { taskId } });
       },
       requestSynthesize: async () => {
-        requireSuccess('request synthesize', await handleRequestSynthesize({ featureId, stateDir, eventStore }));
+        await eventStore.append(featureId, { type: 'synthesize.requested', data: { featureId, timestamp: new Date().toISOString() } });
       },
     });
     const result = await runCall(scenario, stateDir, eventStore);

@@ -11,7 +11,7 @@ import { existsSync } from 'node:fs';
 import { WIN32_SPAWN_HEADROOM } from '../../../vitest.config.js';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import { EventStore } from '../../../src/events/store.js';
-import { handleTaskComplete, handleTaskFail, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
+import { handleTaskComplete, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../../helpers/scoped-repository.js';
@@ -127,8 +127,7 @@ describe('a retry of a stored completion', () => {
     const repository = await makeRepository();
     const tree = await repository.worktreeFor(TASK);
     await completeOnce(tree);
-    const failed = await handleTaskFail({ taskId: TASK, error: 'review found a defect', streamId: STREAM }, stateDir, store);
-    expect(failed.success).toBe(true);
+    await store.append(STREAM, { type: 'task.failed', data: { taskId: TASK, error: 'review found a defect' } }, { idempotencyKey: `${STREAM}:task.failed:${TASK}` });
     await repository.commitIn(TASK, { 'src/fix.js': 'export const fix = 1;\n' });
     const head = await headOf(tree);
 
