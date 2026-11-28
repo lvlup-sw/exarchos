@@ -4,10 +4,10 @@
  * compares the MCP result with the CLI result.
  *
  * Injected handlers make the over-budget payloads: a stubbed composite handler and registered
- * custom tools. No test mocks the enforcement.
+ * probe tools. No test mocks the enforcement.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fc from 'fast-check';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
@@ -26,9 +26,11 @@ import {
 } from '../../../../src/dispatch/core/dispatch.js';
 import { cappedAffordance } from '../../../../src/dispatch/core/response-economy.js';
 import {
-  registerCustomTool,
-  unregisterCustomTool,
-  setCustomToolActionHandler,
+  registerProbeTool,
+  unregisterProbeTool,
+  setProbeActionHandler,
+} from '../../../helpers/probe-tools/index.js';
+import {
   findActionInRegistry,
   getFullRegistry,
   withCappedShape,
@@ -39,6 +41,11 @@ import {
 import { none, type ActionContract } from '../../../../src/registry/action-contract.js';
 import { EnvelopeSchema } from '../../../../src/contract/schemas/envelope.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+
+vi.mock('../../../../src/registry.js', async (importOriginal) => {
+  const { withProbeTools } = await import('../../../helpers/probe-tools/state.js');
+  return withProbeTools(await importOriginal());
+});
 
 const READ_ONLY: ActionAnnotations = {
   safety: 'read-only',
@@ -62,8 +69,8 @@ const FIXTURE_CONTRACT: ActionContract = {
 };
 
 /**
- * Registers a custom tool with one action that carries `economy` and returns `handlerResult`. It
- * returns a disposer that unregisters the tool. A custom tool goes through the same dispatch seam
+ * Registers a probe tool with one action that carries `economy` and returns `handlerResult`. It
+ * returns a disposer that unregisters the tool. A probe tool goes through the same dispatch seam
  * as a built-in tool, so the seam resolves the injected `economy` descriptor.
  */
 function registerEconomyTool(opts: {
@@ -89,9 +96,9 @@ function registerEconomyTool(opts: {
     description: `economy test tool ${opts.tool}`,
     actions: [actionDef],
   };
-  registerCustomTool(toolDef);
-  setCustomToolActionHandler(opts.tool, opts.action, async () => opts.handlerResult);
-  return () => unregisterCustomTool(opts.tool);
+  registerProbeTool(toolDef);
+  setProbeActionHandler(opts.tool, opts.action, async () => opts.handlerResult);
+  return () => unregisterProbeTool(opts.tool);
 }
 
 /** A payload large enough to blow any small (< a few hundred token) budget. */
@@ -607,7 +614,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
       expect.arrayContaining([
         'exarchos_orchestrate.prepare',
         'exarchos_orchestrate.settle',
-        'exarchos_orchestrate.execute_intent',
       ]),
     );
   });

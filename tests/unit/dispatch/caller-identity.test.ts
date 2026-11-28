@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,10 +12,10 @@ import type { Capability } from '../../../src/runtime/agents/capabilities.js';
 import { dispatch } from '../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../src/events/store.js';
 import {
-  registerCustomTool,
-  setCustomToolActionHandler,
-  unregisterCustomTool,
-} from '../../../src/registry.js';
+  registerProbeTool,
+  setProbeActionHandler,
+  unregisterProbeTool,
+} from '../../helpers/probe-tools/index.js';
 import { none } from '../../../src/registry/action-contract.js';
 import { InMemoryBackend } from '../../../src/storage/memory-backend.js';
 import {
@@ -28,6 +28,11 @@ import {
   mintDispatchContextFromRequest,
 } from '../../../src/dispatch/dispatch-context.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
+
+vi.mock('../../../src/registry.js', async (importOriginal) => {
+  const { withProbeTools } = await import('../../helpers/probe-tools/state.js');
+  return withProbeTools(await importOriginal());
+});
 
 const FIXED_TIME = '2026-07-21T20:00:00.000Z';
 
@@ -182,7 +187,7 @@ describe('trusted caller identity and authorization snapshots', () => {
     await eventStore.initialize();
     let observed = getDispatchContext()?.authorization;
 
-    registerCustomTool({
+    registerProbeTool({
       name: toolName,
       description: 'Test-only trusted dispatch context probe',
       actions: [{
@@ -205,7 +210,7 @@ describe('trusted caller identity and authorization snapshots', () => {
         },
       }],
     });
-    setCustomToolActionHandler(toolName, 'probe', async () => {
+    setProbeActionHandler(toolName, 'probe', async () => {
       observed = getDispatchContext()?.authorization;
       return { captured: observed !== undefined };
     });
@@ -240,7 +245,7 @@ describe('trusted caller identity and authorization snapshots', () => {
       expect(JSON.stringify(observed)).not.toContain('administrator');
       expect(JSON.stringify(observed)).not.toContain('1900-01-01');
     } finally {
-      unregisterCustomTool(toolName);
+      unregisterProbeTool(toolName);
     }
   });
 });

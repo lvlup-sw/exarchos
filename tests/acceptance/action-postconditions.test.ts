@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,10 +24,15 @@ import { ContentAddressedStore } from '../../src/storage/artifacts/content-addre
 import type { EventStore } from '../../src/events/store.js';
 import type { WorkflowEvent } from '../../src/events/schemas.js';
 import {
-  clearCustomTools,
-  registerCustomTool,
-  setCustomToolActionHandler,
-} from '../../src/registry.js';
+  clearProbeTools,
+  registerProbeTool,
+  setProbeActionHandler,
+} from '../helpers/probe-tools/index.js';
+
+vi.mock('../../src/registry.js', async (importOriginal) => {
+  const { withProbeTools } = await import('../helpers/probe-tools/state.js');
+  return withProbeTools(await importOriginal());
+});
 import { unregisteredActionOutputSchema } from '../../src/output-schema-declaration.js';
 import {
   declared,
@@ -572,7 +577,7 @@ function registerProbe(input: {
   readonly annotations?: typeof LOCAL_MUTATION | typeof READ_ONLY_LOCAL;
   readonly handler: (args: Record<string, unknown>) => Promise<unknown>;
 }): void {
-  registerCustomTool({
+  registerProbeTool({
     name: PROBE_TOOL,
     description: 'Postcondition dispatch probe',
     actions: [
@@ -590,7 +595,7 @@ function registerProbe(input: {
       ),
     ],
   });
-  setCustomToolActionHandler(PROBE_TOOL, input.action, input.handler);
+  setProbeActionHandler(PROBE_TOOL, input.action, input.handler);
 }
 
 interface MemoryRow {
@@ -657,7 +662,7 @@ describe('dispatch gates success on applicable ensures', () => {
   let eventStore: EventStore;
 
   afterEach(() => {
-    clearCustomTools();
+    clearProbeTools();
   });
 
   function ctx(stateDirOverride?: string): DispatchContext {
@@ -726,7 +731,7 @@ describe('dispatch gates success on applicable ensures', () => {
     expect(observed.success).toBe(false);
     expect(observed.error?.code).toBe('HANDLER_REFUSED');
 
-    clearCustomTools();
+    clearProbeTools();
     registerProbe({
       action: 'fail-bare',
       contract: probeContract({
@@ -755,34 +760,28 @@ describe('dispatch gates success on applicable ensures', () => {
   });
 
   /**
-   * The subject is `discover_bridge`, not `cutover_decide`. A blocking host obligation stops the
-   * dispatch before the handler runs, so the subject must declare one. `discover_bridge` declares
-   * `executionAuthority: { kind: 'host', obligation: 'human-approval' }`.
-   * `cutover_decide` is `kind: 'local'`. It checks the operator posture in its handler, and its
-   * `ensures` requires it to append the rollout-decision fact, so it must run.
-   *
-   * The call passes `artifact` because schema validation runs before admission. Without it, the
-   * dispatch fails with INVALID_INPUT and never reaches the obligation check.
+   * A blocking host obligation stops the dispatch before the handler runs. No registered action declares a host obligation now,
+   * so a probe action declares `executionAuthority: { kind: 'host', obligation: 'human-approval' }`.
    */
   it('Dispatch_HostOwned_DoesNotExecuteObligation', async () => {
     let handlerCalls = 0;
-    const restore = stubCompositeHandler('exarchos_orchestrate', async () => {
-      handlerCalls += 1;
-      return { success: true, data: { ran: true } };
+    registerProbe({
+      action: 'host-owned',
+      contract: probeContract({ executionAuthority: { kind: 'host', obligation: 'human-approval' } }),
+      handler: async () => {
+        handlerCalls += 1;
+        return { success: true, data: { ran: true } };
+      },
     });
-    try {
-      const result = await dispatch(
-        'exarchos_orchestrate',
-        { action: 'discover_bridge', featureId: 'feat-host-owned', artifact: 'spec.md' },
-        ctx(),
-      );
-      expect(result.success, result.error?.message).toBe(true);
-      expect(result.data).toEqual({ obligation: 'human-approval' });
-      expect(handlerCalls).toBe(0);
-      expect(result.error?.code).not.toBe('ENSURE_CONTRACT_VIOLATED');
-    } finally {
-      restore();
-    }
+    const result = await dispatch(
+      PROBE_TOOL,
+      { action: 'host-owned', featureId: 'feat-host-owned' },
+      ctx(),
+    );
+    expect(result.success, result.error?.message).toBe(true);
+    expect(result.data).toEqual({ obligation: 'human-approval' });
+    expect(handlerCalls).toBe(0);
+    expect(result.error?.code).not.toBe('ENSURE_CONTRACT_VIOLATED');
   });
 
   /**
@@ -900,7 +899,7 @@ describe('dispatch gates success on applicable ensures', () => {
  */
 describe('dispatch keeps the code of a check that did not run', () => {
   afterEach(() => {
-    clearCustomTools();
+    clearProbeTools();
   });
 
   /**
@@ -937,7 +936,7 @@ describe('dispatch keeps the code of a check that did not run', () => {
       ensures: declared({ source: 'event-append', when: 'always', event: 'gate.executed' }),
     });
     for (const code of [...DID_NOT_RUN_CODES, 'HANDLER_REFUSED']) {
-      clearCustomTools();
+      clearProbeTools();
       registerProbe({ action: 'gate', contract, handler: async () => ({ success: false, error: { code, message: 'no run' } }) });
       const result = await dispatch(PROBE_TOOL, { action: 'gate', featureId: 'feat-did-not-run' }, context);
       expect(result.success).toBe(false);
