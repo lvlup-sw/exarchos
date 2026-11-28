@@ -314,7 +314,7 @@
     },
     {
       "type": "dispatch.classified",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
