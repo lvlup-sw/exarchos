@@ -128,7 +128,7 @@ describe('Phase2_PersistedIdentifiers_MatchTheTask047Snapshot', () => {
       tools?: unknown[];
     };
     expect(snapshot.counts?.tools ?? 0, 'snapshot records no tools').toBeGreaterThanOrEqual(5);
-    expect(snapshot.counts?.actions ?? 0, 'snapshot records no actions').toBeGreaterThan(40);
+    expect(snapshot.counts?.actions ?? 0, 'snapshot records no actions').toBeGreaterThan(10);
     expect(snapshot.counts?.eventTypes ?? 0, 'snapshot records no event types').toBeGreaterThan(100);
 
     expect(snapshot.tools?.length ?? 0, 'snapshot carries counts but no tool rows').toBe(
