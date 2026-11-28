@@ -1,10 +1,6 @@
 import type { TelemetryViewState, ToolMetrics } from './telemetry-projection.js';
 import {
   VIEW_TASKS_BYTES_THRESHOLD,
-  WORKFLOW_GET_BYTES_THRESHOLD,
-  EVENT_QUERY_BYTES_THRESHOLD,
-  WORKFLOW_SET_DURATION_THRESHOLD,
-  EVENT_QUERY_INVOCATION_THRESHOLD,
   ERROR_RATE_THRESHOLD,
   TEAM_STATUS_INVOCATION_THRESHOLD,
 } from './constants.js';
@@ -20,30 +16,6 @@ const rules: readonly HintRule[] = [
   (metrics, toolName) => {
     if (toolName === 'view_tasks' && metrics.p95Bytes > VIEW_TASKS_BYTES_THRESHOLD) {
       return { tool: toolName, hint: 'Consider using fields projection to reduce response size' };
-    }
-    return null;
-  },
-  (metrics, toolName) => {
-    if (toolName === 'workflow_get' && metrics.p95Bytes > WORKFLOW_GET_BYTES_THRESHOLD) {
-      return { tool: toolName, hint: 'Consider using query parameter for targeted field access' };
-    }
-    return null;
-  },
-  (metrics, toolName) => {
-    if (toolName === 'event_query' && metrics.p95Bytes > EVENT_QUERY_BYTES_THRESHOLD) {
-      return { tool: toolName, hint: 'Consider using limit parameter to cap event results' };
-    }
-    return null;
-  },
-  (metrics, toolName) => {
-    if (toolName === 'workflow_set' && metrics.p95DurationMs > WORKFLOW_SET_DURATION_THRESHOLD) {
-      return { tool: toolName, hint: 'Batch multiple field updates into a single `exarchos_workflow update` call' };
-    }
-    return null;
-  },
-  (metrics, toolName) => {
-    if (toolName === 'event_query' && metrics.invocations > EVENT_QUERY_INVOCATION_THRESHOLD) {
-      return { tool: toolName, hint: 'Consider using `exarchos_view` for aggregated data instead of raw event queries' };
     }
     return null;
   },
