@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1410,
-    "parsedFiles": 1366,
+    "testFiles": 1411,
+    "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15771,
+    "cases": 15776,
     "dynamicTitles": 328,
     "unparseableFiles": 0
   },
@@ -45202,6 +45202,16 @@
           "suite": "the settlement stage fold",
           "name": "SettledCritic_WithNoBoundaryAfterABoundary_RemovesTheFact",
           "dynamic": false
+        },
+        {
+          "suite": "the judged stage fold",
+          "name": "JudgedStages_SingleAgentVerifyAndDocs_SetTheirFacts",
+          "dynamic": false
+        },
+        {
+          "suite": "the judged stage fold",
+          "name": "JudgedStages_DiscoveryDocuments_SetTheSourcesAndTheReport",
+          "dynamic": false
         }
       ]
     },
@@ -62739,6 +62749,27 @@
         {
           "suite": "the critic segment",
           "name": "CriticSegment_AClaimThatIsNotApproved_FailsTheReviewLeaf",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/verbs/settle/document-stage.test.ts": {
+      "file": "tests/unit/verbs/settle/document-stage.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the document stage",
+          "name": "DocumentClaimsOfRequest_ReadsValidClaimsAndRefusesBadPaths",
+          "dynamic": false
+        },
+        {
+          "suite": "the document stage",
+          "name": "DocumentShapeFindings_UnknownOrDuplicateStage_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the document stage",
+          "name": "JudgeDocuments_AcceptsOnlyAnObservedTreeThatHoldsEachPath",
           "dynamic": false
         }
       ]
