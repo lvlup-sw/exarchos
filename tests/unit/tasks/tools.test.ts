@@ -11,7 +11,7 @@ import { initStateFile, readStateFile } from '../../../src/workflow/state-store.
 import { guards } from '../../../src/workflow/guards.js';
 import { getPlaybook } from '../../../src/workflow/playbooks.js';
 import { getReservedEventAppendRegistration } from '../../../src/registry/gate-metadata.js';
-import { findActionInRegistry } from '../../../src/registry.js';
+import { findStepOrAction } from '../../../src/registry.js';
 import { STATIC_ANALYSIS_STEP_PARAMS } from '../../../src/runbooks/definitions.js';
 import {
   runStaticAnalysis,
@@ -1489,9 +1489,9 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     const playbooks = [getPlaybook('feature', 'delegate'), getPlaybook('refactor', 'overhaul-delegate')].map(
       (playbook) => playbook?.compactGuidance ?? '',
     );
-    const completion = findActionInRegistry('exarchos_orchestrate', 'task_complete')?.description ?? '';
+    const completion = findStepOrAction('exarchos_orchestrate', 'task_complete')?.description ?? '';
     const taskIdField =
-      findActionInRegistry('exarchos_orchestrate', 'check_static_analysis')?.schema.shape.taskId?.description ?? '';
+      findStepOrAction('exarchos_orchestrate', 'check_static_analysis')?.schema.shape.taskId?.description ?? '';
 
     expect(Object.keys(STATIC_ANALYSIS_STEP_PARAMS)).toEqual(['repoRoot', 'worktreePath', 'taskId']);
     expect(unnamedStepParams(refusal.error?.message ?? '', { rerunFor: 'T-07' })).toEqual([]);

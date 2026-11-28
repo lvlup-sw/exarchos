@@ -1,6 +1,6 @@
 import { zodToJsonSchema } from '../utils/json-schema.js';
 import type { ToolResult } from '../format.js';
-import { findActionInRegistry } from '../registry.js';
+import { findStepOrAction } from '../registry.js';
 import { ALL_RUNBOOKS } from './definitions.js';
 import type { ResolvedRunbookStep } from './types.js';
 
@@ -57,7 +57,7 @@ export async function handleRunbook(args: RunbookArgs): Promise<ToolResult> {
     let gate: { readonly blocking: boolean; readonly dimension?: string } | null = null;
 
     if (!isNative && !isDecision) {
-      const action = findActionInRegistry(step.tool, step.action);
+      const action = findStepOrAction(step.tool, step.action);
       if (action) {
         schema = zodToJsonSchema(action.schema);
         description = action.description;

@@ -17,7 +17,7 @@ import type { TaskDetailViewState } from '../../projections/views/task-detail-vi
 import { markTasksCompleteInStateDocument, type TaskStatusSyncOutcome } from '../../workflow/state-store.js';
 import type { WorkflowState } from '../../workflow/types.js';
 import { logger } from '../../logger.js';
-import { getFullRegistry } from '../../registry.js';
+import { getFullRegistry, withInternalSteps } from '../../registry.js';
 import { getDispatchContext } from '../../dispatch/dispatch-context.js';
 import {
   canonicalPath,
@@ -106,11 +106,11 @@ export function resolveStreamIdentity(args: StreamIdentityArgs): StreamIdentity 
 }
 
 /**
- * Whether `gateName` is a blocking gate, from the `action.gate` metadata of the registry, keyed by `gate.gateClass`.
+ * Whether `gateName` is a blocking gate, from the `action.gate` metadata of the registry and the internal step table, keyed by `gate.gateClass`.
  * The function fails closed: a gate class with no registration is blocking.
  */
 export function isBlockingGate(gateName: string): boolean {
-  for (const tool of getFullRegistry()) {
+  for (const tool of withInternalSteps(getFullRegistry())) {
     for (const action of tool.actions) {
       if (action.gate?.gateClass === gateName) return action.gate.blocking;
     }

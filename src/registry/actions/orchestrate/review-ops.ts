@@ -214,63 +214,6 @@ export const reviewOpsActions: readonly BuiltinToolAction[] = [
   ),
   contracted(
     {
-      name: 'check_invariant_conformance',
-      description: 'Evaluate invariant conformance as a review dimension (DR-3/DR-4). Projects the effective invariant catalog for (workflow-type, review, touched-files), evaluates check-mode combinator trees against the diff, renders audit-mode prompts for the review subagent, and folds findings into the review verdict by context-resolved severity. Emits gate.executed; read-only otherwise.',
-      schema: z.object({
-        featureId: z.string().min(1),
-        workflowType: z.string().optional(),
-        phase: z.string().optional(),
-        touchedFiles: z.array(z.string()).optional(),
-        diff: z.string().optional(),
-        diffContent: z.string().optional(),
-        repoRoot: z.string().optional(),
-      }),
-      phases: REVIEW_PHASES,
-      roles: ROLE_LEAD,
-      /**
-       * The gate blocks only on check-mode findings. A blocking-severity check violation folds to HIGH and `NEEDS_FIXES`.
-       * Audit-mode entries go into the review subagent prompt, not into handler findings.
-       * An advisory-severity check finding shows as MEDIUM and does not block.
-       */
-      gate: { blocking: true, gateClass: 'invariant-conformance' },
-      /**
-       * The schema requires `auditPrompt` and `auditInvariantIds`, because a consumer acts on the audit prompt.
-       * `architecture/audit-delivery-closure.ts` fails if either field becomes optional.
-       */
-      outputSchema: withCappedShape(CheckInvariantConformanceOutputSchema),
-      /**
-       * The gate appends a gate event on each call, so it is not read-only.
-       * A read-only annotation lets read-only clients write to the event store.
-       * The `RegistryDrift_AutoEmitsImpliesNotReadOnly` test enforces this.
-       */
-      annotations: LOCAL_MUTATION,
-    },
-    {
-      requires: declared({ family: 'review', gate: 'review' }),
-      ensures: declared(
-        { source: 'event-append', when: 'always', event: 'gate.executed' },
-        { source: 'durable-evidence', when: 'success', evidenceType: 'gate' },
-      ),
-      needs: declared('fs:read'),
-      touches: {
-        frame: 'single-machine',
-        resources: declared(
-          { kind: 'path', selector: 'repoRoot' },
-          { kind: 'stream', selector: 'featureId' },
-        ),
-      },
-      executionAuthority: { kind: 'local' },
-      replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-      emissions: declared({
-        event: 'gate.executed',
-        condition: 'always',
-        role: 'primary',
-        owner: 'orchestrate',
-      }),
-    },
-  ),
-  contracted(
-    {
       name: 'prepare_review',
       description: 'Prepare a review pass as structured data. Default scope serves the back-of-pipeline code-review check catalog. scope:"plan" serves the DR-10 front-of-pipeline plan-review provisioning — a dispatched, fresh-context, adversarial (refute-the-plan) read-only pass over the unified docs/specs/ artifact, provisioned with only {artifact, spec} (never the authoring transcript) and depth-scaled by the frozen designDepth.',
       schema: z.object({

@@ -6,7 +6,7 @@
  * `prune_stale_workflows` declares `reject-replay`, but no runbook names it as a step, and it declares `ensures`.
  */
 import { describe, expect, it } from 'vitest';
-import { findActionInRegistry, TOOL_REGISTRY } from '../../src/registry.js';
+import { findStepOrAction, TOOL_REGISTRY } from '../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../src/runbooks/definitions.js';
 
 /** Each registered action with its tool and its replay kind. */
@@ -28,7 +28,7 @@ describe('no compiled segment leaf declares reject-replay', () => {
     for (const runbook of ALL_RUNBOOKS) {
       for (const step of runbook.steps) {
         if (step.decide !== undefined || step.tool.startsWith('native:')) continue;
-        const declaration = findActionInRegistry(step.tool, step.action);
+        const declaration = findStepOrAction(step.tool, step.action);
         if (declaration === undefined) continue;
         resolved += 1;
         if (declaration.actionContract?.replay.kind === 'reject-replay') {

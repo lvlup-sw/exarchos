@@ -27,7 +27,7 @@ import {
 } from '../../contract/capsule/exarchos-capsule.js';
 import { EdgeConditionNodeSchema } from '../../contract/ir/admission-ir.js';
 import { TaskCompletedData, type DesignRevised } from '../../events/schemas.js';
-import { findActionInRegistry } from '../../registry.js';
+import { findInternalStep } from '../../registry.js';
 import { TASK_COMPLETION } from '../../runbooks/definitions.js';
 import { VERIFICATION_GATE_NAMES, type RiskTier } from '../../workflow/verification-policy.js';
 import type { VerificationProfile } from '../../workflow/verification/profile.js';
@@ -311,12 +311,12 @@ function delegatedTaskResultFields(): { name: string; type: CapsuleFieldType; re
 }
 
 /**
- * The evidence kinds that a claim can cite: the gate class of each ladder gate, from its registration.
+ * The evidence kinds that a claim can cite: the gate class of each ladder gate, from its row in the internal step table.
  * The reference beside a cited kind must resolve to a row of that class on the stream. A claim points at evidence and does not carry it.
  */
 function delegatedEvidenceKinds(): string[] {
   return VERIFICATION_GATE_NAMES.map((name) => {
-    const gateClass = findActionInRegistry('exarchos_orchestrate', name)?.gate?.gateClass;
+    const gateClass = findInternalStep('exarchos_orchestrate', name)?.gate?.gateClass;
     if (typeof gateClass !== 'string' || gateClass.length === 0) {
       throw new Error(`the ladder gate '${name}' declares no gate class to admit evidence under`);
     }

@@ -22,7 +22,7 @@ import { runWithDispatchContext } from '../../../../src/dispatch/dispatch-contex
 import { EventStore } from '../../../../src/events/store.js';
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findActionInRegistry } from '../../../../src/registry.js';
+import { findActionInRegistry, findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
 import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
@@ -90,7 +90,7 @@ function deps(handlers: LeafHandlerTable = ACTION_HANDLERS): ExecuteIntentDeps {
   if (schema === undefined) throw new Error(`no argument schema for ${SHIPPED_INTENT}`);
   return {
     runbookTable: [subsetRunbook()],
-    findAction: findActionInRegistry,
+    findAction: findStepOrAction,
     argSchemas: { [SUBSET_INTENT]: schema },
     handlers,
     handlerTool: 'exarchos_orchestrate',

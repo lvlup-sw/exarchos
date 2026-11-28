@@ -23,7 +23,7 @@ import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js'
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findActionInRegistry } from '../../../../src/registry.js';
+import { findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
 import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
@@ -186,7 +186,7 @@ function executeDeps(gate: LeafHandler): ExecuteIntentDeps {
   if (schema === undefined) throw new Error('no argument schema for task-completion');
   return {
     runbookTable: [noShellTaskCompletion()],
-    findAction: findActionInRegistry,
+    findAction: findStepOrAction,
     argSchemas: { 'task-completion': schema },
     handlers: { ...ACTION_HANDLERS, check_mock_boundary: gate },
     handlerTool: 'exarchos_orchestrate',

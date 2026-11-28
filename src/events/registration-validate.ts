@@ -20,7 +20,7 @@ import {
   type EffectProvider,
 } from '../contract/reachability/providers.js';
 import { EFFECT_OWNERSHIP, type EffectOwnershipRule } from '../architecture/effect-ledger.js';
-import { TOOL_REGISTRY, contractEmissionsOf, type CompositeTool } from '../registry.js';
+import { TOOL_REGISTRY, contractEmissionsOf, withInternalSteps, type CompositeTool } from '../registry.js';
 
 /** Same union as `registry/gate-metadata.ts` — local to avoid a forbidden events→registry import. */
 type AutoEmissionRole = 'primary' | 'recovery';
@@ -486,13 +486,13 @@ export interface EmissionEdge {
 }
 
 /**
- * Flattens the tool registry into emission edges, sorted by event, tool and action. Only
+ * Flattens the tool registry and the internal step table into emission edges, sorted by event, tool and action. Only
  * `contractEmissionsOf` counts as declared. A sibling `autoEmits` field is not read, even when it
  * disagrees. The registry is read as a value, because a copy of which tool owns which action makes
  * the comparison agree with itself.
  */
 export function declaredEmissionEdges(
-  registry: readonly CompositeTool[] = TOOL_REGISTRY,
+  registry: readonly CompositeTool[] = withInternalSteps(TOOL_REGISTRY),
 ): readonly EmissionEdge[] {
   const edges: EmissionEdge[] = [];
   for (const tool of registry) {

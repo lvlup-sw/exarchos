@@ -39,7 +39,7 @@ import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js'
 import { runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
-import { findActionInRegistry } from '../../../../src/registry.js';
+import { findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
 import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
@@ -91,7 +91,7 @@ function deps(): ExecuteIntentDeps {
   if (schema === undefined) throw new Error(`no argument schema for ${SHIPPED_INTENT}`);
   return {
     runbookTable: [subsetRunbook()],
-    findAction: findActionInRegistry,
+    findAction: findStepOrAction,
     argSchemas: { [SUBSET_INTENT]: schema },
     handlers: ACTION_HANDLERS,
     handlerTool: 'exarchos_orchestrate',
@@ -327,7 +327,7 @@ function terminalDeps(): ExecuteIntentDeps {
   if (schema === undefined) throw new Error(`no argument schema for ${SHIPPED_INTENT}`);
   return {
     runbookTable: [terminalLeafRunbook()],
-    findAction: findActionInRegistry,
+    findAction: findStepOrAction,
     argSchemas: { [TERMINAL_INTENT]: schema },
     handlers: ACTION_HANDLERS,
     handlerTool: 'exarchos_orchestrate',

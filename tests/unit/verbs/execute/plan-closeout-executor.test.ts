@@ -16,7 +16,7 @@ import { runWithDispatchContext } from '../../../../src/dispatch/dispatch-contex
 import { EventStore } from '../../../../src/events/store.js';
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findActionInRegistry } from '../../../../src/registry.js';
+import { findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
 import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
@@ -89,7 +89,7 @@ let specPath: string;
 function deps(handlers: LeafHandlerTable = ACTION_HANDLERS): ExecuteIntentDeps {
   return {
     runbookTable: ALL_RUNBOOKS,
-    findAction: findActionInRegistry,
+    findAction: findStepOrAction,
     argSchemas: INTENT_ARG_SCHEMAS,
     handlers,
     handlerTool: 'exarchos_orchestrate',

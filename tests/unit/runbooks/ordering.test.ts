@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ALL_RUNBOOKS } from '../../../src/runbooks/definitions.js';
-import { findActionInRegistry } from '../../../src/registry.js';
+import { findStepOrAction } from '../../../src/registry.js';
 
 /**
  * A complete task passed every gate that can block it, so a blocking gate must not run after
@@ -25,7 +25,7 @@ describe('Runbook ordering invariant (DR-1 / WFQ-004)', () => {
       for (const step of stepsAfter) {
         if (step.tool.startsWith('native:') || step.tool === 'none') continue;
 
-        const action = findActionInRegistry(step.tool, step.action);
+        const action = findStepOrAction(step.tool, step.action);
         if (action?.gate?.blocking === true) {
           violations.push(
             `Runbook '${runbook.id}': blocking gate '${step.tool}.${step.action}' ` +

@@ -10,7 +10,7 @@ import type { EventType } from '../events/schemas.js';
 import type { EventStore } from '../events/store.js';
 import { handleDescribe } from '../describe/handler.js';
 import { handleRunbook } from '../runbooks/handler.js';
-import { TOOL_REGISTRY, type ToolAction } from '../registry.js';
+import { INTERNAL_STEPS, TOOL_REGISTRY, isInternalStep, type ToolAction } from '../registry.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 import { orchestrateLogger } from '../logger.js';
 
@@ -279,7 +279,7 @@ function declaresGateSignal(contract: ToolAction['actionContract']): boolean {
 }
 
 /**
- * Wraps the handler of each gate action in the severity wrapper. A gate action is an action whose registration has `gate` metadata.
+ * Wraps the handler of each gate action in the severity wrapper. A gate action is an action or an internal step whose declaration has `gate` metadata.
  * The builder reads the gate name, the dimension and the declared gate signal from that registration, and gives them to the wrapper.
  * Each other entry stays as it is.
  */
@@ -287,7 +287,7 @@ function withSeverityOfEachGate(
   table: Readonly<Record<string, ActionHandler>>,
 ): Readonly<Record<string, ActionHandler>> {
   const gateActions = new Map<string, GateSeverityDescriptor>();
-  for (const action of orchestrateActions) {
+  for (const action of [...orchestrateActions, ...INTERNAL_STEPS]) {
     if (action.gate === undefined) continue;
     gateActions.set(action.name, {
       name: action.name,
@@ -338,8 +338,9 @@ function adaptArgsWithStateDirAndEventStore<T>(
 const ACTION_HANDLERS_TOOL = 'exarchos_orchestrate';
 
 /**
- * The routing table. The bounded action executor calls a compiled leaf through the same entry that this composite routes to.
+ * The routing table and the segment table. The bounded action executor calls a compiled leaf through the same entry that this composite routes to.
  * A second copy of the mapping can drift from the registry, so this table is the only copy.
+ * It also holds the handlers of the internal steps. Settle runs them as leaves, and the router does not route a call to them.
  * The executor gets the table as an argument from the `execute_intent` entry and does not import it, so the modules form no runtime import cycle.
  *
  * The statement after the literal replaces each gate entry with the handler that the severity wrapper returns.
@@ -640,7 +641,7 @@ export async function handleOrchestrate(
         },
       };
     }
-    return envelopeWrap(await handleDescribe(rest as { actions: string[] }, orchestrateActions), startedAt);
+    return envelopeWrap(await handleDescribe(rest as { actions: string[] }, orchestrateActions, { tool: 'exarchos_orchestrate' }), startedAt);
   }
 
   if (action === 'doctor') {
@@ -709,13 +710,13 @@ export async function handleOrchestrate(
     return envelopeWrap(await handleRunbook(rest as { phase?: string; id?: string }), startedAt);
   }
 
-  const handler = typeof action === 'string' ? ACTION_HANDLERS[action] : undefined;
+  const handler = typeof action === 'string' && !isInternalStep(action) ? ACTION_HANDLERS[action] : undefined;
   if (!handler) {
     return {
       success: false,
       error: {
         code: 'UNKNOWN_ACTION',
-        message: `Unknown orchestrate action '${String(action)}'. Valid actions: ${Object.keys(ACTION_HANDLERS).join(', ')}, describe, runbook, doctor, onboard, invariants_scaffold, invariants_add, invariants_amend`,
+        message: `Unknown orchestrate action '${String(action)}'. Valid actions: ${Object.keys(ACTION_HANDLERS).filter((name) => !isInternalStep(name)).join(', ')}, describe, runbook, doctor, onboard, invariants_scaffold, invariants_add, invariants_amend`,
       },
     };
   }

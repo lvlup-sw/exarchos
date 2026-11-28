@@ -27,7 +27,7 @@ import type { BundleRefV1 } from '../../../../src/events/bundle/digest-reference
 import { RunBundleStore } from '../../../../src/events/bundle/run-bundle-store.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findActionInRegistry } from '../../../../src/registry.js';
+import { findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
 import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import type { ClaimedTreeObservation, TreeObserver } from '../../../../src/utils/git-tree.js';
@@ -220,7 +220,7 @@ function executeDeps(
   if (schema === undefined) throw new Error('no argument schema for task-completion');
   return {
     runbookTable: [cutTaskCompletion(leaves)],
-    findAction: findActionInRegistry,
+    findAction: findStepOrAction,
     argSchemas: { 'task-completion': schema },
     handlers: { ...ACTION_HANDLERS, check_mock_boundary: gate.handler, ...overrides },
     handlerTool: 'exarchos_orchestrate',

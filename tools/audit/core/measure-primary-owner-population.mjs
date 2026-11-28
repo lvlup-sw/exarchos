@@ -31,14 +31,14 @@ const CENSUS_MARKER = '<<<CENSUS>>>';
  * The registry loads the SQLite substrate, so the script runs in a child process through the `tsx` CLI of the workspace.
  */
 const EXTRACT = `
-import { TOOL_REGISTRY } from './src/registry.js';
+import { TOOL_REGISTRY, withInternalSteps } from './src/registry.js';
 import { contractEmissionsOf } from './src/registry/action-contract.js';
 import { EVENT_ANNOTATIONS } from './src/events/event-annotations.js';
 import { MODULE_EMISSIONS } from './src/events/module-emissions.js';
 import { PROMOTION_EXECUTED } from './src/install/atomic-promotion.js';
 
 const edges = [];
-for (const tool of TOOL_REGISTRY) {
+for (const tool of withInternalSteps(TOOL_REGISTRY)) {
   for (const action of tool.actions) {
     for (const emission of contractEmissionsOf(action)) {
       edges.push({
