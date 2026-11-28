@@ -3,7 +3,9 @@
  * The registry does not hold these steps, so MCP, the CLI, describe and the compiled contract do not show them.
  * The segment compiler, the delegated evidence kinds of prepare and the severity wrapper read this table.
  * The walkers that need owners, emissions, effects or gate classes read the registry with this table added.
- * A call of a step name from outside settle gets the refusal of its row in the retired-action table.
+ *
+ * A call of a step name through the CLI or MCP gets the refusal of its row in the retired-action table.
+ * In process, handleOrchestrate and the task-completion intent of execute_intent still reach the steps.
  */
 import { coercedNonnegativeInt, coercedPositiveInt, coercedRecord } from '../coerce.js';
 import { unregisteredActionOutputSchema, withCappedShape } from '../output-schema-declaration.js';
