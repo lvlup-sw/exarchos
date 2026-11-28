@@ -62,4 +62,4 @@ Use this template to structure the output of Step 3 (Generate Report) in the qua
 - HIGH-priority findings must include a concrete fix description
 - MEDIUM priority findings should include a suggested approach
 - LOW priority findings are observations for future improvement
-- The verdict drives the next workflow transition (synthesize, fix loop, or redesign)
+- Settlement computes the verdict from the critic claim. `APPROVED` with the boundary held walks the workflow to `completed`. `NEEDS_FIXES` gives a `corrective-capsule` outcome. `BLOCKED` goes to a person
