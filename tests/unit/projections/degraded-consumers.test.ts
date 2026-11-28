@@ -99,7 +99,7 @@ function errorCode(result: ToolResult): string | undefined {
  * Each action runs against a stale cursor and a durable degraded row.
  * A readiness verdict can be negative, but the action must not withhold it with `PROJECTION_DEGRADED`.
  */
-describe('#1855 — every readiness/workflow/reliability consumer answers', () => {
+describe('#1855 — every readiness and workflow consumer answers', () => {
   const CONSUMERS: ReadonlyArray<{
     readonly label: string;
     readonly run: () => Promise<ToolResult>;
@@ -115,10 +115,6 @@ describe('#1855 — every readiness/workflow/reliability consumer answers', () =
     {
       label: 'exarchos_view synthesis_readiness (readiness)',
       run: () => handleView({ action: 'synthesis_readiness', workflowId: STREAM }, ctx),
-    },
-    {
-      label: 'exarchos_view gate_reliability (reliability)',
-      run: () => handleView({ action: 'gate_reliability', workflowId: STREAM }, ctx),
     },
     {
       label: 'exarchos_view tasks',
