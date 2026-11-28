@@ -556,6 +556,14 @@ describe('compiler 10 stage list', () => {
     expect(stageFindings(capsuleOf([single, verify], 'single-agent', 2)))
       .toContain('A task batch holds at least one task, a single-agent stage holds one task, and a document stage holds none.');
   });
+
+  /** A document capsule pins no integration ref, so a boundary or verify stage after its document stages is refused. */
+  it('WorkflowStages_DocumentPathWithBoundary_IsRefused', () => {
+    const only = 'A capsule that starts at a document stage pins no integration ref, so it holds only document stages.';
+    expect(stageFindings(capsuleOf([gathering, boundary], 'task-batch', 0))).toContain(only);
+    expect(stageFindings(capsuleOf([gathering, verify], 'task-batch', 0))).toContain(only);
+    expect(stageFindings(capsuleOf([gathering, report], 'task-batch', 0))).not.toContain(only);
+  });
 });
 
 /** Only compiler 9 lists stages. The list is one task-batch stage, then at most one critic, then at most one boundary. */

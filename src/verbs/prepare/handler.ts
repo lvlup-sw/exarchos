@@ -516,6 +516,8 @@ type StageSelection =
 /**
  * The stages of a compiler 10 compilation. The phase must be a task batch, a single-agent stage or a document stage.
  * The path follows the definition from that step under the facts of the workflow block of the plan.
+ * A capsule that starts at a document stage has no task and pins no integration ref. Its path must hold only document stages,
+ * because a verify, critic or boundary stage needs the suite at the integration tip. Settle the earlier capsule again for such a phase.
  */
 function workflowStagesOf(
   definition: Parameters<typeof locateWorkflowStages>[0], workflowType: string, phase: string | undefined,
@@ -528,6 +530,11 @@ function workflowStagesOf(
   }
   const path = locateWorkflowStages(definition, phase, facts);
   if (!path.ok) return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE', message: path.message } };
+  if (first.kind === 'document' && path.stages.some(stage => stage.kind !== 'document')) {
+    return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE',
+      message: `Phase '${phase}' starts a document capsule whose path holds a ${path.stages.filter(stage => stage.kind !== 'document').map(stage => stage.kind).join(', ')} stage. `
+        + 'A document capsule pins no integration ref, so settle the latest capsule again with the document claim and the critic claim.' } };
+  }
   return { ok: true, first, stages: path.stages };
 }
 

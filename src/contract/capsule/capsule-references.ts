@@ -197,7 +197,7 @@ const TASK_STAGE_KINDS: ReadonlySet<string> = new Set(['task-batch', 'single-age
  * The rules of a compiler 10 stage list. The first stage is a task batch, a single-agent stage or a document stage, and no later stage holds tasks.
  * At most one verify stage and at most one critic stage occur, and a boundary stage is last.
  * A task-batch capsule has at least one task, a single-agent capsule has one task, and a document capsule has none.
- * A capsule pins the integration ref and requires results exactly when it has tasks.
+ * A capsule pins the integration ref and requires results exactly when it has tasks. A document capsule thus holds only document stages.
  */
 function workflowStageSemantics(capsule: ExarchosCapsuleV1, fail: (ref: string, at: string, message: string) => void): void {
   const stages = capsule.graph.stages ?? [];
@@ -211,6 +211,9 @@ function workflowStageSemantics(capsule: ExarchosCapsuleV1, fail: (ref: string, 
   const tasks = capsule.graph.tasks.length;
   if ((first === 'task-batch' && tasks === 0) || (first === 'single-agent' && tasks !== 1) || (first === 'document' && tasks !== 0)) {
     fail(first ?? 'none', 'graph.tasks', 'A task batch holds at least one task, a single-agent stage holds one task, and a document stage holds none.');
+  }
+  if (first === 'document' && kinds.some(kind => kind !== 'document')) {
+    fail(kinds.join(','), 'graph.stages', 'A capsule that starts at a document stage pins no integration ref, so it holds only document stages.');
   }
   if ((tasks > 0) !== (capsule.settlementContract.integration !== undefined) || (tasks > 0) !== (capsule.settlementContract.requiredResults.length > 0)) {
     fail(capsule.provenance.compilerVersion, 'settlementContract.integration', 'A compiler 10 capsule pins the integration ref and requires results exactly when it has tasks.');

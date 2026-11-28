@@ -287,6 +287,53 @@ describe('the two-call built-in workflows', () => {
     expect(await prepared.events.query(prepared.stream)).toHaveLength(before.length);
   }, 120000);
 
+  /**
+   * An overhaul settle that fails its document claim leaves the phase at the document step. A document capsule pins no integration ref,
+   * so prepare refuses that phase. The recovery settles the first capsule again with the document and critic claims, and reaches completed.
+   */
+  it('TwoCallBuiltins_OverhaulFailedDocumentClaim_SettlesTheFirstCapsuleAgain', async () => {
+    const text = recordText(['split', 'move'], { track: 'overhaul', scopeAssessment: 'Three modules.' });
+    const prepared = await preparedCase('refactor', ['split', 'move'], { track: 'overhaul', scopeAssessment: 'Three modules.' });
+    const { repo, stateDir, events, stream } = prepared;
+    const capsule = await preparedCapsuleOf(prepared);
+    const scope = capsule.settlementContract.scope;
+    if (scope === undefined) throw new Error('The prepared capsule lacks its scope');
+    const trees = new Map<string, string>();
+    for (const id of ['split', 'move']) {
+      trees.set(id, await repo.worktreeFor(id));
+      await repo.commitIn(id, { [`src/${id}.cjs`]: 'module.exports = 1;\n', [`tests/${id}.test.cjs`]: `require('../src/${id}.cjs');\n` });
+      await git(scope.checkout, 'merge', '--no-edit', `task/${id}`);
+    }
+    const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
+    const settle = (batchId: string, tip: string, claims: boolean) => runAsTrustedCaller(stateDir, () => handleSettle({
+      featureId: stream, capsuleVersion: record.capsuleVersion, batchId,
+      ...(claims ? { claims: [...trees.keys()].map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) } : {}),
+      critic: { stageId: 'overhaul-review', reviewedTip: tip, high: 0, medium: 0, low: 0 },
+      documents: [{ stageId: 'overhaul-update-docs', paths: ['docs/notes.md'], head: tip }] },
+    stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+
+    const first = await settle('all', await git(scope.checkout, 'rev-parse', 'HEAD'), true);
+    expect(first.success, JSON.stringify(first)).toBe(true);
+    expect(foldWorkflowState(await events.query(stream)).phase).toBe('overhaul-update-docs');
+
+    const again = await runAsTrustedCaller(stateDir, () => handlePrepare({ featureId: stream, repoRoot: repo.checkout,
+      intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
+        approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } },
+    stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
+    expect(again).toMatchObject({ success: false, error: { code: 'PHASE_NOT_PREPARABLE', message: expect.stringContaining('boundary') } });
+
+    await mkdir(join(scope.checkout, 'docs'), { recursive: true });
+    await writeFile(join(scope.checkout, 'docs/notes.md'), 'notes\n');
+    await git(scope.checkout, 'add', 'docs/notes.md');
+    await git(scope.checkout, 'commit', '-q', '-m', 'add the documents');
+    const second = await settle('docs', await git(scope.checkout, 'rev-parse', 'HEAD'), false);
+    expect(second.success, JSON.stringify(second)).toBe(true);
+    expect(second.data).toMatchObject({ phaseMove: { kind: 'moved', from: 'overhaul-update-docs', to: 'completed' } });
+    const state = foldWorkflowState(await events.query(stream));
+    expect(state.phase).toBe('completed');
+    expect(valueAt(state, 'synthesis.boundaryReached')).toBe(true);
+  }, 240000);
+
   /** A compile prepare reads the stage path facts of the stream. A stream policy that differs from the plan refuses before any row. */
   it('TwoCallBuiltins_CompileStreamFactDiffersFromPlan_Refuses', async () => {
     const prepared = await compiledCase('oneshot', 'implementing', { synthesisPolicy: 'never' }, { 'oneshot.synthesisPolicy': 'always' });
