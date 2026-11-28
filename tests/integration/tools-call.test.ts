@@ -50,9 +50,9 @@ interface ReadOnlyProbe {
  */
 const READ_ONLY_PROBES: readonly ReadOnlyProbe[] = [
   { tool: 'exarchos_view', action: 'inspect', args: { featureId: 'cold-probe' } },
-  { tool: 'exarchos_workflow', action: 'describe' },
+  { tool: 'exarchos_workflow', action: 'describe', args: { actions: ['feedback'] } },
   { tool: 'exarchos_event', action: 'describe', args: { eventTypes: ['task.completed'] } },
-  { tool: 'exarchos_orchestrate', action: 'describe' },
+  { tool: 'exarchos_orchestrate', action: 'describe', args: { actions: ['doctor'] } },
 ];
 
 describe('F.2 — tools/call carrier round-trip (Wave 0 §7)', () => {

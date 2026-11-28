@@ -48,10 +48,29 @@ const ACTION_COVERAGE_FLOOR = 12;
 
 /**
  * The floor for actions whose outcome comes from the composite handler when
- * the payload is empty. Such an outcome is a success, or a failure outside the
+ * it receives a valid schema payload. An outcome is a success, or a failure outside the
  * `protocol` and `authorization` layers that run before the handler.
  */
 const HANDLER_ENTRY_FLOOR = 10;
+
+/** The sweep uses valid inputs so the production handlers can answer. */
+function sweepInputs(workspaceDir: string): Readonly<Record<string, Record<string, unknown>>> {
+  const streamId = 'public-root-sweep';
+  return {
+    'exarchos_event.describe': { eventTypes: ['task.completed'] },
+    'exarchos_orchestrate.describe': { actions: ['doctor'] },
+    'exarchos_orchestrate.doctor': {},
+    'exarchos_orchestrate.onboard': { dryRun: true },
+    'exarchos_orchestrate.prepare': { streamId, repoRoot: workspaceDir },
+    'exarchos_orchestrate.read_prepared_capsule': { streamId, capsuleVersion: 1 },
+    'exarchos_orchestrate.settle': { streamId, capsuleVersion: 1, batchId: 'public-root-sweep' },
+    'exarchos_view.describe': { actions: ['inspect'] },
+    'exarchos_view.export': { featureId: streamId },
+    'exarchos_view.inspect': { featureId: streamId },
+    'exarchos_workflow.describe': { actions: ['feedback'] },
+    'exarchos_workflow.feedback': { message: 'Public root sweep' },
+  };
+}
 
 /** A suffix that makes a registered action name unroutable. */
 const UNREGISTERED_SUFFIX = '__t36_unregistered';
@@ -81,7 +100,7 @@ let savedCwd = '';
  * denominator.
  */
 beforeAll(async () => {
-  harness = await createPublicRootHarness();
+  harness = await createPublicRootHarness({ cliCaller: true });
 
   savedCwd = process.cwd();
   for (const key of ['HOME', 'USERPROFILE', 'GH_TOKEN', 'GITHUB_TOKEN']) {
@@ -96,8 +115,11 @@ beforeAll(async () => {
   const started = Date.now();
   const controls: DispatchObservation[] = [];
 
+  const inputs = sweepInputs(harness.workspaceDir);
   for (const action of registeredActions()) {
-    await harness.runAction(action.toolName, action.actionName, {}, { timeoutMs: 20_000 });
+    const input = inputs[action.actionId];
+    if (input === undefined) throw new Error(`The public-root sweep needs input for ${action.actionId}`);
+    await harness.runAction(action.toolName, action.actionName, input, { timeoutMs: 20_000 });
     controls.push(
       await harness.probe(
         action.toolName,
