@@ -1,4 +1,3 @@
-
 /**
  * `workflowType` for a summary row: the `streams` registry column, else the copy
  * in the workflow_state row, else `''`. The SELECT and the WHERE pushdown in
