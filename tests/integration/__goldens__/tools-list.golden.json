@@ -1271,25 +1271,13 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "CQRS materialized views — pipeline, tasks, workflow status and stack\n\nActions:\n- pipeline(limit?, offset?, includeCompleted?, detail?, repoRoot?, scope?): Aggregated view of active workflows with stack positions, repo-scoped by default to the caller's repo (excludes completed/cancelled unless includeCompleted=true). Returns ≤ 10 compact entries; data.page carries {total, offset, limit, hasMore} and data.scope/data.unscopedTotal report the effective scope and the pre-scope count so hidden rows are perceivable. Pass scope='all' to span every repo, an explicit repoRoot to scope to another repo, or detail=true for the full per-task map.\n- tasks(workflowId?, filter?, limit?, offset?, fields?, detail?): Task detail view with filtering and projection\n- workflow_status(workflowId?, limit?, offset?, detail?, asOf?): Workflow phase, task counts, and metadata\n- stack_status(streamId?, limit?, offset?, detail?): Get current stack positions from events\n- delegation_timeline(workflowId?, limit?, offset?, detail?, operationId?, correlationId?, causationId?): Delegation timeline with bottleneck detection\n- delegation_readiness(workflowId?, tasks?, detail?): Check delegation readiness: plan approval, quality gates, and worktree status. Pass `tasks` to scope readiness to the active wave instead of every historical assignment (WFQ-002).\n- synthesis_readiness(workflowId?): Check synthesis readiness: task completion, reviews, tests, and typecheck status\n- shepherd_status(workflowId?): PR shepherd status: CI, comments, unresolved findings, and iteration tracking\n- invariants_effective(phase, workflowType, repoRoot?, touchedFiles?): Effective invariant catalog (merged dev + user catalogs, overrides clamped to each floor, projected to the given phase/workflow) — the resolveEffectiveCatalog payload (DR-7)\n- worktrees(limit?, offset?): List the governed worktree set — the live worktrees@v1 projection (each entry: worktreeId, path, featureId, lifecycle state, owner pid/start-time). Read-only; emits no events. DR-3 bounded output: omitting limit caps the item count deterministically and, if the capped page would still blow the output-token budget, returns a counts-by-state summary + first page instead of per-item detail; narrow with limit/offset. Use for: inspecting which worktrees are governed and their reservation/orphan state. Do NOT use for: claiming, freeing or removing a worktree (the harness owns worktree setup, ownership and removal with its own tools); the in-flight merge/prune liveness set (use ps).\n- ps(scope?, status?, phase?, workflowType?, all?, limit?): Scope-parameterized process-plane lister composing three folds (DR-3). scope:'all' (DEFAULT) returns a workflows section (every tracked workflow: featureId, workflowType, phase, status, age) PLUS an operations section (every IN-FLIGHT liveness instance across merge/launch/mutation/prune — a started-without-terminal pair, surface-generic). scope:'workflow' returns the workflows section only; filter it with status/phase/workflowType and all:true to include terminal workflows. scope:'worktree' returns the WLM-6 worktrees@v1 inFlightMerges/launches/inFlightPrunes fold. READ-ONLY on every scope: emits no events and heals nothing, so an in-flight entry whose holder has died still reads as in-flight here. Use for: a snapshot of what workflows exist and what operations are in flight. Do NOT use for: reconciling dead holders or reclaiming orphaned worktrees (the harness owns worktree lifecycle; Exarchos heals nothing); the governed worktree set (use worktrees); blocking until a condition holds (use wait).\n- wait(featureId?, phase?, status?, operation?, integrationRef?, until?, timeoutMs?): Block until an event-log predicate holds; PURE CONSUMER — emits NO events, never hangs (structured WAIT_TIMEOUT on expiry). Feature-scoped (needs featureId, pick one): phase resolves on entering the target phase (already-passed ⇒ immediate; a failed/cancelled terminal first ⇒ WAIT_FAILED); status resolves on the requested terminal (completed/failed/cancelled; a DIFFERENT terminal ⇒ WAIT_FAILED); operation <surface> is the S-6 predicate for feature-scoped surfaces (merge, mutation), resolving when the unpaired executing_started gains its registry terminal by instance key (none in flight ⇒ immediate; launch/prune ⇒ INVALID_INPUT → use until). Worktree scope reads only historical worktrees@v1 rows, because no action takes a merge lease or a prune claim now: until:'merge' (default) awaits an old serialized-merge terminal on integrationRef, until:'idle' an old prune-idle; timeoutMs bounds it. Use for: gating on a phase/status/operation/merge/idle condition. Do NOT use for: a snapshot (use ps/inspect); running a merge (the harness lands branches with its own tools).\n- inspect(featureId, limit?, follow?): Project a single workflow in one read: state (phase / workflowType / timestamps via the canonical event-store-first resolveWorkflowState — SQLite is the only source of truth, NEVER .state.json presence), the recent event tail + the latest dispatch correlation tuple, the artifact map, and task progress (roster + counts-by-status). Read-only; emits no events. Cold-probe safe: an unknown/never-init'd featureId returns workflowExists:false and appends nothing (no phantom stream). Bound the event tail with limit (the full state/artifacts/tasks are always complete). Use for: a one-call status snapshot of a specific workflow. Do NOT use for: the cross-workflow pipeline roll-up (use pipeline); advancing a workflow (a settlement or a prepare advances it: use exarchos settle or exarchos prepare).\n- export(featureId, output?): Write a portable diagnostic zip bundle of ONE workflow to disk: events.jsonl (the domain event stream, one JSON event/line), state.json (fold(events.jsonl) via the canonical projection — replaying events.jsonl reconstructs it), metadata.json (featureId / eventCount / phase / workflowType / artifacts + missingArtifacts), and artifacts/ (every referenced artifact FILE that exists; missing references are tolerated and listed). Default destination ./<featureId>-export.zip; override with output. Writes to a path OUTSIDE .exarchos/ (openWorld) and journals the INV-13 export.requested → export.executed pair around the write, so a crash between the two is completed WITHOUT duplicating the intent and a fresh invocation mints a new pair (INV-8). Cold-probe safe: an unknown featureId returns workflowExists:false, writes no zip and emits no events. Use for: capturing a self-contained, replayable snapshot of a workflow for diagnosis or handoff. Do NOT use for: a live status snapshot (use inspect); advancing the workflow (a settlement or a prepare advances it: use exarchos settle or exarchos prepare).\n- describe(actions): Return full schemas, descriptions, gate metadata, and phase/role info for specific actions\n\nAction contracts:\n- pipeline: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- tasks: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- workflow_status: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- stack_status: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- delegation_timeline: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- delegation_readiness: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- synthesis_readiness: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- shepherd_status: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- invariants_effective: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- worktrees: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- ps: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- wait: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- inspect: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- export: digest=sha256:8f3926da6053eecefb077e4465560876aa25bd41d379b65e99147a253e35a36c requires=none ensures=declared needs=declared touches=declared executionAuthority=local replay=claim-required emissions=declared\n- describe: digest=sha256:36a8f28bf901ce79e624df555527e6151ed7ec0dc6292cf5f83592dcbdaf0058 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none",
+      "description": "Workflow reads — describe one stored workflow and export its events as data\n\nActions:\n- inspect(featureId, limit?, follow?): Project a single workflow in one read: state (phase / workflowType / timestamps via the canonical event-store-first resolveWorkflowState — SQLite is the only source of truth, NEVER .state.json presence), the recent event tail + the latest dispatch correlation tuple, the artifact map, and task progress (roster + counts-by-status). Read-only; emits no events. Cold-probe safe: an unknown/never-init'd featureId returns workflowExists:false and appends nothing (no phantom stream). Bound the event tail with limit (the full state/artifacts/tasks are always complete). Use for: a one-call status snapshot of a specific workflow. Do NOT use for: advancing a workflow (a settlement or a prepare advances it: use exarchos settle or exarchos prepare).\n- export(featureId, output?): Write a portable diagnostic zip bundle of ONE workflow to disk: events.jsonl (the domain event stream, one JSON event/line), state.json (fold(events.jsonl) via the canonical projection — replaying events.jsonl reconstructs it), metadata.json (featureId / eventCount / phase / workflowType / artifacts + missingArtifacts), and artifacts/ (every referenced artifact FILE that exists; missing references are tolerated and listed). Default destination ./<featureId>-export.zip; override with output. Writes to a path OUTSIDE .exarchos/ (openWorld) and journals the INV-13 export.requested → export.executed pair around the write, so a crash between the two is completed WITHOUT duplicating the intent and a fresh invocation mints a new pair (INV-8). Cold-probe safe: an unknown featureId returns workflowExists:false, writes no zip and emits no events. Use for: capturing a self-contained, replayable snapshot of a workflow for diagnosis or handoff. Do NOT use for: a live status snapshot (use inspect); advancing the workflow (a settlement or a prepare advances it: use exarchos settle or exarchos prepare).\n- describe(actions): Return full schemas, descriptions, gate metadata, and phase/role info for specific actions\n\nAction contracts:\n- inspect: digest=sha256:4e3c1c23a3f9e055e5a7091a880841b53a0a95985e06a49b0313972860d0e179 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none\n- export: digest=sha256:8f3926da6053eecefb077e4465560876aa25bd41d379b65e99147a253e35a36c requires=none ensures=declared needs=declared touches=declared executionAuthority=local replay=claim-required emissions=declared\n- describe: digest=sha256:36a8f28bf901ce79e624df555527e6151ed7ec0dc6292cf5f83592dcbdaf0058 requires=none ensures=none needs=none touches=none executionAuthority=local replay=safe-repeat emissions=none",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
         "properties": {
           "action": {
             "enum": [
-              "pipeline",
-              "tasks",
-              "workflow_status",
-              "stack_status",
-              "delegation_timeline",
-              "delegation_readiness",
-              "synthesis_readiness",
-              "shepherd_status",
-              "invariants_effective",
-              "worktrees",
-              "ps",
-              "wait",
               "inspect",
               "export",
               "describe"
@@ -1305,130 +1293,20 @@
             "minItems": 1,
             "type": "array"
           },
-          "all": {
-            "type": "boolean"
-          },
-          "asOf": {
-            "properties": {
-              "untilSequence": {
-                "maximum": 9007199254740991,
-                "minimum": 0,
-                "type": "integer"
-              },
-              "untilTimestamp": {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "causationId": {
-            "type": "string"
-          },
-          "correlationId": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "boolean"
-          },
           "featureId": {
             "minLength": 1,
             "pattern": "^[a-z0-9-]+$",
             "type": "string"
           },
-          "fields": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "filter": {
-            "additionalProperties": {},
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
-          },
           "follow": {
             "type": "boolean"
-          },
-          "includeCompleted": {
-            "type": "boolean"
-          },
-          "integrationRef": {
-            "minLength": 1,
-            "type": "string"
           },
           "limit": {
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991,
             "type": "integer"
           },
-          "offset": {
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "operation": {
-            "type": "string"
-          },
-          "operationId": {
-            "type": "string"
-          },
           "output": {
-            "type": "string"
-          },
-          "phase": {
-            "description": "SDLC phase to project for (e.g. ideate, plan, delegate)",
-            "type": "string"
-          },
-          "repoRoot": {
-            "type": "string"
-          },
-          "scope": {
-            "enum": [
-              "repo",
-              "all",
-              "workflow",
-              "worktree"
-            ],
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "streamId": {
-            "type": "string"
-          },
-          "tasks": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "timeoutMs": {
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
-          },
-          "touchedFiles": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "until": {
-            "enum": [
-              "merge",
-              "idle"
-            ],
-            "type": "string"
-          },
-          "workflowId": {
-            "type": "string"
-          },
-          "workflowType": {
-            "description": "Workflow kind to project for (e.g. feature, debug, discovery)",
             "type": "string"
           }
         },
