@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1409,
-    "parsedFiles": 1365,
+    "testFiles": 1408,
+    "parsedFiles": 1364,
     "shellFiles": 44,
-    "cases": 15760,
+    "cases": 15759,
     "dynamicTitles": 330,
     "unparseableFiles": 0
   },
@@ -36890,17 +36890,6 @@
         {
           "suite": "DR-14 live tree — the inventory reflects the shipped renderers",
           "name": "ShimRatchet_RealRepo_IsGreen",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/install/skill-content.test.ts": {
-      "file": "tests/unit/install/skill-content.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "skill content lint (#1360)",
-          "name": "Skill_Checkpoint_ContainsReservedFieldsSection",
           "dynamic": false
         }
       ]
