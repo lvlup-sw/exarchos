@@ -55,12 +55,34 @@ describe('refuseRetiredCliCall', () => {
     expect(stderr.join('')).toContain(`Error [${ACTION_RETIRED}]: ${row?.message ?? ''}`);
   });
 
+  /** The deleted sync tool keeps its group name and its old alias, and a retired view row refuses under the view group. */
+  it.each([
+    ['sy', 'exarchos_sync', 'now'],
+    ['sync', 'exarchos_sync', 'now'],
+    ['vw', 'exarchos_view', 'telemetry'],
+    ['view', 'exarchos_view', 'code_quality'],
+  ])('RetiredRow_%sCall_RefusesWithItsRow', async (group, tool, action) => {
+    const row = retiredActionOf(tool, { action });
+    expect(row?.code).toBe(ACTION_RETIRED);
+
+    const refused = await refuseRetiredCliCall(['node', 'exarchos', group, action, '--json']);
+
+    expect(refused).toBe(true);
+    expect(process.exitCode).toBe(2);
+    expect(JSON.parse(stdout.join(''))).toMatchObject({
+      success: false,
+      error: { code: ACTION_RETIRED, message: row?.message },
+    });
+  });
+
   /** An alias counts only in the group of its row, and a kept action passes through. */
   it.each([
     [['node', 'exarchos', 'ev', 'status']],
     [['node', 'exarchos', 'orch', 'status']],
     [['node', 'exarchos', 'wf', 'feedback']],
     [['node', 'exarchos', 'wf']],
+    [['node', 'exarchos', 'sy', 'later']],
+    [['node', 'exarchos', 'vw', 'pipeline']],
   ])('KeptOrUnknownCall_%j_PassesThrough', async (argv) => {
     expect(await refuseRetiredCliCall(argv)).toBe(false);
     expect(stdout).toEqual([]);
