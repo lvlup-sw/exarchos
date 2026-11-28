@@ -7,8 +7,8 @@
     "testFiles": 1410,
     "parsedFiles": 1366,
     "shellFiles": 44,
-    "cases": 15761,
-    "dynamicTitles": 325,
+    "cases": 15770,
+    "dynamicTitles": 327,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -72253,6 +72253,31 @@
           "suite": "bootstrap frozen entry association",
           "name": "Bootstrap_SeedRequiresExactApprovalAndAttempt",
           "dynamic": false
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "Bootstrap_%s_StopsAtTheFirstStage",
+          "dynamic": false
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "<dynamic-case-5>",
+          "dynamic": true
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "Bootstrap_ThoroughDebugWithNoRootCausePath_RefusesAndNamesTheField",
+          "dynamic": false
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "Bootstrap_AnUnknownTrackOrTheOnRequestPolicy_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "Bootstrap_AnUnapprovedRecord_Refuses",
+          "dynamic": false
         }
       ]
     },
@@ -87619,6 +87644,26 @@
         {
           "suite": "the step locator",
           "name": "StepLocator_TheUserFixture_LocatesBuild",
+          "dynamic": false
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "StageKindOf_EachBuiltInStep_HasItsKind",
+          "dynamic": false
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "LocateWorkflowStages_%s_From_%s_FollowsThePlanFacts",
+          "dynamic": false
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "<dynamic-case-2>",
+          "dynamic": true
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "LocateWorkflowStages_NoStageOrNoAdmittedExit_GivesNoPath",
           "dynamic": false
         }
       ]
