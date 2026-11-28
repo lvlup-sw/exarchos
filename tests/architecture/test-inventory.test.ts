@@ -448,6 +448,7 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/unit/sync/outbox.legacy.test.ts', subject: 'src/sync/outbox.ts' },
   { path: 'tests/unit/sync/outbox.test.ts', subject: 'src/sync/outbox.ts' },
   { path: 'tests/unit/sync/sync-handler.test.ts', subject: 'src/sync/sync-handler.ts' },
+  { path: 'tests/unit/projections/session/session-provenance-projection.test.ts', subject: 'src/projections/session/session-provenance-projection.ts' },
 ];
 
 describe('test inventory', () => {
