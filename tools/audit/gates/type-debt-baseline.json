@@ -2,7 +2,7 @@
   "version": 1,
   "instrument": "tools/audit/gates/check-type-debt.mjs",
   "censusHash": "82c0aa3167a214b89f747e2f70b16ba2a536577a322f16aa21ae8268ce1e6da1",
-  "generatedAt": "2026-11-28T19:09:58.219Z",
+  "generatedAt": "2026-11-28T20:48:04.236Z",
   "generatedVia": "node tools/audit/gates/check-type-debt.mjs --update",
   "files": {
     "src/adapters/cli/schema-to-flags.ts": 2,
@@ -15,8 +15,6 @@
     "src/events/subscriptions.ts": 1,
     "src/format.ts": 3,
     "src/projections/cursor.ts": 1,
-    "src/projections/next-action/index.ts": 1,
-    "src/projections/rehydration/index.ts": 1,
     "src/projections/views/lifecycle/inspect.ts": 1,
     "src/projections/views/workflow-state-projection.ts": 3,
     "src/projections/workflow-state/index.ts": 1,
