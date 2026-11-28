@@ -6,6 +6,10 @@
  * links `node_modules` to the dependency-cruiser of this checkout. The gate never fetches a package from the registry.
  *
  * Each case reads the reply and the durable `gate.executed` row of its task.
+ *
+ * The suite is in the core tier, not in the integration tier. The registry does not hold the internal steps of settle.
+ * So the suite reads the registry with the internal step table added, and the dispatcher admits a step as settle admits a leaf.
+ * The integration tier must not mock the wiring, and a public call of a step name gets its retired row.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
@@ -13,14 +17,14 @@ import * as fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createPublicRootHarness, type PublicRootHarness } from '../_harness.js';
-import { deriveLocalOperatorIdentity } from '../../../../src/dispatch/caller-identity.js';
-import { findLocalDepcruise } from '../../../../src/config/boundary-adapters.js';
-import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
-import { scopedRepository, type FixtureFiles } from '../../../helpers/scoped-repository.js';
+import { createPublicRootHarness, type PublicRootHarness } from '../integration/_harness.js';
+import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identity.js';
+import { findLocalDepcruise } from '../../../src/config/boundary-adapters.js';
+import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { scopedRepository, type FixtureFiles } from '../../helpers/scoped-repository.js';
 
-vi.mock('../../../../src/registry.js', async (importOriginal) =>
-  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+vi.mock('../../../src/registry.js', async (importOriginal) =>
+  (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 type Rec = Record<string, unknown>;
 
@@ -30,7 +34,7 @@ const FEATURE_ID = 'gov-boundary-leg-composed';
 const OK = 'node -e ""';
 
 /** The `node_modules` of this checkout. A fixture with a local install links to it. */
-const CHECKOUT_NODE_MODULES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../node_modules');
+const CHECKOUT_NODE_MODULES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../node_modules');
 
 /** The dependency-cruiser bin of this checkout. Each case with a local install needs it, and none falls back to the registry. */
 const CHECKOUT_DEPCRUISE = path.join(

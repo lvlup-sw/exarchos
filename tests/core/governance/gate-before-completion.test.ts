@@ -12,6 +12,10 @@
  * - A skipped constituent cannot render as a pass.
  *
  * One `settle` case brings the state document level in the `workflow_state` row of the shipped store.
+ *
+ * The suite is in the core tier, not in the integration tier. The registry does not hold the internal steps of settle.
+ * So the suite reads the registry with the internal step table added, and the dispatcher admits a step as settle admits a leaf.
+ * The integration tier must not mock the wiring, and a public call of a step name gets its retired row.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
@@ -21,15 +25,15 @@ import {
   assertNoStubbedCompositeHandlers,
   type PublicRootHarness,
   type DispatchObservation,
-} from '../_harness.js';
-import { deriveLocalOperatorIdentity } from '../../../../src/dispatch/caller-identity.js';
-import { initStateFile, readStateFile, writeStateFile } from '../../../../src/workflow/state-store.js';
-import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
-import { scopedRepository } from '../../../helpers/scoped-repository.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+} from '../integration/_harness.js';
+import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identity.js';
+import { initStateFile, readStateFile, writeStateFile } from '../../../src/workflow/state-store.js';
+import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { scopedRepository } from '../../helpers/scoped-repository.js';
+import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
 
-vi.mock('../../../../src/registry.js', async (importOriginal) =>
-  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+vi.mock('../../../src/registry.js', async (importOriginal) =>
+  (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 type Rec = Record<string, unknown>;
 

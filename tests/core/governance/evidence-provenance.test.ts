@@ -13,28 +13,32 @@
  *
  * No case here covers the degraded-projection marker. A read that can prove its own coverage does not refuse on a durable marker.
  * `tests/unit/projections/fold-at-tail.test.ts` asserts that behavior at the seam.
+ *
+ * The suite is in the core tier, not in the integration tier. The registry does not hold the internal steps of settle.
+ * So the suite reads the registry with the internal step table added, and the dispatcher admits a step as settle admits a leaf.
+ * The integration tier must not mock the wiring, and a public call of a step name gets its retired row.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
+import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
 import {
   createPublicRootHarness,
   assertNoStubbedCompositeHandlers,
   type HarnessOptions,
   type PublicRootHarness,
   type DispatchObservation,
-} from '../_harness.js';
+} from '../integration/_harness.js';
 import {
   deriveLocalOperatorIdentity,
   deriveMcpCallerIdentity,
-} from '../../../../src/dispatch/caller-identity.js';
-import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+} from '../../../src/dispatch/caller-identity.js';
+import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
-vi.mock('../../../../src/registry.js', async (importOriginal) =>
-  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+vi.mock('../../../src/registry.js', async (importOriginal) =>
+  (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 type Rec = Record<string, unknown>;
 
