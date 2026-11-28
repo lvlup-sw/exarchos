@@ -276,9 +276,9 @@ const SYNTHESIS: IntentModel = {
     {
       kind: 'mention',
       call: 'native:Bash',
-      cite: { source: 'synthesize', needle: '2. **Create** the PR for a create candidate:' },
+      cite: { source: 'synthesize', needle: 'the coordinator creates the PR through its harness, outside governance.' },
       per: 'perPr',
-      why: 'the harness creates each PR with the provider CLI, outside governance',
+      why: 'the harness creates each PR, outside governance',
     },
   ],
   exceptions: [],
