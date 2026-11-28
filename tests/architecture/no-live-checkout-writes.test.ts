@@ -185,7 +185,7 @@ describe('no test writes into the live checkout (#2030)', () => {
       readFileSync(file, 'utf8').includes('test-helpers/repo-sandbox.js'),
     );
 
-    expect(population.testFiles.length).toBeGreaterThanOrEqual(1100);
+    expect(population.testFiles.length).toBeGreaterThanOrEqual(1050);
     expect(population.setupFiles.length).toBeGreaterThanOrEqual(4);
     expect(population.modules.length).toBeGreaterThan(population.testFiles.length);
     expect(sinkCallCount).toBeGreaterThanOrEqual(2500);

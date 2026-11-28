@@ -26,8 +26,8 @@ const RENAME_NAMES: ReadonlySet<string> = new Set(['rename', 'renameSync']);
 /** Source files the guard parses. */
 const SOURCE_FILE = /\.[cm]?[jt]s$/;
 
-/** Lower bound on the files under src/. A wrong root parses far fewer. */
-const MIN_SOURCE_FILES = 650;
+/** Lower bound on the files under src/. A wrong root parses far fewer. The tree held 627 after the workflow views retired. */
+const MIN_SOURCE_FILES = 600;
 
 /** Lower bound on seam bindings in src/. A count of zero means that the binding matcher is dead. */
 const MIN_SEAM_BINDINGS = 9;
