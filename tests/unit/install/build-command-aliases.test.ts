@@ -7,7 +7,7 @@
 
 import { describe, it, expect, afterEach } from 'vitest';
 import { buildCommandAliases, emitCommandAliases } from '../../../src/install/build-command-aliases.js';
-import { COMMAND_TO_SKILL } from '../../../src/install/config/canonical-skills.js';
+import { COMMAND_ONLY, COMMAND_TO_SKILL } from '../../../src/install/config/canonical-skills.js';
 import { loadRuntime } from '../../../src/install/runtimes/load.js';
 import { mkdtempSync, readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -226,7 +226,8 @@ describe('buildCommandAliases — alias file shape', () => {
 
   it('does NOT emit alias files for COMMAND_ONLY commands', () => {
     const aliasDir = emitOpencode();
-    for (const cmd of ['autocompact', 'tag']) {
+    expect(COMMAND_ONLY.size).toBeGreaterThan(0);
+    for (const cmd of COMMAND_ONLY) {
       expect(existsSync(join(aliasDir, `${cmd}.md`))).toBe(false);
     }
   });
