@@ -174,27 +174,33 @@ function walkMarkdown(dir: string): string[] {
 }
 
 /**
- * The skills speak the CLI verbs only, so `content/` holds no documented MCP tool example to validate.
+ * The drift guard: each documented example under `content/` must agree with the live schemas.
+ * The skills speak the CLI verbs only, so `content/` now holds no MCP tool example, and the guard holds with zero examples.
  * The skill protocol guard refuses such a call by its tool name. This check reads the tree through the example extractor too.
  */
-describe('live documentation holds no MCP tool example', () => {
+describe('live documentation ↔ registered schema agreement (WFQ-011 drift guard)', () => {
+  const oracle = buildOracleFromRegistry(TOOL_REGISTRY);
   const docRoots = ['content'].map((r) => path.join(REPO_ROOT, r));
 
-  /** The scan reads Markdown files, so an empty tree cannot pass, and it extracts no example. */
-  it('content/ holds no exarchos_* tool example', () => {
+  /** The scan reads Markdown files, so an empty tree cannot pass. It extracts no example, and no example drifts. */
+  it('every exarchos_* example in content/ and commands/ validates clean', () => {
+    const failures: string[] = [];
     const examples: string[] = [];
     let files = 0;
     for (const root of docRoots) {
       for (const file of walkMarkdown(root)) {
         files += 1;
+        const md = readFileSync(file, 'utf8');
         const rel = path.relative(REPO_ROOT, file).replace(/\\/g, '/');
-        for (const example of extractToolExamples(readFileSync(file, 'utf8'), rel)) {
-          examples.push(`${rel}:${example.line} ${example.tool}`);
+        for (const example of extractToolExamples(md, rel)) examples.push(`${rel}:${example.line} ${example.tool}`);
+        for (const issue of validateMarkdown(md, rel, oracle)) {
+          failures.push(`${issue.file}:${issue.line} [${issue.code}] ${issue.message}`);
         }
       }
     }
     expect(files).toBeGreaterThan(0);
     expect(examples).toEqual([]);
+    expect(failures, `documented examples drifted from live schemas:\n${failures.join('\n')}`).toEqual([]);
   });
 });
 
