@@ -889,14 +889,14 @@
     {
       "boundary": {
         "label": "the critic-only settle after a critic fix",
-        "line": 109,
+        "line": 111,
         "source": "content/review/skills/review/SKILL.md"
       },
       "conditional": [],
       "exceptions": [
         {
           "bound": {
-            "line": 138,
+            "line": 140,
             "max": 5,
             "source": "content/review/skills/review/SKILL.md"
           },
@@ -948,7 +948,7 @@
             },
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 125,
+              "line": 127,
               "per": "once",
               "role": "work",
               "source": "content/review/skills/review/SKILL.md",
@@ -960,7 +960,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 131,
+            "line": 133,
             "source": "content/review/skills/review/SKILL.md"
           }
         }
@@ -987,7 +987,7 @@
           },
           {
             "call": "exarchos_orchestrate.settle",
-            "line": 125,
+            "line": 127,
             "per": "once",
             "role": "work",
             "source": "content/review/skills/review/SKILL.md",
@@ -1594,7 +1594,7 @@
       "flag": null,
       "intent": "review",
       "kind": "boundary",
-      "line": 109,
+      "line": 111,
       "path": "boundary",
       "source": "content/review/skills/review/SKILL.md",
       "subject": "boundary"
@@ -1614,7 +1614,7 @@
       "flag": null,
       "intent": "review",
       "kind": "site",
-      "line": 125,
+      "line": 127,
       "path": "normal",
       "source": "content/review/skills/review/SKILL.md",
       "subject": "exarchos_orchestrate.settle"
@@ -1624,7 +1624,7 @@
       "flag": null,
       "intent": "review",
       "kind": "exception",
-      "line": 131,
+      "line": 133,
       "path": "exception:needs-fixes",
       "source": "content/review/skills/review/SKILL.md",
       "subject": "the verdict is NEEDS_FIXES, so the fixes land, the new tip is reviewed and a critic-only batch is settled again"
@@ -1644,7 +1644,7 @@
       "flag": null,
       "intent": "review",
       "kind": "site",
-      "line": 125,
+      "line": 127,
       "path": "exception:needs-fixes",
       "source": "content/review/skills/review/SKILL.md",
       "subject": "exarchos_orchestrate.settle"
@@ -1760,7 +1760,7 @@
       },
       {
         "file": "content/review/skills/review/SKILL.md",
-        "sha256": "e3f86c06003fe35577ab09a248c6a55afd74c7ee014a6e93572910701cec5ca3"
+        "sha256": "2aed22e7390f3e86a61393b6dc833cb182d34f99ac5f23b08d67330d08f09cef"
       },
       {
         "file": "content/synthesis/skills/synthesize/SKILL.md",
@@ -2562,8 +2562,8 @@
           "review:exception:needs-fixes",
           "review:normal"
         ],
-        "endLine": 125,
-        "line": 125,
+        "endLine": 127,
+        "line": 127,
         "pattern": "cli-verb",
         "runbookId": null,
         "status": "registered"

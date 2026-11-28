@@ -84,14 +84,14 @@ Exception `gate-failure-fix`: a gate of a task halts, so a fixer is dispatched, 
 
 ## review
 
-Ends at: the critic-only settle after a critic fix (`content/review/skills/review/SKILL.md:109`)
+Ends at: the critic-only settle after a critic fix (`content/review/skills/review/SKILL.md:111`)
 
 1. `native:SPAWN_AGENT_CALL` (native, via mention) `content/review/skills/review/SKILL.md:30`
-2. `exarchos_orchestrate.settle` (work) `content/review/skills/review/SKILL.md:125`
+2. `exarchos_orchestrate.settle` (work) `content/review/skills/review/SKILL.md:127`
 
-Exception `needs-fixes`: the verdict is NEEDS_FIXES, so the fixes land, the new tip is reviewed and a critic-only batch is settled again (`content/review/skills/review/SKILL.md:131`)
+Exception `needs-fixes`: the verdict is NEEDS_FIXES, so the fixes land, the new tip is reviewed and a critic-only batch is settled again (`content/review/skills/review/SKILL.md:133`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `exarchos_orchestrate.settle`, at most 5 times (`content/review/skills/review/SKILL.md:138`).
+- Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `exarchos_orchestrate.settle`, at most 5 times (`content/review/skills/review/SKILL.md:140`).
 - Exarchos 2; describe 0; runbook fetch 0; harness 2.
 
 ## synthesis
@@ -120,6 +120,6 @@ Ends at: human checkpoint: merge the stack (`content/synthesis/skills/synthesize
 - Contract authority `action-id-registry` digest `sha256:d871c4868c6e2db115517f50b3f1def3f99c108546a8953a1475d731267a30be` from `src/contract/contract-authority.lock.json`.
 - `content/delivery/skills/delegate/SKILL.md` sha256 `6696ae0c00159ec09982eb36320e106698f468ea8c9283aac67df20402098bc0`
 - `content/design/skills/plan/SKILL.md` sha256 `6d7b658968132f43ebe1e174c8187d9223177c1312c5bf435323968a5e02674a`
-- `content/review/skills/review/SKILL.md` sha256 `e3f86c06003fe35577ab09a248c6a55afd74c7ee014a6e93572910701cec5ca3`
+- `content/review/skills/review/SKILL.md` sha256 `2aed22e7390f3e86a61393b6dc833cb182d34f99ac5f23b08d67330d08f09cef`
 - `content/synthesis/skills/synthesize/SKILL.md` sha256 `3602e5fc83f37b2b35a96d2ff10812f96b8bcf63b16dcdabbdd61c81df27c637`
 - `src/runbooks/definitions.ts` sha256 `7d53cc6e2017a31f7a33b3fc7e8e57157ae1c5edc7aa8a28bb37acce6c7bbde1`
