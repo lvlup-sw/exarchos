@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1138,
-    "parsedFiles": 1094,
+    "testFiles": 1136,
+    "parsedFiles": 1092,
     "shellFiles": 44,
-    "cases": 12463,
+    "cases": 12445,
     "dynamicTitles": 266,
     "unparseableFiles": 0
   },
@@ -10669,12 +10669,12 @@
       "cases": [
         {
           "suite": "F.3 — CLI ↔ MCP parity (Wave 0 §7)",
-          "name": "CliParity_VwLs_DataLevelMatch_AcrossCarriers",
+          "name": "CliParity_VwInspect_DataLevelMatch_AcrossCarriers",
           "dynamic": false
         },
         {
           "suite": "F.3 — CLI ↔ MCP parity (Wave 0 §7)",
-          "name": "CliParity_VwLs_ByteEqualEnvelope_AcrossCarriers",
+          "name": "CliParity_VwInspect_ByteEqualEnvelope_AcrossCarriers",
           "dynamic": false
         }
       ]
@@ -10685,12 +10685,12 @@
       "cases": [
         {
           "suite": "F.7 — CLI table/tree pretty-print regression (Wave 0 §7)",
-          "name": "CliRender_VwLs_TreeOrJsonPath_StableSnapshot",
+          "name": "CliRender_VwInspect_TreeOrJsonPath_StableSnapshot",
           "dynamic": false
         },
         {
           "suite": "F.7 — CLI table/tree pretty-print regression (Wave 0 §7)",
-          "name": "CliRender_WfDescribeActionInit_TreeOrInferredPath_StableSnapshot",
+          "name": "CliRender_WfDescribeActionFeedback_TreeOrInferredPath_StableSnapshot",
           "dynamic": false
         }
       ]
@@ -11210,7 +11210,7 @@
         },
         {
           "suite": "Roots featureId inference is gated on the receiving schema (#1838)",
-          "name": "Dispatch_EventAppendUnderResolvingRoots_IsNotRefusedForInjectedFeatureId",
+          "name": "Dispatch_FeedbackUnderResolvingRoots_IsNotRefusedForInjectedFeatureId",
           "dynamic": false
         }
       ]
@@ -16546,22 +16546,6 @@
         }
       ]
     },
-    "tests/unit/adapters/cli/cli.correlation-flags.test.ts": {
-      "file": "tests/unit/adapters/cli/cli.correlation-flags.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "CLI correlation filter flags — dispatch-args wiring (#1448 item 4)",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "CLI correlation filter flags — Commander option registration",
-          "name": "Cli_AllViewSubcommands_RegisterAllThreeCorrelationFlags",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/adapters/cli/cli.test.ts": {
       "file": "tests/unit/adapters/cli/cli.test.ts",
       "runner": "vitest:root",
@@ -17198,12 +17182,22 @@
         },
         {
           "suite": "refuseRetiredCliCall",
-          "name": "KeptOrUnknownCall_%j_PassesThrough",
+          "name": "RetiredRow_%sCall_RefusesWithItsRow",
           "dynamic": false
         },
         {
           "suite": "refuseRetiredCliCall",
           "name": "<dynamic-case-2>",
+          "dynamic": true
+        },
+        {
+          "suite": "refuseRetiredCliCall",
+          "name": "KeptOrUnknownCall_%j_PassesThrough",
+          "dynamic": false
+        },
+        {
+          "suite": "refuseRetiredCliCall",
+          "name": "<dynamic-case-3>",
           "dynamic": true
         }
       ]
@@ -17250,11 +17244,6 @@
         {
           "suite": "createMcpServer",
           "name": "MCPDispatch_RejectsMutatingAction_UnderReadonly",
-          "dynamic": false
-        },
-        {
-          "suite": "createMcpServer",
-          "name": "MCPDispatch_RejectsAppend_UnderReadonly",
           "dynamic": false
         },
         {
@@ -36371,8 +36360,8 @@
           "dynamic": true
         },
         {
-          "suite": "Task 8: View + Orchestrate Integration Tests > View_Pipeline_MaterializesFromEvents",
-          "name": "should return pipeline view reflecting workflow events",
+          "suite": "Task 8: View + Orchestrate Integration Tests > View_Inspect_ReflectsWorkflowEvents",
+          "name": "should return the inspect read reflecting workflow events",
           "dynamic": false
         },
         {
@@ -36958,18 +36947,8 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "CLI/MCP parity — workflow_status (C9, #1109)",
-          "name": "assertParity_workflowStatus_cliAndMcpByteEqual",
-          "dynamic": false
-        },
-        {
-          "suite": "CLI/MCP parity — workflow_checkpoint (C9, #1109)",
-          "name": "assertParity_workflowCheckpoint_cliAndMcpByteEqual",
-          "dynamic": false
-        },
-        {
-          "suite": "CLI/MCP parity — workflow_checkpoint (C9, #1109)",
-          "name": "CheckpointParity_McpCli_IdenticalEnvelope",
+          "suite": "CLI/MCP parity — inspect (C9, #1109)",
+          "name": "assertParity_inspect_cliAndMcpByteEqual",
           "dynamic": false
         }
       ]
@@ -37062,12 +37041,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "#1855 — every readiness/workflow/reliability consumer answers",
+          "suite": "#1855 — every readiness and workflow consumer answers",
           "name": "<dynamic-case-1>",
           "dynamic": true
         },
         {
-          "suite": "#1855 — every readiness/workflow/reliability consumer answers",
+          "suite": "#1855 — every readiness and workflow consumer answers",
           "name": "Consumer_RewoundFold_AnswersFromTheTail",
           "dynamic": false
         },
@@ -37084,11 +37063,6 @@
         {
           "suite": "#1855 — the reserved code still separates its neighbours",
           "name": "SuggestedFix_NeverNamesTheCallThatFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — a spent observation clears",
-          "name": "DegradedRow_SurvivingRead_IsClearedByTheViewChokepoint",
           "dynamic": false
         }
       ]
@@ -37195,17 +37169,12 @@
       "cases": [
         {
           "suite": "#1855 — the wedge",
-          "name": "FoldAtTail_StaleSiblingFold_DoesNotRefuseAnUnrelatedViewRead",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — the wedge",
           "name": "FoldAtTail_RepeatedReadsOnAnAppendingStream_AllSucceed",
           "dynamic": false
         },
         {
           "suite": "#1855 — the wedge",
-          "name": "FoldAtTail_WorkflowGet_IsNotWedgedByASiblingFold",
+          "name": "FoldAtTail_WorkflowInspect_IsNotWedgedByASiblingFold",
           "dynamic": false
         },
         {
@@ -37235,21 +37204,11 @@
         },
         {
           "suite": "#1855 — a read never answers from a fold behind the tail",
-          "name": "FoldPairToTail_TwoViews_ShareOneSequence",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — a read never answers from a fold behind the tail",
           "name": "FoldAtTail_EmptyStream_IsCoveredAtSequenceZero",
           "dynamic": false
         },
         {
-          "suite": "#1855 — a committed mutation is never reported as a failure",
-          "name": "WorkflowUpdate_CoverageUnprovable_StillReportsTheCommittedWrite",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — a committed mutation is never reported as a failure",
+          "suite": "#1855 — an unprovable tail is never answered",
           "name": "FoldAtTail_UnprovableCoverage_ThrowsRatherThanAnswering",
           "dynamic": false
         }
@@ -37277,21 +37236,6 @@
         {
           "suite": "projection freshness comparison (EFF-002)",
           "name": "Freshness_IsPerFold_NotPerStream",
-          "dynamic": false
-        },
-        {
-          "suite": "view chokepoint marks degraded reads (EFF-002)",
-          "name": "HandleView_FreshProjection_NoDegradedMarker",
-          "dynamic": false
-        },
-        {
-          "suite": "view chokepoint marks degraded reads (EFF-002)",
-          "name": "HandleView_ProjectionAheadOfPrunedLog_IsRepairedAndAnswered",
-          "dynamic": false
-        },
-        {
-          "suite": "view chokepoint marks degraded reads (EFF-002)",
-          "name": "HandleView_StaleSiblingFold_DoesNotDegradeAnUnrelatedAnswer",
           "dynamic": false
         },
         {
@@ -39047,7 +38991,7 @@
         },
         {
           "suite": "ExarchosViewDescribe — registry-vs-dispatch parity (T1, #1446 residue)",
-          "name": "ExarchosViewDescribe_ListsAllSeventeenDispatchedActions",
+          "name": "ExarchosViewDescribe_ListsEveryDispatchedAction",
           "dynamic": false
         }
       ]
@@ -39546,27 +39490,6 @@
         {
           "suite": "ViewMaterializer Cache Bypass Counter",
           "name": "Materializer_recordBypass_IncrementsCacheBypassesCounter",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/parity.test.ts": {
-      "file": "tests/unit/projections/views/parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "exarchos_view CLI/MCP payload parity (DR-3)",
-          "name": "ViewParity_Pipeline_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "exarchos_view CLI/MCP payload parity (DR-3)",
-          "name": "ViewParity_WorkflowStatus_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "exarchos_view CLI/MCP payload parity (DR-3)",
-          "name": "ViewParity_Tasks_CliAndMcp_ReturnEqualPayload",
           "dynamic": false
         }
       ]
@@ -40508,22 +40431,22 @@
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > view actions include new team views",
-          "name": "TOOL_REGISTRY_ViewActions_IncludesDelegationTimeline",
+          "suite": "TOOL_REGISTRY > view actions are the stored-workflow reads",
+          "name": "TOOL_REGISTRY_ViewActions_AreInspectExportAndDescribe",
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > WLM operational-core registration floor (DR-4/DR-7)",
-          "name": "Registry_NewActions_DeclareOutputSchemaAndCoreAnnotations",
+          "suite": "TOOL_REGISTRY > stored-workflow read registration floor",
+          "name": "Registry_StoredReads_DeclareOutputSchemaAndCoreAnnotations",
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > WLM operational-core registration floor (DR-4/DR-7)",
-          "name": "Registry_ModuleLoad_DoesNotThrowOnNewActions",
+          "suite": "TOOL_REGISTRY > stored-workflow read registration floor",
+          "name": "Registry_ModuleLoad_DoesNotThrowOnStoredReads",
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > WLM operational-core registration floor (DR-4/DR-7)",
+          "suite": "TOOL_REGISTRY > stored-workflow read registration floor",
           "name": "Registry_VisibleCompositeToolCount_StaysFour",
           "dynamic": false
         },
@@ -40539,12 +40462,12 @@
         },
         {
           "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should accept valid view pipeline input",
+          "name": "should accept valid view inspect input",
           "dynamic": false
         },
         {
           "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should coerce string filter and limit in view tasks schema",
+          "name": "should coerce a string limit in the view inspect schema",
           "dynamic": false
         },
         {
@@ -40584,12 +40507,12 @@
         },
         {
           "suite": "CLI hints on core workflow actions",
-          "name": "PipelineAction_HasLsAlias",
+          "name": "InspectAction_HoistsToDescribe",
           "dynamic": false
         },
         {
           "suite": "CLI hints on core workflow actions",
-          "name": "TasksAction_HasFlagAliases",
+          "name": "ExportAction_HasFlagAliases",
           "dynamic": false
         },
         {
@@ -40614,7 +40537,7 @@
         },
         {
           "suite": "CLI examples on common actions",
-          "name": "PipelineAction_ExamplesContainExpectedContent",
+          "name": "InspectAction_ExamplesContainExpectedContent",
           "dynamic": false
         },
         {
@@ -40818,21 +40741,6 @@
           "dynamic": false
         },
         {
-          "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_workflowStatusAction_asOfBothBounds_rejects",
-          "dynamic": false
-        },
-        {
-          "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_workflowStatusAction_asOfUntilSequence_parses",
-          "dynamic": false
-        },
-        {
-          "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_workflowStatusAction_outputSchemaUnchanged",
-          "dynamic": false
-        },
-        {
           "suite": "no launcher in the registry + Windows CI lane",
           "name": "VisibleToolCount_Unchanged",
           "dynamic": false
@@ -40870,11 +40778,6 @@
         {
           "suite": "registry economy budgets (DR-1)",
           "name": "describeAction_OfOneAction_FitsTheSharedDescribeBudget",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 022 — registry schema batch (DR-1/DR-3/DR-8) > registrySchemas_EconomyParams_ValidateAndCoerce",
-          "name": "DR-8 view batch declares detail + paging inputs",
           "dynamic": false
         },
         {
@@ -70090,11 +69993,6 @@
         {
           "suite": "mixed stored histories",
           "name": "Replay_LegacyUnknownExtras_RetainFallbacks",
-          "dynamic": false
-        },
-        {
-          "suite": "mixed stored histories",
-          "name": "Dispatch_GenericStartEpochAndOwnPhase_RefuseZeroWrite",
           "dynamic": false
         },
         {
