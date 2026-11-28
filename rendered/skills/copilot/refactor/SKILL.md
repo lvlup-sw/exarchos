@@ -28,7 +28,7 @@ Two-track workflow for improving existing code. The **polish** track is for smal
 
 The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
 
-1. `exarchos prepare` starts the workflow from the approved plan. Its bootstrap records `explore` and `brief`, and the workflow starts at `polish-implement` or `overhaul-delegate`.
+1. `exarchos prepare` starts the workflow from the approved plan. Its bootstrap records `explore` and `brief`, and the workflow starts at `polish-implement` or `overhaul-delegate`. On the overhaul track, the delegate skill makes this call.
 2. `exarchos settle` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to `completed` in one commit.
 
 There is no phase verb.
@@ -107,6 +107,8 @@ A refactor can **add** tests. It must **never silently change** an existing char
 
 ## Step 4: Prepare
 
+**Polish:** prepare the approved plan here:
+
 ```json
 {
   "featureId": "refactor-<slug>",
@@ -125,10 +127,19 @@ exarchos prepare --input prepare-request.json --json
 
 The receipt holds the capsule. `graph.stages` lists the stage path of the track. The refusal table of `@skills/delegate/SKILL.md` applies.
 
-## Step 5: Do the work
+**Overhaul:** do not prepare here. The delegate skill prepares the approved plan, with `"workflowType": "refactor"`, as its first step.
 
-- **Polish:** follow `references/polish-track.md`. One task in a linked worktree, then the documentation update, then one settle.
-- **Overhaul:** follow `references/overhaul-track.md`. The delegate skill dispatches the task graph and settles it with the critic claim and the documentation claim: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
+## Step 5: Do the work and settle
+
+**Polish:** follow `references/polish-track.md`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
+
+```bash
+exarchos settle --input settle-request.json --json
+```
+
+A polish receipt that is not `settled` takes a correction: fix the cause, land the new head, and settle a new `batchId` on the same capsule.
+
+**Overhaul:** follow `references/overhaul-track.md`. The delegate skill prepares, dispatches the task graph, and settles it with the critic claim and the documentation claim: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
 
 Use `references/doc-update-checklist.md` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 

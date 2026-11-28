@@ -81,7 +81,7 @@ For the first preparation of a new workflow, use the approved handoff from the p
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: `--feature-id`, `--repo-root` and `--intent '<json>'`.
 
-For refactor, supply `"workflowType": "refactor"` and `"refactor": { "track": "overhaul", "scopeAssessment": "<assessment>" }` inside the intent. For a user workflow type, supply its registered type.
+For refactor, supply `"workflowType": "refactor"`. The workflow block of the plan holds the track and the scope assessment. For a user workflow type, supply its registered type.
 
 **Bootstrap retry:** save the original request file. To recover its receipt, or to repair its state document after `STATE_SYNC_FAILED`, resend the identical saved bootstrap request, with its original approval and depth. The reply is the original receipt, even if the checkout has advanced since.
 

@@ -34,7 +34,7 @@ Use the plan skill to decompose the brief into a typed task graph and to critiqu
 
 ## 4. Prepare and delegate
 
-Prepare the approved plan (see the skill). Then follow the delegate skill. It dispatches one worker for each task, lands each head on the integration ref, and runs the review skill on the integration tip for the critic claim. The `stageId` of the critic claim is `overhaul-review`.
+Follow the delegate skill. It prepares the approved plan with `"workflowType": "refactor"`, dispatches one worker for each task, lands each head on the integration ref, and runs the review skill on the integration tip for the critic claim. The `stageId` of the critic claim is `overhaul-review`.
 
 Emphasize these review dimensions for a refactor:
 - The behavior is unchanged, and the characterization tests pass.
