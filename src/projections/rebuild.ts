@@ -1,10 +1,9 @@
 /**
  * Rebuilds a projection by a fold of its reducer over the event log of a stream.
  *
- * `rebuildProjection` replays the full log from sequence 0 and reads no snapshot. The rehydrate
- * handler uses it as the fallback when a snapshot read fails. `projectAt` folds the log up to an
- * as-of bound and can start from a snapshot. Apart from the event and snapshot reads, the helpers
- * do no I/O and do not mutate their inputs. Determinism comes from the purity of `ProjectionReducer.apply`.
+ * `rebuildProjection` replays the full log from sequence 0 and reads no snapshot.
+ * `projectAt` folds the log to a bound and can start from a snapshot.
+ * The only I/O is reading events and snapshots. The reducer does not mutate its inputs.
  */
 import type { EventStore } from '../events/store.js';
 import type { ProjectionReducer } from './types.js';

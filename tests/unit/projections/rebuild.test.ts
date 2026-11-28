@@ -1,6 +1,6 @@
 /**
  * Tests for `rebuildProjection`. It folds a reducer over every event of a stream from sequence 0
- * and reads no snapshot. The rehydrate handler uses it as the fallback when a snapshot read fails.
+ * and reads no snapshot.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp } from 'node:fs/promises';
@@ -10,8 +10,8 @@ import { EventStore } from '../../../src/events/store.js';
 import { createRegistry } from '../../../src/projections/registry.js';
 import type { ProjectionRegistry } from '../../../src/projections/registry.js';
 import type { ProjectionReducer } from '../../../src/projections/types.js';
-import { rehydrationReducer } from '../../../src/projections/rehydration/reducer.js';
-import type { RehydrationDocument } from '../../../src/projections/rehydration/schema.js';
+import { workflowStateReducer } from '../../../src/projections/workflow-state/reducer.js';
+import type { WorkflowStateView } from '../../../src/projections/views/workflow-state-projection.js';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import { rebuildProjection, UnknownProjectionIdError } from '../../../src/projections/rebuild.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
@@ -44,7 +44,7 @@ async function manualFold<State, Event>(
 describe('rebuildProjection — full replay from sequence 0 (T029, DR-1, DR-18)', () => {
   /**
    * No snapshot exists, and the rebuild reads none.
-   * The reducer handles each of the six events, so `projectionSequence` equals the stream length.
+   * The fold restores the phase, completed task and design path from the log.
    */
   it('Rebuild_Given_CorruptSnapshot_When_Rebuild_Then_FullReplayProducesSameState', async () => {
     const streamId = 'wf-rebuild';
@@ -74,33 +74,34 @@ describe('rebuildProjection — full replay from sequence 0 (T029, DR-1, DR-18)'
     });
 
     const rebuilt = await rebuildProjection(
-      rehydrationReducer,
+      workflowStateReducer,
       store,
       streamId,
     );
 
-    const oracle = await manualFold<RehydrationDocument, WorkflowEvent>(
-      rehydrationReducer,
+    const oracle = await manualFold<WorkflowStateView, WorkflowEvent>(
+      workflowStateReducer,
       store,
       streamId,
     );
 
     expect(rebuilt).toStrictEqual(oracle);
 
-    expect(rebuilt.projectionSequence).toBe(6);
+    expect(rebuilt.phase).toBe('tdd');
+    expect(rebuilt.tasks).toMatchObject([{ id: 'T029', status: 'complete' }]);
+    expect(rebuilt.artifacts.design).toBe('docs/designs/rehydrate.md');
   });
 
   it('Rebuild_EmptyStream_ReturnsInitialState', async () => {
     const streamId = 'wf-empty';
 
     const rebuilt = await rebuildProjection(
-      rehydrationReducer,
+      workflowStateReducer,
       store,
       streamId,
     );
 
-    expect(rebuilt).toStrictEqual(rehydrationReducer.initial);
-    expect(rebuilt.projectionSequence).toBe(0);
+    expect(rebuilt).toStrictEqual(workflowStateReducer.initial);
   });
 
   it('Rebuild_UsesRegistryLookup_WhenIdProvided', async () => {
@@ -116,18 +117,18 @@ describe('rebuildProjection — full replay from sequence 0 (T029, DR-1, DR-18)'
 
     const registry: ProjectionRegistry = createRegistry();
     registry.register(
-      rehydrationReducer as unknown as Parameters<typeof registry.register>[0],
+      workflowStateReducer as unknown as Parameters<typeof registry.register>[0],
     );
 
     const rebuilt = await rebuildProjection(
-      'rehydration@v1',
+      workflowStateReducer.id,
       store,
       streamId,
       { registry },
     );
 
-    const oracle = await manualFold<RehydrationDocument, WorkflowEvent>(
-      rehydrationReducer,
+    const oracle = await manualFold<WorkflowStateView, WorkflowEvent>(
+      workflowStateReducer,
       store,
       streamId,
     );

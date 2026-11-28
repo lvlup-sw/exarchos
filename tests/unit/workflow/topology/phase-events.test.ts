@@ -18,7 +18,6 @@ import {
   type EventType,
 } from '../../../../src/events/schemas.js';
 import { buildEvent } from '../../../../src/events/event-factory.js';
-import { rehydrationReducer } from '../../../../src/projections/rehydration/reducer.js';
 import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
 import {
   createDebugHSM,
@@ -210,14 +209,10 @@ describe('derivations', () => {
 });
 
 describe('every expected event folds', () => {
-  /**
-   * The gate demands these events of the model, so the projections that read the stream must accept them.
-   * A throw here appears as a rehydrate failure after the model obeys the hint.
-   */
-  it('PhaseEventContracts_EveryExpectedEvent_FoldsThroughTheReducerAndTheCanonicalProjection', () => {
+  /** The live phase event contract can name only events the canonical projection can fold. */
+  it('PhaseEventContracts_EveryExpectedEvent_FoldsThroughTheCanonicalProjection', () => {
     const expected = [...new Set(Object.values(PHASE_EVENT_CONTRACTS).flatMap((c) => c.expects))];
     expect(expected.length).toBeGreaterThan(0);
-    let reducerState = rehydrationReducer.initial;
     let viewState = workflowStateProjection.init();
     expected.forEach((row, index) => {
       const event = buildEvent('feat-phase-events', index + 1, {
@@ -225,38 +220,33 @@ describe('every expected event folds', () => {
         data: sampleEventData(EVENT_DATA_SCHEMAS[row.type]) ?? {},
         timestamp: '2026-01-01T00:00:00.000Z',
       });
-      reducerState = rehydrationReducer.apply(reducerState, event);
       viewState = workflowStateProjection.apply(viewState, event);
     });
-    expect(reducerState).toBeDefined();
     expect(viewState).toBeDefined();
   });
 
   /**
-   * The rehydration reducer has no arm for these events, and its `default:` arm returns `state` unchanged.
-   * The fold must return the same object, not an equal copy.
-   * When the reducer starts to read one of these events, remove that event from this list in the same change.
+   * The canonical fold leaves the state unchanged for retired task and team progress events.
+   * The fold must return the same object.
    */
-  it('PhaseEventContracts_EventsWhoseReducerArmsWereDeleted_FoldAsTheSameState', () => {
-    const FOLDED_BY_THE_DEFAULT_ARM: readonly EventType[] = [
-      'team.spawned',
+  it('PhaseEventContracts_RetiredProgressEvents_FoldAsTheSameState', () => {
+    const UNCHANGED_EVENTS: readonly EventType[] = [
       'team.task.planned',
       'team.teammate.dispatched',
-      'team.disbanded',
       'task.progressed',
     ];
     const expected = new Set(
       Object.values(PHASE_EVENT_CONTRACTS).flatMap((c) => c.expects.map((row) => row.type)),
     );
-    expect(FOLDED_BY_THE_DEFAULT_ARM.filter((type) => !expected.has(type))).toEqual([]);
-    FOLDED_BY_THE_DEFAULT_ARM.forEach((type, index) => {
+    expect(UNCHANGED_EVENTS.filter((type) => !expected.has(type))).toEqual([]);
+    UNCHANGED_EVENTS.forEach((type, index) => {
       const event = buildEvent('feat-phase-events', index + 1, {
         type,
         data: sampleEventData(EVENT_DATA_SCHEMAS[type]) ?? {},
         timestamp: '2026-01-01T00:00:00.000Z',
       });
-      const before = rehydrationReducer.initial;
-      expect(rehydrationReducer.apply(before, event), type).toBe(before);
+      const before = workflowStateProjection.init();
+      expect(workflowStateProjection.apply(before, event), type).toBe(before);
     });
   });
 });

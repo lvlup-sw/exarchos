@@ -14,9 +14,7 @@ import { describe, it, expect } from 'vitest';
 
 import { auditConsumerClosure } from '../../../src/events/consumer-closure-audit.js';
 import type { EventRegistration } from '../../../src/events/event-registration.js';
-import { rehydrationReducer } from '../../../src/projections/rehydration/reducer.js';
 import { workflowStateReducer } from '../../../src/projections/workflow-state/reducer.js';
-import { nextActionReducer } from '../../../src/projections/next-action/reducer.js';
 import { createWorktreesReducer } from '../../../src/verbs/worktree/projections/worktrees.js';
 
 /**
@@ -26,9 +24,7 @@ import { createWorktreesReducer } from '../../../src/verbs/worktree/projections/
  */
 function liveConsumerPopulation(): ReadonlySet<string> {
   return new Set([
-    rehydrationReducer.id,
     workflowStateReducer.id,
-    nextActionReducer.id,
     createWorktreesReducer().id,
   ]);
 }
@@ -42,15 +38,14 @@ describe('consumer closure', () => {
   it('ConsumerClosure_LiveTree_EveryConsumedByResolves', () => {
     const population = liveConsumerPopulation();
 
-    expect(population.size, 'the live population is not every reducer').toBe(4);
-    expect(population.has('rehydration@v1'), 'no reducer id made it into the population').toBe(
-      true,
-    );
+    expect(population.size, 'the live population is not every reducer').toBe(2);
+    expect(population.has('workflow-state@v1')).toBe(true);
+    expect(population.has('worktrees@v1')).toBe(true);
 
     const audit = auditConsumerClosure(population);
 
     expect(audit.rowsWithConsumers, 'no registration carries a consumedBy').toBeGreaterThan(25);
-    expect(audit.referencedConsumerCount, 'no consumer is referenced').toBeGreaterThan(2);
+    expect(audit.referencedConsumerCount, 'each live consumer must be referenced').toBe(population.size);
 
     expect(audit.unresolved, 'a consumedBy names a consumer that does not exist').toEqual([]);
     expect(audit.ok).toBe(true);
@@ -62,14 +57,14 @@ describe('consumer closure', () => {
    */
   it('ConsumerClosure_DeletedConsumer_IsNamed', () => {
     const population = new Set(liveConsumerPopulation());
-    population.delete('rehydration@v1');
+    population.delete(workflowStateReducer.id);
 
     const audit = auditConsumerClosure(population);
 
     expect(audit.ok).toBe(false);
     expect(audit.unresolved.length).toBeGreaterThan(0);
     expect(new Set(audit.unresolved.map((row) => row.consumer))).toEqual(
-      new Set(['rehydration@v1']),
+      new Set([workflowStateReducer.id]),
     );
   });
 

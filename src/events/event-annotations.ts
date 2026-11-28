@@ -476,20 +476,20 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     lifecycle: 'active',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
-    consumedBy: ['rehydration@v1', 'workflow-state@v1'],
+    consumedBy: ['workflow-state@v1'],
   },
   'task.completed': {
     lifecycle: 'active',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
-    consumedBy: ['rehydration@v1', 'workflow-state@v1'],
+    consumedBy: ['workflow-state@v1'],
   },
   /** Retired with `task_fail`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'task.failed': {
     lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
-    consumedBy: ['rehydration@v1', 'workflow-state@v1'],
+    consumedBy: ['workflow-state@v1'],
   },
   /**
    * Retired with workflow transition. No code writes this event, and the team-performance view that folded it is deleted.
