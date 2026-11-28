@@ -7,7 +7,7 @@
     "testFiles": 1411,
     "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15780,
+    "cases": 15785,
     "dynamicTitles": 329,
     "unparseableFiles": 0
   },
@@ -17909,7 +17909,7 @@
         },
         {
           "suite": "audit-delivery closure — live proof (DR-4/DR-24, task 069)",
-          "name": "AuditDeliveryClosure_LiveObligation_GovernsTheConformanceGate",
+          "name": "AuditDeliveryClosure_LiveObligation_GovernsTheCriticStage",
           "dynamic": false
         },
         {
@@ -17965,6 +17965,31 @@
         {
           "suite": "audit-delivery closure — non-empty denominator",
           "name": "HasColocatedDirective_EmptyTokenList_IsNotSatisfied",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_WiredCapsuleStage_IsClosed",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_CapsuleStageEnumeratorMissingOrOptional_IsRed",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_CapsuleStageKindRenamed_IsRedNotSkipped",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_ClaimFieldNotInTheConsumer_IsRed",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_StageReaderWithoutTheClaimField_IsRed",
           "dynamic": false
         },
         {
