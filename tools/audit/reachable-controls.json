@@ -391,6 +391,15 @@
         }
       },
       {
+        "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
         "file": "tests/helpers/capsule/bootstrap-store.ts",
         "default": "prepare-scope-git",
         "twin": {
