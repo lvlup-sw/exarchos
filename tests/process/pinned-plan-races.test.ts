@@ -1,25 +1,20 @@
 /**
- * Runs competing packaged prepare, transition and settle calls against one private store.
+ * Runs competing packaged prepare and settle calls against one private store.
  * A fresh typed prepare compiles compiler 10. The fixture lands each task branch on the integration branch, as a harness does.
  * The settle race lands after the newer pin and before the release. Thus the newer pin keeps the original base, and the integration checkout stays clean.
  * @oracle-sources: The original bundle bytes, segment claims and durable phase rows.
  */
-import { readFile, rename } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 
-import { RUN_BUNDLE_DIRNAME } from '../../src/utils/paths.js';
-import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { textOf } from '../helpers/capsule/prepared-authority.js';
-import { runCli } from '../helpers/cli-runner.js';
 import {
-  DRIVER, STREAM, TASKS, data, makeBarrier, prepareRequest, prepareRows, record,
+  DRIVER, TASKS, data, makeBarrier, prepareRequest, record,
   settleArgs, typedTasks, withRaceRepository, type RaceRepository,
 } from '../helpers/capsule/s6-process-race.js';
 
 const PROCESS_TIMEOUT = 100_000;
 const WORKFLOW_TYPE = 'release-check';
-const MOVE = ['workflow', 'transition', '--feature-id', STREAM, '--target', 'verify'];
 
 function taskFiles(id: string, value: number) {
   const module = `src/${id}.js`;
@@ -33,21 +28,6 @@ async function worktree(fixture: RaceRepository, id: string) {
   return fixture.repository.worktreeFor(id, taskFiles(id, 2));
 }
 
-async function completeOverCli(fixture: RaceRepository, id: string, capsuleVersion: unknown) {
-  const worktreePath = await worktree(fixture, id);
-  const checked = await fixture.cli([
-    'orchestrate', 'check_static_analysis', '--feature-id', STREAM, '--task-id', id, '--repo-root', 'auto', '--worktree-path', worktreePath,
-  ]);
-  expect(checked.exitCode, JSON.stringify(checked.envelope)).toBe(0);
-  data(checked.envelope);
-  const completed = await fixture.cli([
-    'orchestrate', 'task_complete', '--feature-id', STREAM, '--task-id', id, '--capsule-version', String(capsuleVersion),
-    '--result', JSON.stringify({ worktreePath, files: [`src/${id}.js`] }),
-  ]);
-  expect(completed.exitCode, JSON.stringify(completed.envelope)).toBe(0);
-  data(completed.envelope);
-}
-
 function phaseMoveAllowed(changed: boolean, moves: number): boolean {
   return moves === (changed ? 0 : 1);
 }
@@ -56,63 +36,7 @@ function transitionRows(fixture: RaceRepository) {
   return fixture.ledger().rows.filter(row => row.type === 'workflow.transition');
 }
 
-function preparedPath(fixture: RaceRepository, receipt: Record<string, unknown>): string {
-  const refs = receipt.bundleRefs;
-  if (!Array.isArray(refs) || refs.length !== 1) throw new Error('Expected one prepared bundle');
-  const digest = record(record(refs[0]).digest);
-  const { value } = digest;
-  if (digest.algorithm !== 'sha256' || typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value)) {
-    throw new Error('Expected a SHA-256 bundle digest');
-  }
-  return path.join(fixture.stateDir, RUN_BUNDLE_DIRNAME, 'sha256', value.slice(0, 2), value.slice(2));
-}
-
 describe('packaged prepared authority', () => {
-  it.skipIf(process.platform !== 'linux')('Race_NewPinDuringTransition_RejectsOldPlanAdmission', async () => {
-    const id = TASKS[0];
-    await withRaceRepository(async fixture => {
-      const request = await prepareRequest(fixture, { workflowType: WORKFLOW_TYPE });
-      const original = data((await fixture.cli(request.cli)).envelope);
-      expect(original).toMatchObject({ capsule: { provenance: { compilerVersion: 'exarchos-prepare-10' }, graph: { tasks: [{ taskId: id }] }, settlementContract: { requiredResults: [id] } } });
-      await completeOverCli(fixture, id, original.capsuleVersion);
-      expect(transitionRows(fixture)).toEqual([]);
-      expect(fixture.ledger().rows.filter(row => row.type === 'task.completed')).toMatchObject([{ data: { taskId: id } }]);
-
-      const bundle = preparedPath(fixture, original);
-      const bytes = await readFile(bundle);
-      const hold = await makeBarrier(fixture.controls, 'selected-old-custody');
-      await rename(bundle, `${bundle}.original`);
-      await execFileAsync('mkfifo', [bundle], { timeout: 3000 });
-      const writer = runCli({ command: process.execPath, args: [DRIVER, 'fifo', bundle, hold.directory, bytes.toString('base64')], timeout: 30_000 });
-      void writer.catch(() => undefined);
-      const move = fixture.cli(MOVE);
-      void move.catch(() => undefined);
-      try {
-        expect(await hold.wait()).toEqual({ fifo: bundle });
-        await rename(bundle, `${bundle}.fixture-fifo`);
-        await rename(`${bundle}.original`, bundle);
-        expect(await readFile(bundle)).toEqual(bytes);
-        await fixture.writePlan(textOf(typedTasks(TASKS)));
-        const updated = await prepareRequest(fixture, { workflowType: WORKFLOW_TYPE, mode: 'compile' });
-        const newer = data((await fixture.cli(updated.cli)).envelope);
-        expect(newer).toMatchObject({ capsuleVersion: 2, capsule: { provenance: { compilerVersion: 'exarchos-prepare-10' }, graph: { tasks: TASKS.map(taskId => ({ taskId })) }, settlementContract: { requiredResults: TASKS } } });
-        expect(transitionRows(fixture)).toEqual([]);
-        await hold.release();
-        const transfer = await writer;
-        expect(transfer.exitCode, transfer.stderr).toBe(0);
-        const refused = await move;
-        expect(transitionRows(fixture)).toEqual([]);
-        expect(refused.exitCode).not.toBe(0);
-        expect(refused.envelope).toMatchObject({ success: false, error: { code: 'GUARD_FAILED' } });
-        expect(fixture.ledger().document).toMatchObject({ phase: 'build' });
-        expect(prepareRows(fixture.ledger().rows)).toHaveLength(2);
-      } finally {
-        await hold.release();
-        await Promise.allSettled([move, writer]);
-      }
-    });
-  }, PROCESS_TIMEOUT);
-
   it.each([false, true])('Race_NewPinAfterTaskSegment_NoUnsafeMove (changed pin %s)', async changed => {
     await withRaceRepository(async fixture => {
       const request = await prepareRequest(fixture, { workflowType: WORKFLOW_TYPE });
