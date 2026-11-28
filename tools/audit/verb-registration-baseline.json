@@ -1,12 +1,9 @@
 {
   "capturedAt": "2026-11-28",
-  "tree": "d823293e28a5c1a20b40bbcc9d449110c88fc44c",
-  "count": 48,
+  "tree": "95d2c00cbc2d67686b8e3a13b784845b7996860d",
+  "count": 36,
   "actionIds": [
-    "exarchos_event.append",
-    "exarchos_event.batch_append",
     "exarchos_event.describe",
-    "exarchos_event.query",
     "exarchos_orchestrate.describe",
     "exarchos_orchestrate.doctor",
     "exarchos_orchestrate.onboard",
@@ -40,16 +37,7 @@
     "exarchos_view.wait",
     "exarchos_view.workflow_status",
     "exarchos_view.worktrees",
-    "exarchos_workflow.cancel",
-    "exarchos_workflow.checkpoint",
-    "exarchos_workflow.cleanup",
     "exarchos_workflow.describe",
-    "exarchos_workflow.feedback",
-    "exarchos_workflow.get",
-    "exarchos_workflow.init",
-    "exarchos_workflow.reconcile",
-    "exarchos_workflow.rehydrate",
-    "exarchos_workflow.transition",
-    "exarchos_workflow.update"
+    "exarchos_workflow.feedback"
   ]
 }
