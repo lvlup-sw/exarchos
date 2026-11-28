@@ -1165,6 +1165,21 @@ decisions:
       The contract authority lock (action-id-registry), the CLI surface, the proof fixtures, the reachability graph, the tools-list golden, the registered-actions, verb registration, primary owner, language-code, type-debt, guard-liveness, reference, protected-suite, packaged-proof and call-shape baselines and the test inventory moved, each in its own commit, pending Reed's re-approval at the PR.
     status: "Built on twoverb/s5-checks-internal."
 
+  - date: "2026-11-27"
+    source: "lead recommendation, 2026-11-27, pending Reed's review"
+    decision: >-
+      R3, orchestrate part: after the cut, exarchos_orchestrate keeps six rows: prepare (exarchos prepare), settle (exarchos settle), read_prepared_capsule (exarchos capsule), doctor, onboard and describe. Slice 6 retires the other 25 rows with ACTION_RETIRED, so exarchos_orchestrate goes from 31 to 6 registered actions and the registry from 73 to 48. The successor of each row, measured on twoverb/s5-checks-internal with git grep -lw <action> -- src content tests tools (file counts src/content/tests/tools):
+      'exarchos prepare' (prepare compiles the tasks, their steps and the workflow block of the typed plan into one capsule): prepare_delegation 19/0/26/10, prepare_review 20/0/17/6, extract_task 9/0/3/2, task_claim 10/0/13/5, runbook 43/1/61/7, discover_bridge 11/0/8/5, request_synthesize 12/0/8/3 (R20: the typed plan carries synthesisPolicy), cutover_readiness 10/0/6/3 and cutover_decide 11/0/12/6 (a typed prepare compiles the capsule, so no operator promotes a workflow).
+      'exarchos settle' (settle judges the claims of a batch, runs the segments and reaches the boundary): execute_intent 18/0/14/4, task_fail 11/0/7/4, extract_fix_tasks 8/0/3/2 (a corrective batch), prepare_synthesis 15/0/17/5 and finalize_oneshot 10/0/8/2 (the boundary, D5a and R7).
+      'exarchos describe' (a read of the stored workflow): reconcile_state 8/0/3/2.
+      'skill text' (the skill holds the judgement, and the agent applies it with its own tools): review_triage 9/0/4/4, select_debug_track 10/0/4/2, investigation_timer 9/0/4/2, assess_refactor_scope 9/0/3/2, and invariants_add 14/0/9/7, invariants_amend 12/0/5/9 and invariants_scaffold 13/0/7/3 (R9).
+      'harness' (the harness owns the work): agent_spec 16/0/10/3 (the harness defines its agents), stack_place 14/0/9/4 (the harness owns pull request stacks) and prune_stale_workflows 12/0/8/6 (R8: an abandoned workflow is an inert stream, and the harness removes resources).
+      The one content hit of runbook is the word in a sentence of the delegate fix-mode reference, not a call recipe.
+      R9: invariants_add, invariants_amend and invariants_scaffold retire with their handlers. The invariants skill edits .exarchos/invariants.md and runs exarchos doctor, whose invariants-catalog check validates the catalog. The catalog parser that doctor and prepare read stays.
+      R13, custom tools: src/registry/custom-tools.ts is deleted after findActionInRegistry and getFullRegistry move into src/registry/index.ts, and dispatch loses its custom-tool branch. The tools: key of the exarchos.config.ts schema accepts any value, and validateConfig reports the finding RETIRED_TOOLS_KEY in the form of RETIRED_VCS_KEY. Startup evaluates no executable configuration, so the startup finding executable-configuration-retired already covers a live file. The tools: block of .exarchos.yml is a different and live key (default branch, commit style, pull request template), and it stays.
+    rationale: "#2218: the old-protocol actions retire behind one closed refusal. C1 (two verbs), C5 (protocol actions and effects leave). The cut leaves a closed command set, so a custom-tool surface has no place (#1377), and #1252 (registration events) is moot."
+    status: "Recorded on twoverb/s6-coordination-retire."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
