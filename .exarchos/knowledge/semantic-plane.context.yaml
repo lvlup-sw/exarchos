@@ -1258,8 +1258,9 @@ decisions:
       D8 removes state document writers, their CAS version and checkpoint coordination. Prepare records
       the bootstrap and settle records the phase move in the event store. The legacy document read
       remains in resolveWorkflowState. The guard input comes from foldGuardInput.
-      MCP startup rotates telemetry. It no longer compacts workflow streams from retired state stamps,
-      so historic ledger rows remain available for export.
+      MCP startup rotates telemetry and keeps historic workflow rows available for export. The workspace
+      resolver finds the active store through a symlink. Capped settlement receipts include the typed
+      export reference when the full phase detail remains in the stored bundle.
     status: "Built on twoverb/s11-phase-machine-delete. S8 through S12 of #1927 are built. Re-judgement remains open."
 
 build_order:
@@ -1294,7 +1295,7 @@ build_order:
       status: "done. #1928 merged 2026-11-27 as d5064c3a in PRs #2260 to #2265."
       refs: "#1928 (every Git/PR write; related #1884, #1835)"
     - leg: "conformance: workflow-scoped capsule (definitions first; whole workflow per capsule; settlement carries phase; next_actions, playbooks, state document retire)"
-      status: "S1 through S12 are built, with S8 through S12 in the two-verb stack. Re-judgement from stored evidence remains open."
+      status: "S1 through S7 landed in #2185, #2186, #2188, #2189, #2194, #2204 and #2206. S8 through S12 are built in the two-verb stack. Re-judgement, live dispositions and the installed-binary swap remain open."
       slices: "S1 the baseline (#1687): the replay of a settled feature stream, the mixed-history golden and the observed counter; S2 the definitions are the source (#1253 wave 1); S3 any registered definition compiles (#1251, #1252); S4 one guard input, in shadow; S5 settlement moves the phase; S6 the plan is a compile input (#1657, #1999); S7 every task in one capsule; S8 the critic and the synthesis boundary (#1976, #1928), with re-judgement and the primitive-sequence comparison, moved from S5; S9 every built-in compiles; S10 the skills speak prepare and settle (#1687, #2034, #1829), with the static call census for each workflow and the protocol-term census, which moved from S1 on 2026-11-06; S11 the forgeable routes close; S12 the phase machine is deleted (#1253, #1251, #1258)"
       refs: "#1927 (vehicle #1253; #1258, #1248, #1250, #1251, #1254)"
     - leg: "conformance: knowledge binding C2 (interim repo-local binder; DKG hot path)"
