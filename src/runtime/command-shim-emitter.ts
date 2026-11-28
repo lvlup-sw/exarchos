@@ -151,7 +151,7 @@ function renderCommandTable(): string {
 
   for (const cmd of CANONICAL_COMMANDS) {
     lines.push(
-      `When the user types \`/${cmd.name}\`, invoke the ${cmd.skill} skill via exarchos_orchestrate MCP tool. ${cmd.description}.`,
+      `When the user types \`/${cmd.name}\`, invoke the ${cmd.skill} skill. ${cmd.description}.`,
     );
   }
 

@@ -54,7 +54,8 @@ describe('CommandShimEmitter', () => {
     expect(written).toContain('## Exarchos Commands');
 
     expect(written).toContain('/ideate');
-    expect(written).toContain('exarchos_orchestrate');
+    expect(written).toContain('invoke the exarchos:ideate skill.');
+    expect(written).not.toContain('exarchos_orchestrate');
   });
 
   it('CommandShimEmitter_Cursor_GeneratesRulesFile', async () => {
@@ -69,7 +70,8 @@ describe('CommandShimEmitter', () => {
 
     expect(written).toContain('## Exarchos Commands');
     expect(written).toContain('/plan');
-    expect(written).toContain('exarchos_orchestrate');
+    expect(written).toContain('invoke the exarchos:plan skill.');
+    expect(written).not.toContain('exarchos_orchestrate');
   });
 
   it('CommandShimEmitter_ClaudeCode_ReturnsSkipped', async () => {
