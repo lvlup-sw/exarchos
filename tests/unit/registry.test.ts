@@ -481,6 +481,15 @@ describe('coercedStringArray', () => {
   });
 });
 
+/** A paging action with a `coercedRecord()` filter and a `coercedNonnegativeInt()` offset. No registered action declares both fields now. */
+const pagingAction: ToolAction = {
+  name: 'page',
+  description: 'A paging fixture action',
+  schema: z.object({ filter: coercedRecord().optional(), offset: coercedNonnegativeInt().optional() }),
+  phases: new Set(['plan']),
+  roles: new Set(['any']),
+};
+
 /**
  * `findVariantPropertyShape` returns the JSON Schema of one property.
  * When the schema has an `anyOf` or `oneOf`, it reads the first variant that holds the property.
@@ -504,15 +513,6 @@ describe('buildRegistrationSchema JSON Schema', () => {
     }
     return undefined;
   }
-
-  /** A paging action with a `coercedRecord()` filter and a `coercedNonnegativeInt()` offset. No registered action declares both fields now. */
-  const pagingAction: ToolAction = {
-    name: 'page',
-    description: 'A paging fixture action',
-    schema: z.object({ filter: coercedRecord().optional(), offset: coercedNonnegativeInt().optional() }),
-    phases: new Set(['plan']),
-    roles: new Set(['any']),
-  };
 
   /** The `filter` field of the paging fixture is a `coercedRecord()`. */
   it('should emit type:object for coercedRecord fields', () => {

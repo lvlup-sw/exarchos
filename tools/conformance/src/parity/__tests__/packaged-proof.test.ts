@@ -92,7 +92,7 @@ describe('packaged-proof denominators are derived from the live registry', () =>
    * The `actions` denominator is every registered action. The error families are the failure
    * layers, and the effect families are the effect-ledger classes that a rule owns: filesystem and process. Each dimension is
    * non-empty, because an empty dimension reads as full coverage and hides a gap. The presentation aliases are the one
-   * exception: no kept action declares a CLI alias since the pipeline view retired, so that set is empty and pinned.
+   * exception. No kept action declares a CLI alias since the pipeline view retired, so that set is empty and pinned.
    */
   it('Denominators_MatchLiveRegistryCounts', () => {
     const d = derivePackagedDenominators();
