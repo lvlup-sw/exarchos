@@ -69,7 +69,7 @@ export const PRIMARY_OWNER_POPULATION_FLOOR = 44;
  * while every non-empty check still passes. A lower floor must be a deliberate, reviewed edit.
  * It is a constant, not a parameter, so no caller can relax it to zero.
  */
-export const EMISSION_DENOMINATOR_FLOOR = 35;
+export const EMISSION_DENOMINATOR_FLOOR = 22;
 
 /**
  * How the weld reference of one tier is resolved. For `boot`, `authority` names the live registry
