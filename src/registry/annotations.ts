@@ -226,14 +226,6 @@ export const LOCAL_MUTATION_OPEN_WORLD: ActionAnnotations = {
   openWorld: true,
 };
 
-export const COMPENSABLE_LOCAL: ActionAnnotations = {
-  safety: 'compensable',
-  readOnly: false,
-  destructive: true,
-  idempotent: false,
-  openWorld: false,
-};
-
 /**
  * The correlation-tuple filter shape that view actions with dispatch-boundary scoping spread into
  * their schemas. One copy keeps the call sites in agreement.

@@ -158,23 +158,17 @@ describe('NextActions post-collapse affordance integrity (Task 008, #1581 DR-4, 
  * the enum. These tests pin that lookup for sample actions.
  */
 describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', () => {
-  it('SafetyConsumerContract_ReadOnlyGet_ResolvesToReadOnly', () => {
-    const action = findActionInRegistry('exarchos_workflow', 'get');
+  it('SafetyConsumerContract_ReadOnlyInspect_ResolvesToReadOnly', () => {
+    const action = findActionInRegistry('exarchos_view', 'inspect');
     expect(action).toBeDefined();
     expect(action?.annotations.safety).toBe('read-only');
   });
 
-  /** `transition` changes the local event store and no remote system. */
-  it('SafetyConsumerContract_TransitionAction_ResolvesToLocalMutation', () => {
-    const action = findActionInRegistry('exarchos_workflow', 'transition');
+  /** `feedback` changes the local event store and no remote system. */
+  it('SafetyConsumerContract_FeedbackAction_ResolvesToLocalMutation', () => {
+    const action = findActionInRegistry('exarchos_workflow', 'feedback');
     expect(action).toBeDefined();
     expect(action?.annotations.safety).toBe('local-mutation');
-  });
-
-  it('SafetyConsumerContract_CancelAction_ResolvesToCompensable', () => {
-    const action = findActionInRegistry('exarchos_workflow', 'cancel');
-    expect(action).toBeDefined();
-    expect(action?.annotations.safety).toBe('compensable');
   });
 
   /**
@@ -188,22 +182,18 @@ describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', ()
 
   /**
    * The test samples action names on the four visible tools through `findActionInRegistry`. It
-   * requires at least one action for each of `read-only`, `local-mutation` and `compensable`. The
-   * loop skips a name that a tool does not hold.
+   * requires at least one action for each of `read-only` and `local-mutation`. No kept action is
+   * `compensable`, because cancel retired. The loop skips a name that a tool does not hold.
    */
   it('SafetyConsumerContract_CurrentlyClassifiedSafetyValues_AllResolveThroughLookup', () => {
-    const expectedCoverage: ReadonlyArray<'read-only' | 'local-mutation' | 'compensable'> = [
+    const expectedCoverage: ReadonlyArray<'read-only' | 'local-mutation'> = [
       'read-only',
       'local-mutation',
-      'compensable',
     ];
 
     const toolNames = ['exarchos_workflow', 'exarchos_event', 'exarchos_orchestrate', 'exarchos_view'] as const;
     const sampleActions = [
-      'get', 'init', 'set', 'update', 'transition', 'cancel', 'cleanup',
-      'reconcile', 'rehydrate', 'checkpoint', 'describe',
-      'append', 'query',
-      'delegate', 'verify-merge', 'rollback', 'cancel-tasks', 'merge-task',
+      'feedback', 'describe', 'inspect', 'export', 'prepare', 'settle', 'doctor',
     ] as const;
 
     const observed = new Set<string>();
@@ -215,6 +205,7 @@ describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', ()
         }
       }
     }
+    expect(observed.has('compensable')).toBe(false);
 
     for (const safety of expectedCoverage) {
       expect(
@@ -588,7 +579,7 @@ describe('computeNextActions — admission-derived affordances (DR-9, T-13)', ()
 });
 
 const ADVERTISE_AT = '2026-01-01T00:00:00.000Z';
-const GET_ACTION_ID = 'exarchos_workflow.get';
+const READ_ACTION_ID = 'exarchos_view.inspect';
 const GATED_ACTION_ID = 'exarchos_orchestrate.check_polish_scope';
 const REQUIRES_ACTION_ID = 'exarchos_orchestrate.pre_synthesis_check';
 
@@ -646,10 +637,10 @@ describe('computeRegistryAdvertisements — allow-only ActionIds', () => {
       workflowType: 'feature',
       actionAdmission: advertiseFacts({
         authorization: { posture: 'read-only' },
-        actionIds: [GET_ACTION_ID],
+        actionIds: [READ_ACTION_ID],
       }),
     }).map((a) => a.actionId);
-    expect(ids).not.toContain(GET_ACTION_ID);
+    expect(ids).not.toContain(READ_ACTION_ID);
   });
 
   it('NextActions_AdjudicationFault_IsNotAdvertised', () => {
@@ -666,10 +657,10 @@ describe('computeRegistryAdvertisements — allow-only ActionIds', () => {
       workflowType: 'feature',
       actionAdmission: advertiseFacts({
         authorization: faultingAuth,
-        actionIds: [GET_ACTION_ID],
+        actionIds: [READ_ACTION_ID],
       }),
     }).map((a) => a.actionId);
-    expect(ids).not.toContain(GET_ACTION_ID);
+    expect(ids).not.toContain(READ_ACTION_ID);
   });
 
   it('NextActions_TopologyFallback_IsNotAdvertised', () => {
@@ -690,7 +681,7 @@ describe('computeRegistryAdvertisements — allow-only ActionIds', () => {
         workflowType: 'feature',
         actionAdmission: advertiseFacts({
           phase: 'plan-review',
-          actionIds: [GET_ACTION_ID],
+          actionIds: [READ_ACTION_ID],
         }),
       },
       hsm,
@@ -715,7 +706,7 @@ describe('computeRegistryAdvertisements — allow-only ActionIds', () => {
     const ids = computeRegistryAdvertisements({
       phase: 'plan',
       workflowType: 'feature',
-      actionAdmission: advertiseFacts({ actionIds: [GET_ACTION_ID, 'retry_with_task'] }),
+      actionAdmission: advertiseFacts({ actionIds: [READ_ACTION_ID, 'retry_with_task'] }),
     }).map((a) => a.actionId);
     expect(ids).not.toContain('retry_with_task');
   });
@@ -727,7 +718,7 @@ describe('computeRegistryAdvertisements — allow-only ActionIds', () => {
         phase: 'plan',
         workflowType: 'feature',
         designDepth: 'deep',
-        actionAdmission: advertiseFacts({ actionIds: [GET_ACTION_ID] }),
+        actionAdmission: advertiseFacts({ actionIds: [READ_ACTION_ID] }),
       },
       hsm,
     );
@@ -742,11 +733,11 @@ describe('computeRegistryAdvertisements — allow-only ActionIds', () => {
       workflowType: 'feature',
       actionAdmission: advertiseFacts({
         omitAuthorization: true,
-        actionIds: [GATED_ACTION_ID, GET_ACTION_ID],
+        actionIds: [GATED_ACTION_ID, READ_ACTION_ID],
       }),
     }).map((a) => a.actionId);
     expect(ids).not.toContain(GATED_ACTION_ID);
-    expect(ids).not.toContain(GET_ACTION_ID);
+    expect(ids).not.toContain(READ_ACTION_ID);
   });
 
   /** A rehydrate snapshot of `merge-pending` publishes no `merge_orchestrate` on either envelope, because the action is retired. */
@@ -774,11 +765,11 @@ describe('computeRegistryAdvertisements — allow-only ActionIds', () => {
       actionAdmission: advertiseFacts({
         featureId: 'feat-alpha',
         stream: 'stream-alpha',
-        actionIds: [GET_ACTION_ID],
+        actionIds: [READ_ACTION_ID],
       }),
     });
     expect(advertised).toHaveLength(1);
-    expect(advertised[0]?.actionId).toBe(GET_ACTION_ID);
+    expect(advertised[0]?.actionId).toBe(READ_ACTION_ID);
     expect(advertised[0]?.subject).toEqual({
       featureId: 'feat-alpha',
       stream: 'stream-alpha',
