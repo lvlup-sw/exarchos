@@ -471,9 +471,9 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
   /** The anti-stub invariant of this tier. The test asserts the returned list. */
   it('Governance_EvidenceTier_DrivesRealCompositeHandlers', async () => {
     await withHarness({}, async (h) => {
-      await h.runAction('exarchos_workflow', 'get', { featureId: 'gov-t2-degraded' });
+      await h.runAction('exarchos_workflow', 'describe', { actions: ['feedback'] });
       await h.runAction('exarchos_orchestrate', 'describe', { actions: ['settle'] });
-      await h.probe('exarchos_event', { action: 'append', stream: 'gov-t2-noop', event: {} });
+      await h.probe('exarchos_event', { action: 'describe', eventTypes: ['task.completed'] });
 
       const verified = await assertNoStubbedCompositeHandlers();
       expect(verified).toContain('exarchos_workflow');

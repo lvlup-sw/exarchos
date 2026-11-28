@@ -1,6 +1,6 @@
 /**
  * Proves that the binary from `tools/release/build-binary.ts` runs `exarchos mcp` over a real
- * stdio transport. The binary must complete the MCP handshake and dispatch a workflow action.
+ * stdio transport. The binary must complete the MCP handshake and dispatch the workflow describe action.
  *
  * - Each test uses a fresh temporary `WORKFLOW_STATE_DIR`, so feature ids do not collide.
  * - `EXARCHOS_PLUGIN_ROOT` is the repository root, so the binary resolves plugin paths in the
@@ -52,16 +52,14 @@ describe('Compiled binary MCP integration (task 1.6)', () => {
 
   /**
    * The result content must be an array whose first entry is text that parses to a successful
-   * result. The final `cancel` call makes a second dispatch, and the test does not assert its
-   * result.
+   * result. The call reads the schema of the kept `feedback` action of the workflow tool.
    */
-  it('CompiledBinary_McpWorkflowInit_ReturnsExpectedShape', async () => {
+  it('CompiledBinary_McpWorkflowDescribe_ReturnsExpectedShape', async () => {
     const fx = await openFixture(BINARY_PATH, REPO_ROOT);
-    const featureId = 'test-1-6-compiled';
     try {
       const result = await fx.client.callTool({
         name: 'exarchos_workflow',
-        arguments: { action: 'init', featureId, workflowType: 'oneshot' },
+        arguments: { action: 'describe', actions: ['feedback'] },
       });
 
       expect(Array.isArray(result.content)).toBe(true);
@@ -74,16 +72,10 @@ describe('Compiled binary MCP integration (task 1.6)', () => {
 
       const parsed = JSON.parse(first.text) as {
         success: boolean;
-        data?: { featureId?: string };
+        data?: unknown;
       };
       expect(parsed.success).toBe(true);
       expect(parsed.data).toBeDefined();
-      expect(parsed.data!.featureId).toBe(featureId);
-
-      await fx.client.callTool({
-        name: 'exarchos_workflow',
-        arguments: { action: 'cancel', featureId },
-      });
     } finally {
       await closeFixture(fx);
     }

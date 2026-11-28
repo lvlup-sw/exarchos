@@ -1,6 +1,6 @@
 /**
  * These tests check the read-only audit of the guard input over a store.
- * Each case seeds a SQLite store with the real handlers, so each document is a `workflow_state` row, as in production.
+ * Each case seeds a SQLite store with the seed helper, so each document is a `workflow_state` row, as in production.
  * A case forges a document through `setState`, or it appends one row with no document write.
  * The command-line cases pass a temporary home, so no case opens or writes a live store.
  *
@@ -13,14 +13,12 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EventStore } from '../../../src/events/store.js';
-import type { ToolResult } from '../../../src/format.js';
+import { foldWorkflowState } from '../../../src/projections/guard-input/fold.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
 import { flushLiveShadowEvidence } from '../../../src/workflow/admission/live-shadow-observer.js';
-import { handleCleanup } from '../../../src/workflow/cleanup.js';
 import { extendWorkflowTypeEnum, unextendWorkflowTypeEnum } from '../../../src/workflow/schemas.js';
 import { registerWorkflowType, unregisterWorkflowType } from '../../../src/workflow/state-machine.js';
 import { configureStateStoreBackend } from '../../../src/workflow/state-store.js';
-import { handleInit, handleSet } from '../../../src/workflow/tools.js';
 import type { WorkflowState } from '../../../src/workflow/types.js';
 import {
   auditGuardInputs,
@@ -30,6 +28,7 @@ import {
   type GuardAuditReport,
 } from '../../../tools/audit/core/guard-input-audit.js';
 import { makeTempDir, rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { seedPatch, seedStateDocument, seedTransition, seedWorkflowStart } from '../../helpers/seed-workflow.js';
 
 /** One store of a case: the state directory, the SQLite backend of the state store and the event store. */
 interface SeedStore {
@@ -96,28 +95,25 @@ async function closeStore(store: SeedStore): Promise<void> {
   configureStateStoreBackend(undefined);
 }
 
-/** Throws when a seed call does not succeed. */
-function requireSuccess(step: string, result: ToolResult): void {
-  if (result.success) return;
-  throw new Error(`the seed step '${step}' failed with ${result.error?.code ?? 'no code'}: ${result.error?.message ?? 'no message'}`);
-}
-
-/** Starts a workflow, so the stream holds a start row. */
+/** Starts a workflow, so the stream holds a start row and the store holds its document. */
 async function init(store: SeedStore, featureId: string, workflowType = 'feature'): Promise<void> {
-  requireSuccess(`init ${featureId}`, await handleInit({ featureId, workflowType }, store.stateDir, store.eventStore));
+  await seedWorkflowStart(store.eventStore, featureId, { workflowType, stateDir: store.stateDir });
 }
 
-/** Updates fields through the handler, so the stream gets a `state.patched` row and the document gets the fields. */
+/** Appends a `state.patched` row and folds it, so the document gets the fields. */
 async function update(store: SeedStore, featureId: string, updates: Record<string, unknown>): Promise<void> {
-  requireSuccess(`update ${featureId}`, await handleSet({ featureId, updates }, store.stateDir, store.eventStore));
+  await seedPatch(store.eventStore, featureId, updates);
+  await seedStateDocument(store.stateDir, featureId, store.eventStore);
 }
 
-/** Transitions through the handler and requires success. */
+/** Appends a `workflow.transition` row from the folded phase and folds it into the document. */
 async function transition(store: SeedStore, featureId: string, phase: string): Promise<void> {
-  requireSuccess(`transition ${featureId} ${phase}`, await handleSet({ featureId, phase }, store.stateDir, store.eventStore));
+  const from = foldWorkflowState(await store.eventStore.query(featureId)).phase;
+  await seedTransition(store.eventStore, featureId, from, phase);
+  await seedStateDocument(store.stateDir, featureId, store.eventStore);
 }
 
-/** Starts a feature and moves it to the active phase `delegate` through the handlers. */
+/** Starts a feature and moves it to the active phase `delegate` with seeded rows. */
 async function seedActive(store: SeedStore, featureId: string): Promise<void> {
   await init(store, featureId);
   await update(store, featureId, { 'artifacts.plan': PLAN_ARTIFACT });
@@ -126,18 +122,11 @@ async function seedActive(store: SeedStore, featureId: string): Promise<void> {
   await transition(store, featureId, 'delegate');
 }
 
-/** Starts a feature with an approved review and a pull request, and completes it through cleanup. `completed` is a final phase. */
+/** Starts a feature with an approved review and a pull request, and moves it to the final phase `completed` with seeded rows. */
 async function seedTerminal(store: SeedStore, featureId: string): Promise<void> {
   await init(store, featureId);
-  await update(store, featureId, { 'synthesis.prUrl': PR_URL, 'reviews.review': { status: 'approved' } });
-  requireSuccess(
-    `cleanup ${featureId}`,
-    await handleCleanup(
-      { featureId, mergeVerified: true, prUrl: PR_URL, mergedBranches: [MERGED_BRANCH] },
-      store.stateDir,
-      store.eventStore,
-    ),
-  );
+  await update(store, featureId, { 'synthesis.prUrl': PR_URL, 'reviews.review': { status: 'approved' }, 'synthesis.mergedBranches': [MERGED_BRANCH] });
+  await transition(store, featureId, 'completed');
 }
 
 /** Seeds a document at the active or the terminal phase of a kind seed. */
@@ -349,8 +338,7 @@ describe('the read-only audit of the guard input', () => {
     forge(store, 'disagree-terminal', (document) => ({ ...document, tasks: [{ id: 't9', title: 't9', status: 'complete', blockedBy: [] }] }));
     await seedActive(store, 'off-ledger');
     forge(store, 'off-ledger', (document) => ({ ...document, _esVersion: 1 }));
-    const customResult = await handleInit({ featureId: 'custom', workflowType: CUSTOM_TYPE }, store.stateDir, store.eventStore);
-    expect(customResult.success).toBe(true);
+    await init(store, 'custom', CUSTOM_TYPE);
     expect(await rowTypesOf(store, 'custom')).toContain('workflow.started');
     await flushLiveShadowEvidence();
 
