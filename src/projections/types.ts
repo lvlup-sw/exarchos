@@ -20,7 +20,7 @@ export type ProjectionScope = 'stream';
  * @typeParam Event - The event type this reducer consumes.
  */
 export interface ProjectionReducer<State, Event> {
-  /** Unique id in the projection registry, for example `"rehydration@v1"`. The registry rejects a duplicate. */
+  /** Unique id in the projection registry, for example `"workflow-state@v1"`. The registry rejects a duplicate. */
   readonly id: string;
 
   /**
