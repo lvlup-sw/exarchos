@@ -295,10 +295,7 @@ async function main() {
     }
 
     void import('./storage/lifecycle.js')
-      .then(({ checkCompaction, rotateTelemetry, DEFAULT_LIFECYCLE_POLICY }) => {
-        void checkCompaction(backend, stateDir, DEFAULT_LIFECYCLE_POLICY).catch((err) => {
-          logger.warn({ err: err instanceof Error ? err.message : String(err) }, 'Lifecycle compaction failed');
-        });
+      .then(({ rotateTelemetry, DEFAULT_LIFECYCLE_POLICY }) => {
         void rotateTelemetry(backend, stateDir, DEFAULT_LIFECYCLE_POLICY).catch((err) => {
           logger.warn({ err: err instanceof Error ? err.message : String(err) }, 'Telemetry rotation failed');
         });

@@ -106,6 +106,17 @@ function uriToPath(uri: string): string | undefined {
   }
 }
 
+/** Compares the state directories, including a workspace root reached through a symlink. */
+async function isSameStateDirectory(workspaceDir: string, ledgerDir: string): Promise<boolean> {
+  if (path.resolve(workspaceDir) === path.resolve(ledgerDir)) return true;
+  try {
+    const [workspacePath, ledgerPath] = await Promise.all([fs.realpath(workspaceDir), fs.realpath(ledgerDir)]);
+    return workspacePath === ledgerPath;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Select the first workflow by stream ID from the local ledger. Tool task and telemetry
  * streams have no start row. For a root outside this ledger, retain the old file-name lookup.
@@ -116,7 +127,7 @@ async function deriveFeatureId(
 ): Promise<string | undefined> {
   const wfDir = path.join(workspace, 'docs', 'workflow-state');
 
-  if (path.resolve(wfDir) === path.resolve(eventStore.dir)) {
+  if (await isSameStateDirectory(wfDir, eventStore.dir)) {
     for (const streamId of eventStore.listStreams().sort()) {
       const [start] = await eventStore.query(streamId, { type: 'workflow.started', limit: 1 });
       if (start?.data?.featureId === streamId) return streamId;
