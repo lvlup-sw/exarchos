@@ -181,8 +181,8 @@ const LOCK_NOTE =
   'references the delegate skill, whose rollback runs git merge --abort, in place of the deleted ' +
   'recovery runbook of the merge-orchestrator skill. No ActionId, invariant summary, dimension, ' +
   'enforcement mode or audit prompt changed. All other authority pins remain unchanged.' +
-  ' RE-APPROVED for the two-verb stack slice 5 (#2218) under the lead recommendation of ' +
-  '2026-11-27 (R1, R4), for Reed re-approval at the pull request: 35 exarchos_orchestrate ' +
+  ' PENDING Reed re-approval at the pull request for the two-verb stack slice 5 (#2218), under ' +
+  'the lead recommendation of 2026-11-27 (R1, R4): 35 exarchos_orchestrate ' +
   'ActionIds are removed. Eight checks become internal steps of settle, six become plan checks ' +
   'of prepare, and 21 retire with their handlers. The closed retired-action table refuses a call ' +
   'of each before dispatch, with the code ACTION_RETIRED and the message of its successor. All ' +
