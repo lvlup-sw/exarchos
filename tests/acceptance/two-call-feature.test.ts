@@ -74,18 +74,40 @@ const COMMAND = [
   "if(fs.existsSync('FAIL'))process.exit(1);}",
 ].join('');
 
+/** A user catalog with one blocking check-mode invariant whose phase affinity names only the review step. It fires on an added FORBIDDEN token under src/. */
+function reviewCatalog(id: string): string {
+  return ['---', 'schema-version: 3', 'invariants:', `  - id: ${id}`, '    dimension: lint', '    axis: substrate', '    cost-of-load: always-load',
+    '    phase-affinity: [ review ]', '    applies-to:', '      - "**"', '    summary: No FORBIDDEN token in the source.', '    references: []',
+    '    severity:', '      default: blocking', '    enforcement:', '      mode: check', '      check:', '        kind: grep',
+    "        pattern: 'FORBIDDEN'", '        fileGlob: "src/**"', '---', ''].join('\n');
+}
+
+/** The fixture config with the review catalog registered as a user catalog, and optional extra keys of the invariants block. */
+function catalogConfig(invariants: Record<string, unknown> = {}): string {
+  return JSON.stringify({ ...JSON.parse(CONFIG), invariants: { catalogs: [{ path: 'team-invariants.md', tier: 'user' }], ...invariants } });
+}
+
 /** The settle calls and the prepare call that a case makes, so the case can count its Exarchos calls. */
 interface CallCount { prepare: number; settle: number }
+
+/** The extra checkout files, the config and the task source of a fixture. Each option has a default. */
+interface FixtureOptions {
+  readonly files?: Readonly<Record<string, string>>;
+  readonly config?: string;
+  readonly source?: string;
+}
 
 /**
  * Prepare one typed feature plan with the default compiler and build each task in its own linked worktree.
  * `land` merges task branches into the integration checkout. `settle` claims tasks and an optional critic claim.
+ * Prepare resolves the real catalog of the checkout, so the critic stage pins the invariants that the catalog holds at the review step.
  */
-async function fixture(ids: readonly string[]) {
+async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
   const calls: CallCount = { prepare: 0, settle: 0 };
   const tasks = ids.map(id => task(id, { files: [`src/${id}.cjs`], testFiles: [`tests/${id}.test.cjs`] }));
   const text = textOf(tasks);
-  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': CONFIG } });
+  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND,
+    '.exarchos.yml': options.config ?? CONFIG, ...(options.files ?? {}) } });
   cleanup.push(() => rmrfAsync(repo.root));
   const stateDir = makeTempDir('two-call-feature-');
   const outside = makeTempDir('two-call-feature-log-');
@@ -100,7 +122,7 @@ async function fixture(ids: readonly string[]) {
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
     approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
   calls.prepare += 1;
-  const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
+  const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events)));
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
   const receipt = PreparedCapsuleReceiptData.parse(events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId)?.result);
@@ -110,7 +132,7 @@ async function fixture(ids: readonly string[]) {
   const trees = new Map<string, string>();
   for (const id of ids) {
     const tree = await repo.worktreeFor(id); trees.set(id, tree);
-    await repo.commitIn(id, { [`src/${id}.cjs`]: 'module.exports = 1;\n', [`tests/${id}.test.cjs`]: `require('../src/${id}.cjs');\n` });
+    await repo.commitIn(id, { [`src/${id}.cjs`]: options.source ?? 'module.exports = 1;\n', [`tests/${id}.test.cjs`]: `require('../src/${id}.cjs');\n` });
   }
   const settle = (claimed: readonly string[], batchId: string, critic?: Record<string, unknown>) => {
     calls.settle += 1;
@@ -123,8 +145,8 @@ async function fixture(ids: readonly string[]) {
     for (const id of landed) await git(scope.checkout, 'merge', '--no-edit', `task/${id}`);
     return git(scope.checkout, 'rev-parse', 'HEAD');
   };
-  const commitOnIntegration = async (file: string) => {
-    await writeFile(join(scope.checkout, file), 'x\n');
+  const commitOnIntegration = async (file: string, content = 'x\n') => {
+    await writeFile(join(scope.checkout, file), content);
     await git(scope.checkout, 'add', file); await git(scope.checkout, 'commit', '-q', '-m', `add ${file}`);
     return git(scope.checkout, 'rev-parse', 'HEAD');
   };
@@ -296,6 +318,52 @@ describe('the two-call feature workflow', () => {
     expect(state.reviews).toMatchObject({ review: { status: 'failed' } });
     expect(state.synthesis.boundaryReached).not.toBe(true);
   }, 180000);
+
+  /**
+   * Prepare resolves the catalog at the critic step, so the critic stage pins a check-mode invariant whose phase affinity names only review.
+   * A diff that violates it gives NEEDS_FIXES even for a critic claim with no finding, and the phase stays at review.
+   */
+  it('TwoCallFeature_ReviewOnlyInvariantViolated_NeedsFixes', async () => {
+    const f = await fixture(['alpha'], { files: { 'team-invariants.md': reviewCatalog('TEAM-1') }, config: catalogConfig(),
+      source: "module.exports = 'FORBIDDEN';\n" });
+    const stage = f.capsule.graph.stages?.find(candidate => candidate.kind === 'critic');
+    expect(stage?.kind === 'critic' ? stage.reviewContext.invariantIds : undefined).toContain('TEAM-1');
+    expect(f.capsule.authority.invariants.map(invariant => invariant.id)).toContain('TEAM-1');
+    const tip = await f.land('alpha');
+    const result = await f.settle(['alpha'], 'violated', critic(tip, { low: 0 }));
+    expect(result.success, JSON.stringify(result)).toBe(true);
+    expect(result.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['alpha'],
+      unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }], critic: { verdict: 'NEEDS_FIXES', tip } });
+    expect(result.data).not.toHaveProperty('boundary');
+    expect(await f.phase()).toBe('review');
+  }, 180000);
+
+  /**
+   * The diff under review cannot turn the invariant leaf off. A pinned entry that the catalog no longer holds gives NEEDS_FIXES.
+   * A config that differs from the pinned bytes, such as an advisory review enforcement, refuses the critic before its segment runs.
+   */
+  it('TwoCallFeature_DiffThatTurnsTheInvariantLeafOff_FailsClosed', async () => {
+    const files = { 'team-invariants.md': reviewCatalog('TEAM-1') };
+    const f = await fixture(['alpha'], { files, config: catalogConfig() });
+    const tip = await f.land('alpha');
+    const first = await f.settle(['alpha'], 'first', critic(tip, { high: 2 }));
+    expect(first.data).toMatchObject({ outcome: 'corrective-capsule', critic: { verdict: 'NEEDS_FIXES' } });
+    const removed = await f.commitOnIntegration('team-invariants.md', reviewCatalog('TEAM-2'));
+    const second = await f.settle([], 'removed', critic(removed));
+    expect(second.success, JSON.stringify(second)).toBe(true);
+    expect(second.data).toMatchObject({ outcome: 'corrective-capsule', unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }],
+      critic: { verdict: 'NEEDS_FIXES', tip: removed } });
+    expect(await f.phase()).toBe('review');
+
+    const g = await fixture(['alpha'], { files, config: catalogConfig() });
+    const gTip = await g.land('alpha');
+    await g.settle(['alpha'], 'first', critic(gTip, { high: 2 }));
+    const flipped = await g.commitOnIntegration('.exarchos.yml', catalogConfig({ enforcement: { review: 'advisory' } }));
+    const refused = await g.settle([], 'advisory', critic(flipped));
+    expect(refused).toMatchObject({ success: false, error: { code: 'CAPSULE_UNRESOLVED' } });
+    expect(JSON.stringify(refused)).toContain('changed after prepare');
+    expect(await g.phase()).toBe('review');
+  }, 240000);
 
   /** A ref that moves during the suite gives a fresh attempt at the new tip, so the critic claim for the first tip is stale. */
   it('TwoCallFeature_MovedRef_MakesTheCriticStale', async () => {
