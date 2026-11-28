@@ -2710,7 +2710,9 @@ export async function handleSettle(
     const observations = compilerPolicy(capsule.provenance.compilerVersion).immutable ? new Map<string, ClaimedTree>()
       : await observeClaimedTrees(ctx, capsule, claims);
     const documentObservations: ReadonlyMap<string, DocumentObservation> | undefined = documents === undefined ? undefined
-      : await observeDocumentTrees(processObservationalGitPath(), capsule.settlementContract.scope, documents);
+      : await observeDocumentTrees(processObservationalGitPath(), capsule.settlementContract.scope, documents, {
+        ...(capsule.settlementContract.integration === undefined ? {} : { integrationRef: capsule.settlementContract.integration.ref }),
+        baseCommits: Object.values(capsule.settlementContract.taskVerification ?? {}).flatMap(terms => terms.baseCommit === undefined ? [] : [terms.baseCommit]) });
     let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations,
       ...(critic === undefined ? {} : { critic }),
       ...(documents === undefined || documentObservations === undefined ? {} : { documents, documentObservations }) };

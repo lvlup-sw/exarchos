@@ -48,15 +48,24 @@ export async function observeIntegrationDiff(gitPath: string, scope: CapsuleScop
   return read.kind === 'observed' ? read.value : undefined;
 }
 
+/** The capsule terms that tie a document claim to the workflow: the pinned integration ref and the base commits of the tasks. */
+export interface DocumentTerms {
+  readonly integrationRef?: string;
+  readonly baseCommits: readonly string[];
+}
+
 /**
  * Read the tree of each claimed document head in the storage of `scope`, and name the claimed paths that each tree lacks.
- * The read needs no registered branch, because a document capsule pins no integration ref. A refused read gives its reason.
+ * The tree read needs no registered branch, because a document capsule pins no integration ref. A refused read gives its reason.
+ * When the capsule pins an integration ref, the head must be an ancestor of its tip. A claimed path whose blob equals the blob at a task base commit is unchanged.
+ *
  * Each stage gets one observation, keyed by stage id. A second claim for one stage keeps the first observation, and the shape pass refuses it.
  */
 export async function observeDocumentTrees(
   gitPath: string | undefined,
   scope: CapsuleScope | undefined,
   claims: readonly DocumentClaim[],
+  terms: DocumentTerms = { baseCommits: [] },
 ): Promise<ReadonlyMap<string, DocumentObservation>> {
   const observed = new Map<string, DocumentObservation>();
   let observer: Awaited<ReturnType<typeof createGitObserver>> | undefined;
@@ -66,6 +75,20 @@ export async function observeDocumentTrees(
     try { observer = await createGitObserver(gitPath); }
     catch (error) { failure = error instanceof Error ? error.message : String(error); }
   }
+  const bases = new Map<string, ReadonlyMap<string, string>>();
+  let tip: string | undefined;
+  if (observer !== undefined && scope !== undefined) {
+    for (const base of new Set(terms.baseCommits)) {
+      const read = await observer.treePaths({ checkout: scope.checkout, repository: scope.repository }, base);
+      if (read.kind !== 'observed') { failure = read.reason; observer = undefined; break; }
+      bases.set(base, read.value);
+    }
+  }
+  if (observer !== undefined && scope !== undefined && terms.integrationRef !== undefined) {
+    const selected = await observer.checkout({ checkout: scope.checkout, repository: scope.repository, branch: terms.integrationRef });
+    if (selected.kind === 'observed') tip = selected.value.head;
+    else { failure = selected.reason; observer = undefined; }
+  }
   for (const claim of claims) {
     if (observed.has(claim.stageId)) continue;
     if (observer === undefined || scope === undefined) {
@@ -73,9 +96,23 @@ export async function observeDocumentTrees(
       continue;
     }
     const read = await observer.treePaths({ checkout: scope.checkout, repository: scope.repository }, claim.head);
-    observed.set(claim.stageId, read.kind === 'observed'
-      ? { kind: 'observed', head: claim.head, missing: claim.paths.filter((path) => !read.value.has(path)) }
-      : { kind: 'refused', head: claim.head, reason: read.reason });
+    if (read.kind !== 'observed') {
+      observed.set(claim.stageId, { kind: 'refused', head: claim.head, reason: read.reason });
+      continue;
+    }
+    let merged = true;
+    if (tip !== undefined && terms.integrationRef !== undefined) {
+      const relation = await observer.ancestry({ checkout: scope.checkout, repository: scope.repository, branch: terms.integrationRef }, claim.head, tip);
+      if (relation.kind !== 'observed') {
+        observed.set(claim.stageId, { kind: 'refused', head: claim.head, reason: relation.reason });
+        continue;
+      }
+      merged = relation.value;
+    }
+    const present = claim.paths.filter((path) => read.value.has(path));
+    observed.set(claim.stageId, { kind: 'observed', head: claim.head, missing: claim.paths.filter((path) => !read.value.has(path)),
+      unchanged: present.filter((path) => [...bases.values()].some((base) => base.get(path) === read.value.get(path))),
+      ...(tip === undefined || merged ? {} : { unmergedFrom: tip }) });
   }
   return observed;
 }

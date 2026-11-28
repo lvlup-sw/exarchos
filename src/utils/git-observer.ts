@@ -343,7 +343,8 @@ export async function decideRelation(located: ObservationalCheckout, kind: 'ance
  * A current observation is observation only. It never selects a verifier identity, resource or request subject.
  * A base name resolves to a full object ID, then `refs/heads/<name>`, then `refs/remotes/<name>`. A rejected name refuses, and no later form is tried.
  *
- * `treePaths` reads the blob paths of the tree of one commit and needs no registered branch, so a document stage can check its claimed paths.
+ * `treePaths` reads the blob path and blob id of each file in the tree of one commit. It needs no registered branch.
+ * A document stage checks its claimed paths with it.
  */
 export async function createGitObserver(executable: string) {
   const reads = await createConstrainedGitReads(executable);
@@ -437,10 +438,10 @@ export async function createGitObserver(executable: string) {
       const located = await locate(input);
       await reads.requireCommit(located.gitDir, located.checkout, head);
       const listing = (await reads.treeListing(located.gitDir, located.checkout, head)).toString('utf8');
-      return new Set(listing.split('\0').filter(Boolean).flatMap((entry) => {
+      return new Map(listing.split('\0').filter(Boolean).flatMap((entry): [string, string][] => {
         const tab = entry.indexOf('\t');
         const fields = entry.slice(0, tab).split(' ');
-        return tab > 0 && fields[1] === 'blob' ? [entry.slice(tab + 1)] : [];
+        return tab > 0 && fields[1] === 'blob' && fields[2] !== undefined ? [[entry.slice(tab + 1), fields[2]]] : [];
       }));
     }),
     cleanliness: () => ({ kind: 'refused', reason: 'Hosted clean-tree evidence is required; this reader never runs status' }),
