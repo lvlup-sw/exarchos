@@ -70,24 +70,10 @@ const DISPOSITIONS = Object.freeze([
    * dispatch reads after the handler returns.
    */
   ...[
-    ['src/verbs/gates/plan-coverage.ts', 'orchestrate/gate-runner'],
     ['src/verbs/team/prepare-synthesis.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/provenance-chain.ts', 'orchestrate/gate-runner'],
     ['src/verbs/review/review-verdict.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/check-convergence.ts', 'orchestrate/gate-runner'],
     ['src/verbs/gates/check-invariant-conformance.ts', 'orchestrate/gate-runner'],
     ['src/verbs/gates/security-scan.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/tasks/task-decomposition.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/spec-coverage-check.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/check-coverage-thresholds.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/check-exploration-depth.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/context-economy.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/operational-resilience.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/post-merge.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/pre-synthesis-check.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/gates/workflow-determinism.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/review/debug-review-gate.ts', 'orchestrate/gate-runner'],
-    ['src/verbs/team/post-delegation-check.ts', 'orchestrate/gate-runner'],
   ].map(([file, owner]) => ({
     file,
     kind: 'durable-runner',
@@ -126,17 +112,8 @@ const DISPOSITIONS = Object.freeze([
    */
   ...[
     ['src/verbs/gates/gate-utils.ts', 2, 'orchestrate/gate-utils'],
-    ['src/verbs/gates/plan-coverage.ts', 1, 'orchestrate/plan-coverage'],
-    /**
-     * This gate and `post-delegation-check.ts` append `gate.executed` inside the
-     * provider closure, under the canonical runner. Thus the declared signal and
-     * the durable proof land together.
-     */
-    ['src/verbs/gates/pre-synthesis-check.ts', 1, 'orchestrate/pre-synthesis-check'],
-    ['src/verbs/team/post-delegation-check.ts', 1, 'orchestrate/post-delegation-check'],
     ['src/verbs/team/prepare-delegation.ts', 1, 'orchestrate/prepare-delegation'],
     ['src/verbs/team/prepare-synthesis.ts', 3, 'orchestrate/prepare-synthesis'],
-    ['src/verbs/gates/provenance-chain.ts', 1, 'orchestrate/provenance-chain'],
     ['src/verbs/review/review-verdict.ts', 3, 'orchestrate/review-verdict'],
   ].map(([file, count, owner]) => ({
     file,
