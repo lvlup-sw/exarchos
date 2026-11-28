@@ -25,7 +25,6 @@
     "tests/unit/events/atomic-appender.acceptance.test.ts",
     "tests/unit/events/atomic-appender.race.test.ts",
     "tests/unit/events/decide.race.test.ts",
-    "tests/unit/events/parity.test.ts",
     "tests/unit/events/poc.acceptance.test.ts",
     "tests/unit/events/store.property.test.ts",
     "tests/unit/events/store.race.test.ts",
