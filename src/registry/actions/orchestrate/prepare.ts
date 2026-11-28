@@ -98,6 +98,7 @@ export const prepareActions: readonly BuiltinToolAction[] = [
      */
     phases: new Set<string>([...DELEGATE_PHASES]),
     roles: ROLE_ANY,
+    cli: { topLevel: 'prepare' },
     outputSchema: withCappedShape(PreparedCapsuleOutputSchema),
     economy: {
       budgetTokens: PREPARE_ECONOMY_BUDGET_TOKENS,

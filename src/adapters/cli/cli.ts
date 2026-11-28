@@ -7,6 +7,7 @@
  * `./schema-introspection.js`, `../mcp/mcp.js` and `../../contract/sdk/seam.js` load only inside their sub-commands.
  * They pull several MB of modules, and the cold start of a CLI command such as `wf status` does not need them.
  */
+import { readFileSync } from 'node:fs';
 import { Command, CommanderError } from 'commander';
 import { getFullRegistry } from '../../registry.js';
 import type { CompositeTool, ToolAction } from '../../registry.js';
@@ -43,6 +44,16 @@ export const CLI_PROMOTED_ACTION_IDS = Object.freeze({
   feedback: 'exarchos_workflow.feedback',
   onboard: 'exarchos_orchestrate.onboard',
 } as const);
+
+/**
+ * Contract ActionIds whose top-level command takes `--input <path|->`. The flag reads one JSON request object from a file, or from stdin for `-`.
+ * A large settle batch does not fit in the argument limit of some shells, so the request can come from a file.
+ * An explicit flag wins over a key of the file, and the schema of the action validates the merged request.
+ */
+export const INPUT_FILE_ACTION_IDS: ReadonlySet<string> = new Set([
+  'exarchos_orchestrate.prepare',
+  'exarchos_orchestrate.settle',
+]);
 
 /**
  * Exit codes of the CLI adapter. Parity tests import this table.
@@ -474,7 +485,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
             `or drop the promotion.`,
         );
       }
-      registerActionCommand(program, tool, action, topLevel, ctx);
+      registerActionCommand(program, tool, action, topLevel, ctx, true);
     }
   }
 
@@ -500,6 +511,7 @@ function registerActionCommand(
   action: ToolAction,
   commandName: string,
   ctx: DispatchContext,
+  hoisted = false,
 ): Command {
   const actionCmd = parent
     .command(commandName)
@@ -508,6 +520,14 @@ function registerActionCommand(
   const actionId = `${tool.name}.${action.name}`;
 
   addFlagsFromSchema(actionCmd, action.schema, action.cli?.flags);
+
+  const acceptsInputFile = hoisted && INPUT_FILE_ACTION_IDS.has(actionId);
+  if (acceptsInputFile) {
+    actionCmd.option(
+      '--input <path|->',
+      'Read the request as one JSON object from a file, or from stdin for -. An explicit flag wins over a key of the file.',
+    );
+  }
 
   const isEventQuery =
     tool.name === 'exarchos_event' && action.name === 'query';
@@ -548,6 +568,22 @@ function registerActionCommand(
     const { json, follow, ...flagOpts } = opts;
     const isJson = Boolean(json);
     const format = action.cli?.format;
+
+    let fileRequest: Record<string, unknown> = {};
+    if (acceptsInputFile) {
+      const source = flagOpts.input;
+      delete flagOpts.input;
+      if (typeof source === 'string') {
+        const read = await readRequestInput(source);
+        if (!read.ok) {
+          const err = buildInvalidInput(`${tool.name}/${action.name}: --input ${read.message}`);
+          emitResult({ success: false, error: err }, isJson, format);
+          process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
+          return;
+        }
+        fileRequest = read.value;
+      }
+    }
 
     if (isWorkflowCheckpoint) {
       const ctxOpt = flagOpts.context;
@@ -764,7 +800,7 @@ function registerActionCommand(
       return;
     }
 
-    const missingBools = validateRequiredBooleans(flagOpts, action.schema);
+    const missingBools = validateRequiredBooleans({ ...fileRequest, ...flagOpts }, action.schema);
     if (missingBools.length > 0) {
       const err = buildInvalidInput(
         `${tool.name}/${action.name}: required option(s) not specified: ${missingBools.join(', ')}`,
@@ -775,7 +811,7 @@ function registerActionCommand(
       return;
     }
 
-    const coerced = coerceFlags(flagOpts, action.schema);
+    const coerced = { ...fileRequest, ...coerceFlags(flagOpts, action.schema) };
     const parseResult = action.schema.safeParse(coerced);
     if (!parseResult.success) {
       const context = `${tool.name}/${action.name}`;
@@ -813,6 +849,44 @@ function registerActionCommand(
   });
 
   return actionCmd;
+}
+
+/** The result of {@link readRequestInput}: the request object, or the reason that it cannot be read. */
+type RequestInputRead =
+  | { readonly ok: true; readonly value: Record<string, unknown> }
+  | { readonly ok: false; readonly message: string };
+
+/**
+ * Reads the `--input` request of a hoisted verb. The source `-` reads stdin to its end, and any other value is a file path.
+ * The text must parse as one JSON object. An array, a scalar or a parse error gives a reason and no value.
+ */
+async function readRequestInput(source: string): Promise<RequestInputRead> {
+  let text: string;
+  try {
+    if (source === '-') {
+      const chunks: Buffer[] = [];
+      for await (const chunk of process.stdin) {
+        chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer));
+      }
+      text = Buffer.concat(chunks).toString('utf8');
+    } else {
+      text = readFileSync(source, 'utf8');
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return { ok: false, message: `cannot read ${source === '-' ? 'stdin' : source}: ${message}` };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return { ok: false, message: `is not valid JSON: ${message}` };
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ok: false, message: 'must hold one JSON object' };
+  }
+  return { ok: true, value: parsed as Record<string, unknown> };
 }
 
 /**

@@ -14,6 +14,7 @@ export const readPreparedCapsuleActions: readonly BuiltinToolAction[] = [
     schema: ReadPreparedCapsuleArguments,
     phases: ALL_PHASES,
     roles: ROLE_ANY,
+    cli: { topLevel: 'capsule' },
     outputSchema: withCappedShape(PreparedDetailOutputSchema),
     economy: { budgetTokens: PREPARE_ECONOMY_BUDGET_TOKENS },
     annotations: READ_ONLY_LOCAL,
