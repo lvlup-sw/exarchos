@@ -900,41 +900,6 @@ const EMISSION_PROBES: readonly EmissionProbe[] = [
   },
   { actionId: 'exarchos_orchestrate.prune_stale_workflows', setup: [], input: {} },
   { actionId: 'exarchos_orchestrate.cutover_decide', setup: [], input: {} },
-  {
-    actionId: 'exarchos_orchestrate.classify_review_items',
-    setup: [],
-    input: {
-      ...FEATURE_INPUT,
-      actionItems: [{ file: 'src/probe.ts', severity: 'low', description: 'emission probe item' }],
-    },
-  },
-];
-
-const GATE_EXCLUSION =
-  'gate action — resolves the host repository and runs the project toolchain in a subprocess, ' +
-  'so the probe is neither offline nor confined to an isolated state dir';
-
-const GATE_ACTIONS: readonly string[] = [
-  'check_static_analysis',
-  'check_integration_suite',
-  'check_security_scan',
-  'check_context_economy',
-  'check_operational_resilience',
-  'check_workflow_determinism',
-  'check_review_verdict',
-  'check_convergence',
-  'check_provenance_chain',
-  'check_design_completeness',
-  'check_plan_coverage',
-  'check_exploration_depth',
-  'check_contract_drift',
-  'check_mock_boundary',
-  'check_post_merge',
-  'check_task_decomposition',
-  'check_event_emissions',
-  'check_invariant_conformance',
-  'post_delegation_check',
-  'pre_synthesis_check',
 ];
 
 /**
@@ -942,10 +907,6 @@ const GATE_ACTIONS: readonly string[] = [
  * A family predicate absorbs a new matching emitter, but the census must make someone classify each new one.
  */
 const HAND_AUTHORED_EXCLUSIONS: readonly ExcludedEmitter[] = [
-  ...GATE_ACTIONS.map((name) => ({
-    actionId: `exarchos_orchestrate.${name}`,
-    reason: GATE_EXCLUSION,
-  })),
   {
     actionId: 'exarchos_workflow.transition',
     reason:
@@ -955,10 +916,6 @@ const HAND_AUTHORED_EXCLUSIONS: readonly ExcludedEmitter[] = [
   {
     actionId: 'exarchos_workflow.cleanup',
     reason: 'removes worktrees and branches through git — the probe would mutate the host checkout',
-  },
-  {
-    actionId: 'exarchos_orchestrate.task_complete',
-    reason: 'admission requires prior gate evidence the probe would have to manufacture',
   },
   {
     actionId: 'exarchos_orchestrate.review_triage',

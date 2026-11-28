@@ -149,10 +149,10 @@ export function vacuityWaiver(
 }
 
 /**
- * The escape for actions outside the built-in registry, which have no census id: `.exarchos.yml`
- * custom tools (`registry/custom-tools.ts`), the internal steps of settle (`registry/internal-steps.ts`)
- * and the oracle registration probe (`contract/oracle/fixtures.ts`). No client reads the output of
- * an internal step, and the other names come from config or a fixture.
+ * The escape for actions outside the built-in registry, which have no census id. Three kinds use
+ * it: `.exarchos.yml` custom tools (`registry/custom-tools.ts`), the internal steps of settle
+ * (`registry/internal-steps.ts`) and the oracle registration probe (`contract/oracle/fixtures.ts`).
+ * No client reads the output of an internal step, and the other names come from config or a fixture.
  *
  * It returns an {@link ExtensionOutputSchema}, so a registry action that uses it fails
  * `npm run typecheck`. `auditVacuityAllowlist` still reports vacuity that reaches the registry by

@@ -313,8 +313,10 @@ const ACTION_HANDLERS_TOOL = 'exarchos_orchestrate';
 /**
  * The routing table and the segment table. The bounded action executor calls a compiled leaf through the same entry that this composite routes to.
  * A second copy of the mapping can drift from the registry, so this table is the only copy.
- * It also holds the handlers of the internal steps. Settle runs them as leaves, and the router does not route a call to them.
  * The executor gets the table as an argument from the `execute_intent` entry and does not import it, so the modules form no runtime import cycle.
+ *
+ * It also holds the handlers of the internal steps, which settle runs as leaves. Dispatch validates each action against the registry, and the adapters refuse a retired name first.
+ * So only an in-process caller of this router reaches an internal step.
  *
  * The statement after the literal replaces each gate entry with the handler that the severity wrapper returns.
  * Thus a direct call and a compiled leaf get one severity. The literal keeps its typed form, because the route scanner and the handler-throw rule read it.
@@ -651,7 +653,7 @@ export async function handleOrchestrate(
     return envelopeWrap(await handleRunbook(rest as { phase?: string; id?: string }), startedAt);
   }
 
-  const handler = typeof action === 'string' && !isInternalStep(action) ? ACTION_HANDLERS[action] : undefined;
+  const handler = typeof action === 'string' ? ACTION_HANDLERS[action] : undefined;
   if (!handler) {
     return {
       success: false,

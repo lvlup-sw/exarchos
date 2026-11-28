@@ -2,13 +2,93 @@
 
 import { readValidatedDesignRecord } from '../../workflow/design-record/read.js';
 import type { RiskTier } from '../../workflow/verification-policy.js';
-import {
-  canonicaliseTaskId,
-  extractFiles,
-  extractDependencies,
-} from './task-decomposition.js';
+import { canonicaliseTaskId } from '../../utils/task-id.js';
+import { FILE_EXTENSION_ALLOWLIST } from '../../config/toolchains.js';
 
 export type TestLayer = 'acceptance' | 'integration' | 'unit' | 'property';
+
+/**
+ * Regex source fragment matching a backtick-quoted file path whose suffix
+ * is on `FILE_EXTENSION_ALLOWLIST`. The capture group brackets the path so
+ * the same source compiles for both `match` (line-level scanning) and
+ * `exec` (capture-group extraction) call sites.
+ */
+const FILE_PATH_PATTERN_SOURCE = `\`([a-zA-Z0-9_./-]+\\.(?:${FILE_EXTENSION_ALLOWLIST.join('|')}))\``;
+
+/** Any markdown heading at task depth — terminates a description span. */
+const TASK_DEPTH_HEADING = /^#{3,4}\s/;
+
+/**
+ * Extracts dependency ids from the `**Dependencies:**` line of a task block, and from no other line.
+ * It matches `T`-prefixed ids with or without a hyphen, and returns them verbatim.
+ * A reader compares the canonical forms. It returns `[]` for `none`, an empty line,
+ * or prose with no such id.
+ */
+export function extractDependencies(block: string): string[] {
+  const lines = block.split('\n');
+  for (const line of lines) {
+    if (/^\*\*Dependencies:\*\*/.test(line)) {
+      const depsLine = line.replace(/^\*\*Dependencies:\*\*\s*/, '').trim();
+      if (!depsLine || /^none$/i.test(depsLine)) {
+        return [];
+      }
+      const tRefs = depsLine.match(/\bT-?\d+\b/g);
+      return tRefs ?? [];
+    }
+  }
+  return [];
+}
+
+/**
+ * Extracts backtick-quoted file paths with an extension on {@link FILE_EXTENSION_ALLOWLIST}.
+ * An explicit `**Files:**` section is authoritative, even when it declares no path. Thus `**Files:** none`
+ * does not pick up unrelated backticks in the body. The section runs from the header line, inline
+ * tail included, to the next task-depth heading or field header.
+ * With no `**Files:**` section, the function scans the whole block.
+ */
+export function extractFiles(block: string): string[] {
+  const lines = block.split('\n');
+  const filesSectionLines: string[] = [];
+  let inFilesSection = false;
+  let sawFilesSection = false;
+  for (const line of lines) {
+    if (/^\*\*Files:\*\*/i.test(line)) {
+      inFilesSection = true;
+      sawFilesSection = true;
+      const inlineTail = line.replace(/^\*\*Files:\*\*\s*/i, '');
+      if (inlineTail.length > 0) {
+        filesSectionLines.push(inlineTail);
+      }
+      continue;
+    }
+    if (inFilesSection) {
+      if (TASK_DEPTH_HEADING.test(line) || /^\*\*\w[\w\s]*:\*\*/.test(line)) {
+        inFilesSection = false;
+        continue;
+      }
+      filesSectionLines.push(line);
+    }
+  }
+
+  if (sawFilesSection) {
+    const filesSection = filesSectionLines.join('\n');
+    const declared: string[] = [];
+    const sectionPattern = new RegExp(FILE_PATH_PATTERN_SOURCE, 'g');
+    let m: RegExpExecArray | null;
+    while ((m = sectionPattern.exec(filesSection)) !== null) {
+      if (m[1] !== undefined) declared.push(m[1]);
+    }
+    return declared;
+  }
+
+  const blockPattern = new RegExp(FILE_PATH_PATTERN_SOURCE, 'g');
+  const files: string[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = blockPattern.exec(block)) !== null) {
+    if (match[1] !== undefined) files.push(match[1]);
+  }
+  return files;
+}
 
 /**
  * Normalizes a task id for matching across forms. It removes a spelled-out `task` prefix with a

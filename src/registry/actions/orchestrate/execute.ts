@@ -55,11 +55,9 @@ export const executeActions: readonly BuiltinToolAction[] = [
       "on either outcome. `args` is validated against that intent's own typed schema, never " +
       "an action array. Intents: 'task-completion' (delegate) " +
       '{ taskId, worktreePath, riskTier, boundaryTouching, baseRef, branch?, result?, capsuleVersion? }, whose riskTier/' +
-      "boundaryTouching are recorded as steering.source:'caller-args'; 'quality-evaluation' " +
-      '(review) { high, medium, low, diffContent, diff?, repoRoot?, worktreePath?, ' +
-      'blockedReason? }, which REQUIRES passing gate evidence on the stream for the active ' +
-      "phase attempt under the review requirement; 'plan-closeout' (plan) { specPath }, one " +
-      "path for the unified spec. 'synthesis-closeout' no longer compiles: only an original " +
+      "boundaryTouching are recorded as steering.source:'caller-args'. 'quality-evaluation' " +
+      "and 'plan-closeout' no longer compile, because their checks retired. " +
+      "'synthesis-closeout' no longer compiles: only an original " +
       'receipt of the same operation replays, and the harness opens the PR. ' +
       'A caller-supplied `operationId` replays: the same id with the same request returns ' +
       'the persisted receipt and executes nothing; a different request under it is rejected.',
@@ -116,7 +114,6 @@ export const executeActions: readonly BuiltinToolAction[] = [
     needs: declared('fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec'),
     /**
      * The leaves address paths, worktrees, and git refs through the typed args of the intent, not top-level request fields.
-     * The plan-closeout intent binds its four document spellings from `args.specPath`.
      * The list has no `vcs` stream entry, because a declared infrastructure stream wins over the arg-derived stream.
      * Such an entry moves the post-dispatch observation of this action to the vcs stream, where the action declares no unconditional emission.
      */
@@ -125,7 +122,6 @@ export const executeActions: readonly BuiltinToolAction[] = [
       { kind: 'path', selector: 'args.worktreePath' },
       { kind: 'worktree', selector: 'args.worktreePath' },
       { kind: 'git-ref', selector: 'args.branch' },
-      { kind: 'path', selector: 'args.specPath' },
       { kind: 'git-ref', selector: 'args.baseBranch' },
       { kind: 'git-ref', selector: 'args.headBranch' },
     ),

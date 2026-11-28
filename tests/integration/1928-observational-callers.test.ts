@@ -24,8 +24,6 @@ import { handleOrchestrate } from '../../src/verbs/composite.js';
 import { handleWorkflow } from '../../src/workflow/composite.js';
 import { handleView } from '../../src/projections/views/composite.js';
 import { resetMaterializerCache } from '../../src/projections/views/tools.js';
-import { handlePreSynthesisCheck } from '../../src/verbs/gates/pre-synthesis-check.js';
-import { handleDebugReviewGate } from '../../src/verbs/review/debug-review-gate.js';
 import { handlePrepareSynthesis } from '../../src/verbs/team/prepare-synthesis.js';
 import { standaloneTestHost } from '../../src/verbs/verification/lifecycle-check.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
@@ -207,9 +205,8 @@ async function markerRuns(marker: string): Promise<number> {
 
 describe('lifecycle and team routes in the local executor', () => {
   /**
-   * Each lifecycle and team route runs its approved legs in the local executor, also with skip flags.
+   * The prepare-synthesis route runs its approved legs in the local executor.
    * The marker program lies outside the checkout, so it runs. No plain Git starts.
-   * No pre-synthesis call makes a VCS provider, because the gate has no PR-stack leg.
    */
   it('LocalRoutes_ApprovedLegs_RunWithNoPlainGitStart', async () => {
     const root = await tempRoot('observational-local-');
@@ -220,13 +217,6 @@ describe('lifecycle and team routes in the local executor', () => {
     const shimCalls = await pathShim(root);
 
     const calls: Record<string, unknown>[] = [
-      { action: 'verify_worktree_baseline', worktreePath: main },
-      { action: 'pre_synthesis_check', featureId: FEATURE, repoRoot: main },
-      { action: 'pre_synthesis_check', featureId: FEATURE, repoRoot: main, skipTests: true },
-      { action: 'debug_review_gate', featureId: FEATURE, repoRoot: main, baseBranch: 'main' },
-      { action: 'debug_review_gate', featureId: FEATURE, repoRoot: main, baseBranch: 'main', skipRun: true },
-      { action: 'post_delegation_check', featureId: FEATURE, repoRoot: main },
-      { action: 'post_delegation_check', featureId: FEATURE, repoRoot: main, skipTests: true },
       { action: 'prepare_synthesis', featureId: FEATURE, repoRoot: main },
     ];
     for (const args of calls) {
@@ -234,44 +224,9 @@ describe('lifecycle and team routes in the local executor', () => {
       expect(result.success, `${JSON.stringify(args)} ${JSON.stringify(result.error)}`).toBe(true);
     }
 
-    expect(await markerRuns(marker)).toBe(5);
+    expect(await markerRuns(marker)).toBe(2);
     expect(await shimCalls()).toHaveLength(0);
     expect(await git(main, 'status', '--porcelain')).toBe('');
-  });
-
-  /** A gate that the project config disables records its disabled skip and runs no leg. */
-  it('LocalRoutes_ConfigDisabledGate_RecordsTheSkipWithNoRun', async () => {
-    const root = await tempRoot('observational-disabled-');
-    const { program, marker } = await markerProgram(root);
-    const { main } = await repository(root, { '.exarchos.yml': `test: '${program} test'\n` });
-    const { stateDir, store } = await storeWith(FEATURE, 'synthesize');
-    const projectConfig = resolveConfig({ review: { gates: { check_post_merge: { enabled: false } } } });
-    expect(projectConfig.review.gates.check_post_merge?.enabled).toBe(false);
-
-    const result = await orchestrate(stateDir, store, {
-      action: 'check_post_merge', featureId: FEATURE, prUrl: 'https://example.invalid/pull/1', mergeSha: 'abc1234', repoRoot: main,
-    }, { projectConfig });
-
-    expect(result.error?.code).not.toBe('VERIFIER_NOT_PROVISIONED');
-    expect(await markerRuns(marker)).toBe(0);
-  });
-
-  /** Real dispatch runs the baseline in the local executor. */
-  it('LocalRoutes_ThroughRealDispatch_RunInTheLocalExecutor', async () => {
-    const root = await tempRoot('observational-dispatch-');
-    const { program, marker } = await markerProgram(root);
-    const { main } = await repository(root, { '.exarchos.yml': `test: '${program} test'\n` });
-    const { stateDir, store } = await storeWith(FEATURE, 'synthesize');
-    const ctx: DispatchContext = {
-      stateDir, eventStore: store, enableTelemetry: false,
-      callerIdentity: deriveMcpCallerIdentity({ sessionId: 'observational-callers' }),
-      capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos', 'admission:issue-gate-evidence']),
-    };
-
-    const result = await dispatch('exarchos_orchestrate', { action: 'verify_worktree_baseline', worktreePath: main }, ctx);
-
-    expect(result, JSON.stringify(result.error)).toMatchObject({ success: true, data: { passed: true } });
-    expect(await markerRuns(marker)).toBe(1);
   });
 
   /** A caller copy of a retired verifier term is ignored. The test leg runs in the local executor. */
@@ -283,7 +238,7 @@ describe('lifecycle and team routes in the local executor', () => {
     primeObservationalGitPath(GIT);
 
     const result = await orchestrate(stateDir, store,
-      { action: 'pre_synthesis_check', featureId: FEATURE, repoRoot: main, verificationHost: { gitPath: '' } });
+      { action: 'prepare_synthesis', featureId: FEATURE, repoRoot: main, verificationHost: { gitPath: '' } });
 
     expect(result.success, JSON.stringify(result.error)).toBe(true);
     expect(await markerRuns(marker)).toBe(1);
@@ -291,50 +246,6 @@ describe('lifecycle and team routes in the local executor', () => {
 });
 
 describe('converted reads of the lifecycle and team routes', () => {
-  /** The pre-synthesis gate reads no branch and makes no VCS provider. A detached HEAD does not change its report. */
-  it('PreSynthesis_NoPrStackLeg_DetachedHeadChangesNothingAndNoProviderStarts', async () => {
-    const root = await tempRoot('observational-branch-');
-    const { main } = await repository(root, { 'src/a.ts': 'export {};\n' });
-    await git(main, 'checkout', '-q', '-b', 'feature/stack');
-    const { stateDir, store } = await storeWith(FEATURE, 'synthesize');
-    primeObservationalGitPath(GIT);
-    const shimCalls = await pathShim(root);
-    const args = { featureId: FEATURE, eventStore: store, stateDir, repoRoot: join(main, 'src'), skipTests: true };
-
-    const attached = await runAsTrustedCaller(stateDir, () => handlePreSynthesisCheck(args));
-    await git(main, 'checkout', '-q', '--detach');
-    const detached = await runAsTrustedCaller(stateDir, () => handlePreSynthesisCheck(args));
-
-    const report = (result: typeof attached) => (result.data as { report: string }).report;
-    expect(report(attached)).not.toContain('PR stack');
-    expect(report(detached)).toBe(report(attached));
-    expect(await shimCalls()).toHaveLength(0);
-  });
-
-  /** The debug-review reads diff from the merge base through the process-wide Git path. A refused base or a detached head gives DIFF_FAILED. */
-  it('DebugReviewReads_ProcessGitPath_RefusedBaseAndDetachedGiveDiffFailed', async () => {
-    const root = await tempRoot('observational-debug-');
-    const { main } = await repository(root, { 'package.json': '{}', 'src/a.ts': 'export {};\n' });
-    await git(main, 'tag', 'only-a-tag');
-    await git(main, 'checkout', '-q', '-b', 'fix');
-    await commitIn(main, 'the fix', { 'src/a.ts': 'export const a = 1;\n', 'src/a.test.ts': 'test\n' });
-    const { stateDir, store } = await storeWith(FEATURE, 'debug-review');
-    primeObservationalGitPath(GIT);
-    const shimCalls = await pathShim(root);
-    const run = (baseBranch: string) => runAsTrustedCaller(stateDir, () =>
-      handleDebugReviewGate({ featureId: FEATURE, repoRoot: join(main, 'src'), baseBranch, skipRun: true }, stateDir, store));
-
-    const passed = await run('main');
-    const tag = await run('only-a-tag');
-    const expression = await run('main~1');
-    await git(main, 'checkout', '-q', '--detach');
-    const detached = await run('main');
-
-    expect((passed.data as { report: string }).report).toContain('1 test file(s): src/a.test.ts');
-    for (const refused of [tag, expression, detached]) expect(refused.error?.code).toBe('DIFF_FAILED');
-    expect(await shimCalls()).toHaveLength(0);
-  });
-
   /**
    * The standalone test host stores no record, so it reads no clean-tree listing and runs the test leg in a clean or a dirty tree.
    * A test leg that changes the checkout still gives its exit code. A directory that is not the root of its checkout refuses before any run.
@@ -527,22 +438,6 @@ describe('the mock-boundary diff and the prepare-synthesis changed files', () =>
     expect(detached.error).toMatchObject({ code: 'TASK_COORDINATE_REFUSED', message: 'The selected checkout is unavailable, changed or dirty.' });
   });
 
-  /** A DIFF_ERROR through real dispatch keeps its code. */
-  it('MockBoundary_DiffErrorThroughRealDispatch_KeepsItsCode', async () => {
-    const root = await tempRoot('observational-dispatch-diff-');
-    const { main } = await repository(root, { 'package.json': '{}' });
-    const { stateDir, store } = await storeWith(FEATURE, 'delegate');
-    primeUntilTeardown(join(root, 'no-git'));
-    const ctx: DispatchContext = {
-      stateDir, eventStore: store, enableTelemetry: false,
-      callerIdentity: deriveMcpCallerIdentity({ sessionId: 'observational-callers' }),
-      capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos', 'admission:issue-gate-evidence']),
-    };
-
-    const result = await dispatch('exarchos_orchestrate', { action: 'check_mock_boundary', featureId: FEATURE, taskId: 'task', repoRoot: main, baseBranch: 'main' }, ctx);
-
-    expect(result.error?.code, JSON.stringify(result.error)).toBe('DIFF_ERROR');
-  });
 });
 
 /** The safe flags that start each constrained read, before the explicit directories. */
@@ -585,7 +480,7 @@ function constrainedSubcommands(lines: readonly string[]): string[] {
 }
 
 /** The three diff gates and the mock-boundary call of one task checkout. */
-const CONVERTED_ACTIONS = ['check_context_economy', 'check_operational_resilience', 'check_workflow_determinism', 'check_mock_boundary'];
+const CONVERTED_ACTIONS = ['check_mock_boundary'];
 
 /** A main checkout with a task branch that adds one test file with an unowned mock. */
 async function convertedFixture(root: string): Promise<string> {
@@ -598,7 +493,7 @@ async function convertedFixture(root: string): Promise<string> {
 describe('converted observational callers: the recording Git path', () => {
   /**
    * A caller copy of a retired verifier term that names another Git path selects nothing.
-   * The three diff gates and the mock-boundary diff read through the process-wide path, and the named Git never starts.
+   * The mock-boundary diff reads through the process-wide path, and the named Git never starts.
    */
   it('ConvertedCallers_ARetiredVerifierTerm_SelectsNoGitPath', async ({ skip }) => {
     if (process.platform === 'win32') return skip();
@@ -624,7 +519,7 @@ describe('converted observational callers: the recording Git path', () => {
   });
 
   /**
-   * The three diff gates, the mock-boundary diff and the producer read through the process-wide path that startup primed.
+   * The mock-boundary diff and the producer read through the process-wide path that startup primed.
    * No PATH Git starts, and each recorded read holds only the safe flags. No read runs status.
    */
   it('ConvertedCallers_EveryRead_UsesTheProcessWidePath', async ({ skip }) => {
@@ -674,7 +569,7 @@ describe('converted observational callers: the recording Git path', () => {
   });
 
   /**
-   * An unusable process-wide Git path fails closed. The three diff gates and mock boundary read no diff, and no PATH Git starts.
+   * An unusable process-wide Git path fails closed. The mock boundary reads no diff, and no PATH Git starts.
    * A failed diff never gives zero findings.
    */
   it('ConvertedCallers_UnusableProcessGitPath_EveryDiffReadFailsClosed', async ({ skip }) => {
@@ -685,10 +580,6 @@ describe('converted observational callers: the recording Git path', () => {
     const { stateDir, store } = await storeWith(FEATURE, 'review');
     const shimCalls = await pathShim(root);
 
-    for (const action of CONVERTED_ACTIONS.slice(0, 3)) {
-      const result = await orchestrate(stateDir, store, { action, featureId: FEATURE, repoRoot: main, baseBranch: 'main' });
-      expect(JSON.stringify(result), action).not.toContain('"passed":true');
-    }
     const mock = await orchestrate(stateDir, store, { action: 'check_mock_boundary', featureId: FEATURE, taskId: 'task', repoRoot: main, baseBranch: 'main' });
 
     expect(mock.error?.code).toBe('DIFF_ERROR');
@@ -862,26 +753,6 @@ async function shallowClone(root: string): Promise<{ readonly clone: string; rea
 }
 
 describe('constrained observational reads: Git path selection', () => {
-  /** The primed Git path serves review, schema sync and polish scope with no PATH Git start. */
-  it('PrimedGitPath_ReviewSchemaSyncAndPolishScope_NoShimGitStarts', async () => {
-    const root = await tempRoot('observational-preference-');
-    const { main } = await repository(root, { 'src/Models/User.cs': 'class User {}\n' });
-    await git(main, 'checkout', '-q', '-b', 'task');
-    await commitIn(main, 'task', { 'src/Models/Order.cs': 'class Order {}\n' });
-    primeObservationalGitPath(GIT);
-    const { stateDir, store } = await storeWith(FEATURE, 'delegate');
-    const shimCalls = await pathShim(root);
-
-    const review = await orchestrate(stateDir, store, { action: 'review_diff', worktreePath: main });
-    const sync = await orchestrate(stateDir, store, { action: 'needs_schema_sync', repoRoot: main });
-    const scope = await orchestrate(stateDir, store, { action: 'check_polish_scope', repoRoot: main });
-
-    expect(review.success, JSON.stringify(review.error)).toBe(true);
-    expect((sync.data as { apiFiles: string[] }).apiFiles).toEqual(['src/Models/Order.cs']);
-    expect(scope.success, JSON.stringify(scope.error)).toBe(true);
-    expect(await shimCalls()).toHaveLength(0);
-  });
-
   /**
    * An unprimed process searches PATH once at its first read. A planted `./git` and an empty PATH segment never run.
    * After the first read, the first PATH entry is removed: the next read fails and runs no Git from a later entry.
@@ -957,23 +828,6 @@ describe('constrained observational reads: the outcome of each site', () => {
     expect(await shimCalls()).toHaveLength(0);
   });
 
-  /** In a shallow checkout whose boundary the walk reaches, an undecided "no merge base" gives DIFF_FAILED for polish scope and review. */
-  it('ShallowUndecidedMergeBase_GivesDiffFailed', async () => {
-    const root = await tempRoot('observational-shallow-diff-');
-    const { clone } = await shallowClone(root);
-    await git(clone, 'checkout', '-q', 'orphan');
-    const { stateDir, store } = await storeWith(FEATURE, 'review');
-    primeObservationalGitPath(GIT);
-
-    const review = await orchestrate(stateDir, store, { action: 'review_diff', worktreePath: clone, baseBranch: 'main' });
-    const scope = await orchestrate(stateDir, store, { action: 'check_polish_scope', repoRoot: clone, baseBranch: 'main' });
-    const decided = await orchestrate(stateDir, store, { action: 'review_diff', worktreePath: clone, baseBranch: 'orphan' });
-
-    expect(review.error?.code).toBe('DIFF_FAILED');
-    expect(scope.error?.code).toBe('DIFF_FAILED');
-    expect(decided.success, JSON.stringify(decided.error)).toBe(true);
-  });
-
   /** In a shallow checkout whose boundary the walk reaches, an undecided ancestry answer blocks prepare_delegation with git-error, never passes. */
   it('ShallowUndecidedAncestry_BlocksPrepareDelegationWithGitError', async () => {
     const root = await tempRoot('observational-shallow-ancestry-');
@@ -989,36 +843,4 @@ describe('constrained observational reads: the outcome of each site', () => {
     expect(blocked.map((event) => (event.data as { reason?: string }).reason)).toEqual(['git-error']);
   });
 
-  /**
-   * A linked worktree with worktreeConfig on and an includeIf only in the main `.git/config.worktree` gives DIFF_FAILED.
-   * Each mid-line loading header in each of the three loaded config files also gives DIFF_FAILED for review_diff.
-   */
-  it('ReviewAndPolishScope_RefusedLoadedConfig_GiveDiffFailed', async () => {
-    const root = await tempRoot('observational-headers-');
-    const { linked, repository: common } = await staleWorktree(root, true);
-    const { stateDir, store } = await storeWith(FEATURE, 'review');
-    primeObservationalGitPath(GIT);
-    const linkedGitDir = realpathSync(join(common, 'worktrees', 'linked'));
-    const review = () => orchestrate(stateDir, store, { action: 'review_diff', worktreePath: linked, baseBranch: 'main' });
-    expect((await review()).success).toBe(true);
-
-    await writeFile(join(common, 'config.worktree'), '[includeIf "gitdir:/"]\n\tpath = /untrusted\n');
-    expect((await review()).error?.code).toBe('DIFF_FAILED');
-    expect((await orchestrate(stateDir, store, { action: 'check_polish_scope', repoRoot: linked })).error?.code).toBe('DIFF_FAILED');
-    await rmrfAsync(join(common, 'config.worktree'));
-
-    const headers = ['[core] [include] path = /untrusted\n', '[core] [includeIf "gitdir:/"] path = /untrusted\n', '[core] [extensions] partialClone = origin\n'];
-    let refused = 0;
-    for (const path of [join(common, 'config'), join(linkedGitDir, 'config.worktree'), join(common, 'config.worktree')]) {
-      for (const header of headers) {
-        const original = existsSync(path) ? readFileSync(path, 'utf8') : undefined;
-        await writeFile(path, `${original ?? ''}${header}`);
-        expect((await review()).error?.code, `${path}: ${header}`).toBe('DIFF_FAILED');
-        refused += 1;
-        if (original === undefined) await rmrfAsync(path); else await writeFile(path, original);
-      }
-    }
-    expect(refused).toBe(9);
-    expect((await review()).success).toBe(true);
-  });
 });

@@ -410,13 +410,6 @@ export const ACTION_APPEND_OWNERSHIP: readonly ActionAppendOwnership[] = Object.
     wiring: 'the plan scope counts each dispatch at the provisioning seam',
   },
   {
-    action: 'classify_review_items',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/review/classify-review-items.ts',
-    event: 'dispatch.classified',
-    wiring: 'the classifier records the grouping, best-effort',
-  },
-  {
     action: 'prepare_delegation',
     declaringTool: 'exarchos_orchestrate',
     module: 'verbs/team/dispatch-guard.ts',
