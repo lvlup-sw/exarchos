@@ -1115,6 +1115,14 @@ decisions:
       tests/scripts/validate-worktree-skill.test.sh reads a skills/ path that does not exist on main. It fails before and after this slice.
     status: "Built on twoverb/s3-cli-verbs-delivery-skills."
 
+  - date: "2026-11-27"
+    source: "lead recommendation, 2026-11-27, pending Reed's review"
+    decision: >-
+      R8, skill side: the checkpoint skill and command, the prune skill and command, and the tag command are deleted in slice 4 with their references. A workflow that the operator abandons is an inert stream with no later settlement, and exarchos describe shows it. The rehydrate skill becomes read-only: exarchos describe <featureId> reads the stored workflow, and exarchos capsule reads a page of the prepared capsule. The workflow actions that these skills called (init, set, checkpoint, cancel, cleanup, prune_stale_workflows) still dispatch until slices 6 and 7.
+      R9, skill side: the invariants skill edits .exarchos/invariants.md directly and then runs exarchos doctor. The invariants-catalog doctor check validates the catalog, and prepare binds it. The skill names no invariants_add, invariants_amend or invariants_scaffold call. Those actions retire in slice 6.
+    rationale: "C1 (two verbs, local facts only) and C5 (protocol actions and effects leave). Nothing remains for Exarchos to save except settlements, and the harness owns session resume, session attribution and resource removal. The catalog is a local file, and doctor already parses and merges it (src/verbs/doctor/checks/invariants-catalog.ts)."
+    status: "Recorded on twoverb/s4-skills-protocol-guard."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
