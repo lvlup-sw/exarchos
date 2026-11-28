@@ -1038,13 +1038,13 @@
     {
       "boundary": {
         "label": "human checkpoint: merge the stack",
-        "line": 84,
+        "line": 91,
         "source": "content/synthesis/skills/synthesize/SKILL.md"
       },
       "conditional": [
         {
           "call": "exarchos_view.inspect",
-          "line": 36,
+          "line": 43,
           "per": "once",
           "role": "work",
           "source": "content/synthesis/skills/synthesize/SKILL.md",
@@ -1052,7 +1052,7 @@
         },
         {
           "call": "native:Bash",
-          "line": 111,
+          "line": 118,
           "per": "once",
           "role": "native",
           "source": "content/synthesis/skills/synthesize/SKILL.md",
@@ -1064,14 +1064,14 @@
         {
           "call": "exarchos_orchestrate.prepare",
           "kind": "beyond-boundary",
-          "line": 41,
+          "line": 48,
           "source": "content/synthesis/skills/synthesize/SKILL.md",
           "why": "a new workflow for work after the boundary tip, outside this synthesis"
         },
         {
           "call": "exarchos_orchestrate.prepare",
           "kind": "beyond-boundary",
-          "line": 117,
+          "line": 124,
           "source": "content/synthesis/skills/synthesize/SKILL.md",
           "why": "a new workflow for an edit after the boundary tip, outside this synthesis"
         }
@@ -1081,7 +1081,7 @@
         "calls": [
           {
             "call": "native:Bash",
-            "line": 51,
+            "line": 58,
             "per": "perPr",
             "role": "native",
             "source": "content/synthesis/skills/synthesize/SKILL.md",
@@ -1089,7 +1089,7 @@
           },
           {
             "call": "native:Bash",
-            "line": 76,
+            "line": 83,
             "per": "perPr",
             "role": "native",
             "source": "content/synthesis/skills/synthesize/SKILL.md",
@@ -1664,7 +1664,7 @@
       "flag": null,
       "intent": "synthesis",
       "kind": "boundary",
-      "line": 84,
+      "line": 91,
       "path": "boundary",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
       "subject": "boundary"
@@ -1674,17 +1674,17 @@
       "flag": null,
       "intent": "synthesis",
       "kind": "site",
-      "line": 52,
+      "line": 59,
       "path": "normal",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
       "subject": "native:Bash"
     },
     {
-      "decision": "the harness creates each PR with the provider CLI, outside governance; counted perPr",
+      "decision": "the harness creates each PR, outside governance; counted perPr",
       "flag": null,
       "intent": "synthesis",
       "kind": "mention",
-      "line": 76,
+      "line": 83,
       "path": "normal",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
       "subject": "native:Bash"
@@ -1694,7 +1694,7 @@
       "flag": null,
       "intent": "synthesis",
       "kind": "site",
-      "line": 36,
+      "line": 43,
       "path": "conditional",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
       "subject": "exarchos_view.inspect"
@@ -1704,7 +1704,7 @@
       "flag": null,
       "intent": "synthesis",
       "kind": "site",
-      "line": 112,
+      "line": 119,
       "path": "conditional",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
       "subject": "native:Bash"
@@ -1714,7 +1714,7 @@
       "flag": null,
       "intent": "synthesis",
       "kind": "beyond-boundary",
-      "line": 41,
+      "line": 48,
       "path": "excluded",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
       "subject": "exarchos_orchestrate.prepare"
@@ -1724,7 +1724,7 @@
       "flag": null,
       "intent": "synthesis",
       "kind": "beyond-boundary",
-      "line": 117,
+      "line": 124,
       "path": "excluded",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
       "subject": "exarchos_orchestrate.prepare"
@@ -1764,7 +1764,7 @@
       },
       {
         "file": "content/synthesis/skills/synthesize/SKILL.md",
-        "sha256": "d5a918cb18b3c3828e5557c7208e08df935ea038f579cf0337fa73ed6d8a96d2"
+        "sha256": "3602e5fc83f37b2b35a96d2ff10812f96b8bcf63b16dcdabbdd61c81df27c637"
       },
       {
         "file": "src/runbooks/definitions.ts",
@@ -2575,8 +2575,8 @@
         "dispositions": [
           "synthesis:conditional"
         ],
-        "endLine": 36,
-        "line": 36,
+        "endLine": 43,
+        "line": 43,
         "pattern": "cli-verb",
         "runbookId": null,
         "status": "registered"
@@ -2586,8 +2586,8 @@
         "dispositions": [
           "synthesis:excluded:beyond-boundary"
         ],
-        "endLine": 41,
-        "line": 41,
+        "endLine": 48,
+        "line": 48,
         "pattern": "cli-verb",
         "runbookId": null,
         "status": "registered"
@@ -2597,8 +2597,8 @@
         "dispositions": [
           "synthesis:normal"
         ],
-        "endLine": 67,
-        "line": 51,
+        "endLine": 74,
+        "line": 58,
         "pattern": "shell-fence",
         "runbookId": null,
         "status": "harness"
@@ -2608,8 +2608,8 @@
         "dispositions": [
           "synthesis:conditional"
         ],
-        "endLine": 113,
-        "line": 111,
+        "endLine": 120,
+        "line": 118,
         "pattern": "shell-fence",
         "runbookId": null,
         "status": "harness"
@@ -2619,8 +2619,8 @@
         "dispositions": [
           "synthesis:excluded:beyond-boundary"
         ],
-        "endLine": 117,
-        "line": 117,
+        "endLine": 124,
+        "line": 124,
         "pattern": "cli-verb",
         "runbookId": null,
         "status": "registered"

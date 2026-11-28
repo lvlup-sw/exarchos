@@ -96,10 +96,10 @@ Exception `needs-fixes`: the verdict is NEEDS_FIXES, so the fixes land, the new 
 
 ## synthesis
 
-Ends at: human checkpoint: merge the stack (`content/synthesis/skills/synthesize/SKILL.md:84`)
+Ends at: human checkpoint: merge the stack (`content/synthesis/skills/synthesize/SKILL.md:91`)
 
-1. `native:Bash` (native, perPr) `content/synthesis/skills/synthesize/SKILL.md:51`
-2. `native:Bash` (native, perPr, via mention) `content/synthesis/skills/synthesize/SKILL.md:76`
+1. `native:Bash` (native, perPr) `content/synthesis/skills/synthesize/SKILL.md:58`
+2. `native:Bash` (native, perPr, via mention) `content/synthesis/skills/synthesize/SKILL.md:83`
 
 ## Findings
 
@@ -121,5 +121,5 @@ Ends at: human checkpoint: merge the stack (`content/synthesis/skills/synthesize
 - `content/delivery/skills/delegate/SKILL.md` sha256 `9b7cdb44e53a0af345dcb5a31d52f89cb71678d24711fe5f14b2758d46fdcd4f`
 - `content/design/skills/plan/SKILL.md` sha256 `6d7b658968132f43ebe1e174c8187d9223177c1312c5bf435323968a5e02674a`
 - `content/review/skills/review/SKILL.md` sha256 `1c3f0812e9ed93f18c075d60702bc2c6abd50ad332e0f739760cb28f46496b83`
-- `content/synthesis/skills/synthesize/SKILL.md` sha256 `d5a918cb18b3c3828e5557c7208e08df935ea038f579cf0337fa73ed6d8a96d2`
+- `content/synthesis/skills/synthesize/SKILL.md` sha256 `3602e5fc83f37b2b35a96d2ff10812f96b8bcf63b16dcdabbdd61c81df27c637`
 - `src/runbooks/definitions.ts` sha256 `7d53cc6e2017a31f7a33b3fc7e8e57157ae1c5edc7aa8a28bb37acce6c7bbde1`
