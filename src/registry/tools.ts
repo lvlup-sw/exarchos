@@ -36,10 +36,10 @@ export const TOOL_REGISTRY: readonly BuiltinCompositeTool[] = [
   },
   {
     name: 'exarchos_view',
-    description: 'CQRS materialized views — pipeline, tasks, workflow status and stack',
+    description: 'Workflow reads — describe one stored workflow and export its events as data',
     actions: viewActions,
     cli: { alias: 'vw' },
-    slimDescription: 'CQRS materialized views for pipeline, tasks and workflow status. Use describe(actions) for schemas.\n\nActions: pipeline, tasks, workflow_status, stack_status, delegation_timeline, delegation_readiness, synthesis_readiness, shepherd_status, invariants_effective, worktrees, ps, wait',
+    slimDescription: 'Workflow reads. Use describe(actions) for schemas.\n\nActions: inspect, export',
   },
 ];
 
