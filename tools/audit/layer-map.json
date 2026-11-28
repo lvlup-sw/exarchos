@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-11-28",
-  "tree": "43229182b91aeacd6f8d58fad4d235d2bb18be69",
+  "tree": "92a4a6538a1535c1c79b55881b985278074f055e",
   "source": "src",
   "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   "counts": {
@@ -201,7 +201,7 @@
       "disposition": "mapped",
       "target": "workflow",
       "layer": "L4",
-      "reason": "State machines, phase contracts, guards, checkpoint — L4 itself. Task 013 folded topology/ in: the phase-contract loader and staleness signal are workflow-primitive data, not a layer of their own."
+      "reason": "Authored workflow definitions, admission conditions, and phase effects for the ledger."
     }
   }
 }
