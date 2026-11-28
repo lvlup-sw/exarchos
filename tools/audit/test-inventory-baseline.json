@@ -4552,6 +4552,18 @@
     {
       "from": "tests/architecture/phase-gates-resolve-test-command.test.ts",
       "to": "tests/architecture/gates-carry-no-language-code.test.ts"
+    },
+    {
+      "from": "tests/core/integration/governance/boundary-leg-composed.test.ts",
+      "to": "tests/core/governance/boundary-leg-composed.test.ts"
+    },
+    {
+      "from": "tests/core/integration/governance/evidence-provenance.test.ts",
+      "to": "tests/core/governance/evidence-provenance.test.ts"
+    },
+    {
+      "from": "tests/core/integration/governance/gate-before-completion.test.ts",
+      "to": "tests/core/governance/gate-before-completion.test.ts"
     }
   ],
   "files": {
@@ -8361,8 +8373,8 @@
         }
       ]
     },
-    "tests/core/integration/governance/boundary-leg-composed.test.ts": {
-      "file": "tests/core/integration/governance/boundary-leg-composed.test.ts",
+    "tests/core/governance/boundary-leg-composed.test.ts": {
+      "file": "tests/core/governance/boundary-leg-composed.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
@@ -8438,8 +8450,8 @@
         }
       ]
     },
-    "tests/core/integration/governance/evidence-provenance.test.ts": {
-      "file": "tests/core/integration/governance/evidence-provenance.test.ts",
+    "tests/core/governance/evidence-provenance.test.ts": {
+      "file": "tests/core/governance/evidence-provenance.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
@@ -8469,8 +8481,8 @@
         }
       ]
     },
-    "tests/core/integration/governance/gate-before-completion.test.ts": {
-      "file": "tests/core/integration/governance/gate-before-completion.test.ts",
+    "tests/core/governance/gate-before-completion.test.ts": {
+      "file": "tests/core/governance/gate-before-completion.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
