@@ -346,7 +346,6 @@ export function summarizeSettlementReceipt(data: unknown): SettlementReceiptSumm
   const fits = (candidate: SettlementReceiptSummary): boolean =>
     estimateOutputTokens(candidate) <= SETTLE_ECONOMY_BUDGET_TOKENS;
 
-  /** Trims diagnostics to fit the current summary fields. */
   const fitSummary = (): SettlementReceiptSummary => {
     const every = unresolved.length;
     const whole = assemble(firstPage, outcomes, every);
