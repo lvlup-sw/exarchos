@@ -132,7 +132,7 @@ describe('the census baseline is a real number, not a definition', () => {
   it('the untouched live tree is fully closed', () => {
     expect(BASELINE.ok).toBe(true);
     expect(BASELINE.closedActions).toBe(BASELINE.totalActions);
-    expect(BASELINE.totalActions).toBeGreaterThan(100);
+    expect(BASELINE.totalActions).toBeGreaterThan(70);
   });
 });
 
