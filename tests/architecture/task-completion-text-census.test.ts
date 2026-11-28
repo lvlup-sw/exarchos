@@ -409,7 +409,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
 
   /** A write seeded into a real skill file fails the census, and the same write in an excused file does not. */
   it('TaskCompletionTextCensus_SeededWriteInARealSkill_IsUnexcused', () => {
-    const site = 'content/continuity/skills/checkpoint/SKILL.md';
+    const site = 'content/remediation/skills/debug/SKILL.md';
     const markdown = readFileSync(join(REPO_ROOT, site), 'utf8');
     expect(unexcused(findingsIn(markdownUnits(site, markdown)), EXCEPTIONS)).toEqual([]);
 
