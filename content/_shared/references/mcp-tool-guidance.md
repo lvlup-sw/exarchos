@@ -1,37 +1,39 @@
-# MCP Tool Guidance
+# Exarchos CLI Guidance
 
-Use specialized MCP tools over generic approaches:
+Exarchos is a local CLI. A normal workflow makes two Exarchos calls:
 
-1. **Workflow state** — Exarchos MCP, never manual JSON
-2. **PRs** — the coordinator creates each PR through its harness, outside governance. Exarchos reads no PR, CI or review state: read it with your own tools, such as `gh`.
-3. **State management** — `exarchos_workflow` get/update/transition, never edit JSON directly
+1. **`exarchos prepare`** compiles one immutable capsule for the workflow, from the approved typed plan.
+2. **`exarchos settle`** judges one batch of evidence against that capsule. It verifies each claimed task, judges the critic claim at the integration tip and moves the phase in its commit.
 
-> Additional tool guidance (Serena, GitHub MCP, Context7) is provided by optional companions. Install: `npx create-exarchos`
+Between the two calls, the work uses the tools of the harness: subagents, git, the project test command and the provider CLI (`gh`, `glab`, `az repos`). A correction is another `exarchos settle` on the same capsule.
 
-## Describe Before You Guess
+## The commands
 
-The four Exarchos composite tools (`exarchos_workflow`, `exarchos_event`, `exarchos_orchestrate`, `exarchos_view`) each have a `describe` action that returns live schemas. **Use `describe` before guessing parameter shapes:**
+| Command | Use it to |
+|---------|-----------|
+| `exarchos prepare --input <file>` | Start a workflow from its approved plan, or compile a continuation after an approved edit |
+| `exarchos settle --input <file>` | Submit a batch of task claims, a critic claim or the decisions of a held batch |
+| `exarchos capsule --stream-id <id> --capsule-version <n>` | Read a page of a capsule whose prepare receipt was capped |
+| `exarchos describe -f <featureId>` | Read one workflow: its phase, tasks, artifacts and recent events |
+| `exarchos export -f <featureId>` | Write a diagnostic bundle of one workflow |
+| `exarchos doctor` | Check the install, the config and the runtime |
+| `exarchos onboard` | Install the skills, rules and hooks for this runtime |
+| `exarchos feedback` | Send feedback to the local event store |
 
-| Need to know… | Call |
-|----------------|------|
-| Event payload fields | `exarchos_event describe eventTypes=["team.spawned", ...]` |
-| Guard prerequisites for a phase transition | `exarchos_workflow describe playbook="<workflowType>"` |
-| Orchestrate action parameters | `exarchos_orchestrate describe actions=["task_complete", ...]` |
-| View action parameters | `exarchos_view describe actions=["synthesis_readiness", ...]` |
+`--input <path>` reads the request as one JSON object from a file, and `--input -` reads it from stdin. An explicit flag wins over the same key of the file. Use a file for every settle batch: a batch with many claims is larger than the argument limit of some shells.
 
-This eliminates trial-and-error discovery. One `describe` call costs fewer tokens than a failed call + retry.
+Add `--json` to get the full result envelope. The exit code is `0` for success, `1` for invalid input, `2` for a refusal and `3` for an uncaught failure. A refusal names its code and its recovery in `error.message`.
 
-> **Note on `describe playbook="oneshot"`:** The MCP server is data-driven, so `describe` works automatically for all workflow types including `oneshot`. For oneshot specifically, the output shows the 4-phase choice-state lifecycle: `plan → implementing → (completed | synthesize → completed)` with the `synthesis-opted-in` / `synthesis-opted-out` guards on the fork.
+## Rules
 
-## Quick Reference — `exarchos_workflow`
+1. **Workflow state.** Only `prepare` and `settle` write it. Never edit a state file by hand, and never write a workflow fact with another tool.
+2. **The phase.** Settlement moves the phase in its commit. There is no phase verb.
+3. **PRs, CI and reviews.** Exarchos reads no PR, CI or review state, and it does no VCS write. Read and write them with your own tools.
+4. **Workers.** A worker prompt holds no Exarchos call. Only the coordinator calls `exarchos prepare` and `exarchos settle`.
+5. **Retries.** A retry of the same settle request with the same `batchId` returns the recorded verdict and appends nothing. A correction takes a new `batchId`.
 
-Before calling, consult `@skills/checkpoint/references/mcp-tool-reference.md` for full action signatures, error handling, and anti-patterns.
+> Additional tool guidance (Serena, GitHub MCP, Context7) comes from optional companions. Install: `npx create-exarchos`
 
-| Action | Key Parameters |
-|--------|---------------|
-| `get` | `featureId`, optional `query` (dot-path, returns `{ "<query>": <value> }`) or `fields` (string array for projection) |
-| `update` | `featureId`, `updates` (object) — non-phase fields only; a `phase` key is rejected |
-| `transition` | `featureId`, `target` (phase) — write the guard prerequisites with `update` first |
-| `init` | `featureId`, `workflowType` (`"feature"` / `"debug"` / `"refactor"` / `"oneshot"`); for `oneshot`, optional `synthesisPolicy` (`"always"` / `"never"` / `"on-request"`, default `"on-request"`) |
-| `cleanup` | `featureId`, `mergeVerified: true`, `prUrl`, `mergedBranches` |
-| `cancel` | `featureId`, optional `dryRun: true` |
+## Read the schema before you guess
+
+`exarchos prepare --help` and `exarchos settle --help` list every flag with its description. `exarchos schema` lists the schema of each action. Read them before you guess a request shape. One read costs fewer tokens than a failed call and a retry.
