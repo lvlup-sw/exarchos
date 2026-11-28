@@ -334,16 +334,9 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   ),
   allowance(
     'cli',
-    ['events', 'ndjson', 'contract', 'projections'],
-    'CLI surface reads event state and frames it as NDJSON. The `contract` and ' +
-      '`projections` edges are DR-26 / task 053: `cli/follow-loop.ts` and ' +
-      '`cli/follow-formatter.ts` render the protocol `Task` payload and ask whether ' +
-      'a status is terminal. Both used to reach `@modelcontextprotocol/sdk` DIRECTLY, ' +
-      'so the coupling is not new — it was invisible to this census, which resolves ' +
-      'FIRST-PARTY edges only. Routing it through the owned seam is what makes it ' +
-      'visible, and a bare package import is the one form of coupling a layering ' +
-      'census structurally cannot see. `task-store` carries `isTaskTerminal` because ' +
-      'v2 deleted the SDK predicate; it is generation-neutral and imports nothing.',
+    ['events', 'ndjson'],
+    'CLI surface reads event state and frames it as NDJSON for `inspect --follow`. The task-polling ' +
+      'follow mode of the retired workflow views left with its `contract` and `projections` edges.',
   ),
   allowance('review', [], 'The check catalog of the critic segment imports no first-party directory. The review triage handlers that read event state retired.'),
   allowance(

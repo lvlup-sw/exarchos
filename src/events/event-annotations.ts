@@ -466,55 +466,30 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
    */
   'capsule.recompiled': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
 
-  /** Retired with `task_claim`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'task.claimed': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'exarchos_orchestrate',
-    consumedBy: ['task-store@v1'],
-  },
+  /**
+   * Retired with `task_claim`. No code writes this event, and the task-store reducer of the workflow views that folded it is deleted.
+   * The schema stays so that old logs stay readable as data, so it is an operation record of history.
+   */
+  'task.claimed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** `prepare` appends this announcement in the same commit as the prepared record. */
   'task.assigned': {
     lifecycle: 'active',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
-    consumedBy: [
-      'rehydration@v1',
-      'task-store@v1',
-      'workflow-state@v1',
-      'pipeline',
-      'synthesis-readiness',
-      'workflow-status',
-      'delegation-readiness',
-      'delegation-timeline',
-    ],
+    consumedBy: ['rehydration@v1', 'workflow-state@v1'],
   },
   'task.completed': {
     lifecycle: 'active',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
-    consumedBy: [
-      'rehydration@v1',
-      'task-store@v1',
-      'workflow-state@v1',
-      'pipeline',
-      'synthesis-readiness',
-      'workflow-status',
-    ],
+    consumedBy: ['rehydration@v1', 'workflow-state@v1'],
   },
   /** Retired with `task_fail`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'task.failed': {
     lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
-    consumedBy: [
-      'rehydration@v1',
-      'task-store@v1',
-      'workflow-state@v1',
-      'pipeline',
-      'synthesis-readiness',
-      'workflow-status',
-    ],
+    consumedBy: ['rehydration@v1', 'workflow-state@v1'],
   },
   /**
    * Retired with workflow transition. No code writes this event, and the team-performance view that folded it is deleted.
@@ -525,26 +500,17 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     lifecycle: 'active',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
-    consumedBy: [
-      'workflow-state@v1',
-      'delegation-readiness',
-      'synthesis-readiness',
-    ],
+    consumedBy: ['workflow-state@v1'],
   },
   /** Retired with `stack_place`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'stack.position-filled': {
     lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
-    consumedBy: ['workflow-state@v1', 'pipeline'],
+    consumedBy: ['workflow-state@v1'],
   },
-  /** No code appends this event. The `synthesis-readiness` fold exists before its producer. */
-  'stack.restacked': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'exarchos_orchestrate',
-    consumedBy: ['synthesis-readiness'],
-  },
+  /** No code appends this event, and the synthesis-readiness view that folded it is deleted, so it is an operation record. */
+  'stack.restacked': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
   /** Retired with `review_triage`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'review.routed': {
     lifecycle: 'retired',
@@ -552,13 +518,11 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     provider: 'exarchos_orchestrate',
     consumedBy: ['workflow-state@v1'],
   },
-  /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'ci.status': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'exarchos_orchestrate',
-    consumedBy: ['shepherd-status'],
-  },
+  /**
+   * Retired with `assess_stack`. No code writes this event, and the shepherd-status view that folded it is deleted.
+   * The schema stays so that old logs stay readable as data, so it is an operation record of history.
+   */
+  'ci.status': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /**
    * Retired with `assess_stack`, which appended one row for each check beside `ci.status`.
    * The code-quality view that folded old rows is deleted, so it is an operation record of history.
@@ -685,14 +649,10 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'turn.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
   /**
    * The SubagentStop hook triggers the append, but `lifecycle/subagent-stop.ts` writes it. The
-   * source is therefore `auto`, not `hook`.
+   * source is therefore `auto`, not `hook`. The delegation-timeline view that folded it is deleted,
+   * so it is an operation record.
    */
-  'subagent.tokens_used': {
-    lifecycle: 'active',
-    tier: 'capability',
-    provider: 'exarchos_event',
-    consumedBy: ['delegation-timeline'],
-  },
+  'subagent.tokens_used': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   /**
    * Only the evaluation harness under `tools/` appends this event, outside the governed source
    * root. The eval-results view that folded it is deleted, so it is an operation record.
@@ -856,7 +816,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'shepherd.iteration': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
   /**
    * Retired with `assess_stack`. The shepherd skill appends only `shepherd.iteration`, so no code and no skill writes this event.
-   * The schema, the `shepherd-status` view and the workflow-state readers stay, so old logs replay the same.
+   * The schema and the workflow-state readers stay, so old logs replay the same. The `shepherd-status` view is deleted.
    */
   'shepherd.started': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
   /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but nothing writes this event. */
