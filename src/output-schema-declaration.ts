@@ -5,7 +5,7 @@
  * Two brands control construction. {@link DeclaredOutputSchema} comes only from
  * {@link withCappedShape} and {@link vacuityWaiver}, and `BuiltinToolAction` accepts only that
  * brand. {@link ExtensionOutputSchema} comes only from {@link unregisteredActionOutputSchema}, for
- * `.exarchos.yml` custom tools and the oracle probe. Neither brand is assignable to the other.
+ * `.exarchos.yml` custom tools, the internal steps of settle and the oracle probe. Neither brand is assignable to the other.
  *
  * The brand is a `unique symbol` property that `Object.assign` attaches. This needs no type
  * assertion, keeps object identity, and lets tests observe the brand at run time. The run-time
@@ -150,9 +150,9 @@ export function vacuityWaiver(
 
 /**
  * The escape for actions outside the built-in registry, which have no census id: `.exarchos.yml`
- * custom tools (`registry/custom-tools.ts`) and the oracle registration probe
- * (`contract/oracle/fixtures.ts`). Their names come from config or a fixture, so no literal union
- * can cover them.
+ * custom tools (`registry/custom-tools.ts`), the internal steps of settle (`registry/internal-steps.ts`)
+ * and the oracle registration probe (`contract/oracle/fixtures.ts`). No client reads the output of
+ * an internal step, and the other names come from config or a fixture.
  *
  * It returns an {@link ExtensionOutputSchema}, so a registry action that uses it fails
  * `npm run typecheck`. `auditVacuityAllowlist` still reports vacuity that reaches the registry by

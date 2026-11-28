@@ -61,6 +61,41 @@ const SETTLE_INTERNAL_STEPS: readonly string[] = [
   'check_review_verdict',
 ];
 
+/** The plan checks that prepare runs on the typed plan. Their markdown-parsing handlers are deleted. */
+const PREPARE_PLAN_CHECKS: readonly string[] = [
+  'check_task_decomposition',
+  'check_plan_coverage',
+  'spec_coverage_check',
+  'check_provenance_chain',
+  'generate_traceability',
+  'check_exploration_depth',
+];
+
+/** The checks and review helpers that retire with their handlers. The skills hold their judgement as text. */
+const SKILL_TEXT_CHECKS: readonly string[] = [
+  'check_context_economy',
+  'check_operational_resilience',
+  'check_workflow_determinism',
+  'check_convergence',
+  'check_design_completeness',
+  'check_post_merge',
+  'check_event_emissions',
+  'check_coverage_thresholds',
+  'check_polish_scope',
+  'review_diff',
+  'verify_worktree',
+  'validate_pr_body',
+  'debug_review_gate',
+  'classify_review_items',
+  'verify_worktree_baseline',
+  'verify_delegation_saga',
+  'post_delegation_check',
+  'pre_synthesis_check',
+  'needs_schema_sync',
+  'verify_doc_links',
+  'verify_review_triage',
+];
+
 /** The one closed code of a retired write that the harness now owns. Provider writes, worktree provisioning and local merges share it. */
 const PROVIDER_WRITE_RETIRED = 'PROVIDER_WRITE_RETIRED';
 
@@ -138,6 +173,8 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
     message: WORKTREE_PROVISIONING_MESSAGE,
   })),
   ...retiredTo('settle internal step', SETTLE_INTERNAL_STEPS),
+  ...retiredTo('prepare plan check', PREPARE_PLAN_CHECKS),
+  ...retiredTo('skill text', SKILL_TEXT_CHECKS),
 ]);
 
 /** The row that a call of `tool` with `args` names, or undefined when `args` names no retired action. */
