@@ -7,7 +7,7 @@
     "testFiles": 1408,
     "parsedFiles": 1364,
     "shellFiles": 44,
-    "cases": 15759,
+    "cases": 15763,
     "dynamicTitles": 332,
     "unparseableFiles": 0
   },
@@ -91769,6 +91769,26 @@
         {
           "suite": "the skill protocol guard",
           "name": "SkillProtocolGuard_Scan_ReadsTheShippedSkills",
+          "dynamic": false
+        },
+        {
+          "suite": "the delegate skill reads the phase move of the settle receipt",
+          "name": "DelegateSkill_PhaseMove_IsReadFromTheReceipt",
+          "dynamic": false
+        },
+        {
+          "suite": "the delegate skill reads the phase move of the settle receipt",
+          "name": "DelegateSkill_StayedMove_IsRecoveredWithAnotherSettle",
+          "dynamic": false
+        },
+        {
+          "suite": "the delegate skill reads the phase move of the settle receipt",
+          "name": "DelegateSkill_LevelWarning_IsReportedToAPerson",
+          "dynamic": false
+        },
+        {
+          "suite": "the delegate skill reads the phase move of the settle receipt",
+          "name": "DelegateSkill_Heads_LandBeforeTheReviewAndTheSettle",
           "dynamic": false
         }
       ]
