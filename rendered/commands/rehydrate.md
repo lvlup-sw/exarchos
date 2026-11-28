@@ -1,5 +1,5 @@
 ---
-description: Re-inject workflow state and behavioral guidance into current context
+description: Read workflow state and restore the working context after a break
 ---
 
-Re-inject workflow state and behavioral guidance into the current context. Follow `@skills/rehydrate/SKILL.md` to handle: $ARGUMENTS
+Read the stored workflow and its capsule, and restore the working context. Follow `@skills/rehydrate/SKILL.md` to handle: $ARGUMENTS

@@ -2,129 +2,78 @@
 
 ## Purpose
 
-Fix bugs with proper rigor. Capture institutional knowledge through RCA.
+Fix bugs with rigor. Keep the knowledge in a root cause analysis.
 
-## Phases
+## Stages
 
 ```
-triage -> investigate -> rca -> design -> debug-implement -> debug-validate -> debug-review -> synthesize -> completed
-  |          |           |       |         |                  |                 |                |
-  |          |           |       |         |                  |                 |                +- Merge
-  |          |           |       |         |                  |                 +- Create PR
-  |          |           |       |         |                  +- Spec review only
-  |          |           |       |         +- TDD in worktree
-  |          |           |       +- Brief fix approach
-  |          |           +- Full RCA document
-  |          +- Systematic investigation
-  +- Capture symptom, select track
+triage -> investigate -> rca -> design -> [typed plan, prepare] -> debug-implement -> debug-validate -> debug-review -> synthesize -> completed
+  |          |           |       |                |                      |                  |                 |               |
+  |          |           |       |                |                      |                  |                 |               +- the harness opens the PR
+  |          |           |       |                |                      |                  |                 +- critic claim from the review skill
+  |          |           |       |                |                      |                  +- integration suite at the tip
+  |          |           |       |                |                      +- fix in a linked worktree, with tests
+  |          |           |       |                +- the bootstrap records triage, investigate, rca and design
+  |          |           |       +- short fix design
+  |          |           +- full RCA document
+  |          +- systematic investigation
+  +- symptom, urgency, track
 ```
 
-## Phase Details
+## 1. Triage
 
-### 1. Triage Phase
+As on the hotfix track. The track is thorough when the urgency is `medium` or `low`, or when the root cause is not known.
 
-Same as hotfix, but set track to "thorough":
+## 2. Investigate
 
-**Set track and advance to investigate:**
+Use `investigation-checklist.md`. There is no time limit:
+- Use an explore subagent for a complex investigation.
+- Document all findings.
+- Understand the full picture before you propose a fix.
 
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `triage → investigate` guard requirements, then set `track` to `"thorough"` with `update` and call `transition` with `target: "investigate"`.
+## 3. Root cause analysis
 
-### 2. Investigate Phase
+**Design-time constraints first.** Before you select a fix approach, surface a **Constraints** section anchored to `.exarchos/invariants.md` (only when a catalog is registered), with the rules of `@skills/ideate/references/constraint-anchoring.md`. Anchor the "Fix Approach" of the RCA and the fix design against these invariants.
 
-Use `@skills/debug/references/investigation-checklist.md`.
+Write the RCA document with `rca-template.md`. Save it to `docs/rca/YYYY-MM-DD-<issue-slug>.md`.
 
-No time limit. Be thorough:
-- Use Task tool with Explore agent for complex investigation
-- Document all findings
-- Understand the full picture before proposing fix
+## 4. Fix design
 
-### 3. RCA Phase
+Write a short fix approach (two or three paragraphs, not a full design document). Check that it breaks no anchored invariant. Save it to `docs/rca/YYYY-MM-DD-<issue-slug>-fix.md`. Commit the RCA and the fix design on the integration branch.
 
-**Design-time Constraints (first):** The `rca` and `design` phases are this track's design-time surfaces. Before committing to a fix approach, surface a **Constraints** section anchored to `.exarchos/invariants.md` (catalog-registration gated) per `@skills/ideate/references/constraint-anchoring.md` — the same single shared source of truth used by `/ideate`'s Phase 0. Anchor the RCA's "Fix Approach" and the design phase's fix design against these invariants.
+## 5. Typed plan and prepare
 
-Create RCA document using `@skills/debug/references/rca-template.md`.
+Write the typed plan with one fix task and this workflow block:
 
-Save to: `docs/rca/YYYY-MM-DD-<issue-slug>.md`
+```json
+{ "track": "thorough", "symptom": "The parser drops the last line of a file with no newline.", "rcaPath": "docs/rca/2026-11-27-parser-last-line.md", "fixDesignPath": "docs/rca/2026-11-27-parser-last-line-fix.md" }
+```
 
-Update state:
+Get approval for the file, then prepare it as the skill shows. The workflow starts at `debug-implement`.
 
-**Record RCA artifact and advance to design:**
-
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `rca → design` guard requirements, then write the required fields (artifacts.rca) with `update` and call `transition` with `target: "design"`.
-
-### 4. Design Phase
-
-**Design-time Constraints:** Carry forward the Constraints surfaced at the RCA phase (per `@skills/ideate/references/constraint-anchoring.md`, catalog-registration gated). Verify the brief fix approach below does not violate any anchored `.exarchos/invariants.md` invariant before advancing to implement.
-
-Brief fix approach (NOT a full design document).
-
-2-3 paragraphs max in state file:
-
-**Record fix design and advance to implement:**
-
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `design → debug-implement` guard requirements, then write the required fields (artifacts.fixDesign) with `update` and call `transition` with `target: "debug-implement"`.
-
-### 5. Implement Phase
-
-Create worktree and implement with TDD:
+## 6. Fix
 
 ```bash
-# Create worktree
-git branch feature/debug-<issue-slug> main
-git worktree add .worktrees/debug-<issue-slug> feature/debug-<issue-slug>
-cd .worktrees/debug-<issue-slug> && npm install
-
-# Add a focused regression test covering the fix (test-after is fine; confirm it can fail)
+git worktree add .worktrees/<taskId> -b debug/<issue-slug> <baseCommit>
 ```
 
-Update state:
+Write the characterization test and the fix test, then the fix (see the skill). Commit, and land the branch on the integration ref with `git merge`.
 
-**Record worktree and advance to validate:**
+## 7. Review
 
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `debug-implement → debug-validate` guard requirements. Record the worktree with `update`. When the fix is complete, write `implementation.complete: true` with `update`, then call `transition` with `target: "debug-validate"`. The edge reads that field, and it denies until the field is true.
+Run the review skill on the integration tip. It returns one critic claim. Also check:
+- [ ] The fix matches the root cause of the RCA.
+- [ ] The fix matches the fix design.
+- [ ] The regression test fails without the fix.
 
-### 6. Review Phase
+## 8. Settle
 
-Spec review only (not quality review - this is a fix, not new feature).
+Settle one batch with the fix claim and the critic claim. The settle walks `debug-implement`, `debug-validate`, `debug-review` and `synthesize` to `completed`. A critic verdict of `NEEDS_FIXES` leaves the phase at `debug-review`: fix the findings on the integration ref, review the new tip, and settle a critic-only batch on the same capsule.
 
-Run the debug review gate to verify test coverage for the bug fix:
+## 9. Synthesize
 
-```typescript
-exarchos_orchestrate({
-  action: "debug_review_gate",
-  featureId: "<feature-id>",
-  repoRoot: "<path>",
-  baseBranch: "<branch>"
-})
-```
+The workflow is complete in Exarchos. Follow the synthesize skill to push the branch and open the PR with harness tools. Put the RCA path in the PR body:
 
-**On `passed: true`:** Review passed -- tests added and passing.
-**On `passed: false`:** Gaps found -- missing tests or regressions.
-
-Additionally verify:
-- [ ] Fix matches RCA root cause
-- [ ] Fix matches design approach
-
-Update state:
-
-**Advance to synthesize:**
-
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `debug-review → synthesize` guard requirements, then call `transition` with `target: "synthesize"`.
-
-### 7. Synthesize Phase
-
-Commit and push the fix:
-
-```bash
-# Stage, commit, and push
-git add <fixed-files>
-git commit -m "fix: <issue summary>"
-git push -u origin <branch-name>
-```
-
-The coordinator creates the PR and enables auto-merge through its harness, outside governance.
-
-Then update the PR description:
 ```bash
 gh pr edit <number> --body "## Summary
 [Brief description]
@@ -139,32 +88,17 @@ See: docs/rca/YYYY-MM-DD-<issue-slug>.md
 - [test approach]"
 ```
 
-> Or use GitHub MCP `update_pull_request` if available.
+**Human checkpoint:** confirm the merge.
 
-**Human checkpoint:** Confirm merge.
+## Track switching
 
-## Track Switching
+### Hotfix to thorough
 
-### Hotfix -> Thorough
+When the 15-minute time box ends without a clear root cause, tell the user, keep the findings, and continue on this track. No workflow exists yet, so the switch makes no Exarchos call.
 
-When `exarchos_orchestrate({ action: "investigation_timer" })` returns `passed: false` (budget exceeded), switch to thorough track:
+### Thorough to escalate
 
-**Switch to thorough track:**
+If the fix needs architectural changes, stop before prepare and tell the user:
 
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the field shapes, then call `update` to set `track` to `"thorough"` and record the switch reason in `investigation.findings`.
-
-Continue investigation without time constraint.
-
-### Thorough -> Escalate
-
-If fix requires architectural changes:
-
-**Escalate and cancel:**
-
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the field shapes, then record the investigation findings with `update`. Then call `exarchos_workflow({ action: "cancel", featureId, reason })` to end the debug workflow. Use `cancel`, not `transition`: only `cancel` runs the saga compensation, and the debug workflow has no transition into `blocked`.
-
-Output to user:
-> This issue requires architectural changes that exceed bug fix scope.
-> Recommend running `/exarchos:ideate` to design the solution properly.
->
-> Context preserved in: `<state-file>`
+> This issue needs architectural changes that exceed the scope of a bug fix.
+> Run `ideate` to design the solution. The investigation notes are in `<path>`.

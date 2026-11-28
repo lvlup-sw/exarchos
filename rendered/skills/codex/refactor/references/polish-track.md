@@ -1,150 +1,84 @@
-# Polish Track — Detailed Phase Guide
+# Polish Track
 
 ## Purpose
 
-Fast path for small, contained refactors. Single session, minimal ceremony. Orchestrator may write implementation code directly (exception to orchestrator constraints).
+Fast path for small, contained refactors. One session, minimal ceremony. The coordinator can write the code itself.
 
-## Phases
+## Stages
 
 ```
-explore -> brief -> polish-implement -> polish-validate -> polish-update-docs -> completed
-   |         |          |                    |                    |
-   |         |          |                    |                    +-- Update affected documentation
-   |         |          |                    +-- Run tests, verify goals met
-   |         |          +-- Direct implementation (no worktree)
-   |         +-- Capture goals and approach in state
-   +-- Quick scope assessment, confirm polish-appropriate
+explore -> brief -> [prepare] -> polish-implement -> polish-validate -> polish-update-docs -> completed
+   |         |          |              |                    |                    |
+   |         |          |              |                    |                    +-- documentation claim
+   |         |          |              |                    +-- integration suite at the tip
+   |         |          |              +-- one task in a linked worktree
+   |         |          +-- the bootstrap records explore and brief
+   |         +-- brief and typed plan, approved
+   +-- scope assessment: 5 files or fewer, one module
 ```
 
-### 1. Explore Phase
+## 1. Explore
 
-Use `@skills/refactor/references/explore-checklist.md` to assess:
-- Current code structure
-- Files/modules affected (must be <=5 for polish)
-- Test coverage of affected areas
-- Documentation that needs updates
-- Confirm polish is appropriate
+Use `explore-checklist.md`. Confirm that 5 files or fewer change, in one top-level module.
 
-**Initialize workflow:**
-```
-action: "init", featureId: "refactor-<slug>", workflowType: "refactor"
-```
+## 2. Brief and plan
 
-**Set track and scope assessment, then transition to brief:**
+Use `brief-template.md` for the problem, the goals, the approach, the out-of-scope items, the success criteria and the documents to update. Write one task in the typed plan, and the workflow block `{ "track": "polish", "scopeAssessment": "<sentence>" }`. Get approval for the file, then prepare.
 
-Before you call `update` and `transition`, query the required guard shape:
-```
-exarchos_workflow({ action: "describe", playbook: "refactor" })
-```
-Use the returned guard requirements for the `explore → brief` transition. Write the required fields with `update`, then call `transition` with `target: "brief"`.
+## 3. Implement
 
-### 2. Brief Phase
+Work in a linked worktree from the `baseCommit` of the task:
 
-Capture refactor intent and approach in state (not separate document).
-
-**Design-time Constraints (first):** Before committing to an approach, surface a **Constraints** section anchored to `.exarchos/invariants.md` (catalog-registration gated) per `@skills/ideate/references/constraint-anchoring.md` — the same single shared source of truth used by `/ideate`'s Phase 0. See `@skills/refactor/references/brief-template.md`.
-
-Use `@skills/refactor/references/brief-template.md` to structure:
-- Problem statement (2-3 sentences)
-- Specific goals (bulleted list)
-- High-level approach
-- Out of scope items
-- Success criteria
-- Docs to update
-
-**Save brief and advance to polish-implement:**
-
-Call `exarchos_workflow({ action: "describe", playbook: "refactor" })` for the `brief → polish-implement` guard requirements, then write the required fields (brief) with `update` and call `transition` with `target: "polish-implement"`.
-
-### 3. Implement Phase
-
-**Orchestrator may write code directly** (polish track exception).
-
-Constraints:
-- Add/update adequate tests if behavior changes (test-after is fine)
-- Commit after each logical change
-- Stop if scope expands beyond brief
-
-When done, commit and push:
 ```bash
-git add <files>
-git commit -m "refactor: <description>"
-git push -u origin refactor/<brief-name>
+git worktree add .worktrees/<taskId> -b refactor/<slug> <baseCommit>
 ```
 
-**Advance to validation:**
+- Write the characterization tests first.
+- Add or update tests where behavior changes (test-after is correct).
+- Commit after each logical change.
+- Stop when the scope grows past the brief.
 
-Call `exarchos_workflow({ action: "describe", playbook: "refactor" })` for the `polish-implement → polish-validate` guard requirements. When the changes are complete, write `implementation.complete: true` with `update`, then call `transition` with `target: "polish-validate"`. The edge reads that field, and it denies until the field is true.
+Before you land, check the scope against the polish limits:
 
-### 4. Validate Phase
-
-Verify scope hasn't expanded beyond polish limits:
-
-```typescript
-mcp__plugin_exarchos_exarchos__exarchos_orchestrate({
-  action: "check_polish_scope",
-  repoRoot: "<path>"
-})
+```bash
+git diff --name-only <baseCommit>...HEAD
 ```
 
-**On `passed: true`:** Scope OK — stay on polish track.
-**On `passed: false`:** Scope expanded — switch to overhaul track.
+The limits are 5 changed files and 2 top-level directories, and each changed implementation file has a test file. If the diff passes a limit, stop and switch to overhaul (see the skill).
 
-Then run the refactor validation via the static analysis gate:
+Land the branch on the integration ref:
 
-```typescript
-mcp__plugin_exarchos_exarchos__exarchos_orchestrate({
-  action: "check_static_analysis",
-  featureId: "refactor-<slug>",
-  repoRoot: "<path>"
-})
+```bash
+git -C <integration checkout> merge --no-edit refactor/<slug>
 ```
 
-**On `passed: true`:** All static analysis checks pass (lint, typecheck).
-**On `passed: false`:** One or more static analysis checks failed — fix before proceeding.
+## 4. Update the documentation
 
-**Save validation results and advance to polish-update-docs:**
+Use `doc-update-checklist.md`. Commit the documentation on the integration branch, and note the commit.
 
-Call `exarchos_workflow({ action: "describe", playbook: "refactor" })` for the `polish-validate → polish-update-docs` guard requirements, then write the required fields (validation) with `update` and call `transition` with `target: "polish-update-docs"`.
+## 5. Settle
 
-### 5. Update Docs Phase
-
-**Mandatory** - documentation must reflect new architecture.
-
-Use `@skills/refactor/references/doc-update-checklist.md` to update:
-- Architecture docs if structure changed
-- API docs if interfaces changed
-- README if setup/usage changed
-- Inline comments if complex logic moved
-
-If `docsToUpdate` is empty, verify no docs need updating.
-
-**Mark docs updated and complete:**
-
-Call `exarchos_workflow({ action: "describe", playbook: "refactor" })` for the `polish-update-docs → completed` guard requirements, then write the required fields (validation, artifacts) with `update` and call `transition` with `target: "completed"`.
-
-> **Note:** The HSM transitions directly from `polish-update-docs` to `completed`. There is no `synthesize` phase for polish track.
-
-## Auto-Chain
-
-```
-explore -> brief -> polish-implement -> polish-validate -> polish-update-docs -> completed
-           (auto)   (auto)              (auto)             (auto)                (auto)
+```json
+{
+  "featureId": "refactor-<slug>",
+  "capsuleVersion": 1,
+  "batchId": "refactor-<slug>:1",
+  "claims": [ { "taskId": "T-01", "fields": { "worktreePath": "/project/.worktrees/T-01", "branch": "refactor/<slug>" }, "evidence": [] } ],
+  "documents": [ { "stageId": "polish-update-docs", "paths": ["docs/architecture/auth.md"], "head": "<documentation commit>" } ]
+}
 ```
 
-**Next actions:**
-- `AUTO:brief` after explore
-- `AUTO:polish-implement` after brief
-- `AUTO:polish-validate` after polish-implement
-- `AUTO:polish-update-docs` after polish-validate
-- `AUTO:completed` after polish-update-docs
+```bash
+exarchos settle --input settle-request.json --json
+```
 
-## Completion Criteria
+Settlement runs the gates of the task, the integration suite at the tip and the document check. One settle walks the stage path to `completed`. A receipt that is not `settled` takes a correction: fix the cause, and settle a new `batchId` on the same capsule.
 
-- [ ] Scope assessment completed (<=5 files)
-- [ ] Brief goals captured
-- [ ] Implementation complete
-- [ ] All tests pass
-- [ ] Each goal verified
-- [ ] Documentation updated
-- [ ] User confirmed completion
+## Completion criteria
+
+- [ ] Scope assessment completed (5 files or fewer)
+- [ ] Brief approved with the typed plan
+- [ ] Characterization tests written first, and the oracle unchanged
+- [ ] Task landed on the integration ref
+- [ ] Documentation updated and claimed
+- [ ] The settle moved the phase to `completed`

@@ -1,9 +1,9 @@
 ---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. Phases: explore, brief, implement, validate. Existing code only — Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
   author: exarchos
-  version: 1.0.0
+  version: 2.0.0
   mcp-server: exarchos
   category: workflow
   phase-affinity:
@@ -24,7 +24,14 @@ metadata:
 
 ## Overview
 
-Two-track workflow for improving existing code. Polish track for small, contained refactors; overhaul track for architectural changes and migrations. Both tracks emphasize exploration before commitment and mandatory documentation updates.
+Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
+
+The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+
+1. `exarchos prepare` starts the workflow from the approved plan. Its bootstrap records `explore` and `brief`, and the workflow starts at `polish-implement` or `overhaul-delegate`.
+2. `exarchos settle` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to `completed` in one commit.
+
+There is no phase verb.
 
 ## Triggers
 
@@ -34,196 +41,120 @@ Activate this skill when:
 - User mentions "refactor", "restructure", "clean up", "migrate"
 - User asks to "move", "extract", "rename", or "reorganize" code
 
-**Disambiguation:** If the user says "fix" or "clean up" — use `/refactor` when the code *works* but needs structural improvement. Use `/debug` when something is *broken* (error, crash, wrong behavior).
-
-## Workflow Overview
-
-```
-                              /refactor
-                                  |
-                            +-----+-----+
-                            |  Explore  |
-                            +-----+-----+
-                                  |
-                   +--------------+--------------+
-                   |                             |
-              --polish                       (default)
-                   |                             |
-                   v                             v
-          +--------------+              +--------------+
-          |    Polish    |              |   Overhaul   |
-          |    Track     |              |    Track     |
-          +--------------+              +--------------+
-```
-
-## Command Interface
-
-### Start Refactor Workflow
-
-```bash
-# Default: overhaul track
-/refactor "Description of what needs refactoring"
-
-# Fast path: polish track
-/refactor --polish "Small contained refactor description"
-
-# Explore first, then decide track
-/refactor --explore "Unsure of scope, explore first"
-```
-
-### Mid-Workflow Commands
-
-```bash
-# Switch from polish to overhaul (during explore/brief)
-/refactor --switch-overhaul
-
-# Resume after context compaction
-/rehydrate
-```
-
-## Track Comparison
-
-| Aspect | Polish | Overhaul |
-|--------|--------|----------|
-| Scope | <=5 files, single concern | No limit |
-| Worktree | No (direct) | Yes (isolated) |
-| Delegation | No | Yes (full workflow) |
-| Documentation | Mandatory update phase | Mandatory update phase |
-| Human Checkpoints | 0 | 1 (merge) |
-
-## When to use refactor vs debug
+**Disambiguation:** use `/refactor` when the code *works* but needs structural improvement. Use `/debug` when something is *broken* (error, crash, wrong behavior).
 
 | Signal | Use /refactor | Use /debug |
 |--------|--------------|-----------|
-| Code works but is messy/complex | Yes | No |
+| Code works but is messy or complex | Yes | No |
 | Something is broken or wrong | No | Yes |
 | "This should be reorganized" | Yes | No |
 | Users report a bug or regression | No | Yes |
-| Performance degradation | Switch to /refactor if structural | Start with /debug (investigate) |
 | SOLID violations in working code | Yes | No |
-| Error in production logs | No | Yes |
 
-**Rule of thumb:** if there is _dissatisfaction_ with working code (hard to read, violates SOLID, duplicated logic), use `/refactor`. If there is a _symptom_ (something that should work but doesn't), use `/debug`.
+## Step 1: Explore and select the track
 
-## Characterization Testing (Both Tracks)
+Use `references/explore-checklist.md` to list the files and modules that change, the test coverage of the affected area and the documentation to update. Then select the track with this rule:
 
-Before modifying any existing code behavior, capture current behavior as characterization tests. This is a mandatory pre-step for both tracks:
+| Measure | Polish | Overhaul |
+|---------|--------|----------|
+| Files affected | 5 or fewer | More than 5 |
+| Top-level modules affected | 1 | More than 1 |
 
-1. **Before changes:** Write tests that document what the code **currently does** (not what it should do). Exercise the code through the most appropriate observable seam (API, CLI, integration boundary, or function) with representative inputs and assert on actual outputs/effects.
-2. **During changes:** Any characterization test failure means behavior changed. Evaluate: intentional or accidental?
-3. **After changes:** Document which characterization test failures were expected. Remaining characterization tests become regression tests.
+Any overhaul measure selects overhaul. The user can force a track with `--polish` or `--overhaul`. Write the result as one sentence, the **scope assessment**, for example "Four files in src/auth, no public API change."
 
-This aligns with Michael Feathers' approach in *Working Effectively with Legacy Code* — understand behavior before changing it.
+| Aspect | Polish | Overhaul |
+|--------|--------|----------|
+| Scope | 5 files or fewer, one concern | No limit |
+| Tasks | One task, done in the session | A task graph, dispatched to workers |
+| Review | Integration suite only | Integration suite and one critic review |
+| Documentation | Documentation claim | Documentation claim |
+| Synthesis | None: the workflow completes after the documentation | Synthesis boundary, then a PR |
 
-### Oracle-integrity gate (Both Tracks)
+## Step 2: Write the brief and the typed plan
 
-The characterization tests are your **oracle** — the safety net that tells you whether behavior changed. That net only holds if you do not edit the oracle mid-refactor. Before completing the refactor, inspect the test diff:
+The brief is the design record at `docs/specs/YYYY-MM-DD-refactor-<slug>.md`. Structure its Design & Rationale with `references/brief-template.md`, and write its plan with `@skills/plan/references/spec-template.md`:
+
+- **Polish:** one task, at `thin` depth.
+- **Overhaul:** a task graph at `standard` depth. Use the plan skill to decompose and critique it: [Invoke the exarchos:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
+
+Add the workflow block:
+
+```json
+{ "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
+```
+
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in `@skills/ideate/references/constraint-anchoring.md`. Load `.exarchos/invariants.md` (the `cost-of-load: always-load` entries). When no catalog is registered under `.exarchos.yml: invariants.catalogs`, surface no Constraints section.
+
+Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
+
+## Step 3: Characterization tests (both tracks)
+
+Before you change any behavior, capture the current behavior as characterization tests:
+
+1. **Before the change:** write tests that document what the code **does now**, not what it should do. Use the most suitable observable seam (API, CLI, integration boundary or function).
+2. **During the change:** each characterization failure means that behavior changed. Decide: intended or accidental?
+3. **After the change:** record which failures were expected. The other characterization tests become regression tests.
+
+### Oracle integrity
+
+The characterization tests are the oracle. Before you settle, read the test diff:
 
 ```bash
 git diff -- tests/
 ```
 
-The test oracle may be **ADDED to** during a refactor (new characterization tests, new cases), but an existing characterization assertion must **never be silently modified**. A silently-edited oracle invalidates the safety net: the test now passes against the *changed* behavior, hiding the very regression characterization was meant to catch. If a characterization assertion genuinely must change, that is a behavior change — call it out explicitly and justify it, do not fold it into the refactor diff unremarked.
+A refactor can **add** tests. It must **never silently change** an existing characterization assertion: an edited oracle passes against the changed behavior and hides the regression that it was written to catch. If an assertion must change, that is a behavior change. State it and give the reason.
 
-## Design-time Constraints (Both Tracks)
+## Step 4: Prepare
 
-At the **brief phase**, *before* committing to an approach, surface a **Constraints** section anchored to the architectural invariants relevant to the refactor. This is the refactor design-time equivalent of `/ideate`'s Phase 0 and uses the **same single shared source of truth** for the selection rules: see `@skills/ideate/references/constraint-anchoring.md`. Load `.exarchos/invariants.md` (`cost-of-load: always-load` entries) and emit the Constraints section. **Catalog-registration gated:** when no catalog is registered under `.exarchos.yml: invariants.catalogs`, surface no Constraints section and proceed directly. See `@skills/refactor/references/brief-template.md` for the brief-phase placement.
-
-## Polish Track
-
-Fast path for small, contained refactors (<=5 files, single concern). Orchestrator may write code directly (exception to orchestrator constraints). No worktree, no delegation.
-
-HSM phases: `explore` → `brief` → `polish-implement` → `polish-validate` → `polish-update-docs` → `completed`
-
-For detailed phase instructions, state management, and auto-chain behavior, see `@skills/refactor/references/polish-track.md`.
-
-## Overhaul Track
-
-Rigorous path for architectural changes, migrations, and multi-file restructuring. Uses full delegation model with worktree isolation.
-
-HSM phases: `explore` → `brief` → `overhaul-plan` → `overhaul-plan-review` → `overhaul-delegate` → `overhaul-review` → `overhaul-update-docs` → `synthesize` → `completed`
-
-For detailed phase instructions, skill invocations, and auto-chain behavior, see `@skills/refactor/references/overhaul-track.md`.
-
-## State Management
-
-Initialize refactor workflow:
-```
-action: "init", featureId: "refactor-<slug>", workflowType: "refactor"
+```json
+{
+  "featureId": "refactor-<slug>",
+  "repoRoot": "/project",
+  "intent": {
+    "mode": "bootstrap", "workflowType": "refactor", "baseRef": "main",
+    "designDepth": "thin", "designRef": "docs/specs/2026-11-27-refactor-<slug>.md",
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+  }
+}
 ```
 
-Use `describe` to discover the full state schema at runtime: `exarchos_workflow({ action: "describe", actions: ["init"] })`.
-
-### Phase Transitions and Guards
-
-> **Sequential traversal required.** Every phase MUST be traversed in order — you cannot skip phases, even if you have all the data for a later phase ready. For example, `explore` must transition to `brief` before `overhaul-plan` — attempting `explore` → `overhaul-plan` directly will be rejected by the HSM. From `brief` you must go to `polish-implement` or `overhaul-plan`, not directly to `completed`. Each transition requires its guard to be satisfied: write the guard prerequisite with `update`, then change the phase with `transition`. See `@skills/refactor/references/polish-track.md` or `@skills/refactor/references/overhaul-track.md` for the exact tool call at each step.
-
-Every phase transition has a guard that must be satisfied. Before transitioning, consult `@skills/checkpoint/references/phase-transitions.md` for the exact prerequisite for each guard.
-
-The pattern for every transition is two calls. `update` writes the guard prerequisite, and `transition` moves the workflow to the target phase. `update` rejects a `phase` key, and `transition` takes no `updates`:
-
-```text
-action: "update", featureId: "<id>", updates: { <guard prerequisite fields> }
-action: "transition", featureId: "<id>", target: "<next phase>"
+```bash
+exarchos prepare --input prepare-request.json --json
 ```
 
-### Schema Discovery
+The receipt holds the capsule. `graph.stages` lists the stage path of the track. The refusal table of `@skills/delegate/SKILL.md` applies.
 
-Use `exarchos_workflow({ action: "describe", actions: ["update", "init"] })` for
-parameter schemas and `exarchos_workflow({ action: "describe", playbook: "refactor" })`
-for phase transitions, guards, and playbook guidance.
+## Step 5: Do the work
 
-### Decision Runbooks
+- **Polish:** follow `references/polish-track.md`. One task in a linked worktree, then the documentation update, then one settle.
+- **Overhaul:** follow `references/overhaul-track.md`. The delegate skill dispatches the task graph and settles it with the critic claim and the documentation claim: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
 
-For track-selection criteria at the explore phase, query the decision runbook:
-`exarchos_orchestrate({ action: "runbook", id: "scope-decision" })`
+Use `references/doc-update-checklist.md` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 
-This runbook provides structured criteria for choosing between polish and overhaul tracks based on file count, structural impact, and PR scope.
+```json
+"documents": [ { "stageId": "polish-update-docs", "paths": ["docs/architecture/auth.md"], "head": "<commit sha>" } ]
+```
 
-## Track Switching
+Settlement checks that each path is in the tree of that commit. List at least one path: an updated document, or the document that you checked when no update is necessary.
 
-If scope expands beyond polish limits during explore or brief phase, use `mcp__exarchos__exarchos_workflow` with `action: "update"` to set `track` to "overhaul" and update `explore.scopeAssessment.recommendedTrack`.
+## Step 6: Finish
 
-**Scope thresholds:** If >5 files affected OR changes cross module boundaries -> recommend overhaul track.
+- **Polish:** the settle walks `polish-implement`, `polish-validate` and `polish-update-docs` to `completed`. Push the integration branch with git.
+- **Overhaul:** the settle walks `overhaul-delegate`, `overhaul-review`, `overhaul-update-docs` and `synthesize` to `completed`. Open the PR with harness tools: [Invoke the exarchos:synthesize skill with args: refactor-<slug>]
 
-**Indicators to switch:**
-- More than 5 files affected
-- Multiple concerns identified
-- Cross-module changes needed
-- Test coverage gaps require new tests
+## Track switching
 
-Output: "Scope expanded beyond polish limits. Switching to overhaul track."
+If the scope grows past the polish limits before prepare, select overhaul and write the plan again. After prepare, the track is a term of the capsule. If a polish task grows past 5 files or more than 2 top-level directories, stop. Do not settle it. Write an overhaul plan, get approval for it, and start a new workflow with a new feature ID. The polish stream stays inert.
 
-## Integration Points
+## Anti-patterns
 
-**CRITICAL:** All skill invocations MUST use explicit `Skill()` tool calls:
-
-| Skill | Invocation | Usage |
-|-------|------------|-------|
-| `/plan` | `[Invoke the exarchos:plan skill with args: --refactor <state-file>]` | Task extraction from brief |
-| `/delegate` | `[Invoke the exarchos:delegate skill with args: <state-file>]` | Subagent dispatch for TDD |
-| `/review` | `[Invoke the exarchos:review skill with args: <state-file>]` | Quality review |
-| `/synthesize` | `[Invoke the exarchos:synthesize skill with args: <feature>]` | PR creation |
-
-## Anti-Patterns
-
-| Don't | Do Instead |
-|-------|------------|
-| Skip exploration | Always assess scope first (see `references/explore-checklist.md`) |
-| Use polish for large changes | Switch to overhaul when scope expands |
-| Skip doc updates | Documentation is mandatory (see `references/doc-update-checklist.md`) |
-| Add features during refactor | Scope creep - stick to brief goals |
-| Skip tests because "just moving code" | Refactors need test verification |
-| Create design document for polish | Use brief in state file instead |
-| Work in main for overhaul | Use worktree isolation |
-
-## Exarchos Integration
-
-When Exarchos MCP tools are available, emit events throughout the refactor workflow:
-
-1. **At workflow start (explore):** `mcp__exarchos__exarchos_event` with `action: "append"` → `workflow.started` with workflowType "refactor"
-2. **On track selection:** Auto-emitted by `exarchos_workflow` `transition` — emits `workflow.transition` with selected track (polish/overhaul)
-3. **On each phase transition:** Auto-emitted by `exarchos_workflow` `transition` — emits `workflow.transition` with from/to/trigger/featureId
-4. **Overhaul track stacking:** Handled by `/delegate` (subagents use `git commit` + `git push` per implementer prompt)
-5. **Polish track commit:** Single `git commit -m "refactor: <description>"` + `git push` — no multi-branch stacking needed
-6. **On complete:** Auto-emitted by `exarchos_workflow` `transition` to the terminal state — emits `workflow.transition` to "completed"
+| Do not | Do instead |
+|--------|------------|
+| Skip exploration | Assess the scope first (`references/explore-checklist.md`) |
+| Use polish for large changes | Select overhaul when the scope grows |
+| Skip the documentation update | The documentation claim is a stage of both tracks |
+| Add features during a refactor | Stay inside the goals of the brief |
+| Skip tests because "it only moves code" | A refactor needs test verification |
+| Work in the checkout that prepare read | Work in a linked worktree |
+| Edit workflow state or move the phase by hand | Settle again. Only prepare and settle write workflow state |

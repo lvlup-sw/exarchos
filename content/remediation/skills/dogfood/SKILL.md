@@ -1,9 +1,9 @@
 ---
 name: dogfood
-description: "Review failed Exarchos MCP tool calls from the current session, diagnose root causes, and categorize into code bug, documentation issue, or user error. Use when the user says 'dogfood', 'review failures', 'what went wrong', 'triage errors', or runs /dogfood. Scopes exclusively to Exarchos tools (exarchos_workflow, exarchos_event, exarchos_orchestrate, exarchos_view, exarchos_sync). Do NOT use for debugging application code or non-Exarchos tool failures."
+description: "Review failed Exarchos CLI calls from the current session, diagnose root causes, and categorize each into code bug, documentation issue, or user error. Use when the user says 'dogfood', 'review failures', 'what went wrong', 'triage errors', or runs /dogfood. Scopes to the Exarchos workflow verbs (exarchos prepare, exarchos settle) and the reads beside them (exarchos describe, exarchos capsule, exarchos export, exarchos doctor). Do NOT use for debugging application code or non-Exarchos tool failures."
 metadata:
   author: exarchos
-  version: 2.1.0
+  version: 3.0.0
   mcp-server: exarchos
   category: utility
 ---
@@ -12,22 +12,21 @@ metadata:
 
 ## VCS Provider
 
-This skill makes no VCS provider call through Exarchos.
-It drafts issues, and the coordinator files each approved issue through its harness, outside governance.
+This skill makes no VCS provider call through Exarchos. It drafts issues, and the coordinator files each approved issue through its harness, outside governance.
 
 ## Overview
 
-Retrospective analysis of Exarchos MCP tool usage. Uses the MCP server's own self-service capabilities as the primary diagnostic instrument — describe APIs, views, playbooks, and runbooks turned inward to diagnose failures.
+Retrospective analysis of the Exarchos calls of a session. A workflow makes two Exarchos calls, `{{EXARCHOS_CLI}} prepare` and `{{EXARCHOS_CLI}} settle`, so a failure is a refusal of one of them, a receipt that the agent misread, or a read that failed. The skill uses the read commands of the CLI as its diagnostic instruments:
 
-This is the in-runtime, event-sourced counterpart to the older transcript-only triage: agents file friction reports in real time via `exarchos_workflow feedback`, which land on the shared `meta/feedback` stream. Dogfood reads that stream as a first-class input (Step 1h) — each `feedback.recorded` event is an agent-surfaced friction signal already captured at the moment it hurt, not reconstructed after the fact.
+| Command | What it shows |
+|---------|---------------|
+| `{{EXARCHOS_CLI}} describe -f <featureId> --json` | The stored workflow: phase, tasks, artifacts, recent events |
+| `{{EXARCHOS_CLI}} capsule --stream-id <id> --capsule-version <n>` | The pinned task contexts and terms of a capsule |
+| `{{EXARCHOS_CLI}} export -f <featureId>` | A replayable bundle: every event, the folded state and the artifacts |
+| `{{EXARCHOS_CLI}} prepare --help`, `{{EXARCHOS_CLI}} settle --help` | Every flag of the two verbs with its description |
+| `{{EXARCHOS_CLI}} doctor` | The install, the config, the runtime and the invariant catalog |
 
-Three distinct failure modes require different fixes — code changes, documentation updates, or skill instruction improvements. Mixing them wastes effort.
-
-### Platform-Agnosticity
-
-Per `docs/designs/archive/2026-03-09-platform-agnosticity.md`: the MCP server is the self-sufficient, platform-agnostic core. The debug trace relies entirely on MCP tools — not conversation introspection — so it works for any MCP client. Conversation scanning is supplementary.
-
-**Diagnostic self-service tools:** `describe(topology)` for HSM verification, `describe(playbook)` for adherence checks, `describe(eventTypes, emissionGuide)` for event schema/catalog comparison, `describe(actions)` for schema/gate metadata, `runbook(phase)` for step conformance, `pipeline`/`convergence`/`telemetry` views for health metrics.
+Three failure modes need three different fixes: code changes, documentation updates, or better agent behavior. Do not mix them.
 
 ## Triggers
 
@@ -35,166 +34,98 @@ Activate this skill when:
 - User runs `/dogfood` or `dogfood`
 - User asks "what went wrong this session" or "review the failures"
 - User wants to triage errors from a workflow run
-- End of a workflow session to capture learnings
+- End of a workflow session, to capture learnings
 
 ## Process
 
-### Step 1: Debug Trace via MCP Self-Service
+### Step 1: Collect the failed calls
 
-Query the MCP server's own self-service capabilities to build a ground-truth diagnostic picture. This is the primary investigation method — it uses the same tools any MCP client has access to.
+Review the session for Exarchos CLI calls. A failure signal is:
+- an exit code of `1` (invalid input), `2` (refusal) or `3` (uncaught failure)
+- `success: false` in a `--json` envelope, with `error.code` and `error.message`
+- a settle receipt whose `outcome` is not `settled` or `accepted-with-rationale`, when the agent did not expect it
+- a `phaseMove.kind` of `stayed` or `not-decided`
+- a retry sequence, or a call that succeeded after a retry
 
-#### 1a. Identify Active Workflows
+Group a retry sequence as one finding.
 
-Use `exarchos_view` with `action: "pipeline"` to get an aggregated view of active workflows with their phases and task counts. The view is **repo-scoped by default** (the caller's repo only); when the response reports `unscopedTotal` greater than `page.total`, workflows in other repos are hidden — re-query with `scope: "all"` to inspect the full cross-repo inventory.
+### Step 2: Read the stored record
 
-If `$ARGUMENTS` specifies a workflow or feature ID, scope to that workflow. Otherwise, inspect all non-terminal workflows.
+For each workflow in scope (the `$ARGUMENTS` feature ID, or the workflows of the session):
 
-#### 1b. Inspect Workflow State and Topology
+1. Read the workflow with `{{EXARCHOS_CLI}} describe -f <featureId> --json`. Check `workflowExists` first.
+2. For a settle failure, read the capsule that the batch named with `{{EXARCHOS_CLI}} capsule`. Compare the claims with `contracts.taskResults`, the critic claim with the `critic` stage, and the documentation claims with the `document` stages.
+3. For a sequence question, write the bundle with `{{EXARCHOS_CLI}} export` and read `events.jsonl`: the `workflow.prepared`, `execution.settled` and `workflow.transition` rows, in order.
+4. Run `{{EXARCHOS_CLI}} doctor` when the failure points at the install, the config or the catalog.
 
-For each relevant workflow:
+### Step 3: Read the friction reports
 
-1. **Read state** — `exarchos_workflow get` to retrieve current phase, tasks, reviews, gate results.
-2. **Read topology** — `exarchos_workflow describe(topology: "<workflowType>")` to get the HSM definition. Compare the agent's phase transition attempts against valid transitions. Invalid transition attempts = documentation issue (skill prescribed wrong path) or user error.
-3. **Check guard prerequisites** — For `workflow.guard-failed` events, look up the guard in the topology to understand unmet preconditions.
+Agents file friction reports with `{{EXARCHOS_CLI}} feedback`, at the moment a call hurts. Each report is a `feedback.recorded` event in the local event store, on its own feedback stream. Collect the feedback calls of the session from the transcript. Treat each report as a pre-seeded finding: its message is the account of the agent, and its session context names the workflow, the command and the error code. Merge a report and its trace evidence into one finding.
 
-#### 1c. Playbook Adherence Check
+### Step 4: Diagnose each failure
 
-Use `exarchos_workflow describe(playbook: "<workflowType>")` to retrieve phase playbooks. For each phase executed, compare playbook's `tools`, `events`, `transitionCriteria`, `guardPrerequisites`, `humanCheckpoint`, and `compactGuidance` against what the agent actually did and what skill docs prescribe.
+For each failure, record:
 
-**Playbook violations are diagnostic gold:**
-- Agent deviated and skill docs told it to → **documentation issue** (skill contradicts playbook)
-- Agent deviated and skill docs agree with playbook → **user error**
-- Playbook is wrong (prescribes invalid tools/events) → **code bug**
+1. **What was attempted:** the command, the request file and the intent
+2. **What went wrong:** the error code and message, or the receipt fields
+3. **Stored evidence:** what describe, capsule or export showed
+4. **Authoritative reference:** the `--help` text, the capsule term or the skill text that gives the correct shape
+5. **Root cause:** use `references/root-cause-patterns.md`
+6. **Fix category:** code, docs or user behavior
 
-#### 1d. Event Log Analysis
+Mark a discrepancy that only the stored record shows as a **trace-only finding**.
 
-Use `exarchos_event query(stream)` on the workflow's event stream. Look for:
+### Step 5: Categorize into buckets
 
-- **Rejected events** — absent from log despite agent attempts (corroborate with conversation errors)
-- **Missing events** — compare against playbook `events` field and `exarchos_event describe(emissionGuide: true)`. Missing model-emitted events = documentation gap or user error.
-- **Sequence anomalies** — wrong order, duplicates, or timeline gaps
-- **Schema mismatches** — use `describe(eventTypes: [...])` to get authoritative JSON Schema. Compare actual payloads against schema for semantically wrong fields.
+Assign each failure to exactly one bucket.
 
-#### 1e. Orchestrate Action and Gate Analysis
+#### Bucket 1: Code bug
 
-1. **Schema verification** — `exarchos_orchestrate describe(actions: [...])` for authoritative schemas. Compare agent's parameters against schema to detect stale skill docs or improvisation.
-2. **Gate metadata** — Describe output includes `{ blocking, dimension, autoEmits }`. Check: did the agent treat blocking/non-blocking correctly? Did expected auto-emissions fire?
-3. **Gate convergence** — `exarchos_view convergence` for per-dimension (D1-D5) pass rates. Low convergence suggests systemic gate issues.
+The CLI, prepare, settle or the event store has a defect.
 
-#### 1f. Runbook Conformance Check
+**Signals:** a refusal of a request that matches `--help` and the capsule; a settle verdict that contradicts the stored evidence; a retry with identical input that succeeds (a race); a receipt field that disagrees with the stored rows.
 
-Use `exarchos_orchestrate runbook(phase)` to retrieve relevant runbooks. Check: step ordering, decision branch correctness (steps with `decide` fields), `onFail` directive adherence (`stop`/`continue`/`retry`), and `templateVars` completeness.
+**Action:** draft a bug issue with the reproduction steps, the expected and actual result, and a suggested fix.
 
-#### 1g. Telemetry Review
+#### Bucket 2: Documentation issue
 
-Use `exarchos_view telemetry` for per-tool performance. Flag: high error rates (systemic issues), high invocation counts (retry loops), and tools never invoked that the playbook prescribes.
+The skill text is wrong, incomplete or out of date.
 
-#### 1h. Friction Back-Channel (`feedback.recorded`)
+**Signals:** a skill example that does not match `--help`; a skill that names a refusal code or a receipt field that does not exist; a recovery step that the receipt contradicts; a request shape found only by retries.
 
-Use `exarchos_event query(stream: "meta/feedback")` to read recent friction reports filed via `exarchos_workflow feedback`. These are **agent-surfaced findings captured in real time** — an agent hit a painful affordance and flagged it during the failing call instead of retrying silently. Treat each report as a pre-seeded finding:
+**Action:** draft a docs issue with the file and line, the discrepancy, and the correct text.
 
-- **`message`** — the agent's own account of the friction. Carry it into Step 3 as the "what went wrong" rather than reconstructing it from the transcript.
-- **`sessionContext`** (`workflow` / `action` / `errorCode`) — correlate the report to the workflow + action it occurred in. Cross-reference with the event log (1d) and telemetry (1g) for corroborating server-side evidence.
-- **`upstreamDelivered`** — `false` despite a configured `configuredEndpoint` is itself a finding (federation hop failing).
+#### Bucket 3: User error
 
-Each report still passes through Step 4 categorization (code / docs / user). A `feedback.recorded` event with no matching server-side defect is not automatically dismissed — the agent's friction is signal even when the call eventually succeeded (see the successful-after-retry anti-pattern). De-duplicate reports against findings already surfaced by the debug trace so a back-channel report and its trace evidence merge into one finding, not two.
+The agent misused a command in a way that the skill text and `--help` both describe correctly.
 
-### Step 2: Scan Session for Failed Tool Calls
+**Signals:** a request that breaks a documented rule; a correction under the same `batchId`; a claim for a task that the capsule does not hold; work in the checkout that prepare read.
 
-Supplement the debug trace with client-side context — review conversation for failed Exarchos tool calls.
+**Action:** note it for a skill improvement if it recurs.
 
-**Note:** Platform-dependent step (requires conversation history). Skip on platforms without introspection; the debug trace is self-sufficient.
+### Step 6: Generate the report
 
-**Target tools:** `exarchos_workflow`, `exarchos_event`, `exarchos_orchestrate`, `exarchos_view`, `exarchos_sync`
+Write the report with `references/report-template.md`. Include the counts of each bucket, the trace summary, each failure with its diagnosis, the trace-only findings and the issue drafts.
 
-**Error signals:** `INVALID_INPUT`, `VALIDATION_ERROR`, `BATCH_APPEND_FAILED`, Zod failures (`invalid_type`, `invalid_enum_value`, `unrecognized_keys`), `ENOENT`, `CLAIM_FAILED`, `SEQUENCE_CONFLICT`, CAS exhaustion, retry sequences, successful-after-retry calls.
+### Step 7: Offer to file issues
 
-### Step 3: Diagnose Each Failure
-
-Merge debug trace and conversation scan findings. For each failure document:
-
-1. **What was attempted** — action, parameters, intent
-2. **What went wrong** — error message and validation path
-3. **Server-side evidence** — event log, state, describe output, views
-4. **Authoritative reference** — the self-service query providing ground truth (playbook, topology, schema, runbook)
-5. **Root cause** — per `references/root-cause-patterns.md`
-6. **Fix category** — code, docs, or user behavior
-
-Flag discrepancies only visible via server-side inspection as **trace-only findings**.
-
-### Step 4: Categorize into Buckets
-
-Assign each failure to exactly one root cause bucket:
-
-#### Bucket 1: Code Bug
-The MCP server, event store, or workflow engine has a defect.
-
-**Signals:** Schema rejects valid input (confirmed via `describe`), CAS failures with no concurrent writers, gate over-enforcement, identical-parameter retry succeeds (race condition), state corruption, topology/engine mismatch, auto-emission failure.
-
-**Action:** File bug issue with reproduction steps, expected vs actual, and suggested fix.
-
-#### Bucket 2: Documentation Issue
-Skill docs are wrong, incomplete, or out of sync with the MCP server's self-service output.
-
-**Signals:** Skill payload doesn't match `describe` schema, skill/playbook divergence, skill documents nonexistent topology paths, missing event types (compare emission guide), retry-based field discovery, runbook/skill contradictions, compactGuidance drift.
-
-**Action:** File docs issue with file:line, the discrepancy, and correct information from `describe` output.
-
-#### Bucket 3: User Error
-The agent misused a tool in a way both docs and `describe` output correctly describe.
-
-**Signals:** Format mismatch (confirmed by `describe` + docs agreement), invalid sequence (topology confirms), missing context both skill and playbook prescribe, runbook deviation without justification.
-
-**Action:** Note for skill improvement if errors are frequent.
-
-### Step 5: Generate Report
-
-Produce the report using the template from `references/report-template.md`. Include:
-- Summary counts per bucket
-- Debug trace summary (workflows inspected, events reviewed, describe queries issued, views consulted)
-- Each failure with full diagnosis (including authoritative self-service references)
-- Trace-only findings section (issues only visible via server-side inspection)
-- Playbook/runbook adherence summary
-- Actionable next steps (draft issue bodies for bugs/docs issues)
-
-### Step 6: Offer to File Issues
-
-For findings in the **Code Bug** and **Documentation Issue** buckets, offer to file issues. Present each draft from the report first: its title (`<type>: <summary>`), its body and its labels.
-
-Only file issues with user confirmation. After the user confirms a draft, the coordinator files the issue through its harness, outside governance.
+For the **Code Bug** and **Documentation Issue** findings, offer to file issues. Show each draft first: its title (`<type>: <summary>`), its body and its labels. File an issue only after the user confirms it. The coordinator files it through its harness, outside governance.
 
 ## Required Output Format
 
 ```json
 {
   "session_summary": {
-    "total_tool_calls": 0,
-    "failed_tool_calls": 0,
+    "total_exarchos_calls": 0,
+    "failed_exarchos_calls": 0,
     "failure_rate": "0%",
-    "debug_trace": {
+    "trace": {
       "workflows_inspected": 0,
       "events_reviewed": 0,
-      "describe_queries": 0,
-      "views_consulted": [],
+      "capsules_read": 0,
       "feedback_reports_reviewed": 0,
       "trace_only_findings": 0
     }
-  },
-  "playbook_adherence": {
-    "phases_checked": 0,
-    "violations": [
-      {
-        "phase": "delegate",
-        "field": "events",
-        "expected": "team.spawned, team.task.assigned",
-        "actual": "none emitted",
-        "bucket": "documentation_issue"
-      }
-    ]
-  },
-  "runbook_conformance": {
-    "runbooks_checked": 0,
-    "deviations": []
   },
   "buckets": {
     "code_bug": [],
@@ -205,45 +136,28 @@ Only file issues with user confirmation. After the user confirms a draft, the co
     {
       "id": 1,
       "bucket": "code_bug | documentation_issue | user_error",
-      "tool": "exarchos_workflow",
-      "action": "update",
+      "command": "exarchos settle",
       "error": "INVALID_INPUT: ...",
-      "root_cause": "Schema rejects null branch on pending tasks",
-      "trace_evidence": "describe(actions: ['update']) shows branch as required string; event log confirms no task.updated event",
-      "authoritative_ref": "exarchos_workflow describe(actions: ['update']) → TaskSchema",
+      "root_cause": "The skill example puts reason on a completed claim",
+      "trace_evidence": "exarchos settle --help says a completed claim carries no reason",
+      "authoritative_ref": "exarchos settle --help",
       "severity": "HIGH | MEDIUM | LOW",
-      "suggested_fix": "Accept nullable branch in TaskSchema",
-      "issue_draft": {
-        "title": "bug: workflow task schema rejects null branch",
-        "labels": ["bug"],
-        "body": "..."
-      }
+      "suggested_fix": "Remove reason from the completed claim example",
+      "issue_draft": { "title": "docs: completed claim example carries a reason", "labels": ["documentation"], "body": "..." }
     }
   ],
-  "trace_only_findings": [
-    {
-      "id": "T1",
-      "description": "State drift: agent assumed phase was 'delegate' but server shows 'plan'",
-      "evidence": "exarchos_workflow get shows phase=plan; topology confirms plan→delegate requires planReviewComplete guard",
-      "authoritative_ref": "exarchos_workflow describe(topology: 'feature') → guards",
-      "bucket": "documentation_issue",
-      "suggested_fix": "Skill should instruct agent to verify phase via get before proceeding"
-    }
-  ]
+  "trace_only_findings": []
 }
 ```
 
 ## Anti-Patterns
 
-| Don't | Do Instead |
-|-------|------------|
-| Skip the debug trace and only scan conversation | Always query MCP self-service tools first — conversation scan is supplementary |
-| Guess what the schema expects | Use `describe` to get authoritative schemas — they are the source of truth |
-| Assess playbook adherence from memory | Query `describe(playbook)` to get the actual prescribed tools, events, and criteria |
-| Assume the topology without checking | Query `describe(topology)` to get valid transitions, guards, and effects |
-| Blame the user when skill docs contradict the playbook | If skill docs diverge from playbook/describe output, it's a documentation issue |
-| File duplicate issues | Check existing open/closed issues before drafting |
-| Categorize retries as separate failures | Group retry sequences as a single finding |
-| Ignore successful-after-retry calls | These reveal friction even though they eventually worked |
-| Include non-Exarchos failures | Scope strictly to the 5 Exarchos tools — other MCP failures are out of scope |
-| Report conversation-only findings without trace corroboration | Cross-reference every finding with server-side state when possible |
+| Do not | Do instead |
+|--------|------------|
+| Guess the request shape | Read `--help` and the capsule terms |
+| Diagnose from the transcript only | Read the stored record with describe, capsule and export |
+| Blame the user when the skill text is wrong | A skill that contradicts `--help` or the receipt is a documentation issue |
+| File duplicate issues | Check the open and closed issues before you draft |
+| Count retries as separate failures | Group a retry sequence as one finding |
+| Ignore a call that succeeded after a retry | It shows friction, also when it worked |
+| Include non-Exarchos failures | Scope to the Exarchos CLI |

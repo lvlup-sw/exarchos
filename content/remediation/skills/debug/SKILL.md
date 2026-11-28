@@ -1,9 +1,9 @@
 ---
 name: debug
-description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 'investigate issue', 'something is broken', or /debug. Hotfix track for quick fixes, thorough track for root cause analysis. Do NOT use for feature development or refactoring. Do NOT escalate to /ideate unless the fix requires architectural redesign."
+description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 'investigate issue', 'something is broken', or /debug. Hotfix track for quick fixes, thorough track for root cause analysis. The skill selects the track, investigates and writes the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Do NOT use for feature development or refactoring. Do NOT escalate to /ideate unless the fix requires architectural redesign."
 metadata:
   author: exarchos
-  version: 1.0.0
+  version: 2.0.0
   mcp-server: exarchos
   category: workflow
   phase-affinity:
@@ -23,7 +23,14 @@ metadata:
 
 ## Overview
 
-Investigation-first workflow for debugging and regression fixes. Provides two tracks based on urgency: hotfix (fast, minimal ceremony) and thorough (rigorous, full RCA documentation).
+Investigation-first workflow for bugs and regressions. It has two tracks: **hotfix** (fast, minimal ceremony) and **thorough** (full root cause analysis).
+
+The triage, the investigation, the root cause analysis and the fix design are harness work before the first Exarchos call. The skill then writes a typed plan whose workflow block records the track and the facts of those phases, and it makes two Exarchos calls:
+
+1. `{{EXARCHOS_CLI}} prepare` starts the workflow from the approved plan. Its bootstrap records the triage, investigation and design phases, and the workflow starts at the implement step of the track.
+2. `{{EXARCHOS_CLI}} settle` judges the fix claim, runs the integration suite at the integration tip, judges the critic claim on the thorough track, and walks the workflow to `completed` in one commit.
+
+There is no phase verb. If the investigation ends before a fix (no fix is necessary, or the fix needs a redesign), no workflow starts, so there is nothing to cancel.
 
 ## Triggers
 
@@ -33,232 +40,180 @@ Activate this skill when:
 - User needs to investigate an error
 - User says "fix this bug" or similar
 
-**Disambiguation:** If the user says "fix" or "clean up" — use `debug` when something is *broken* (error, crash, wrong behavior). Use `refactor` when the code *works* but needs structural improvement.
-
-## Workflow Overview
-
-```
-                              debug
-                                 │
-                            ┌────┴────┐
-                            │ Triage  │
-                            └────┬────┘
-                                 │
-               ┌─────────────────┼─────────────────┐
-               │                 │                 │
-          --hotfix            (default)       --escalate
-               │                 │                 │
-               ▼                 ▼                 ▼
-      ┌────────────────┐  ┌─────────────┐   ┌──────────┐
-      │  Hotfix Track  │  │   Thorough  │   │ ideate  │
-      │                │  │    Track    │   │ handoff  │
-      └────────────────┘  └─────────────┘   └──────────┘
-```
-
-## Command Interface
-
-### Start Debug Workflow
-
-```bash
-# Default: thorough track
-debug "Description of the bug"
-
-# Fast path: hotfix track
-debug --hotfix "Production is down - users can't login"
-
-# Escalate to feature workflow
-debug --escalate "This needs architectural changes"
-```
-
-### Mid-Workflow Commands
-
-```bash
-# Switch from hotfix to thorough (during investigation)
-debug --switch-thorough
-
-# Escalate to ideate (manual handoff)
-debug --escalate "Reason for escalation"
-
-# Resume after context compaction
-rehydrate <featureId>
-```
-
-## Track Comparison
-
-| Aspect | Hotfix | Thorough |
-|--------|--------|----------|
-| Urgency | P0 (production down) | P1/P2 (normal priority) |
-| Investigation | 15 min time-boxed | No time limit |
-| RCA Document | No (minimal in state) | Yes (full docs/rca/) |
-| Worktree | No (in-place fix) | Yes (isolated) |
-| Review | Smoke test only | Spec review |
-| Human Checkpoints | 1 (merge) | 1 (merge) |
-
-### Decision Runbooks
-
-For track-selection criteria at the triage phase, query the decision runbook:
-`exarchos_orchestrate({ action: "runbook", id: "triage-decision" })`
-
-For investigation escalation criteria, query:
-`exarchos_orchestrate({ action: "runbook", id: "investigation-decision" })`
-
-These runbooks encode the structured decision trees for track selection. The agent reads the decision tree and follows the guidance — the platform does not execute branches.
-
-## When to use debug vs refactor
+**Disambiguation:** use `debug` when something is *broken* (error, crash, wrong behavior). Use `refactor` when the code *works* but needs structural improvement.
 
 | Signal | Use debug | Use refactor |
 |--------|-----------|--------------|
 | Something is broken or wrong | Yes | No |
-| Code works but is messy/complex | No | Yes |
+| Code works but is messy or complex | No | Yes |
 | Users report a bug or regression | Yes | No |
 | Performance degradation | Start with debug (investigate) | Escalate to refactor if structural |
-| "This should be reorganized" | No | Yes |
 | Error in production logs | Yes | No |
 
-**Rule of thumb:** if there is a _symptom_ (something that should work but doesn't), use `debug`. If there is _dissatisfaction_ with working code (hard to read, violates SOLID, duplicated logic), use `refactor`.
+## Step 1: Triage and select the track
 
-## Hotfix Track
+Use `references/triage-questions.md` to collect the symptom, the reproduction steps, the urgency and the affected area. Then select the track with this rule:
 
-Fix production issues ASAP. Speed over ceremony.
+| Urgency | Root cause known | Track |
+|---------|------------------|-------|
+| `critical` or `high` | yes | hotfix |
+| `critical` or `high` | no | thorough |
+| `medium` or `low` | either | thorough |
 
-**HSM phases:** `triage` → `investigate` (15 min max) → `hotfix-implement` (no worktree) → `hotfix-validate` → `completed`
+The user can force a track with `--hotfix` or `--thorough`. `--escalate` hands the problem to `ideate` and starts no debug workflow.
 
-See `references/triage-questions.md` for triage guidance.
+## Track comparison
 
-### Investigation Timer
+| Aspect | Hotfix | Thorough |
+|--------|--------|----------|
+| Urgency | P0 (production down) | P1 or P2 |
+| Investigation | 15 minutes, time-boxed | No time limit |
+| RCA document | No | Yes (`docs/rca/`) |
+| Review | Integration suite only | Integration suite and one critic review |
+| Synthesis | `synthesisPolicy` `never` (direct commit) or `always` (PR) | Always a PR (synthesis boundary) |
+| Stage path after prepare | `hotfix-implement`, `hotfix-validate`, then `completed` or `synthesize` | `debug-implement`, `debug-validate`, `debug-review`, `synthesize` |
 
-1. On hotfix track selection: record `investigation.startedAt` in state
-2. After each major finding: check elapsed time
-3. At 15 min mark: emit `investigation.timeout` event, pause for user confirmation
-   - Switch to thorough track? (yes/no)
+## Step 2: Investigate
 
-For detailed phase instructions, see `references/hotfix-track.md`.
+Use `references/investigation-checklist.md`.
 
-## Thorough Track
+**Hotfix time box.** Note the start time of the investigation. Check the elapsed time after each major finding. At 15 minutes, stop and answer the checkpoint questions of the checklist. If the root cause is not clear, tell the user and switch to the thorough track. Keep every finding.
 
-Fix bugs with proper rigor. Full RCA documentation.
+## Step 3: Root cause and fix design (thorough track only)
 
-**HSM phases:** `triage` → `investigate` → `rca` → `design` → `debug-implement` (worktree + TDD) → `debug-validate` → `debug-review` → `synthesize` → `completed`
+Before you select a fix approach, surface a **Constraints** section anchored to the invariants that apply to the fix. The selection rules are in `@skills/ideate/references/constraint-anchoring.md`. Load `.exarchos/invariants.md` (the `cost-of-load: always-load` entries). When no catalog is registered under `.exarchos.yml: invariants.catalogs`, surface no Constraints section. The hotfix track skips this step.
 
-For detailed phase instructions, see `references/thorough-track.md`. For systematic investigation methodology, see `references/investigation-checklist.md`.
+1. Write the RCA document with `references/rca-template.md`. Save it to `docs/rca/YYYY-MM-DD-<issue-slug>.md`.
+2. Write a short fix design (two or three paragraphs, not a full design document). Save it beside the RCA, for example `docs/rca/YYYY-MM-DD-<issue-slug>-fix.md`.
+3. Commit both files on the integration branch.
 
-### Design-time Constraints (Thorough Track: rca + design phases)
+For the details of each step, see `references/thorough-track.md`. For the hotfix track, see `references/hotfix-track.md`.
 
-The `rca` and `design` phases are the thorough track's design-time surfaces. At these phases — *before* committing to a fix approach — surface a **Constraints** section anchored to the architectural invariants relevant to the fix. This is the debug design-time equivalent of `/ideate`'s Phase 0 and uses the **same single shared source of truth** for the selection rules and catalog-registration gating: see `@skills/ideate/references/constraint-anchoring.md`. Load `.exarchos/invariants.md` (`cost-of-load: always-load` entries) and emit the Constraints section. **Catalog-registration gated:** when no catalog is registered under `.exarchos.yml: invariants.catalogs`, surface no Constraints section and proceed directly. The hotfix track skips this step (speed over ceremony).
+## Step 4: Write the typed plan
 
-### Characterization Testing (Thorough Track Only)
+Write the design record at `docs/specs/YYYY-MM-DD-debug-<issue-slug>.md` in the format of `@skills/plan/references/spec-template.md`, at `thin` depth. It holds one `DR-N` requirement (the correct behavior), one fix task, and the workflow block:
 
-Before fixing a bug in the thorough track, capture the buggy behavior as a characterization test:
+| Track | `workflow` block |
+|-------|------------------|
+| hotfix | `{ "track": "hotfix", "symptom": "<symptom>", "synthesisPolicy": "never" }` (or `"always"` for a PR) |
+| thorough | `{ "track": "thorough", "symptom": "<symptom>", "rcaPath": "docs/rca/<rca>.md", "fixDesignPath": "docs/rca/<fix>.md" }` |
 
-1. **Before fix:** Write a test that documents the current (buggy) behavior — it should PASS with the bug present
-2. **Write the fix test:** Write a test that describes the correct behavior — it should FAIL (this is the standard TDD RED phase)
-3. **Apply the fix:** Implement the fix. The fix test should now PASS, and the characterization test should now FAIL
-4. **Verify:** The characterization test failing confirms the bug is actually fixed. If it still passes, the fix didn't address the root cause.
+Prepare refuses a thorough plan with no `rcaPath` or `fixDesignPath`, and the synthesis policy `on-request`. Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
-This is not required for the hotfix track — hotfixes prioritize speed over documentation.
+## Step 5: Prepare
 
-### Track Switching
-
-- **Hotfix -> Thorough:** When investigation timer expires (15 min). All findings preserved.
-- **Thorough -> Escalate:** When fix requires architectural changes. Hand off to `ideate`.
-
-For detailed switching logic, see `references/thorough-track.md`.
-
-## Auto-Chain Behavior
-
-Both tracks have ONE human checkpoint before completion.
-
-**Hotfix auto-chain:**
-```
-triage → investigate → hotfix-implement → [HUMAN: hotfix-validate] → completed
-         (auto)        (auto)
-```
-
-**Thorough auto-chain:**
-```
-triage → investigate → rca → design → debug-implement → debug-validate → debug-review → [HUMAN: synthesize] → completed
-         (auto)        (auto) (auto)   (auto)           (auto)            (auto)
-```
-
-## State Management
-
-Initialize debug workflow:
-```
-action: "init", featureId: "debug-<issue-slug>", workflowType: "debug"
+```json
+{
+  "featureId": "debug-<issue-slug>",
+  "repoRoot": "/project",
+  "intent": {
+    "mode": "bootstrap", "workflowType": "debug", "baseRef": "main",
+    "designDepth": "thin", "designRef": "docs/specs/2026-11-27-debug-<issue-slug>.md",
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+  }
+}
 ```
 
-See `@skills/debug/references/state-schema.md` for full schema.
-
-### Phase Transitions and Guards
-
-Every phase transition has a guard that must be satisfied. Before transitioning, consult `@skills/checkpoint/references/phase-transitions.md` for the exact prerequisite for each guard.
-
-### Schema Discovery
-
-Use `exarchos_workflow({ action: "describe", actions: ["update", "init"] })` for
-parameter schemas and `exarchos_workflow({ action: "describe", playbook: "debug" })`
-for phase transitions, guards, and playbook guidance.
-
-## Integration Points
-
-### With rehydrate
-
-Debug workflows resume like feature workflows:
 ```bash
-rehydrate <featureId>
+{{EXARCHOS_CLI}} prepare --input prepare-request.json --json
 ```
 
-### With Existing Skills
+The receipt holds the capsule. `graph.stages` lists the stage path of the track. Keep `capsuleVersion`, the task id, its `baseCommit`, `settlementContract.integration.ref` and, on the thorough track, the `stageId` of the `critic` stage. The refusal table of `@skills/delegate/SKILL.md` applies.
 
-- Uses spec-review skill for thorough track review phase
-- Uses synthesis skill for PR creation
-- Uses git-worktrees skill for thorough track implementation
+## Step 6: Fix
 
-### With MCP Workflow State Tools
+Do the fix in a linked worktree from the `baseCommit` of the task, never in the checkout that prepare read:
 
-Extended to support:
-- `workflowType: "debug"` field
-- Debug-specific phases surfaced by `rehydrate <featureId>` (the rehydration document's `next_actions` envelope determines the next verb on resume)
-- Debug context surfaced via `rehydrate <featureId>` at session start (no implicit hook)
+```bash
+git worktree add .worktrees/<taskId> -b debug/<issue-slug> <baseCommit>
+```
 
-## Completion Criteria
+Add a focused regression test that fails without the fix. On the thorough track, first capture the buggy behavior as a characterization test:
 
-### Hotfix Complete
+1. **Before the fix:** write a test that documents the current (buggy) behavior. It passes with the bug present.
+2. **The fix test:** write a test that describes the correct behavior. It fails.
+3. **Apply the fix.** The fix test passes, and the characterization test now fails.
+4. **Verify.** A failing characterization test confirms that the fix changed the behavior. If it still passes, the fix did not address the root cause.
 
-- [ ] Root cause identified (even if briefly)
-- [ ] Minimal fix applied
-- [ ] Affected tests pass
-- [ ] Follow-up RCA task created
-- [ ] Changes merged
+Change only what the fix needs. Commit the fix atomically, and land the branch on the integration ref:
 
-**Completion guard shapes** — set these via `exarchos_workflow update` before transitioning to `completed`:
+```bash
+git -C <integration checkout> merge --no-edit debug/<issue-slug>
+```
 
-| Exit path | Guard | Required state |
-|-----------|-------|----------------|
-| Direct push (no PR) | `fix-verified-directly` | `resolution: { directPush: true, commitSha: "<sha>" }` |
-| Validation passed | `validation-passed` | `validation: { passed: true }` |
-| Via PR | Through `synthesize` → `completed` | `prUrl` must exist |
+## Step 7: Review (thorough track only)
 
-### Thorough Complete
+Run `@skills/review/SKILL.md` on the integration tip. It returns one critic claim, and it makes no Exarchos call. Also check that the fix matches the RCA root cause and the fix design.
 
-- [ ] Full RCA documented in docs/rca/ (use `references/rca-template.md`)
-- [ ] Fix matches RCA findings
-- [ ] TDD implementation with tests
-- [ ] Spec review passed
-- [ ] PR merged
+## Step 8: Settle
 
-**Completion guard shapes** — the thorough track exits through `synthesize` → `completed` (guard: `synthesis-boundary`). Only settle sets `synthesis.boundaryReached`, when one settlement judges the boundary. A `prUrl` in state does not satisfy it.
+Write one batch with the fix claim and, on the thorough track, the critic claim:
 
-## Anti-Patterns
+```json
+{
+  "featureId": "debug-<issue-slug>",
+  "capsuleVersion": 1,
+  "batchId": "debug-<issue-slug>:1",
+  "claims": [ { "taskId": "T-01", "fields": { "worktreePath": "/project/.worktrees/T-01", "branch": "debug/<issue-slug>" }, "evidence": [] } ],
+  "critic": { "stageId": "debug-review", "reviewedTip": "<integration tip sha>", "high": 0, "medium": 0, "low": 1 }
+}
+```
 
-| Don't | Do Instead |
-|-------|------------|
-| Start coding before understanding bug | Investigate first, always |
-| Skip RCA on thorough track | Document for future learning |
-| Exceed 15 min on hotfix investigation | Switch to thorough track |
-| Add features during bug fix | Scope creep - only fix the bug |
-| Skip tests because "it's just a fix" | Fixes need tests to prevent regression |
+```bash
+{{EXARCHOS_CLI}} settle --input settle-request.json --json
+```
+
+Omit `critic` on the hotfix track. Settlement runs the gates of the fix in its worktree and the integration suite at the integration tip. One settle walks the stage path to `completed`. A receipt with `corrective-capsule`, `rejected`, a stayed `phaseMove` or `critic.verdict: "NEEDS_FIXES"` takes a correction: fix the cause, land the new head, and settle a new `batchId` on the same capsule. The full receipt table is in `@skills/delegate/SKILL.md`.
+
+## Step 9: Finish
+
+- **Hotfix, `never`.** The fix is on the integration branch. Push it with git. Write a follow-up note for a full RCA (`references/hotfix-track.md`).
+- **Hotfix `always`, or thorough.** The settle reached the synthesis boundary, and the workflow is complete in Exarchos. Follow `@skills/synthesize/SKILL.md` to open the PR with harness tools. On the thorough track, link the RCA in the PR body.
+
+**Human checkpoint:** confirm the merge.
+
+## Escalation
+
+If the fix needs architectural changes, stop before prepare. Tell the user:
+
+> This issue needs architectural changes that exceed the scope of a bug fix.
+> Run `ideate` to design the solution. The investigation notes are in `<path>`.
+
+No debug workflow starts, so nothing needs to be cancelled. After prepare, an abandoned workflow is an inert stream: it gets no later settlement, and `{{EXARCHOS_CLI}} describe -f <featureId>` shows it.
+
+## Resume after a context break
+
+Run `@skills/rehydrate/SKILL.md`. It reads the workflow with `{{EXARCHOS_CLI}} describe` and the capsule with `{{EXARCHOS_CLI}} capsule`.
+
+## Completion criteria
+
+### Hotfix
+
+- [ ] Root cause identified, even briefly
+- [ ] Minimal fix in a linked worktree, with a regression test
+- [ ] `{{EXARCHOS_CLI}} settle` moved the phase to `completed`
+- [ ] Follow-up RCA note written
+- [ ] Changes pushed or merged
+
+### Thorough
+
+- [ ] RCA documented in `docs/rca/` and fix design written
+- [ ] Fix matches the RCA, with a characterization test and a fix test
+- [ ] Critic claim from the review skill in the settle batch
+- [ ] `{{EXARCHOS_CLI}} settle` walked to `completed` at the synthesis boundary
+- [ ] PR opened through the synthesize skill and merged
+
+## Anti-patterns
+
+| Do not | Do instead |
+|--------|------------|
+| Start coding before you understand the bug | Investigate first, always |
+| Skip the RCA on the thorough track | Document it for future learning |
+| Exceed 15 minutes on a hotfix investigation | Switch to the thorough track |
+| Add features during a bug fix | Fix only the bug |
+| Skip tests because "it is just a fix" | A fix needs a regression test |
+| Edit workflow state or move the phase by hand | Settle again. Only prepare and settle write workflow state |
 
 ## Troubleshooting
 
-See `references/troubleshooting.md` for MCP tool failures, state desync, investigation timeouts, and track switching issues.
+See `references/troubleshooting.md` for CLI refusals, a stayed phase move and track switching.

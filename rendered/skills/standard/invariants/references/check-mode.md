@@ -16,21 +16,21 @@ coaxed.
 2. **Agent proposes the tree.** Draft a combinator tree from the rule. Express
    it as declarative leaves over **author-named globs** (never framework-inferred
    — INV-6).
-3. **Validate live via the verb.** Call `invariants_add` with `dryRun: true`.
-   The verb runs the entry through `InvariantEntryV3Schema` including the
-   `.strict()` enforcement DSL. The agent never declares the tree valid on its
-   own authority — the verb is the validator.
-4. **Self-correct on error.** A rejected tree returns the INV-5b carrier shape
-   (`validTargets` / `expectedShape` / `suggestedFix`). For an unknown leaf
-   `kind`, the error states the valid kinds (`grep | structural | heuristic`)
-   and reminds you the DSL is declarative-only. Fix and re-run the dry-run.
-5. **Show + confirm, then commit.** Same gate as the default flow: show the
-   rendered entry + diff, get explicit confirmation, then re-invoke with
-   `dryRun: false`. Verify with `doctor` + `invariants_effective`.
+3. **Validate with doctor.** Write the draft entry into the catalog, with no
+   commit, and run `exarchos doctor`. The `invariants-catalog` check parses the entry against
+   the v3 schema, including the strict enforcement DSL. The agent never declares
+   the tree valid on its own authority: doctor is the validator.
+4. **Self-correct on a warning.** A rejected tree gives a Warning that names the
+   cause. For an unknown leaf `kind`, the valid kinds are
+   `grep | structural | heuristic`, and the DSL is declarative only. Fix the
+   tree and run doctor again.
+5. **Show + confirm, then commit.** Show the validated entry and get explicit
+   confirmation. Then commit the catalog with git. If the author declines,
+   restore the catalog with `git restore <catalog>`.
 
 ## Leaf vocabulary
 
-The same vocabulary the `prepare_review` quality catalog uses:
+The leaf vocabulary of the enforcement DSL:
 
 ```yaml
 { kind: grep,       pattern: "<regex>", file-glob: "**/*.ts" }
@@ -69,8 +69,8 @@ enforcement:
           { kind: grep, pattern: "return\\s+res\\b", file-glob: "src/handlers/**/*.ts" }
 ```
 
-Propose this, validate it with `invariants_add` `dryRun: true`, show the
-rendered entry + diff, confirm, then commit. If the author cannot reduce the
+Propose this, validate it with `exarchos doctor`, show the entry, confirm,
+then commit. If the author cannot reduce the
 rule to grep/structural/heuristic signals, stay on `mode: audit` — judgment is
 the portable default, not a fallback.
 

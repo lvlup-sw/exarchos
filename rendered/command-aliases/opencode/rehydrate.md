@@ -1,5 +1,5 @@
 ---
-description: Re-inject workflow state and behavioral guidance into current context
+description: Read workflow state and restore the working context after a break
 ---
 
 # /rehydrate

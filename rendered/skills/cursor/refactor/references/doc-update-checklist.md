@@ -55,52 +55,30 @@ Every refactor MUST update affected documentation. This is not optional. Code wi
 
 ## Verification
 
-After updating documentation, run automated link verification:
+After you update the documentation, check the links with the project link checker, or read each link target. Then:
 
-```typescript
-exarchos_orchestrate({
-  action: "verify_doc_links",
-  docsDir: "docs/"
-})
-```
-
-**On `passed: true`:** All links valid.
-**On `passed: false`:** Broken links found — fix before proceeding.
-
-Additionally:
-
-1. [ ] Read each updated doc fresh
-2. [ ] Verify code references are accurate
+1. [ ] Read each updated document fresh
+2. [ ] Verify that the code references are accurate
 3. [ ] Test any code examples
 
-## State Update
+## The documentation claim
 
-**Record updated docs:**
+Commit the updated documents on the integration branch. The settle batch carries one documentation claim with the stage id, the paths and the commit:
 
-```
-action: "update", featureId: "refactor-<slug>", updates: {
-  "validation.docsUpdated": true,
-  "artifacts.updatedDocs": ["<doc1>", "<doc2>"]
-}
+```json
+"documents": [ { "stageId": "polish-update-docs", "paths": ["docs/architecture/auth.md", "README.md"], "head": "<commit sha>" } ]
 ```
 
-## If No Docs Need Updating
+Use `overhaul-update-docs` as the stage id on the overhaul track. Settlement checks that each path is in the tree of that commit.
 
-If `docsToUpdate` is empty, verify this is correct:
+## If No Documents Need Updating
 
-1. Review affected areas
-2. Confirm no public interfaces changed
-3. Confirm no architectural changes made
-4. Document verification in state:
+If the brief lists no documents to update, check that this is correct:
 
-**Confirm no docs needed:**
-
-```
-action: "update", featureId: "refactor-<slug>", updates: {
-  "validation.docsUpdated": true,
-  "artifacts.updatedDocs": []
-}
-```
+1. Review the affected areas.
+2. Confirm that no public interface changed.
+3. Confirm that no architectural change was made.
+4. Claim the document that you checked (for example the architecture overview), so the claim lists at least one path.
 
 ## Common Mistakes
 

@@ -2,92 +2,68 @@
 
 ## Purpose
 
-Fix production issues or critical regressions ASAP. Speed over ceremony.
+Fix production issues or critical regressions as fast as possible. Speed over ceremony.
 
-## Phases
+## Stages
 
 ```
-triage -> investigate -> hotfix-implement -> hotfix-validate -> completed
-  |          |            |                   |                  |
-  |          |            |                   |                  +- Human checkpoint: merge
-  |          |            |                   +- Smoke tests only
-  |          |            +- Minimal fix, no worktree
-  |          +- 15 min max, focused on root cause
-  +- Capture symptom, select track
+triage -> investigate -> [typed plan, prepare] -> hotfix-implement -> hotfix-validate -> completed
+  |          |                  |                      |                  |               (never)
+  |          |                  |                      |                  +- integration suite at the tip
+  |          |                  |                      +- minimal fix in a linked worktree
+  |          |                  +- the bootstrap records triage and investigate
+  |          +- 15 minutes, time-boxed
+  +- symptom, urgency, track
 ```
 
-## Phase Details
+With `synthesisPolicy: "always"`, `hotfix-validate` goes to `synthesize`, and the settle judges the synthesis boundary.
 
-### 1. Triage Phase
+## 1. Triage
 
-Use `@skills/debug/references/triage-questions.md` to gather:
-- Symptom description
-- Reproduction steps
-- Urgency justification
-- Affected area
+Use `triage-questions.md` to collect:
+- the symptom
+- the reproduction steps
+- the urgency and why
+- the affected area
 
-Run deterministic track selection:
+Select the track with the rule of the skill: `critical` or `high` urgency with a known root cause is hotfix. Everything else is thorough.
 
-```typescript
-exarchos_orchestrate({
-  action: "select_debug_track",
-  urgency: "<critical|high|medium|low>",
-  rootCauseKnown: "<yes|no>"
-})
+## 2. Investigate (15 minutes)
+
+Use `investigation-checklist.md`. Note the start time. Check the elapsed time after each major finding. At 15 minutes, answer the checkpoint questions. If the root cause is not clear, switch to the thorough track (`thorough-track.md`) and keep every finding.
+
+## 3. Typed plan and prepare
+
+Write the typed plan with one fix task and this workflow block:
+
+```json
+{ "track": "hotfix", "symptom": "Users cannot log in after the session cookie rename.", "synthesisPolicy": "never" }
 ```
 
-**On `passed: true`:** Hotfix track selected.
-**On `passed: false`:** Thorough track selected.
+Get approval for the file, then prepare it as the skill shows. The workflow starts at `hotfix-implement`.
 
-**Save triage results and advance to investigate:**
+## 4. Fix
 
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `triage → investigate` guard requirements, then write the required fields (triage, urgency, track) with `update` and call `transition` with `target: "investigate"`.
+Apply the minimal fix in a linked worktree from the `baseCommit` of the task:
+- Change only what is necessary.
+- Add no feature and no refactor.
+- Add a regression test that fails without the fix.
 
-### 2. Investigate Phase (15 min max)
+Commit the fix and land it on the integration ref with `git merge`.
 
-Use `@skills/debug/references/investigation-checklist.md`.
+## 5. Settle
 
-Run the investigation timer to enforce the 15-minute time-box:
+Settle one claim for the fix task. Settlement runs the gates of the task and the integration suite at the tip. The settle walks `hotfix-implement` to `hotfix-validate` to `completed` (or to `synthesize` and `completed` with `always`).
 
-```typescript
-exarchos_orchestrate({
-  action: "investigation_timer",
-  stateFile: "<state-file>"
-})
-```
+## 6. Follow-up
 
-**On `passed: true`:** Within budget -- continue investigation.
-**On `passed: false`:** Budget exceeded -- escalate to thorough track.
+Write a follow-up note for a full RCA at `docs/follow-ups/YYYY-MM-DD-<issue-slug>.json`:
 
-**Record findings and advance when root cause found:**
-
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `investigate → hotfix-implement` guard requirements and the expected field shapes for investigation findings, then record the findings with `update` and call `transition` with `target: "hotfix-implement"`.
-
-### 3. Implement Phase
-
-Apply minimal fix directly (no worktree):
-- Change only what's necessary
-- No new features or refactoring
-- Record fix approach in state
-
-Call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `hotfix-implement → hotfix-validate` guard requirements. When the fix is complete, write `implementation.complete: true` with `update`, then call `transition` with `target: "hotfix-validate"`. The edge reads that field, and it denies until the field is true.
-
-### 4. Validate Phase
-
-Run affected tests only:
-```bash
-npm run test:run -- <affected-test-files>
-```
-
-If tests pass, call `exarchos_workflow({ action: "describe", playbook: "debug" })` for the `hotfix-validate → completed` guard requirements, then write the required fields (followUp) with `update` and call `transition` with `target: "completed"`.
-
-Create follow-up task for proper RCA:
-```bash
-cat > docs/follow-ups/$(date +%Y-%m-%d)-<issue-slug>.json << EOF
+```json
 {
   "type": "follow-up",
-  "created": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "source": "hotfix:<state-file>",
+  "created": "<UTC timestamp>",
+  "source": "hotfix:<featureId>",
   "task": "Create proper RCA for hotfix: <issue-slug>",
   "context": {
     "symptom": "<symptom>",
@@ -95,7 +71,6 @@ cat > docs/follow-ups/$(date +%Y-%m-%d)-<issue-slug>.json << EOF
     "affectedFiles": ["<files>"]
   }
 }
-EOF
 ```
 
-**Human checkpoint:** Confirm merge.
+**Human checkpoint:** confirm the merge.

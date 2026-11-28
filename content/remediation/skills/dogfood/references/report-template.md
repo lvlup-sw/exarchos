@@ -5,52 +5,37 @@
 
 **Session:** [workflow name or description]
 **Date:** [ISO 8601]
-**Workflow type:** [feature | debug | refactor | ad-hoc]
+**Workflow type:** [feature | debug | refactor | oneshot | discovery | ad-hoc]
 
 ### Summary
 
 | Metric | Value |
 |--------|-------|
-| Total Exarchos tool calls | X |
-| Failed tool calls | Y |
+| Total Exarchos calls | X |
+| Failed Exarchos calls | Y |
 | Failure rate | Z% |
 | Code bugs found | A |
 | Documentation issues found | B |
 | User errors found | C |
 
-### Debug Trace Summary
+### Trace Summary
 
 | Metric | Value |
 |--------|-------|
 | Workflows inspected | X |
 | Events reviewed | Y |
-| Describe queries issued | Z |
-| Views consulted | [pipeline, convergence, telemetry, ...] |
+| Capsules read | Z |
+| Feedback reports reviewed | V |
 | Trace-only findings | W |
-
-### Playbook Adherence
-
-| Phase | Tools | Events | Transition Criteria | Guards | Verdict |
-|-------|-------|--------|-------------------|--------|---------|
-| [phase] | [match/mismatch] | [match/mismatch] | [match/mismatch] | [match/mismatch] | [OK/VIOLATION] |
-
-**Violations:**
-- [phase]: [playbook says X, agent did Y — bucket: documentation_issue/user_error]
-
-### Runbook Conformance
-
-| Runbook | Steps Executed | Deviations | Verdict |
-|---------|---------------|------------|---------|
-| [id] | X/Y | [list] | [OK/DEVIATED] |
 
 ### Code Bugs
 
 #### [CB-1] [Title]
-- **Tool:** `exarchos_workflow` action `update`
+- **Command:** `exarchos settle`
 - **Error:** `INVALID_INPUT: ...`
 - **Root cause:** [diagnosis]
-- **Trace evidence:** [what describe/view/event query revealed]
-- **Authoritative ref:** [e.g., `describe(actions: ['update']) → TaskSchema`]
+- **Trace evidence:** [what describe, capsule or export showed]
+- **Authoritative ref:** [the help text or the capsule term]
 - **Impact:** [blocked workflow / degraded experience / minor friction]
 - **Suggested fix:** [specific code change]
 - **Files:** [file:line references]
@@ -58,40 +43,34 @@
 ### Documentation Issues
 
 #### [DOC-1] [Title]
-- **Tool:** `exarchos_event` action `append`
-- **Error:** `VALIDATION_ERROR: invalid_enum_value`
-- **Root cause:** [diagnosis — what the docs say vs what describe output shows]
-- **Trace evidence:** [describe output vs skill doc content]
-- **Authoritative ref:** [e.g., `describe(eventTypes: ['team.spawned']) → JSON Schema`]
-- **Skill/Reference:** [skills/X/SKILL.md:line or references/Y.md:line]
-- **Source of truth:** [describe action + servers/exarchos-mcp/src/file.ts:line]
-- **Suggested fix:** [update docs to match describe output]
+- **Command:** `exarchos prepare`
+- **Error:** [error code and message]
+- **Root cause:** [what the skill says and what the help text or the receipt shows]
+- **Skill/Reference:** [content/<domain>/skills/X/SKILL.md:line]
+- **Suggested fix:** [the corrected text]
 
 ### User Errors
 
 #### [UE-1] [Title]
-- **Tool:** `exarchos_orchestrate` action `check_static_analysis`
+- **Command:** `exarchos settle`
 - **Error:** [error message]
 - **What happened:** [agent did X]
-- **What should have happened:** [both docs and describe agree on Y]
-- **Authoritative ref:** [confirm docs match describe/topology/playbook]
-- **Skill improvement:** [if the error is common, suggest making the skill clearer]
+- **What should have happened:** [the skill and the help text agree on Y]
+- **Skill improvement:** [if the error is common, make the skill clearer]
 
 ### Trace-Only Findings
 
-Issues discovered solely through debug trace (not visible in conversation errors):
+Issues that only the stored record shows:
 
 #### [T-1] [Title]
-- **Discovery method:** [describe comparison / event log analysis / view query / playbook check]
-- **Evidence:** [what the trace revealed]
-- **Authoritative ref:** [which self-service query provided the ground truth]
+- **Discovery method:** [describe / capsule / export]
+- **Evidence:** [what the record showed]
 - **Bucket:** [code_bug / documentation_issue]
-- **Impact:** [silent data loss / state drift / stale guidance / playbook-skill divergence]
 - **Suggested fix:** [specific change]
 
 ### Issue Drafts
 
-Ready-to-file issue drafts for Code Bugs and Documentation Issues. After the user confirms a draft, the coordinator files it through its harness, outside governance.
+Issue drafts for the Code Bugs and Documentation Issues. After the user confirms a draft, the coordinator files it through its harness, outside governance.
 
 #### Issue: [CB-1 title]
 - **Title:** bug: [summary]
@@ -100,10 +79,10 @@ Ready-to-file issue drafts for Code Bugs and Documentation Issues. After the use
 
 #### Issue: [DOC-1 title]
 - **Title:** docs: [summary]
-- **Labels:** bug
+- **Labels:** documentation
 - **Body:** ...
 
 ### Patterns & Trends
 
-[Observations about recurring failure modes, systemic issues, or improvements to the dogfood process itself]
+[Recurring failure modes, systemic issues, or improvements to the dogfood process]
 ```

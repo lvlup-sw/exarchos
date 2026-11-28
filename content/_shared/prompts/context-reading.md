@@ -2,71 +2,33 @@
 
 ## For Subagents
 
-You are a subagent with isolated context. Read your own context from files rather than relying on information passed inline.
+You are a subagent with isolated context. Your dispatch prompt holds your full task context: the task description, the acceptance criteria, the file and test paths, and the capsule terms. A subagent makes no Exarchos call.
 
 ## Reading Task Details
 
-If given a state file path, read task details using MCP tools:
+Read the task context from your dispatch prompt. If the prompt names the design record, read the section of your task from that file:
 
-**Get your task:**
-
-```
-action: "get", featureId: "<feature-id>", query: "tasks"
+```bash
+Read({ file_path: "<design-record-path>" })
 ```
 
-The response `data` is `{ "tasks": [...] }`. Your task is the entry whose `id` is `<task-id>`. A query is a dot path, not a filter expression.
-
-**Get plan path:**
-
-```
-action: "get", featureId: "<feature-id>", query: "artifacts.plan"
-```
-
-The response `data` is `{ "artifacts.plan": "<plan-path>" }`.
-
-Then read the specific task section:
-
-```typescript
-exarchos_orchestrate({
-  action: "extract_task",
-  planPath: "<plan-path>",
-  taskId: "<task-id>"
-})
-```
+Your task is the entry of the `exarchos-plan-v1` block whose `id` is `<task-id>`. The capsule terms in your prompt win over the current plan text.
 
 ## Reading for Review
 
-If reviewing, read the diff instead of full files:
+If you review, read the diff instead of full files:
 
-```typescript
-exarchos_orchestrate({
-  action: "review_diff",
-  worktreePath: "<worktree-path>",
-  baseBranch: "main"
-})
+```bash
+git -C <worktree-path> diff <base-commit>...HEAD
 ```
 
 ## Reading Design Context
 
-If you need design context:
-
-**Get the spec path from state:**
-
-```
-action: "get", featureId: "<feature-id>", query: "artifacts.spec"
-```
-
-The response `data` is `{ "artifacts.spec": "<design-path>" }`.
-
-Then read the unified spec file:
-
-```bash
-Read({ file_path: "<design-path>" })
-```
+If you need design context, read the design record that the prompt names. Read only the sections that you need.
 
 ## Best Practices
 
 1. **Read on demand** - Only read files when you need the information
 2. **Use diffs** - Prefer diffs over full file contents for reviews
-3. **Extract sections** - Use `extract_task` action for single task context
-4. **Trust state file** - The state file is the source of truth for workflow state
+3. **Read your section** - Read the section of your task, not the whole plan
+4. **Trust the prompt** - The capsule terms in your dispatch prompt are the terms that settlement judges

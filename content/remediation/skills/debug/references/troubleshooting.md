@@ -1,43 +1,28 @@
 # Troubleshooting
 
-## MCP Tool Call Failed
-If an Exarchos MCP tool returns an error:
-1. Check the error message -- it usually contains specific guidance
-2. Verify the workflow state exists: call `mcp__plugin_exarchos_exarchos__exarchos_workflow` with `action: "get"` and the featureId
-3. If "version mismatch": another process updated state -- retry the operation
-4. If state is corrupted: call `mcp__plugin_exarchos_exarchos__exarchos_workflow` with `action: "cancel"` and `dryRun: true`
+## A refusal from prepare
 
-## State Desync
-If workflow state doesn't match git reality:
-1. Run `rehydrate <featureId>` — the rehydration projection folds events newer than the last snapshot
-2. If manual check still needed: compare state file with `git log` and branch state
-3. Update state via `mcp__plugin_exarchos_exarchos__exarchos_workflow` with `action: "update"` to match git truth
+The refusal names its code and its recovery in `error.message`.
+1. `BOOTSTRAP_UNSUPPORTED` that names a `workflow.` field: the workflow block lacks a fact of the track. A thorough plan needs `symptom`, `rcaPath` and `fixDesignPath`. A hotfix plan needs `symptom`. Correct the plan, get approval for the new bytes, and prepare again.
+2. `BOOTSTRAP_UNSUPPORTED` that names `on-request`: use `never` or `always`.
+3. `DESIGN_APPROVAL_MISMATCH`: the file changed after approval. Show the current file, get approval for its bytes, and prepare again.
+4. The other codes are in the refusal table of the delegate skill.
 
-## Investigation Timeout (Hotfix Track)
-If 15-minute investigation timer expires without root cause:
-1. The workflow auto-switches to thorough track
-2. All investigation findings are preserved in state
-3. Continue investigation without time constraint
+## A settle that does not reach completed
 
-## Track Switching
-If hotfix track reveals complexity requiring thorough investigation:
-1. Call `mcp__plugin_exarchos_exarchos__exarchos_workflow` with `action: "update"` to update track to "thorough"
-2. Previous investigation findings carry over
-3. RCA phase begins after investigation completes
+1. Read `outcome` and `phaseMove` of the receipt.
+2. `corrective-capsule`: read `unresolved[].cause`. Fix the cause in the worktree of the task, land the new head, and settle a new `batchId` on the same capsule.
+3. `phaseMove.kind: "stayed"`: `phaseMove.edges` names each false fact. Correct it, then settle a new `batchId`.
+4. Never edit workflow state by hand. Only prepare and settle write it.
 
-## Exarchos Integration
+## State does not match git
 
-When Exarchos MCP tools are available, emit events throughout the debug workflow:
+1. Read the workflow with `exarchos describe -f <featureId>`.
+2. Compare its tasks and artifacts with `git log` and `git worktree list`.
+3. Correct the work with git, then settle again. A difference that settle cannot correct goes to a person.
 
-1. **At workflow start (triage):** `mcp__plugin_exarchos_exarchos__exarchos_event` with `action: "append"` -> `workflow.started` with workflowType "debug", urgency
-2. **On track selection:** `mcp__plugin_exarchos_exarchos__exarchos_event` with `action: "append"` -> `phase.transitioned` with selected track (hotfix/thorough)
-3. **On each phase transition:** `mcp__plugin_exarchos_exarchos__exarchos_event` with `action: "append"` -> `phase.transitioned` from->to
-4. **Thorough track stacking:** Handled by `/exarchos:synthesize`. The coordinator creates and merges the PR through its harness, outside governance
-5. **Hotfix track commit:** Single `git commit -m "fix: <description>"` + `git push` -- no multi-branch stacking needed
-6. **On complete:** `mcp__plugin_exarchos_exarchos__exarchos_event` with `action: "append"` -> `phase.transitioned` to "completed"
+## The investigation time box ends
 
-## Performance Notes
-
-- Complete each step fully before advancing -- quality over speed
-- Do not skip validation checks even when the change appears trivial
-- Complete each investigation step before concluding root cause. Do not jump to fix without evidence.
+1. Stop at 15 minutes and answer the checkpoint questions.
+2. Tell the user and switch to the thorough track.
+3. Keep every finding for the RCA.

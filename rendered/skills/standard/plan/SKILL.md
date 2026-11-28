@@ -17,7 +17,7 @@ Read the checkout-relative spec path from the first argument and the selected `d
 1. Identify the exact numbered requirements and acceptance criteria in Design & Rationale. Use `references/spec-tracing-guide.md` to check coverage.
 2. Write small tasks in dependency order using `references/task-template.md`. Give every task specific implementation paths, observable acceptance and actionable instructions. State each constraint in words in code comments. Keep planning identifiers in the record.
 3. Assign each task its risk, boundary flag and verification layer. Low risk uses static checks. Medium risk adds scoped tests and a control that demonstrates the tests detect a defect. High risk also needs integration verification across the affected seam. Use `references/testing-strategy-guide.md` to choose additional methods and put them in the task instructions when the implementer needs them.
-4. Combine the task objects into the single root-level plan block in Decomposition. Verify locally that every requirement has a matching heading and implementing task, every dependency exists, the graph is acyclic, and parallel tasks have disjoint file targets. Check that test paths fit the repository's test configuration. A declared test file can be created during implementation.
+4. Combine the task objects into the single root-level plan block in Decomposition. For a workflow other than `feature`, add the workflow block (`references/spec-template.md`). Verify locally that every requirement has a matching heading and implementing task, every dependency exists, the graph is acyclic, and parallel tasks have disjoint file targets. Check that test paths fit the repository's test configuration. A declared test file can be created during implementation.
 
 ## Critique and approve
 
@@ -29,4 +29,6 @@ Read the completed file as raw bytes and retain its bare lowercase SHA-256 hex d
 
 ## Approved handoff to delegate
 
-Give the coordinator the feature ID, absolute integration checkout, checkout-relative design reference, selected depth, and the approval decision and digest. For a new workflow also carry its type and integration base ref. For an overhaul bootstrap include the `overhaul` track and the scope assessment. The coordinator uses this handoff at delegation.
+Planning makes no Exarchos call. The approval of the file is a term of the first prepare.
+
+Give the coordinator the feature ID, absolute integration checkout, checkout-relative design reference, selected depth, and the approval decision and digest. For a new workflow also carry its type and integration base ref. A plan for a workflow other than `feature` states its track and synthesis policy in the workflow block of the plan (`references/spec-template.md`), so the handoff carries no separate track terms. The coordinator uses this handoff in the first `exarchos prepare` of the workflow.
