@@ -13,7 +13,7 @@ import { runCli } from '../helpers/cli-runner.js';
 import { spawnMcpClient } from '../helpers/mcp-client.js';
 import { extractEnvelope } from '../helpers/mcp-envelope.js';
 import { record } from '../helpers/capsule/s6-process-race.js';
-import { storedRows } from '../helpers/stored-rows.js';
+import { storedRows } from '../helpers/replay/stored-rows.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
 /** The refusal of a mutation-adequacy call. */

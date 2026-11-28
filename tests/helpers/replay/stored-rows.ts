@@ -2,15 +2,15 @@
  * Test-only read of the stored rows of one stream, straight from the SQLite store of a state directory.
  *
  * The generic event query action is retired, so a process test reads the rows that the packaged binary wrote with this module.
- * It opens the database read-only and closes it before it returns, so it does not hold a lock that a spawned binary needs.
+ * It opens the database read-only with better-sqlite3, because the process tier runs under Node, and closes it before it returns.
  * A row with a payload reads as that payload. A row with no payload reads as its columns, as the backend reads it.
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { Database } from 'bun:sqlite';
+import Database from 'better-sqlite3';
 
-import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
+import { STORE_DB_FILENAME } from '../../../src/utils/paths.js';
 
 /** One stored row: its type, its sequence and the other fields of its payload. */
 export type StoredRow = Readonly<Record<string, unknown>> & { readonly type: string; readonly sequence: number };

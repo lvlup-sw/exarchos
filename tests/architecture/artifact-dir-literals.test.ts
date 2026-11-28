@@ -53,7 +53,6 @@ const FUNCTIONAL_ALLOWLIST: ReadonlyArray<string> = [
 const PROSE_BUDGET: Readonly<Record<string, number>> = {
   'tools/audit/gates/check-measured-premises.mjs': 1,
   'tools/evals/evals/benchmarks/plan-format-corpus.ts': 1,
-  'src/registry/actions/workflow.ts': 1,
   'src/workflow/playbooks.ts': 2,
   'tools/audit/measure-reference-census.mjs': 1,
 };
@@ -156,14 +155,6 @@ describe('artifact-directory literals have exactly one owner (DR-6)', () => {
     const owner = readFileSync(path.join(REPO_ROOT, OWNER), 'utf-8');
     expect(owner).toContain("'docs/specs/'");
     expect(owner).toContain("'docs/designs/'");
-  });
-
-  it('ArtifactDir_NoModuleRetainsAHardCodedLiteral: rehydrate no longer declares its own', () => {
-    const rehydrate = readFileSync(
-      path.join(REPO_ROOT, 'src/workflow/rehydrate.ts'),
-      'utf-8',
-    );
-    expect(stripComments(rehydrate)).not.toMatch(/const\s+(UNIFIED_SPEC_DIR|LEGACY_DESIGN_DIR)\s*=/);
   });
 
   it('agent-facing prose stays within its pinned budget', () => {

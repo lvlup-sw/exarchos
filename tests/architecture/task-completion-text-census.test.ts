@@ -20,7 +20,6 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { workflowActions } from '../../src/registry/actions/workflow.js';
 import { workflowPlaybooks } from '../../src/workflow/playbooks.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -309,11 +308,6 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
       expect(exception.reason.length, exception.path).toBeGreaterThan(0);
       expect(exception.owner, exception.path).toMatch(/^#\d+$/);
     }
-  });
-
-  it('TaskCompletionTextCensus_UpdateDescription_NamesTheGatedWriter', () => {
-    const update = workflowActions.find((action) => action.name === 'update');
-    expect(updateDescriptionProblems(update?.description ?? '')).toEqual([]);
   });
 
   /**

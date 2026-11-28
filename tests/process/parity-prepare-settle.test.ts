@@ -34,7 +34,7 @@ import { scopedRepository, type FixtureFiles } from '../helpers/scoped-repositor
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
-import { storedRows } from '../helpers/stored-rows.js';
+import { storedRows } from '../helpers/replay/stored-rows.js';
 
 const TASK = 'task-1';
 const BATCH = 'batch-1';
