@@ -1702,6 +1702,7 @@ type IntegrationGate =
  * The result goes into the judgement inputs, so the commit judges again with the same input. The record goes into the bundle.
  *
  * A compiler 9 gate also puts the observed tip, the suite evidence and the critic segment into the inputs. The critic and the boundary are judged there.
+ * The critic segment reads the config and the catalog of the checkout. A config that differs from the pinned bytes refuses before the segment runs.
  */
 async function integrationGate(call: SettlementCall, judgement: SettlementJudgement): Promise<IntegrationGate> {
   const capsule = call.namedAuthority.capsule;
@@ -1764,6 +1765,8 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
       const critic = call.inputs.critic;
       const stage = critic === undefined ? undefined : criticStageOf(capsule, critic.stageId);
       if (critic !== undefined && stage !== undefined && critic.reviewedTip === final.tip && critic.blockedReason === undefined) {
+        const reading = await readCheckout(call, scope, verificationProfile);
+        if (reading.kind === 'changed') return { kind: 'refused', result: changedConfig(call, reading) };
         const base = Object.values(capsule.settlementContract.taskVerification ?? {})[0]?.baseCommit;
         const diff = base === undefined ? undefined : await observeIntegrationDiff(gitPath, scope, ref, base, final.tip);
         call.inputs = { ...call.inputs, criticSegment: runCriticSegment({ claim: critic, tip: final.tip, diff, checkout: scope.checkout,

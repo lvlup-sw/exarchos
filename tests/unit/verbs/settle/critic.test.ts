@@ -94,6 +94,13 @@ describe('the critic segment', () => {
     expect(outcome.leaves.map((leaf) => leaf.leaf)).toEqual(['check_security_scan', 'check_invariant_conformance']);
   });
 
+  /** A pinned id that the effective catalog of the checkout does not hold fails the invariant leaf, so a removed entry cannot pass unchecked. */
+  it('CriticSegment_APinnedIdThatTheCatalogLacks_FailsTheInvariantLeaf', () => {
+    const outcome = runCriticSegment({ ...segment({}, addedLine('export const a = 1;')), invariantIds: ['TEAM-GONE'] });
+    expect(outcome.failedLeaf).toBe('check_invariant_conformance');
+    expect(outcome.message).toContain('1 HIGH finding');
+  });
+
   /** A HIGH finding or a blocked reason in the claim fails the review verdict leaf. */
   it('CriticSegment_AClaimThatIsNotApproved_FailsTheReviewLeaf', () => {
     for (const claim of [{ high: 1 }, { blockedReason: 'the design does not hold' }]) {

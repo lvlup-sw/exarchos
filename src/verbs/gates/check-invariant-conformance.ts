@@ -324,7 +324,9 @@ export interface DiffConformance {
 /**
  * The check-mode conformance of one diff at one checkout, with no gate record. Settle runs it as the invariant leaf of the critic segment.
  * The config and the effective catalog come from the checkout. With `invariantIds`, only those entries are checked.
+ *
  * A config that does not load and a catalog source that does not resolve each give a HIGH finding.
+ * A pinned id that the effective catalog does not hold also gives a HIGH finding.
  * An advisory review enforcement gives APPROVED and keeps the real counts.
  */
 export function conformanceOfDiff(input: {
@@ -351,6 +353,11 @@ export function conformanceOfDiff(input: {
   }
   const pinned = input.invariantIds;
   const applicable = pinned === undefined ? entries : entries.filter((entry) => pinned.has(entry.id));
+  const effective = new Set(entries.map((entry) => entry.id));
+  for (const id of [...(pinned ?? [])].filter((pinnedId) => !effective.has(pinnedId)).sort()) {
+    findings.push({ source: `invariant:${id}`, severity: 'HIGH', dimension: id,
+      message: `The capsule pins invariant '${id}', and the effective catalog of the checkout does not hold it, so the critic cannot check it.` });
+  }
   findings.push(...evaluateCheckEntries(applicable, input.diff, input.workflowType, input.phase));
   const counts = {
     high: findings.filter((finding) => finding.severity === 'HIGH').length,
