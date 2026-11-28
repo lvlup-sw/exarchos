@@ -173,27 +173,28 @@ function walkMarkdown(dir: string): string[] {
   return out;
 }
 
-/** The drift guard: each documented example under `content/` must agree with the live schemas. */
-describe('live documentation ↔ registered schema agreement (WFQ-011 drift guard)', () => {
-  const oracle = buildOracleFromRegistry(TOOL_REGISTRY);
+/**
+ * The skills speak the CLI verbs only, so `content/` holds no documented MCP tool example to validate.
+ * The skill protocol guard refuses such a call by its tool name. This check reads the tree through the example extractor too.
+ */
+describe('live documentation holds no MCP tool example', () => {
   const docRoots = ['content'].map((r) => path.join(REPO_ROOT, r));
 
-  /** The example count must be positive. An extractor that matches nothing makes the clean result vacuous. */
-  it('every exarchos_* example in content/ and commands/ validates clean', () => {
-    const failures: string[] = [];
-    let exampleCount = 0;
+  /** The scan reads Markdown files, so an empty tree cannot pass, and it extracts no example. */
+  it('content/ holds no exarchos_* tool example', () => {
+    const examples: string[] = [];
+    let files = 0;
     for (const root of docRoots) {
       for (const file of walkMarkdown(root)) {
-        const md = readFileSync(file, 'utf8');
+        files += 1;
         const rel = path.relative(REPO_ROOT, file).replace(/\\/g, '/');
-        exampleCount += extractToolExamples(md, rel).length;
-        for (const issue of validateMarkdown(md, rel, oracle)) {
-          failures.push(`${issue.file}:${issue.line} [${issue.code}] ${issue.message}`);
+        for (const example of extractToolExamples(readFileSync(file, 'utf8'), rel)) {
+          examples.push(`${rel}:${example.line} ${example.tool}`);
         }
       }
     }
-    expect(exampleCount).toBeGreaterThan(0);
-    expect(failures, `documented examples drifted from live schemas:\n${failures.join('\n')}`).toEqual([]);
+    expect(files).toBeGreaterThan(0);
+    expect(examples).toEqual([]);
   });
 });
 

@@ -229,7 +229,8 @@ describe('authority census — the event-catalog row, live', () => {
   /**
    * The parsed events must be contained in the live registry, because `registerEventType` can add
    * types at runtime. Every `PHASE_EVENT_CONTRACTS` row and emission row names its event as a
-   * literal, so both representations are unbound. Skill prose is unbound by structure.
+   * literal, so both representations are unbound. Skill prose is unbound by structure. Since the
+   * workflow skills speak prepare and settle, one skill file names a model event.
    *
    * `PHASE_EXPECTED_EVENTS` must stay unbound on both carriers, so a relabel on one row cannot hide
    * the finding. If all literals but one are derived, the row stays open. The full remediation
@@ -267,7 +268,7 @@ describe('authority census — the event-catalog row, live', () => {
 
     const prose = representation(catalog, EVENT_CATALOG_REPRESENTATION_IDS.prose);
     expect(prose.sites.length).toBeGreaterThan(0);
-    expect(new Set(prose.sites.map((s) => s.file)).size).toBeGreaterThan(1);
+    expect(new Set(prose.sites.map((s) => s.file)).size).toBeGreaterThan(0);
     for (const site of prose.sites) {
       expect(site.file.endsWith('.md')).toBe(true);
       expect(site.kind).toBe('literal');
