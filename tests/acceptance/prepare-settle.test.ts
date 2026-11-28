@@ -42,12 +42,10 @@ import { MAX_DELEGATED_DECISION_ID_LENGTH } from '../../src/verbs/settle/claim-c
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
-import { CURRENT_ES_VERSION } from '../../src/workflow/handlers/shared.js';
-import { initStateFile } from '../../src/workflow/state-store.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
-import { seedPatch, seedStateDocument } from '../helpers/seed-workflow.js';
+import { seedPatch } from '../helpers/seed-workflow.js';
 import { retiredActionOf } from '../../src/registry/retired-actions.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
@@ -138,23 +136,8 @@ const TASKS: readonly PlannedTask[] = [
   { id: 'task-c', title: 'third', status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false },
 ];
 
-/**
- * Seeds a feature workflow in `delegate` with its ready tasks and their integration branch. The start names the fixture repository.
- * The plan is the three tasks, unless a case names another plan. The events that the projection
- * folds and the document that the transition guards read hold the same facts.
- *
- * `document` adds fields to the document. A case that changes the plan later appends a patch row.
- * The seed helper folds that row into the document. The case marks the document as event-sourced, as the retired init did.
- */
-async function seedDelegatingFeature(
-  tasks: readonly PlannedTask[] = TASKS,
-  document: Readonly<Record<string, unknown>> = {},
-): Promise<void> {
-  await initStateFile(stateDir, STREAM, 'feature', {
-    ...document,
-    phase: 'delegate',
-    tasks: tasks.map(({ id, title, status }) => ({ id, title, status })),
-  });
+/** Seeds a task batch and its plan in the event log. */
+async function seedDelegatingFeature(tasks: readonly PlannedTask[] = TASKS): Promise<void> {
   await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature', repoRoot: deriveRepoKey(repository.checkout) } });
   await eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await eventStore.append(STREAM, {
@@ -970,7 +953,7 @@ describe('prepare then settle, through the dispatcher', () => {
    * analysis halts the segment with a gate verdict. The receipt names the halted task, its cause and its leaf. The
    * `execution.settled` row names the task and its cause only.
    *
-   * Only the first task is complete on the stream and on the state document. The next call is a correction, so the
+   * Only the first task is complete on the stream. The next call is a correction, so the
    * guard refuses the transition until a batch built from the unresolved list settles.
    */
   it('PrepareSettle_AMediumTierBatchThroughTheShippedRunbook_CompletesThePassingTaskAndCorrectsTheHaltedOne', async () => {
@@ -1459,7 +1442,7 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_AnAcceptedMaterialDeviation_RevisesTheDesignAndTheNextCapsuleCompilesUnderIt', async () => {
     const [first, second, third] = TASKS;
     if (first === undefined || second === undefined || third === undefined) throw new Error('the plan is three tasks');
-    await seedDelegatingFeature([first, second], { _esVersion: CURRENT_ES_VERSION });
+    await seedDelegatingFeature([first, second]);
 
     const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
@@ -1469,7 +1452,6 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id]);
 
     await seedPatch(eventStore, STREAM, { tasks: TASKS });
-    await seedStateDocument(stateDir, STREAM, eventStore);
 
     const batch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {
@@ -1595,7 +1577,7 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_AClaimRefusedForALaterRevision_SettlesAfterTheNextPrepare', async () => {
     const [first, sibling, named] = TASKS;
     if (first === undefined || sibling === undefined || named === undefined) throw new Error('the plan is three tasks');
-    await seedDelegatingFeature([first], { _esVersion: CURRENT_ES_VERSION });
+    await seedDelegatingFeature([first]);
 
     const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
@@ -1604,7 +1586,6 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id]);
 
     await seedPatch(eventStore, STREAM, { tasks: TASKS });
-    await seedStateDocument(stateDir, STREAM, eventStore);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {
@@ -1757,7 +1738,7 @@ describe('prepare then settle, through the dispatcher', () => {
     if (first === undefined || second === undefined || third === undefined) throw new Error('the plan is three tasks');
     const finding = 'the endpoint reads a cache that the design did not name';
     const proposedChange = 'the third task reads the cache through the adapter';
-    await seedDelegatingFeature([first, second], { _esVersion: CURRENT_ES_VERSION });
+    await seedDelegatingFeature([first, second]);
 
     const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
@@ -1765,7 +1746,6 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id]);
 
     await seedPatch(eventStore, STREAM, { tasks: [first, second, { ...third, blockedBy: [first.id] }] });
-    await seedStateDocument(stateDir, STREAM, eventStore);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {

@@ -1,9 +1,9 @@
 /**
  * These tests compare the pure decide over a definition with the legacy executor.
- * The legacy verdict of a corpus fixture is the result of `executeTransition` over the derived machine of its type.
+ * The corpus supplies recorded cases. Authored definitions supply the settlement edges.
  * The decide differs from it only on the six known legacy defects, and only toward deny.
  *
- * @oracle-sources: ../../../../src/workflow/state-machine.ts, ../__fixtures__/transition-admission-corpus.ts
+ * @oracle-sources: ../__fixtures__/transition-admission-corpus.ts
  */
 import { describe, expect, it } from 'vitest';
 
@@ -15,13 +15,8 @@ import {
 } from '../../../../src/workflow/definitions/built-in.js';
 import type { ExarchosDefinition } from '../../../../src/workflow/definitions/extension.js';
 import { compileDecideDefinition, type DecideDefinition } from '../../../../src/workflow/decide/edges.js';
-import { decide, validTargetsOf, type DecideOutcome } from '../../../../src/workflow/decide/decide.js';
+import { decide, type DecideOutcome } from '../../../../src/workflow/decide/decide.js';
 import { pinnedExtensionOf } from '../../../../src/workflow/decide/pinned.js';
-import {
-  executeTransition,
-  getHSMDefinition,
-  getValidTransitions,
-} from '../../../../src/workflow/state-machine.js';
 import {
   transitionAdmissionCorpus,
   type LegacyTransitionFixture,
@@ -54,20 +49,17 @@ function inputOf(fixture: LegacyTransitionFixture): Record<string, unknown> {
   return { ...fixture.state, phase: fixture.from };
 }
 
-/** True when the legacy executor admits the fixture. The gate resolver gives no gate, as the golden renderer does. */
-function legacyAllows(fixture: LegacyTransitionFixture): boolean {
-  return executeTransition(getHSMDefinition(fixture.workflowType), inputOf(fixture), fixture.to, () => []).success;
-}
-
-/** True when the decide admits the transition request of the fixture. */
-function decideAllows(fixture: LegacyTransitionFixture): boolean {
-  return decide(defOf(fixture.workflowType), inputOf(fixture), { kind: 'transition', target: fixture.to }).kind === 'admit';
+function verdictOf(fixture: LegacyTransitionFixture): string | undefined {
+  const result = decide(defOf(fixture.workflowType), inputOf(fixture));
+  return 'verdicts' in result
+    ? result.verdicts.find((verdict) => verdict.to === fixture.to)?.verdict
+    : undefined;
 }
 
 /** Returns the transition id of an admitted move, or the edge kind of a universal move. Another outcome gives its kind. */
 function moveOf(outcome: DecideOutcome): string {
   if (outcome.kind !== 'admit') return outcome.kind;
-  return outcome.move.edgeKind === 'explicit' ? outcome.move.transitionId : outcome.move.edgeKind;
+  return outcome.move.transitionId;
 }
 
 /** Returns the non-final steps of a built-in type, in kernel order. */
@@ -98,30 +90,26 @@ function discoveryWithAbsentRoute(): ExarchosDefinition {
 }
 
 describe('the pure decide over a definition', () => {
-  it('Decide_FrozenCorpus_DiffersFromLegacyOnlyOnTheSixAndOnlyToDeny', () => {
-    const differing = transitionAdmissionCorpus.filter((fixture) => legacyAllows(fixture) !== decideAllows(fixture));
+  it('Decide_FrozenCorpus_PreservesTheKnownDenialsAndEvidencePasses', () => {
     expect(transitionAdmissionCorpus).toHaveLength(127);
-    expect(differing.map((fixture) => fixture.id).sort()).toEqual(THE_SIX);
-    expect(differing.map((fixture) => [legacyAllows(fixture), decideAllows(fixture)])).toEqual(
-      THE_SIX.map(() => [true, false]),
-    );
-  });
-
-  it('Decide_TheThreeEvidenceFixtures_Allow', () => {
-    const fixtures = transitionAdmissionCorpus.filter((fixture) => THE_EVIDENCE_FIXTURES.includes(fixture.id));
-    expect(fixtures.map((fixture) => fixture.id).sort()).toEqual(THE_EVIDENCE_FIXTURES);
-    expect(fixtures.map((fixture) => [decideAllows(fixture), legacyAllows(fixture)])).toEqual([
-      [true, true],
-      [true, true],
-      [true, true],
-    ]);
+    const verdicts = transitionAdmissionCorpus.map((fixture) => ({
+      id: fixture.id,
+      frozen: fixture.expected.verdict,
+      actual: verdictOf(fixture),
+    }));
+    const changed = verdicts.filter(({ frozen, actual }) => frozen !== actual);
+    expect(changed.map(({ id }) => id).sort()).toEqual(THE_SIX);
+    expect(changed.map(({ frozen, actual }) => [frozen, actual])).toEqual(THE_SIX.map(() => ['allow', 'deny']));
+    const evidence = transitionAdmissionCorpus.filter((fixture) => THE_EVIDENCE_FIXTURES.includes(fixture.id));
+    expect(evidence.map((fixture) => fixture.id).sort()).toEqual(THE_EVIDENCE_FIXTURES);
+    expect(evidence.map(verdictOf)).toEqual(['allow', 'allow', 'allow']);
   });
 
   it('Decide_Settle_OneTwoAndZeroAdmittedEdges', () => {
     const def = defOf('feature');
-    const one = decide(def, { phase: 'plan-review', planReview: { approved: true } }, { kind: 'settle' });
-    const two = decide(def, { phase: 'plan-review', planReview: { approved: true, gapsFound: true } }, { kind: 'settle' });
-    const zero = decide(def, { phase: 'plan-review' }, { kind: 'settle' });
+    const one = decide(def, { phase: 'plan-review', planReview: { approved: true } });
+    const two = decide(def, { phase: 'plan-review', planReview: { approved: true, gapsFound: true } });
+    const zero = decide(def, { phase: 'plan-review' });
     const verdictsOf = (outcome: DecideOutcome): readonly string[] =>
       outcome.kind === 'admit' || outcome.kind === 'stay'
         ? outcome.verdicts.map((verdict) => `${verdict.transitionId} ${verdict.verdict}`)
@@ -139,153 +127,16 @@ describe('the pure decide over a definition', () => {
     ]);
   });
 
-  it('Decide_Transition_CancelledFromInvestigate_DeniesWithoutEscalation', () => {
-    const def = defOf('debug');
-    const denied = decide(def, { phase: 'investigate' }, { kind: 'transition', target: 'cancelled' });
-    const admitted = decide(
-      def,
-      { phase: 'investigate', investigation: { escalate: true } },
-      { kind: 'transition', target: 'cancelled' },
-    );
-    expect(denied).toMatchObject({
-      kind: 'deny',
-      from: 'investigate',
-      edge: { transitionId: 'investigate->cancelled' },
-      verdict: { verdict: 'deny', falseFacts: ['investigation.escalate'] },
-      expectedShape: { investigation: { escalate: true } },
-    });
-    expect(moveOf(admitted)).toBe('investigate->cancelled');
-  });
-
-  it('Decide_Cancel_AdmitsFromEachNonFinalStep', () => {
-    const moves = BUILT_IN_WORKFLOW_TYPES.flatMap((type) =>
-      nonFinalSteps(type).map((stepId) => {
-        const outcome = decide(defOf(type), { phase: stepId }, { kind: 'cancel' });
-        return `${type} ${stepId} ${moveOf(outcome)} ${outcome.kind === 'admit' ? outcome.move.to : ''}`;
-      }),
-    );
-    expect(moves).toHaveLength(34);
-    expect(moves.filter((move) => !move.endsWith(' cancel cancelled'))).toEqual([]);
-  });
-
-  it('Decide_Cleanup_FalseMergeVerified_FallsToTheExplicitEdge', () => {
-    const def = defOf('feature');
-    const withPr = decide(
-      def,
-      { phase: 'synthesize', synthesis: { boundaryReached: true }, _cleanup: { mergeVerified: false } },
-      { kind: 'cleanup' },
-    );
-    const withoutPr = decide(def, { phase: 'synthesize' }, { kind: 'cleanup' });
-    const noEdge = decide(def, { phase: 'plan' }, { kind: 'cleanup' });
-    expect(moveOf(withPr)).toBe('synthesize->completed');
-    expect(withoutPr).toMatchObject({ kind: 'deny', edge: { transitionId: 'synthesize->completed' } });
-    expect(noEdge).toEqual({ kind: 'no-edge', from: 'plan', validTargets: ['plan-review', 'cancelled', 'completed'] });
-  });
-
-  it('Decide_Transition_ToCompletedWithMergeVerified_AdmitsTheCleanupMove', () => {
-    const def = defOf('oneshot');
-    const verified = decide(
-      def,
-      { phase: 'synthesize', _cleanup: { mergeVerified: true } },
-      { kind: 'transition', target: 'completed' },
-    );
-    const unverified = decide(def, { phase: 'synthesize' }, { kind: 'transition', target: 'completed' });
-    expect(verified).toMatchObject({ kind: 'admit', from: 'synthesize', move: { edgeKind: 'cleanup', to: 'completed' } });
-    expect(unverified).toMatchObject({ kind: 'deny', edge: { transitionId: 'synthesize->completed' } });
-  });
-
-  it('Decide_AFinalSourceStep_GivesIdempotentOrNoEdge', () => {
-    const def = defOf('feature');
-    expect([
-      decide(def, { phase: 'cancelled' }, { kind: 'cancel' }),
-      decide(def, { phase: 'completed' }, { kind: 'cancel' }),
-      decide(def, { phase: 'completed' }, { kind: 'cleanup' }),
-      decide(def, { phase: 'cancelled', _cleanup: { mergeVerified: true } }, { kind: 'cleanup' }),
-    ]).toEqual([
-      { kind: 'idempotent', phase: 'cancelled' },
-      { kind: 'no-edge', from: 'completed', validTargets: [] },
-      { kind: 'idempotent', phase: 'completed' },
-      { kind: 'no-edge', from: 'cancelled', validTargets: [] },
-    ]);
-  });
-
   it('Decide_AnIndeterminateCondition_FailsClosed', () => {
     const def = compileDecideDefinition('discovery', discoveryWithAbsentRoute());
     const input = { phase: 'gathering', artifacts: { sources: ['notes.md'] } };
-    const transition = decide(def, input, { kind: 'transition', target: 'synthesizing' });
-    const settle = decide(def, input, { kind: 'settle' });
-    const known = decide(def, { ...input, triage: { symptom: 'seen' } }, { kind: 'transition', target: 'synthesizing' });
-    expect(transition).toMatchObject({
-      kind: 'deny',
-      verdict: { verdict: 'indeterminate', falseFacts: ['triage.symptom'] },
-    });
+    const settle = decide(def, input);
+    const known = decide(def, { ...input, triage: { symptom: 'seen' } });
     expect(settle).toMatchObject({
       kind: 'stay',
       verdicts: [{ transitionId: 'gathering->synthesizing', verdict: 'indeterminate' }],
     });
     expect(moveOf(known)).toBe('gathering->synthesizing');
-  });
-
-  it('Decide_ADenial_NestsEachFalseFactInTheExpectedShape', () => {
-    const implementation = decide(
-      defOf('debug'),
-      { phase: 'debug-implement', implementation: { complete: false } },
-      { kind: 'transition', target: 'debug-validate' },
-    );
-    const emptyTasks = decide(
-      defOf('feature'),
-      { phase: 'delegate', tasks: [], _events: [] },
-      { kind: 'transition', target: 'review' },
-    );
-    expect(implementation).toMatchObject({
-      kind: 'deny',
-      verdict: { falseFacts: ['implementation.complete'] },
-      expectedShape: { implementation: { complete: true } },
-    });
-    expect(emptyTasks).toMatchObject({
-      kind: 'deny',
-      verdict: { falseFacts: ['tasks.count', 'tasks.allComplete'] },
-    });
-    expect(emptyTasks.kind === 'deny' ? emptyTasks.expectedShape : undefined).toEqual({});
-  });
-
-  it('Decide_AnUnknownSourcePhase_FollowsTheRuleOfEachRequestKind', () => {
-    const def = defOf('feature');
-    expect([
-      moveOf(decide(def, { phase: 'ideate' }, { kind: 'cancel' })),
-      moveOf(decide(def, { phase: 'ideate', _cleanup: { mergeVerified: true } }, { kind: 'cleanup' })),
-      decide(def, { phase: 'ideate' }, { kind: 'cleanup' }),
-      decide(def, { phase: 'ideate', planReview: { approved: true } }, { kind: 'transition', target: 'plan' }),
-    ]).toEqual([
-      'cancel',
-      'cleanup',
-      { kind: 'no-edge', from: 'ideate', validTargets: [] },
-      { kind: 'no-edge', from: 'ideate', validTargets: [] },
-    ]);
-  });
-
-  it('Decide_ATargetEqualToTheSource_IsIdempotent', () => {
-    expect([
-      decide(defOf('feature'), { phase: 'delegate' }, { kind: 'transition', target: 'delegate' }),
-      decide(defOf('debug'), { phase: 'completed' }, { kind: 'transition', target: 'completed' }),
-    ]).toEqual([
-      { kind: 'idempotent', phase: 'delegate' },
-      { kind: 'idempotent', phase: 'completed' },
-    ]);
-  });
-
-  it('ValidTargetsOf_EachStepOfEachBuiltIn_EqualsGetValidTransitions', () => {
-    const rows = BUILT_IN_WORKFLOW_TYPES.flatMap((type) =>
-      builtInDefinition(type).steps.map((step) => ({
-        step: `${type} ${step.stepId}`,
-        decide: validTargetsOf(defOf(type), step.stepId),
-        legacy: getValidTransitions(getHSMDefinition(type), step.stepId).map((target) => target.phase),
-      })),
-    );
-    expect(rows).toHaveLength(44);
-    expect(rows.map((row) => ({ step: row.step, targets: row.decide }))).toEqual(
-      rows.map((row) => ({ step: row.step, targets: row.legacy })),
-    );
   });
 
   /**
@@ -318,7 +169,6 @@ describe('the pure decide over a definition', () => {
     const blocked = decide(
       compileDecideDefinition('feature', builtInDefinition('feature'), ['plan-review']),
       { phase: 'plan', artifacts: { plan: 'plans/plan.md' } },
-      { kind: 'transition', target: 'blocked' },
     );
 
     expect(rerouted).toHaveLength(51);
@@ -328,10 +178,10 @@ describe('the pure decide over a definition', () => {
       rerouted.map((row) => ({ reroute: row.reroute, nodes: row.outgoing })),
     );
     expect(blocked).toMatchObject({
-      kind: 'deny',
       from: 'plan',
-      edge: { transitionId: 'plan->blocked' },
-      verdict: { falseFacts: ['planReview.revisionsExhausted'] },
+      verdicts: expect.arrayContaining([
+        { transitionId: 'plan->blocked', to: 'blocked', verdict: 'deny', falseFacts: ['planReview.revisionsExhausted'] },
+      ]),
     });
   });
 

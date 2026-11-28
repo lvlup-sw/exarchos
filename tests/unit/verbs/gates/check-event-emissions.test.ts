@@ -41,7 +41,7 @@ import {
 import {
   PHASE_EVENT_CONTRACTS,
   assertPhaseEventContracts,
-} from '../../../../src/workflow/topology/phase-events.js';
+} from '../../../../src/workflow/definitions/phase-events.js';
 
 const STATE_DIR = '/tmp/test-check-event-emissions';
 

@@ -1,47 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as path from 'node:path';
-import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { backupStateFile, migrateState, CURRENT_VERSION } from '../../../src/workflow/migration.js';
-import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
-
-describe('backupStateFile', () => {
-  let tempDir: string;
-
-  beforeEach(async () => {
-    tempDir = await mkdtemp(path.join(tmpdir(), 'migration-test-'));
-  });
-
-  afterEach(async () => {
-    await rmrfAsync(tempDir);
-  });
-
-  it('BackupStateFile_ExistingFile_CreatesBackCopy', async () => {
-    const stateFile = path.join(tempDir, 'test.state.json');
-    const content = JSON.stringify({ version: '1.0', featureId: 'test' });
-    await writeFile(stateFile, content, 'utf-8');
-
-    await backupStateFile(stateFile);
-
-    const backupContent = await readFile(`${stateFile}.bak`, 'utf-8');
-    expect(backupContent).toBe(content);
-  });
-
-  it('BackupStateFile_ReturnsBackupPath', async () => {
-    const stateFile = path.join(tempDir, 'test.state.json');
-    await writeFile(stateFile, '{}', 'utf-8');
-
-    const result = await backupStateFile(stateFile);
-
-    expect(result).toBe(`${stateFile}.bak`);
-  });
-
-  it('BackupStateFile_MissingFile_ThrowsError', async () => {
-    const stateFile = path.join(tempDir, 'nonexistent.state.json');
-
-    await expect(backupStateFile(stateFile)).rejects.toThrow();
-  });
-});
+import { describe, it, expect } from 'vitest';
+import { migrateState, CURRENT_VERSION } from '../../../src/workflow/migration.js';
 
 describe('MigrateState_MissingVersion_TreatedAsV1_0', () => {
   it('should treat missing version as v1.0 and migrate to current', () => {

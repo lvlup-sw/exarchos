@@ -8,8 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
-import { lowerBuiltInDefinition, lowerDefinition } from '../../../../src/verbs/prepare/lower-definition.js';
-import { pinDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
+import { lowerBuiltInDefinition, lowerDefinition, pinDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { decodePreparedBundle, encodePreparedBundle } from '../../../../src/verbs/prepare/prepared-record.js';
 import {
   BUILT_IN_WORKFLOW_TYPES,

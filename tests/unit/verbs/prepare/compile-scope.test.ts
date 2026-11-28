@@ -13,7 +13,7 @@ import {
   PREPARE_COMPILER_VERSION,
   type CompileCapsuleInput,
 } from '../../../../src/verbs/prepare/compile-capsule.js';
-import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/lower-definition.js';
+import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { partitionDelegationBatch } from '../../../../src/verbs/prepare/partition-tasks.js';
 import { resolveVerificationPolicy } from '../../../../src/workflow/verification-policy-resolver.js';
 

@@ -1,3 +1,4 @@
+import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
 /**
  * Tests for the phase move of the settle commit.
  *
@@ -38,7 +39,7 @@ import { SqliteBackend } from '../../../../src/storage/sqlite-backend.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
 import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
 import type { ExecuteIntentDeps, LeafHandler } from '../../../../src/verbs/execute/executor.js';
-import { lowerDefinition } from '../../../../src/verbs/prepare/lower-definition.js';
+import { lowerDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { pinDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import { summarizeSettlementReceipt } from '../../../../src/verbs/settle/economy.js';
@@ -47,10 +48,9 @@ import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { readPhaseAttemptId } from '../../../../src/workflow/phase-attempt-id.js';
-import { configureStateStoreBackend, levelPhaseInStateDocument, reconcileFromEvents } from '../../../../src/workflow/state-store.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
-import { seedPatch, seedStateDocument, seedTransition, seedWorkflowStart } from '../../../helpers/seed-workflow.js';
+import { seedPatch, seedTransition, seedWorkflowStart } from '../../../helpers/seed-workflow.js';
 import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
 import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
 import type { ReviewContract } from '../../../../src/workflow/review-contract.js';
@@ -113,7 +113,6 @@ const releases: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
   for (const release of releases.splice(0).reverse()) await release();
-  configureStateStoreBackend(undefined);
 });
 
 /** True when the value is a plain object. */
@@ -136,7 +135,6 @@ async function openStore(): Promise<MoveStore> {
   const eventStore = new EventStore(stateDir, { backend });
   await eventStore.initialize();
   releases.push(() => eventStore.close());
-  configureStateStoreBackend(backend);
   const scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
   return { stateDir, backend, eventStore, scope };
 }
@@ -231,7 +229,9 @@ async function seedStream(
   const featureId = options.featureId ?? STREAM;
   const workflowType = options.workflowType ?? 'feature';
   if (options.document === true) {
-    await seedWorkflowStart(store.eventStore, featureId, { workflowType, stateDir: store.stateDir });
+    const start = await seedWorkflowStart(store.eventStore, featureId, { workflowType });
+    const legacy = workflowStateProjection.apply(workflowStateProjection.init(), start);
+    store.backend.setState(featureId, legacy, 0);
   } else {
     await store.eventStore.append(featureId, {
       type: 'workflow.started',
@@ -906,11 +906,13 @@ describe('settle decides on the fold of its rows', () => {
     await seedStream(store, { phase: 'delegate', tasks, document: true });
     const capsuleVersion = await prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-a'], stepId: 'delegate' });
     forgeDocument(store, forge);
+    const legacy = documentOf(store);
 
     const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
 
     expect(receipt.phaseMove).toMatchObject(expected);
     expect(await phaseRowTypes(store)).toEqual(phaseRows);
+    expect(documentOf(store)).toEqual(legacy);
   });
 
   /**
@@ -985,175 +987,6 @@ describe('settle replays the phase move of its claim', () => {
   });
 });
 
-describe('settle levels the state document after a move', () => {
-  /** The level writes the phase, the attempt of the move and `_eventSequence` at the tail of the receipt. */
-  it('Settle_AMovedPhase_LevelsTheDocument', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
-
-    const document = documentOf(store);
-    expect(receipt.phaseMove?.kind).toBe('moved');
-    expect(document.phase).toBe('review');
-    expect(document.phaseObligation).toMatchObject({ phase: 'review', kind: 'REVIEW' });
-    expect(document.phaseAttemptId).toBe(receipt.phaseMove?.kind === 'moved' ? receipt.phaseMove.phaseAttemptId : undefined);
-    expect(document._eventSequence).toBe(receipt.tailSequence);
-  });
-
-  /**
-   * The document goes back to `delegate` with the event sequence that it held before the move. A replay of the same settle
-   * levels it again: the phase is `review`, and `_eventSequence` is the tail of the receipt.
-   */
-  it('Settle_AReplay_LevelsALaggingDocument', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-    const before = documentOf(store)._eventSequence;
-    expect(before).toEqual(expect.any(Number));
-    const args = { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] };
-    const first = receiptOf(await settle(store, args));
-    expect(documentOf(store).phase).toBe('review');
-    forgeDocument(store, () => ({ phase: 'delegate', _eventSequence: before }));
-    expect(documentOf(store)).toMatchObject({ phase: 'delegate', _eventSequence: before });
-
-    const replayed = receiptOf(await settle(store, args));
-
-    expect(replayed.tailSequence).toBe(first.tailSequence);
-    expect(replayed.phaseMove?.kind).toBe('moved');
-    const document = documentOf(store);
-    expect(document.phase).toBe('review');
-    expect(document.phaseObligation).toMatchObject({ phase: 'review', kind: 'REVIEW' });
-    expect(document._eventSequence).toBe(replayed.tailSequence);
-  });
-
-  it('Settle_AFieldPatchAfterTheMove_RepairsTheOldDocumentPhase', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-    const query = store.eventStore.query.bind(store.eventStore);
-    let fired = false;
-    vi.spyOn(store.eventStore, 'query').mockImplementation(async (...args) => {
-      const rows = await query(...args);
-      if (!fired && args[0] === STREAM && rows.some((row) => row.type === RECORD_TYPE)) {
-        fired = true;
-        await seedPatch(store.eventStore, STREAM, { 'artifacts.plan': 'later-plan.md' });
-        await seedStateDocument(store.stateDir, STREAM, store.eventStore);
-      }
-      return rows;
-    });
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
-    const document = documentOf(store);
-    expect(fired).toBe(true);
-    expect(document).toMatchObject({ phase: 'review', artifacts: { plan: 'later-plan.md' }, phaseObligation: { phase: 'review', kind: 'REVIEW' } });
-    expect(document.phaseAttemptId).toBe(receipt.phaseMove?.kind === 'moved' ? receipt.phaseMove.phaseAttemptId : undefined);
-    expect(document._eventSequence).toBeGreaterThan(receipt.tailSequence);
-    expect(document._eventSequence).toBe(await tailOf(store));
-  });
-
-  it('LevelDocument_AStaleCursor_RepairsSkippedPatchAndObligation', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-    const first = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
-    const expected = documentOf(store);
-    forgeDocument(store, () => ({ phase: 'delegate', artifacts: { design: null, plan: 'stale-plan.md', pr: null }, phaseObligation: null, _history: { stale: 'stale' }, _eventSequence: 500 }));
-    const outcome = await levelPhaseInStateDocument(path.join(store.stateDir, STREAM), store.eventStore, STREAM);
-    expect(outcome.kind).toBe('levelled');
-    expect(documentOf(store)).toMatchObject({ phase: 'review', phaseObligation: expected.phaseObligation,
-      artifacts: expected.artifacts, _history: expected._history, _eventSequence: first.tailSequence });
-    await reconcileFromEvents(store.stateDir, STREAM, store.eventStore);
-    expect(documentOf(store)).toMatchObject({ artifacts: expected.artifacts, phaseObligation: expected.phaseObligation, _history: expected._history });
-  });
-
-  it('LevelDocument_ASynchronizedSnapshot_WritesNothing', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-    receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
-    const before = documentOf(store);
-    const write = vi.spyOn(store.backend, 'setState');
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2040-01-01T00:00:00Z'));
-    try {
-      const outcome = await levelPhaseInStateDocument(path.join(store.stateDir, STREAM), store.eventStore, STREAM);
-      expect(outcome.kind).toBe('current');
-      expect(documentOf(store)).toEqual(before);
-      expect(write).not.toHaveBeenCalled();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it.each(['query', 'fold', 'validation'])('LevelDocument_AFoldFault_LeavesDocumentAndCursorUnchanged', async (fault) => {
-    const store = await openStore();
-    await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')], document: true });
-    const before = documentOf(store);
-    if (fault === 'query') vi.spyOn(store.eventStore, 'query').mockRejectedValue(new Error('ledger unavailable'));
-    else await store.eventStore.append(STREAM, { type: 'state.patched', data: { patch: fault === 'fold' ? { 'tasks[id=invalid].title': 'invalid' } : { integration: { passed: 'invalid' } } } });
-    expect(await levelPhaseInStateDocument(path.join(store.stateDir, STREAM), store.eventStore, STREAM)).toMatchObject({ kind: 'failed' });
-    expect(documentOf(store)).toEqual(before);
-  });
-
-  it('LevelDocument_AMissingDocument_Skips', async () => {
-    const store = await openStore();
-    expect(await levelPhaseInStateDocument(path.join(store.stateDir, STREAM), store.eventStore, STREAM)).toEqual({ kind: 'skipped', reason: 'no-document' });
-  });
-
-  it('Settle_AReplayAfterALaterMove_KeepsTheNewerDocument', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-    const args = { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] };
-    const first = receiptOf(await settle(store, args));
-    await seedPatch(store.eventStore, STREAM, { reviews: { bugbot: { passed: false } } });
-    await seedTransition(store.eventStore, STREAM, 'review', 'delegate');
-    await seedStateDocument(store.stateDir, STREAM, store.eventStore);
-    const later = documentOf(store);
-    const tail = await tailOf(store);
-    const replayed = receiptOf(await settle(store, args));
-    expect(replayed).toEqual(first);
-    expect(documentOf(store)).toMatchObject({ phase: 'delegate', phaseAttemptId: later.phaseAttemptId, _history: later._history, phaseObligation: later.phaseObligation, _eventSequence: tail });
-    expect(await tailOf(store)).toBe(tail);
-  });
-
-  /** A document write that fails keeps the verdict and the rows, and the call returns one `PHASE_LEVEL_FAILED` warning. */
-  it('Settle_ADocumentLevelFails_KeepsTheVerdictAndWarns', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-    const original = store.backend.setState.bind(store.backend);
-    const ownDescriptor = Object.getOwnPropertyDescriptor(store.backend, 'setState');
-    Object.defineProperty(store.backend, 'setState', {
-      configurable: true,
-      writable: true,
-      value: (featureId: string, state: Parameters<SqliteBackend['setState']>[1], expectedVersion?: number): void => {
-        if (state.phase === 'review') throw new BackendVersionConflictError(featureId, expectedVersion ?? 0, (expectedVersion ?? 0) + 1);
-        original(featureId, state, expectedVersion);
-      },
-    });
-    releases.push(() => {
-      if (ownDescriptor === undefined) Reflect.deleteProperty(store.backend, 'setState');
-      else Object.defineProperty(store.backend, 'setState', ownDescriptor);
-    });
-
-    const result = await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] });
-
-    const receipt = receiptOf(result);
-    expect(receipt.phaseMove?.kind).toBe('moved');
-    expect((result.warnings ?? []).filter((warning) => warning.startsWith('PHASE_LEVEL_FAILED'))).toHaveLength(1);
-    expect((await store.eventStore.query(STREAM, { type: RECORD_TYPE })).length).toBe(1);
-    expect(await phaseRowTypes(store)).toEqual(['workflow.transition', ...MOVE_ROW_TYPES]);
-    expect(documentOf(store).phase).not.toBe('review');
-  });
-
-  /** A checkpoint counter at the threshold of the default config does not stop the move, and the level resets the counter. */
-  it('Settle_ACheckpointCounterAtTheThreshold_StillMoves', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-    forgeDocument(store, (document) => ({ _checkpoint: { ...recordOf(document._checkpoint), operationsSince: 20 } }));
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
-
-    expect(receipt.phaseMove?.kind).toBe('moved');
-    expect(recordOf(documentOf(store)._checkpoint).operationsSince).toBe(0);
-  });
-});
-
 describe('the summary of a settle receipt', () => {
   /** The summary keeps the phase move of the receipt, and it drops the list of edge verdicts. */
   it('SettleSummary_KeepsThePhaseMoveWithoutItsEdges', () => {
@@ -1207,62 +1040,6 @@ describe('settle authority races preserve executed segments', () => {
     } else expect(receiptOf(first).phaseMove).toMatchObject({ kind: 'moved' });
     expect(await store.eventStore.query(STREAM, { type: 'task.completed' })).toEqual(completions);
     expect(await store.eventStore.query(STREAM, { type: 'orchestrate.intent_executed' })).toEqual(segments);
-  });
-  it('Settle_PersistentPublicationFailure_FreshRetryUsesReceiptWithoutCustody', async () => {
-    const store = await openStore();
-    await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')], document: true });
-    const current = store.backend.getState(STREAM);
-    if (current === null) throw new Error('Missing document');
-    store.backend.setState(STREAM, { ...current, phase: 'delegate', tasks: [pending('task-a')], _version: (current._version ?? 1) + 1 });
-    await prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-a'], stepId: 'delegate' });
-    const appender = store.eventStore.getAppender();
-    const original = appender.decideOnce.bind(appender);
-    const write = store.backend.setState.bind(store.backend);
-    let committed = false;
-    const reads: string[] = [];
-    const readDocument = store.backend.getState.bind(store.backend);
-    const readRows = store.eventStore.query.bind(store.eventStore);
-    vi.spyOn(store.backend, 'getState').mockImplementation((featureId) => {
-      if (committed && featureId === STREAM) reads.push('document');
-      return readDocument(featureId);
-    });
-    vi.spyOn(store.eventStore, 'query').mockImplementation((featureId, filters) => {
-      if (committed && featureId === STREAM && filters === undefined) reads.push('ledger');
-      return readRows(featureId, filters);
-    });
-    const failWrite = vi.spyOn(store.backend, 'setState').mockImplementation((...args) => {
-      const [featureId, state, expectedVersion] = args;
-      if (committed && state.phase === 'review') {
-        reads.push('conflict');
-        const version = expectedVersion ?? 0;
-        throw new BackendVersionConflictError(featureId, version, version + 1);
-      }
-      return write(...args);
-    });
-    vi.spyOn(appender, 'decideOnce').mockImplementation(async (id, digest, closure) => {
-      const result = await original(id, digest, closure);
-      if (id.startsWith('settle:')) committed = true;
-      return result;
-    });
-    const args = { capsuleVersion: 1, batchId: 'publication', claims: [completedClaim('task-a')] };
-    const first = await settle(store, args);
-    const accepted = receiptOf(first);
-    expect(first).toMatchObject({ success: true, warnings: [expect.stringContaining('PHASE_LEVEL_FAILED')] });
-    expect(reads.slice(-9)).toEqual(Array.from({ length: 3 }, () => ['document', 'ledger', 'conflict']).flat());
-    expect(reads.filter(kind => kind === 'conflict')).toHaveLength(3);
-    expect(documentOf(store).phase).toBe('delegate');
-    failWrite.mockRestore();
-    const rows = await store.eventStore.query(STREAM);
-    const segmentCount = rows.filter(row => row.type === 'orchestrate.intent_executed').length;
-    expect(segmentCount).toBe(1);
-    await store.eventStore.append(STREAM, { type: 'state.patched', data: { patch: { revisionNote: 'later' } } });
-    vi.spyOn(store.eventStore.bundleStore, 'resolve').mockRejectedValue(new Error('custody unavailable'));
-    const retry = await settle(store, args);
-    expect(receiptOf(retry)).toEqual(accepted);
-    expect(documentOf(store)).toMatchObject({ phase: 'review', revisionNote: 'later', _eventSequence: await tailOf(store) });
-    expect((await settle(store, { ...args, claims: [{ ...completedClaim('task-a'), fields: { changed: true } }] })).error?.code).toBe('OPERATION_DIGEST_MISMATCH');
-    expect((await store.eventStore.query(STREAM)).filter(row => row.type === 'orchestrate.intent_executed')).toHaveLength(segmentCount);
-    expect(await store.eventStore.query(STREAM, { type: 'execution.settled' })).toHaveLength(1);
   });
 });
 

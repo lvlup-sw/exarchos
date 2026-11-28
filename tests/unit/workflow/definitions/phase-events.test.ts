@@ -8,10 +8,8 @@ import {
   assertPhaseEventContracts,
   expectedEventsByPhase,
   hintDescriptions,
-  eventInstructionsFor,
-  runtimeEmissionsFor,
   type PhaseEventContractOf,
-} from '../../../../src/workflow/topology/phase-events.js';
+} from '../../../../src/workflow/definitions/phase-events.js';
 import {
   EVENT_DATA_SCHEMAS,
   EVENT_EMISSION_REGISTRY,
@@ -19,13 +17,7 @@ import {
 } from '../../../../src/events/schemas.js';
 import { buildEvent } from '../../../../src/events/event-factory.js';
 import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
-import {
-  createDebugHSM,
-  createDiscoveryHSM,
-  createFeatureHSM,
-  createOneshotHSM,
-  createRefactorHSM,
-} from '../../../../src/workflow/hsm-definitions.js';
+import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition, builtInWorkflowStepIds } from '../../../../src/workflow/definitions/built-in.js';
 import { sampleEventData } from '../../../../tools/test-helpers/event-payload-sample.js';
 
 const LIVE_REGISTRY: ReadonlyMap<string, string> = new Map(Object.entries(EVENT_EMISSION_REGISTRY));
@@ -38,8 +30,7 @@ const SEEDED_REGISTRY: ReadonlyMap<string, string> = new Map([
 ]);
 
 const BUILT_IN_PHASES: ReadonlySet<string> = new Set(
-  [createFeatureHSM(), createDebugHSM(), createRefactorHSM(), createOneshotHSM(), createDiscoveryHSM()]
-    .flatMap((hsm) => Object.keys(hsm.states)),
+  BUILT_IN_WORKFLOW_TYPES.flatMap((type) => builtInDefinition(type).steps.map((step) => step.stepId)),
 );
 
 function contract(partial: Partial<PhaseEventContractOf<string>>): PhaseEventContractOf<string> {
@@ -64,8 +55,9 @@ describe('PHASE_EVENT_CONTRACTS — the live table', () => {
     expect(discloses.filter((row) => LIVE_REGISTRY.get(row.type) !== 'auto')).toEqual([]);
   });
 
-  it('PhaseEventContracts_Live_EveryKeyIsABuiltInHsmState', () => {
+  it('PhaseEventContracts_Live_EveryKeyIsAnAuthoredBuiltInStep', () => {
     expect(BUILT_IN_PHASES.size).toBeGreaterThan(10);
+    expect(builtInWorkflowStepIds()).toEqual(BUILT_IN_PHASES);
     expect(Object.keys(PHASE_EVENT_CONTRACTS).filter((phase) => !BUILT_IN_PHASES.has(phase))).toEqual(
       [],
     );
@@ -153,13 +145,13 @@ describe('assertPhaseEventContracts — seeded refusals', () => {
     ).not.toThrow();
   });
 
-  it('Refuses_APhaseNoBuiltInHsmRegisters', () => {
+  it('Refuses_APhaseAbsentFromBuiltInDefinitions', () => {
     expect(() =>
       assertContractPhasesAreRegistered(
         { ...PHASE_EVENT_CONTRACTS, 'seeded-phase': contract({ expects: [] }) },
         BUILT_IN_PHASES,
       ),
-    ).toThrow(/names 1 phase\(s\) no built-in HSM registers: seeded-phase/);
+    ).toThrow(/names 1 phase\(s\) absent from the built-in definitions: seeded-phase/);
   });
 });
 
@@ -191,21 +183,6 @@ describe('derivations', () => {
     });
   });
 
-  it('EventInstructionsFor_ReturnFreshCopies', () => {
-    const first = eventInstructionsFor(SEEDED, 'first');
-    expect(first.map((row) => row.type)).toEqual(['seeded.other-model', 'seeded.model']);
-    first[1]?.fields?.push('seeded-mutation');
-    expect(eventInstructionsFor(SEEDED, 'first')[1]?.fields).toEqual(['a', 'b']);
-    expect(eventInstructionsFor(SEEDED, 'runtime-only')).toEqual([]);
-    expect(eventInstructionsFor(SEEDED, 'absent')).toEqual([]);
-  });
-
-  it('RuntimeEmissionsFor_DiscloseAutoRowsOrNothing', () => {
-    expect(runtimeEmissionsFor(SEEDED, 'first')).toEqual([
-      { type: 'seeded.auto', source: 'auto', when: 'Whenever', emittedBy: 'seeded runtime' },
-    ]);
-    expect(runtimeEmissionsFor(SEEDED, 'absent')).toBeUndefined();
-  });
 });
 
 describe('every expected event folds', () => {

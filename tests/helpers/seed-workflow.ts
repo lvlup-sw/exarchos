@@ -4,15 +4,18 @@
  * The generic writers (workflow init, update and transition, event append and batch append) are retired.
  * A test whose subject is a kept surface uses this module to set up the stream before it calls that surface.
  * The rows have the shape that the retired writers stored, so the workflow-state fold reads them as before.
- * `seedStateDocument` folds the rows into the state document of the stream, as the retired init and update did.
+ * Tests can explicitly write a legacy document fixture to check read compatibility.
  *
- * No module under `src/` or `tools/` imports this module. It loads the state store only when a seed writes the document.
+ * No module under `src/` or `tools/` imports this module.
  * The process tier runs under Node, and the state store reaches the SQLite backend.
  */
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { buildEvent } from '../../src/events/event-factory.js';
+import { workflowStateProjection } from '../../src/projections/views/workflow-state-projection.js';
 import type { WorkflowEvent } from '../../src/events/schemas.js';
 import { EventStore } from '../../src/events/store.js';
-import { CURRENT_ES_VERSION } from '../../src/workflow/handlers/shared.js';
-import type { WorkflowType } from '../../src/workflow/types.js';
+import type { WorkflowState } from '../../src/workflow/types.js';
 
 /** One row that a test appends as setup: its type and its data, with optional envelope fields. */
 export type SeedEvent = Partial<Omit<WorkflowEvent, 'sequence' | 'streamId'>> & { readonly type: string };
@@ -24,7 +27,7 @@ export interface SeedStartOptions {
   readonly repoRoot?: string;
   readonly phaseAttemptId?: string;
   readonly timestamp?: string;
-  /** With a state directory, the start also writes the initial state document, as the retired init did. */
+  /** When given, seed a legacy disk fixture beside the event log. */
   readonly stateDir?: string;
 }
 
@@ -37,7 +40,7 @@ export interface SeedWorkflowOptions extends SeedStartOptions {
 /**
  * Appends the `workflow.started` row of a stream with the idempotency key that the retired init used.
  * It also registers the stream in the streams table, as the retired init did. A test double with no streams table skips that step.
- * With `stateDir`, it writes the initial state document with the event sequence and the phase attempt id of the row.
+ * With `stateDir`, it writes a legacy disk fixture from the same row.
  */
 export async function seedWorkflowStart(eventStore: EventStore, featureId: string, options: SeedStartOptions): Promise<WorkflowEvent> {
   const event = await eventStore.append(
@@ -59,14 +62,7 @@ export async function seedWorkflowStart(eventStore: EventStore, featureId: strin
   );
   (eventStore as Partial<EventStore>).registerStream?.(featureId, options.workflowType);
   if (options.stateDir !== undefined) {
-    const extraFields: Record<string, unknown> = {
-      _eventSequence: event.sequence,
-      _esVersion: CURRENT_ES_VERSION,
-      phaseAttemptId: event.data?.phaseAttemptId,
-      ...(options.workflowType === 'oneshot' && options.synthesisPolicy !== undefined ? { oneshot: { synthesisPolicy: options.synthesisPolicy } } : {}),
-    };
-    const { initStateFile } = await import('../../src/workflow/state-store.js');
-    await initStateFile(options.stateDir, featureId, options.workflowType as WorkflowType, extraFields);
+    await seedStateDocument(options.stateDir, featureId, eventStore);
   }
   return event;
 }
@@ -96,16 +92,38 @@ export async function seedEvents(eventStore: EventStore, featureId: string, even
   return stored;
 }
 
-/** Folds the stored rows of the stream into its state document. It creates the document from the start row when none exists. */
+/** Writes an explicit legacy document fixture for tests of the read-only legacy surface. */
+export async function seedLegacyStateFile(
+  stateDir: string,
+  featureId: string,
+  workflowType: string,
+  extra: Readonly<Record<string, unknown>> = {},
+): Promise<{ stateFile: string }> {
+  const start = buildEvent(featureId, 1, { type: 'workflow.started', data: { featureId, workflowType } });
+  const initial = workflowStateProjection.apply(workflowStateProjection.init(), start);
+  const stateFile = path.join(stateDir, `${featureId}.state.json`);
+  await mkdir(stateDir, { recursive: true });
+  await writeFile(stateFile, JSON.stringify({ ...initial, ...extra }), { flag: 'wx' });
+  return { stateFile };
+}
+
+/** Reads a legacy disk fixture so a test can compare its bytes or fields. */
+export async function readLegacyStateFile(stateFile: string): Promise<WorkflowState> {
+  return JSON.parse(await readFile(stateFile, 'utf-8')) as WorkflowState;
+}
+
+/** Seeds a legacy file from the canonical fold for tests that request a file. */
 export async function seedStateDocument(stateDir: string, featureId: string, eventStore: EventStore): Promise<void> {
-  const { reconcileFromEvents } = await import('../../src/workflow/state-store.js');
-  await reconcileFromEvents(stateDir, featureId, eventStore);
+  const rows = await eventStore.query(featureId);
+  const state = rows.reduce(workflowStateProjection.apply, workflowStateProjection.init());
+  await mkdir(stateDir, { recursive: true });
+  await writeFile(path.join(stateDir, `${featureId}.state.json`), JSON.stringify(state));
 }
 
 /**
  * Seeds a whole stream: the start row, then the patch row, then one transition row for each next phase in `phases`.
  * The first entry of `phases` is the phase that the start row gives, and each later entry is the target of one move.
- * With `stateDir`, it writes the initial state document and then folds the later rows into it.
+ * With `stateDir`, it also seeds a legacy disk fixture.
  */
 export async function seedWorkflow(eventStore: EventStore, featureId: string, options: SeedWorkflowOptions): Promise<void> {
   await seedWorkflowStart(eventStore, featureId, options);

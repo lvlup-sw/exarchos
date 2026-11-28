@@ -3,31 +3,23 @@ import { withHermeticEnv } from '../../helpers/hermetic.js';
 import { runCli } from '../../helpers/cli-runner.js';
 
 describe('exarchos topology', () => {
-  /** Without a type argument, `topology` prints a `WorkflowTypeSummary`. */
-  it('topology_default_outputsValidJson', async () => {
+  it('topology_default_explainsRetirement', async () => {
     await withHermeticEnv(async () => {
       const result = await runCli({ args: ['topology'] });
-      expect(result.exitCode).toBe(0);
-      const parsed = JSON.parse(result.stdout) as { workflowTypes: unknown[] };
-      expect(Array.isArray(parsed.workflowTypes)).toBe(true);
-      expect(parsed.workflowTypes.length).toBeGreaterThan(0);
+      expect(result.exitCode).toBe(2);
+      expect(result.stderr).toContain('ACTION_RETIRED');
+      expect(result.stderr).toContain('exarchos describe');
     });
   });
 
-  /**
-   * With a workflow type, `topology` prints the `SerializedTopology` of that HSM.
-   * `feature` is a built-in workflow type, so its topology must hold states.
-   */
-  it('topology_workflowType_returnsTypeSpecificGraph', async () => {
+  it('topology_workflowType_returnsRetiredEnvelope', async () => {
     await withHermeticEnv(async () => {
-      const result = await runCli({ args: ['topology', 'feature'] });
-      expect(result.exitCode).toBe(0);
-      const parsed = JSON.parse(result.stdout) as {
-        workflowType: string;
-        states: Record<string, unknown>;
-      };
-      expect(parsed.workflowType).toBe('feature');
-      expect(Object.keys(parsed.states).length).toBeGreaterThan(0);
+      const result = await runCli({ args: ['topology', 'feature', '--json'] });
+      expect(result.exitCode).toBe(2);
+      expect(JSON.parse(result.stdout)).toMatchObject({
+        success: false,
+        error: { code: 'ACTION_RETIRED' },
+      });
     });
   });
 });

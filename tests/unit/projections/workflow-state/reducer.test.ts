@@ -9,7 +9,7 @@ import { workflowStateReducer } from '../../../../src/projections/workflow-state
 import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
 import { assertReducerImmutable } from '../../../../src/projections/testing.js';
 import { EventTypes, type WorkflowEvent } from '../../../../src/events/schemas.js';
-import { getInitialPhase } from '../../../../src/workflow/state-machine.js';
+import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 
 function ev(type: string, data: Record<string, unknown>, sequence: number): WorkflowEvent {
   return {
@@ -182,12 +182,12 @@ describe('workflow-state@v1 exhaustiveness (#1554-2)', () => {
   });
 });
 
-describe('workflow-state@v1 initial phase from HSM (#1554-3)', () => {
-  /** `workflow.started` takes the initial phase of each built-in workflow type from `getInitialPhase`. */
-  it('initialPhase_DerivedFromHsm_MatchesGetInitialPhase', () => {
-    for (const workflowType of ['feature', 'debug', 'refactor', 'oneshot', 'discovery']) {
+describe('workflow-state@v1 initial phase from authored definitions (#1554-3)', () => {
+  /** `workflow.started` takes the initial phase of the authored entry step. */
+  it('initialPhase_UsesTheAuthoredEntryStep', () => {
+    for (const workflowType of BUILT_IN_WORKFLOW_TYPES) {
       const view = fold([ev('workflow.started', { featureId: 'demo', workflowType }, 1)]);
-      expect(view.phase).toBe(getInitialPhase(workflowType));
+      expect(view.phase).toBe(builtInDefinition(workflowType).entryStepId);
       expect(view.workflowType).toBe(workflowType);
     }
   });
@@ -199,7 +199,7 @@ describe('workflow-state@v1 initial phase from HSM (#1554-3)', () => {
   });
 
   /**
-   * `getInitialPhase` throws for an unknown type. The fold keeps the seed phase for a custom type,
+   * The fold keeps the seed phase for a custom type,
    * so a replay of an old log does not fail.
    */
   it('initialPhase_UnknownWorkflowType_FallsBackToSeed_NoThrow', () => {

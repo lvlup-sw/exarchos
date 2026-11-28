@@ -31,14 +31,6 @@ vi.mock('../../../../src/registry.js', async (importOriginal) => {
   return withProbeTools(await importOriginal());
 });
 
-vi.mock('../../../../src/workflow/state-store.js', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../../../../src/workflow/state-store.js')>();
-  return {
-    ...original,
-    configureStateStoreBackend: vi.fn(),
-  };
-});
-
 describe('createMcpServer', () => {
   let tmpDir: string;
   let ctx: DispatchContext;

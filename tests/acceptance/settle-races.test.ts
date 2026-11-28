@@ -28,11 +28,9 @@ import type { ToolResult } from '../../src/format.js';
 import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
 import type { SettlementReceipt } from '../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
-import { CURRENT_ES_VERSION } from '../../src/workflow/handlers/shared.js';
-import { initStateFile } from '../../src/workflow/state-store.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
-import { seedPatch, seedStateDocument } from '../helpers/seed-workflow.js';
+import { seedPatch } from '../helpers/seed-workflow.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
   (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -113,16 +111,10 @@ function call(tool: string, args: Record<string, unknown>): Promise<ToolResult> 
 
 /**
  * Seeds a feature workflow in `delegate` with its ready tasks. The events that the projection folds and the
- * document that the transition guards read hold the same facts. The document is event-sourced, so a later plan
- * is a patch row that the seed helper folds into the document.
+ * from the ledger. A later plan adds one patch row.
  */
 async function seedDelegatingFeature(taskIds: readonly string[]): Promise<void> {
   const tasks = taskIds.map(plannedTask);
-  await initStateFile(stateDir, STREAM, 'feature', {
-    _esVersion: CURRENT_ES_VERSION,
-    phase: 'delegate',
-    tasks: tasks.map(({ id, title, status }) => ({ id, title, status })),
-  });
   await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature' } });
   await eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await eventStore.append(STREAM, {
@@ -131,10 +123,9 @@ async function seedDelegatingFeature(taskIds: readonly string[]): Promise<void> 
   });
 }
 
-/** Plans the given tasks after the first capsule: one patch row, folded into the document. */
+/** Plans the given tasks after the first capsule with one patch row. */
 async function planTasks(taskIds: readonly string[]): Promise<void> {
   await seedPatch(eventStore, STREAM, { tasks: taskIds.map(plannedTask) });
-  await seedStateDocument(stateDir, STREAM, eventStore);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

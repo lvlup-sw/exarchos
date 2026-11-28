@@ -620,7 +620,7 @@ export const EVENT_CATALOG_SOURCES: {
    * measurement reads each emission row, not the property that carries it.
    */
   emissions: 'src/registry/actions',
-  phaseExpectedEvents: 'src/workflow/topology/phase-events.ts',
+  phaseExpectedEvents: 'src/workflow/definitions/phase-events.ts',
   /**
    * The authored skills tree. The rendered trees come from it, so a scan of both
    * counts one representation more than once.
@@ -715,7 +715,7 @@ export const EVENT_CATALOG_REPRESENTATION_IDS: {
 } = Object.freeze({
   authority: 'EVENT_EMISSION_REGISTRY (`events/schemas.ts`)',
   emissions: 'the registry emission rows',
-  phaseExpectedEvents: 'the PHASE_EVENT_CONTRACTS rows (`workflow/topology/phase-events.ts`)',
+  phaseExpectedEvents: 'the PHASE_EVENT_CONTRACTS rows (`workflow/definitions/phase-events.ts`)',
   prose: 'skill prose naming events to emit',
 });
 
@@ -795,7 +795,7 @@ export function measureEventCatalog(sources: EventCatalogSources): EventCatalogM
         'the contract DECLARES which phase expects which event — a workflow fact the registry ' +
           'does not hold — so each row is validated against the registry at load (registered, ' +
           '`model`-sourced for an expectation, `auto`-sourced for a disclosure), never computed ' +
-          'from it. The gate table and the playbooks are computed from the contract; that binding ' +
+          'from it. The gate tables derive from the contract. That binding ' +
           'is the `phase-events` boundary, measured separately.',
       ),
       sites: phaseSites,
@@ -842,12 +842,12 @@ export function measureEventCatalog(sources: EventCatalogSources): EventCatalogM
 export const PHASE_EVENTS_SOURCES: {
   readonly contract: string;
   readonly gate: string;
-  readonly playbooks: string;
+  readonly roster: string;
   readonly prose: readonly string[];
 } = Object.freeze({
-  contract: 'src/workflow/topology/phase-events.ts',
+  contract: 'src/workflow/definitions/phase-events.ts',
   gate: 'src/verbs/gates/check-event-emissions.ts',
-  playbooks: 'src/workflow/playbooks.ts',
+  roster: 'src/workflow/definitions/built-in.ts',
   /**
    * The skill trees that speak prepare and settle. They name no phase event, and
    * the scan keeps them at zero. A name that comes back opens the row again.
@@ -863,7 +863,7 @@ export const PHASE_EVENTS_SOURCES: {
 export interface PhaseEventsSources {
   readonly contract: string;
   readonly gate: string;
-  readonly playbooks: string;
+  readonly roster: string;
   readonly docs: readonly SkillDoc[];
 }
 
@@ -877,15 +877,15 @@ export const PHASE_EVENTS_PROSE_REPRESENTATION_ID = 'phase event names in the pr
 export const PHASE_EVENTS_REPRESENTATION_IDS: {
   readonly authority: string;
   readonly gate: string;
-  readonly playbooks: string;
+  readonly phaseValidation: string;
 } = Object.freeze({
-  authority: 'PHASE_EVENT_CONTRACTS (`workflow/topology/phase-events.ts`)',
+  authority: 'PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)',
   gate: 'the gate tables `PHASE_EXPECTED_EVENTS` and `EVENT_DESCRIPTIONS` (`verbs/gates/check-event-emissions.ts`)',
-  playbooks: 'the playbook `events` and `autoEmittedEvents` rows (`workflow/playbooks.ts`)',
+  phaseValidation: 'the authored phase-key validation (`workflow/definitions/phase-events.ts`)',
 });
 
 /** The module every consumer must import the contract's projections from. */
-export const CONTRACT_MODULE_SUFFIX = 'topology/phase-events.js';
+export const CONTRACT_MODULE_SUFFIX = 'definitions/phase-events.js';
 
 /** The contract table. A gate projection takes only this argument. */
 export const CONTRACT_TABLE = 'PHASE_EVENT_CONTRACTS';
@@ -898,27 +898,6 @@ export const GATE_TABLE_PROJECTIONS: Readonly<Record<string, string>> = Object.f
 
 /** The two gate tables that must be computed from the contract. */
 export const GATE_TABLES: readonly string[] = Object.freeze(Object.keys(GATE_TABLE_PROJECTIONS));
-
-/**
- * Each playbook property and the one contract projection that can compute it.
- * `events` instructs the model, and `autoEmittedEvents` discloses what the
- * runtime emits. A row that calls the projection of the other property swaps
- * model-owned and runtime-owned meaning, so it is not bound.
- */
-export const PLAYBOOK_PROPERTY_PROJECTIONS: Readonly<Record<string, string>> = Object.freeze({
-  events: 'phaseEventInstructions',
-  autoEmittedEvents: 'phaseRuntimeEmissions',
-});
-
-/** The playbook properties the contract must compute. */
-export const PLAYBOOK_PROPERTIES: readonly string[] = Object.freeze(
-  Object.keys(PLAYBOOK_PROPERTY_PROJECTIONS),
-);
-
-/** The contract projections that a playbook row can call, across all properties. */
-export const PLAYBOOK_PROJECTIONS: readonly string[] = Object.freeze(
-  Object.values(PLAYBOOK_PROPERTY_PROJECTIONS),
-);
 
 /** The names `file` imports, by name, from a module whose specifier ends with `moduleSuffix`. */
 export function namedImportsFrom(source: string, file: string, moduleSuffix: string): ReadonlySet<string> {
@@ -934,49 +913,20 @@ export function namedImportsFrom(source: string, file: string, moduleSuffix: str
   return names;
 }
 
-/** The type of the measured playbook population. The serializer copies rows off a value of this type. */
-export const PLAYBOOK_TYPE = 'PhasePlaybook';
-
-/** A copy of a measured row: `<receiver>.<property>` with `<receiver>` declared as `receiverType`. */
-export interface RowCopyShape {
-  readonly property: string;
-  readonly receiverType: string;
-}
-
-/** What a derived site must look like to count as computed from the authority. */
-export interface ProjectionShape {
-  /** Callees that are projections of the authority, as imported by the file under measurement. */
+/** The required initializer call and the table it reads. */
+interface ProjectionShape {
   readonly projections: ReadonlySet<string>;
-  /** When set, the projection call's one argument must be exactly this name. */
-  readonly argument?: string;
-  /**
-   * When set, `<receiver>.<property>`, or `<receiver>.<property>.map(clone)`, is
-   * a copy of a row in the population. The receiver must be declared in an
-   * enclosing scope with the population type. Otherwise the same property is a
-   * second table.
-   */
-  readonly copies?: RowCopyShape;
+  readonly argument: string;
 }
 
-/**
- * Reads a `derived` initializer again against the shapes that reach the
- * authority. The whole initializer must be exactly one call of an imported
- * projection, or exactly one copy of a measured row. A conditional, an unrelated
- * helper, or a wrapped call is `opaque`, which `bindingFor` counts as unbound. A
- * playbook projection takes the phase as a name or a string, never an expression
- * that can carry an event.
- */
 export function bindThroughProjection(initializer: ts.Expression, shape: ProjectionShape): SiteBinding {
   const node = unwrapParentheses(initializer);
-  if (shape.copies !== undefined && copiesMeasuredRow(node, shape.copies)) return 'derived';
   if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return 'opaque';
   if (!shape.projections.has(node.expression.text) || node.arguments.length !== 1) return 'opaque';
   const [argument] = node.arguments;
-  if (argument === undefined) return 'opaque';
-  if (shape.argument !== undefined) {
-    return ts.isIdentifier(argument) && argument.text === shape.argument ? 'derived' : 'opaque';
-  }
-  return ts.isIdentifier(argument) || ts.isStringLiteralLike(argument) ? 'derived' : 'opaque';
+  return argument !== undefined && ts.isIdentifier(argument) && argument.text === shape.argument
+    ? 'derived'
+    : 'opaque';
 }
 
 function unwrapParentheses(node: ts.Expression): ts.Expression {
@@ -985,169 +935,50 @@ function unwrapParentheses(node: ts.Expression): ts.Expression {
   return inner;
 }
 
-/** `<receiver>.<property>` or `<receiver>.<property>.map(<clone>)`, with `<receiver>` declared as the population's type. */
-function copiesMeasuredRow(node: ts.Expression, copies: RowCopyShape): boolean {
-  let read: ts.Expression = node;
-  if (
-    ts.isCallExpression(read) &&
-    ts.isPropertyAccessExpression(read.expression) &&
-    read.expression.name.text === 'map'
-  ) {
-    const [clone] = read.arguments;
-    if (read.arguments.length !== 1 || clone === undefined || !clonesRowsUnchanged(clone)) return false;
-    read = read.expression.expression;
-  }
-  if (!ts.isPropertyAccessExpression(read) || read.name.text !== copies.property) return false;
-  if (!ts.isIdentifier(read.expression)) return false;
-  return declaredTypeOf(read.expression) === copies.receiverType;
-}
-
-/**
- * Whether a `.map()` callback returns each row with its event facts unchanged. A
- * callback that can set `type` or `when` is a second author of the facts. Only a
- * one-parameter arrow or function expression is accepted. It must return an
- * object literal of spreads: of the parameter, or of a guarded object literal
- * that copies the same-named property of the parameter. A named callback
- * resolves to its declaration first.
- */
-function clonesRowsUnchanged(callback: ts.Expression): boolean {
-  const declared = unwrapParentheses(callback);
-  const fn = ts.isIdentifier(declared) ? declaredValueOf(declared) : declared;
-  if (fn === undefined) return false;
-  if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return false;
-  const [parameter] = fn.parameters;
-  if (fn.parameters.length !== 1 || parameter === undefined || !ts.isIdentifier(parameter.name)) {
-    return false;
-  }
-  const row = parameter.name.text;
-  const returned = returnedExpression(fn.body);
-  if (returned === undefined || !ts.isObjectLiteralExpression(returned)) return false;
-  return returned.properties.every(
-    (property) => ts.isSpreadAssignment(property) && spreadKeepsRow(property.expression, row),
+/** Measures the load-time call that checks each event-contract phase against the authored roster. */
+function measurePhaseKeyValidation(source: string, file: string, rosterSource: string): readonly MeasuredSite[] {
+  const VALIDATOR = 'assertContractPhasesAreRegistered';
+  const ROSTER = 'builtInWorkflowStepIds';
+  const sourceFile = parseOrThrow(source, file, LABEL);
+  const rosterImport = namedImportsFrom(source, file, './built-in.js').has(ROSTER);
+  const rosterFile = parseOrThrow(rosterSource, PHASE_EVENTS_SOURCES.roster, LABEL);
+  const rosterExport = rosterFile.statements.some((statement) =>
+    ts.isFunctionDeclaration(statement) && statement.name?.text === ROSTER
+    && statement.body !== undefined && statement.parameters.length === 0
+    && statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) === true,
   );
-}
+  const sites: MeasuredSite[] = [];
 
-/** The single expression a body evaluates to — `=> expr`, or a block whose only statement returns one. */
-function returnedExpression(body: ts.ConciseBody): ts.Expression | undefined {
-  if (!ts.isBlock(body)) return unwrapParentheses(body);
-  const [statement] = body.statements;
-  if (body.statements.length !== 1 || statement === undefined || !ts.isReturnStatement(statement)) {
-    return undefined;
+  for (const statement of sourceFile.statements) {
+    if (!ts.isExpressionStatement(statement)) continue;
+    const call = unwrapParentheses(statement.expression);
+    if (!ts.isCallExpression(call) || !ts.isIdentifier(call.expression) || call.expression.text !== VALIDATOR) continue;
+    const [table, phases] = call.arguments;
+    const correctTable = table !== undefined && ts.isIdentifier(table) && table.text === CONTRACT_TABLE;
+    const authored = rosterImport && rosterExport && phases !== undefined && ts.isCallExpression(phases)
+      && ts.isIdentifier(phases.expression) && phases.expression.text === ROSTER && phases.arguments.length === 0;
+    sites.push({
+      file,
+      line: lineOf(sourceFile, call),
+      kind: call.arguments.length === 2 && correctTable && authored ? 'derived' : 'opaque',
+      subject: VALIDATOR,
+      expression: call.getText(sourceFile),
+      start: call.getStart(sourceFile),
+      end: call.getEnd(),
+    });
   }
-  return statement.expression === undefined ? undefined : unwrapParentheses(statement.expression);
-}
 
-/** `...row`, or `...(<guard> && { k: <reads row.k> })` — a spread that adds nothing of its own. */
-function spreadKeepsRow(expression: ts.Expression, row: string): boolean {
-  const node = unwrapParentheses(expression);
-  if (ts.isIdentifier(node)) return node.text === row;
-  const guarded = ts.isBinaryExpression(node)
-    ? unwrapParentheses(node.right)
-    : ts.isConditionalExpression(node)
-      ? unwrapParentheses(node.whenTrue)
-      : undefined;
-  if (guarded === undefined || !ts.isObjectLiteralExpression(guarded)) return false;
-  return guarded.properties.every(
-    (property) =>
-      ts.isPropertyAssignment(property) &&
-      ts.isIdentifier(property.name) &&
-      readsRowProperty(property.initializer, row, property.name.text),
-  );
-}
-
-/** `row.k` or `[...row.k]` under the key `k`: the same field, copied, never renamed or replaced. */
-function readsRowProperty(initializer: ts.Expression, row: string, key: string): boolean {
-  const node = unwrapParentheses(initializer);
-  if (ts.isArrayLiteralExpression(node)) {
-    const [element] = node.elements;
-    return (
-      node.elements.length === 1 &&
-      element !== undefined &&
-      ts.isSpreadElement(element) &&
-      readsRowProperty(element.expression, row, key)
-    );
-  }
-  return (
-    ts.isPropertyAccessExpression(node) &&
-    ts.isIdentifier(node.expression) &&
-    node.expression.text === row &&
-    node.name.text === key
-  );
-}
-
-/** The initializer of the nearest enclosing declaration of `identifier`, if it has one. */
-function declaredValueOf(identifier: ts.Identifier): ts.Expression | undefined {
-  requireParentPointers(identifier, 'declaredValueOf');
-  for (let scope: ts.Node | undefined = identifier.parent; scope !== undefined; scope = scope.parent) {
-    if (!ts.isBlock(scope) && !ts.isSourceFile(scope)) continue;
-    for (const statement of scope.statements) {
-      if (!ts.isVariableStatement(statement)) continue;
-      const declaration = statement.declarationList.declarations.find(
-        (d) => ts.isIdentifier(d.name) && d.name.text === identifier.text,
-      );
-      if (declaration !== undefined) {
-        return declaration.initializer === undefined
-          ? undefined
-          : unwrapParentheses(declaration.initializer);
-      }
-    }
-  }
-  return undefined;
-}
-
-/** Reading a scope off a parentless tree answers "nothing declares it" for every question. */
-function requireParentPointers(node: ts.Node, caller: string): void {
-  if (node.parent === undefined) {
-    throw new Error(
-      `${LABEL}: ${caller} needs a source parsed with parent pointers; the measurer that ` +
-        'produced this site parsed without them, so no declaration could ever resolve.',
-    );
-  }
-}
-
-/**
- * The annotated type name on the nearest enclosing declaration of
- * `identifier`: a parameter of an enclosing function, or a variable declared
- * in an enclosing block. Undefined when no enclosing scope declares it, or
- * declares it without a type reference — either way, not the population's
- * type. Needs a parse with parent pointers, and refuses one without them
- * rather than reading "no enclosing scope" off a tree that has no parents.
- */
-function declaredTypeOf(identifier: ts.Identifier): string | undefined {
-  requireParentPointers(identifier, 'declaredTypeOf');
-  for (let scope: ts.Node | undefined = identifier.parent; scope !== undefined; scope = scope.parent) {
-    if (ts.isFunctionLike(scope)) {
-      const parameter = scope.parameters.find(
-        (p) => ts.isIdentifier(p.name) && p.name.text === identifier.text,
-      );
-      if (parameter !== undefined) return typeNameOf(parameter.type);
-    }
-    if (ts.isBlock(scope) || ts.isSourceFile(scope)) {
-      for (const statement of scope.statements) {
-        if (!ts.isVariableStatement(statement)) continue;
-        const declaration = statement.declarationList.declarations.find(
-          (d) => ts.isIdentifier(d.name) && d.name.text === identifier.text,
-        );
-        if (declaration !== undefined) return typeNameOf(declaration.type);
-      }
-    }
-  }
-  return undefined;
-}
-
-function typeNameOf(type: ts.TypeNode | undefined): string | undefined {
-  return type !== undefined && ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName)
-    ? type.typeName.text
-    : undefined;
+  requireSites(sites, 'phase-event authoring validation');
+  if (sites.length !== 1) throw new Error(`${LABEL}: expected one load-time phase-key validation, found ${sites.length}`);
+  return sites;
 }
 
 /**
  * Measures the phase-events boundary from source. `PHASE_EVENT_CONTRACTS`
  * declares the events that each phase expects and that the runtime emits. The
- * gate tables and the playbook rows must be computed from the contract, through
- * a projection that the file imports from the contract module. A playbook row
- * can also copy a measured row. The gate projection must take the contract table
- * itself. A phase event name in the prepare and settle skills is an unbound prose
+ * gate tables derive through their own imported projections. The contract also
+ * checks its phase keys against the authored built-in step roster at load time.
+ * A phase event name in the prepare and settle skills is an unbound prose
  * representation that the committed row does not list.
  */
 export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundary {
@@ -1171,23 +1002,7 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
         argument: gateImports.has(CONTRACT_TABLE) ? CONTRACT_TABLE : `${CONTRACT_TABLE} (not imported)`,
       }),
   );
-  const playbookImports = namedImportsFrom(
-    sources.playbooks,
-    PHASE_EVENTS_SOURCES.playbooks,
-    CONTRACT_MODULE_SUFFIX,
-  );
-  const playbookSites = PLAYBOOK_PROPERTIES.flatMap((property) =>
-    measurePropertyAssignments(sources.playbooks, PHASE_EVENTS_SOURCES.playbooks, property, (initializer) =>
-      bindThroughProjection(initializer, {
-        projections: new Set(
-          [PLAYBOOK_PROPERTY_PROJECTIONS[property]].filter(
-            (name): name is string => name !== undefined && playbookImports.has(name),
-          ),
-        ),
-        copies: { property, receiverType: PLAYBOOK_TYPE },
-      }),
-    ),
-  );
+  const phaseValidation = measurePhaseKeyValidation(sources.contract, PHASE_EVENTS_SOURCES.contract, sources.roster);
   const representations: MeasuredRepresentation[] = [
     {
       id: PHASE_EVENTS_REPRESENTATION_IDS.authority,
@@ -1208,17 +1023,14 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
       sites: gateSites,
     },
     {
-      id: PHASE_EVENTS_REPRESENTATION_IDS.playbooks,
+      id: PHASE_EVENTS_REPRESENTATION_IDS.phaseValidation,
       binding: bindingFor(
-        playbookSites,
+        phaseValidation,
         PHASE_EVENTS_REPRESENTATION_IDS.authority,
-        'every playbook row is `phaseEventInstructions(phase)` or `phaseRuntimeEmissions(phase)`, ' +
-          'imported from the contract module (or the serializer copying such a row off a `PhasePlaybook`); the per-phase ' +
-          'arrays and the delegate metadata maps are gone',
-        'a playbook row written as a literal instructs the model from a copy the gate does not ' +
-          'check — four phases instructed runtime-owned events that way before the contract.',
+        'the load-time validator checks every contract phase against the authored built-in step roster',
+        'the phase-event contract can name a retired or unknown phase if this check loses its authored roster.',
       ),
-      sites: playbookSites,
+      sites: phaseValidation,
     },
     {
       id: PHASE_EVENTS_PROSE_REPRESENTATION_ID,
@@ -1241,8 +1053,8 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
       `Measured LIVE from source by \`authority-live-proof.ts\`: the contract declares ` +
       `${contractRows.length} event rows. Gate tables: ` +
       `${gateSites.filter((s) => s.kind === 'derived').length}/${gateSites.length} initializers computed. ` +
-      `Playbook rows: ${playbookSites.filter((s) => s.kind === 'derived').length}/${playbookSites.length} ` +
-      `computed. Skill prose: ${proseSites.length} phase event names across ${sources.docs.length} documents.`,
+      `Phase-key validation: ${phaseValidation.filter((s) => s.kind === 'derived').length}/${phaseValidation.length} bound. ` +
+      `Skill prose: ${proseSites.length} phase event names across ${sources.docs.length} documents.`,
   };
 }
 
@@ -1251,7 +1063,7 @@ export function readPhaseEventsSources(repoRoot: string = REPO_ROOT): PhaseEvent
   return {
     contract: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.contract),
     gate: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.gate),
-    playbooks: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.playbooks),
+    roster: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.roster),
     docs: PHASE_EVENTS_SOURCES.prose
       .flatMap((dir) => {
         const abs = path.join(repoRoot, dir);

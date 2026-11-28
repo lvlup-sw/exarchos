@@ -4,10 +4,6 @@
 //
 // @oracle-sources: ../../../../src/workflow/definitions/extension.ts, the hand-written documents and expected findings in this file
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -17,12 +13,6 @@ import {
   type DefinitionFinding,
   type EdgeCategory,
 } from '../../../../src/workflow/definitions/extension.js';
-
-/** The source file of the phase machine module. */
-const STATE_MACHINE_PATH = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../../../src/workflow/state-machine.ts',
-);
 
 /** The five categories of an edge. */
 const EDGE_CATEGORIES: readonly EdgeCategory[] = [
@@ -451,11 +441,4 @@ describe('the exarchos extension of a definition', () => {
     ]);
   });
 
-  /** The phase machine module imports the `Effect` type from the extension, and it neither declares nor exports its own copy. */
-  it('Extension_TheMachineModule_ImportsTheEffectType', () => {
-    const source = fs.readFileSync(STATE_MACHINE_PATH, 'utf8');
-    expect(source).toMatch(/import\s+type\s*\{\s*Effect\s*\}\s*from\s*'\.\/definitions\/extension\.js';/);
-    expect(source).not.toMatch(/\btype\s+Effect\s*=/);
-    expect(source).not.toMatch(/export\s+type\s*\{[^}]*\bEffect\b[^}]*\}/);
-  });
 });

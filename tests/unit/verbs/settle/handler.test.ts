@@ -106,7 +106,6 @@ import {
 } from '../../../../src/verbs/settle/types.js';
 import { evidenceArtifactStore } from '../../../../src/workflow/admission/evidence-artifact.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
-import { initStateFile, readStateFile } from '../../../../src/workflow/state-store.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt, seedGateEvidence } from '../../../../tools/test-helpers/trusted-context.js';
 import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
@@ -306,7 +305,6 @@ function receiptOf(result: ToolResult): SettlementReceipt {
  * Counts every blob under the run-bundle root.
  *
  * A replay from the persisted claim builds no bundle. A replay that falls through to `decideOnce`
- * builds a second document, with a new `settledAt` and so a new digest. It puts that document in
  * custody but returns the first receipt, so an orphan blob stays. The receipts are equal in both
  * cases, so a comparison of receipts cannot see the difference.
  */
@@ -1399,158 +1397,6 @@ describe('settle — the verification a settled batch runs', () => {
   });
 
   /**
-   * The transition guards read `state.tasks[].status` from the document, not from the stream. The
-   * completion leaf updates the document, as on the primitive path. Otherwise a settled task that
-   * the document shows in progress admits nothing.
-   */
-  it('Settle_ASettledBatch_LeavesTheStateDocumentLevel', async () => {
-    await initStateFile(stateDir, STREAM, 'feature', {
-      tasks: [
-        { id: 'task-verify', title: 'verify', status: 'in_progress' },
-        { id: 'task-other', title: 'not in this batch', status: 'pending' },
-      ],
-    });
-    receiptOf(
-      await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-document', claims: [passingClaim()] }),
-    );
-    const state = await readStateFile(path.join(stateDir, `${STREAM}.state.json`));
-    const tasks = state.tasks as { id: string; status: string }[];
-    expect(tasks.map((t) => [t.id, t.status])).toEqual([
-      ['task-verify', 'complete'],
-      ['task-other', 'pending'],
-    ]);
-  });
-
-  /**
-   * The sync of the first call can fail after the verdict is durable. The replay returns that
-   * verdict and repairs the document.
-   */
-  it('Settle_AReplayOfASettledBatch_BringsAStaleDocumentLevel', async () => {
-    await initStateFile(stateDir, STREAM, 'feature', {
-      tasks: [{ id: 'task-verify', title: 'verify', status: 'in_progress' }],
-    });
-    const stateFile = path.join(stateDir, `${STREAM}.state.json`);
-    const args = { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-replay-document', claims: [passingClaim()] };
-    const first = receiptOf(await settle(args));
-    const settled = await readStateFile(stateFile);
-    const stale = { ...settled, tasks: [{ id: 'task-verify', title: 'verify', status: 'in_progress' }] };
-    await writeFile(stateFile, JSON.stringify(stale), 'utf-8');
-
-    const again = receiptOf(await settle(args));
-    expect(again).toEqual(first);
-    expect(await completionRows()).toHaveLength(1);
-    const repaired = await readStateFile(stateFile);
-    expect((repaired.tasks as { id: string; status: string }[]).map((t) => [t.id, t.status])).toEqual([
-      ['task-verify', 'complete'],
-    ]);
-  });
-
-  /**
-   * The verdict is durable, and the replay cannot write the document. The refusal names the repair,
-   * and it carries the verdict on `error.settlementReceipt`, because a failed envelope has no `data`.
-   * The envelope keeps the field, and the output gate of the MCP adapter does not refuse the envelope.
-   * The gate does not inspect the carrier, because the error object of the envelope schema passes
-   * each key through. The replay appends no row.
-   */
-  it('Settle_AReplayThatCannotLevelTheDocument_CarriesItsVerdictOnTheError', async () => {
-    await initStateFile(stateDir, STREAM, 'feature', {
-      tasks: [{ id: 'task-verify', title: 'verify', status: 'in_progress' }],
-    });
-    const stateFile = path.join(stateDir, `${STREAM}.state.json`);
-    const args = { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-replay-unwritable', claims: [passingClaim()] };
-    const first = receiptOf(await settle(args));
-    await writeFile(stateFile, '{ not a document', 'utf-8');
-    const tail = (await store.query(STREAM)).length;
-
-    const refused = await settle(args);
-
-    expect(refused.success).toBe(false);
-    expect(refused.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(refused.error?.message).toContain('`error.settlementReceipt`');
-    expect(refused.error?.message).toContain('retry the same batch with exarchos settle');
-    expect(refused.error?.settlementReceipt).toStrictEqual(first);
-    expect(refused).not.toHaveProperty('data');
-    expect(await store.query(STREAM)).toHaveLength(tail);
-
-    const envelope = toEnvelope(refused);
-    expect(envelope.success).toBe(false);
-    if (envelope.success) throw new Error('unreachable');
-    expect(envelope.error.settlementReceipt).toStrictEqual(first);
-    const settleAction = findActionInRegistry('exarchos_orchestrate', 'settle');
-    if (settleAction === undefined) throw new Error('the settle action is not registered');
-    expect(validateAgainstActionSchema('exarchos_orchestrate', [settleAction], { action: 'settle' }, envelope)).toBe(
-      envelope,
-    );
-  });
-
-  /**
-   * The task is complete on the stream before the batch, from `task_complete` or from a batch whose
-   * leaf did not write the document. Settle accepts the task, and the document follows.
-   */
-  it('Settle_ATaskTheStreamAlreadyShowsComplete_IsBroughtLevelOnTheDocument', async () => {
-    await store.append(STREAM, { type: 'task.completed', data: { taskId: 'task-verify', verified: false } });
-    await initStateFile(stateDir, STREAM, 'feature', {
-      tasks: [{ id: 'task-verify', title: 'verify', status: 'in_progress' }],
-    });
-    const receipt = receiptOf(
-      await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-level-again', claims: [passingClaim()] }),
-    );
-    expect(receipt.verification).toEqual([{ taskId: 'task-verify', outcome: 'already-complete' }]);
-    const state = await readStateFile(path.join(stateDir, `${STREAM}.state.json`));
-    expect((state.tasks as { id: string; status: string }[]).map((t) => [t.id, t.status])).toEqual([
-      ['task-verify', 'complete'],
-    ]);
-  });
-
-  /**
-   * The completion leaf leaves the fact and cannot write the document, so the segment halts. The
-   * stream records the task complete, so completion wins and the round must bring the document
-   * level. It cannot, so the call is refused with no verdict and names the repair. While the document
-   * is corrupt, a retry of the same batch is refused before any segment. After the repair, the same
-   * batch finds the task complete, updates the document, and leaves no second fact.
-   */
-  it('Settle_ACompletionLeafThatCannotWriteTheDocument_RecordsNoVerdictAndTheSameBatchSettlesAfterTheRepair', async () => {
-    await initStateFile(stateDir, STREAM, 'feature', {
-      tasks: [{ id: 'task-verify', title: 'verify', status: 'in_progress' }],
-    });
-    const stateFile = path.join(stateDir, `${STREAM}.state.json`);
-    const intact = await readFile(stateFile, 'utf-8');
-    await writeFile(stateFile, '{ not a document', 'utf-8');
-    const args = { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-unwritable-document', claims: [passingClaim()] };
-
-    const halted = await settle(args);
-    expect(halted.success).toBe(false);
-    expect(halted.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(halted.error?.message).toContain('"task-verify"');
-    expect(halted.error?.message).toContain('retry the same batch with exarchos settle');
-    expect(halted.error?.message).toContain('Ask a maintainer');
-    expect(halted).not.toHaveProperty('data');
-    const segments = (await rowsOf(INTENT_EXECUTED_EVENT)).map((row) => OrchestrateIntentExecutedData.parse(row.data));
-    expect(segments.map((segment) => [segment.outcome, segment.failedLeaf])).toEqual([['failed', 'task_complete']]);
-    expect(await completionRows()).toHaveLength(1);
-    expect(await settledRows()).toEqual([]);
-
-    const stillCorrupt = await settle(args);
-    expect(stillCorrupt.success).toBe(false);
-    expect(stillCorrupt.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
-    expect(await settledRows()).toEqual([]);
-
-    await writeFile(stateFile, intact, 'utf-8');
-    const repaired = receiptOf(await settle(args));
-    expect(repaired.outcome).toBe('settled');
-    expect(repaired.acceptedTasks).toEqual(['task-verify']);
-    expect(repaired.verification).toEqual([{ taskId: 'task-verify', outcome: 'already-complete' }]);
-    expect(repaired).not.toHaveProperty('unresolved');
-    expect(await settledRows()).toHaveLength(1);
-    expect(await completionRows()).toHaveLength(1);
-    const state = await readStateFile(stateFile);
-    expect((state.tasks as { id: string; status: string }[]).map((t) => [t.id, t.status])).toEqual([
-      ['task-verify', 'complete'],
-    ]);
-  });
-
-  /**
    * The completion leaf appends the fact and then reports a failure, as a failed document write
    * does. The segment halts after the fact. The round reads the completion rows again after the
    * segments, so the task is complete and not unresolved. Nothing else is unresolved, so the batch
@@ -1561,7 +1407,7 @@ describe('settle — the verification a settled batch runs', () => {
     const appendsThenFails: LeafHandler = async (leafArgs, leafStateDir, ctx) => {
       const appended = await liveHandler('task_complete')(leafArgs, leafStateDir, ctx);
       expect(appended.success).toBe(true);
-      return { success: false, error: { code: 'STATE_SYNC_FAILED', message: 'the document write failed' } };
+      return { success: false, error: { code: 'COMPLETE_FAILED', message: 'the completion acknowledgement failed' } };
     };
     const result = await settle(
       { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-halts-after-the-fact', claims: [passingClaim()] },
@@ -3751,23 +3597,11 @@ describe('settle — a claim that a later revision supersedes', () => {
  * are not complete. The capsule of these tests requires `task-verify` and a second task. The
  * common setup seeds the gate of `task-verify`, and a test seeds the gate of the second task.
  *
- * A round that reaches verification brings the state document level for each required task that
- * the stream shows complete. A round that stops before verification writes no document.
- * `recordCompletion` leaves the completion fact of a task on the stream and writes no document.
- * `staleTheDocument` puts both tasks back in progress, as a failed document write leaves them.
  */
 describe('settle — a required result that the stream shows complete', () => {
   const BOTH_VERSION = 40;
   const SECOND_TASK = 'task-second';
   const DEVIATION = { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' };
-  const IN_PROGRESS = [
-    ['task-verify', 'in_progress'],
-    [SECOND_TASK, 'in_progress'],
-  ];
-  const COMPLETE = [
-    ['task-verify', 'complete'],
-    [SECOND_TASK, 'complete'],
-  ];
 
   function requiringBoth(capsuleVersion: number): ExarchosCapsuleV1 {
     const capsule = capsuleWithTask(SECOND_TASK, capsuleVersion);
@@ -3799,32 +3633,6 @@ describe('settle — a required result that the stream shows complete', () => {
 
   async function recordCompletion(taskId: string): Promise<void> {
     await store.append(STREAM, { type: 'task.completed', data: { taskId, verified: false } });
-  }
-
-  async function seedDocument(): Promise<string> {
-    await initStateFile(stateDir, STREAM, 'feature', {
-      tasks: [
-        { id: 'task-verify', title: 'verify', status: 'in_progress' },
-        { id: SECOND_TASK, title: 'second', status: 'in_progress' },
-      ],
-    });
-    return path.join(stateDir, `${STREAM}.state.json`);
-  }
-
-  async function documentStatuses(stateFile: string): Promise<unknown[][]> {
-    const state: { tasks?: unknown } = await readStateFile(stateFile);
-    const tasks: readonly unknown[] = Array.isArray(state.tasks) ? state.tasks : [];
-    return tasks.map((task) => {
-      const entry: { id?: unknown; status?: unknown } = typeof task === 'object' && task !== null ? task : {};
-      return [entry.id, entry.status];
-    });
-  }
-
-  async function staleTheDocument(stateFile: string): Promise<void> {
-    const current = await readStateFile(stateFile);
-    const tasks = IN_PROGRESS.map(([id, status]) => ({ id, title: id, status }));
-    await writeFile(stateFile, JSON.stringify({ ...current, tasks }), 'utf-8');
-    expect(await documentStatuses(stateFile)).toEqual(IN_PROGRESS);
   }
 
   /**
@@ -4049,217 +3857,6 @@ describe('settle — a required result that the stream shows complete', () => {
     expect(fresh.success).toBe(false);
     expect(fresh.error?.code).toBe('INVALID_INPUT');
     expect(await store.query(STREAM)).toHaveLength(tail);
-  });
-
-  /**
-   * The heal case. The stream shows `task-verify` complete, and the document shows it in progress,
-   * as after a completion whose document write failed. The next batch omits the task and settles,
-   * and the document then shows both tasks complete.
-   *
-   * The document is then put back by hand. A replay of the batch returns the same receipt and
-   * brings both tasks level again, the task that the batch did not claim included.
-   */
-  it('Settle_ATaskCompleteOnTheStreamAndNotOnTheDocument_IsBroughtLevelByABatchThatOmitsIt', async () => {
-    const stateFile = await seedDocument();
-    await recordCompletion('task-verify');
-    await seedPassingStaticAnalysis(SECOND_TASK);
-    expect(await documentStatuses(stateFile)).toEqual(IN_PROGRESS);
-
-    const heals = batch('batch-heals', [secondClaim()]);
-    const first = receiptOf(await settle(heals));
-    expect(first.outcome).toBe('settled');
-    expect(tracesOf(first)).toEqual([
-      ['task-verify', 'already-complete'],
-      [SECOND_TASK, 'verified'],
-    ]);
-    expect(await documentStatuses(stateFile)).toEqual(COMPLETE);
-
-    await staleTheDocument(stateFile);
-    expect(receiptOf(await settle(heals))).toEqual(first);
-    expect(await documentStatuses(stateFile)).toEqual(COMPLETE);
-    expect(await completionRows()).toHaveLength(2);
-  });
-
-  /**
-   * The first batch needs a correction: `task-verify` is complete and the second task is not. The
-   * document is then put back by hand. A replay returns the same receipt and brings the complete
-   * task level. The task that is not complete stays in progress.
-   */
-  it('Settle_AReplayOfABatchThatNeedsACorrection_BringsItsCompleteTaskLevel', async () => {
-    const stateFile = await seedDocument();
-    const partial = batch('batch-replay-partial', [passingClaim(), secondClaim()]);
-    const first = receiptOf(await settle(partial));
-    expect(first.outcome).toBe('corrective-capsule');
-    const afterTheFirst = [
-      ['task-verify', 'complete'],
-      [SECOND_TASK, 'in_progress'],
-    ];
-    expect(await documentStatuses(stateFile)).toEqual(afterTheFirst);
-
-    await staleTheDocument(stateFile);
-    expect(receiptOf(await settle(partial))).toEqual(first);
-    expect(await documentStatuses(stateFile)).toEqual(afterTheFirst);
-    expect(await completionRows()).toHaveLength(1);
-  });
-
-  /**
-   * The stream shows `task-verify` complete and the document does not, so a round that levels the
-   * document changes its bytes. A held round, a rejected round and a round that needs a recompile
-   * each leave the bytes as they were. A replay of the held round does the same.
-   *
-   * The revision row is written by hand. It names the second task after the capsule of the batches.
-   * A capsule prepared after the row then settles the same claim, and that round writes the document.
-   */
-  it('Settle_ARoundThatStopsBeforeVerification_WritesNoDocument', async () => {
-    const stateFile = await seedDocument();
-    await recordCompletion('task-verify');
-    await seedPassingStaticAnalysis(SECOND_TASK);
-    const before = await readFile(stateFile, 'utf-8');
-
-    const heldBatch = { ...batch('batch-held', [secondClaim()]), deviations: [DEVIATION] };
-    const held = receiptOf(await settle(heldBatch));
-    expect(held.outcome).toBe('deviation-pending');
-    expect(findingsOf(held).map(([kind]) => kind)).toEqual(['deviation-awaiting-approval']);
-    expect(await readFile(stateFile, 'utf-8')).toBe(before);
-    expect(receiptOf(await settle(heldBatch))).toEqual(held);
-    expect(await readFile(stateFile, 'utf-8')).toBe(before);
-
-    const wrongType = { taskId: SECOND_TASK, fields: { passed: 'yes', worktreePath: worktreeOf(SECOND_TASK) }, evidence: [] };
-    const rejected = receiptOf(await settle(batch('batch-rejected', [wrongType])));
-    expect(rejected.outcome).toBe('rejected');
-    expect(findingsOf(rejected).map(([kind]) => kind)).toEqual(['field-type-mismatch']);
-    expect(await readFile(stateFile, 'utf-8')).toBe(before);
-
-    const digest = await store.bundleStore.put(Buffer.from('{"note":"a revision written by hand"}\n', 'utf8'));
-    await store.append(STREAM, {
-      type: 'design.revised',
-      data: DesignRevisedData.parse({
-        operationId: 'settle:revised-by-hand',
-        workflowId: baseValidCapsule().identity.workflowId,
-        capsuleVersion: 7,
-        batchId: 'batch-revised-by-hand',
-        priorDesignVersion: 1,
-        nextDesignVersion: 2,
-        deviationIds: ['dev:written-by-hand'],
-        affectedTasks: [SECOND_TASK],
-        [BUNDLE_REF_FIELD]: [{ artifactId: 'run-bundle:settlement-adjudication:batch-revised-by-hand:7', digest }],
-      }),
-    });
-    const stale = receiptOf(await settle(batch('batch-stale', [secondClaim()])));
-    expect(stale.outcome).toBe('recompile-required');
-    expect(findingsOf(stale)).toEqual([['claim-superseded-by-revision', SECOND_TASK, 'claims[0].taskId']]);
-    expect(await readFile(stateFile, 'utf-8')).toBe(before);
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toEqual([]);
-
-    await seedPrepared(requiringBoth(BOTH_VERSION + 1));
-    const settled = receiptOf(await settle(batch('batch-after-the-row', [secondClaim()], BOTH_VERSION + 1)));
-    expect(settled.outcome).toBe('settled');
-    expect(await documentStatuses(stateFile)).toEqual(COMPLETE);
-  });
-
-  /**
-   * The claim carries no worktree, so its segment does not compile and the call is refused. The
-   * stream shows `task-verify` complete and the document does not. Every segment compiles before
-   * the round writes the document, so the refusal leaves the bytes as they were.
-   */
-  it('Settle_AClaimThatDoesNotCompile_IsRefusedBeforeTheDocumentIsWritten', async () => {
-    const stateFile = await seedDocument();
-    await recordCompletion('task-verify');
-    const before = await readFile(stateFile, 'utf-8');
-
-    const withoutWorktree = { taskId: SECOND_TASK, fields: { passed: true }, evidence: [] };
-    const refused = await settle(batch('batch-does-not-compile', [withoutWorktree]));
-    expect(refused.success).toBe(false);
-    expect(refused.error?.code).toBe('INVALID_INPUT');
-    expect(refused.error?.message).toContain('worktreePath');
-    expect(await readFile(stateFile, 'utf-8')).toBe(before);
-    expect(await settledRows()).toEqual([]);
-  });
-
-  /**
-   * The held batch omits the task that the stream shows complete. The decision round reads the
-   * held claims back and verifies them. It needs no claim for the complete task, and it brings
-   * the document level for it.
-   */
-  it('Settle_ADecisionOnAHeldBatchThatOmitsACompleteTask_VerifiesAndLevelsTheDocument', async () => {
-    const stateFile = await seedDocument();
-    await recordCompletion('task-verify');
-    await seedPassingStaticAnalysis(SECOND_TASK);
-    const held = receiptOf(await settle({ ...batch('batch-held-then-decided', [secondClaim()]), deviations: [DEVIATION] }));
-    expect(held.outcome).toBe('deviation-pending');
-    expect(await documentStatuses(stateFile)).toEqual(IN_PROGRESS);
-
-    const decided = receiptOf(
-      await settle({
-        featureId: STREAM,
-        capsuleVersion: BOTH_VERSION,
-        batchId: 'batch-held-then-decided',
-        decisions: (held.pendingDeviations ?? []).map((pending) => ({
-          deviationId: pending.deviationId,
-          decision: 'accepted',
-          actor: 'human:reviewer',
-          rationale: 'the assumption was wrong and the workaround is sound',
-        })),
-      }),
-    );
-    expect(decided.outcome).toBe('settled');
-    expect(decided.round).toBe(1);
-    expect(decided.acceptedTasks).toEqual([SECOND_TASK]);
-    expect(tracesOf(decided)).toEqual([
-      ['task-verify', 'already-complete'],
-      [SECOND_TASK, 'verified'],
-    ]);
-    expect(await documentStatuses(stateFile)).toEqual(COMPLETE);
-  });
-
-  /**
-   * The stream shows `task-verify` complete, and the document is corrupt. The batch omits the task,
-   * and the round still must bring the document level for it. The call is refused before any effect:
-   * no segment runs, and no row or blob is left. After the repair, the same batch settles.
-   */
-  it('Settle_ADocumentThatCannotBeWritten_RefusesABatchThatOmitsTheCompleteTask', async () => {
-    const stateFile = await seedDocument();
-    const intact = await readFile(stateFile, 'utf-8');
-    await recordCompletion('task-verify');
-    await seedPassingStaticAnalysis(SECOND_TASK);
-    await writeFile(stateFile, '{ not a document', 'utf-8');
-    const tail = (await store.query(STREAM)).length;
-    const blobs = await bundleBlobCount();
-
-    const refused = await settle(batch('batch-unwritable', [secondClaim()]));
-    expect(refused.success).toBe(false);
-    expect(refused.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(refused.error?.message).toContain('"task-verify"');
-    expect(await store.query(STREAM)).toHaveLength(tail);
-    expect(await bundleBlobCount()).toBe(blobs);
-
-    await writeFile(stateFile, intact, 'utf-8');
-    const repaired = receiptOf(await settle(batch('batch-unwritable', [secondClaim()])));
-    expect(repaired.outcome).toBe('settled');
-    expect(await documentStatuses(stateFile)).toEqual(COMPLETE);
-    expect((await completionRows()).map((row) => row.data.taskId)).toEqual(['task-verify', SECOND_TASK]);
-  });
-  /**
-   * The stream shows `task-verify` complete, and the document lists only the second task. The round
-   * cannot mark a task that the document does not list, so the result carries a warning that names
-   * it. A replay of the batch names it again. A task that the document lists gets no warning.
-   */
-  it('Settle_ACompleteTaskThatTheDocumentDoesNotList_IsNamedInTheWarnings', async () => {
-    await initStateFile(stateDir, STREAM, 'feature', {
-      tasks: [{ id: SECOND_TASK, title: 'second', status: 'in_progress' }],
-    });
-    await recordCompletion('task-verify');
-    await seedPassingStaticAnalysis(SECOND_TASK);
-    const args = batch('batch-unlisted', [secondClaim()]);
-
-    const first = await settle(args);
-    expect(receiptOf(first).outcome).toBe('settled');
-    expect(first.warnings).toEqual([expect.stringContaining('"task-verify"')]);
-    expect(first.warnings?.join(' ')).not.toContain(SECOND_TASK);
-
-    const again = await settle(args);
-    expect(receiptOf(again)).toEqual(receiptOf(first));
-    expect(again.warnings).toEqual(first.warnings);
   });
 });
 
@@ -5469,48 +5066,6 @@ describe('settle — a claim that records a delegated choice', () => {
       await settle(batch('batch-not-delegated:correction', [choosing(passingClaim(), CHOICE), secondClaim()])),
     );
     expect(corrected.outcome).toBe('accepted-with-rationale');
-  });
-
-  /**
-   * The outcome of a rationale is one that reached verification, so its replay levels the state
-   * document. The document goes stale after the first call. The retry returns the same receipt,
-   * appends nothing, runs no segment again, and writes both tasks as complete.
-   */
-  it('Settle_AReplayOfABatchAcceptedWithRationale_ReturnsItsReceiptAndBringsTheDocumentLevel', async () => {
-    expect(outcomeVerifies('accepted-with-rationale')).toBe(true);
-    await seedPassingStaticAnalysis(SECOND_TASK);
-    const inProgress = [
-      { id: 'task-verify', title: 'verify', status: 'in_progress' },
-      { id: SECOND_TASK, title: 'second', status: 'in_progress' },
-    ];
-    await initStateFile(stateDir, STREAM, 'feature', { tasks: inProgress });
-    const stateFile = path.join(stateDir, `${STREAM}.state.json`);
-    const statuses = async (): Promise<string[][]> =>
-      ((await readStateFile(stateFile)).tasks as { id: string; status: string }[]).map((task) => [task.id, task.status]);
-
-    const args = batch('batch-rationale-replay', [choosing(passingClaim(), CHOICE), secondClaim()]);
-    const first = receiptOf(await settle(args));
-    expect(first.outcome).toBe('accepted-with-rationale');
-    expect(await statuses()).toEqual([
-      ['task-verify', 'complete'],
-      [SECOND_TASK, 'complete'],
-    ]);
-
-    await writeFile(stateFile, JSON.stringify({ ...(await readStateFile(stateFile)), tasks: inProgress }), 'utf-8');
-    expect((await statuses()).map(([, status]) => status)).toEqual(['in_progress', 'in_progress']);
-    const tail = (await store.query(STREAM)).length;
-    const blobs = await bundleBlobCount();
-
-    const again = receiptOf(await settle(args));
-    expect(again).toEqual(first);
-    expect(await store.query(STREAM)).toHaveLength(tail);
-    expect(await bundleBlobCount()).toBe(blobs);
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(2);
-    expect(await records()).toHaveLength(1);
-    expect(await statuses()).toEqual([
-      ['task-verify', 'complete'],
-      [SECOND_TASK, 'complete'],
-    ]);
   });
 
   /**

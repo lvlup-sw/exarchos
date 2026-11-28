@@ -230,10 +230,10 @@ describe('internal transition admission event schemas', () => {
       expect(EventTypes).toContain(type);
       const autoEmitted = new Set([
         'admission.evidence-recorded',
-        'admission.shadow-attempt',
-        'admission.cutover-ready',
       ]);
       const retired = new Set([
+        'admission.shadow-attempt',
+        'admission.cutover-ready',
         'admission.disagreement-disposition',
         'admission.rollout-decision',
         'admission.enforcement-enabled',

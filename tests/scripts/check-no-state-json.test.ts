@@ -3,7 +3,7 @@
  * `<featureId>.state.json` file in production code.
  *
  * The SQLite event store is the authoritative state surface. Production code
- * folds the event log, or calls the `readStateFile` and `writeStateFile` wrappers.
+ * folds the event log. An explicit legacy file path goes to the read-only resolver.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
@@ -85,14 +85,13 @@ describe('check-no-state-json CLI (#1504)', () => {
     }
   });
 
-  /** Code can build a `.state.json` path string and pass it to a backend-aware wrapper. */
-  it('Allows_PathStringHandedToWrapper_ExitsZero', () => {
+  /** Code can build an explicit legacy path for the read-only resolver. */
+  it('Allows_PathStringHandedToLegacyReader_ExitsZero', () => {
     const { srcRoot, cleanup } = makeFixtureSrc({
       'workflow/handler.ts':
-        'export async function go(dir: string, id: string, state: unknown) {\n' +
+        'export async function go(dir: string, id: string) {\n' +
         '  const stateFile = path.join(dir, `${id}.state.json`);\n' +
-        '  await writeStateFile(stateFile, state);\n' +
-        '  return readStateFile(stateFile);\n' +
+        '  return resolveWorkflowState({ stateFile });\n' +
         '}\n',
     });
     try {

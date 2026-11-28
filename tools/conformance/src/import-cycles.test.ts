@@ -35,7 +35,7 @@ const CYCLE_BASELINE_PATH = path.join(REPO_ROOT, 'tools', 'audit', 'cycle-baseli
 /** Paths in the depcruise graph are relative to the run directory, so first-party modules are `src/…`. */
 const SRC_PREFIX = 'src';
 const PROJECTION = 'src/projections/views/workflow-state-projection.ts';
-const STATE_STORE = 'src/workflow/state-store.ts';
+const FOLD = 'src/projections/guard-input/fold.ts';
 
 /** Per-test timeout for a depcruise test. A full `src` crawl takes several seconds. */
 const DEPCRUISE_TIMEOUT_MS = 120_000;
@@ -112,13 +112,11 @@ describe('runtime import cycles (dependency-cruiser acceptance)', () => {
   );
 
   /**
-   * The projection must not import the state store at runtime. The store calls
-   * `workflowStateProjection.apply` in `reconcileFromEvents`, so a back-edge forms the mutual cycle
-   * again. Both sides import the shared mutation helpers from the `workflow/state-mutation.ts`
-   * leaf. The one-way store-to-projection edge is the positive control against an empty graph.
+   * The one-way import from the event fold to the projection proves the graph has the live edge.
+   * An import in the reverse direction would create a cycle.
    */
   it(
-    'stateStoreProjectionSeam_NoRuntimeBackEdge',
+    'eventFoldProjectionSeam_NoRuntimeBackEdge',
     async (ctx) => {
       const capture = await captureGraph();
       if (!capture.available) {
@@ -126,13 +124,12 @@ describe('runtime import cycles (dependency-cruiser acceptance)', () => {
         return;
       }
       expect(
-        runtimeEdgeExists(capture.json, PROJECTION, STATE_STORE, SRC_PREFIX),
-        `${PROJECTION} must not runtime-import ${STATE_STORE} — import the shared ` +
-          `helpers from workflow/state-mutation.ts instead (DR-4).`,
+        runtimeEdgeExists(capture.json, PROJECTION, FOLD, SRC_PREFIX),
+        `${PROJECTION} must not runtime-import ${FOLD}.`,
       ).toBe(false);
 
       expect(
-        runtimeEdgeExists(capture.json, STATE_STORE, PROJECTION, SRC_PREFIX),
+        runtimeEdgeExists(capture.json, FOLD, PROJECTION, SRC_PREFIX),
       ).toBe(true);
     },
     DEPCRUISE_TIMEOUT_MS,

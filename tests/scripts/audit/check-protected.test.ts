@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
@@ -16,7 +16,6 @@ import {
   EXIT_PROTECTED,
 } from '../../../tools/audit/check-protected.mjs';
 import { spawnAsync } from '../../../tools/test-helpers/spawn.js';
-import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '../../..');
@@ -43,7 +42,7 @@ describe('isKeepClassRelPath — suffix/area/explicit classifier (DR-5)', () => 
     ['event-store/store.property.test.ts', true],
     ['architecture/resolve-effective-catalog.characterization.test.ts', true],
     ['capabilities/resolver.acceptance.test.ts', true],
-    ['workflow/state-machine.property.test.ts', true],
+    ['events/decide.race.test.ts', true],
     ['workflow/tools.update.race.test.ts', true],
     ['projections/views/materializer.property.test.ts', true],
     ['parity-harness.ts', true],
@@ -73,7 +72,7 @@ describe('isKeepClassRelPath — suffix/area/explicit classifier (DR-5)', () => 
   });
 
   it('normalizes backslash separators (Windows path input)', () => {
-    expect(isKeepClassRelPath('workflow\\state-machine.property.test.ts')).toBe(true);
+    expect(isKeepClassRelPath('events\\decide.race.test.ts')).toBe(true);
   });
 });
 
@@ -84,23 +83,12 @@ describe('discoverProtectedFiles — generated from the LIVE tree, not hand-list
     expect(files).toContain(`${PRIMARY_ROOT}/parity-harness.ts`);
   });
 
-  it('finds the projections/views/parity and events/parity area files (literal name, not suffix-matched)', () => {
-    const root = makeTempDir('protected-area-files-');
-    const areaFiles = ['events/parity.test.ts', 'projections/views/parity.test.ts'];
-    try {
-      for (const relative of areaFiles) {
-        const file = path.join(root, relative);
-        mkdirSync(path.dirname(file), { recursive: true });
-        writeFileSync(file, '', 'utf8');
-      }
-      expect(discoverProtectedFiles(root)).toEqual(areaFiles.map((file) => `${PRIMARY_ROOT}/${file}`));
-    } finally {
-      rmrf(root);
-    }
+  it('finds the shared CLI and MCP parity suite by explicit name', () => {
+    expect(files).toContain(`${PRIMARY_ROOT}/parity.test.ts`);
   });
 
   it('finds the named adjacent property/race keep-class files', () => {
-    expect(files).toContain(`${PRIMARY_ROOT}/workflow/state-machine.property.test.ts`);
+    expect(files).toContain(`${PRIMARY_ROOT}/events/decide.race.test.ts`);
     expect(files).toContain(`${PRIMARY_ROOT}/projections/views/materializer.property.test.ts`);
   });
 
@@ -161,7 +149,7 @@ describe('buildInventory / loadInventory round trip', () => {
 describe('findProtectedViolations — the change-set intersection', () => {
   const inventoryFiles = [
     `${PRIMARY_ROOT}/events/parity.test.ts`,
-    `${PRIMARY_ROOT}/workflow/state-machine.property.test.ts`,
+    `${PRIMARY_ROOT}/events/decide.race.test.ts`,
   ];
 
   it('a clean change-set has no violations', () => {

@@ -14,7 +14,7 @@ vi.mock('../../../../src/lifecycle/subagent-stop.js', () => ({
   handleSubagentStop: vi.fn(),
 }));
 
-vi.mock('../../../../src/workflow/state-store.js', () => ({
+vi.mock('../../../../src/utils/paths.js', () => ({
   resolveStateDir: vi.fn(),
 }));
 
@@ -73,8 +73,8 @@ describe('handleHookCommand', () => {
     savedPluginRoot = process.env.EXARCHOS_PLUGIN_ROOT;
     delete process.env.EXARCHOS_PLUGIN_ROOT;
 
-    const stateStore = await import('../../../../src/workflow/state-store.js');
-    vi.mocked(stateStore.resolveStateDir).mockReturnValue('/mock/state-dir');
+    const paths = await import('../../../../src/utils/paths.js');
+    vi.mocked(paths.resolveStateDir).mockReturnValue('/mock/state-dir');
 
     const sessionEnd = await import('../../../../src/lifecycle/session-end.js');
     vi.mocked(sessionEnd.handleSessionEnd).mockResolvedValue({ ended: true });

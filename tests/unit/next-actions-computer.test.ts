@@ -1,17 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getHSMDefinition } from '../../src/workflow/state-machine.js';
 import { findActionInRegistry } from '../../src/registry.js';
-
-describe('Feature workflow topology', () => {
-  it('FeatureHSM_NoDanglingIdeateTopology_PostCollapse', () => {
-    const hsm = getHSMDefinition('feature');
-    expect(hsm.states['ideate']).toBeUndefined();
-    for (const t of hsm.transitions) {
-      expect(t.from).not.toBe('ideate');
-      expect(t.to).not.toBe('ideate');
-    }
-  });
-});
 
 /**
  * `annotations.safety` in the registry is the one source for the safety class of an action. Code

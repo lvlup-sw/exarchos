@@ -9,7 +9,7 @@ import { baseValidCapsule, baseValidDefinition, profiledValidCapsule } from '../
 import { compileDecideDefinition } from '../../src/workflow/decide/edges.js';
 import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { lowerDefinition } from '../../src/verbs/prepare/lower-definition.js';
+import { lowerDefinition } from '../../src/verbs/prepare/pin-definition.js';
 import { recompiledSliceOf } from '../../src/verbs/prepare/recompiled-slice.js';
 import { adjudicateSettlement } from '../../src/verbs/settle/adjudicate.js';
 import { selectPreparedAuthority, verifyPreparedCustody } from '../../src/workflow/capsule/prepared-custody.js';

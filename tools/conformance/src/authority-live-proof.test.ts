@@ -165,7 +165,6 @@ describe('authority census — the CLI-surface row, live', () => {
       'mcp',
       'onboard',
       'schema',
-      'topology',
       'version',
     ];
     expect(scan.literals.map((s) => s.name).sort()).toEqual(expectedLiterals);
@@ -183,7 +182,7 @@ describe('authority census — the CLI-surface row, live', () => {
       cli.representations.filter((r) => r.binding.kind === 'authoritative').map((r) => r.id),
     ).toEqual([
       'registry action descriptor (TOOL_REGISTRY)',
-      "the 10 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
+      "the 9 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
     ]);
     expect(representation(cli, 'the registry-derived command tree').binding.kind).toBe('bound');
     expect(derivedSites(representation(cli, 'the registry-derived command tree'))).toHaveLength(2);
@@ -365,7 +364,7 @@ describe('authority census — the event-catalog row, live', () => {
 
     expect(tuplesFor(closed, 'phase-sequencing')).toEqual([
       `phase-sequencing | binding | stale-exception | ${EVENT_CATALOG_REPRESENTATION_IDS.phaseExpectedEvents}`,
-      'phase-sequencing | binding | missing | the phase playbooks',
+      'phase-sequencing | binding | missing | the phase order in the authored workflow skills',
     ]);
   });
 });
@@ -612,9 +611,8 @@ describe('authority census — the live proof fails closed', () => {
 
 describe('authority census — the phase-events row, live', () => {
   /**
-   * Every declared row names its event as a literal. The gate tables and the playbook rows are
-   * computed from the contract, so they bind. The live scan finds no phase event in the prepare and
-   * settle skills. So the row has no prose representation and no finding at any wave.
+   * The contract and built-in definitions bind the gate tables and the phase-key validator.
+   * The live scan finds no phase event in the prepare and settle skills.
    */
   it('AuthorityCensus_PhaseEventsRow_DerivedSurfacesAreBoundAndNoProseRepresentationIsMeasured', () => {
     const sources = readPhaseEventsSources();
@@ -630,10 +628,10 @@ describe('authority census — the phase-events row, live', () => {
     expect(literalSites(gate)).toHaveLength(0);
     expect(gate.binding.kind).toBe('bound');
 
-    const playbooks = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.playbooks);
-    expect(playbooks.sites.length).toBeGreaterThan(30);
-    expect(literalSites(playbooks)).toHaveLength(0);
-    expect(playbooks.binding.kind).toBe('bound');
+    const validation = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.phaseValidation);
+    expect(validation.sites.map((site) => site.subject)).toEqual(['assertContractPhasesAreRegistered']);
+    expect(literalSites(validation)).toHaveLength(0);
+    expect(validation.binding.kind).toBe('bound');
 
     expect(measured.representations.map((r) => r.id).sort()).toEqual(
       Object.values(PHASE_EVENTS_REPRESENTATION_IDS).sort(),
@@ -654,31 +652,14 @@ describe('authority census — the phase-events row, live', () => {
   });
 
   /**
-   * A playbook row or a gate table written back as a literal reopens the binding. A phase event name
+   * A gate table written back as a literal reopens the binding. A phase event name
    * written back into a prepare and settle skill reopens the row too. A renamed gate table fails
    * closed. It does not give an empty measurement.
    */
   it('AuthorityCensus_PhaseEventsRow_ASeededBakedRowIsNamed', () => {
     const sources = readPhaseEventsSources();
     const measured = measurePhaseEvents(sources);
-    const playbooks = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.playbooks);
     const gate = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.gate);
-
-    const [firstRow] = playbooks.sites;
-    expect(firstRow).toBeDefined();
-    if (firstRow === undefined) return;
-    const bakedPlaybooks = spliceSites(
-      sources.playbooks,
-      [firstRow],
-      () => "[{ type: 'team.spawned', when: 'seeded' }]",
-    );
-    const seeded = measurePhaseEvents({ ...sources, playbooks: bakedPlaybooks });
-    expect(representation(seeded, PHASE_EVENTS_REPRESENTATION_IDS.playbooks).binding.kind).toBe(
-      'unbound',
-    );
-    expect(tuplesFor(runAuthorityCensus(liveTopology([seeded])), 'phase-events')).toContain(
-      `phase-events | binding | missing | ${PHASE_EVENTS_REPRESENTATION_IDS.playbooks}`,
-    );
 
     const prosed = measurePhaseEvents({
       ...sources,
@@ -690,13 +671,12 @@ describe('authority census — the phase-events row, live', () => {
     const [gateSite] = gate.sites;
     expect(gateSite).toBeDefined();
     if (gateSite === undefined) return;
-    const bakedGate = spliceSites(sources.gate, [gateSite], () => '{}');
-    expect(
-      representation(
-        measurePhaseEvents({ ...sources, gate: bakedGate }),
-        PHASE_EVENTS_REPRESENTATION_IDS.gate,
-      ).binding.kind,
-    ).toBe('unbound');
+    const bakedGate = spliceSites(sources.gate, [gateSite], () => "{ delegate: ['team.spawned'] }");
+    const seeded = measurePhaseEvents({ ...sources, gate: bakedGate });
+    expect(representation(seeded, PHASE_EVENTS_REPRESENTATION_IDS.gate).binding.kind).toBe('unbound');
+    expect(tuplesFor(runAuthorityCensus(liveTopology([seeded])), 'phase-events')).toContain(
+      `phase-events | binding | missing | ${PHASE_EVENTS_REPRESENTATION_IDS.gate}`,
+    );
 
     expect(() =>
       measurePhaseEvents({
@@ -706,182 +686,84 @@ describe('authority census — the phase-events row, live', () => {
     ).toThrow(/exports no constant named PHASE_EXPECTED_EVENTS/);
   });
 
-  /**
-   * A site that is not a literal is not bound for that reason. A conditional with a baked name, an
-   * unrelated helper, or the correct projection from the wrong module each compute a value without
-   * the contract. Each reads `opaque` and reopens the binding. With the wrong import, only the
-   * serializer copies of a row stay `derived`.
-   */
+  /** A conditional, wrapper, spread or foreign import reopens the gate table binding. */
   it('AuthorityCensus_PhaseEventsRow_ADerivedSiteNotComputedFromTheContractIsNamed', () => {
     const sources = readPhaseEventsSources();
-    const measured = measurePhaseEvents(sources);
-    const [gateSite] = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.gate).sites;
-    const [playbookSite] = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.playbooks).sites;
+    const gate = representation(measurePhaseEvents(sources), PHASE_EVENTS_REPRESENTATION_IDS.gate);
+    const gateSite = gate.sites.find((site) => site.subject === 'PHASE_EXPECTED_EVENTS');
     expect(gateSite).toBeDefined();
-    expect(playbookSite).toBeDefined();
-    if (gateSite === undefined || playbookSite === undefined) return;
+    if (gateSite === undefined) return;
 
-    const conditionalGate = spliceSites(
-      sources.gate,
-      [gateSite],
-      () =>
-        "process.env['SEEDED'] === '1' ? { delegate: ['team.spawned'] } : " +
+    const mutations = [
+      "process.env['SEEDED'] === '1' ? { delegate: ['team.spawned'] } : " +
         'expectedEventsByPhase(PHASE_EVENT_CONTRACTS)',
-    );
-    const seededGate = representation(
-      measurePhaseEvents({ ...sources, gate: conditionalGate }),
-      PHASE_EVENTS_REPRESENTATION_IDS.gate,
-    );
-    expect(seededGate.sites.filter((s) => s.kind === 'opaque').map((s) => s.subject)).toEqual([
-      gateSite.subject,
-    ]);
-    expect(seededGate.binding.kind).toBe('unbound');
-    expect(seededGate.binding.kind === 'unbound' ? seededGate.binding.why : '').toMatch(
-      /1 compute it through something the measurement does not recognise/,
-    );
-
-    const helperPlaybooks = spliceSites(sources.playbooks, [playbookSite], () => "seededRows('delegate')");
-    const seededHelper = measurePhaseEvents({ ...sources, playbooks: helperPlaybooks });
-    const helperRows = representation(seededHelper, PHASE_EVENTS_REPRESENTATION_IDS.playbooks);
-    expect(helperRows.sites.filter((s) => s.kind === 'opaque')).toHaveLength(1);
-    expect(helperRows.binding.kind).toBe('unbound');
-    expect(tuplesFor(runAuthorityCensus(liveTopology([seededHelper])), 'phase-events')).toContain(
-      `phase-events | binding | missing | ${PHASE_EVENTS_REPRESENTATION_IDS.playbooks}`,
-    );
-
-    const elsewhere = sources.playbooks.replace(
-      "from './topology/phase-events.js'",
-      "from './topology/phase-events-copy.js'",
-    );
-    expect(elsewhere).not.toBe(sources.playbooks);
-    const importedElsewhere = representation(
-      measurePhaseEvents({ ...sources, playbooks: elsewhere }),
-      PHASE_EVENTS_REPRESENTATION_IDS.playbooks,
-    );
-    expect(importedElsewhere.sites.filter((s) => s.kind === 'derived').length).toBeLessThan(4);
-    expect(importedElsewhere.sites.filter((s) => s.kind === 'opaque').length).toBeGreaterThan(60);
-    expect(importedElsewhere.binding.kind).toBe('unbound');
-  });
-
-  /**
-   * The binder reads the whole initializer, not its two ends. A projection call in a chain, a
-   * spread or a fallback carries what the wrapper adds. A same-named property on anything but a
-   * `PhasePlaybook` parameter is a second table. Each such site reads `opaque`, and the serializer
-   * copies stay `derived`. A named callback resolves to its declaration, so a callback that
-   * rewrites a field is not a clone. The test declares it on the same line, so no site line moves.
-   */
-  it('AuthorityCensus_PhaseEventsRow_AWrappedProjectionOrAForeignCopyIsOpaque', () => {
-    const sources = readPhaseEventsSources();
-    const measured = measurePhaseEvents(sources);
-    const playbooks = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.playbooks);
-    const [projectionSite] = playbooks.sites.filter((s) => s.expression.startsWith('phaseEventInstructions('));
-    const copySites = playbooks.sites.filter((s) => s.expression.startsWith('playbook.'));
-    const [copySite] = copySites;
-    const [gateSite] = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.gate).sites;
-    expect(copySites.map((s) => s.kind)).toEqual(['derived', 'derived']);
-    expect(projectionSite).toBeDefined();
-    expect(copySite).toBeDefined();
-    expect(gateSite).toBeDefined();
-    if (projectionSite === undefined || copySite === undefined || gateSite === undefined) return;
-
-    const playbookRowsOf = (playbooksSource: string): MeasuredRepresentation =>
-      representation(
-        measurePhaseEvents({ ...sources, playbooks: playbooksSource }),
-        PHASE_EVENTS_REPRESENTATION_IDS.playbooks,
-      );
-    const opaqueLines = (rows: MeasuredRepresentation): readonly number[] =>
-      rows.sites.filter((s) => s.kind === 'opaque').map((s) => s.line);
-
-    for (const wrapped of [
-      "phaseEventInstructions('delegate').concat([{ type: 'team.spawned', when: 'seeded' }])",
-      "phaseEventInstructions(SEEDED) ?? phaseEventInstructions('delegate')",
-      "[...phaseEventInstructions('delegate'), { type: 'team.spawned', when: 'seeded' }]",
-      "phaseEventInstructions(seededPhaseFor('delegate'))",
-    ]) {
-      const rows = playbookRowsOf(spliceSites(sources.playbooks, [projectionSite], () => wrapped));
-      expect(opaqueLines(rows), wrapped).toEqual([projectionSite.line]);
-      expect(rows.binding.kind, wrapped).toBe('unbound');
+      "{ ...expectedEventsByPhase(PHASE_EVENT_CONTRACTS), delegate: ['team.spawned'] }",
+      'seededRows(PHASE_EVENT_CONTRACTS)',
+      'expectedEventsByPhase(OTHER_TABLE)',
+    ];
+    for (const expression of mutations) {
+      const mutated = spliceSites(sources.gate, [gateSite], () => expression);
+      const rows = representation(measurePhaseEvents({ ...sources, gate: mutated }), PHASE_EVENTS_REPRESENTATION_IDS.gate);
+      expect(rows.sites.filter((site) => site.kind === 'opaque').map((site) => site.subject), expression)
+        .toEqual([gateSite.subject]);
+      expect(rows.binding.kind, expression).toBe('unbound');
     }
 
-    for (const foreign of [
-      'LEGACY_ROWS.events.map(cloneEvent)',
-      'LEGACY_ROWS.events',
-      "playbook.events.map((e) => ({ ...e, type: 'team.spawned' }))",
-    ]) {
-      const rows = playbookRowsOf(spliceSites(sources.playbooks, [copySite], () => foreign));
-      expect(opaqueLines(rows), foreign).toEqual([copySite.line]);
-      expect(rows.binding.kind, foreign).toBe('unbound');
-    }
-
-    const retyped = sources.playbooks.replace(
-      '  playbook: PhasePlaybook,\n): SerializedPhasePlaybook {',
-      '  playbook: SerializedPhasePlaybook,\n): SerializedPhasePlaybook {',
-    );
-    expect(retyped).not.toBe(sources.playbooks);
-    expect([...opaqueLines(playbookRowsOf(retyped))].sort()).toEqual(copySites.map((s) => s.line).sort());
-
-    const rewriter = spliceSites(
-      sources.playbooks,
-      [copySite],
-      () => 'playbook.events.map(rewriteEvent)',
-    ).replace(
-      '  const cloneEvent =',
-      "  const rewriteEvent = (e) => ({ ...e, type: 'team.spawned' }); const cloneEvent =",
-    );
-    expect(rewriter).not.toBe(sources.playbooks);
-    const rewritten = playbookRowsOf(rewriter);
-    expect(opaqueLines(rewritten)).toEqual([copySite.line]);
-    expect(rewritten.binding.kind).toBe('unbound');
-
-    const spread = spliceSites(
-      sources.gate,
-      [gateSite],
-      () => "{ ...expectedEventsByPhase(PHASE_EVENT_CONTRACTS), delegate: ['team.spawned'] }",
-    );
-    const gateRows = representation(
-      measurePhaseEvents({ ...sources, gate: spread }),
-      PHASE_EVENTS_REPRESENTATION_IDS.gate,
-    );
-    expect(gateRows.sites.filter((s) => s.kind === 'opaque').map((s) => s.subject)).toEqual([gateSite.subject]);
-    expect(gateRows.binding.kind).toBe('unbound');
+    const elsewhere = sources.gate.replace('definitions/phase-events.js', 'definitions/phase-events-copy.js');
+    expect(elsewhere).not.toBe(sources.gate);
+    const foreign = representation(measurePhaseEvents({ ...sources, gate: elsewhere }), PHASE_EVENTS_REPRESENTATION_IDS.gate);
+    expect(foreign.sites.filter((site) => site.kind === 'opaque')).toHaveLength(GATE_TABLES.length);
+    expect(foreign.binding.kind).toBe('unbound');
   });
 
-  /**
-   * `events` instructs the model, and `autoEmittedEvents` discloses what the runtime fires. A row
-   * that calls the projection of the other property swaps these semantics. Thus each property binds
-   * only through its own projection.
-   */
-  it('AuthorityCensus_PhaseEventsRow_APlaybookRowCallingTheOtherPropertysProjectionIsOpaque', () => {
+  /** A validator must read the live contract and the built-in step roster. */
+  it('AuthorityCensus_PhaseEventsRow_PhaseValidationMustReadTheLiveContractAndAuthoredSteps', () => {
     const sources = readPhaseEventsSources();
-    const playbooks = representation(
-      measurePhaseEvents(sources),
-      PHASE_EVENTS_REPRESENTATION_IDS.playbooks,
-    );
-    const [instructionSite] = playbooks.sites.filter((s) =>
-      s.expression.startsWith('phaseEventInstructions('),
-    );
-    const [disclosureSite] = playbooks.sites.filter((s) =>
-      s.expression.startsWith('phaseRuntimeEmissions('),
-    );
-    expect(instructionSite).toBeDefined();
-    expect(disclosureSite).toBeDefined();
-    if (instructionSite === undefined || disclosureSite === undefined) return;
+    const id = PHASE_EVENTS_REPRESENTATION_IDS.phaseValidation;
+    const [validation] = representation(measurePhaseEvents(sources), id).sites;
+    expect(validation).toBeDefined();
+    if (validation === undefined) return;
 
-    for (const [site, swapped] of [
-      [instructionSite, "phaseRuntimeEmissions('delegate')"],
-      [disclosureSite, "phaseEventInstructions('delegate')"],
-    ] as const) {
-      const rows = representation(
-        measurePhaseEvents({
-          ...sources,
-          playbooks: spliceSites(sources.playbooks, [site], () => swapped),
-        }),
-        PHASE_EVENTS_REPRESENTATION_IDS.playbooks,
+    const mutations = [
+      'assertContractPhasesAreRegistered(OTHER_TABLE, builtInWorkflowStepIds())',
+      "assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, new Set(['delegate']))",
+      'assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, builtInWorkflowStepIds(OTHER_ROSTER))',
+    ];
+    for (const expression of mutations) {
+      const contract = spliceSites(sources.contract, [validation], () => expression);
+      const measured = measurePhaseEvents({ ...sources, contract });
+      expect(representation(measured, id).binding.kind, expression).toBe('unbound');
+      expect(tuplesFor(runAuthorityCensus(liveTopology([measured])), 'phase-events')).toContain(
+        `phase-events | binding | missing | ${id}`,
       );
-      expect(rows.sites.filter((s) => s.kind === 'opaque').map((s) => s.line), swapped).toEqual([
-        site.line,
-      ]);
-      expect(rows.binding.kind, swapped).toBe('unbound');
+    }
+
+    const foreign = sources.contract.replace("from './built-in.js'", "from './built-in-copy.js'");
+    expect(foreign).not.toBe(sources.contract);
+    expect(representation(measurePhaseEvents({ ...sources, contract: foreign }), id).binding.kind).toBe('unbound');
+
+    const roster = sources.roster.replace('export function builtInWorkflowStepIds', 'function builtInWorkflowStepIds');
+    expect(roster).not.toBe(sources.roster);
+    expect(representation(measurePhaseEvents({ ...sources, roster }), id).binding.kind).toBe('unbound');
+
+    const omitted = spliceSites(sources.contract, [validation], () => 'void 0');
+    expect(() => measurePhaseEvents({ ...sources, contract: omitted })).toThrow(/ZERO sites for phase-event authoring validation/);
+  });
+
+  /** Each gate table binds only through its own projection. */
+  it('AuthorityCensus_PhaseEventsRow_AGateTableCallingTheOtherProjectionIsOpaque', () => {
+    const sources = readPhaseEventsSources();
+    const id = PHASE_EVENTS_REPRESENTATION_IDS.gate;
+    const gate = representation(measurePhaseEvents(sources), id);
+    expect(gate.sites).toHaveLength(2);
+
+    for (const site of gate.sites) {
+      const otherProjection = site.subject === 'PHASE_EXPECTED_EVENTS' ? 'hintDescriptions' : 'expectedEventsByPhase';
+      const alternate = spliceSites(sources.gate, [site], () => `${otherProjection}(PHASE_EVENT_CONTRACTS)`);
+      const rows = representation(measurePhaseEvents({ ...sources, gate: alternate }), id);
+      expect(rows.sites.filter((row) => row.kind === 'opaque').map((row) => row.subject), site.subject)
+        .toEqual([site.subject]);
+      expect(rows.binding.kind, site.subject).toBe('unbound');
     }
   });
 });

@@ -4,9 +4,6 @@
  * blocks the route. The live transition path also selects over all candidates.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtemp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
 import {
   compileEdgeCondition,
@@ -35,14 +32,6 @@ import {
   defaultTranslationContext,
   projectStateToFacts,
 } from '../../../../src/workflow/admission/legacy-state-translation.js';
-import {
-  flushLiveShadowEvidence,
-  liveShadowEvidenceStreamId,
-  liveShadowSink,
-} from '../../../../src/workflow/admission/live-shadow-observer.js';
-import { EventStore } from '../../../../src/events/store.js';
-import { AdmissionShadowAttemptData } from '../../../../src/events/schemas.js';
-import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 const declaration = {
   fields: {

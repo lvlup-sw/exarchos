@@ -91,7 +91,6 @@ const EXPECTED_HAND_WRITTEN_LITERALS: readonly string[] = [
   'mcp',
   'onboard',
   'schema',
-  'topology',
   'version',
 ];
 

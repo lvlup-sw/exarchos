@@ -13,10 +13,7 @@ import {
   record, settleArgs, typedTasks, withRaceRepository, type RaceRepository,
 } from '../helpers/capsule/s6-process-race.js';
 import { textOf } from '../helpers/capsule/prepared-authority.js';
-import { registerCustomWorkflows } from '../../src/config/register.js';
 import { EventStore } from '../../src/events/store.js';
-import { unregisterWorkflowType } from '../../src/workflow/state-machine.js';
-import { unextendWorkflowTypeEnum } from '../../src/workflow/schemas.js';
 
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
@@ -198,52 +195,6 @@ function representsMove(document: Record<string, unknown> | undefined, target: u
 }
 
 describe('packaged compatibility document repair', () => {
-  it('Race_RepairAfterLaterMove_KeepsLaterAttempt', async () => {
-    await withRaceRepository(async fixture => {
-      const request = await prepareRequest(fixture, { workflowType: 'release-check' });
-      expect((await fixture.cli(['describe', '--feature-id', STREAM])).exitCode).toBe(0);
-      changeDatabase(fixture.database, `CREATE TRIGGER refuse_s6_document BEFORE INSERT ON workflow_state
-        WHEN NEW.featureId = 's6-process-race' BEGIN SELECT RAISE(ABORT, 'fixture insert refused'); END`);
-      const refused = await fixture.cli(request.cli);
-      expect(refused.exitCode).not.toBe(0);
-      expect(refused.envelope).toMatchObject({ success: false, error: { code: 'STATE_SYNC_FAILED', message: expect.stringContaining('fixture insert refused') } });
-      const failed = fixture.ledger();
-      expect(failed.document).toBeUndefined();
-      expect(failed.operations).toHaveLength(1);
-      const claim = failed.operations[0];
-      if (claim === undefined) throw new Error('Missing accepted bootstrap claim');
-      expect(prepareRows(failed.rows)).toHaveLength(1);
-      expect(failed.rows[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'build' } });
-
-      changeDatabase(fixture.database, 'DROP TRIGGER refuse_s6_document');
-      expect(data(await fixture.mcp('exarchos_orchestrate', request.mcp))).toEqual(claim.result);
-      const id = TASKS[0];
-      const worktreePath = await fixture.repository.worktreeFor(id, { [`src/${id}.js`]: 'export const value = 1;\n' });
-      await fixture.git(['merge', '-q', '--no-edit', `task/${id}`]);
-      const settled = data((await fixture.cli(settleArgs(claim.result.capsuleVersion, [
-        { taskId: id, fields: { worktreePath, files: [`src/${id}.js`] }, evidence: [] },
-      ]))).envelope);
-      const move = record(settled.phaseMove);
-      expect(move).toMatchObject({ kind: 'moved', from: 'build', to: 'verify', phaseAttemptId: expect.any(String) });
-      const advanced = fixture.ledger();
-      expect(advanced.document).toMatchObject({ phase: 'verify', phaseAttemptId: move.phaseAttemptId });
-      changeDatabase(fixture.database, 'DELETE FROM workflow_state WHERE featureId = ?', STREAM);
-      expect(fixture.ledger().document).toBeUndefined();
-      const recovered = data(await fixture.mcp('exarchos_orchestrate', request.mcp));
-      expect(recovered).toEqual(claim.result);
-      const final = fixture.ledger();
-      expect(final.rows).toEqual(advanced.rows);
-      expect(final.operations).toEqual(advanced.operations);
-      expect(final.document).toMatchObject({
-        phase: 'verify', phaseAttemptId: move.phaseAttemptId, _eventSequence: advanced.rows.at(-1)?.sequence,
-        tasks: [expect.objectContaining({ id, status: 'complete' })],
-      });
-      const tail = advanced.rows.at(-1)?.sequence;
-      expect(representsMove(final.document, move.to, move.phaseAttemptId, tail)).toBe(true);
-      const seeded = { ...final.document, phase: 'build', phaseAttemptId: failed.rows[0]?.data?.phaseAttemptId };
-      expect(representsMove(seeded, move.to, move.phaseAttemptId, tail)).toBe(false);
-    });
-  }, PROCESS_TIMEOUT);
 
   it('Race_BootstrapReplay_RefusesADamagedAttemptChain', async () => {
     await withRaceRepository(async fixture => {
@@ -280,11 +231,11 @@ describe('packaged compatibility document repair', () => {
   }, PROCESS_TIMEOUT);
 
   /**
-   * The historical stream is seeded in this process with data registration, so no executable configuration seeds it.
+   * The historical start already carries its recorded type, so it needs no executable configuration.
    * The checkout then holds an `exarchos.config.js` that registers the type and writes a marker when it runs.
    * The packaged binary decodes the old stream cold, refuses the retired generic append of a new start, and never evaluates the file.
    */
-  it('Acceptance_PackagedHistoricalConstructor_DecodesColdAndRequiresRegistrationForNewStarts', async () => {
+  it('Acceptance_PackagedHistoricalConstructor_DecodesColdAndRefusesGenericStarts', async () => {
     await withRaceRepository(async fixture => {
       const checkout = fixture.repository.checkout;
       const constructor = {
@@ -293,15 +244,12 @@ describe('packaged compatibility document repair', () => {
       };
       const legacy = 'historical-constructor';
       const event = { type: 'workflow.started', data: { featureId: legacy, workflowType: 'constructor' } };
-      registerCustomWorkflows({ workflows: { constructor } });
       const seed = new EventStore(fixture.stateDir);
       try {
         await seed.initialize();
         await seed.append(legacy, event);
       } finally {
         seed.close();
-        unextendWorkflowTypeEnum('constructor');
-        unregisterWorkflowType('constructor');
       }
       expect(fixture.ledger(legacy).rows).toMatchObject([{ schemaVersion: '1.0', data: event.data }]);
       const marker = path.join(fixture.controls, 'config-evaluated');

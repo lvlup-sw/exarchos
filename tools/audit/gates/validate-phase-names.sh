@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Validate Phase Names
-# Ensures skill docs use HSM-authoritative phase IDs (not display names or legacy action strings).
+# Ensures skill docs use authored phase IDs (not display names or legacy action strings).
 #
 # Usage: validate-phase-names.sh --repo-root <path>
 #
@@ -20,10 +20,10 @@ usage() {
     cat << 'USAGE'
 Usage: validate-phase-names.sh --repo-root <path>
 
-Validate that skill docs use HSM-authoritative phase IDs.
+Validate that skill docs use authored phase IDs.
 
 Required:
-  --repo-root <path>    Repository root (must contain dist/ and skills/)
+  --repo-root <path>    Repository root (must contain content/ and src/workflow/definitions/)
 
 Exit codes:
   0  All phase names valid
@@ -60,54 +60,28 @@ if [[ -z "$REPO_ROOT" ]]; then
     exit 2
 fi
 
-if [[ ! -d "$REPO_ROOT/skills" ]]; then
-    echo "Error: No skills/ directory found at $REPO_ROOT" >&2
+if [[ ! -d "$REPO_ROOT/content" ]]; then
+    echo "Error: No content/ directory found at $REPO_ROOT" >&2
     exit 2
 fi
 
 # ============================================================
-# EXTRACT VALID PHASE IDS FROM HSM
+# READ THE AUTHORED PHASE IDS
 # ============================================================
 
-# Skip gracefully if dist doesn't exist (e.g. in worktrees)
-MCP_DIST="$REPO_ROOT/dist"
-if [[ ! -d "$MCP_DIST" ]]; then
-    echo "## Phase Name Validation Report"
-    echo ""
-    echo "Skipped: MCP server not built (dist/ not found). Run 'npm run build' first."
-    echo ""
-    echo "**Result: SKIP**"
-    exit 0
-fi
-
-# Extract phase IDs from HSM definitions via Node
-VALID_PHASES_JSON="$(node -e '
-  const { createFeatureHSM } = require("'"$MCP_DIST"'/workflow/hsm-definitions.js");
-  const { createDebugHSM } = require("'"$MCP_DIST"'/workflow/hsm-definitions.js");
-  const { createRefactorHSM } = require("'"$MCP_DIST"'/workflow/hsm-definitions.js");
-  const result = {
-    feature: Object.keys(createFeatureHSM().states),
-    debug: Object.keys(createDebugHSM().states),
-    refactor: Object.keys(createRefactorHSM().states),
-  };
-  // Add compound parent IDs as valid (they are real HSM states even if not leaf phases)
-  console.log(JSON.stringify(result));
-' 2>&1)" || {
-    echo "Error: Failed to extract HSM phase IDs" >&2
-    echo "$VALID_PHASES_JSON" >&2
-    exit 2
+ALL_VALID_PHASES="$(node --input-type=commonjs - "$REPO_ROOT/src/workflow/definitions" <<'JS'
+const { readFileSync, readdirSync } = require('node:fs');
+const { join } = require('node:path');
+const definitions = process.argv[2];
+const steps = new Set();
+for (const file of readdirSync(definitions).filter((name) => name.endsWith('.workflow.json'))) {
+    const definition = JSON.parse(readFileSync(join(definitions, file), 'utf8'));
+    for (const step of definition.steps) steps.add(step.stepId);
 }
-
-# Build a flat set of all valid phase IDs across all workflow types
-ALL_VALID_PHASES="$(echo "$VALID_PHASES_JSON" | node -e '
-  const input = require("fs").readFileSync(0, "utf-8");
-  const data = JSON.parse(input);
-  const all = new Set();
-  for (const phases of Object.values(data)) {
-    for (const p of phases) all.add(p);
-  }
-  for (const p of all) console.log(p);
-')"
+if (steps.size === 0) throw new Error('No authored phase IDs');
+for (const step of steps) console.log(step);
+JS
+)" || exit 2
 
 # ============================================================
 # COLLECT AND VALIDATE PHASE-AFFINITY FROM SKILL FRONTMATTER
@@ -116,7 +90,7 @@ ALL_VALID_PHASES="$(echo "$VALID_PHASES_JSON" | node -e '
 ERRORS=()
 
 # Parse phase-affinity from SKILL.md frontmatter
-for skill_md in "$REPO_ROOT"/skills/*/SKILL.md; do
+while IFS= read -r -d '' skill_md; do
     [[ ! -f "$skill_md" ]] && continue
 
     # Skip test fixtures
@@ -152,8 +126,8 @@ for skill_md in "$REPO_ROOT"/skills/*/SKILL.md; do
             value="${value#"${value%%[![:space:]]*}"}"  # trim leading whitespace
             if [[ -n "$value" ]]; then
                 # Single-value phase-affinity
-                if ! echo "$ALL_VALID_PHASES" | grep -qx "$value"; then
-                    ERRORS+=("$skill_md:$line_num: phase-affinity '$value' is not a valid HSM phase ID")
+                if ! echo "$ALL_VALID_PHASES" | grep -Fxq -- "$value"; then
+                    ERRORS+=("$skill_md:$line_num: phase-affinity '$value' is not a valid authored phase ID")
                 fi
                 continue
             fi
@@ -166,15 +140,15 @@ for skill_md in "$REPO_ROOT"/skills/*/SKILL.md; do
             if [[ "$line" =~ ^[[:space:]]*-[[:space:]]+(.*) ]]; then
                 phase_value="${BASH_REMATCH[1]}"
                 phase_value="${phase_value#"${phase_value%%[![:space:]]*}"}"  # trim
-                if ! echo "$ALL_VALID_PHASES" | grep -qx "$phase_value"; then
-                    ERRORS+=("$skill_md:$line_num: phase-affinity '$phase_value' is not a valid HSM phase ID")
+                if ! echo "$ALL_VALID_PHASES" | grep -Fxq -- "$phase_value"; then
+                    ERRORS+=("$skill_md:$line_num: phase-affinity '$phase_value' is not a valid authored phase ID")
                 fi
             else
                 in_affinity=false  # End of list
             fi
         fi
     done < "$skill_md"
-done
+done < <(find "$REPO_ROOT/content" -name SKILL.md -print0)
 
 # ============================================================
 # OUTPUT
@@ -184,7 +158,7 @@ echo "## Phase Name Validation Report"
 echo ""
 
 if [[ ${#ERRORS[@]} -eq 0 ]]; then
-    echo "All phase-affinity values match HSM phase IDs."
+    echo "All phase-affinity values match authored phase IDs."
     echo ""
     echo "**Result: PASS**"
     exit 0

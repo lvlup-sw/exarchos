@@ -53,7 +53,6 @@ const FUNCTIONAL_ALLOWLIST: ReadonlyArray<string> = [
 const PROSE_BUDGET: Readonly<Record<string, number>> = {
   'tools/audit/gates/check-measured-premises.mjs': 1,
   'tools/evals/evals/benchmarks/plan-format-corpus.ts': 1,
-  'src/workflow/playbooks.ts': 2,
   'tools/audit/measure-reference-census.mjs': 1,
 };
 

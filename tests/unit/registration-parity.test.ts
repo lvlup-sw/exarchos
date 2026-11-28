@@ -16,14 +16,6 @@ import { EventStore } from '../../src/events/store.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 
-vi.mock('../../src/workflow/state-store.js', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../../src/workflow/state-store.js')>();
-  return {
-    ...original,
-    configureStateStoreBackend: vi.fn(),
-  };
-});
-
 /**
  * A minimal context for `buildCli`, which reads only the structure of the registry.
  * Only a dispatched handler reads `eventStore`, so an empty object is sufficient.

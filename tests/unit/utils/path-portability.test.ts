@@ -8,7 +8,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import os from 'node:os';
 
-describe('state-store resolveStateDir re-export', () => {
+describe('CLI resolveStateDir re-export', () => {
   beforeEach(() => {
     vi.spyOn(os, 'homedir').mockReturnValue('/home/testuser');
     vi.stubEnv('WORKFLOW_STATE_DIR', '');
@@ -22,21 +22,21 @@ describe('state-store resolveStateDir re-export', () => {
     vi.unstubAllEnvs();
   });
 
-  it('state-store resolveStateDir returns same result as utils/paths resolveStateDir', async () => {
-    const { resolveStateDir: stateStoreResolver } = await import('../../../src/workflow/state-store.js');
+  it('CLI resolveStateDir returns same result as utils/paths resolveStateDir', async () => {
+    const { resolveStateDir: cliResolver } = await import('../../../src/index.js');
     const { resolveStateDir: utilsResolver } = await import('../../../src/utils/paths.js');
-    expect(stateStoreResolver()).toBe(utilsResolver());
+    await expect(cliResolver()).resolves.toBe(utilsResolver());
   });
 
-  it('state-store resolveStateDir respects XDG_STATE_HOME (cascade level 3)', async () => {
+  it('CLI resolveStateDir respects XDG_STATE_HOME (cascade level 3)', async () => {
     vi.stubEnv('XDG_STATE_HOME', '/xdg/state');
-    const { resolveStateDir: stateStoreResolver } = await import('../../../src/workflow/state-store.js');
-    expect(stateStoreResolver()).toBe('/xdg/state/exarchos/state');
+    const { resolveStateDir: cliResolver } = await import('../../../src/index.js');
+    await expect(cliResolver()).resolves.toBe('/xdg/state/exarchos/state');
   });
 
-  it('state-store resolveStateDir returns universal default (cascade level 4)', async () => {
-    const { resolveStateDir: stateStoreResolver } = await import('../../../src/workflow/state-store.js');
-    expect(stateStoreResolver()).toBe('/home/testuser/.exarchos/state');
+  it('CLI resolveStateDir returns universal default (cascade level 4)', async () => {
+    const { resolveStateDir: cliResolver } = await import('../../../src/index.js');
+    await expect(cliResolver()).resolves.toBe('/home/testuser/.exarchos/state');
   });
 });
 

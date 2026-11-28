@@ -18,7 +18,7 @@ import {
   type AcceptedDesignChange,
   type CompileCapsuleInput,
 } from '../../../../src/verbs/prepare/compile-capsule.js';
-import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/lower-definition.js';
+import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import {
   partitionDelegationBatch,
   type DelegationBatch,

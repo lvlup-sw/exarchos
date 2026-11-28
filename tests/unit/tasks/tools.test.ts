@@ -7,9 +7,7 @@ import { EventStore, SequenceConflictError } from '../../../src/events/store.js'
 import { TaskCompletedData, type WorkflowEvent } from '../../../src/events/schemas.js';
 import { handleTaskComplete, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
 import { resetMaterializerCache } from '../../../src/projections/views/tools.js';
-import { initStateFile, readStateFile } from '../../../src/workflow/state-store.js';
-import { guards } from '../../../src/workflow/guards.js';
-import { getPlaybook } from '../../../src/workflow/playbooks.js';
+import { seedLegacyStateFile, readLegacyStateFile } from '../../helpers/seed-workflow.js';
 import { getReservedEventAppendRegistration } from '../../../src/registry/gate-metadata.js';
 import { findStepOrAction } from '../../../src/registry.js';
 import { STATIC_ANALYSIS_STEP_PARAMS } from '../../../src/runbooks/definitions.js';
@@ -1198,15 +1196,13 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
    * Every recovery text that names the static-analysis call names the params of the runbook step.
    * The texts are the refusal and the guidance of a refused `gate.executed` append.
    * The description of `task_complete` and the describe text of the `taskId` field of `check_static_analysis` are texts too.
-   * The two delegation playbooks send completion to settle, so they name no static-analysis call recipe.
+   * The delegate skill sends completion to settle and gives no recipe for a direct static-analysis call.
    */
   it('RecoveryTexts_NameTheParamsOfTheStaticAnalysisStep', async () => {
     const store = new EventStore(tempDir);
     const refusal = await handleTaskComplete({ taskId: 'T-07', streamId: 'wf-gate-msg' }, tempDir, store);
     const guidance = getReservedEventAppendRegistration('gate.executed')?.guidance ?? '';
-    const playbooks = [getPlaybook('feature', 'delegate'), getPlaybook('refactor', 'overhaul-delegate')].map(
-      (playbook) => playbook?.compactGuidance ?? '',
-    );
+    const delegateSkill = await readFile('content/delivery/skills/delegate/SKILL.md', 'utf-8');
     const completion = findStepOrAction('exarchos_orchestrate', 'task_complete')?.description ?? '';
     const taskIdField =
       findStepOrAction('exarchos_orchestrate', 'check_static_analysis')?.schema.shape.taskId?.description ?? '';
@@ -1215,10 +1211,8 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     expect(unnamedStepParams(refusal.error?.message ?? '', { rerunFor: 'T-07' })).toEqual([]);
     expect(guidance).toContain('check_static_analysis');
     expect(unnamedStepParams(guidance, 'guidance')).toEqual([]);
-    for (const text of playbooks) {
-      expect(text).toContain('exarchos settle');
-      expect(text).not.toContain('task-completion runbook: check_static_analysis');
-    }
+    expect(delegateSkill).toContain('exarchos settle');
+    expect(delegateSkill).not.toContain('check_static_analysis');
     expect(completion).toContain('check_static_analysis');
     expect(unnamedStepParams(completion, 'guidance')).toEqual([]);
     expect(taskIdField).toContain('task_complete');
@@ -1742,150 +1736,14 @@ describe('handleTaskComplete batch gate failures', () => {
   });
 });
 
-describe('handleTaskComplete workflow state sync', () => {
-  it('handleTaskComplete_WhenGatesPass_UpdatesTaskStatusInWorkflowState', async () => {
-    const featureId = 'wf-sync-1';
-    await initStateFile(tempDir, featureId, 'feature', {
-      tasks: [{ id: 'task-1', title: 'Test task', status: 'in_progress' }],
-    });
-
-    const store = new EventStore(tempDir);
-    await store.append(featureId, {
-      type: 'gate.executed',
-      data: { gateName: 'tdd-compliance', layer: 'task', passed: true, details: { taskId: 'task-1' } },
-    });
-    await seedStaticAnalysisVerdict(store, { streamId: featureId, taskId: 'task-1', stateDir: tempDir });
-
-    const result = await handleTaskComplete(
-      { taskId: 'task-1', streamId: featureId },
-      tempDir,
-      store,
-    );
-
-    expect(result.success).toBe(true);
-
-    const stateFile = path.join(tempDir, `${featureId}.state.json`);
-    const state = await readStateFile(stateFile);
-    const tasks = state.tasks as Array<{ id: string; status: string }>;
-    expect(tasks).toHaveLength(1);
-    expect(tasks[0].status).toBe('complete');
-  });
-
-  it('handleTaskComplete_WhenGatesPass_AllTasksCompleteGuardPasses', async () => {
-    const featureId = 'wf-sync-2';
-    await initStateFile(tempDir, featureId, 'feature', {
-      tasks: [
-        { id: 'task-1', title: 'First task', status: 'in_progress' },
-        { id: 'task-2', title: 'Second task', status: 'in_progress' },
-      ],
-    });
-
-    const store = new EventStore(tempDir);
-    for (const taskId of ['task-1', 'task-2']) {
-      await store.append(featureId, {
-        type: 'gate.executed',
-        data: { gateName: 'tdd-compliance', layer: 'task', passed: true, details: { taskId } },
-      });
-      await seedStaticAnalysisVerdict(store, { streamId: featureId, taskId: taskId, stateDir: tempDir });
-    }
-
-    const result1 = await handleTaskComplete(
-      { taskId: 'task-1', streamId: featureId },
-      tempDir,
-      store,
-    );
-    const result2 = await handleTaskComplete(
-      { taskId: 'task-2', streamId: featureId },
-      tempDir,
-      store,
-    );
-
-    expect(result1.success).toBe(true);
-    expect(result2.success).toBe(true);
-
-    const stateFile = path.join(tempDir, `${featureId}.state.json`);
-    const state = await readStateFile(stateFile);
-    const guardResult = guards.allTasksComplete.evaluate(state as unknown as Record<string, unknown>);
-    expect(guardResult).toBe(true);
-  });
+describe('handleTaskComplete ledger and legacy files', () => {
 
   /**
-   * The `task.completed` event lands before the sync and stays. The state document is corrupt,
-   * and the transition guards read that document. Thus the handler reports `STATE_SYNC_FAILED`
-   * with the event ack beside it. The refusal tells a maintainer to repair the document and retry settlement.
-   * After the test restores the document, a retry syncs it: the task-keyed idempotency key returns
-   * the stored event, and the sync runs again. The two gate events hold sequences 1 and 2, so the
-   * ack holds sequence 3.
-   */
-  it('handleTaskComplete_WhenTheDocumentCannotBeWritten_ReportsTheFailureBesideTheDurableFact', async () => {
-    const featureId = 'wf-sync-3';
-    await initStateFile(tempDir, featureId, 'feature', {
-      tasks: [{ id: 'task-1', title: 'Test task', status: 'in_progress' }],
-    });
-    const stateFile = path.join(tempDir, `${featureId}.state.json`);
-    const intact = await readFile(stateFile, 'utf-8');
-    await writeFile(stateFile, '{ not a document', 'utf-8');
-
-    const store = new EventStore(tempDir);
-    await seedStaticAnalysisVerdict(store, { streamId: featureId, taskId: 'task-1', stateDir: tempDir });
-
-    const seeded = await store.query(featureId);
-    const ack = { streamId: featureId, sequence: seeded.length + 1, type: 'task.completed' };
-    const failed = await handleTaskComplete({ taskId: 'task-1', streamId: featureId }, tempDir, store);
-    expect(failed.success).toBe(false);
-    expect(failed.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(failed.error?.message).toContain('Ask a maintainer to repair the legacy state document');
-    expect(failed.error?.message).toContain('retry the batch with exarchos settle to reuse the recorded task completion');
-    expect(failed.data).toEqual(ack);
-    expect(await store.query(featureId, { type: 'task.completed' })).toHaveLength(1);
-
-    await writeFile(stateFile, intact, 'utf-8');
-    const retried = await handleTaskComplete({ taskId: 'task-1', streamId: featureId }, tempDir, store);
-    expect(retried.success).toBe(true);
-    expect(retried.data).toEqual(ack);
-    expect(await store.query(featureId, { type: 'task.completed' })).toHaveLength(1);
-    const state = await readStateFile(stateFile);
-    expect((state.tasks as { status: string }[]).map((t) => t.status)).toEqual(['complete']);
-  });
-
-  /**
-   * A failing run after a completion whose sync failed does not refuse the retry. The document still lists the task
-   * in progress, so the handler syncs it before the gate check and returns the stored row. It writes no second row.
-   */
-  it('handleTaskComplete_RetryAfterAFailedSyncAndALaterFailingRun_ReturnsTheStoredCompletion', async () => {
-    const featureId = 'wf-sync-5';
-    await initStateFile(tempDir, featureId, 'feature', {
-      tasks: [{ id: 'task-1', title: 'Test task', status: 'in_progress' }],
-    });
-    const stateFile = path.join(tempDir, `${featureId}.state.json`);
-    const intact = await readFile(stateFile, 'utf-8');
-    const store = new EventStore(tempDir);
-    await seedStaticAnalysisVerdict(store, { streamId: featureId, taskId: 'task-1', stateDir: tempDir });
-    await writeFile(stateFile, '{ not a document', 'utf-8');
-
-    const failed = await handleTaskComplete({ taskId: 'task-1', streamId: featureId }, tempDir, store);
-    expect(failed.error?.code).toBe('STATE_SYNC_FAILED');
-    await seedStaticAnalysisVerdict(store, { streamId: featureId, taskId: 'task-1', stateDir: tempDir, verdict: 'fail' });
-    await writeFile(stateFile, intact, 'utf-8');
-
-    const retried = await handleTaskComplete({ taskId: 'task-1', streamId: featureId }, tempDir, store);
-
-    expect(retried.success, JSON.stringify(retried.error)).toBe(true);
-    const [stored] = await store.query(featureId, { type: 'task.completed' });
-    expect(failed.data).toEqual({ streamId: featureId, sequence: stored?.sequence, type: 'task.completed' });
-    expect(retried.data).toEqual({ streamId: featureId, sequence: stored?.sequence, type: 'task.completed' });
-    expect(await store.query(featureId, { type: 'task.completed' })).toHaveLength(1);
-    const state = await readStateFile(stateFile);
-    expect((state.tasks as { status: string }[]).map((t) => t.status)).toEqual(['complete']);
-  });
-
-  /**
-   * A fix of a completed task calls `task_complete` again, as the task-fix runbook does. The document lists the task
-   * complete, so the stored row does not skip the gate. A later failing run refuses. A later pass returns the stored row.
+   * A later failing run refuses even when a completion row already exists. A later pass returns the stored row.
    */
   it('handleTaskComplete_CompletedTaskAndALaterFailingRun_RefusesTheFixUntilARunPasses', async () => {
     const featureId = 'wf-sync-6';
-    await initStateFile(tempDir, featureId, 'feature', {
+    await seedLegacyStateFile(tempDir, featureId, 'feature', {
       tasks: [{ id: 'task-1', title: 'Test task', status: 'in_progress' }],
     });
     const stateFile = path.join(tempDir, `${featureId}.state.json`);
@@ -1908,18 +1766,16 @@ describe('handleTaskComplete workflow state sync', () => {
     expect(completed.data).toEqual({ streamId: featureId, sequence: stored?.sequence, type: 'task.completed' });
     expect(fixed.data).toEqual({ streamId: featureId, sequence: stored?.sequence, type: 'task.completed' });
     expect(await store.query(featureId, { type: 'task.completed' })).toHaveLength(1);
-    const state = await readStateFile(stateFile);
-    expect((state.tasks as { status: string }[]).map((t) => t.status)).toEqual(['complete']);
+    const state = await readLegacyStateFile(stateFile);
+    expect((state.tasks as { status: string }[]).map((t) => t.status)).toEqual(['in_progress']);
   });
 
   /**
-   * A task that failed after its completion does not take the repair path. The document lists the task failed, and a
-   * `task.failed` row of the task follows the stored completion. So the gate check runs: a later failing run refuses,
-   * and the document keeps the failure. A later pass returns the stored row and marks the task complete.
+   * A task failed after its completion. A later failing run refuses and a pass returns the stored row. The legacy file keeps its bytes.
    */
   it('handleTaskComplete_TaskFailedAfterItsCompletion_RunsTheGateCheckBeforeTheStoredRow', async () => {
     const featureId = 'wf-sync-7';
-    await initStateFile(tempDir, featureId, 'feature', {
+    await seedLegacyStateFile(tempDir, featureId, 'feature', {
       tasks: [{ id: 'task-1', title: 'Test task', status: 'in_progress' }],
     });
     const stateFile = path.join(tempDir, `${featureId}.state.json`);
@@ -1929,7 +1785,7 @@ describe('handleTaskComplete workflow state sync', () => {
     expect(completed.success, JSON.stringify(completed.error)).toBe(true);
 
     await store.append(featureId, { type: 'task.failed', data: { taskId: 'task-1', error: 'review found a defect' } }, { idempotencyKey: `${featureId}:task.failed:${'task-1'}` });
-    const document = await readStateFile(stateFile);
+    const document = await readLegacyStateFile(stateFile);
     await writeFile(
       stateFile,
       JSON.stringify({ ...document, tasks: [{ id: 'task-1', title: 'Test task', status: 'failed' }] }),
@@ -1941,7 +1797,7 @@ describe('handleTaskComplete workflow state sync', () => {
 
     expect(refused.success).toBe(false);
     expect(refused.error?.code).toBe('GATE_NOT_PASSED');
-    const afterRefusal = await readStateFile(stateFile);
+    const afterRefusal = await readLegacyStateFile(stateFile);
     expect((afterRefusal.tasks as { status: string }[]).map((t) => t.status)).toEqual(['failed']);
 
     await seedStaticAnalysisVerdict(store, { streamId: featureId, taskId: 'task-1', stateDir: tempDir });
@@ -1951,8 +1807,8 @@ describe('handleTaskComplete workflow state sync', () => {
     const [stored] = await store.query(featureId, { type: 'task.completed' });
     expect(fixed.data).toEqual({ streamId: featureId, sequence: stored?.sequence, type: 'task.completed' });
     expect(await store.query(featureId, { type: 'task.completed' })).toHaveLength(1);
-    const afterFix = await readStateFile(stateFile);
-    expect((afterFix.tasks as { status: string }[]).map((t) => t.status)).toEqual(['complete']);
+    const afterFix = await readLegacyStateFile(stateFile);
+    expect(afterFix).toEqual(afterRefusal);
   });
 
   /** A tracked workflow can have no state document, and then the handler has nothing to sync. */

@@ -23,11 +23,6 @@ vi.mock('../../../../src/contract/bindings/verify-bindings.js', async (importOri
   };
 });
 
-vi.mock('../../../../src/workflow/state-store.js', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../../../../src/workflow/state-store.js')>();
-  return { ...original, configureStateStoreBackend: vi.fn() };
-});
-
 describe('MCP bootstrap — binding gate blocks startup, not first call (P03-04)', () => {
   let tmpDir: string;
   let ctx: DispatchContext;

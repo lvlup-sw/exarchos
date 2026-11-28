@@ -5,8 +5,7 @@
  *
  * The SQLite event store is the authoritative state surface. The `.state.json`
  * file is a derived stamp that goes stale and can shadow the projection.
- * Readers fold the event log, or use the backend-aware `readStateFile` and
- * `writeStateFile` wrappers.
+ * Readers fold the event log. The legacy file reader accepts an explicit path.
  *
  * It flags an fs primitive call with an inline `.state.json` literal in the same
  * statement. A path string built for a wrapper passes, and so do `readdir` and

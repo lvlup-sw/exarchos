@@ -315,7 +315,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
           'commands are projected from the registry descriptors + CLI hints, so a registry change moves them',
         ),
         authoritative(
-          "the 10 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
+          "the 9 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
         ),
       ]),
       enforceFrom: Object.freeze({
@@ -326,7 +326,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       provenance: Object.freeze({ kind: 'derived', from: 'declaration-kinds' }),
       measured:
         'Re-measured 2026-08-08 (task 076): exactly 10 `.command(\'…\')` literals in ' +
-        '`adapters/cli/cli.ts` — doctor, version, feedback, schema, topology, emissions, mcp, onboard, ' +
+        '`adapters/cli/cli.ts` — doctor, version, feedback, schema, emissions, mcp, onboard, ' +
         'init, install-skills. Was ELEVEN until task 076 deleted the hand-written ' +
         '`merge-orchestrate` promotion and moved it onto the registry\'s `cli.topLevel` hint, ' +
         'where it is now a BOUND representation rather than a second authoritative one. The row ' +
@@ -381,7 +381,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
             'emission row drifts from what it actually emits is invisible to any shipped check',
         ),
         unbound(
-          'the PHASE_EVENT_CONTRACTS rows (`workflow/topology/phase-events.ts`)',
+          'the PHASE_EVENT_CONTRACTS rows (`workflow/definitions/phase-events.ts`)',
           'the contract DECLARES which phase expects which event — a workflow fact the registry ' +
             'does not hold — so every row is validated against the registry at load (registered, ' +
             '`model`-sourced for an expectation, `auto`-sourced for a disclosure) and none is ' +
@@ -405,21 +405,20 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       boundary: 'phase-events',
       authority: Object.freeze({
         kind: 'single',
-        authority: 'PHASE_EVENT_CONTRACTS (`workflow/topology/phase-events.ts`)',
+        authority: 'PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)',
       }),
       representations: Object.freeze([
-        authoritative('PHASE_EVENT_CONTRACTS (`workflow/topology/phase-events.ts`)'),
+        authoritative('PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)'),
         bound(
           'the gate tables `PHASE_EXPECTED_EVENTS` and `EVENT_DESCRIPTIONS` (`verbs/gates/check-event-emissions.ts`)',
-          'PHASE_EVENT_CONTRACTS (`workflow/topology/phase-events.ts`)',
+          'PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)',
           'both tables are computed from the contract at load — `expectedEventsByPhase` and ' +
             '`hintDescriptions` — and the gate module holds no phase or event literal of its own',
         ),
         bound(
-          'the playbook `events` and `autoEmittedEvents` rows (`workflow/playbooks.ts`)',
-          'PHASE_EVENT_CONTRACTS (`workflow/topology/phase-events.ts`)',
-          'every playbook row is `phaseEventInstructions(phase)` or `phaseRuntimeEmissions(phase)` ' +
-            'over the contract; the per-phase arrays and the delegate metadata maps are gone',
+          'the authored phase-key validation (`workflow/definitions/phase-events.ts`)',
+          'PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)',
+          'the load-time validator checks every contract phase against the authored built-in step roster',
         ),
       ]),
       enforceFrom: Object.freeze({
@@ -433,15 +432,11 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       provenance: Object.freeze({
         kind: 'declared',
         whyNotDerivable:
-          'the representations are two derived tables and per-playbook rows; no module ' +
-          'enumerates them as a domain to be total over.',
+          'The gate tables and load-time phase validator use independent source declarations.',
       }),
       measured:
-        'Measured 2026-09-07 at the slice that introduced the contract, replacing four copies that ' +
-        'disagreed (the review playbook instructed `review.completed`, which nothing emitted; four ' +
-        'playbooks instructed runtime-owned events). Gate tables 2/2 initializers computed, every ' +
-        'playbook row computed. Re-measured 2026-11-27: the delivery skills speak prepare and ' +
-        'settle and name no phase event, so the skill-prose representation is gone and the row closes.',
+        'The gate derives both tables from the contract. The contract checks its phase keys against ' +
+        'the authored built-in steps. The delivery skills name no phase event.',
     }),
 
     'effect-event': Object.freeze({
@@ -532,40 +527,30 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
 
     'phase-sequencing': Object.freeze({
       boundary: 'phase-sequencing',
-      authority: Object.freeze({ kind: 'single', authority: 'HSM guard (INV-9)' }),
+      authority: Object.freeze({ kind: 'single', authority: 'authored workflow definitions (INV-9)' }),
       representations: Object.freeze([
-        authoritative('the HSM phase topology / transition guard (INV-9)'),
+        authoritative('the workflow definitions pinned by prepare and read by settle (INV-9)'),
         unbound(
-          'the PHASE_EVENT_CONTRACTS rows (`workflow/topology/phase-events.ts`)',
-          'keyed by BARE STRING. A key that names no built-in HSM state now throws when ' +
-            '`state-machine.ts` loads, so a renamed or retired phase can no longer leave a dead row — ' +
-            'but the keys are authored, not computed from the phase set, and a load-time check is ' +
-            'not a binding. See the `measured` field: this contradicts the spec table',
+          'the PHASE_EVENT_CONTRACTS rows (`workflow/definitions/phase-events.ts`)',
+          'The contract authors each phase key. The validator checks it against the built-in definitions at load time.',
         ),
         unbound(
-          'the phase playbooks',
-          'Markdown restating the phase order; no mechanical binding to the HSM topology',
+          'the phase order in the authored workflow skills',
+          'Skill prose restates the phase order. For example, the oneshot skill describes prepare and settle phase moves.',
         ),
       ]),
       enforceFrom: Object.freeze({
         kind: 'wave',
         wave: 'wave-1',
-        driver: 'DR-6 lands the topology; the HSM guard is the authority it names',
+        driver: 'DR-6 names the phase authority. Prepare pins the workflow definition and settle reads it.',
       }),
       provenance: Object.freeze({
         kind: 'declared',
-        whyNotDerivable:
-          'There IS a phase set (`ALL_PHASES` in `registry.ts`), but it is `ReadonlySet<string>` and ' +
-          '`PHASE_EVENT_CONTRACTS` is keyed by bare `string` — no union exists to be total over, so no ' +
-          'compile-time bridge can be hung on it. Reading `registry.ts` is additionally forbidden here ' +
-          'by the DR-1 declaration-seam census (see the note above this table).',
+        whyNotDerivable: 'The kernel declares each step ID as a string, and the phase event contract authors its keys.',
       }),
       measured:
-        'DISAGREES WITH THE SPEC TABLE. The spec records phase-sequencing as "already single-authority ' +
-        'on the landing branch". The HSM guard is indeed the single AUTHORITY, but the row is NOT ' +
-        'closed: `PHASE_EVENT_CONTRACTS` is keyed by bare `string` (a dead key throws at load since ' +
-        '2026-09-07, which is a check, not a binding) and the playbooks are prose, so two ' +
-        'representations are unbound. Recorded as measured rather than as the spec asserts.',
+        'The authored definitions supply the phase steps and settlement edges. The event-contract keys ' +
+        'and authored skill prose remain separate representations.',
     }),
 
     'sdk-generation': Object.freeze({

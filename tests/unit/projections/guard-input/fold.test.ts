@@ -1,5 +1,5 @@
 /**
- * These tests check the guard fold and the document side of the guard input.
+ * These tests check the guard fold of the guard input.
  * `foldGuardInput` gives the guard input from the rows of one stream. Each task takes its status only from the task rows.
  * `documentGuardInput` gives the guard input of a state document, with `_events` from the rows.
  * Each case writes its rows and its expected inputs as literals, and some cases also run a guard or the facts step on the input.
@@ -12,22 +12,14 @@ import { describe, expect, it } from 'vitest';
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
 import type { GuardConfigOptions } from '../../../../src/projections/guard-input/config.js';
 import {
-  documentGuardInput,
   foldGuardInput,
   foldWorkflowState,
   type GuardInput,
   type GuardInputOptions,
 } from '../../../../src/projections/guard-input/fold.js';
-import { toGuardEvents } from '../../../../src/projections/guard-input/guard-events.js';
 import { tallyPlanRevisions } from '../../../../src/projections/shared/plan-revision-count.js';
 import { projectStateToFacts } from '../../../../src/workflow/admission/legacy-state-translation.js';
-import type { Guard } from '../../../../src/workflow/guards.js';
-import { GUARD_BINDINGS } from '../../../../src/workflow/hsm-definitions.js';
 import { resolveGateSet } from '../../../../src/workflow/phase-kind.js';
-import {
-  scanRetiredAuthorityReintroduction,
-  type SourceModule,
-} from '../../../../src/workflow/retirement/retirement-safety.js';
 
 /** The stream id of the rows of this file. */
 const FEATURE_ID = 'guard-fold';
@@ -79,14 +71,6 @@ function taskStatuses(tasks: unknown): readonly { readonly id: unknown; readonly
   );
 }
 
-/** Returns the guard of an id from the binding table, or throws when the table holds no such guard. */
-function guardOf(id: string): Guard {
-  const guard = GUARD_BINDINGS.get(id);
-  if (guard === undefined) throw new Error(`the binding table holds no guard '${id}'`);
-  return guard;
-}
-
-
 /** True when each review entry with a `status` reads `approved`, as the merge evidence of the retired cleanup read it. */
 function reviewsApproved(state: GuardInput): boolean {
   const reviews = (state as Record<string, unknown>).reviews;
@@ -98,7 +82,7 @@ function reviewsApproved(state: GuardInput): boolean {
   return true;
 }
 
-describe('the guard fold and the document side', () => {
+describe('the guard fold', () => {
   /**
    * A patch forges a `complete` status, and no completion row names the task.
    * The base fold keeps the forged status, and the guard fold gives `pending` for each task.
@@ -207,8 +191,6 @@ describe('the guard fold and the document side', () => {
       ['delegate', { quality: { status: 'needs_fixes' } }],
       ['delegate', { quality: { status: 'approved' } }],
     ]);
-    expect(guardOf('merge-verified').evaluate(failing)).not.toBe(true);
-    expect(guardOf('merge-verified').evaluate(passing)).toBe(true);
     expect(Object.hasOwn(foldGuardInput(approved), '_cleanup')).toBe(false);
   });
 
@@ -233,7 +215,6 @@ describe('the guard fold and the document side', () => {
     expect(facts['planReview.revisionCount']).toBe(2);
     expect(facts['policy.maxPlanRevisions']).toBe(2);
     expect(facts['planReview.revisionsExhausted']).toBe(true);
-    expect(guardOf('revisions-exhausted').evaluate(input)).toBe(true);
     expect(foldWorkflowState(rows)).toMatchObject({ planReview: { revisionCount: 3 } });
   });
 
@@ -263,16 +244,16 @@ describe('the guard fold and the document side', () => {
 
   /**
    * With `config`, the fold computes the config from its own tier and boundary status.
-   * The rows patch the tier to `high`, so the fold gets the mutation fields. A document at `medium` gets none on the same rows.
+   * Only the high-tier stream gets the mutation fields.
    */
   it('FoldGuardInput_Config_ReadsTheTierOfTheFold', () => {
     const rows = [...delegateRows(), row(4, 'state.patched', { patch: { riskTier: 'high', boundaryTouching: true } })];
-    const document: GuardInput = { featureId: FEATURE_ID, workflowType: 'feature', phase: 'delegate', riskTier: 'medium' };
+    const mediumRows = [...delegateRows(), row(4, 'state.patched', { patch: { riskTier: 'medium' } })];
     const highReviews = resolveGateSet('REVIEW', { riskTier: 'high', boundaryTouching: true, workflowType: 'feature' })
       .flatMap((gate) => (gate.family === 'review' ? [gate.gate] : []));
 
     const fold = foldGuardInput(rows, { config: MUTATION_OPTIONS });
-    const side = documentGuardInput(document, rows, { config: MUTATION_OPTIONS });
+    const medium = foldGuardInput(mediumRows, { config: MUTATION_OPTIONS });
     const noConfig = foldGuardInput(rows);
 
     expect(highReviews).toEqual(['review']);
@@ -284,9 +265,9 @@ describe('the guard fold and the document side', () => {
       _mutationThreshold: 80,
       _maxNoCoverage: 2,
     });
-    expect(side._requiredReviews).toEqual(['review']);
+    expect(medium._requiredReviews).toEqual(['review']);
     for (const key of ['_mutationEnforcement', '_mutationThreshold', '_maxNoCoverage']) {
-      expect(Object.hasOwn(side, key)).toBe(false);
+      expect(Object.hasOwn(medium, key)).toBe(false);
     }
     for (const key of ['_requiredReviews', '_mutationEnforcement', '_mutationThreshold', '_maxNoCoverage']) {
       expect(Object.hasOwn(noConfig, key)).toBe(false);
@@ -325,59 +306,7 @@ describe('the guard fold and the document side', () => {
     expect(rows).toStrictEqual(before);
   });
 
-  /**
-   * The document side keeps each field of the document and replaces only `_events` with the map of the rows.
-   * It keeps a forged task status, and it does not change the document. The `ephemerals` apply last on both sides.
-   */
-  it('DocumentGuardInput_KeepsEachDocumentFieldAndTakesTheEventsFromTheRows', () => {
-    const rows = [...delegateRows(), row(4, 'task.assigned', { taskId: 't1', title: 'the first task' })];
-    const document: GuardInput = {
-      featureId: FEATURE_ID,
-      workflowType: 'feature',
-      phase: 'delegate',
-      _version: 4,
-      artifacts: { design: null, plan: 'plans/plan.md', pr: null },
-      tasks: [{ id: 't1', title: 'the first task', status: 'complete' }],
-      _events: [{ type: 'transition', timestamp: '2026-11-11T09:00:00.000Z', from: 'plan', to: 'plan-review' }],
-    };
-    const before = structuredClone(document);
-    const pinnedEvents = [{ type: 'synthesize.requested', timestamp: '2026-11-11T11:00:00.000Z' }];
 
-    const input = documentGuardInput(document, rows);
-    const pinnedDocument = documentGuardInput(document, rows, { ephemerals: { _events: pinnedEvents } });
-    const pinnedFold = foldGuardInput(rows, { ephemerals: { _events: pinnedEvents } });
-
-    expect(input).toStrictEqual({ ...before, _events: toGuardEvents(rows) });
-    expect(toGuardEvents(rows)).toHaveLength(4);
-    expect(taskStatuses(input.tasks)).toEqual([{ id: 't1', status: 'complete' }]);
-    expect(input.tasks).not.toBe(document.tasks);
-    expect(document).toStrictEqual(before);
-    expect(pinnedDocument._events).toEqual(pinnedEvents);
-    expect(pinnedFold._events).toEqual(pinnedEvents);
-  });
-
-  /**
-   * The retired-authority scan reads the guard-input modules. A pass literal of `_cleanup` there is a violation.
-   * The same literal in another projection module is outside each scope, so the scan stays limited to its scopes.
-   */
-  it('RetiredAuthorityScan_APassLiteralInTheGuardInputModules_IsAViolation', () => {
-    const content = [
-      'export function foldGuardInput(state) {',
-      '  state._cleanup = { mergeVerified: true };',
-      '}',
-    ].join('\n');
-    const planted: readonly SourceModule[] = [{ path: 'projections/guard-input/fold.ts', content, isTest: false }];
-    const outside: readonly SourceModule[] = [{ path: 'projections/views/workflow-state-projection.ts', content, isTest: false }];
-
-    const violations = scanRetiredAuthorityReintroduction(planted);
-
-    expect(violations.map((v) => [v.modulePath, v.patternId, v.line])).toEqual([
-      ['projections/guard-input/fold.ts', 'force-write-merge-verified', 2],
-      ['projections/guard-input/fold.ts', 'force-write-cleanup-pass-state', 2],
-    ]);
-    expect(violations.every((v) => v.authorityId === 'cleanup-pass-state-fix')).toBe(true);
-    expect(scanRetiredAuthorityReintroduction(outside)).toEqual([]);
-  });
 });
 
 /**
@@ -408,6 +337,5 @@ describe('the guard input of the settlement stages', () => {
     const rows = [...delegateRows(), settledRow(4, { boundary: { ref: 'refs/heads/integration', tip: TIP, suiteEvidenceDigest: 'e'.repeat(64) } })];
     const reached = projectStateToFacts({ ...foldGuardInput(rows, { config: {} }) });
     expect(reached.fields['synthesis.boundaryReached']).toBe(true);
-    expect(GUARD_BINDINGS.get('synthesis-boundary')?.evaluate({ ...foldGuardInput(rows, { config: {} }) })).toBe(true);
   });
 });

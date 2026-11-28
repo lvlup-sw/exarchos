@@ -25,11 +25,10 @@ import { EventStore } from '../../src/events/store.js';
 import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { SqliteBackend } from '../../src/storage/sqlite-backend.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
-import { configureStateStoreBackend } from '../../src/workflow/state-store.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
-import { seedPatch, seedStateDocument, seedTransition, seedWorkflowStart } from '../helpers/seed-workflow.js';
+import { seedPatch, seedTransition, seedWorkflowStart } from '../helpers/seed-workflow.js';
 
 /** The stream of each case. */
 const STREAM = 'settle-moves-the-phase';
@@ -64,7 +63,6 @@ beforeEach(async () => {
   backend.initialize();
   eventStore = new EventStore(stateDir, { backend });
   await eventStore.initialize();
-  configureStateStoreBackend(backend);
   repository = await scopedRepository({
     integrationBranch: INTEGRATION_BRANCH,
     files: {
@@ -81,7 +79,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  configureStateStoreBackend(undefined);
   eventStore.close();
   backend.close();
   await rmrfAsync(stateDir);
@@ -141,7 +138,6 @@ async function walkToAPreparedBatch(context: DispatchContext): Promise<number> {
   await seedTransition(eventStore, STREAM, 'plan-review', 'delegate');
   const tasks = TASK_IDS.map((id) => ({ id, title: id, status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }));
   await seedPatch(eventStore, STREAM, { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks });
-  await seedStateDocument(stateDir, STREAM, eventStore);
   const prepared = await succeed('exarchos_orchestrate', { action: 'prepare', repoRoot: repository.checkout }, context);
   return PreparedView.parse(prepared.data).capsuleVersion;
 }
@@ -159,13 +155,6 @@ async function settle(context: DispatchContext, capsuleVersion: number): Promise
 /** The rows of one type on the stream, in commit order. */
 async function rowsOf(type: string): Promise<Awaited<ReturnType<EventStore['query']>>> {
   return eventStore.query(STREAM, { type });
-}
-
-/** The state document of the stream, read through the SQLite backend. */
-function documentOf(): Record<string, unknown> {
-  const state = backend.getState(STREAM);
-  if (state === null) throw new Error(`the store holds no document for '${STREAM}'`);
-  return { ...state };
 }
 
 /** A copy of a value with no `phaseMove` key at any depth, as a build before the phase move wrote it. */
@@ -260,5 +249,5 @@ it('SettleMovesThePhase_ActualReceiptSurvivesUnavailableCustody', async () => {
   vi.spyOn(eventStore.bundleStore, 'resolve').mockRejectedValue(new Error('custody unavailable'));
   expect(await settle(context, capsuleVersion)).toEqual(original);
   expect(await rowsOf('execution.settled')).toEqual(rows);
-  expect(documentOf().phase).toBe('review');
+  expect(backend.hasState(STREAM)).toBe(false);
 }, CASE_TIMEOUT_MS);
