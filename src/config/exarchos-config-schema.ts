@@ -145,7 +145,7 @@ export interface FeedbackUpstreamDeprecation {
   readonly message: string;
 }
 
-/** A migration finding for workflow definitions formerly declared in YAML. */
+/** A migration finding for the retired workflow definitions key. */
 export interface WorkflowsKeyDeprecation {
   readonly code: typeof WORKFLOWS_KEY_RETIRED_CODE;
   readonly key: 'workflows';

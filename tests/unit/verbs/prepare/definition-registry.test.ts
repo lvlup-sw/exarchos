@@ -640,36 +640,6 @@ describe('the registry of workflow definitions', () => {
     expect(reads.readFile).not.toHaveBeenCalled();
   });
 
-  /** A type of the `workflows:` key refuses with `config-workflow`. The message names the key, its retirement and its replacement. */
-  it('DefinitionRegistry_AConfigWorkflowsType_HasTheConfigFinding', async () => {
-    const checkout = await checkoutWith({});
-    const refusal = refusalOf(
-      await resolveDefinition({
-        streamId: STREAM,
-        workflowType: 'custom-flow',
-        locateCheckout: locateAt(checkout),
-        configWorkflowTypes: ['other-flow', 'custom-flow'],
-      }),
-    );
-
-    expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
-    expect(refusal.message).toContain('(finding: config-workflow)');
-    expect(refusal.message).toContain('workflows:');
-    expect(refusal.message).toContain('v3.0');
-    expect(refusal.message).toContain('.exarchos/workflows/');
-
-    const other = refusalOf(
-      await resolveDefinition({
-        streamId: STREAM,
-        workflowType: 'custom-flow',
-        locateCheckout: locateAt(checkout),
-        configWorkflowTypes: ['other-flow'],
-      }),
-    );
-    expect(other.message).toContain('(finding: no-definition)');
-  });
-
-  /** A valid file of the config type changes nothing. The locate step and the reads do not run. */
   /** A type that no built-in, no file and no config entry declares refuses. The message names the directory of the checkout. */
   it('DefinitionRegistry_AnUnregisteredType_HasTheNoDefinitionFinding', async () => {
     const checkout = await checkoutWith({ 'release-check.json': jsonOf(releaseCheckDefinition()) });

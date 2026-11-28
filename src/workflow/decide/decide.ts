@@ -102,7 +102,6 @@ export function verdictOf(edge: DecideEdge, facts: EdgeConditionFacts): EdgeVerd
   return { transitionId: edge.transitionId, to: edge.to, verdict, falseFacts: fields };
 }
 
-/** Sets the value at the dotted path of the shape. A path that the shape already holds keeps its value. */
 /** Returns the step of a phase, or `undefined` when the phase is no step of the definition. */
 function stepOf(def: DecideDefinition, phase: string): DecideDefinition['steps'][number] | undefined {
   return def.steps.find((step) => step.stepId === phase);
