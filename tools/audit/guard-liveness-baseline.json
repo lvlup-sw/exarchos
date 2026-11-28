@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-11-28",
-  "trackedFiles": 3372,
+  "trackedFiles": 3343,
   "surfaces": {
     "depcruise:no-domain-core-to-io-adapters:from": {
       "kind": "module-set",
@@ -18,7 +18,7 @@
     },
     "codeowners:*": {
       "kind": "ownership",
-      "matched": 3372
+      "matched": 3343
     },
     "codeowners:src/": {
       "kind": "ownership",
@@ -30,11 +30,11 @@
     },
     "codeowners:content/": {
       "kind": "ownership",
-      "matched": 126
+      "matched": 107
     },
     "codeowners:rendered/": {
       "kind": "ownership",
-      "matched": 222
+      "matched": 212
     },
     "codeowners:tests/": {
       "kind": "ownership",
@@ -82,7 +82,7 @@
     },
     "package.files:rendered": {
       "kind": "packaging",
-      "matched": 222,
+      "matched": 212,
       "detail": {
         "buildOutput": false
       }
@@ -140,14 +140,14 @@
     },
     "lint:inv6": {
       "kind": "lint-scope",
-      "matched": 117,
+      "matched": 98,
       "detail": {
         "glob": "content/"
       }
     },
     "lint:test-first-drift": {
       "kind": "lint-scope",
-      "matched": 121,
+      "matched": 102,
       "detail": {
         "glob": "content rendered/agents"
       }
