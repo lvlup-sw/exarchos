@@ -68,44 +68,6 @@ describe('runFollowLoop — #1440 Op 1 expansion to additional view actions', ()
     expect(result.transitions).toBeGreaterThanOrEqual(2);
   });
 
-  it('CliFollow_ConvergenceAction_EmitsNdjsonFrames', async () => {
-    const taskId = 'task-convergence-002';
-    const script: Task[] = [
-      {
-        taskId,
-        status: 'working',
-        ttl: 60_000,
-        createdAt: ISO_FIXED,
-        lastUpdatedAt: ISO_FIXED,
-        statusMessage: 'D1 pending',
-      },
-      {
-        taskId,
-        status: 'completed',
-        ttl: 60_000,
-        createdAt: ISO_FIXED,
-        lastUpdatedAt: '2026-05-17T00:00:02.000Z',
-        statusMessage: 'D1-D5 converged',
-      },
-    ];
-    const stdout = new PassThrough();
-    const store = scriptedStore(taskId, script);
-
-    const result = await runFollowLoop({
-      taskStore: store,
-      taskId,
-      pollIntervalMs: 1,
-      stdout,
-      subcommand: 'convergence',
-    });
-
-    const text = drain(stdout);
-    expect(text).toContain('[convergence]');
-    expect(text).toContain(taskId);
-    expect(text).toContain('D1-D5 converged');
-    expect(result.terminalStatus).toBe('completed');
-  });
-
   it('CliFollow_DelegationTimelineAction_EmitsNdjsonFrames', async () => {
     const taskId = 'task-delegation-003';
     const script: Task[] = [
@@ -146,7 +108,6 @@ describe('view handlers — #1440 Op 1 idempotency cross-check (T1 audit)', () =
   const VIEWS_DIR = path.resolve(__dirname, '../../../src/projections/views');
   const FOLLOW_TARGETS = [
     'pipeline-view.ts',
-    'convergence-view.ts',
     'delegation-timeline-view.ts',
   ];
   const FORBIDDEN_PATTERNS: ReadonlyArray<string> = [

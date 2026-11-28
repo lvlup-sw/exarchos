@@ -1,6 +1,6 @@
 /**
- * Tests for the `exarchos_view` composite router. Mocks replace the view, stack and
- * telemetry tool modules, so most tests assert only the routing and the envelope.
+ * Tests for the `exarchos_view` composite router. Mocks replace the view and stack
+ * tool modules, so most tests assert only the routing and the envelope.
  * The `ps` action reaches the real worktree handler, so its test folds
  * `worktrees@v1` over a real `EventStore`.
  */
@@ -13,18 +13,10 @@ vi.mock('../../../../src/projections/views/tools.js', () => ({
   handleViewPipeline: vi.fn(),
   handleViewTasks: vi.fn(),
   handleViewWorkflowStatus: vi.fn(),
-  handleViewTeamPerformance: vi.fn(),
   handleViewDelegationTimeline: vi.fn(),
-  handleViewCodeQuality: vi.fn(),
-  handleViewQualityHints: vi.fn(),
-  handleViewEvalResults: vi.fn(),
-  handleViewQualityCorrelation: vi.fn(),
-  handleViewSessionProvenance: vi.fn(),
-  handleViewQualityAttribution: vi.fn(),
   handleViewDelegationReadiness: vi.fn(),
   handleViewSynthesisReadiness: vi.fn(),
   handleViewShepherdStatus: vi.fn(),
-  handleViewProvenance: vi.fn(),
 }));
 
 vi.mock('../../../../src/verbs/stack/tools.js', () => ({
@@ -32,30 +24,17 @@ vi.mock('../../../../src/verbs/stack/tools.js', () => ({
   handleStackPlace: vi.fn(),
 }));
 
-vi.mock('../../../../src/projections/telemetry/tools.js', () => ({
-  handleViewTelemetry: vi.fn(),
-}));
-
 import { handleView } from '../../../../src/projections/views/composite.js';
 import {
   handleViewPipeline,
   handleViewTasks,
   handleViewWorkflowStatus,
-  handleViewTeamPerformance,
   handleViewDelegationTimeline,
-  handleViewCodeQuality,
-  handleViewQualityHints,
-  handleViewEvalResults,
-  handleViewQualityCorrelation,
-  handleViewSessionProvenance,
-  handleViewQualityAttribution,
   handleViewDelegationReadiness,
   handleViewSynthesisReadiness,
   handleViewShepherdStatus,
-  handleViewProvenance,
 } from '../../../../src/projections/views/tools.js';
 import { handleStackStatus, handleStackPlace } from '../../../../src/verbs/stack/tools.js';
-import { handleViewTelemetry } from '../../../../src/projections/telemetry/tools.js';
 
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -209,52 +188,6 @@ describe('handleView', () => {
     });
   });
 
-  describe('telemetry', () => {
-    /** The composite passes `ctx.config` as the fourth argument. `CTX` has no config, so the argument is `undefined`. */
-    it('should delegate to handleViewTelemetry', async () => {
-      const expected = {
-        success: true,
-        data: { session: { totalInvocations: 5 }, tools: [], hints: [] },
-      };
-      vi.mocked(handleViewTelemetry).mockResolvedValue(expected);
-      const args = { action: 'telemetry', compact: true, tool: 'workflow_get' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({ session: { totalInvocations: 5 }, tools: [], hints: [] });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewTelemetry).toHaveBeenCalledWith(
-        { compact: true, tool: 'workflow_get' },
-        STATE_DIR,
-        CTX.eventStore,
-        undefined,
-      );
-    });
-  });
-
-  describe('team_performance', () => {
-    it('handleView_TeamPerformanceAction_DispatchesToHandler', async () => {
-      const expected = {
-        success: true,
-        data: { teammates: {}, modules: {}, teamSizing: { avgTasksPerTeammate: 0, dataPoints: 0 } },
-      };
-      vi.mocked(handleViewTeamPerformance).mockResolvedValue(expected);
-      const args = { action: 'team_performance', workflowId: 'wf-4' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({ teammates: {}, modules: {}, teamSizing: { avgTasksPerTeammate: 0, dataPoints: 0 } });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewTeamPerformance).toHaveBeenCalledWith(
-        { workflowId: 'wf-4' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-  });
-
   describe('delegation_timeline', () => {
     it('handleView_DelegationTimelineAction_DispatchesToHandler', async () => {
       const expected = {
@@ -273,221 +206,6 @@ describe('handleView', () => {
         { workflowId: 'test' },
         STATE_DIR,
         CTX.eventStore,
-      );
-    });
-  });
-
-  describe('code_quality', () => {
-    it('HandleView_CodeQuality_RoutesToHandler', async () => {
-      const expected = {
-        success: true,
-        data: { skills: {}, gates: {}, regressions: [], benchmarks: [] },
-      };
-      vi.mocked(handleViewCodeQuality).mockResolvedValue(expected);
-      const args = { action: 'code_quality', workflowId: 'wf-5' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({ skills: {}, gates: {}, regressions: [], benchmarks: [] });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewCodeQuality).toHaveBeenCalledWith(
-        { workflowId: 'wf-5' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-  });
-
-  describe('quality_hints', () => {
-    it('handleView_QualityHintsAction_ReturnsHints', async () => {
-      const expected = {
-        success: true,
-        data: {
-          hints: [{ skill: 'my-skill', category: 'gate', severity: 'warning', hint: 'test hint' }],
-          generatedAt: '2024-01-01T00:00:00.000Z',
-        },
-      };
-      vi.mocked(handleViewQualityHints).mockResolvedValue(expected);
-      const args = { action: 'quality_hints', workflowId: 'wf-6' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({
-        hints: [{ skill: 'my-skill', category: 'gate', severity: 'warning', hint: 'test hint' }],
-        generatedAt: '2024-01-01T00:00:00.000Z',
-      });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewQualityHints).toHaveBeenCalledWith(
-        { workflowId: 'wf-6' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-
-    it('handleView_QualityHintsWithSkillFilter_ReturnsFilteredHints', async () => {
-      const expected = {
-        success: true,
-        data: {
-          hints: [{ skill: 'target-skill', category: 'gate', severity: 'warning', hint: 'filtered hint' }],
-          generatedAt: '2024-01-01T00:00:00.000Z',
-        },
-      };
-      vi.mocked(handleViewQualityHints).mockResolvedValue(expected);
-      const args = { action: 'quality_hints', workflowId: 'wf-7', skill: 'target-skill' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({
-        hints: [{ skill: 'target-skill', category: 'gate', severity: 'warning', hint: 'filtered hint' }],
-        generatedAt: '2024-01-01T00:00:00.000Z',
-      });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewQualityHints).toHaveBeenCalledWith(
-        { workflowId: 'wf-7', skill: 'target-skill' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-
-    it('handleView_QualityHintsNoData_ReturnsEmptyArray', async () => {
-      const expected = {
-        success: true,
-        data: { hints: [], generatedAt: '2024-01-01T00:00:00.000Z' },
-      };
-      vi.mocked(handleViewQualityHints).mockResolvedValue(expected);
-      const args = { action: 'quality_hints' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect((result.data as { hints: unknown[] }).hints).toEqual([]);
-    });
-  });
-
-  describe('eval_results', () => {
-    it('handleView_EvalResultsAction_DispatchesToHandler', async () => {
-      const expected = {
-        success: true,
-        data: { skills: {}, runs: [], regressions: [] },
-      };
-      vi.mocked(handleViewEvalResults).mockResolvedValue(expected);
-      const args = { action: 'eval_results', workflowId: 'eval-wf', skill: 'delegation', limit: 5 };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({ skills: {}, runs: [], regressions: [] });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewEvalResults).toHaveBeenCalledWith(
-        { workflowId: 'eval-wf', skill: 'delegation', limit: 5 },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-  });
-
-  describe('quality_correlation', () => {
-    it('HandleView_QualityCorrelation_DispatchesToHandler', async () => {
-      const expected = {
-        success: true,
-        data: { skills: { delegation: { skill: 'delegation', gatePassRate: 0.9, evalScore: 0.85, evalTrend: 'stable', qualityTrend: 'stable', regressionCount: 0 } } },
-      };
-      vi.mocked(handleViewQualityCorrelation).mockResolvedValue(expected);
-      const args = { action: 'quality_correlation', workflowId: 'corr-wf' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({ skills: { delegation: { skill: 'delegation', gatePassRate: 0.9, evalScore: 0.85, evalTrend: 'stable', qualityTrend: 'stable', regressionCount: 0 } } });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewQualityCorrelation).toHaveBeenCalledWith(
-        { workflowId: 'corr-wf' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-
-    it('HandleView_QualityCorrelation_NoWorkflowId_DelegatesWithoutIt', async () => {
-      const expected = {
-        success: true,
-        data: { skills: {} },
-      };
-      vi.mocked(handleViewQualityCorrelation).mockResolvedValue(expected);
-      const args = { action: 'quality_correlation' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({ skills: {} });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewQualityCorrelation).toHaveBeenCalledWith(
-        {},
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-  });
-
-  describe('session_provenance', () => {
-    it('exarchosView_SessionProvenance_BySession_ReturnsSessionData', async () => {
-      const payload = {
-        sessionId: 'sess-1',
-        tools: { Read: 5 },
-        toolsByCategory: { native: 5, mcp_exarchos: 0, mcp_other: 0 },
-        tokens: { in: 1000, out: 500, cacheR: 200, cacheW: 100 },
-      };
-      vi.mocked(handleViewSessionProvenance).mockResolvedValue({ success: true, data: payload });
-      const args = { action: 'session_provenance', sessionId: 'sess-1' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual(payload);
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewSessionProvenance).toHaveBeenCalledWith(
-        { sessionId: 'sess-1' },
-        STATE_DIR,
-      );
-    });
-
-    it('exarchosView_SessionProvenance_ByWorkflow_ReturnsAggregatedData', async () => {
-      const payload = {
-        workflowId: 'wf-1',
-        sessions: 3,
-        tokens: { in: 5000, out: 2500, cacheR: 1000, cacheW: 500 },
-      };
-      vi.mocked(handleViewSessionProvenance).mockResolvedValue({ success: true, data: payload });
-      const args = { action: 'session_provenance', workflowId: 'wf-1' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual(payload);
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewSessionProvenance).toHaveBeenCalledWith(
-        { workflowId: 'wf-1' },
-        STATE_DIR,
-      );
-    });
-
-    it('exarchosView_SessionProvenance_InvalidQuery_ReturnsError', async () => {
-      const expected = {
-        success: false,
-        error: { code: 'INVALID_QUERY', message: 'Either sessionId or workflowId is required' },
-      };
-      vi.mocked(handleViewSessionProvenance).mockResolvedValue(expected);
-      const args = { action: 'session_provenance' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result).toBe(expected);
-      expect(handleViewSessionProvenance).toHaveBeenCalledWith(
-        {},
-        STATE_DIR,
       );
     });
   });
@@ -594,38 +312,6 @@ describe('handleView', () => {
     });
   });
 
-  describe('provenance', () => {
-    it('handleView_Provenance_DelegatesToHandler', async () => {
-      const expected = {
-        success: true,
-        data: {
-          featureId: '',
-          requirements: [],
-          coverage: 0,
-          orphanTasks: [],
-        },
-      };
-      vi.mocked(handleViewProvenance).mockResolvedValue(expected);
-      const args = { action: 'provenance', workflowId: 'test-id' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({
-        featureId: '',
-        requirements: [],
-        coverage: 0,
-        orphanTasks: [],
-      });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewProvenance).toHaveBeenCalledWith(
-        { workflowId: 'test-id' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-  });
-
   describe('unknown action', () => {
     it('HandleView_UnknownAction_IncludesAllViewActions', async () => {
       const args = { action: 'nonexistent' };
@@ -635,15 +321,11 @@ describe('handleView', () => {
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
       const validTargets = (result.error as Record<string, unknown>)?.validTargets as string[];
-      expect(validTargets).toContain('code_quality');
-      expect(validTargets).toContain('quality_hints');
-      expect(validTargets).toContain('eval_results');
-      expect(validTargets).toContain('quality_correlation');
-      expect(validTargets).toContain('session_provenance');
       expect(validTargets).toContain('delegation_readiness');
       expect(validTargets).toContain('synthesis_readiness');
       expect(validTargets).toContain('shepherd_status');
-      expect(validTargets).toContain('provenance');
+      expect(validTargets).not.toContain('code_quality');
+      expect(validTargets).not.toContain('telemetry');
     });
 
     it('should return error for unknown action', async () => {
@@ -654,90 +336,6 @@ describe('handleView', () => {
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
       expect(result.error?.message).toContain('nonexistent');
-    });
-  });
-
-  describe('quality_attribution', () => {
-    it('HandleViewAttribution_ValidQuery_ReturnsAttributionResult', async () => {
-      const expected = {
-        success: true,
-        data: {
-          dimension: 'skill',
-          entries: [
-            { name: 'delegation', dimension: 'skill', contribution: 0.67, passRate: 0.9, executionCount: 20 },
-          ],
-          totalExecutions: 30,
-        },
-      };
-      vi.mocked(handleViewQualityAttribution).mockResolvedValue(expected);
-      const args = { action: 'quality_attribution', workflowId: 'test-wf', dimension: 'skill' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({
-        dimension: 'skill',
-        entries: [
-          { name: 'delegation', dimension: 'skill', contribution: 0.67, passRate: 0.9, executionCount: 20 },
-        ],
-        totalExecutions: 30,
-      });
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      expect(handleViewQualityAttribution).toHaveBeenCalledWith(
-        { workflowId: 'test-wf', dimension: 'skill' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-
-    it('HandleViewAttribution_InvalidDimension_ReturnsError', async () => {
-      const expected = {
-        success: false,
-        error: {
-          code: 'VIEW_ERROR',
-          message: 'Invalid attribution dimension: invalid',
-        },
-      };
-      vi.mocked(handleViewQualityAttribution).mockResolvedValue(expected);
-      const args = { action: 'quality_attribution', dimension: 'invalid' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(false);
-      expect(result.error?.message).toContain('Invalid attribution dimension');
-      expect(handleViewQualityAttribution).toHaveBeenCalledWith(
-        { dimension: 'invalid' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-
-    it('HandleViewAttribution_WithSkillFilter_FiltersResults', async () => {
-      const expected = {
-        success: true,
-        data: {
-          dimension: 'skill',
-          entries: [
-            { name: 'delegation', dimension: 'skill', contribution: 1.0, passRate: 0.9, executionCount: 20 },
-          ],
-          totalExecutions: 20,
-        },
-      };
-      vi.mocked(handleViewQualityAttribution).mockResolvedValue(expected);
-      const args = { action: 'quality_attribution', workflowId: 'test-wf', dimension: 'skill', skill: 'delegation' };
-
-      const result = await handleView(args, CTX);
-
-      expect(result.success).toBe(true);
-      expect((result as Record<string, unknown>).next_actions).toEqual([]);
-      const data = result.data as { entries: Array<{ name: string }> };
-      expect(data.entries).toHaveLength(1);
-      expect(data.entries[0].name).toBe('delegation');
-      expect(handleViewQualityAttribution).toHaveBeenCalledWith(
-        { workflowId: 'test-wf', dimension: 'skill', skill: 'delegation' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
     });
   });
 
@@ -752,23 +350,11 @@ describe('handleView', () => {
     });
   });
 
-  /**
-   * `describe` reads each action schema from the registry. The six actions in
-   * `TELEMETRY_ACTIONS` take three optional correlation filters, and `describe` must show them.
-   * If an action schema moves out of the registry, the filters disappear from
-   * `describe` with no error.
-   */
-  describe('Wave 5 — ExarchosViewDescribe_TelemetryActions_ExposeCorrelationFilters', () => {
-    const TELEMETRY_ACTIONS = [
-      'telemetry',
-      'delegation_timeline',
-      'code_quality',
-      'eval_results',
-      'quality_correlation',
-      'quality_attribution',
-    ] as const;
 
-    it('describe action returns schemas including operationId/correlationId/causationId for all six telemetry actions', async () => {
+  describe('Wave 5 — ExarchosViewDescribe_TelemetryActions_ExposeCorrelationFilters', () => {
+    const TELEMETRY_ACTIONS = ['delegation_timeline'] as const;
+
+    it('describe action returns schemas including operationId/correlationId/causationId for the kept correlated view action', async () => {
       const args = { action: 'describe', actions: [...TELEMETRY_ACTIONS] };
       const result = await handleView(args, CTX);
 
@@ -827,6 +413,12 @@ describe('handleView', () => {
       }
     });
   });
+});
+
+/**
+ * The `ps` action reaches the real worktree handler. `ps` answers the liveness of
+ * a launcher session from the `launch.executing_started` and `launch.executed`
+ * pair in the `worktrees@v1` fold, with no process scan. The composite adds a
 });
 
 /**

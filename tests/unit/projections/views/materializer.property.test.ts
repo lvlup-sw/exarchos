@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { fc } from '@fast-check/vitest';
 import { ViewMaterializer } from '../../../../src/projections/views/materializer.js';
-import { codeQualityProjection, CODE_QUALITY_VIEW } from '../../../../src/projections/views/code-quality-view.js';
+import { workflowStateProjection, WORKFLOW_STATE_VIEW } from '../../../../src/projections/views/workflow-state-projection.js';
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
 
-/** The generated event types. The code quality projection folds the first two and ignores `workflow.transition`. */
+/** The generated event types. The workflow-state projection folds them as stored history. */
 const RELEVANT_EVENT_TYPES = [
   'gate.executed',
   'benchmark.completed',
@@ -98,7 +98,7 @@ function arbEventSequence(
 
 describe('ViewMaterializer Property Tests', () => {
   const STREAM_ID = 'test-stream';
-  const VIEW_NAME = CODE_QUALITY_VIEW;
+  const VIEW_NAME = WORKFLOW_STATE_VIEW;
 
   describe('Materializer_DoubleApplication_Idempotent', () => {
     /** The second call passes the same events. The high-water mark filters them all, so the view does not change. */
@@ -106,7 +106,7 @@ describe('ViewMaterializer Property Tests', () => {
       fc.assert(
         fc.property(arbEventSequence(STREAM_ID), (events) => {
           const mat1 = new ViewMaterializer();
-          mat1.register(VIEW_NAME, codeQualityProjection);
+          mat1.register(VIEW_NAME, workflowStateProjection);
           const view1 = mat1.materialize(STREAM_ID, VIEW_NAME, events);
 
           const view2 = mat1.materialize(STREAM_ID, VIEW_NAME, events);
@@ -127,11 +127,11 @@ describe('ViewMaterializer Property Tests', () => {
       fc.assert(
         fc.property(arbEventSequence(STREAM_ID), (events) => {
           const batchMat = new ViewMaterializer();
-          batchMat.register(VIEW_NAME, codeQualityProjection);
+          batchMat.register(VIEW_NAME, workflowStateProjection);
           const batchView = batchMat.materialize(STREAM_ID, VIEW_NAME, events);
 
           const incMat = new ViewMaterializer();
-          incMat.register(VIEW_NAME, codeQualityProjection);
+          incMat.register(VIEW_NAME, workflowStateProjection);
           let incView: unknown;
           for (let i = 0; i < events.length; i++) {
             incView = incMat.materialize(STREAM_ID, VIEW_NAME, events.slice(0, i + 1));
@@ -149,7 +149,7 @@ describe('ViewMaterializer Property Tests', () => {
       fc.assert(
         fc.property(arbEventSequence(STREAM_ID), (events) => {
           const mat = new ViewMaterializer();
-          mat.register(VIEW_NAME, codeQualityProjection);
+          mat.register(VIEW_NAME, workflowStateProjection);
 
           let previousHwm = 0;
 

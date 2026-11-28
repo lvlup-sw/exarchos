@@ -4,7 +4,6 @@ import {
   type ActionContract,
 } from '../../../src/registry/action-contract.js';
 import { eventActions } from '../../../src/registry/actions/event.js';
-import { syncActions } from '../../../src/registry/actions/sync.js';
 import { workflowActions } from '../../../src/registry/actions/workflow.js';
 import type { ToolAction } from '../../../src/registry/types.js';
 
@@ -13,15 +12,14 @@ type ContractedAction = ToolAction & { readonly actionContract: ActionContract }
 const MIGRATED: readonly { readonly tool: string; readonly action: ToolAction }[] = [
   ...eventActions.map((action) => ({ tool: 'exarchos_event', action })),
   ...workflowActions.map((action) => ({ tool: 'exarchos_workflow', action })),
-  ...syncActions.map((action) => ({ tool: 'exarchos_sync', action })),
 ];
 
 function isContracted(action: ToolAction): action is ContractedAction {
   return 'actionContract' in action && Reflect.get(action, 'actionContract') !== undefined;
 }
 
-describe('event, workflow, and sync action contracts', () => {
-  it('Registry_EventWorkflowSyncActions_HaveCompleteContracts', () => {
+describe('event and workflow action contracts', () => {
+  it('Registry_EventWorkflowActions_HaveCompleteContracts', () => {
     expect(MIGRATED.length).toBeGreaterThan(0);
     for (const { tool, action } of MIGRATED) {
       const id = `${tool}.${action.name}`;

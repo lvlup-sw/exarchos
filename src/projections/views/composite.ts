@@ -262,7 +262,7 @@ async function dispatchViewAction(
 
     case 'describe':
       return wrapView(
-        await handleDescribe(rest as { actions: string[] }, viewActions),
+        await handleDescribe(rest as { actions: string[] }, viewActions, { tool: 'exarchos_view' }),
         startedAt,
       );
 
