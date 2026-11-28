@@ -170,38 +170,3 @@ describe('buildConfigDescription', () => {
   });
 });
 
-/**
- * The `describe` output for `update` lists `RESERVED_FIELDS_DESCRIPTOR` under `reservedFields`.
- * Agents read the immutable keys, the underscore rule and the other write paths there.
- */
-describe('describe(update).reservedFields (#1360)', () => {
-  it('Describe_ActionUpdate_ReturnsReservedFieldsBlock', async () => {
-    const { handleDescribe } = await import('../../../src/describe/handler.js');
-    const { TOOL_REGISTRY } = await import('../../../src/registry.js');
-    const { RESERVED_FIELDS_DESCRIPTOR } = await import('../../../src/workflow/schemas.js');
-
-    const workflowTool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_workflow');
-    expect(workflowTool).toBeDefined();
-
-    const result = await handleDescribe({ actions: ['update'] }, workflowTool!.actions);
-    expect(result.success).toBe(true);
-    if (!result.success) return;
-
-    const data = result.data as Record<string, unknown>;
-    const updateDesc = data.update as Record<string, unknown>;
-    expect(updateDesc).toBeDefined();
-    expect(updateDesc.reservedFields).toBeDefined();
-
-    const reservedFields = updateDesc.reservedFields as Record<string, unknown>;
-    expect(reservedFields.topLevelImmutable).toEqual(
-      RESERVED_FIELDS_DESCRIPTOR.topLevelImmutable,
-    );
-    expect(reservedFields.underscorePrefixRule).toBe(
-      RESERVED_FIELDS_DESCRIPTOR.underscorePrefixRule,
-    );
-    expect(reservedFields.examples).toEqual(RESERVED_FIELDS_DESCRIPTOR.examples);
-    expect(reservedFields.alternateWritePaths).toEqual(
-      RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths,
-    );
-  });
-});
