@@ -1,11 +1,11 @@
 /**
  * Guardrails of `check_integration_suite`: its description says when not to use it, and its runner never reads a missing status as exit 1.
  *
- * The description case reads the registered action. The runner case replaces `runCommandSync` with a stub that throws.
+ * The description case reads the internal step. The runner case replaces `runCommandSync` with a stub that throws.
  * The error of the stub has no numeric status. It also has no code of a command that did not start. So the runner gives no red exit.
  * The producer is a pass-through, so the runner case reads the carrier that the gate builds.
  *
- * @oracle-sources: ../../../../src/registry/actions/orchestrate/gates.ts, ../../../../src/verbs/gates/check-integration-suite.ts
+ * @oracle-sources: ../../../../src/registry/internal-steps.ts, the description clause and the stub error written in this file
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

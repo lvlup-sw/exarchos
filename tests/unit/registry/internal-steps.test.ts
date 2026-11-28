@@ -3,6 +3,8 @@
  * These tests prove that the steps are outside the registry and its projections.
  * They also prove that every segment step resolves to a step.
  * The walkers that need owners, emissions and gate classes still see each step.
+ *
+ * @oracle-sources: ../../../src/registry/internal-steps.ts, the list of the eight settle checks written in this file
  */
 import { describe, expect, it } from 'vitest';
 

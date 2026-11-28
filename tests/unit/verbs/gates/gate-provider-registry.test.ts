@@ -1,3 +1,9 @@
+/**
+ * The gate provider registry resolves each durable gate class once, in a stable order, and refuses a bad registration.
+ * Each live provider binds to one orchestrate action or internal step, and each retired class binds to a retired row.
+ *
+ * @oracle-sources: ../../../../src/verbs/gates/gate-provider-registry.ts, the counts of live owners and retired classes written in this file
+ */
 import { describe, expect, it } from 'vitest';
 
 import { TOOL_REGISTRY } from '../../../../src/registry.js';
