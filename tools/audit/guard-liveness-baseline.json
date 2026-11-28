@@ -1,10 +1,10 @@
 {
-  "capturedAt": "2026-11-26",
-  "trackedFiles": 3383,
+  "capturedAt": "2026-11-28",
+  "trackedFiles": 3372,
   "surfaces": {
     "depcruise:no-domain-core-to-io-adapters:from": {
       "kind": "module-set",
-      "matched": 146,
+      "matched": 150,
       "detail": {
         "pattern": "^src/(events|workflow)/"
       }
@@ -18,11 +18,11 @@
     },
     "codeowners:*": {
       "kind": "ownership",
-      "matched": 3383
+      "matched": 3372
     },
     "codeowners:src/": {
       "kind": "ownership",
-      "matched": 824
+      "matched": 831
     },
     "codeowners:tools/": {
       "kind": "ownership",
@@ -30,19 +30,27 @@
     },
     "codeowners:content/": {
       "kind": "ownership",
-      "matched": 134
+      "matched": 126
     },
     "codeowners:rendered/": {
       "kind": "ownership",
-      "matched": 242
+      "matched": 222
     },
     "codeowners:tests/": {
       "kind": "ownership",
-      "matched": 1715
+      "matched": 1721
     },
     "codeowners:.exarchos/": {
       "kind": "ownership",
       "matched": 4
+    },
+    "codeowners:.buildkite/": {
+      "kind": "ownership",
+      "matched": 1
+    },
+    "codeowners:scripts/ci/": {
+      "kind": "ownership",
+      "matched": 2
     },
     "package.files:dist/bin": {
       "kind": "build-output",
@@ -74,7 +82,7 @@
     },
     "package.files:rendered": {
       "kind": "packaging",
-      "matched": 242,
+      "matched": 222,
       "detail": {
         "buildOutput": false
       }
@@ -125,28 +133,28 @@
     },
     "lint:eslint-cli-glob": {
       "kind": "lint-scope",
-      "matched": 2547,
+      "matched": 2558,
       "detail": {
         "glob": "{src,tools,tests}/**/*.{ts,mts,cts,js,mjs,cjs} *.{ts,mts,cts,js,mjs,cjs}"
       }
     },
     "lint:inv6": {
       "kind": "lint-scope",
-      "matched": 125,
+      "matched": 117,
       "detail": {
         "glob": "content/"
       }
     },
     "lint:test-first-drift": {
       "kind": "lint-scope",
-      "matched": 129,
+      "matched": 121,
       "detail": {
         "glob": "content rendered/agents"
       }
     },
     "knip:workspace:.": {
       "kind": "dead-code",
-      "matched": 2878,
+      "matched": 2891,
       "detail": {
         "glob": "src/**/*.ts tests/**/*.ts !tests/evals/**/runs/** tools/audit/**/*.ts tools/conformance/src/**/*.ts tools/evals/**/*.ts tools/evals-pkg/**/*.ts tools/git-hooks/**/*.ts tools/release/**/*.ts tools/test-helpers/**/*.ts docs/.vitepress/**/*.ts src/install/runtimes/load.js"
       }
