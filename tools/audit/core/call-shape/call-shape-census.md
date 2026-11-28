@@ -22,51 +22,51 @@ Ends at: approved handoff to delegate (`content/design/skills/plan/SKILL.md:30`)
 
 ## delegation
 
-Ends at: the settle that judges the synthesis boundary walks the workflow to completed (`content/delivery/skills/delegate/SKILL.md:333`)
+Ends at: the settle that judges the synthesis boundary walks the workflow to completed (`content/delivery/skills/delegate/SKILL.md:335`)
 
 1. `exarchos_orchestrate.prepare` (work) `content/delivery/skills/delegate/SKILL.md:79`
 2. `native:SPAWN_AGENT_CALL` (native, perTask) `content/delivery/skills/delegate/SKILL.md:193`
 3. `native:SUBAGENT_RESULT_API` (native, perTask) `content/delivery/skills/delegate/SKILL.md:221`
 4. `native:Bash` (native, perTask) `content/delivery/skills/delegate/SKILL.md:232`
-5. `native:CHAIN` (native) `content/delivery/skills/delegate/SKILL.md:244`
-6. `exarchos_orchestrate.settle` (work) `content/delivery/skills/delegate/SKILL.md:299`
+5. `native:CHAIN` (native) `content/delivery/skills/delegate/SKILL.md:246`
+6. `exarchos_orchestrate.settle` (work) `content/delivery/skills/delegate/SKILL.md:301`
 
-Exception `phase-not-moved`: the settle receipt holds a stayed phaseMove, so the false facts are corrected and a new batch is settled (`content/delivery/skills/delegate/SKILL.md:326`)
+Exception `phase-not-moved`: the settle receipt holds a stayed phaseMove, so the false facts are corrected and a new batch is settled (`content/delivery/skills/delegate/SKILL.md:328`)
 
 - Runs the whole normal path, adds `exarchos_orchestrate.settle`.
 - Exarchos 3; describe 0; runbook fetch 0; harness 1 + 3*tasks.
 
-Exception `corrective-capsule`: a task is unresolved after settlement, so a fixer is dispatched and the task is settled in a new batch on the same capsule (`content/delivery/skills/delegate/SKILL.md:338`)
+Exception `corrective-capsule`: a task is unresolved after settlement, so a fixer is dispatched and the task is settled in a new batch on the same capsule (`content/delivery/skills/delegate/SKILL.md:340`)
 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `native:CHAIN`, `exarchos_orchestrate.settle`.
 - Exarchos 3; describe 0; runbook fetch 0; harness 4 + 3*tasks.
 
-Exception `critic-needs-fixes`: the critic finds HIGH findings, so the fixes land and a critic-only batch is settled (`content/delivery/skills/delegate/SKILL.md:409`)
+Exception `critic-needs-fixes`: the critic finds HIGH findings, so the fixes land and a critic-only batch is settled (`content/delivery/skills/delegate/SKILL.md:411`)
 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `native:CHAIN`, `exarchos_orchestrate.settle`.
 - Exarchos 3; describe 0; runbook fetch 0; harness 4 + 3*tasks.
 
-Exception `settlement-rejected`: settlement rejects the request for an error in a claim or a deviation, so the corrected request is settled in a new batch (`content/delivery/skills/delegate/SKILL.md:351`)
+Exception `settlement-rejected`: settlement rejects the request for an error in a claim or a deviation, so the corrected request is settled in a new batch (`content/delivery/skills/delegate/SKILL.md:353`)
 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.settle`.
 - Exarchos 3; describe 0; runbook fetch 0; harness 1 + 3*tasks.
 
-Exception `deviation-pending`: a worker proposed a deviation, so the batch is held for a decision and settled again with it (`content/delivery/skills/delegate/SKILL.md:359`)
+Exception `deviation-pending`: a worker proposed a deviation, so the batch is held for a decision and settled again with it (`content/delivery/skills/delegate/SKILL.md:361`)
 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.settle`.
 - Exarchos 3; describe 0; runbook fetch 0; harness 1 + 3*tasks.
 
-Exception `recompile-required`: the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns (`content/delivery/skills/delegate/SKILL.md:374`)
+Exception `recompile-required`: the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns (`content/delivery/skills/delegate/SKILL.md:376`)
 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.prepare`, `exarchos_orchestrate.settle`.
 - Exarchos 4; describe 0; runbook fetch 0; harness 1 + 3*tasks.
 
-Exception `material-revision`: a receipt carries a design revision, so the next prepare is the continuation and the capsule it recompiles is settled (`content/delivery/skills/delegate/SKILL.md:372`)
+Exception `material-revision`: a receipt carries a design revision, so the next prepare is the continuation and the capsule it recompiles is settled (`content/delivery/skills/delegate/SKILL.md:374`)
 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.settle`, `exarchos_orchestrate.prepare`, `exarchos_orchestrate.settle`.
 - Exarchos 5; describe 0; runbook fetch 0; harness 1 + 3*tasks.
 
-Exception `context-compaction`: context compacts mid-delegation, so the workflow is read before continuing (`content/delivery/skills/delegate/SKILL.md:425`)
+Exception `context-compaction`: context compacts mid-delegation, so the workflow is read before continuing (`content/delivery/skills/delegate/SKILL.md:427`)
 
 - Runs the whole normal path, adds `exarchos_view.inspect`.
 - Exarchos 3; describe 0; runbook fetch 0; harness 1 + 3*tasks.
@@ -75,23 +75,23 @@ Exception `context-compaction`: context compacts mid-delegation, so the workflow
 
 Ends at: settle records each accepted task complete (`content/delivery/skills/delegate/SKILL.md:207`)
 
-1. `exarchos_orchestrate.settle` (work) `content/delivery/skills/delegate/SKILL.md:299`
+1. `exarchos_orchestrate.settle` (work) `content/delivery/skills/delegate/SKILL.md:301`
 
-Exception `gate-failure-fix`: a gate of a task halts, so a fixer is dispatched, the fix lands and the task is settled in a new batch (`content/delivery/skills/delegate/SKILL.md:393`)
+Exception `gate-failure-fix`: a gate of a task halts, so a fixer is dispatched, the fix lands and the task is settled in a new batch (`content/delivery/skills/delegate/SKILL.md:395`)
 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `exarchos_orchestrate.settle`.
 - Exarchos 2; describe 0; runbook fetch 0; harness 2.
 
 ## review
 
-Ends at: the critic-only settle after a critic fix (`content/review/skills/review/SKILL.md:108`)
+Ends at: the critic-only settle after a critic fix (`content/review/skills/review/SKILL.md:109`)
 
 1. `native:SPAWN_AGENT_CALL` (native, via mention) `content/review/skills/review/SKILL.md:30`
-2. `exarchos_orchestrate.settle` (work) `content/review/skills/review/SKILL.md:124`
+2. `exarchos_orchestrate.settle` (work) `content/review/skills/review/SKILL.md:125`
 
-Exception `needs-fixes`: the verdict is NEEDS_FIXES, so the fixes land, the new tip is reviewed and a critic-only batch is settled again (`content/review/skills/review/SKILL.md:130`)
+Exception `needs-fixes`: the verdict is NEEDS_FIXES, so the fixes land, the new tip is reviewed and a critic-only batch is settled again (`content/review/skills/review/SKILL.md:131`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `exarchos_orchestrate.settle`, at most 5 times (`content/review/skills/review/SKILL.md:137`).
+- Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `exarchos_orchestrate.settle`, at most 5 times (`content/review/skills/review/SKILL.md:138`).
 - Exarchos 2; describe 0; runbook fetch 0; harness 2.
 
 ## synthesis
@@ -118,8 +118,8 @@ Ends at: human checkpoint: merge the stack (`content/synthesis/skills/synthesize
 
 - Registry: 108 actions over 5 tools (4 visible), action ids sha256 `d871c4868c6e2db115517f50b3f1def3f99c108546a8953a1475d731267a30be` from `tools/audit/registered-actions-snapshot.json`.
 - Contract authority `action-id-registry` digest `sha256:d871c4868c6e2db115517f50b3f1def3f99c108546a8953a1475d731267a30be` from `src/contract/contract-authority.lock.json`.
-- `content/delivery/skills/delegate/SKILL.md` sha256 `9b7cdb44e53a0af345dcb5a31d52f89cb71678d24711fe5f14b2758d46fdcd4f`
+- `content/delivery/skills/delegate/SKILL.md` sha256 `6696ae0c00159ec09982eb36320e106698f468ea8c9283aac67df20402098bc0`
 - `content/design/skills/plan/SKILL.md` sha256 `6d7b658968132f43ebe1e174c8187d9223177c1312c5bf435323968a5e02674a`
-- `content/review/skills/review/SKILL.md` sha256 `1c3f0812e9ed93f18c075d60702bc2c6abd50ad332e0f739760cb28f46496b83`
+- `content/review/skills/review/SKILL.md` sha256 `e3f86c06003fe35577ab09a248c6a55afd74c7ee014a6e93572910701cec5ca3`
 - `content/synthesis/skills/synthesize/SKILL.md` sha256 `3602e5fc83f37b2b35a96d2ff10812f96b8bcf63b16dcdabbdd61c81df27c637`
 - `src/runbooks/definitions.ts` sha256 `7d53cc6e2017a31f7a33b3fc7e8e57157ae1c5edc7aa8a28bb37acce6c7bbde1`
