@@ -7,7 +7,7 @@
     "testFiles": 1411,
     "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15784,
+    "cases": 15786,
     "dynamicTitles": 329,
     "unparseableFiles": 0
   },
@@ -5552,6 +5552,11 @@
           "suite": "the two-call built-in workflows",
           "name": "<dynamic-case-2>",
           "dynamic": true
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_OverhaulFailedDocumentClaim_SettlesTheFirstCapsuleAgain",
+          "dynamic": false
         },
         {
           "suite": "the two-call built-in workflows",
@@ -22539,6 +22544,11 @@
         {
           "suite": "compiler 10 stage list",
           "name": "WorkflowStages_BadPaths_AreRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "compiler 10 stage list",
+          "name": "WorkflowStages_DocumentPathWithBoundary_IsRefused",
           "dynamic": false
         }
       ]
