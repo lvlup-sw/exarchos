@@ -14,7 +14,6 @@ Top Skills & Commands:
   /exarchos:rehydrate   ████████████████████  39x/month
   /exarchos:ideate      ███████████████░░░░░  29x/month
   /exarchos:shepherd    ██████████████░░░░░░  28x/month
-  /exarchos:checkpoint  ██████████░░░░░░░░░░  20x/month
   /exarchos:discover    ████████░░░░░░░░░░░░  15x/month
   /goal                 ██████░░░░░░░░░░░░░░  11x/month
 
