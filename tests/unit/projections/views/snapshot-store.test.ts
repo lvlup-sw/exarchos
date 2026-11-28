@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as path from 'node:path';
 import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { PIPELINE_VIEW, PIPELINE_SNAPSHOT_NAME } from '../../../../src/projections/views/pipeline-view.js';
 import { EVENT_SCHEMA_VERSION } from '../../../../src/events/event-migration.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
@@ -157,7 +156,11 @@ describe('SnapshotStore atomic writes', () => {
   });
 });
 
-describe('SnapshotStore pipeline v2 lineage', () => {
+/** A view name and the versioned snapshot name that a namespace map gives it. */
+const SEEDED_VIEW = 'seeded-view';
+const SEEDED_SNAPSHOT_NAME = 'seeded-view-v2';
+
+describe('SnapshotStore namespaced lineage', () => {
   let tempDir: string;
 
   beforeEach(async () => {
@@ -169,35 +172,35 @@ describe('SnapshotStore pipeline v2 lineage', () => {
   });
 
   /**
-   * A snapshot under the plain `PIPELINE_VIEW` name holds no `repoRoot`. A store with the namespace
-   * map does not read it. Thus `load` misses, and the materializer folds the stream from `init`.
+   * A snapshot under the plain view name is of an older lineage. A store with the namespace map does
+   * not read it. Thus `load` misses, and the materializer folds the stream from `init`.
    */
-  it('PipelineSnapshot_V1LineageFile_IgnoredAndFullyRefolded', async () => {
+  it('NamespacedSnapshot_PlainLineageFile_IgnoredAndFullyRefolded', async () => {
     const streamId = 'feat-lineage';
 
     const v1Store = new SnapshotStore(tempDir);
-    await v1Store.save(streamId, PIPELINE_VIEW, { featureId: streamId, stale: true }, 7);
-    const v1Path = path.join(tempDir, `${streamId}.${PIPELINE_VIEW}.snapshot.json`);
+    await v1Store.save(streamId, SEEDED_VIEW, { featureId: streamId, stale: true }, 7);
+    const v1Path = path.join(tempDir, `${streamId}.${SEEDED_VIEW}.snapshot.json`);
     await expect(readFile(v1Path, 'utf-8')).resolves.toContain('stale');
 
-    const v2Store = new SnapshotStore(tempDir, { [PIPELINE_VIEW]: PIPELINE_SNAPSHOT_NAME });
-    const loaded = await v2Store.load(streamId, PIPELINE_VIEW);
+    const v2Store = new SnapshotStore(tempDir, { [SEEDED_VIEW]: SEEDED_SNAPSHOT_NAME });
+    const loaded = await v2Store.load(streamId, SEEDED_VIEW);
 
     expect(loaded).toBeUndefined();
   });
 
-  /** A store with the namespace map writes only the `PIPELINE_SNAPSHOT_NAME` file, and loads it back. */
-  it('PipelineSnapshot_WritesV2LineageName', async () => {
+  /** A store with the namespace map writes only the namespaced file, and loads it back. */
+  it('NamespacedSnapshot_WritesNamespacedName', async () => {
     const streamId = 'feat-writes-v2';
 
-    const v2Store = new SnapshotStore(tempDir, { [PIPELINE_VIEW]: PIPELINE_SNAPSHOT_NAME });
-    await v2Store.save(streamId, PIPELINE_VIEW, { featureId: streamId, repoRoot: '/r' }, 3);
+    const v2Store = new SnapshotStore(tempDir, { [SEEDED_VIEW]: SEEDED_SNAPSHOT_NAME });
+    await v2Store.save(streamId, SEEDED_VIEW, { featureId: streamId, repoRoot: '/r' }, 3);
 
     const files = await readdir(tempDir);
-    expect(files).toContain(`${streamId}.${PIPELINE_SNAPSHOT_NAME}.snapshot.json`);
-    expect(files).not.toContain(`${streamId}.${PIPELINE_VIEW}.snapshot.json`);
+    expect(files).toContain(`${streamId}.${SEEDED_SNAPSHOT_NAME}.snapshot.json`);
+    expect(files).not.toContain(`${streamId}.${SEEDED_VIEW}.snapshot.json`);
 
-    const loaded = await v2Store.load(streamId, PIPELINE_VIEW);
+    const loaded = await v2Store.load(streamId, SEEDED_VIEW);
     expect(loaded?.view).toEqual({ featureId: streamId, repoRoot: '/r' });
   });
 

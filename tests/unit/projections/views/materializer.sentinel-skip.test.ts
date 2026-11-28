@@ -3,20 +3,13 @@
  *
  * The event store writes progress events to sentinel streams such as `__migration__`.
  * `SnapshotStore` accepts only stream ids that match `/^[a-z0-9-]+$/`, so a sentinel id that
- * reaches it throws. The first suite checks that `materialize` and `loadFromSnapshot` pass no
- * sentinel id to the snapshot store. The second suite checks that `handleViewPipeline` succeeds
- * when a `__migration__` stream exists next to a normal stream.
+ * reaches it throws. The suite checks that `materialize` and `loadFromSnapshot` pass no
+ * sentinel id to the snapshot store.
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import * as path from 'node:path';
+import { describe, it, expect, vi } from 'vitest';
 
 import { ViewMaterializer, type ViewProjection } from '../../../../src/projections/views/materializer.js';
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
-import { EventStore } from '../../../../src/events/store.js';
-import { handleViewPipeline, resetMaterializerCache } from '../../../../src/projections/views/tools.js';
-import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 const counterProjection: ViewProjection<number> = {
   init: () => 0,
@@ -96,48 +89,5 @@ describe('ViewMaterializer_IteratesStreams_SkipsDunderPrefixedSentinels', () => 
 
     expect(loaded).toBe(false);
     expect(snapshotStore.load).not.toHaveBeenCalled();
-  });
-});
-
-describe('ExarchosView_Pipeline_DoesNotCrashOnMigrationStream', () => {
-  let tempDir: string;
-  let stateDir: string;
-  let store: EventStore;
-
-  beforeEach(async () => {
-    tempDir = await mkdtemp(path.join(tmpdir(), 'view-pipeline-t2-'));
-    stateDir = tempDir;
-    store = new EventStore(tempDir);
-    resetMaterializerCache();
-  });
-
-  afterEach(async () => {
-    resetMaterializerCache();
-    await rmrfAsync(tempDir);
-  });
-
-  /** `__migration__` is the stream where the V5 to V6 backfill in `migrateV5ToV6` writes its progress events. */
-  it('returns a success envelope when __migration__ exists alongside a normal stream', async () => {
-    const featureId = 'my-feature';
-    await store.append(featureId, {
-      type: 'workflow.started',
-      data: { featureId, workflowType: 'feature' },
-    });
-
-    await store.append('__migration__', {
-      type: 'state.patched',
-      data: { featureId: '__migration__', fields: [], patch: {} },
-    });
-
-    const result = await handleViewPipeline(
-      { includeCompleted: true },
-      stateDir,
-      store,
-    );
-
-    expect(result.success).toBe(true);
-    if (!result.success) {
-      expect(result.error?.message).not.toContain('Invalid streamId');
-    }
   });
 });

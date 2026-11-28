@@ -14,23 +14,23 @@ import { generateWorkflowEvents } from '../../../../../src/projections/telemetry
 import { ViewMaterializer } from '../../../../../src/projections/views/materializer.js';
 import { SnapshotStore } from '../../../../../src/projections/views/snapshot-store.js';
 import {
-  WORKFLOW_STATUS_VIEW,
-  workflowStatusProjection,
-} from '../../../../../src/projections/views/workflow-status-view.js';
+  WORKFLOW_STATE_VIEW,
+  workflowStateProjection,
+} from '../../../../../src/projections/views/workflow-state-projection.js';
 
 const SNAPSHOT_STREAM = 'bench-snapshot';
 const SNAPSHOT_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'cold-start-bench-'));
 const SNAPSHOT_EVENTS = generateWorkflowEvents(SNAPSHOT_STREAM, 100);
 const seeding = new ViewMaterializer({ snapshotStore: new SnapshotStore(SNAPSHOT_DIR), snapshotInterval: 50 });
-seeding.register(WORKFLOW_STATUS_VIEW, workflowStatusProjection);
-seeding.materialize(SNAPSHOT_STREAM, WORKFLOW_STATUS_VIEW, SNAPSHOT_EVENTS.slice(0, 50));
+seeding.register(WORKFLOW_STATE_VIEW, workflowStateProjection);
+seeding.materialize(SNAPSHOT_STREAM, WORKFLOW_STATE_VIEW, SNAPSHOT_EVENTS.slice(0, 50));
 await delay(100);
 
 const WARM_STREAM = 'bench-warm';
 const WARM_EVENTS = generateWorkflowEvents(WARM_STREAM, 100);
 const warm = new ViewMaterializer();
-warm.register(WORKFLOW_STATUS_VIEW, workflowStatusProjection);
-warm.materialize(WARM_STREAM, WORKFLOW_STATUS_VIEW, WARM_EVENTS);
+warm.register(WORKFLOW_STATE_VIEW, workflowStateProjection);
+warm.materialize(WARM_STREAM, WORKFLOW_STATE_VIEW, WARM_EVENTS);
 
 describe('Cold-start materialization budgets', () => {
   for (const eventCount of [10, 50, 100, 500]) {
@@ -39,8 +39,8 @@ describe('Cold-start materialization budgets', () => {
       `materialize_ColdStartNoSnapshot_${eventCount}Events`,
       () => {
         const materializer = new ViewMaterializer();
-        materializer.register(WORKFLOW_STATUS_VIEW, workflowStatusProjection);
-        materializer.materialize('bench-replay', WORKFLOW_STATUS_VIEW, events);
+        materializer.register(WORKFLOW_STATE_VIEW, workflowStateProjection);
+        materializer.materialize('bench-replay', WORKFLOW_STATE_VIEW, events);
       },
       { warmupIterations: 3, iterations: 30 },
     );
@@ -53,9 +53,9 @@ describe('Cold-start materialization budgets', () => {
         snapshotStore: new SnapshotStore(SNAPSHOT_DIR),
         snapshotInterval: Number.MAX_SAFE_INTEGER,
       });
-      materializer.register(WORKFLOW_STATUS_VIEW, workflowStatusProjection);
-      await materializer.loadFromSnapshot(SNAPSHOT_STREAM, WORKFLOW_STATUS_VIEW);
-      materializer.materialize(SNAPSHOT_STREAM, WORKFLOW_STATUS_VIEW, SNAPSHOT_EVENTS);
+      materializer.register(WORKFLOW_STATE_VIEW, workflowStateProjection);
+      await materializer.loadFromSnapshot(SNAPSHOT_STREAM, WORKFLOW_STATE_VIEW);
+      materializer.materialize(SNAPSHOT_STREAM, WORKFLOW_STATE_VIEW, SNAPSHOT_EVENTS);
     },
     { warmupIterations: 3, iterations: 30 },
   );
@@ -63,7 +63,7 @@ describe('Cold-start materialization budgets', () => {
   bench(
     'materialize_WarmCacheHit',
     () => {
-      warm.materialize(WARM_STREAM, WORKFLOW_STATUS_VIEW, WARM_EVENTS);
+      warm.materialize(WARM_STREAM, WORKFLOW_STATE_VIEW, WARM_EVENTS);
     },
     { warmupIterations: 3, iterations: 100 },
   );
@@ -71,7 +71,7 @@ describe('Cold-start materialization budgets', () => {
   bench(
     'loadSnapshot_RawDiskLoad',
     async () => {
-      await new SnapshotStore(SNAPSHOT_DIR).load(SNAPSHOT_STREAM, WORKFLOW_STATUS_VIEW);
+      await new SnapshotStore(SNAPSHOT_DIR).load(SNAPSHOT_STREAM, WORKFLOW_STATE_VIEW);
     },
     { warmupIterations: 3, iterations: 50 },
   );

@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ViewMaterializer, type ViewProjection } from '../../../../src/projections/views/materializer.js';
-import { materializeFiltered } from '../../../../src/projections/views/tools.js';
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
 import {
   workflowStateProjection,
@@ -707,24 +706,6 @@ describe('ViewMaterializer Cache Bypass Counter', () => {
 
     const stats = materializer.getCacheStats();
     expect(stats.bypasses).toBe(3);
-    expect(stats.hits).toBe(0);
-    expect(stats.misses).toBe(0);
-  });
-
-  /** A call with no events still counts as a bypass. */
-  it('materializeFiltered_OnEachCall_IncrementsBypassesCounter', () => {
-    const materializer = new ViewMaterializer();
-    materializer.register(VIEW_NAME, counterProjection);
-
-    materializeFiltered<number>(materializer, VIEW_NAME, []);
-
-    expect(materializer.getCacheStats().bypasses).toBe(1);
-
-    materializeFiltered<number>(materializer, VIEW_NAME, [
-      makeEvent(1, 'stream-a'),
-    ]);
-    const stats = materializer.getCacheStats();
-    expect(stats.bypasses).toBe(2);
     expect(stats.hits).toBe(0);
     expect(stats.misses).toBe(0);
   });

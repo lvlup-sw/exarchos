@@ -1,7 +1,7 @@
-// @oracle-sources: ../../../src/events/consumer-closure-audit.ts, ../../../src/projections/views/registry.ts
+// @oracle-sources: ../../../src/events/consumer-closure-audit.ts
 // The audit reads the annotation table. This file builds the live consumer population
-// from the reducers and the view-name registry, because the events layer cannot import
-// the projections. This file is the one place where the two sides meet.
+// from the reducers, because the events layer cannot import the projections. This file
+// is the one place where the two sides meet.
 /**
  * Consumer closure: every declared `consumedBy` names a consumer that exists.
  *
@@ -14,24 +14,20 @@ import { describe, it, expect } from 'vitest';
 
 import { auditConsumerClosure } from '../../../src/events/consumer-closure-audit.js';
 import type { EventRegistration } from '../../../src/events/event-registration.js';
-import { BUILTIN_VIEW_NAMES } from '../../../src/projections/views/registry.js';
 import { rehydrationReducer } from '../../../src/projections/rehydration/reducer.js';
 import { workflowStateReducer } from '../../../src/projections/workflow-state/reducer.js';
-import { taskStoreReducer } from '../../../src/projections/taskstore/reducer.js';
 import { nextActionReducer } from '../../../src/projections/next-action/reducer.js';
 import { createWorktreesReducer } from '../../../src/verbs/worktree/projections/worktrees.js';
 
 /**
- * The live consumer population: every reducer id and every registered view name.
+ * The live consumer population: every reducer id. The workflow views that once named consumers are deleted.
  * This file imports each reducer, so a deleted reducer breaks the file at the import.
  * The population cannot shrink without a failure of this suite.
  */
 function liveConsumerPopulation(): ReadonlySet<string> {
   return new Set([
-    ...BUILTIN_VIEW_NAMES,
     rehydrationReducer.id,
     workflowStateReducer.id,
-    taskStoreReducer.id,
     nextActionReducer.id,
     createWorktreesReducer().id,
   ]);
@@ -39,23 +35,22 @@ function liveConsumerPopulation(): ReadonlySet<string> {
 
 describe('consumer closure', () => {
   /**
-   * The case first checks the population, which must hold a reducer id and a view name.
+   * The case first checks the population, which must hold every reducer id.
    * With a partial population, the audit reports a miss for a consumer that exists.
    * The case then checks the counts of the audit. A clean verdict over zero rows read nothing.
    */
   it('ConsumerClosure_LiveTree_EveryConsumedByResolves', () => {
     const population = liveConsumerPopulation();
 
-    expect(population.size, 'the live population is empty').toBeGreaterThan(20);
+    expect(population.size, 'the live population is not every reducer').toBe(4);
     expect(population.has('rehydration@v1'), 'no reducer id made it into the population').toBe(
       true,
     );
-    expect(population.has('pipeline'), 'no view name made it into the population').toBe(true);
 
     const audit = auditConsumerClosure(population);
 
-    expect(audit.rowsWithConsumers, 'no registration carries a consumedBy').toBeGreaterThan(30);
-    expect(audit.referencedConsumerCount, 'no consumer is referenced').toBeGreaterThan(8);
+    expect(audit.rowsWithConsumers, 'no registration carries a consumedBy').toBeGreaterThan(25);
+    expect(audit.referencedConsumerCount, 'no consumer is referenced').toBeGreaterThan(2);
 
     expect(audit.unresolved, 'a consumedBy names a consumer that does not exist').toEqual([]);
     expect(audit.ok).toBe(true);
