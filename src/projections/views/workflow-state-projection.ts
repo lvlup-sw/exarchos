@@ -298,13 +298,11 @@ function keepSettledBoundary(before: WorkflowStateView, after: WorkflowStateView
   return { ...after, synthesis: { ...rest, ...(reached ? { boundaryReached: true as const } : {}) } };
 }
 
-/** The value of a nested path of a plain record, with each missing level as an empty record. */
-function withPath(record: Record<string, unknown>, path: readonly string[], value: unknown): Record<string, unknown> {
-  const [head, ...rest] = path;
-  if (head === undefined) return record;
-  if (rest.length === 0) return { ...record, [head]: value };
-  const child = isPlainObject(record[head]) ? record[head] : {};
-  return { ...record, [head]: withPath(child, rest, value) };
+/** The view with one field of a top-level record set. A missing or non-record top-level value becomes an empty record first. */
+function withFact(view: WorkflowStateView, key: string, field: string, value: unknown): WorkflowStateView {
+  const current: unknown = view[key];
+  const child = isPlainObject(current) ? current : {};
+  return { ...view, [key]: { ...child, [field]: value } };
 }
 
 /**
@@ -313,17 +311,17 @@ function withPath(record: Record<string, unknown>, path: readonly string[], valu
  * and `artifacts.report` holds the first path. An entry of another shape changes nothing.
  */
 function foldJudgedStages(view: WorkflowStateView, judged: readonly Record<string, unknown>[]): WorkflowStateView {
-  let next: Record<string, unknown> = { ...view };
+  let next = view;
   for (const stage of judged) {
-    if (stage.kind === 'single-agent') next = withPath(next, ['implementation', 'complete'], true);
-    if (stage.kind === 'verify') next = withPath(next, ['validation', 'testsPass'], true);
+    if (stage.kind === 'single-agent') next = withFact(next, 'implementation', 'complete', true);
+    if (stage.kind === 'verify') next = withFact(next, 'validation', 'testsPass', true);
     if (stage.kind !== 'document' || !Array.isArray(stage.paths)) continue;
     const paths = stage.paths.filter((path): path is string => typeof path === 'string');
-    if (stage.fact === 'validation.docsUpdated') next = withPath(next, ['validation', 'docsUpdated'], true);
-    if (stage.fact === 'artifacts.sources') next = withPath(next, ['artifacts', 'sources'], paths);
-    if (stage.fact === 'artifacts.report' && paths[0] !== undefined) next = withPath(next, ['artifacts', 'report'], paths[0]);
+    if (stage.fact === 'validation.docsUpdated') next = withFact(next, 'validation', 'docsUpdated', true);
+    if (stage.fact === 'artifacts.sources') next = withFact(next, 'artifacts', 'sources', paths);
+    if (stage.fact === 'artifacts.report' && paths[0] !== undefined) next = withFact(next, 'artifacts', 'report', paths[0]);
   }
-  return next as unknown as WorkflowStateView;
+  return next;
 }
 
 /**
