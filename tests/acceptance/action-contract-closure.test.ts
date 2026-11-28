@@ -25,7 +25,7 @@ import type { WorkflowEvent } from '../../src/events/schemas.js';
 import { unregisteredActionOutputSchema } from '../../src/output-schema-declaration.js';
 import {
   computeRegistryAdvertisements,
-} from '../../src/next-actions-computer.js';
+} from '../../src/action-advertisements.js';
 import {
   clearProbeTools,
   registerProbeTool,
@@ -274,7 +274,6 @@ describe('action-contract advertise / execute / ensure closure', () => {
 
     const advertised = computeRegistryAdvertisements({
       phase: 'plan',
-      workflowType: 'feature',
       actionAdmission: {
         subject: { featureId, stream: featureId },
         evidence: [],

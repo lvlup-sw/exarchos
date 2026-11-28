@@ -12,7 +12,7 @@ import {
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { POLICY_CAPABILITY } from '../../src/workflow/admission/policy-authority.js';
-import { computeRegistryAdvertisements } from '../../src/next-actions-computer.js';
+import { computeRegistryAdvertisements } from '../../src/action-advertisements.js';
 import { ADMISSION_EVENT_TYPES } from '../../src/workflow/admission/types.js';
 import { seedWorkflowStart } from '../helpers/seed-workflow.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -180,7 +180,6 @@ describe('action admission dispatch parity', () => {
 
     const advertised = computeRegistryAdvertisements({
       phase: 'review',
-      workflowType: 'feature',
       actionAdmission: {
         subject: { featureId, stream: featureId },
         evidence: [passing],
