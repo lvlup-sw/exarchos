@@ -938,46 +938,6 @@ describe('dispatch', () => {
   });
 
   /**
-   * The listed view actions are in the registry, so dispatch finds the action and its schema
-   * rejects malformed input. `workflowId` is an optional string on each schema, so a number
-   * fails. The error must name the field `workflowId`. An "unknown action" error names no field,
-   * and it means that the action is not in the registry.
-   */
-  describe('T1 — DR-5 dispatch validation for newly registered view actions', () => {
-    const NEWLY_REGISTERED_VIEW_ACTIONS = [
-      'session_provenance',
-      'provenance',
-    ] as const;
-
-    for (const action of NEWLY_REGISTERED_VIEW_ACTIONS) {
-      it(`ExarchosViewDispatch_OnInvalidArgsForNewlyRegisteredAction_ReturnsZodValidationError_${action}`, async () => {
-        const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-        const result = await dispatch(
-          'exarchos_view',
-          { action, workflowId: 123 },
-          ctx(),
-        );
-
-        expect(result.success).toBe(false);
-        expect(result.error?.code).toBe('INVALID_INPUT');
-
-        const message = result.error?.message ?? '';
-        expect(
-          message,
-          `Expected Zod validation to reject 'workflowId: 123' for action ` +
-            `'${action}'. Got: ${message}`,
-        ).toMatch(/workflowId/);
-        expect(
-          message,
-          `Expected '${action}' to be a registered action (post-T1). ` +
-            `Got "unknown action" envelope: ${message}`,
-        ).not.toMatch(/unknown action/i);
-      });
-    }
-  });
-
-  /**
    * Zod v4 puts no `received` property on an `invalid_type` issue. The helper accepts an absent
    * `received` (Zod v4) and the string `'undefined'` (Zod v3). Its `input !== undefined` check
    * still tells a wrong type from a missing field.

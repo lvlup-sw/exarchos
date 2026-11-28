@@ -2413,7 +2413,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      */
     it('every typed-output action validates a {summary,counts,firstPage} capped envelope', () => {
       const actions = typedOutputActions();
-      expect(actions.length).toBe(13);
+      expect(actions.length).toBe(11);
       for (const { tool, action } of actions) {
         const parsed = action.outputSchema.safeParse(cappedEnvelope());
         expect(
@@ -3026,7 +3026,7 @@ describe('the closed retired-action table', () => {
       const tool = TOOL_REGISTRY.find((candidate) => candidate.name === entry.tool);
       if (entry.tool === 'exarchos_sync') expect(tool, 'the sync tool is deleted with its one action').toBeUndefined();
       else expect(tool, entry.tool).toBeDefined();
-      expect(tool?.actions.map((action) => action.name)).not.toContain(entry.action);
+      expect(tool?.actions.map((action) => action.name) ?? []).not.toContain(entry.action);
       expect(retiredActionOf(entry.tool, { action: entry.action })).toBe(entry);
       expect(retiredActionResult(entry)).toEqual({ success: false, error: { code: entry.code, message: entry.message } });
     }
