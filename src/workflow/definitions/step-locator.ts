@@ -267,6 +267,7 @@ function specificity(node: EdgeConditionNode | undefined, presence: unknown): nu
 /**
  * The stage path of a workflow from its first stage step, under the facts of the plan. Only compiler 10 compiles it.
  * Each step of the path is a stage. The walk adds the facts of each stage, then takes the one exit that admits under the facts.
+ *
  * It never takes a fix-cycle exit, a revision exit or an exit to the cancel target. When more than one exit admits, the most specific exit wins.
  * The walk ends at a terminal step. A step that is no stage, an exit that no rule selects, or a repeated step gives no path.
  */

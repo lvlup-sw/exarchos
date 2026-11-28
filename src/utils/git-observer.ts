@@ -342,6 +342,8 @@ export async function decideRelation(located: ObservationalCheckout, kind: 'ance
  * The storage checks of a checkout start no process and run before any Git read. The current observation reads the symbolic HEAD itself.
  * A current observation is observation only. It never selects a verifier identity, resource or request subject.
  * A base name resolves to a full object ID, then `refs/heads/<name>`, then `refs/remotes/<name>`. A rejected name refuses, and no later form is tried.
+ *
+ * `treePaths` reads the blob paths of the tree of one commit and needs no registered branch, so a document stage can check its claimed paths.
  */
 export async function createGitObserver(executable: string) {
   const reads = await createConstrainedGitReads(executable);
@@ -430,10 +432,6 @@ export async function createGitObserver(executable: string) {
       }
       return diff;
     }),
-    /**
-     * The blob paths of the tree of one commit in the located storage of a checkout. It needs no registered branch.
-     * A document stage reads it to check that each claimed path exists at the claimed head.
-     */
     treePaths: (input: { readonly checkout: string; readonly repository: string }, head: string) => observe(async () => {
       commitId(head);
       const located = await locate(input);

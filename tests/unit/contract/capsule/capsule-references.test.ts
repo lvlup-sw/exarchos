@@ -476,8 +476,8 @@ describe('compiler 8-vcs integration term', () => {
   });
 
   /**
-   * The decoder maps 8, 8-vcs, 9 and 10 to the immutable semantics, 8-vcs and later to integration, 9 and 10 to stages, and only 10 to the workflow stages.
-   * It keeps each historical name.
+   * The decoder maps 8, 8-vcs, 9 and 10 to the immutable semantics, and 8-vcs and later to integration.
+   * It maps 9 and 10 to stages, and only 10 to the workflow stages. It keeps each historical name.
    */
   it('CompilerPolicy_DecoderKeepsEveryHistoricalMapping', () => {
     expect(compilerPolicy('exarchos-prepare-8')).toEqual({ immutable: true, integration: false, fullDefinition: true, stages: false, workflowStages: false });
@@ -493,7 +493,7 @@ describe('compiler 8-vcs integration term', () => {
     expect(compilerPolicy(undefined)).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false, workflowStages: false });
   });
 
-  /** The schema takes an empty task list and an empty result list, and only a compiler 10 capsule with no task stage passes the reference pass with them. */
+  /** The schema takes an empty task list and an empty result list. Only a compiler 10 capsule with no task stage passes the reference pass with them. */
   it('CompilerPolicy_OnlyCompilerTenHasNoTask', () => {
     const base = named('exarchos-prepare-8-vcs', true);
     const empty = ExarchosCapsuleV1Schema.parse({ ...base, graph: { ...base.graph, tasks: [], dependencies: [], joins: [] },

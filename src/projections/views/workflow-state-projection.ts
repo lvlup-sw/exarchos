@@ -329,7 +329,8 @@ function foldJudgedStages(view: WorkflowStateView, judged: readonly Record<strin
 /**
  * Folds the critic and boundary fields of one settlement record. The critic sets `reviews.<stepId>` to passed on APPROVED and to failed otherwise.
  * Each new critic record replaces the review entries that settle owns. Other review entries stay.
- * Each settlement replaces the boundary fact with the result for that batch. The judged stages fold first.
+ * Each settlement replaces the boundary fact with the result for that batch.
+ * The judged stages of a compiler 10 record fold first.
  */
 function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStateView {
   if (!isPlainObject(data)) return view;

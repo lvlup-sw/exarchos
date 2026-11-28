@@ -200,8 +200,9 @@ export type CapsuleDocumentFact = z.infer<typeof CapsuleDocumentFactSchema>;
 
 /**
  * One stage of the capsule graph, in definition order. A task-batch stage holds the tasks, and a single-agent stage holds one task.
- * A verify stage is judged by the integration suite at the observed tip, with no claim. A critic stage is judged by one critic claim.
- * A document stage is judged by one document claim that lists the produced paths. A boundary stage is judged by settle alone.
+ * The integration suite at the observed tip judges a verify stage, with no claim. One critic claim judges a critic stage.
+ *
+ * One document claim that lists the produced paths judges a document stage. Settle alone judges a boundary stage.
  * The stage id equals the step id. The reference pass checks the order and the count of each kind.
  */
 export const CapsuleStageSchema = z.discriminatedUnion('kind', [

@@ -2,6 +2,7 @@
  * The closed version policy of a capsule compiler. Each consumer reads the policy of a compiler name here.
  * Compiler 8, compiler 8-vcs, compiler 9 and compiler 10 get the immutable task semantics. Compiler 8-vcs and later get the integration terms.
  * Compiler 9 and compiler 10 get the stage list. Only compiler 10 gets every stage kind and every built-in workflow.
+ *
  * Every other name keeps its historical meaning, and the decoder refuses no name.
  */
 

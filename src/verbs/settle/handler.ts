@@ -1943,21 +1943,15 @@ function plannedEventOf(streamId: string, sequence: number, timestamp: string, r
 }
 
 /**
- * Named and latest authority must agree before a settlement moves the phase.
- * The named definition freezes skip routing. The latest whole plan supplies membership, with completion from committing rows.
- * Outcome and revision reasons take precedence over a valid policy mismatch.
- *
+ * Named and latest authority must agree before a settlement moves the phase. The named definition freezes skip routing.
  * A compiler 8 commit takes one plain explicit edge. A staged commit walks: it decides, adds the rows of the move to the in-memory fold,
- * and decides again. The fold starts with the record of the commit. The first hop starts at a step whose stage this batch judged.
- * The walk stops at a step whose stage this batch did not judge, or after one hop for each stage of the capsule.
+ * and decides again. The fold starts with the record of the commit, and each hop starts at a step whose stage this batch judged.
  *
- * A compiler 9 walk never takes a route edge. A compiler 10 walk takes a route edge too, but never a fix-cycle, revision or cancel edge.
+ * A compiler 9 walk takes no route edge. A compiler 10 walk takes a route edge, but no fix-cycle, revision or cancel edge.
  * When more than one edge admits, a compiler 10 walk takes the one edge to the next step of the pinned stage path.
- * A corrective judgement whose only unresolved entries are stages still walks the hops of the stages that it judged.
- * Thus a NEEDS_FIXES critic leaves the phase at the critic step. Each move joins the current coordinate and the target's frozen gate floor.
+ * A NEEDS_FIXES critic thus leaves the phase at the critic step. Each move joins the current coordinate and the frozen gate floor of the target.
  *
- * The stored order is not the decision order. The commit stores the hop rows first and the record last, because replay and standing find the record at the tail sequence.
- * A replay that checks each stored transition against the rows before it must read the record of the same transaction first.
+ * The commit stores the hop rows first and the record last, because replay and standing find the record at the tail sequence.
  */
 function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   const { call, outcome, revised, events, version, judgement } = input;

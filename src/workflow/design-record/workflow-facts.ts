@@ -1,7 +1,7 @@
 /**
  * The facts of the workflow block of a typed plan. Bootstrap writes them into the compatibility patch, so the prefix walk can admit its edges.
  * The stage path of compiler 10 reads the same facts, so prepare compiles the track and the synthesis path that the plan selects.
- * The block is checked against the definition: each field names a fact that an edge of the definition reads, and each track is a value of a track route.
+ * Each field of the block must name a fact that an edge of the definition reads. Each track must be a value of a track route.
  */
 import type { EdgeConditionNode, FactScalar } from '../admission/edge-condition.js';
 import type { ExarchosDefinition } from '../definitions/extension.js';
