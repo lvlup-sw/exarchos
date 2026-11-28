@@ -9,23 +9,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../../src/events/store.js';
 
-vi.mock('../../../../src/projections/views/tools.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../src/projections/views/tools.js')>();
-  return {
-    ...actual,
-    handleViewPipeline: vi.fn().mockResolvedValue({ success: true, data: { workflows: [], total: 0 } }),
-    handleViewTasks: vi.fn().mockResolvedValue({ success: true, data: [] }),
-    handleViewWorkflowStatus: vi.fn().mockResolvedValue({ success: true, data: { phase: 'ideate' } }),
-    handleViewDelegationTimeline: vi.fn().mockResolvedValue({ success: true, data: { featureId: '', tasks: [], bottleneck: null } }),
-    handleViewDelegationReadiness: vi.fn().mockResolvedValue({ success: true, data: { ready: false, blockers: [] } }),
-    handleViewSynthesisReadiness: vi.fn().mockResolvedValue({ success: true, data: { ready: false, blockers: [] } }),
-    handleViewShepherdStatus: vi.fn().mockResolvedValue({ success: true, data: { overallStatus: 'unknown', prs: [], iteration: 0, maxIterations: 5 } }),
-  };
-});
+vi.mock('../../../../src/projections/views/lifecycle/inspect.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../src/projections/views/lifecycle/inspect.js')>()),
+  handleViewInspect: vi.fn().mockResolvedValue({ success: true, data: { featureId: 'wf-1', workflowExists: false } }),
+}));
 
-vi.mock('../../../../src/verbs/stack/tools.js', () => ({
-  handleStackStatus: vi.fn().mockResolvedValue({ success: true, data: [] }),
-  handleStackPlace: vi.fn().mockResolvedValue({ success: true, data: { streamId: 's1', sequence: 1, type: 'stack.position-filled' } }),
+vi.mock('../../../../src/projections/views/lifecycle/export.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../src/projections/views/lifecycle/export.js')>()),
+  handleViewExport: vi.fn().mockResolvedValue({ success: true, data: { featureId: 'wf-1', workflowExists: false } }),
 }));
 
 vi.mock('../../../../src/describe/handler.js', () => ({
@@ -72,23 +63,13 @@ describe('ViewToolResponses_AllActions_ReturnEnvelope (T039, DR-7)', () => {
     ctx = makeCtx(stateDir);
   });
 
-  it('pipeline action returns Envelope', async () => {
-    const result = await handleView({ action: 'pipeline', limit: 10, offset: 0 }, ctx);
+  it('inspect action returns Envelope', async () => {
+    const result = await handleView({ action: 'inspect', featureId: 'wf-1' }, ctx);
     assertEnvelopeShape(result);
   });
 
-  it('tasks action returns Envelope', async () => {
-    const result = await handleView({ action: 'tasks', workflowId: 'wf-1' }, ctx);
-    assertEnvelopeShape(result);
-  });
-
-  it('workflow_status action returns Envelope', async () => {
-    const result = await handleView({ action: 'workflow_status', workflowId: 'wf-1' }, ctx);
-    assertEnvelopeShape(result);
-  });
-
-  it('stack_status action returns Envelope', async () => {
-    const result = await handleView({ action: 'stack_status', streamId: 'stream-1' }, ctx);
+  it('export action returns Envelope', async () => {
+    const result = await handleView({ action: 'export', featureId: 'wf-1' }, ctx);
     assertEnvelopeShape(result);
   });
 
