@@ -20,8 +20,8 @@ import {
   type GateSeverityRegisterRow,
 } from '../../../../src/verbs/gates/gate-severity.js';
 
-/** The registry and the internal step table hold 10 gate actions after the check rows retire. A smaller count means a broken read of the registry. */
-const GATE_ACTION_FLOOR = 10;
+/** The internal step table holds 7 gate actions after the coordination rows retire. A smaller count means a broken read of the registry. */
+const GATE_ACTION_FLOOR = 7;
 
 /** The names of each action and internal step with `gate` metadata, over every tool of the registry. */
 function gateActionNames(): string[] {
