@@ -785,20 +785,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     ),
     rule(
       'process',
-      'verbs/reconcile-state.ts',
-      'reconcile-git-read-owner',
-      'idempotent: git rev-parse --verify of a branch ref and git worktree list --porcelain are reads',
-      'none: a failed read leaves no state, and the reconcile treats it as an absent branch or worktree',
-    ),
-    rule(
-      'process',
-      'verbs/tasks/extract-intent.ts',
-      'extract-intent-git-read-owner',
-      'idempotent: git symbolic-ref refs/remotes/origin/HEAD and git diff --name-only are reads',
-      'none: a failed read gives the default branch or an empty file list',
-    ),
-    rule(
-      'process',
       'install/advisory-kill-probes.ts',
       `${INSTALL_PROBE_OWNER_PREFIX}advisory-kill-fixtures`,
       'idempotent: each probe runs node on a seeded fixture script in a temporary directory',
