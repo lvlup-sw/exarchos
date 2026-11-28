@@ -6983,6 +6983,8 @@ Settlement runs the static analysis of each task, the integration suite at the t
 - **Violated**: report a finding with \`category\` set to the invariant id, and \`severity\` from the severity of the invariant (\`blocking\` gives \`HIGH\`, \`advisory\` gives \`MEDIUM\`). For a \`blocking\` invariant, record \`{ "passed": false, "findingCount": <n> }\` under the invariant id in \`dimensionResults\`. For an \`advisory\` invariant, record \`{ "passed": true, "findingCount": <n> }\`, so the MEDIUM finding is counted but does not block.
 - **Satisfied**: record \`{ "passed": true, "findingCount": 0 }\` under the invariant id, so the id is visibly accounted for.
 
+These answers go in the \`dimensionResults\` of the \`critic\` claim that you give to \`settle\`. Settlement gives \`NEEDS_FIXES\` for a claim that marks a dimension as failed, whatever its counts.
+
 An audit-mode invariant that you did not answer is **not** a passing invariant. It is a check that did not run.
 
 ## Required output format
