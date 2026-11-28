@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-11-28",
-  "trackedFiles": 2983,
-  "scannedFiles": 2850,
+  "trackedFiles": 2907,
+  "scannedFiles": 2774,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -50,16 +50,16 @@
     "docs/plans": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 16,
+      "externalReferrers": 15,
       "referrersByKind": {
-        "code": 11,
+        "code": 10,
         "config": 1,
         "snapshot": 0,
         "markdownLive": 4,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 16,
+      "liveReferrers": 15,
       "sampleReferrers": [
         ".claude-plugin/packaging-policy.json",
         "content/design/skills/plan/references/plan-document-template.md",
@@ -72,7 +72,7 @@
         "tests/unit/config/artifacts.test.ts",
         "tests/unit/projections/rehydration/reducer.test.ts",
         "tests/unit/projections/rehydration/schema.test.ts",
-        "tests/unit/projections/views/delegation-readiness-view.test.ts"
+        "tests/unit/verbs/prepare/handler.test.ts"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
@@ -82,7 +82,7 @@
         "tests/unit/config/artifacts.test.ts",
         "tests/unit/projections/rehydration/reducer.test.ts",
         "tests/unit/projections/rehydration/schema.test.ts",
-        "tests/unit/projections/views/delegation-readiness-view.test.ts"
+        "tests/unit/verbs/prepare/handler.test.ts"
       ]
     },
     "docs/research": {
@@ -470,16 +470,16 @@
     "docs/architecture": {
       "disposition": "re-home",
       "ownFiles": 0,
-      "externalReferrers": 49,
+      "externalReferrers": 48,
       "referrersByKind": {
-        "code": 11,
+        "code": 10,
         "config": 6,
         "snapshot": 1,
         "markdownLive": 31,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 49,
+      "liveReferrers": 48,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
