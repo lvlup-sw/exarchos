@@ -2,7 +2,40 @@ import {
   VIEW_TASKS_BYTES_THRESHOLD,
   CONSISTENCY_WINDOW_SIZE,
 } from './constants.js';
-import type { ToolMetrics } from './telemetry-projection.js';
+
+/**
+ * The rolled-up metrics of one tool that a correction rule reads.
+ * The caller of the telemetry wrapper computes them, and no registered view folds them.
+ */
+export interface ToolMetrics {
+  readonly invocations: number;
+  /** Count of `tool.errored` events, which are transport and protocol failures. */
+  readonly errors: number;
+  readonly totalDurationMs: number;
+  readonly totalBytes: number;
+  readonly totalTokens: number;
+  readonly p50DurationMs: number;
+  readonly p95DurationMs: number;
+  readonly p50Bytes: number;
+  readonly p95Bytes: number;
+  readonly p50Tokens: number;
+  readonly p95Tokens: number;
+  readonly durations: readonly number[];
+  readonly sizes: readonly number[];
+  readonly tokenEstimates: readonly number[];
+  /**
+   * Count of `tool.action_errored` events, which are typed action failures with an `errorCode`.
+   * It is kept apart from `errors`, so a handler that returns an error code does not look like a broken connection.
+   */
+  readonly actionErrors: number;
+  /** The `actionErrors` count for each `errorCode`. */
+  readonly actionErrorBreakdown: Readonly<Record<string, number>>;
+  /**
+   * Count of the responses of this tool over the response-economy token budget.
+   * `tokenEstimates` holds only the `tool.completed` calls in the window. This counter keeps a breach countable after it leaves the window.
+   */
+  readonly budgetExceeded: number;
+}
 
 /** Keys of ToolMetrics that are numeric (excludes array fields). */
 type NumericMetricKey = {

@@ -1,6 +1,6 @@
 /**
  * SubagentStop observer. It records the output tokens of a subagent on the feature stream of its teammate.
- * The `team_performance` and `delegation_timeline` views read these `subagent.tokens_used` events.
+ * The `delegation_timeline` view reads these `subagent.tokens_used` events.
  *
  * No Claude Code hook payload carries per-subagent token usage. The only source is the subagent transcript.
  * SubagentStop is the only lifecycle hook that a subagent fires.

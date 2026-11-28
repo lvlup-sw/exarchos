@@ -4,11 +4,19 @@ import { EventStore } from '../../../events/store.js';
 import type { ToolResult } from '../../../format.js';
 import type { NextAction } from '../../../next-action.js';
 import { type PrStatus, SHEPHERD_STATUS_VIEW, type ShepherdStatusState } from '../shepherd-status-view.js';
-import { CompactPrStatus, compactPrStatus } from './analytic-contract.js';
 import { resolveInventoryWindow } from './inventory-contract.js';
 import { getOrCreateMaterializer } from './materializer.js';
 import { buildPage } from './pipeline.js';
 import { foldToTail } from '../../fold-at-tail.js';
+
+/** A `PrStatus` without the count for each severity. `detail: true` restores it. */
+type CompactPrStatus = Omit<PrStatus, 'unresolvedBySeverity'>;
+
+/** Drops the count for each severity from `p`. */
+function compactPrStatus(p: PrStatus): CompactPrStatus {
+  const { unresolvedBySeverity: _sev, ...rest } = p;
+  return rest;
+}
 
 /**
  * Handles the `shepherd_status` view. It pages the `prs` list, because that list is the largest part of the view.

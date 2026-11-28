@@ -10,9 +10,8 @@ import type { ToolResult, PerfMetrics } from '../../format.js';
 import { enforceResponseEconomy } from '../../dispatch/core/response-economy.js';
 import { telemetryLogger } from '../../logger.js';
 import { TELEMETRY_STREAM, TOKEN_GATE_THRESHOLD } from './constants.js';
-import type { ToolMetrics } from './telemetry-projection.js';
 import { matchCorrection, applyCorrections } from './auto-correction.js';
-import type { Correction } from './auto-correction.js';
+import type { Correction, ToolMetrics } from './auto-correction.js';
 import { TraceWriter } from './trace-writer.js';
 
 const traceWriter = new TraceWriter();
