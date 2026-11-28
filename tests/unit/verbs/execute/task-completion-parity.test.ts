@@ -53,6 +53,7 @@ import {
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
 import { fixtureCorrelation, fixtureWiring } from './fixtures.js';
+import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
 
 const STREAM = 'wf-parity';
 const TASK_ID = 'parity-task-1';
@@ -148,13 +149,15 @@ let baselineDir: string;
 let executorDir: string;
 let baselineStore: EventStore;
 let executorStore: EventStore;
+let executorPhaseAttempt: string;
 
-async function seed(store: EventStore): Promise<void> {
-  await seedActivePhaseAttempt(store, STREAM);
+async function seed(store: EventStore): Promise<string> {
+  const phaseAttempt = await seedActivePhaseAttempt(store, STREAM);
   await store.append(STREAM, {
     type: 'task.assigned',
     data: { taskId: TASK_ID, featureId: STREAM, agentId: 'parity-agent' },
   });
+  return phaseAttempt;
 }
 
 beforeEach(async () => {
@@ -166,7 +169,7 @@ beforeEach(async () => {
   await baselineStore.initialize();
   await executorStore.initialize();
   await seed(baselineStore);
-  await seed(executorStore);
+  executorPhaseAttempt = await seed(executorStore);
 });
 
 afterEach(async () => {
@@ -335,6 +338,12 @@ function terminalDeps(): ExecuteIntentDeps {
 
 describe('task-completion leaf that returns a stored completion row', () => {
   it('StoredCompletion_PassesOnTheLedgerRowAndAppendsNoRow', async () => {
+    await seedStaticAnalysisVerdict(executorStore, {
+      streamId: STREAM,
+      taskId: TASK_ID,
+      stateDir: executorDir,
+      phaseAttemptId: executorPhaseAttempt,
+    });
     const stored = await executorStore.append(
       STREAM,
       { type: 'task.completed', data: { taskId: TASK_ID, verified: false } },
