@@ -17,7 +17,11 @@ Cleanup is harness work after the merge. It makes **no Exarchos call**.
 
 The settle that judged the synthesis boundary moved the workflow to `completed` before the PRs opened. Exarchos has no cleanup action, no worktree action and no merge record. Cleanup removes what the harness made: the worktrees of the tasks and the merged local branches.
 
-Exarchos reads no PR, CI or review state, and it does no VCS write. Read the merge state of each PR with your own tools: `gh` or the GitHub MCP server for GitHub, `glab` for GitLab, `az repos` for Azure DevOps. If your tools cannot do a read or a write, stop and report. There is no Exarchos fallback.
+## VCS Provider
+
+Exarchos reads no PR, CI or review state, and it does no VCS write.
+Read the merge state of each PR with your own tools: `gh` or the GitHub MCP server for GitHub, `glab` for GitLab, `az repos` for Azure DevOps.
+If your tools cannot do a read or a write, stop and report. There is no Exarchos fallback.
 
 ## Triggers
 

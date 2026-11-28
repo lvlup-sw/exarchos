@@ -4694,7 +4694,11 @@ Cleanup is harness work after the merge. It makes **no Exarchos call**.
 
 The settle that judged the synthesis boundary moved the workflow to \`completed\` before the PRs opened. Exarchos has no cleanup action, no worktree action and no merge record. Cleanup removes what the harness made: the worktrees of the tasks and the merged local branches.
 
-Exarchos reads no PR, CI or review state, and it does no VCS write. Read the merge state of each PR with your own tools: \`gh\` or the GitHub MCP server for GitHub, \`glab\` for GitLab, \`az repos\` for Azure DevOps. If your tools cannot do a read or a write, stop and report. There is no Exarchos fallback.
+## VCS Provider
+
+Exarchos reads no PR, CI or review state, and it does no VCS write.
+Read the merge state of each PR with your own tools: \`gh\` or the GitHub MCP server for GitHub, \`glab\` for GitLab, \`az repos\` for Azure DevOps.
+If your tools cannot do a read or a write, stop and report. There is no Exarchos fallback.
 
 ## Triggers
 
@@ -7282,11 +7286,18 @@ metadata:
 
 # Synthesis Skill
 
+## VCS Provider
+
+Exarchos reads no PR, CI or review state, and it does no VCS write.
+Read PR, CI and review state with your own tools: \`gh\` or the GitHub MCP server for GitHub, \`glab\` for GitLab, \`az repos\` for Azure DevOps.
+The coordinator creates each PR, enables auto-merge, merges and posts each comment through its harness, outside governance.
+If your tools cannot do a read or the harness cannot do a write, stop and report. There is no Exarchos fallback.
+
 ## Overview
 
 Synthesis is harness work. It starts after the settle that judged the synthesis boundary, and it makes **no Exarchos call**.
 
-The settle that judges the boundary moves the workflow to \`completed\` in its commit. The boundary holds when every task of the capsule is accepted, every accepted head is an ancestor of the integration tip, the integration suite is green at that tip and the critic approved at that tip. Exarchos reads no PR, CI or review state, and it does no VCS write. The coordinator opens, merges and comments on each PR through its own tools: \`gh\` or the GitHub MCP server for GitHub, \`glab\` for GitLab, \`az repos\` for Azure DevOps.
+The settle that judges the boundary moves the workflow to \`completed\` in its commit. The boundary holds when every task of the capsule is accepted, every accepted head is an ancestor of the integration tip, the integration suite is green at that tip and the critic approved at that tip.
 
 > **Not to be confused with the integration landing.** The delegate skill lands each accepted head on the integration branch with git, before the settle. Synthesis lands nothing on the integration branch. It opens the PRs that carry the integration branch to \`main\`.
 
@@ -7344,11 +7355,11 @@ Put the intent of the design record into the Summary, so a reader sees what was 
 First run the [Idempotency](#idempotency) procedure for every head of the stack. If it stops, create no PR. Then, for each head of the stack, bottom-up:
 
 1. **Push** the branch: \`git push -u origin <branch>\`.
-2. **Create** the PR for a create candidate: \`gh pr create --base <parent-branch> --head <branch> --title "<type>: <what>" --body-file /tmp/pr-body.md\`. For a reused open match, create no PR.
-3. **Enable auto-merge** with the squash strategy: \`gh pr merge <number> --auto --squash\`.
+2. **Create** -- For a create candidate, the coordinator creates the PR through its harness, outside governance. It uses base \`<parent-branch>\`, head \`<branch>\`, the title \`<type>: <what>\` and the body file. For a reused open match, create no PR.
+3. **Enable auto-merge** -- the coordinator enables auto-merge on the PR through its harness, outside governance, with the squash strategy.
 4. **Apply the benchmark label** when the work adds benchmarks: \`gh pr edit <number> --add-label has-benchmarks\`.
 
-If your tools cannot do one of these writes, stop and report. There is no Exarchos fallback.
+If the harness cannot do one of these writes, stop and report. There is no Exarchos fallback.
 
 For the merge order of a stack, see \`references/merge-ordering.md\`. For GitHub-native stacking, see \`references/github-native-stacking.md\`.
 
@@ -7360,9 +7371,9 @@ For the merge order of a stack, see \`references/merge-ordering.md\`. For GitHub
 
 ## Idempotency
 
-Exarchos records no PR, so your own reads decide whether a PR exists. Run this procedure for every head of the stack before you create any PR. The reads below use \`gh\`. For GitLab use \`glab mr list\`, and for Azure DevOps use \`az repos pr list\`, with the same filters.
+Exarchos records no PR, so your own reads decide whether a PR exists. The coordinator runs this procedure with its own tools for every head of the stack, before the harness creates any PR. The reads below use \`gh\`. For GitLab use \`glab mr list\`, and for Azure DevOps use \`az repos pr list\`, with the same filters.
 
-1. For each head, run \`gh pr list --head <head> --state all --limit 100 --json url,state,headRefName,baseRefName\`. Keep each result whose \`headRefName\` equals the head.
+1. For each head, run \`gh pr list --head <head> --base <base> --state all --limit 100 --json url,state,headRefName,baseRefName\`, and then the same read without \`--base\`. Keep each result whose \`headRefName\` equals the head.
 2. Compare \`state\` without case. \`OPEN\` is open and \`MERGED\` is merged. Any other value, \`CLOSED\` included, is a stop. An unknown state is never "no match".
 3. Classify each head:
    - One open match into the expected base is reused, and you create no PR for it. An open PR carries the current tip of its head branch.
