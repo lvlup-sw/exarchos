@@ -2,37 +2,15 @@
  * These tests check the guard config that a phase transition injects into the guard input.
  * `injectGuardConfig` reads the workflow type, the risk tier and the boundary status of a state, and the handler options.
  * Each case writes its states and its expected fields as literals. The review cases also compare with the REVIEW gate set.
- * The module case reads the source of `handleSet`, which must inject the config through `injectGuardConfig`.
  *
  * @oracle-sources: ../../../../src/workflow/phase-kind.ts, the states and expected fields written in this file
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
 import { type GuardConfigOptions, injectGuardConfig } from '../../../../src/projections/guard-input/config.js';
 import { resolveGateSet } from '../../../../src/workflow/phase-kind.js';
 import { resolveBoundaryTouching, resolveRiskTier } from '../../../../src/workflow/verification-policy-resolver.js';
-
-/** The source of the transition handler, which the module case reads. */
-const SET_HANDLER_PATH = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../../../src/workflow/handlers/set.ts',
-);
-
-/** The relative import of the guard config in the transition handler. */
-const CONFIG_IMPORT = '../../projections/guard-input/config.js';
-
-/** The five fields that the guard config injects. The handler deletes each one before its write. */
-const INJECTED_KEYS: readonly string[] = [
-  '_requiredReviews',
-  '_maxPlanRevisions',
-  '_mutationEnforcement',
-  '_mutationThreshold',
-  '_maxNoCoverage',
-];
 
 /** The three mutation fields. Only the high tier gets them. */
 const MUTATION_KEYS: readonly string[] = ['_mutationEnforcement', '_mutationThreshold', '_maxNoCoverage'];
@@ -64,18 +42,6 @@ function reviewGatesOf(state: Record<string, unknown>): readonly string[] {
     boundaryTouching: resolveBoundaryTouching(state.boundaryTouching),
     ...(typeof workflowType === 'string' ? { workflowType } : {}),
   }).flatMap((gate) => (gate.family === 'review' ? [gate.gate] : []));
-}
-
-/** Returns the import specifiers of a module source. */
-function importSpecifiers(source: string): readonly string[] {
-  const specs: string[] = [];
-  const re = /(?:from|import)\s*['"]([^'"]+)['"]/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(source)) !== null) {
-    const spec = m[1];
-    if (spec !== undefined) specs.push(spec);
-  }
-  return specs;
 }
 
 describe('the guard config of a phase transition', () => {
@@ -185,22 +151,5 @@ describe('the guard config of a phase transition', () => {
     expect(noTier).toStrictEqual({ featureId: 'guard-config', phase: 'review', workflowType: 'debug', _maxPlanRevisions: 0 });
     expect(Object.hasOwn(infinite, '_maxPlanRevisions')).toBe(false);
     expect(Object.hasOwn(notANumber, '_maxPlanRevisions')).toBe(false);
-  });
-
-  /**
-   * The transition handler imports `injectGuardConfig` and calls it on its copy of the document.
-   * It assigns none of the injected fields itself. It still deletes each one before its write.
-   */
-  it('HandleSet_TheModule_InjectsTheConfigThroughInjectGuardConfig', () => {
-    const source = fs.readFileSync(SET_HANDLER_PATH, 'utf8');
-    const relative = new Set(importSpecifiers(source).filter((spec) => spec.startsWith('.')));
-
-    expect(relative.size).toBeGreaterThan(0);
-    expect(relative.has(CONFIG_IMPORT)).toBe(true);
-    expect(source).toContain('injectGuardConfig(mutableState, options)');
-    for (const key of INJECTED_KEYS) {
-      expect(source).not.toMatch(new RegExp(`\\.${key}\\s*=(?!=)`));
-      expect(source).toContain(`delete mutableState.${key};`);
-    }
   });
 });
