@@ -33,6 +33,8 @@ import {
 } from '../../../src/projections/freshness.js';
 import { handleView } from '../../../src/projections/views/composite.js';
 import { getOrCreateMaterializer } from '../../../src/projections/views/tools.js';
+import { foldToTail } from '../../../src/projections/fold-at-tail.js';
+import { WORKFLOW_STATE_VIEW } from '../../../src/projections/views/workflow-state-projection.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 describe('projection freshness comparison (EFF-002)', () => {
@@ -113,84 +115,6 @@ describe('view chokepoint marks degraded reads (EFF-002)', () => {
     return meta?.[PROJECTION_DEGRADED_META] as Record<string, unknown> | undefined;
   }
 
-  /** The first read folds to the tail. The second read sees the same current fold. */
-  it('HandleView_FreshProjection_NoDegradedMarker', async () => {
-    await seedEvents(4);
-    const first = await handleView(
-      { action: 'workflow_status', workflowId: STREAM },
-      ctx,
-    );
-    expect(first.success).toBe(true);
-    const second = await handleView(
-      { action: 'workflow_status', workflowId: STREAM },
-      ctx,
-    );
-    expect(second.success).toBe(true);
-    expect(degradedMeta(second)).toBeUndefined();
-  });
-
-  /**
-   * The test warms the fold, then sets each cursor to 25, past the tail of 4.
-   * An incremental read from sequence 25 returns no event, so the fold cannot repair itself.
-   * The event log is the source of truth, so the read discards the fold, replays it, and answers.
-   * The cursor then sits on the real tail.
-   */
-  it('HandleView_ProjectionAheadOfPrunedLog_IsRepairedAndAnswered', async () => {
-    await seedEvents(4);
-    await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
-
-    const materializer = getOrCreateMaterializer(stateDir);
-    const cursors = materializer.getStreamCursors(STREAM);
-    expect(cursors.length).toBeGreaterThan(0);
-    for (const { viewName } of cursors) {
-      const state = materializer.getState(STREAM, viewName);
-      if (state) materializer.loadState(STREAM, viewName, state.view, 25);
-    }
-
-    const result = await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
-
-    expect(result.success, JSON.stringify(result.error)).toBe(true);
-    expect(result.error?.code).not.toBe('PROJECTION_DEGRADED');
-    expect(result.data, 'a repaired read answers with real data').toBeDefined();
-
-    const repaired = materializer.getState(STREAM, 'workflow-status');
-    expect(repaired?.highWaterMark).toBe(4);
-  });
-
-  /**
-   * A stale sibling fold is not a fact about this answer, because a read refreshes only its own fold.
-   * The read of the current projection answers with no degraded marker and leaves the sibling stale.
-   * A read of the sibling repairs the sibling.
-   */
-  it('HandleView_StaleSiblingFold_DoesNotDegradeAnUnrelatedAnswer', async () => {
-    await seedEvents(4);
-    await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
-    await handleView({ action: 'delegation_readiness', workflowId: STREAM }, ctx);
-
-    const materializer = getOrCreateMaterializer(stateDir);
-    const sibling = materializer
-      .getStreamCursors(STREAM)
-      .find((cursor) => cursor.viewName !== 'workflow-status');
-    expect(sibling, 'test needs two distinct folds on the stream').toBeDefined();
-    if (sibling === undefined) return;
-    const siblingState = materializer.getState(STREAM, sibling.viewName);
-    expect(siblingState).toBeDefined();
-    if (siblingState === undefined) return;
-    materializer.loadState(STREAM, sibling.viewName, siblingState.view, 1);
-
-    const result = await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
-    expect(result.success, JSON.stringify(result.error)).toBe(true);
-    expect(degradedMeta(result), 'an unread fold is not a fact about this answer').toBeUndefined();
-    expect(
-      materializer.getState(STREAM, sibling.viewName)?.highWaterMark,
-      'reading one fold must not silently touch another',
-    ).toBe(1);
-
-    const siblingRead = await handleView({ action: 'delegation_readiness', workflowId: STREAM }, ctx);
-    expect(siblingRead.success, JSON.stringify(siblingRead.error)).toBe(true);
-    expect(materializer.getState(STREAM, sibling.viewName)?.highWaterMark).toBe(4);
-  });
-
   it('HandleView_NoWorkflowId_LeavesResponseUntouched', async () => {
     const result = await handleView({ action: 'describe' }, ctx);
     expect(degradedMeta(result)).toBeUndefined();
@@ -231,11 +155,11 @@ describe('durable projection-degraded state (DR-4)', () => {
     }
   }
 
-  const JUDGED_VIEW = 'workflow-status';
+  const JUDGED_VIEW = WORKFLOW_STATE_VIEW;
 
   async function warmFoldAndSetCursor(cursor: number): Promise<void> {
-    await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
     const materializer = getOrCreateMaterializer(stateDir);
+    await foldToTail(store, materializer, STREAM, JUDGED_VIEW);
     const state = materializer.getState(STREAM, JUDGED_VIEW);
     expect(state, 'test needs a real materialized fold').toBeDefined();
     if (state) materializer.loadState(STREAM, JUDGED_VIEW, state.view, cursor);

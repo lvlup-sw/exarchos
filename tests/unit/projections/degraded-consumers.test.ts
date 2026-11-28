@@ -3,7 +3,7 @@
  * So each consumer answers from the tail, and a durable `projection.degraded` row cannot block it.
  * `CONSUMERS` lists the surfaces that a change to `src/projections/fold-at-tail.ts` must keep covered.
  *
- * No test mocks a reader. To inject a stale fold, a test warms a fold through the view handler on a real `EventStore`.
+ * No test mocks a reader. To inject a stale fold, a test warms the `workflow-state` fold with `foldToTail` on a real `EventStore`.
  * Then it rewinds the high-water mark of that fold with `materializer.loadState`.
  * `publishProjectionFreshness` writes the durable row from the comparison of the live cursor with the tail.
  */
@@ -18,6 +18,7 @@ import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import type { ToolResult } from '../../../src/format.js';
 import { EventStore } from '../../../src/events/store.js';
 import { handleView } from '../../../src/projections/views/composite.js';
+import { foldToTail } from '../../../src/projections/fold-at-tail.js';
 import { handleWorkflow } from '../../../src/workflow/composite.js';
 import { getOrCreateMaterializer, resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
@@ -65,14 +66,13 @@ async function seedWorkflow(): Promise<void> {
 }
 
 /**
- * Injects a stale fold. It warms a fold through the view handler.
- * Then it sets the high-water mark of the `workflow-state` fold to `cursor`, short of the durable tail.
+ * Injects a stale fold. It warms the `workflow-state` fold to the tail.
+ * Then it sets the high-water mark of that fold to `cursor`, short of the durable tail.
  */
 async function injectStaleFold(cursor: number): Promise<void> {
-  await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
   const materializer = getOrCreateMaterializer(stateDir);
-  const state = materializer.getState(STREAM, JUDGED_VIEW)
-    ?? materializer.getState(STREAM, 'workflow-status');
+  await foldToTail(store, materializer, STREAM, JUDGED_VIEW);
+  const state = materializer.getState(STREAM, JUDGED_VIEW);
   expect(state, 'fault injection needs a real materialized fold').toBeDefined();
   if (state) materializer.loadState(STREAM, JUDGED_VIEW, state.view, cursor);
 }
@@ -95,7 +95,7 @@ function errorCode(result: ToolResult): string | undefined {
 }
 
 /**
- * `CONSUMERS` lists the composite actions whose answer comes from a cached fold.
+ * `CONSUMERS` lists the composite actions that read one stored workflow. The workflow views are retired, so `inspect` is the one consumer.
  * Each action runs against a stale cursor and a durable degraded row.
  * A readiness verdict can be negative, but the action must not withhold it with `PROJECTION_DEGRADED`.
  */
@@ -104,22 +104,6 @@ describe('#1855 — every readiness and workflow consumer answers', () => {
     readonly label: string;
     readonly run: () => Promise<ToolResult>;
   }> = [
-    {
-      label: 'exarchos_view workflow_status',
-      run: () => handleView({ action: 'workflow_status', workflowId: STREAM }, ctx),
-    },
-    {
-      label: 'exarchos_view delegation_readiness (readiness)',
-      run: () => handleView({ action: 'delegation_readiness', workflowId: STREAM }, ctx),
-    },
-    {
-      label: 'exarchos_view synthesis_readiness (readiness)',
-      run: () => handleView({ action: 'synthesis_readiness', workflowId: STREAM }, ctx),
-    },
-    {
-      label: 'exarchos_view tasks',
-      run: () => handleView({ action: 'tasks', workflowId: STREAM }, ctx),
-    },
     {
       label: 'exarchos_view inspect',
       run: () => handleView({ action: 'inspect', featureId: STREAM }, ctx),
@@ -197,22 +181,8 @@ describe('#1855 — the reserved code still separates its neighbours', () => {
     expect(
       isSameCall(
         { tool: 'exarchos_view', params: { action: 'export', featureId: STREAM } },
-        { tool: 'exarchos_view', action: 'workflow_status' },
+        { tool: 'exarchos_view', action: 'inspect' },
       ),
     ).toBe(false);
-  });
-});
-
-describe('#1855 — a spent observation clears', () => {
-  /** A read that answers proves that the stream is servable, so the view handler clears the durable row. */
-  it('DegradedRow_SurvivingRead_IsClearedByTheViewChokepoint', async () => {
-    await seedWorkflow();
-    await injectStaleFold(1);
-    await publishLiveDegradation();
-    expect(await readProjectionDegradedState(store, STREAM)).toBeDefined();
-
-    const reread = await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
-    expect(reread.success).toBe(true);
-    expect(await readProjectionDegradedState(store, STREAM)).toBeUndefined();
   });
 });

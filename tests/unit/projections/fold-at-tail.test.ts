@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../src/events/store.js';
-import { foldPairToTail, foldToTail } from '../../../src/projections/fold-at-tail.js';
+import { foldToTail } from '../../../src/projections/fold-at-tail.js';
 import {
   PROJECTION_HEALTH_STREAM_ID,
   PROJECTION_DEGRADED_EVENT_TYPE,
@@ -29,9 +29,6 @@ import {
 } from '../../../src/projections/views/workflow-state-projection.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { seedPatch, seedTransition, seedWorkflowStart } from '../../helpers/seed-workflow.js';
-
-/** Only the cursor matters for the pair test, so the shape is deliberately loose. */
-type WorkflowStatusLike = Record<string, unknown>;
 
 /**
  * A store that appends one event before its query number `raceOnQuery`, as a concurrent writer does.
@@ -108,17 +105,6 @@ async function foldWorkflowStateThenAppend(appends: number): Promise<void> {
 }
 
 describe('#1855 — the wedge', () => {
-  /** The `workflow-state` fold is one event behind, and the `workflow_status` read does not use that fold. */
-  it('FoldAtTail_StaleSiblingFold_DoesNotRefuseAnUnrelatedViewRead', async () => {
-    await seedWorkflow();
-    await foldWorkflowStateThenAppend(1);
-
-    const result = await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
-
-    expect(result.error?.code, JSON.stringify(result.error)).not.toBe('PROJECTION_DEGRADED');
-    expect(result.success).toBe(true);
-  });
-
   /** An append lands before each attempt, so the lag never drains. Each read must still answer. */
   it('FoldAtTail_RepeatedReadsOnAnAppendingStream_AllSucceed', async () => {
     await seedWorkflow();
@@ -126,7 +112,7 @@ describe('#1855 — the wedge', () => {
 
     for (let attempt = 0; attempt < 3; attempt++) {
       await store.append(STREAM, { type: 'task.progressed', data: { attempt } });
-      const result = await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
+      const result = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
       expect(result.success, `attempt ${attempt}: ${JSON.stringify(result.error)}`).toBe(true);
     }
   });
@@ -143,7 +129,7 @@ describe('#1855 — the wedge', () => {
 
   /**
    * The durable marker holds numbers that do not match this store. It is an observation at one time.
-   * A read that proves its own coverage must not defer to the marker, and a view read clears it.
+   * A read that proves its own coverage must not defer to the marker.
    */
   it('FoldAtTail_FabricatedDegradedMarker_DoesNotWedgeAHealthyStream', async () => {
     await seedWorkflow();
@@ -163,10 +149,6 @@ describe('#1855 — the wedge', () => {
 
     const inspected = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
     expect(inspected.success, JSON.stringify(inspected.error)).toBe(true);
-
-    const view = await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
-    expect(view.success).toBe(true);
-    expect(await readProjectionDegradedState(store, STREAM)).toBeUndefined();
   });
 });
 
@@ -258,34 +240,6 @@ describe('#1855 — a read never answers from a fold behind the tail', () => {
 
       expect(await racing.tailSequence(STREAM)).toBeGreaterThan(pinned);
       expect(folded.sequence).toBe(pinned);
-    } finally {
-      racing.close();
-    }
-  });
-
-  /**
-   * Two separate folds pin two tails, so a combined read can describe a state that the stream never had.
-   * The attribution and correlation views combine two folds in this way.
-   * The store appends an event between the two folds, and both views must stay at the one pinned sequence.
-   */
-  it('FoldPairToTail_TwoViews_ShareOneSequence', async () => {
-    await seedWorkflow();
-    const materializer = getOrCreateMaterializer(stateDir);
-
-    const racing = new RacingEventStore(stateDir, 2, STREAM);
-    await racing.initialize();
-    try {
-      const pair = await foldPairToTail<WorkflowStateView, WorkflowStatusLike>(
-        racing,
-        materializer,
-        STREAM,
-        WORKFLOW_STATE_VIEW,
-        'workflow-status',
-      );
-
-      expect(await racing.tailSequence(STREAM)).toBeGreaterThan(pair.sequence);
-      expect(materializer.getState(STREAM, WORKFLOW_STATE_VIEW)?.highWaterMark).toBe(pair.sequence);
-      expect(materializer.getState(STREAM, 'workflow-status')?.highWaterMark).toBe(pair.sequence);
     } finally {
       racing.close();
     }

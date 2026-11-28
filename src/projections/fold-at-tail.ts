@@ -80,24 +80,6 @@ export async function foldToTail<T>(
   );
 }
 
-/**
- * Folds two views of one stream against one pinned tail.
- * Two separate {@link foldToTail} calls pin two tails, so a combined read can describe a state that the stream never had.
- * The function takes two type parameters and not a list, so each view keeps its own state type without a cast.
- */
-export async function foldPairToTail<A, B>(
-  store: EventStore,
-  materializer: ViewMaterializer,
-  streamId: string,
-  firstView: string,
-  secondView: string,
-): Promise<{ first: A; second: B; sequence: number }> {
-  const eventTail = await pinTail(store, streamId);
-  const first = await foldAtPinnedTail<A>(store, materializer, streamId, firstView, eventTail);
-  const second = await foldAtPinnedTail<B>(store, materializer, streamId, secondView, eventTail);
-  return { first: first.view, second: second.view, sequence: eventTail };
-}
-
 /** The tail every fold in one read is measured against. */
 async function pinTail(store: EventStore, streamId: string): Promise<number> {
   return isInternalSentinelStream(streamId) ? 0 : store.tailSequence(streamId);
