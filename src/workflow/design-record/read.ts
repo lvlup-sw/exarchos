@@ -12,7 +12,6 @@ import {
   type RequirementDefinition,
   type SourceSpan,
 } from './schema.js';
-import { validateDesignRecord, type PlanFinding } from './validate.js';
 
 export interface DesignRecordLimits {
   readonly maxBytes?: number;
@@ -188,20 +187,6 @@ export function readDesignRecord(bytes: Uint8Array, reference: string, limits: D
   } catch (error) {
     return { kind: 'invalid', reference, message: error instanceof Error ? error.message : 'Cannot read design record' };
   }
-}
-
-type ValidatedDesignRecordReadResult =
-  | Exclude<DesignRecordReadResult, { kind: 'invalid' }>
-  | (Extract<DesignRecordReadResult, { kind: 'invalid' }> & { readonly findings?: readonly PlanFinding[] });
-
-/** Classify captured bytes and reject a typed record with any whole-plan finding. */
-export function readValidatedDesignRecord(bytes: Uint8Array, reference: string): ValidatedDesignRecordReadResult {
-  const record = readDesignRecord(bytes, reference);
-  if (record.kind !== 'typed') return record;
-  const { findings } = validateDesignRecord(record.snapshot);
-  if (findings.length === 0) return record;
-  const message = findings.map((finding) => `${finding.code}: ${finding.message}`).join('\n');
-  return { kind: 'invalid', reference, message, findings };
 }
 
 /** Read at most the byte limit plus one from a lexically contained reference. */

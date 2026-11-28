@@ -1,13 +1,13 @@
 /**
  * The plan-revision count of a workflow, read from its event rows.
  *
- * The `revisions-exhausted` guard, its admission fact and the `prepare_review` cap all read this
- * count. Thus they read one number from the same rows, and they cannot disagree. The guard and the
- * admission fact read the log that the transition handler loads into `state._events`. The
- * `prepare_review` handler reads the same rows from the event store.
+ * The `revisions-exhausted` guard and its admission fact both read this count. Thus they read one
+ * number from the same rows, and they cannot disagree. Both read the log that the transition
+ * handler loads into `state._events`. Dispatch rows come from the retired `prepare_review` action
+ * in old logs.
  */
 
-/** The event that `prepare_review` appends for each plan-review dispatch. */
+/** The event that the retired `prepare_review` action appended for each plan-review dispatch. */
 const PLAN_REVIEW_DISPATCHED_EVENT = 'workflow.plan-review-dispatched';
 
 /** The event-store type of the counted revise edge of the overhaul track. */
@@ -19,15 +19,6 @@ const PLAN_REVISION_STORED_EVENT = 'workflow.plan-revision';
  */
 const PLAN_REVISION_EVENT_TYPES: ReadonlySet<string> = new Set([
   'plan-revision',
-  PLAN_REVISION_STORED_EVENT,
-]);
-
-/**
- * The event-store types that `tallyPlanRevisions` counts. A reader of the event store queries
- * only these types, because the tally ignores all other rows.
- */
-export const PLAN_REVISION_COUNTED_STORE_TYPES: readonly string[] = Object.freeze([
-  PLAN_REVIEW_DISPATCHED_EVENT,
   PLAN_REVISION_STORED_EVENT,
 ]);
 
@@ -72,14 +63,4 @@ export function tallyPlanRevisions(events: readonly unknown[]): PlanRevisionTall
 /** True when the consumed plan revisions reach the cap. The `revisions-exhausted` guard reads it. */
 export function planRevisionCapReached(revisions: number, cap: number): boolean {
   return revisions >= cap;
-}
-
-/**
- * True when one more plan-review dispatch takes the plan revisions past the cap. `prepare_review`
- * refuses that dispatch. An overhaul revise edge counts its revision before the re-review, so that
- * re-review consumes no second revision and stays admitted at the cap. When this function refuses
- * a dispatch, `planRevisionCapReached` is also true, so the guard opens `blocked`.
- */
-export function planReviewDispatchExceedsCap(tally: PlanRevisionTally, cap: number): boolean {
-  return revisionsFrom(tally.dispatches + 1, tally.edgeRevisions) > cap;
 }

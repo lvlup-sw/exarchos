@@ -1,29 +1,12 @@
 /**
- * Shared rejection messages for the prune staleness knobs that are removed.
- * The `prune_stale_workflows` action and the `.exarchos.yml` `prune:` block both reject them.
+ * Rejection messages for the prune staleness knobs that are removed.
+ * The `.exarchos.yml` `prune:` block rejects them.
  * Per-phase staleness lives only in the `staleness` blocks of `topology.yaml`.
  *
  * A caller that passes a removed knob gets an actionable error that names `topology.yaml`.
- * Both schemas use `.passthrough().superRefine(...)`, so the removed key stays visible to the refinement.
- * This module has no imports, so `lifecycle-ops.ts` and `yaml-schema.ts` can import it without a cycle.
+ * The schema uses `.passthrough().superRefine(...)`, so the removed key stays visible to the refinement.
+ * This module has no imports, so `yaml-schema.ts` can import it without a cycle.
  */
-
-/** Removed knob(s) on the `prune_stale_workflows` action schema. */
-export const REMOVED_PRUNE_ACTION_KNOBS: ReadonlySet<string> = new Set([
-  'thresholdMinutes',
-]);
-
-/** Surviving key(s) on the `prune_stale_workflows` action schema. */
-export const PRUNE_ACTION_KNOWN_KEYS: ReadonlySet<string> = new Set([
-  'dryRun',
-  'force',
-  'includeOneShot',
-  /**
-   * Test-only clock override (an ISO string) that the handler reads.
-   * It is not in the schema shape, so it has no CLI flag. It is a known key, so the refinement lets it reach the handler.
-   */
-  'now',
-]);
 
 /** Removed knob(s) on the `.exarchos.yml` `prune:` config block. */
 export const REMOVED_PRUNE_CONFIG_KNOBS: ReadonlySet<string> = new Set([

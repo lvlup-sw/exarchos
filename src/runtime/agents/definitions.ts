@@ -368,36 +368,6 @@ export function renderImplementerPrompt(
   return prompt;
 }
 
-/**
- * The placeholder for the verification note in
- * {@link IMPLEMENTER_PROMPT_TEMPLATE}. The template leaves the dispatch
- * placeholders, such as `{{taskDescription}}`, unfilled.
- */
-export const VERIFICATION_NOTE_PLACEHOLDER = '{{verificationNote}}';
-
-/**
- * The shared implementer prompt, with {@link VERIFICATION_NOTE_PLACEHOLDER} in
- * place of the verification note. Most of the prompt is the same for each
- * task. Thus `prepare_delegation` returns this template once for each response,
- * and only a note for each task.
- */
-export const IMPLEMENTER_PROMPT_TEMPLATE = `${IMPLEMENTER_PROMPT_HEAD}${VERIFICATION_NOTE_PLACEHOLDER}${IMPLEMENTER_PROMPT_TAIL}`;
-
-/**
- * Build the full implementer prompt of a task from
- * {@link IMPLEMENTER_PROMPT_TEMPLATE} and its verification note. With the note
- * from `buildVerificationNote(ctx)`, the result equals
- * `renderImplementerPrompt(ctx)` only when `ctx` has no `taskDescription`,
- * `requirements` or `filePaths`. This function leaves those placeholders
- * unfilled.
- */
-export function reconstructImplementerPrompt(delta: { readonly verificationNote: string }): string {
-  return IMPLEMENTER_PROMPT_TEMPLATE.replaceAll(
-    VERIFICATION_NOTE_PLACEHOLDER,
-    delta.verificationNote,
-  );
-}
-
 export const IMPLEMENTER: AgentSpec = {
   id: 'implementer',
   posture: 'task-isolated',

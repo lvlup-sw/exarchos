@@ -1,8 +1,8 @@
 /**
- * Phase contract types and Zod schema. The `staleness` block of a phase in
- * `topology.yaml` tells the pruner how to judge workflow staleness for that
- * phase. The pruner reads typed `PhaseContract` objects through
- * `topology/loader.ts`, and the load rejects a malformed contract.
+ * Phase contract Zod schema. The `staleness` block of a phase in `topology.yaml`
+ * states how to judge workflow staleness for that phase. The retired pruner was
+ * its reader. `topology/loader.ts` parses the file, and the load rejects a
+ * malformed contract.
  *
  * `signals` are named indicators that the scorer reduces. `freshnessRequires`
  * selects the reduction:
@@ -12,15 +12,13 @@
 import { z } from 'zod';
 
 /**
- * Known staleness-signal names, the same signals that
- * `prune-stale-workflows.ts` derives:
+ * Known staleness-signal names, the signals that the retired pruner derived:
  *
  *   - `lastActivity`     ← `_checkpoint.lastActivityTimestamp`
  *   - `phaseTransition`  ← latest `workflow.transition` event timestamp
  *   - `branchActivity`   ← latest commit on the workflow's tracked branch
  *
- * A new signal name needs a change here and in the scorer in
- * `pruner/score.ts`. The load rejects an unknown name.
+ * The load rejects an unknown name.
  */
 export const StalenessSignalNames = [
   'lastActivity',
@@ -74,8 +72,6 @@ export const PhaseContractSchema = z
       seen.add(signal.name);
     });
   });
-
-export type PhaseContract = z.infer<typeof PhaseContractSchema>;
 
 /**
  * A phase entry in the topology. The schema accepts a missing `staleness`, and
