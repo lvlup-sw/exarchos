@@ -349,12 +349,14 @@ describe('RetirementSafety_LiveDisposition (P07-05 exit-proof d)', () => {
     expect(d?.productionReferences).not.toContain('verbs/tasks/finalize-oneshot.ts');
   });
 
-  /** The importer is the transition handler, which drives the legacy executor. */
+  /** The importers include the workflow-state fold and the state store. The deleted transition handler is not one of them. */
   it('the legacy HSM registry is blocked-by-cutover-gate and still has live importers', () => {
     const d = byId.get('legacy-hsm-registry');
     expect(d?.disposition).toBe('blocked-by-cutover-gate');
     expect((d?.productionReferences.length ?? 0)).toBeGreaterThan(0);
-    expect(d?.productionReferences).toContain('workflow/handlers/transition.ts');
+    expect(d?.productionReferences).toContain('projections/views/workflow-state-projection.ts');
+    expect(d?.productionReferences).toContain('workflow/state-store.ts');
+    expect(d?.productionReferences).not.toContain('workflow/handlers/transition.ts');
   });
 
   it('the obsolete predicates are blocked-by-cutover-gate (embedded in the live guards.ts)', () => {
