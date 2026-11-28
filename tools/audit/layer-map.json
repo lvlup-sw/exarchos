@@ -4,8 +4,8 @@
   "source": "src",
   "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   "counts": {
-    "directories": 25,
-    "mapped": 23,
+    "directories": 24,
+    "mapped": 22,
     "exceptions": 2,
     "targets": 12,
     "publishedLayers": 9
@@ -202,12 +202,6 @@
       "disposition": "exception",
       "destination": "(unresolved \u2014 task 020)",
       "reason": "atomic-write, paths, process, task-id: genuinely cross-cutting with consumers in five layers. Splitting it is a task 020 decision, not a naming one; recorded unresolved rather than forced."
-    },
-    "vcs": {
-      "disposition": "mapped",
-      "target": "adapters",
-      "layer": "L8",
-      "reason": "The VCS mutation owner adapts local git writes, and the PR template parser reads PR text. Same shape as L8."
     },
     "verbs": {
       "disposition": "mapped",
