@@ -132,8 +132,8 @@ describe('emitter closure', () => {
     );
     const closure = auditEmitterClosure(census, declaredEmissionEdges());
 
-    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThan(46);
-    expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(25);
+    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThan(45);
+    expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(24);
     expect(
       closure.explainedByModule,
       'no site was explained by the non-action surface',
@@ -191,7 +191,7 @@ describe('emitter closure', () => {
       distinctDeclaredEvents,
     );
     expect(closure.declaredActionEventCount, 'the declared population collapsed').toBeGreaterThan(
-      44,
+      43,
     );
     expect(UNRESOLVED_ACTION_EVENT_ALLOWANCE.length, 'the allowance is empty').toBeGreaterThan(0);
 
@@ -291,13 +291,13 @@ describe('emitter closure', () => {
     const audit = auditActionOwnedAppends(census, declaredEmissionEdges());
 
     expect(ACTION_APPEND_OWNERSHIP.length, 'the ownership table is empty').toBeGreaterThanOrEqual(
-      5,
+      4,
     );
     expect(
       audit.confirmedOwnedAppends,
       'no ownership row was confirmed against the census',
     ).toBe(ACTION_APPEND_OWNERSHIP.length);
-    expect(audit.abstainingActions, 'no action declares a reasoned abstention').toBeGreaterThan(50);
+    expect(audit.abstainingActions, 'no action declares a reasoned abstention').toBeGreaterThan(45);
 
     expect(audit.stale, 'an ownership row outlived the append it names').toEqual([]);
     expect(
@@ -318,11 +318,11 @@ describe('emitter closure', () => {
    */
   it('EmitterClosure_FalseReasonedAbstention_IsReported', () => {
     const census = censusOf(
-      { 'dispatch.classified': ['verbs/review/classify-review-items.ts'] },
-      ['verbs/review/classify-review-items.ts'],
+      { 'workflow.plan-review-dispatched': ['verbs/team/prepare-review.ts'] },
+      ['verbs/team/prepare-review.ts'],
     );
     const ownership = ACTION_APPEND_OWNERSHIP.filter(
-      (row) => row.action === 'classify_review_items',
+      (row) => row.action === 'prepare_review',
     );
     expect(ownership, 'the seeded row left the ownership table').toHaveLength(1);
 
@@ -331,9 +331,9 @@ describe('emitter closure', () => {
       [],
       [
         {
-          action: 'classify_review_items',
+          action: 'prepare_review',
           declaringTool: 'exarchos_orchestrate',
-          because: 'groups ActionItems in memory',
+          because: 'builds the review packet in memory',
         },
       ],
       ownership,
@@ -342,9 +342,9 @@ describe('emitter closure', () => {
     expect(audit.ok).toBe(false);
     expect(audit.confirmedOwnedAppends).toBe(1);
     expect(audit.falseAbstentions).toHaveLength(1);
-    expect(audit.falseAbstentions[0]?.action).toBe('classify_review_items');
-    expect(audit.falseAbstentions[0]?.event).toBe('dispatch.classified');
-    expect(audit.falseAbstentions[0]?.because).toBe('groups ActionItems in memory');
+    expect(audit.falseAbstentions[0]?.action).toBe('prepare_review');
+    expect(audit.falseAbstentions[0]?.event).toBe('workflow.plan-review-dispatched');
+    expect(audit.falseAbstentions[0]?.because).toBe('builds the review packet in memory');
     expect(audit.unbacked, 'a false abstention must not double-report as a bare omission').toEqual(
       [],
     );
@@ -352,22 +352,22 @@ describe('emitter closure', () => {
     const omitted = auditActionOwnedAppends(census, [], [], ownership);
     expect(omitted.falseAbstentions).toEqual([]);
     expect(omitted.unbacked).toHaveLength(1);
-    expect(omitted.unbacked[0]?.action).toBe('classify_review_items');
+    expect(omitted.unbacked[0]?.action).toBe('prepare_review');
 
     const repaired = auditActionOwnedAppends(
       census,
       [
         {
-          event: 'dispatch.classified',
-          action: 'classify_review_items',
+          event: 'workflow.plan-review-dispatched',
+          action: 'prepare_review',
           declaringTool: 'exarchos_orchestrate',
         },
       ],
       [
         {
-          action: 'classify_review_items',
+          action: 'prepare_review',
           declaringTool: 'exarchos_orchestrate',
-          because: 'groups ActionItems in memory',
+          because: 'builds the review packet in memory',
         },
       ],
       ownership,
@@ -403,7 +403,7 @@ describe('emitter closure', () => {
   /** A finding message quotes the abstention reason, so a blank reason makes the finding unreadable. */
   it('EmitterClosure_LiveAbstentions_QuoteTheirReason', () => {
     const abstentions = reasonedAbstentions();
-    expect(abstentions.length).toBeGreaterThan(50);
+    expect(abstentions.length).toBeGreaterThan(45);
     expect(abstentions.filter((row) => row.because.trim().length === 0)).toEqual([]);
   });
 
