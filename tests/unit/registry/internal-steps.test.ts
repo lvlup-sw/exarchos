@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { evaluateActionContractClosure } from '../../../src/contract/action-contract-closure.js';
 import { declaredEmissionEdges } from '../../../src/events/registration-validate.js';
 import {
   INTERNAL_STEPS,
@@ -15,6 +16,7 @@ import {
   buildRegistrationSchema,
   findInternalStep,
   findStepOrAction,
+  normalizeActionContract,
   withInternalSteps,
 } from '../../../src/registry.js';
 import { CRITIC_STAGE, TASK_COMPLETION, TASK_FIX } from '../../../src/runbooks/definitions.js';
@@ -109,4 +111,29 @@ describe('the internal step table', () => {
     const merged = withInternalSteps(TOOL_REGISTRY).find((tool) => tool.name === INTERNAL_STEP_TOOL);
     expect(merged?.actions.length).toBe(orchestrateActions().length + INTERNAL_STEPS.length);
   });
+
+  /**
+   * Settle admission still evaluates the contract of each step, so each step contract stays closed.
+   * Every dimension is present or carries a reason, and every event and capability that it names is live.
+   * The live closure walks only the registry, so this case covers the steps. A step that names an unknown event fails.
+   */
+  it('InternalSteps_EachStepContract_IsClosed', () => {
+    const subjects = INTERNAL_STEPS.map((step) => ({
+      actionId: `${INTERNAL_STEP_TOOL}.${step.name}`,
+      contract: normalizeActionContract(step.actionContract, { annotations: step.annotations }),
+    }));
+    const result = evaluateActionContractClosure({ subjects });
+    expect(result.subjectCount).toBe(SETTLE_STEPS.length);
+    expect(result.findings).toEqual([]);
+    expect(result.closed).toBe(true);
+
+    const [first, ...rest] = subjects;
+    const broken = { ...first!, contract: { ...(first!.contract as Record<string, unknown>), emissions: { kind: 'declared',
+      values: [{ event: 'no.such-event', condition: 'always', owner: 'orchestrate', role: 'primary' }] } } };
+    const refused = evaluateActionContractClosure({ subjects: [broken, ...rest] });
+    expect(refused.closed).toBe(false);
+    expect(refused.findings.map((f) => f.dimension)).toEqual(['emissions']);
+    expect(refused.findings[0]?.message).toContain('no.such-event');
+  });
 });
+
