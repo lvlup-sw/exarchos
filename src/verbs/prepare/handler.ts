@@ -531,37 +531,42 @@ function workflowStagesOf(
   return { ok: true, first, stages: path.stages };
 }
 
-/**
- * The stage path facts of a compile prepare on a recorded stream. Settle decides on the facts of the stream, so the path reads them too.
- * A plan fact that differs from the stream fact refuses, because settle then takes an edge off the pinned path.
- * A stream track fills a plan with no track. The stream policy `on-request` refuses, because no settlement writes the synthesis request.
- */
-function compileStageFactsOf(
-  rows: readonly WorkflowEvent[], workflowType: string, planFacts: Readonly<Record<string, FactScalar>>,
-): { readonly ok: true; readonly facts: Record<string, FactScalar> } | { readonly ok: false; readonly refusal: PrepareRefusal } {
+/** The stage path facts that a recorded stream holds, from its guard-input fold: the track, the oneshot policy and the synthesis request. */
+function streamStageFactsOf(rows: readonly WorkflowEvent[], workflowType: string): Record<string, FactScalar> | undefined {
   let fields: Readonly<Record<string, FactScalar>>;
   try {
     fields = projectStateToFacts({ ...foldGuardInput(rows) }).fields;
   } catch {
-    return { ok: false, refusal: unsoundRecord('The stream does not fold to the facts of the stage path.') };
+    return undefined;
   }
-  const stream: Record<string, FactScalar> = {};
-  if (typeof fields.track === 'string' && fields.track.length > 0) stream.track = fields.track;
-  if (workflowType === 'oneshot' && typeof fields['oneshot.synthesisPolicy'] === 'string') {
-    stream['oneshot.synthesisPolicy'] = fields['oneshot.synthesisPolicy'];
-  }
-  stream['synthesis.requested'] = fields['synthesis.requested'] === true;
+  return {
+    ...(typeof fields.track === 'string' && fields.track.length > 0 ? { track: fields.track } : {}),
+    ...(workflowType === 'oneshot' && typeof fields['oneshot.synthesisPolicy'] === 'string'
+      ? { 'oneshot.synthesisPolicy': fields['oneshot.synthesisPolicy'] } : {}),
+    'synthesis.requested': fields['synthesis.requested'] === true,
+  };
+}
+
+/**
+ * The refusal of a compile prepare on a recorded stream, or undefined. The stage path reads the plan facts only,
+ * because custody recomputes the path from the stored plan. Settle decides on the facts of the stream, so a plan fact
+ * that differs from the stream fact refuses. The workflow block gets the bootstrap check, with the stream track for a plan with no track.
+ * The stream policy `on-request` refuses, because no settlement writes the synthesis request.
+ */
+function compileStageFactsRefusal(
+  rows: readonly WorkflowEvent[], workflowType: string, definition: Parameters<typeof workflowBlockRefusal>[0],
+  workflow: Parameters<typeof workflowBlockRefusal>[1], refactor: Parameters<typeof workflowBlockRefusal>[3],
+): PrepareRefusal | undefined {
+  const stream = streamStageFactsOf(rows, workflowType);
+  if (stream === undefined) return unsoundRecord('The stream does not fold to the facts of the stage path.');
+  const planFacts = workflowPlanFactsOf(workflowType, workflow, refactor);
+  const block = workflowBlockRefusal(definition, workflow, planFacts.track ?? stream.track, refactor);
+  if (block !== undefined) return unsoundRecord(block);
   if (stream['oneshot.synthesisPolicy'] === 'on-request') {
-    return { ok: false, refusal: unsoundRecord("The stream holds the synthesis policy 'on-request'. No settlement writes the synthesis request, so prepare compiles only 'never' or 'always'.") };
+    return unsoundRecord("The stream holds the synthesis policy 'on-request'. No settlement writes the synthesis request, so prepare compiles only 'never' or 'always'.");
   }
-  const facts: Record<string, FactScalar> = { ...planFacts };
-  for (const [fact, value] of Object.entries(stream)) {
-    if (Object.hasOwn(planFacts, fact) && planFacts[fact] !== value) {
-      return { ok: false, refusal: unsoundRecord(`The stream fact '${fact}' differs from the workflow block of the plan.`) };
-    }
-    facts[fact] = value;
-  }
-  return { ok: true, facts };
+  const differing = Object.entries(stream).find(([fact, value]) => Object.hasOwn(planFacts, fact) && planFacts[fact] !== value);
+  return differing === undefined ? undefined : unsoundRecord(`The stream fact '${differing[0]}' differs from the workflow block of the plan.`);
 }
 
 function branchOf(state: Record<string, unknown>): unknown {
@@ -911,16 +916,11 @@ async function prepareFromSnapshot(
   let stepKind: LocatedStage['kind'];
   let stages: readonly LocatedStage[];
   if (compilerPolicy(compilerVersion).workflowStages) {
-    let facts = workflowPlanFactsOf(workflowType, snapshot?.workflow, approvedIntent?.refactor);
     if (planned === undefined) {
-      const compiled = compileStageFactsOf(events, workflowType, facts);
-      const blockRefusal = workflowBlockRefusal(registered.definition, snapshot?.workflow,
-        compiled.ok ? compiled.facts.track : facts.track, approvedIntent?.refactor);
-      if (blockRefusal !== undefined) return refused(unsoundRecord(blockRefusal));
-      if (!compiled.ok) return refused(compiled.refusal);
-      facts = compiled.facts;
+      const streamRefusal = compileStageFactsRefusal(events, workflowType, registered.definition, snapshot?.workflow, approvedIntent?.refactor);
+      if (streamRefusal !== undefined) return refused(streamRefusal);
     }
-    const selection = workflowStagesOf(registered.definition, workflowType, phase, facts);
+    const selection = workflowStagesOf(registered.definition, workflowType, phase, workflowPlanFactsOf(workflowType, snapshot?.workflow));
     if (!selection.ok) return refused(selection.refusal);
     stepId = selection.first.stepId;
     stepKind = selection.first.kind;

@@ -69,6 +69,8 @@ interface BuiltInCase {
   readonly name: string;
   readonly workflowType: string;
   readonly workflow?: Record<string, unknown>;
+  /** The refactor terms of the bootstrap intent. They supply the track when the plan has no workflow block. */
+  readonly refactor?: { readonly track: 'overhaul'; readonly scopeAssessment: string };
   readonly tasks: readonly string[];
   readonly entry: string;
   readonly stages: readonly string[];
@@ -86,7 +88,7 @@ function recordText(tasks: readonly string[], workflow?: Record<string, unknown>
 }
 
 /** Prepare one typed plan of a case with the default compiler, in a fresh repository and store. */
-async function preparedCase(workflowType: string, tasks: readonly string[], workflow?: Record<string, unknown>) {
+async function preparedCase(workflowType: string, tasks: readonly string[], workflow?: Record<string, unknown>, refactor?: BuiltInCase['refactor']) {
   const text = recordText(tasks, workflow);
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': CONFIG } });
   cleanup.push(() => rmrfAsync(repo.root));
@@ -95,6 +97,7 @@ async function preparedCase(workflowType: string, tasks: readonly string[], work
   cleanup.push(async () => { events.close(); await rmrfAsync(stateDir); });
   const stream = `two-call-${workflowType}`;
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType, baseRef: 'integration', designRef: 'design.md',
+    ...(refactor === undefined ? {} : { refactor }),
     approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
   const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
   return { repo, stateDir, events, stream, prepared };
@@ -204,6 +207,12 @@ const CASES: readonly BuiltInCase[] = [
     critic: 'overhaul-review', documents: [{ stageId: 'overhaul-update-docs', paths: ['docs/notes.md'] }],
     path: ['overhaul-delegate->overhaul-review', 'overhaul-review->overhaul-update-docs', 'overhaul-update-docs->synthesize', 'synthesize->completed'],
     facts: { 'validation.docsUpdated': true, 'synthesis.boundaryReached': true } },
+  { name: 'refactor overhaul from intent terms', workflowType: 'refactor', tasks: ['split', 'move'],
+    refactor: { track: 'overhaul', scopeAssessment: 'Three modules.' },
+    entry: 'overhaul-delegate', stages: ['task-batch:overhaul-delegate', 'critic:overhaul-review', 'document:overhaul-update-docs', 'boundary:synthesize'],
+    critic: 'overhaul-review', documents: [{ stageId: 'overhaul-update-docs', paths: ['docs/notes.md'] }],
+    path: ['overhaul-delegate->overhaul-review', 'overhaul-review->overhaul-update-docs', 'overhaul-update-docs->synthesize', 'synthesize->completed'],
+    facts: { track: 'overhaul', 'validation.docsUpdated': true, 'synthesis.boundaryReached': true } },
   { name: 'oneshot never', workflowType: 'oneshot', tasks: ['change'], workflow: { synthesisPolicy: 'never' },
     entry: 'implementing', stages: ['single-agent:implementing'], path: ['implementing->completed'], facts: { 'implementation.complete': true } },
   { name: 'oneshot always', workflowType: 'oneshot', tasks: ['change'], workflow: { synthesisPolicy: 'always' },
@@ -224,7 +233,7 @@ describe('the two-call built-in workflows', () => {
   /** Each case prepares at its first stage, then one settle of every claim walks the stage path to completed. */
   it.each(CASES)('TwoCallBuiltins_PrepareThenSettle_ReachesCompleted ($name)', async (entry) => {
     const calls = { prepare: 1, settle: 0 };
-    const prepared = await preparedCase(entry.workflowType, entry.tasks, entry.workflow);
+    const prepared = await preparedCase(entry.workflowType, entry.tasks, entry.workflow, entry.refactor);
     const { events, stream } = prepared;
     const capsule = await preparedCapsuleOf(prepared);
     expect(capsule.graph.stages?.map(stage => `${stage.kind}:${stage.stepId}`)).toEqual(entry.stages);
@@ -275,6 +284,12 @@ describe('the two-call built-in workflows', () => {
   /** A compile prepare whose stream facts agree with the plan compiles the stage path of the plan. */
   it('TwoCallBuiltins_CompileStreamFactsAgree_Compiles', async () => {
     const prepared = await compiledCase('oneshot', 'implementing', { synthesisPolicy: 'always' }, { 'oneshot.synthesisPolicy': 'always' });
+    expect(prepared.success, JSON.stringify(prepared)).toBe(true);
+  }, 120000);
+
+  /** A compile prepare of a debug plan with no workflow block takes the track of the stream for the workflow block check. */
+  it('TwoCallBuiltins_CompileStreamTrackWithNoWorkflowBlock_Compiles', async () => {
+    const prepared = await compiledCase('debug', 'debug-implement', {}, { track: 'thorough' });
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   }, 120000);
 
