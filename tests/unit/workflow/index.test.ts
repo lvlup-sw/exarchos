@@ -28,7 +28,7 @@ const {
   >(),
   mockHandleWorkflow: vi.fn().mockResolvedValue({
     success: true,
-    data: { featureId: 'test-feat', workflowType: 'feature', phase: 'plan', phaseAttemptId: 'attempt-1' },
+    data: { recorded: true, stream: 'meta/feedback', sequence: 1, message: 'test-feat', upstreamConfigured: false, configuredEndpoint: null, upstreamDelivered: false },
   }),
   mockHandleEvent: vi.fn().mockResolvedValue({ success: true, data: {} }),
   mockHandleOrchestrate: vi.fn().mockResolvedValue({ success: true, data: {} }),
@@ -251,11 +251,11 @@ describe('MCP Server Entry Point', () => {
     it('should route exarchos_workflow to handleWorkflow', async () => {
       await createServer('/tmp/test-state-dir', { grant: 'operator' });
       await toolRegistrations.get('exarchos_workflow')!.handler({
-        action: 'init', featureId: 'test-feat', workflowType: 'feature',
+        action: 'feedback', message: 'test-feat',
       });
 
       expect(mockHandleWorkflow).toHaveBeenCalledWith(
-        { action: 'init', featureId: 'test-feat', workflowType: 'feature' },
+        { action: 'feedback', message: 'test-feat' },
         expect.objectContaining({ stateDir: '/tmp/test-state-dir' }),
       );
     });
@@ -263,11 +263,11 @@ describe('MCP Server Entry Point', () => {
     it('should route exarchos_event to handleEvent', async () => {
       await createServer('/tmp/test-state-dir', { grant: 'operator' });
       await toolRegistrations.get('exarchos_event')!.handler({
-        action: 'append', stream: 'my-stream', event: { type: 'test' },
+        action: 'describe', eventTypes: ['task.completed'],
       });
 
       expect(mockHandleEvent).toHaveBeenCalledWith(
-        { action: 'append', stream: 'my-stream', event: { type: 'test' } },
+        { action: 'describe', eventTypes: ['task.completed'] },
         expect.objectContaining({ stateDir: '/tmp/test-state-dir' }),
       );
     });
@@ -298,8 +298,8 @@ describe('MCP Server Entry Point', () => {
 
     it('should wrap results with toEnvelope/toMcpResult', async () => {
       await createServer('/tmp/test-state-dir', { grant: 'operator' });
-      const result = await toolRegistrations.get('exarchos_workflow')!.handler({
-        action: 'init', featureId: 'test-feat', workflowType: 'feature',
+      const result = await toolRegistrations.get('exarchos_orchestrate')!.handler({
+        action: 'describe', actions: ['settle'],
       });
 
       const typedResult = result as { content: Array<{ type: string; text: string }>; isError: boolean };
@@ -312,19 +312,19 @@ describe('MCP Server Entry Point', () => {
     it('should set isError to true when handler returns success: false', async () => {
       mockHandleWorkflow.mockResolvedValueOnce({
         success: false,
-        error: { code: 'STATE_ALREADY_EXISTS', message: 'Already exists' },
+        error: { code: 'FEEDBACK_REFUSED', message: 'Refused' },
       });
 
       await createServer('/tmp/test-state-dir', { grant: 'operator' });
       const result = await toolRegistrations.get('exarchos_workflow')!.handler({
-        action: 'init', featureId: 'dup', workflowType: 'feature',
+        action: 'feedback', message: 'dup',
       });
 
       const typedResult = result as { content: Array<{ type: string; text: string }>; isError: boolean };
       expect(typedResult.isError).toBe(true);
       const parsed = JSON.parse(typedResult.content[0].text);
       expect(parsed.success).toBe(false);
-      expect(parsed.error.code).toBe('STATE_ALREADY_EXISTS');
+      expect(parsed.error.code).toBe('FEEDBACK_REFUSED');
     });
   });
 
@@ -344,7 +344,7 @@ describe('MCP Server Entry Point', () => {
         delete process.env.EXARCHOS_TELEMETRY;
         await createServer('/tmp/test-state-dir', { grant: 'operator' });
         await toolRegistrations.get('exarchos_workflow')!.handler({
-          action: 'init', featureId: 'test-feat', workflowType: 'feature',
+          action: 'feedback', message: 'test-feat',
         });
         expect(withTelemetry).toHaveBeenCalled();
       } finally {
