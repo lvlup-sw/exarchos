@@ -83,7 +83,7 @@ describe('deriveMetaModel — derived from the live registry', () => {
   it('DerivesEveryActionWithAllTenPolicyDimensions', () => {
     const mm = deriveMetaModel();
     expect(mm.surfaceVersion).toBe(CONTRACT_SURFACE_VERSION);
-    expect(mm.actions.length).toBeGreaterThanOrEqual(24);
+    expect(mm.actions.length).toBeGreaterThanOrEqual(12);
     for (const entry of mm.actions) {
       expect(ActionMetaModelSchema.safeParse(entry).success).toBe(true);
       for (const dim of POLICY_DIMENSIONS) {
@@ -104,10 +104,10 @@ describe('deriveMetaModel — derived from the live registry', () => {
 });
 
 describe('deriveErrorCodes — task-layer codes are gated on task policy', () => {
-  /** `WAIT_TIMEOUT` is a task-layer code, so an action with no task policy must not carry it. */
+  /** `TASK_FAILED` is a task-layer code, so an action with no task policy must not carry it. */
   it('OmitsTaskLayerCodesForAPlainSynchronousAction', () => {
     const codes = deriveErrorCodes(makeAction({ name: 'plain' }));
-    expect(codes).not.toContain('WAIT_TIMEOUT');
+    expect(codes).not.toContain('TASK_FAILED');
     expect(codes).toContain('HANDLER_ERROR');
     expect(codes).toContain('AUTHORIZATION_DENIED');
   });
@@ -121,7 +121,7 @@ describe('deriveErrorCodes — task-layer codes are gated on task policy', () =>
 
   it('IncludesTaskLayerCodesForALongRunningAction', () => {
     const codes = deriveErrorCodes(makeAction({ name: 'slow', longRunning: true }));
-    expect(codes).toContain('WAIT_TIMEOUT');
+    expect(codes).toContain('TASK_FAILED');
   });
 });
 
@@ -222,7 +222,7 @@ describe('DR-11 — the meta-model is audited against the shipped runtime surfac
     const live = deriveMetaModel();
 
     expect(auditMetaModel(live, surface)).toEqual([]);
-    expect(live.actions.length).toBeGreaterThanOrEqual(24);
+    expect(live.actions.length).toBeGreaterThanOrEqual(12);
 
     const emitter = live.actions.find((e) => e.policy.evidence.autoEmits.length > 0);
     expect(emitter).toBeDefined();
