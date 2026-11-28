@@ -90,12 +90,11 @@ const SKILLS_REQUIRING_VCS_PREAMBLE = [
   'shepherd',
   'cleanup',
   'dogfood',
-  'prune',
   'oneshot',
 ];
 
-/** Skills that read PR state. Each preamble states that the agent reads it with its own tools. Prune reads the open PRs of its candidates. */
-const SKILLS_READING_PR_STATE = ['synthesize', 'shepherd', 'cleanup', 'prune'];
+/** Skills that read PR state. Each preamble states that the agent reads it with its own tools. */
+const SKILLS_READING_PR_STATE = ['synthesize', 'shepherd', 'cleanup'];
 
 describe('skill-migration — harness-owned VCS writes and agent-owned VCS reads', () => {
   /** Only a Markdown table row can name `gh pr create`. */
@@ -293,7 +292,7 @@ describe('skill-migration — harness-owned VCS writes and agent-owned VCS reads
     }
 
     expect(resolved).toEqual(SKILLS_REQUIRING_VCS_PREAMBLE);
-    expect(resolved).toHaveLength(6);
+    expect(resolved).toHaveLength(5);
     expect(
       missing,
       `Skills missing VCS Provider preamble: ${missing.join(', ')}`,
@@ -309,7 +308,7 @@ describe('skill-migration — harness-owned VCS writes and agent-owned VCS reads
       return !preamble.includes(OWN_TOOLS_READ_SENTENCE) || !preamble.includes('with your own tools') || !preamble.includes('`gh`');
     });
 
-    expect(SKILLS_READING_PR_STATE).toHaveLength(4);
+    expect(SKILLS_READING_PR_STATE).toHaveLength(3);
     expect(missing, `Skills whose VCS preamble does not send PR reads to the agent tools: ${missing.join(', ')}`).toEqual([]);
   });
 

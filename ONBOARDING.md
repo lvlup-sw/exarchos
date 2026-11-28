@@ -38,10 +38,9 @@ Top MCP Servers:
 - [ ] serena — Semantic code navigation (symbol search, references). Plugin-based; remember to run `activate_project` before other Serena tools.
 
 ### Skills to Know About
-- [ ] /exarchos:rehydrate — Re-injects workflow state and behavioral guidance into context. The team's most-used command — run it after `/clear` or when resuming a workflow.
+- [ ] /exarchos:rehydrate — Reads the stored workflow and its capsule, and restores the working context. The team's most-used command — run it after `/clear` or when resuming a workflow.
 - [ ] /exarchos:ideate — Starts collaborative design exploration for a feature or problem. Where most new work begins.
 - [ ] /exarchos:shepherd — Drives PRs through CI and reviews to merge readiness.
-- [ ] /exarchos:checkpoint — Saves workflow state and prepares for session handoff (use before context exhaustion).
 - [ ] /exarchos:discover — Starts a research/investigation workflow producing document deliverables.
 - [ ] /goal — Sets the working goal for the session.
 
