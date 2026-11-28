@@ -81,10 +81,6 @@ vi.mock('../../../src/projections/views/composite.js', () => ({
   handleView: mockHandleView,
 }));
 
-vi.mock('../../../src/workflow/cleanup.js', () => ({
-  configureCleanupSnapshotStore: vi.fn(),
-}));
-
 vi.mock('../../../src/events/store.js', () => ({
   EventStore: vi.fn().mockImplementation(() => ({
     initialize: vi.fn().mockResolvedValue(undefined),
@@ -205,19 +201,16 @@ describe('MCP Server Entry Point', () => {
 
     /**
      * Slim registration is the default. The description lists the action names and points to the `describe` action.
-     * It does not inline signatures such as `init(...)`. `registry.test.ts` tests the full mode of `buildToolDescription`.
+     * It does not inline signatures such as `feedback(...)`. `registry.test.ts` tests the full mode of `buildToolDescription`.
      */
     it('should enumerate action names and point to describe (slim registration, DR-6/INV-5a)', async () => {
       await createServer('/tmp/test-state-dir');
 
       const workflow = toolRegistrations.get('exarchos_workflow')!;
       expect(workflow.description).toContain('Actions:');
-      expect(workflow.description).toContain('init');
-      expect(workflow.description).toContain('get');
-      expect(workflow.description).toContain('transition');
-      expect(workflow.description).toContain('cancel');
+      expect(workflow.description).toContain('feedback');
       expect(workflow.description).toContain('describe');
-      expect(workflow.description).not.toContain('init(');
+      expect(workflow.description).not.toContain('feedback(');
     });
 
     it('should register tools with schemas containing action field', async () => {

@@ -193,8 +193,8 @@ describe('createMcpServer', () => {
 
   /**
    * The readonly gate. When the caller holds `mcp:exarchos:readonly` and not `mcp:exarchos`,
-   * dispatch denies a mutating action with `CAPABILITY_DENIED`. A read action such as `get` can
-   * fail for a different reason, for example missing state, but never with that code.
+   * dispatch denies a mutating action with `CAPABILITY_DENIED`. A read action such as `describe` can
+   * fail for a different reason, but never with that code.
    */
   it('MCPDispatch_AllowsReadAction_UnderReadonly', async () => {
     const readonlyCtx: DispatchContext = {
@@ -204,7 +204,7 @@ describe('createMcpServer', () => {
 
     const result = await dispatch(
       'exarchos_workflow',
-      { action: 'get', featureId: 'foo' },
+      { action: 'describe', actions: ['feedback'] },
       readonlyCtx,
     );
 
@@ -212,7 +212,7 @@ describe('createMcpServer', () => {
   });
 
   /**
-   * `transition` is a mutating workflow action that `READ_ONLY_ACTIONS` omits. The error names
+   * `feedback` is a mutating workflow action that `READ_ONLY_ACTIONS` omits. The error names
    * the tool and the action, so the caller can match the rejection to one dispatch.
    */
   it('MCPDispatch_RejectsMutatingAction_UnderReadonly', async () => {
@@ -223,36 +223,14 @@ describe('createMcpServer', () => {
 
     const result = await dispatch(
       'exarchos_workflow',
-      { action: 'transition', featureId: 'foo', target: 'plan' },
+      { action: 'feedback', message: 'readonly' },
       readonlyCtx,
     );
 
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('CAPABILITY_DENIED');
     expect(result.error?.tool).toBe('exarchos_workflow');
-    expect(result.error?.action).toBe('transition');
-  });
-
-  it('MCPDispatch_RejectsAppend_UnderReadonly', async () => {
-    const readonlyCtx: DispatchContext = {
-      ...ctx,
-      capabilityResolver: createInMemoryResolver(['mcp:exarchos:readonly']),
-    };
-
-    const result = await dispatch(
-      'exarchos_event',
-      {
-        action: 'append',
-        stream: 'foo',
-        event: { type: 'test.event', data: {} },
-      },
-      readonlyCtx,
-    );
-
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('CAPABILITY_DENIED');
-    expect(result.error?.tool).toBe('exarchos_event');
-    expect(result.error?.action).toBe('append');
+    expect(result.error?.action).toBe('feedback');
   });
 
   it('MCPDispatch_RejectsSettle_UnderReadonly', async () => {
@@ -291,7 +269,7 @@ describe('createMcpServer', () => {
 
   /**
    * A caller with both `mcp:exarchos` and the readonly tier keeps full access.
-   * The mutating `transition` can fail for a different reason, but never with `CAPABILITY_DENIED`.
+   * The mutating `feedback` can fail for a different reason, but never with `CAPABILITY_DENIED`.
    */
   it('MCPDispatch_BothCaps_KeepsFullAccess', async () => {
     const fullCtx: DispatchContext = {
@@ -304,7 +282,7 @@ describe('createMcpServer', () => {
 
     const result = await dispatch(
       'exarchos_workflow',
-      { action: 'transition', featureId: 'foo', target: 'plan' },
+      { action: 'feedback', message: 'full access' },
       fullCtx,
     );
 
@@ -312,22 +290,12 @@ describe('createMcpServer', () => {
   });
 
   /**
-   * `reconcile` and `rehydrate` write to the event or state store, so the workflow allowlist omits them.
+   * `feedback` writes to the event store, so the workflow allowlist omits it.
    * `doctor` and `check_convergence` append an event on each call, so the orchestrate allowlist omits them.
    */
   it('READ_ONLY_ACTIONS_ExposesAllowlistShape', () => {
-    expect(READ_ONLY_ACTIONS.exarchos_workflow).toEqual(
-      expect.arrayContaining(['get', 'describe']),
-    );
-    expect(READ_ONLY_ACTIONS.exarchos_workflow).not.toEqual(
-      expect.arrayContaining(['reconcile']),
-    );
-    expect(READ_ONLY_ACTIONS.exarchos_workflow).not.toEqual(
-      expect.arrayContaining(['rehydrate']),
-    );
-    expect(READ_ONLY_ACTIONS.exarchos_event).toEqual(
-      expect.arrayContaining(['query', 'describe']),
-    );
+    expect(READ_ONLY_ACTIONS.exarchos_workflow).toEqual(['describe']);
+    expect(READ_ONLY_ACTIONS.exarchos_event).toEqual(['describe']);
     expect(READ_ONLY_ACTIONS.exarchos_view).toBe('*');
     const orch = READ_ONLY_ACTIONS.exarchos_orchestrate as readonly string[];
     expect(orch).toEqual(

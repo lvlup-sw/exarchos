@@ -266,12 +266,9 @@ function ensureContractViolatedResult(
  * is read-only.
  */
 export const READ_ONLY_ACTIONS = {
-  /**
-   * `reconcile` and `rehydrate` are absent, because both write to the event or state store.
-   * A read-only viewer reads state through `get`.
-   */
-  exarchos_workflow: ['get', 'describe'],
-  exarchos_event: ['query', 'describe'],
+  /** `feedback` is absent, because it appends a row. A read-only viewer reads a workflow through `exarchos_view` `inspect`. */
+  exarchos_workflow: ['describe'],
+  exarchos_event: ['describe'],
   /**
    * Most actions that append events or change state are absent. `doctor` is absent, because its
    * handler appends an event on each call.

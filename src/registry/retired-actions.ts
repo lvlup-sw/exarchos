@@ -46,15 +46,20 @@ const SUCCESSOR_MESSAGES: Readonly<Partial<Record<RetiredActionSuccessor, string
     'Exarchos retires this action as a command. Settle judges the claims of a batch, runs their steps and records each outcome. Submit the claims with exarchos settle.',
   'exarchos describe':
     'Exarchos retires this action as a command. Read the stored state of a workflow with exarchos describe.',
+  'exarchos export':
+    'Exarchos retires this action as a command. Read the stored events of a workflow with exarchos export.',
   harness:
     'Exarchos retires this action as a command. The harness owns this work and does it with its own tools.',
 });
 
-/** The frozen rows of `actions`, each with the code ACTION_RETIRED, the successor and the message of that successor. */
-function retiredTo(successor: RetiredActionSuccessor, actions: readonly string[]): readonly RetiredAction[] {
+/**
+ * The frozen rows of `actions` of `tool`, each with the code ACTION_RETIRED, the successor and the message of that successor.
+ * The default tool is `exarchos_orchestrate`.
+ */
+function retiredTo(successor: RetiredActionSuccessor, actions: readonly string[], tool = 'exarchos_orchestrate'): readonly RetiredAction[] {
   const message = SUCCESSOR_MESSAGES[successor];
   if (message === undefined) throw new Error(`the successor '${successor}' has no message`);
-  return actions.map((action) => Object.freeze({ tool: 'exarchos_orchestrate', action, code: ACTION_RETIRED, message, successor }));
+  return actions.map((action) => Object.freeze({ tool, action, code: ACTION_RETIRED, message, successor }));
 }
 
 /** The checks that settle runs as internal steps of its segments. */
@@ -143,6 +148,24 @@ const SKILL_TEXT_HELPERS: readonly string[] = [
 /** The actions whose work the harness owns: its agent definitions, pull request stacks and the removal of abandoned workflows. */
 const HARNESS_OWNED: readonly string[] = ['agent_spec', 'stack_place', 'prune_stale_workflows'];
 
+/** The workflow actions whose start and plan facts the typed plan of prepare carries. A new workflow starts only through prepare. */
+const WORKFLOW_PREPARE_COMPILED: readonly string[] = ['init', 'update'];
+
+/** The workflow action whose phase move a settlement makes. No operator call moves the phase. */
+const WORKFLOW_SETTLE_JUDGED: readonly string[] = ['transition'];
+
+/** The workflow actions that only read the stored workflow. */
+const WORKFLOW_DESCRIBE_READS: readonly string[] = ['get', 'rehydrate', 'reconcile'];
+
+/** The workflow actions whose work the harness owns: an abandoned workflow is an inert stream, and the harness owns session resume. */
+const WORKFLOW_HARNESS_OWNED: readonly string[] = ['cancel', 'cleanup', 'checkpoint'];
+
+/** The generic event writers. Settle records each outcome, and no caller appends a guard fact. */
+const EVENT_SETTLE_JUDGED: readonly string[] = ['append', 'batch_append'];
+
+/** The generic event read. The stored events stay readable as data through export. */
+const EVENT_EXPORT_READS: readonly string[] = ['query'];
+
 /** The one closed code of a retired write that the harness now owns. Provider writes, worktree provisioning and local merges share it. */
 const PROVIDER_WRITE_RETIRED = 'PROVIDER_WRITE_RETIRED';
 
@@ -227,6 +250,12 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
   ...retiredTo('exarchos describe', DESCRIBE_READS),
   ...retiredTo('skill text', SKILL_TEXT_HELPERS),
   ...retiredTo('harness', HARNESS_OWNED),
+  ...retiredTo('exarchos prepare', WORKFLOW_PREPARE_COMPILED, 'exarchos_workflow'),
+  ...retiredTo('exarchos settle', WORKFLOW_SETTLE_JUDGED, 'exarchos_workflow'),
+  ...retiredTo('exarchos describe', WORKFLOW_DESCRIBE_READS, 'exarchos_workflow'),
+  ...retiredTo('harness', WORKFLOW_HARNESS_OWNED, 'exarchos_workflow'),
+  ...retiredTo('exarchos settle', EVENT_SETTLE_JUDGED, 'exarchos_event'),
+  ...retiredTo('exarchos export', EVENT_EXPORT_READS, 'exarchos_event'),
 ]);
 
 /** The row that a call of `tool` with `args` names, or undefined when `args` names no retired action. */

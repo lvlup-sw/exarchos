@@ -2111,7 +2111,7 @@ async function levelMovedPhase(stateDir: string, streamId: string, receipt: Sett
   orchestrateLogger.warn({ streamId, phase: move.to, level }, 'settle: the state document did not follow the phase move');
   return [
     `${PHASE_LEVEL_FAILED}: the stream moved the phase to '${move.to}', and the state document did not follow after ` +
-      `${level.attempts} attempt(s): ${level.error}. Call transition to '${move.to}' to level the document.`,
+      `${level.attempts} attempt(s): ${level.error}. The rows are authoritative, and exarchos describe reads the phase from them.`,
   ];
 }
 
