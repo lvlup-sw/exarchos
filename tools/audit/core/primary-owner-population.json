@@ -6,7 +6,7 @@
     "distinctEventsWithEdges": 28,
     "distinctOwners": 3,
     "registeredEvents": 186,
-    "moduleEmitterRows": 21
+    "moduleEmitterRows": 22
   },
   "keys": {
     "per-event-type/primary-edges": {
@@ -451,6 +451,12 @@
       "event": "projection.recovered",
       "module": "projections/freshness.ts",
       "trigger": "read-path-publisher",
+      "alsoDeclaredByAnAction": false
+    },
+    {
+      "event": "quality.hint.generated",
+      "module": "projections/telemetry/middleware.ts",
+      "trigger": "dispatch-wrapper",
       "alsoDeclaredByAnAction": false
     },
     {
