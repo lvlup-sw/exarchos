@@ -48,17 +48,20 @@ interface BenchCase {
   readonly input?: (fixture: string) => string;
 }
 
-/** `wf status` on a missing feature with telemetry off. A missing feature makes it exit 2. */
+/**
+ * `exarchos describe` on a missing feature with telemetry off. The read is cold-probe safe, so it
+ * exits 0 and reports that the workflow does not exist.
+ */
 const STATUS_TELEMETRY_OFF: BenchCase = {
-  name: 'status, telemetry off',
-  args: ['wf', 'status', '-f', 'cold-start-bench-nonexistent', '--json'],
+  name: 'describe, telemetry off',
+  args: ['describe', '-f', 'cold-start-bench-nonexistent', '--json'],
   telemetry: false,
-  expectedExit: 2,
+  expectedExit: 0,
   p95BudgetMs: 620,
 };
 
 /** The same command with telemetry on, the production default. */
-const STATUS_TELEMETRY_ON: BenchCase = { ...STATUS_TELEMETRY_OFF, name: 'status, telemetry on', telemetry: true, p95BudgetMs: 850 };
+const STATUS_TELEMETRY_ON: BenchCase = { ...STATUS_TELEMETRY_OFF, name: 'describe, telemetry on', telemetry: true, p95BudgetMs: 850 };
 
 /** The `--version` fast path. */
 const VERSION_FLAG: BenchCase = {
