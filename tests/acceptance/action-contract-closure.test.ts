@@ -4,7 +4,6 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { z } from 'zod';
 import {
-  actionContractRequiresIsNone,
   classifyActionContractExecute,
   liveActionContractSubject,
   type ActionContractExecuteKind,
@@ -44,7 +43,7 @@ import { LOCAL_MUTATION } from '../../src/registry/annotations.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { POLICY_CAPABILITY } from '../../src/workflow/admission/policy-authority.js';
 import { ADMISSION_EVENT_TYPES } from '../../src/workflow/admission/types.js';
-import { handleInit } from '../../src/workflow/handlers/init.js';
+import { seedWorkflowStart } from '../helpers/seed-workflow.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) => {
@@ -108,8 +107,7 @@ function memoryEventStore(): EventStore {
   } as unknown as EventStore;
 }
 
-const GET_ACTION_ID = 'exarchos_workflow.get';
-const TRANSITION_ACTION_ID = 'exarchos_workflow.transition';
+const INSPECT_ACTION_ID = 'exarchos_view.inspect';
 const SHA256 = 'a'.repeat(64);
 const AT = '2026-08-22T00:00:00.000Z';
 const PROBE_TOOL = 'exarchos_ensure_probe';
@@ -217,7 +215,7 @@ function registerEnsureProbe(input: {
   setProbeActionHandler(PROBE_TOOL, input.action, input.handler);
 }
 
-describe('action-contract advertise / execute / ensure / HSM closure', () => {
+describe('action-contract advertise / execute / ensure closure', () => {
   let tmpDir: string;
   let eventStore: EventStore;
 
@@ -249,25 +247,10 @@ describe('action-contract advertise / execute / ensure / HSM closure', () => {
     };
   }
 
-  async function readState(featureId: string): Promise<Record<string, unknown>> {
-    const statePath = path.join(tmpDir, `${featureId}.state.json`);
-    return JSON.parse(await fs.readFile(statePath, 'utf8')) as Record<string, unknown>;
-  }
-
   async function initFeature(featureId: string): Promise<string | undefined> {
-    const result = await handleInit(
-      { featureId, workflowType: 'feature' },
-      tmpDir,
-      eventStore,
-    );
-    expect(result.success, result.error?.message).toBe(true);
-    const state = await readState(featureId);
-    delete state._esVersion;
-    await fs.writeFile(
-      path.join(tmpDir, `${featureId}.state.json`),
-      JSON.stringify(state, null, 2),
-    );
-    return typeof state.phaseAttemptId === 'string' ? state.phaseAttemptId : undefined;
+    const started = await seedWorkflowStart(eventStore, featureId, { workflowType: 'feature', stateDir: tmpDir });
+    const phaseAttemptId = started.data?.phaseAttemptId;
+    return typeof phaseAttemptId === 'string' ? phaseAttemptId : undefined;
   }
 
   async function appendGateEvidence(
@@ -287,7 +270,7 @@ describe('action-contract advertise / execute / ensure / HSM closure', () => {
   it('ActionContract_Advertised_DispatchesOnUnchangedTrustedState', async () => {
     const featureId = 'feat-advertised-unchanged';
     await initFeature(featureId);
-    expect(liveActionContractSubject(GET_ACTION_ID)).toBeDefined();
+    expect(liveActionContractSubject(INSPECT_ACTION_ID)).toBeDefined();
 
     const advertised = computeRegistryAdvertisements({
       phase: 'plan',
@@ -297,14 +280,14 @@ describe('action-contract advertise / execute / ensure / HSM closure', () => {
         evidence: [],
         authorization: advertiseAuth(allowingCapabilities()),
         hsmFacts: { phase: 'plan' },
-        actionIds: [GET_ACTION_ID],
+        actionIds: [INSPECT_ACTION_ID],
       },
     });
-    expect(advertised.map((item) => item.actionId)).toContain(GET_ACTION_ID);
+    expect(advertised.map((item) => item.actionId)).toContain(INSPECT_ACTION_ID);
 
     const result = await dispatch(
-      'exarchos_workflow',
-      { action: 'get', featureId },
+      'exarchos_view',
+      { action: 'inspect', featureId },
       ctx(),
     );
     expect(executeKind(result)).not.toBe('admission-denied');
@@ -401,36 +384,5 @@ describe('action-contract advertise / execute / ensure / HSM closure', () => {
     expect(observation.missing).toEqual([
       { source: 'event-append', when: 'success', event: 'workflow.started' },
     ]);
-  });
-
-  it('ActionContract_Hsm_RemainsAuthoritative', async () => {
-    const featureId = 'feat-hsm-guard';
-    await initFeature(featureId);
-
-    const transition = liveActionContractSubject(TRANSITION_ACTION_ID);
-    expect(transition, 'live tree names workflow.transition').toBeDefined();
-    expect(actionContractRequiresIsNone(transition?.contract)).toBe(true);
-
-    const invalid = await dispatch(
-      'exarchos_workflow',
-      { action: 'transition', featureId, target: 'not-a-phase' },
-      ctx(),
-    );
-    expect(invalid.success).toBe(false);
-    expect(executeKind(invalid)).toBe('hsm-deny');
-    expect(executeKind(invalid)).not.toBe('admission-denied');
-    expect(invalid.error?.code).not.toBe('ADMISSION_DENIED');
-    expect(invalid.error?.code).toBe('INVALID_TRANSITION');
-
-    const guarded = await dispatch(
-      'exarchos_workflow',
-      { action: 'transition', featureId, target: 'plan-review' },
-      ctx(),
-    );
-    expect(guarded.success).toBe(false);
-    expect(executeKind(guarded)).toBe('hsm-deny');
-    expect(executeKind(guarded)).not.toBe('admission-denied');
-    expect(guarded.error?.code).not.toBe('ADMISSION_DENIED');
-    expect(guarded.error?.code).toBe('GUARD_FAILED');
   });
 });
