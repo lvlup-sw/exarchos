@@ -40,25 +40,15 @@ export const VACUITY_ALLOWLIST = Object.freeze({
   'exarchos_orchestrate.describe': { owner: 'orchestration', expires: '2027-02-28' },
   'exarchos_orchestrate.doctor': { owner: 'orchestration', expires: '2027-02-28' },
   'exarchos_orchestrate.onboard': { owner: 'orchestration', expires: '2027-02-28' },
-  'exarchos_view.code_quality': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.convergence': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.delegation_readiness': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.delegation_timeline': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.describe': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.eval_results': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.gate_reliability': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.invariants_effective': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.pipeline': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.provenance': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.quality_attribution': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.quality_correlation': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.quality_hints': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.session_provenance': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.shepherd_status': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.stack_status': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.synthesis_readiness': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.tasks': { owner: 'views', expires: '2027-01-17' },
-  'exarchos_view.team_performance': { owner: 'views', expires: '2027-01-17' },
   'exarchos_view.workflow_status': { owner: 'views', expires: '2027-01-17' },
 }) satisfies Readonly<Record<string, VacuityWaiverEntry>>;
 
@@ -179,7 +169,7 @@ export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Ob
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
-  /** The action now declares `withCappedShape(SyncNowOutputSchema)` from `registry/output-schemas.ts`. */
+  /** The sync tool is deleted. The retired-action table refuses a call of `now` before dispatch, so it declares no schema. */
   'exarchos_sync.now': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
@@ -510,6 +500,56 @@ export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Ob
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
   'exarchos_orchestrate.task_fail': {
     owner: 'orchestration',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.code_quality': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.convergence': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.eval_results': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.gate_reliability': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.provenance': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.quality_attribution': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.quality_correlation': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.quality_hints': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.session_provenance': {
+    owner: 'views',
+    retiredAt: '2026-11-28',
+  },
+  /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'exarchos_view.team_performance': {
+    owner: 'views',
     retiredAt: '2026-11-28',
   },
 });
