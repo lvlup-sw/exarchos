@@ -28,7 +28,7 @@ import type { CapabilityResolver } from '../../workflow/capabilities/resolver.js
 import type { StorageBackend } from '../../storage/backend.js';
 import type { RootsClient } from '../../runtime/workspace/discovery.js';
 import type { ElicitationClient } from '../elicitation-dispatch.js';
-import { hasCustomToolHandlers, getCustomToolActionHandler, getFullRegistry, findActionInRegistry, type ToolAction } from '../../registry.js';
+import { getFullRegistry, findActionInRegistry, type ToolAction } from '../../registry.js';
 import { enforceResponseEconomy, ECONOMY_CARRIER_KEYS } from './response-economy.js';
 export { enforceResponseEconomy, ECONOMY_CARRIER_KEYS };
 import type { NextAction } from '../../next-action.js';
@@ -402,62 +402,8 @@ async function loadCompositeHandler(tool: string): Promise<CompositeHandler | un
   return handler;
 }
 
-/** A type guard for ToolResult. It needs a boolean `success` and at least one other envelope field. */
-function isToolResult(value: unknown): value is ToolResult {
-  if (typeof value !== 'object' || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  return typeof candidate.success === 'boolean' &&
-    (
-      'data' in candidate ||
-      'error' in candidate ||
-      'warnings' in candidate ||
-      '_meta' in candidate ||
-      '_perf' in candidate ||
-      '_eventHints' in candidate ||
-      '_corrections' in candidate
-    );
-}
-
 /**
- * Creates a handler for a custom tool that routes to the per-action handlers in the registry.
- * A handler result that is not a ToolResult becomes `{ success: true, data }`.
- */
-function createCustomToolHandler(
-  toolName: string,
-): (args: Record<string, unknown>) => Promise<ToolResult> {
-  return async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const actionName = args.action;
-    if (typeof actionName !== 'string' || !actionName) {
-      return {
-        success: false,
-        error: {
-          code: 'MISSING_ACTION',
-          message: `Custom tool "${toolName}" requires an "action" field (string)`,
-        },
-      };
-    }
-
-    const actionHandler = getCustomToolActionHandler(toolName, actionName);
-    if (!actionHandler) {
-      return {
-        success: false,
-        error: {
-          code: 'UNKNOWN_ACTION',
-          message: `Custom tool "${toolName}" has no handler for action "${actionName}"`,
-        },
-      };
-    }
-
-    const result = await actionHandler(args);
-    if (isToolResult(result)) {
-      return result;
-    }
-    return { success: true, data: result };
-  };
-}
-
-/**
- * Routes a tool call to its composite or custom handler. It strips the SDK `task` key before the
+ * Routes a tool call to its composite handler. It strips the SDK `task` key before the
  * `.strict()` validation, and it mints the correlation context before any early event.
  * The readonly gate runs first for every tool, before inference or elicitation can append an event.
  * A built-in call then goes through inferred values, validation with a one-field elicitation, and the
@@ -500,7 +446,7 @@ export async function dispatch(
 
   const registeredTool = getFullRegistry().find((t) => t.name === tool);
 
-  if (!builtInHandler && (!registeredTool || !hasCustomToolHandlers(tool))) {
+  if (!builtInHandler || !registeredTool) {
     return {
       success: false,
       error: {
@@ -559,181 +505,171 @@ export async function dispatch(
       message: 'read_prepared_capsule does not support task augmentation; call the read directly.' } });
   }
 
-  const isBuiltIn = Object.prototype.hasOwnProperty.call(COMPOSITE_HANDLERS, tool);
-  if (!(isBuiltIn && registeredTool)) {
-    const customAction = typeof args.action === 'string' ? args.action : '';
-    const customDenied = enforceReadonlyGate(tool, customAction, ctx.capabilityResolver);
-    if (customDenied) return attachMeta(customDenied);
+  const actionName = args.action;
+  if (typeof actionName !== 'string' || !actionName) {
+    return {
+      success: false,
+      error: buildInvalidInput(
+        `${tool}: required field "action" is missing or not a string`,
+      ),
+    };
   }
-  if (isBuiltIn && registeredTool) {
-    const actionName = args.action;
-    if (typeof actionName !== 'string' || !actionName) {
-      return {
-        success: false,
-        error: buildInvalidInput(
-          `${tool}: required field "action" is missing or not a string`,
-        ),
-      };
+
+  const matchingAction = registeredTool.actions.find((a) => a.name === actionName);
+  if (!matchingAction) {
+    const valid = registeredTool.actions.map((a) => a.name).join(', ');
+    return {
+      success: false,
+      error: buildInvalidInput(
+        `${tool}: unknown action "${actionName}". Valid actions: ${valid}`,
+      ),
+    };
+  }
+
+  const denied = enforceReadonlyGate(tool, actionName, ctx.capabilityResolver);
+  if (denied) return attachMeta(denied);
+
+  let { action: _action, ...rest } = args;
+
+  const inference = await applyInferredValues(rest, matchingAction, tool, actionName, ctx);
+  if (inference.kind === 'refused') {
+    return attachMeta({
+      success: false,
+      error: {
+        code: inference.code,
+        message: inference.message,
+        ...(inference.validTargets !== undefined ? { validTargets: inference.validTargets } : {}),
+      },
+    });
+  }
+  rest = inference.args;
+
+  const { forwarded: cleanedRest, unshaped } = selectForwardedParameters(
+    rest,
+    matchingAction,
+    registeredTool.actions,
+  );
+  let parsed = matchingAction.schema.safeParse(cleanedRest, { reportInput: true });
+
+  if (
+    !parsed.success &&
+    !preparedDetailRead &&
+    ctx.capabilityResolver?.isElicitationDeclared() === true &&
+    ctx.elicitationClient !== undefined
+  ) {
+    const missingField = extractSingleMissingRequiredField(parsed.error);
+    if (missingField !== undefined) {
+      const actionSchema = matchingAction.schema as unknown as import('zod').z.ZodObject;
+      try {
+        const { performElicitation } = await import(
+          '../elicitation-dispatch.js'
+        );
+        const elicitation = await performElicitation({
+          inputSchema: actionSchema,
+          missingField,
+          client: ctx.elicitationClient,
+          eventStore: ctx.eventStore,
+          operationId: dispatchCtx.operationId,
+        });
+        if (elicitation.fulfilled) {
+          parsed = matchingAction.schema.safeParse({
+            ...cleanedRest,
+            [missingField]: elicitation.value,
+          });
+        }
+      } catch {
+      }
     }
+  }
 
-    const matchingAction = registeredTool.actions.find((a) => a.name === actionName);
-    if (!matchingAction) {
-      const valid = registeredTool.actions.map((a) => a.name).join(', ');
-      return {
-        success: false,
-        error: buildInvalidInput(
-          `${tool}: unknown action "${actionName}". Valid actions: ${valid}`,
-        ),
-      };
-    }
+  if (!parsed.success) {
+    const context = `${tool}/${actionName}`;
+    return attachMeta({
+      success: false,
+      error: formatValidationError(parsed.error, context),
+    });
+  }
 
-    const denied = enforceReadonlyGate(tool, actionName, ctx.capabilityResolver);
-    if (denied) return attachMeta(denied);
+  const ignored = findIgnoredParameters(unshaped, parsed.data);
+  if (ignored.length > 0) {
+    return attachMeta({
+      success: false,
+      error: buildIgnoredParameterError(
+        tool,
+        matchingAction,
+        registeredTool.actions,
+        ignored,
+      ),
+    });
+  }
 
-    let { action: _action, ...rest } = args;
+  args = { action: actionName, ...parsed.data } as Record<string, unknown>;
 
-    const inference = await applyInferredValues(rest, matchingAction, tool, actionName, ctx);
-    if (inference.kind === 'refused') {
+  if (!isReadOnlyAction(tool, actionName) && storeDivergence !== undefined) {
+    const divergence = storeDivergence;
+    if (divergence.active) {
+      logger.child({ subsystem: 'store-divergence' }).warn(
+        { tool, action: actionName, activePath: divergence.activePath, otherPath: divergence.otherPath },
+        'refusing mutating action: the resolved event store diverges from the other surface',
+      );
       return attachMeta({
         success: false,
         error: {
-          code: inference.code,
-          message: inference.message,
-          ...(inference.validTargets !== undefined ? { validTargets: inference.validTargets } : {}),
+          code: 'STORE_PATH_DIVERGENCE',
+          message: describeStoreDivergence(divergence),
+          tool,
+          action: actionName,
+          expectedShape: {
+            activePath: divergence.activePath,
+            otherPath: divergence.otherPath,
+            remedy: `WORKFLOW_STATE_DIR=${path.dirname(divergence.otherPath)}`,
+            override: `${ALLOW_STORE_DIVERGENCE_ENV}=1`,
+          },
         },
       });
     }
-    rest = inference.args;
+  }
 
-    const { forwarded: cleanedRest, unshaped } = selectForwardedParameters(
-      rest,
-      matchingAction,
-      registeredTool.actions,
-    );
-    let parsed = matchingAction.schema.safeParse(cleanedRest, { reportInput: true });
+  const admission = await evaluateDispatchAdmission({
+    tool,
+    actionName,
+    action: matchingAction,
+    args,
+    ctx,
+    authorization,
+  });
+  if (admission !== null) return attachMeta(admission);
 
-    if (
-      !parsed.success &&
-      !preparedDetailRead &&
-      ctx.capabilityResolver?.isElicitationDeclared() === true &&
-      ctx.elicitationClient !== undefined
-    ) {
-      const missingField = extractSingleMissingRequiredField(parsed.error);
-      if (missingField !== undefined) {
-        const actionSchema = matchingAction.schema as unknown as import('zod').z.ZodObject;
-        try {
-          const { performElicitation } = await import(
-            '../elicitation-dispatch.js'
-          );
-          const elicitation = await performElicitation({
-            inputSchema: actionSchema,
-            missingField,
-            client: ctx.elicitationClient,
-            eventStore: ctx.eventStore,
-            operationId: dispatchCtx.operationId,
-          });
-          if (elicitation.fulfilled) {
-            parsed = matchingAction.schema.safeParse({
-              ...cleanedRest,
-              [missingField]: elicitation.value,
-            });
-          }
-        } catch {
-        }
-      }
-    }
+  const streamId = (() => {
+    const fid = (args as { featureId?: unknown }).featureId;
+    return typeof fid === 'string' && fid.length > 0 ? fid : undefined;
+  })();
+  await runSessionMachineryConsumedInterceptor(ctx.eventStore, streamId, actionName);
 
-    if (!parsed.success) {
-      const context = `${tool}/${actionName}`;
-      return attachMeta({
-        success: false,
-        error: formatValidationError(parsed.error, context),
-      });
-    }
-
-    const ignored = findIgnoredParameters(unshaped, parsed.data);
-    if (ignored.length > 0) {
-      return attachMeta({
-        success: false,
-        error: buildIgnoredParameterError(
+  if (!isFreshnessGateExempt(tool, actionName)) {
+    const freshness = evaluateInstallFreshness({});
+    if (freshness.status === 'blocked') {
+      logger.child({ subsystem: 'install-freshness' }).warn(
+        {
           tool,
-          matchingAction,
-          registeredTool.actions,
-          ignored,
-        ),
+          action: actionName,
+          dimensions: freshness.mismatches.map((m) => m.dimension),
+        },
+        'blocking mutating action: installation is stale or mixed',
+      );
+      return attachMeta({
+        success: false,
+        error: {
+          code: 'INSTALL_FRESHNESS_MISMATCH',
+          message: freshness.message,
+          tool,
+          action: actionName,
+        },
       });
-    }
-
-    args = { action: actionName, ...parsed.data } as Record<string, unknown>;
-
-    if (!isReadOnlyAction(tool, actionName) && storeDivergence !== undefined) {
-      const divergence = storeDivergence;
-      if (divergence.active) {
-        logger.child({ subsystem: 'store-divergence' }).warn(
-          { tool, action: actionName, activePath: divergence.activePath, otherPath: divergence.otherPath },
-          'refusing mutating action: the resolved event store diverges from the other surface',
-        );
-        return attachMeta({
-          success: false,
-          error: {
-            code: 'STORE_PATH_DIVERGENCE',
-            message: describeStoreDivergence(divergence),
-            tool,
-            action: actionName,
-            expectedShape: {
-              activePath: divergence.activePath,
-              otherPath: divergence.otherPath,
-              remedy: `WORKFLOW_STATE_DIR=${path.dirname(divergence.otherPath)}`,
-              override: `${ALLOW_STORE_DIVERGENCE_ENV}=1`,
-            },
-          },
-        });
-      }
-    }
-
-    const admission = await evaluateDispatchAdmission({
-      tool,
-      actionName,
-      action: matchingAction,
-      args,
-      ctx,
-      authorization,
-    });
-    if (admission !== null) return attachMeta(admission);
-
-    const streamId = (() => {
-      const fid = (args as { featureId?: unknown }).featureId;
-      return typeof fid === 'string' && fid.length > 0 ? fid : undefined;
-    })();
-    await runSessionMachineryConsumedInterceptor(ctx.eventStore, streamId, actionName);
-
-    if (!isFreshnessGateExempt(tool, actionName)) {
-      const freshness = evaluateInstallFreshness({});
-      if (freshness.status === 'blocked') {
-        logger.child({ subsystem: 'install-freshness' }).warn(
-          {
-            tool,
-            action: actionName,
-            dimensions: freshness.mismatches.map((m) => m.dimension),
-          },
-          'blocking mutating action: installation is stale or mixed',
-        );
-        return attachMeta({
-          success: false,
-          error: {
-            code: 'INSTALL_FRESHNESS_MISMATCH',
-            message: freshness.message,
-            tool,
-            action: actionName,
-          },
-        });
-      }
     }
   }
 
-  const coreHandler = builtInHandler
-    ? async (a: Record<string, unknown>) => builtInHandler(a, preparedDetailRead ? { ...ctx, preparedDetailWarnings } : ctx)
-    : createCustomToolHandler(tool);
+  const coreHandler = async (a: Record<string, unknown>) => builtInHandler(a, preparedDetailRead ? { ...ctx, preparedDetailWarnings } : ctx);
 
   let result: ToolResult;
   const economyActionName = typeof args.action === 'string' ? args.action : undefined;

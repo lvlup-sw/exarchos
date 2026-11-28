@@ -81,24 +81,19 @@ export const viewDefinitionSchema = z.object({
   handler: z.string().min(1, 'View handler path must not be empty'),
 }).strict();
 
-/**
- * @deprecated since v2.10.0. The `tools:` block in `exarchos.config.ts` goes
- * away in v3.0.0. Move custom tools to the Workflow Builder SDK. Startup
- * does not evaluate executable configuration, so no custom tool registers.
- */
-export const toolActionDefinitionSchema = z.object({
-  name: z.string().min(1, 'Action name must not be empty'),
-  description: z.string().min(1, 'Action description must not be empty'),
-  handler: z.string().min(1, 'Action handler path must not be empty'),
-}).strict();
+/** Stable machine-readable code for the retired `tools:` key of `exarchos.config.ts`. */
+export const TOOLS_KEY_RETIRED_CODE = 'RETIRED_TOOLS_KEY';
 
 /**
- * @deprecated since v2.10.0 — see {@link toolActionDefinitionSchema}.
+ * A migration finding for the `tools:` key of `exarchos.config.ts`. The registry is a closed command set, so no custom tool registers.
+ * The schema accepts the key with any value, and no code reads it.
  */
-export const toolDefinitionSchema = z.object({
-  description: z.string().min(1, 'Tool description must not be empty'),
-  actions: z.array(toolActionDefinitionSchema).min(1, 'Tool must have at least one action'),
-}).strict();
+export interface ToolsKeyDeprecation {
+  readonly code: typeof TOOLS_KEY_RETIRED_CODE;
+  readonly key: 'tools';
+  readonly replacement: null;
+  readonly message: string;
+}
 
 /**
  * Schema for `exarchos.config.ts`. A custom workflow cannot use a built-in
@@ -106,7 +101,7 @@ export const toolDefinitionSchema = z.object({
  */
 export const exarchosConfigSchema = z.object({
   views: z.record(z.string(), viewDefinitionSchema).optional(),
-  tools: z.record(z.string(), toolDefinitionSchema).optional(),
+  tools: z.unknown().optional(),
   workflows: z.record(z.string(), workflowDefinitionSchema)
     .optional()
     .superRefine((workflows, ctx) => {
@@ -167,17 +162,36 @@ export interface ValidationResult {
   success: boolean;
   data?: z.infer<typeof exarchosConfigSchema>;
   errors?: string[];
+  /** The migration findings of retired keys. Empty for a config with no retired key. */
+  findings?: ToolsKeyDeprecation[];
+}
+
+/** The finding for the retired `tools:` key, if the config holds it. */
+function collectToolsKeyFindings(config: unknown): ToolsKeyDeprecation[] {
+  if (typeof config !== 'object' || config === null || !('tools' in config)) return [];
+  return [
+    {
+      code: TOOLS_KEY_RETIRED_CODE,
+      key: 'tools',
+      replacement: null,
+      message:
+        '`tools` is retired. The registry is a closed command set, so no custom tool registers and the loader ignores the key. ' +
+        'Delete the key from exarchos.config.ts.',
+    },
+  ];
 }
 
 /**
  * Validates an ExarchosConfig object against the schema.
- * Returns a result with either validated data or error messages.
+ * Returns a result with either validated data or error messages, and the findings of retired keys.
+ * The validated data holds no retired key.
  */
 export function validateConfig(config: unknown): ValidationResult {
   const result = exarchosConfigSchema.safeParse(config);
 
   if (result.success) {
-    return { success: true, data: result.data };
+    const { tools, ...data } = result.data;
+    return { success: true, data, findings: collectToolsKeyFindings(config) };
   }
 
   const errors = result.error.issues.map((issue) => {

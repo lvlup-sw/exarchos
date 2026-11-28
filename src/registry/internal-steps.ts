@@ -15,7 +15,7 @@ import { TaskVerificationCoordinateSchema } from '../contract/capsule/exarchos-c
 import { declared, none, withActionContract, type ActionContract } from './action-contract.js';
 import { LOCAL_MUTATION, validateAction } from './annotations.js';
 import { DELEGATE_PHASES, REVIEW_PHASES, ROLE_LEAD, ROLE_TEAMMATE, STACK_PHASES } from './phases.js';
-import { findActionInRegistry } from './custom-tools.js';
+import { TOOL_REGISTRY } from './tools.js';
 import type { CompositeTool, ContractedToolAction, ToolAction } from './types.js';
 
 /** The tool that owns each internal step. The leaves of a segment name this tool, and the handler table of settle belongs to it. */
@@ -458,7 +458,7 @@ export function findInternalStep(tool: string, action: string): ContractedToolAc
 
 /** The internal step that `tool` and `action` name, or else the registered action, or undefined. The segment compiler reads it. */
 export function findStepOrAction(tool: string, action: string): ToolAction | undefined {
-  return findInternalStep(tool, action) ?? findActionInRegistry(tool, action);
+  return findInternalStep(tool, action) ?? TOOL_REGISTRY.find((t) => t.name === tool)?.actions.find((a) => a.name === action);
 }
 
 /** True when `action` names an internal step. */
