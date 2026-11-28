@@ -263,7 +263,8 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   },
   /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'provider.parse-error': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  'dispatch.classified': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with `classify_review_items`. The schema stays so that old logs replay the same, but no code writes this event. */
+  'dispatch.classified': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** The audit line of the prune evaluation. Dashboards read it from the stream. */
   'prune.diagnostics': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   'dispatch.preflight': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },

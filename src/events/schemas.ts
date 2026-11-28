@@ -3638,7 +3638,7 @@ export const EVENT_DATA_SCHEMAS: Partial<Record<EventType, z.ZodSchema>> = {
     errorMessage: z.string().min(1),
   }),
 
-  /** Per-call observability of `classify_review_items`. */
+  /** Per-call observability of the retired `classify_review_items` action. Old logs hold it, and no code writes it. */
   'dispatch.classified': z.object({
     groupCount: z.number().int().nonnegative(),
     directCount: z.number().int().nonnegative(),
