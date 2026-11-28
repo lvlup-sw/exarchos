@@ -28,6 +28,7 @@ import {
   acceptedMaterialDeviations,
   adjudicateSettlement,
   outcomeVerifies,
+  SETTLEMENT_OUTCOME_RULES,
   type AdjudicationContext,
   type IntegrationFailure,
   type ProposedDeviation,
@@ -308,11 +309,18 @@ function acceptedTaskIds(inputs: SettlementInputs, verdict: SettlementVerdict): 
 
 /**
  * The single-agent, verify and document stages that a final verdict judged, in stage order.
+ * A verdict whose outcome does not move the phase judges no stage, unless each unresolved entry of a corrective verdict names a stage.
+ * This is the rule of the phase decision. Thus a refused, held or task-corrective batch sets no stage fact in the workflow-state fold.
+ *
  * A single-agent stage holds when its one task is accepted. A verify stage holds when each capsule task is accepted,
  * the integration ref contains each accepted head and the suite passed at the tip. No claim judges it.
  * A document stage holds when the verdict accepted its document claim.
  */
 function judgedStagesOf(inputs: SettlementInputs, verdict: SettlementVerdict): SettledStage[] {
+  const stageIds = new Set((inputs.capsule.graph.stages ?? []).map(stage => stage.stageId));
+  const stagesOnly = verdict.outcome === 'corrective-capsule' && verdict.unresolved.length > 0
+    && verdict.unresolved.every(entry => stageIds.has(entry.taskId));
+  if (!SETTLEMENT_OUTCOME_RULES[verdict.outcome].movesPhase && !stagesOnly) return [];
   const accepted = acceptedTaskIds(inputs, verdict);
   const allAccepted = inputs.capsule.graph.tasks.every(task => accepted.has(task.taskId));
   const observed = inputs.integrationObserved;
