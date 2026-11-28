@@ -20,7 +20,7 @@ import {
   deriveRiskTier,
   deriveBoundaryTouching,
   type RiskTier,
-} from '../../../../../src/verbs/team/prepare-delegation.js';
+} from '../../../../../src/verbs/prepare/task-risk.js';
 import type { MechanicalGateClass } from '../../../../../src/verbs/gates/gate-provider-registry.js';
 
 /**

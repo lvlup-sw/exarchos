@@ -394,38 +394,7 @@ export function reasonedAbstentions(
  * this list declares it. A one-hop import walk invents ownership. Rows are event-scoped,
  * so an action does not get every append in its module.
  */
-export const ACTION_APPEND_OWNERSHIP: readonly ActionAppendOwnership[] = Object.freeze([
-  {
-    action: 'prune_stale_workflows',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/team/prune-stale-workflows.ts',
-    event: 'prune.diagnostics',
-    wiring: 'the prune evaluation writes its own audit line, fire-and-forget',
-  },
-  {
-    action: 'prepare_review',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/team/prepare-review.ts',
-    event: 'workflow.plan-review-dispatched',
-    wiring: 'the plan scope counts each dispatch at the provisioning seam',
-  },
-  {
-    action: 'prepare_delegation',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/team/dispatch-guard.ts',
-    event: 'stash.detected',
-    wiring: 'the delegation handler calls the stash probe',
-  },
-  {
-    action: 'prepare_delegation',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/team/prepare-delegation.ts',
-    event: 'task.assigned',
-    wiring:
-      'the delegation handler announces each planned task the stream has not yet heard of, ' +
-      'ahead of the readiness fold that counts them',
-  },
-]);
+export const ACTION_APPEND_OWNERSHIP: readonly ActionAppendOwnership[] = Object.freeze([]);
 
 /**
  * Reconciles the owned appends against the tree, the registry, and the abstentions of

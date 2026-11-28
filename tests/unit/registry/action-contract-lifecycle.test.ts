@@ -12,17 +12,13 @@ import {
   type ActionContract,
   type HostObligation,
 } from '../../../src/registry/action-contract.js';
-import { cutoverActions } from '../../../src/registry/actions/orchestrate/cutover.js';
-import { lifecycleOpsActions } from '../../../src/registry/actions/orchestrate/lifecycle-ops.js';
+import { doctorActions } from '../../../src/registry/actions/orchestrate/doctor.js';
 import { onboardingActions } from '../../../src/registry/actions/orchestrate/onboarding.js';
-import { reviewOpsActions } from '../../../src/registry/actions/orchestrate/review-ops.js';
 import type { BuiltinToolAction, ContractedToolAction } from '../../../src/registry/types.js';
 
 const LIFECYCLE_REVIEW_ACTIONS: readonly BuiltinToolAction[] = [
-  ...lifecycleOpsActions,
-  ...reviewOpsActions,
+  ...doctorActions,
   ...onboardingActions,
-  ...cutoverActions,
 ];
 
 function asContracted(action: BuiltinToolAction): ContractedToolAction {
@@ -82,11 +78,12 @@ describe('lifecycle and review action contracts', () => {
     }
   });
 
+  /** The host-authority actions retired with the coordination rows, so each kept lifecycle action runs under local authority. */
   it('Registry_HostObligations_AreExplicit', () => {
     const hostActions = LIFECYCLE_REVIEW_ACTIONS
       .map(asContracted)
       .filter((action) => action.actionContract.executionAuthority.kind === 'host');
-    expect(hostActions.length).toBeGreaterThan(0);
+    expect(hostActions.map((action) => action.name)).toEqual([]);
     for (const action of LIFECYCLE_REVIEW_ACTIONS.map(asContracted)) {
       const authority = action.actionContract.executionAuthority;
       if (authority.kind === 'local') {

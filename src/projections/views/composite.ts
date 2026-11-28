@@ -435,7 +435,6 @@ async function dispatchViewAction(
             'tasks',
             'workflow_status',
             'stack_status',
-            'stack_place',
             'telemetry',
             'team_performance',
             'delegation_timeline',

@@ -25,7 +25,7 @@ import {
 import {
   deriveRiskTier,
   deriveBoundaryTouching,
-} from '../../../../../src/verbs/team/prepare-delegation.js';
+} from '../../../../../src/verbs/prepare/task-risk.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = path.join(HERE, 'fixtures');

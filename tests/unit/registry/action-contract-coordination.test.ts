@@ -5,13 +5,10 @@ import {
   type ActionContract,
   type ActionPostcondition,
 } from '../../../src/registry/action-contract.js';
-import { coordinationActions } from '../../../src/registry/actions/orchestrate/coordination.js';
-import { invariantActions } from '../../../src/registry/actions/orchestrate/invariants.js';
-import { verificationActions } from '../../../src/registry/actions/orchestrate/verification.js';
 import { INTERNAL_STEPS } from '../../../src/registry/internal-steps.js';
 import { CAPABILITY_KEYS, type Capability } from '../../../src/runtime/agents/capabilities.js';
 
-const FAMILY = [...coordinationActions, ...INTERNAL_STEPS, ...verificationActions, ...invariantActions];
+const FAMILY = [...INTERNAL_STEPS];
 
 type ContractedAction = (typeof FAMILY)[number] & {
   readonly actionContract: ActionContract;
