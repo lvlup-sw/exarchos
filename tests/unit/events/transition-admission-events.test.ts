@@ -232,11 +232,10 @@ describe('internal transition admission event schemas', () => {
         'admission.evidence-recorded',
         'admission.shadow-attempt',
         'admission.disagreement-disposition',
-        'admission.rollout-decision',
-        'admission.enforcement-enabled',
         'admission.cutover-ready',
       ]);
-      const expectedSource = autoEmitted.has(type) ? 'auto' : 'planned';
+      const retired = new Set(['admission.rollout-decision', 'admission.enforcement-enabled']);
+      const expectedSource = autoEmitted.has(type) ? 'auto' : retired.has(type) ? 'retired' : 'planned';
       expect(EVENT_EMISSION_REGISTRY[type as keyof typeof EVENT_EMISSION_REGISTRY])
         .toBe(expectedSource);
 
