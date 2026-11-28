@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1136,
-    "parsedFiles": 1092,
+    "testFiles": 1125,
+    "parsedFiles": 1081,
     "shellFiles": 44,
-    "cases": 12445,
-    "dynamicTitles": 266,
+    "cases": 12265,
+    "dynamicTitles": 265,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -4876,53 +4876,23 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_Denied_IsNotAdvertised",
+          "suite": "action-contract registry advertisements",
+          "name": "RegistryAdvertisements_WhenReadOnly_AdvertiseTheReadAndDenyTheWrite",
           "dynamic": false
         },
         {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_Indeterminate_IsNotAdvertised",
+          "suite": "action-contract registry advertisements",
+          "name": "RegistryAdvertisements_IndeterminateOrFaultingAuth_AdvertisesNothing",
           "dynamic": false
         },
         {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_AdjudicationFault_IsNotAdvertised",
+          "suite": "action-contract registry advertisements",
+          "name": "RegistryAdvertisements_MissingAdmissionFactsOrWriteAuthority_AdvertisesNothing",
           "dynamic": false
         },
         {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_TopologyFallback_IsNotAdvertised",
-          "dynamic": false
-        },
-        {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_PhaseVerb_IsNotAnActionId",
-          "dynamic": false
-        },
-        {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_RetryWithTask_IsNotAnActionId",
-          "dynamic": false
-        },
-        {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_DivergentLoop_IsNotAnActionId",
-          "dynamic": false
-        },
-        {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_MissingAuth_OmitsCapabilityGatedActionIds",
-          "dynamic": false
-        },
-        {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_OldMergeState_RehydrateTopology_PublishesNoMergeOrchestrate",
-          "dynamic": false
-        },
-        {
-          "suite": "action-contract next_actions — allow-only registry advertisements",
-          "name": "NextActions_Advertised_UsesWorkflowScopedSubject",
+          "suite": "action-contract registry advertisements",
+          "name": "RegistryAdvertisements_OnlyRegisteredActionIds_AreCandidates",
           "dynamic": false
         }
       ]
@@ -9921,17 +9891,7 @@
       "cases": [
         {
           "suite": "PARITY_CONTRACT",
-          "name": "paritySpec_describeAction_listsRequiredFields",
-          "dynamic": false
-        },
-        {
-          "suite": "PARITY_CONTRACT",
-          "name": "paritySpec_eventQuery_listsRequiredFields",
-          "dynamic": false
-        },
-        {
-          "suite": "PARITY_CONTRACT",
-          "name": "paritySpec_workflowRehydrate_listsRequiredFields",
+          "name": "paritySpec_viewInspect_listsRequiredFields",
           "dynamic": false
         },
         {
@@ -10860,22 +10820,6 @@
         {
           "suite": "emission verifier over the safe corpus",
           "name": "EmissionVerifier_SafeCorpus_HasNonZeroDeterminateCoverage",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/integration/next-actions-round-trip.test.ts": {
-      "file": "tests/integration/next-actions-round-trip.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "F.4 — ComputeNextActions per-workflow-type schema round-trip",
-          "name": "ComputeNextActions_PerWorkflowType_ValidatesAgainstSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "F.4 — ComputeNextActions per-workflow-type schema round-trip",
-          "name": "ComputeNextActions_DelegateWithAnOldPendingMergeState_EmitsOnlyTheReviewEdge",
           "dynamic": false
         }
       ]
@@ -11957,6 +11901,32 @@
         }
       ]
     },
+    "tests/scripts/audit/fingerprint.test.ts": {
+      "file": "tests/scripts/audit/fingerprint.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "prefix-fingerprint",
+          "name": "PrefixFingerprint_FileExists_ReturnsHash",
+          "dynamic": false
+        },
+        {
+          "suite": "prefix-fingerprint",
+          "name": "PrefixFingerprint_StableAcrossTwoRuns_Matches",
+          "dynamic": false
+        },
+        {
+          "suite": "prefix-fingerprint",
+          "name": "PrefixFingerprint_SchemaOrDescriptionEdit_Diverges",
+          "dynamic": false
+        },
+        {
+          "suite": "prefix-fingerprint",
+          "name": "PrefixFingerprint_CommittedValueMatches",
+          "dynamic": false
+        }
+      ]
+    },
     "tests/scripts/audit/knip-diff.test.ts": {
       "file": "tests/scripts/audit/knip-diff.test.ts",
       "runner": "vitest:root",
@@ -12139,6 +12109,52 @@
         {
           "suite": "runKnipDiff — dead-code findings",
           "name": "FAILS (exit 1) naming an expired allowlist entry",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/scripts/audit/prose-lint.test.ts": {
+      "file": "tests/scripts/audit/prose-lint.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "prose-lint > ProseLint_WorkflowSkill_NoViolations",
+          "name": "returns zero violations for the authored workflow rehydrate skill",
+          "dynamic": false
+        },
+        {
+          "suite": "prose-lint > ProseLint_SeededViolation_Fails",
+          "name": "flags a string containing multiple known AI tells",
+          "dynamic": false
+        },
+        {
+          "suite": "prose-lint > ProseLint_SeededViolation_Fails",
+          "name": "records line numbers and excerpts per violation",
+          "dynamic": false
+        },
+        {
+          "suite": "prose-lint > ProseLint_CleanProse_NoViolations",
+          "name": "returns zero violations for natural technical prose",
+          "dynamic": false
+        },
+        {
+          "suite": "prose-lint > ProseLint_CleanProse_NoViolations",
+          "name": "tolerates a single em dash used as punctuation",
+          "dynamic": false
+        },
+        {
+          "suite": "prose-lint > ProseLint_EmDashChain_Flagged",
+          "name": "flags three or more em dashes in a single line",
+          "dynamic": false
+        },
+        {
+          "suite": "prose-lint > ProseLint_NavigateComplexities_Flagged",
+          "name": "flags the \"navigate the complexities\" cliché",
+          "dynamic": false
+        },
+        {
+          "suite": "prose-lint > ProseLint_InConclusion_Flagged",
+          "name": "flags \"in conclusion\" as a canned AI closer",
           "dynamic": false
         }
       ]
@@ -12845,7 +12861,7 @@
         },
         {
           "suite": "check-prose-lint CLI (T049, DR-13)",
-          "name": "Validate_CleanTemplate_ExitsZero",
+          "name": "Validate_CleanWorkflowSkill_ExitsZero",
           "dynamic": false
         },
         {
@@ -12927,7 +12943,7 @@
         },
         {
           "suite": "check-single-workflow-fold CLI (#1554)",
-          "name": "Allows_RehydrationProjection_ExitsZero",
+          "name": "Rejects_FoldAtRetiredRehydrationPath_ExitsNonZero",
           "dynamic": false
         },
         {
@@ -16378,7 +16394,7 @@
         },
         {
           "suite": "prettyPrint",
-          "name": "PrettyPrint_WithCheckpointAdvised_PrintsWarningToStderr",
+          "name": "PrettyPrint_WithCheckpointAdvised_NamesNoRetiredCall",
           "dynamic": false
         },
         {
@@ -16439,11 +16455,6 @@
         {
           "suite": "toCliResult",
           "name": "toCliResult_JsonFormat_ErrorEnvelopeOnStdout",
-          "dynamic": false
-        },
-        {
-          "suite": "toCliResult",
-          "name": "Cli_OneShotDispatch_PreservesNextActionsField",
           "dynamic": false
         },
         {
@@ -24145,26 +24156,6 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "NextActionSchema",
-          "name": "NextActionSchema_AcceptsCanonicalNextAction_Succeeds",
-          "dynamic": false
-        },
-        {
-          "suite": "NextActionSchema",
-          "name": "NextActionSchema_AcceptsMinimalNextAction_Succeeds",
-          "dynamic": false
-        },
-        {
-          "suite": "NextActionSchema",
-          "name": "NextActionSchema_RejectsMissingVerb_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "NextActionSchema",
-          "name": "NextActionSchema_RejectsEmptyVerb_Fails",
-          "dynamic": false
-        },
-        {
           "suite": "ErrorEnvelopeSchema",
           "name": "ErrorEnvelopeSchema_AcceptsConcurrencyWrapError_Succeeds",
           "dynamic": false
@@ -24212,11 +24203,6 @@
         {
           "suite": "EnvelopeSchema factory",
           "name": "EventHintsSchema_RoundTripsThroughZodType_Succeeds",
-          "dynamic": false
-        },
-        {
-          "suite": "EnvelopeSchema factory",
-          "name": "CacheHintsSchema_RoundTripsThroughZodType_Succeeds",
           "dynamic": false
         },
         {
@@ -24434,7 +24420,7 @@
         },
         {
           "suite": "#1291 acceptance — causation chain across auto-dispatch",
-          "name": "AutoDispatch_FromNextActionsHint_CarriesCausationIdReferencingUpstreamEvent",
+          "name": "FollowUpDispatch_CarriesCausationIdReferencingUpstreamEvent",
           "dynamic": false
         },
         {
@@ -25127,11 +25113,6 @@
           "dynamic": false
         },
         {
-          "suite": "dispatch > retry_with_task hint (Preview-4 §4.4)",
-          "name": "RetryWithTaskHint_ActionNotTaskSuitable_HintNotEmitted",
-          "dynamic": false
-        },
-        {
           "suite": "emission verifier — structural reachability",
           "name": "EmissionVerifier_EveryHandlerCompletingBranch_ReachesIt",
           "dynamic": false
@@ -25214,32 +25195,22 @@
         },
         {
           "suite": "response-economy enforcement (DR-1, Task 003)",
-          "name": "dispatchEconomy_NoWindowingParam_OmitsCliFlagHint",
+          "name": "dispatchEconomy_WithoutNarrowingKeys_SummaryMentionsNoFlag",
           "dynamic": false
         },
         {
           "suite": "response-economy enforcement (DR-1, Task 003)",
-          "name": "dispatchEconomy_NoWindowingParamWithADeclaredRead_NamesTheRead",
+          "name": "dispatchEconomy_FieldsParam_SummaryNamesOnlyFields",
           "dynamic": false
         },
         {
           "suite": "response-economy enforcement (DR-1, Task 003)",
-          "name": "dispatchEconomy_FieldsParamWithNoWindow_HintsTheFieldsAndClaimsNoSameSummary",
+          "name": "dispatchEconomy_LimitParam_SummaryNamesOnlyLimit",
           "dynamic": false
         },
         {
           "suite": "response-economy enforcement (DR-1, Task 003)",
-          "name": "dispatchEconomy_LimitParam_EmitsAccurateLimitFlagHint",
-          "dynamic": false
-        },
-        {
-          "suite": "response-economy enforcement (DR-1, Task 003)",
-          "name": "dispatchEconomy_LimitWithNoOffset_SaysTheCallCannotPageAndNamesTheRead",
-          "dynamic": false
-        },
-        {
-          "suite": "response-economy enforcement (DR-1, Task 003)",
-          "name": "dispatchEconomy_OffsetWithNoLimit_OffersPagingByOffsetOnly",
+          "name": "dispatchEconomy_OffsetParam_SummaryOffersPagingByOffsetOnly",
           "dynamic": false
         },
         {
@@ -25249,12 +25220,7 @@
         },
         {
           "suite": "response-economy enforcement (DR-1, Task 003)",
-          "name": "cappedAffordance_EachRegisteredAction_NamesAWindowOnlyWhenItsInputDeclaresOne",
-          "dynamic": false
-        },
-        {
-          "suite": "response-economy enforcement (DR-1, Task 003)",
-          "name": "cappedAffordance_EachWindowlessActionWithASummarizer_NamesItsDetailRead",
+          "name": "ResponseEconomy_EachWindowlessActionWithASummarizer_DeclaresItsDetailRead",
           "dynamic": false
         },
         {
@@ -25296,16 +25262,6 @@
         {
           "suite": "estimateOutputTokens (DR-1 relocation)",
           "name": "estimateOutputTokens_UnserializablePayload_FallsBackLikeMiddleware",
-          "dynamic": false
-        },
-        {
-          "suite": "narrowAffordance (DR-1 widened verb type)",
-          "name": "narrowAffordance_AnyVerb_ValidatesAgainstNextActionSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "narrowAffordance (DR-1 widened verb type)",
-          "name": "narrowAffordance_RealActionNames_ValidateAndCarryNarrowSteering",
           "dynamic": false
         }
       ]
@@ -25912,7 +25868,7 @@
         },
         {
           "suite": "mintDispatchContext (T18, #1291)",
-          "name": "DispatchContext_AutoDispatchedFromNextActions_CausationIdResolvesToUpstreamEvent",
+          "name": "DispatchContext_FollowUp_CausationIdResolvesToUpstreamEvent",
           "dynamic": false
         },
         {
@@ -26116,22 +26072,7 @@
       "cases": [
         {
           "suite": "envelopeWrap (shared composite envelope, DR-10)",
-          "name": "EnvelopeWrap_AllFourCallsites_IdenticalEnvelopeShape",
-          "dynamic": false
-        },
-        {
-          "suite": "envelopeWrap (shared composite envelope, DR-10)",
-          "name": "EnvelopeWrap_DefaultCallsite_DropsHandlerNextActions",
-          "dynamic": false
-        },
-        {
-          "suite": "envelopeWrap (shared composite envelope, DR-10)",
-          "name": "EnvelopeWrap_MergeHandlerActions_PrependsHandlerNextActions",
-          "dynamic": false
-        },
-        {
-          "suite": "envelopeWrap (shared composite envelope, DR-10)",
-          "name": "EnvelopeWrap_CacheHintsResolver_AppliesOnlyOnNativeCaching",
+          "name": "EnvelopeWrap_Success_UsesTheSharedEnvelope",
           "dynamic": false
         },
         {
@@ -31225,16 +31166,6 @@
           "dynamic": false
         },
         {
-          "suite": "wrap<T>",
-          "name": "Envelope_NextActions_NonEmptyForActiveWorkflow",
-          "dynamic": false
-        },
-        {
-          "suite": "wrap<T>",
-          "name": "Envelope_NextActions_DefaultsToEmpty_WhenOmitted",
-          "dynamic": false
-        },
-        {
           "suite": "wrapWithPassthrough — diagnostic side-channels (CodeRabbit MEDIUM #1178)",
           "name": "WrapPassthrough_NoSideChannels_ReturnsEnvelopeUnchanged",
           "dynamic": false
@@ -31257,16 +31188,6 @@
         {
           "suite": "wrapWithPassthrough — diagnostic side-channels (CodeRabbit MEDIUM #1178)",
           "name": "WrapPassthrough_EventHintsPresent_ThreadOntoEnvelope",
-          "dynamic": false
-        },
-        {
-          "suite": "applyCacheHints (T051, DR-14)",
-          "name": "EnvelopeSerializer_AnthropicNative_IncludesCacheControl",
-          "dynamic": false
-        },
-        {
-          "suite": "applyCacheHints (T051, DR-14)",
-          "name": "EnvelopeSerializer_OtherRuntime_OmitsMarkers",
           "dynamic": false
         },
         {
@@ -31316,17 +31237,27 @@
         },
         {
           "suite": "toEnvelope",
-          "name": "toEnvelope_SuccessWithNextActions_PreservesAffordances",
-          "dynamic": false
-        },
-        {
-          "suite": "toEnvelope",
-          "name": "toEnvelope_SuccessWithSideChannels_PreservesWarningsCorrectionsEventHintsCacheHints",
+          "name": "toEnvelope_SuccessWithSideChannels_PreservesWarningsCorrectionsEventHints",
           "dynamic": false
         },
         {
           "suite": "toEnvelope",
           "name": "toEnvelope_FailureWithValidTransitionTargets_NarrowsToPhaseStrings",
+          "dynamic": false
+        },
+        {
+          "suite": "toEnvelope",
+          "name": "toEnvelope_AMergeResultOnTheError_ReachesTheCaller",
+          "dynamic": false
+        },
+        {
+          "suite": "toEnvelope",
+          "name": "toEnvelope_AProjectionDegradedVerdictOnTheError_ReachesTheCaller",
+          "dynamic": false
+        },
+        {
+          "suite": "toEnvelope",
+          "name": "toEnvelope_ASettlementReceiptOnTheError_ReachesTheCaller",
           "dynamic": false
         },
         {
@@ -36456,89 +36387,23 @@
         }
       ]
     },
-    "tests/unit/next-action.test.ts": {
-      "file": "tests/unit/next-action.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "NextAction schema",
-          "name": "NextAction_RequiredFields_Present",
-          "dynamic": false
-        },
-        {
-          "suite": "NextAction schema",
-          "name": "NextAction_EmptyVerb_Rejects",
-          "dynamic": false
-        },
-        {
-          "suite": "NextAction schema",
-          "name": "NextActionsDiscriminator_RetryWithTaskVerb_Validates",
-          "dynamic": false
-        },
-        {
-          "suite": "NextAction schema",
-          "name": "NextActionsDiscriminator_RetryWithTaskMissingTtl_Fails",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/next-actions-computer.test.ts": {
       "file": "tests/unit/next-actions-computer.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "computeNextActions (T040, DR-8)",
-          "name": "NextActions_Given_PlanPhase_Then_IncludesDelegateTransition",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions (T040, DR-8)",
-          "name": "NextActions_UnknownPhase_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions (T040, DR-8)",
-          "name": "NextActions_MissingPhase_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions (T040, DR-8)",
-          "name": "computeNextActions_MergeOrchestratorCompleted_OmitsMergeOrchestrate",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions (T040, DR-8)",
-          "name": "computeNextActions_MergeOrchestratorRolledBack_OmitsMergeOrchestrate",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions (T040, DR-8)",
-          "name": "computeNextActions_MergeOrchestratorAborted_OmitsMergeOrchestrate",
-          "dynamic": false
-        },
-        {
-          "suite": "NextActions post-collapse affordance integrity (Task 008, #1581 DR-4, INV-12)",
-          "name": "NextActions_PostInit_AdvertisesPlanNotIdeate",
-          "dynamic": false
-        },
-        {
-          "suite": "NextActions post-collapse affordance integrity (Task 008, #1581 DR-4, INV-12)",
+          "suite": "Feature workflow topology",
           "name": "FeatureHSM_NoDanglingIdeateTopology_PostCollapse",
           "dynamic": false
         },
         {
           "suite": "D.8 — annotations.safety is queryable from registry (DIM-1 SoT)",
-          "name": "SafetyConsumerContract_ReadOnlyGet_ResolvesToReadOnly",
+          "name": "SafetyConsumerContract_ReadOnlyInspect_ResolvesToReadOnly",
           "dynamic": false
         },
         {
           "suite": "D.8 — annotations.safety is queryable from registry (DIM-1 SoT)",
-          "name": "SafetyConsumerContract_TransitionAction_ResolvesToLocalMutation",
-          "dynamic": false
-        },
-        {
-          "suite": "D.8 — annotations.safety is queryable from registry (DIM-1 SoT)",
-          "name": "SafetyConsumerContract_CancelAction_ResolvesToCompensable",
+          "name": "SafetyConsumerContract_FeedbackAction_ResolvesToLocalMutation",
           "dynamic": false
         },
         {
@@ -36549,262 +36414,6 @@
         {
           "suite": "D.8 — annotations.safety is queryable from registry (DIM-1 SoT)",
           "name": "SafetyConsumerContract_CurrentlyClassifiedSafetyValues_AllResolveThroughLookup",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — deep-rung affordances (DR-7, task 018)",
-          "name": "NextActions_DeepDepth_OmitsDiscoverBridge",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — deep-rung affordances (DR-7, task 018)",
-          "name": "NextActions_StandardDepth_NoDiscoverBridge",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — deep-rung affordances (DR-7, task 018)",
-          "name": "NextActions_DeepDepth_ReviewPhase_NoDiscoverBridge",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — post-synthesize prune cadence (DR-2, task 008, INV-12)",
-          "name": "NextActions_PostSynthesize_SuggestsPruneWorktreesDryRun",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — post-synthesize prune cadence (DR-2, task 008, INV-12)",
-          "name": "NextActions_PostSynthesize_AllWorkflowTypes_SuggestPrune",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — post-synthesize prune cadence (DR-2, task 008, INV-12)",
-          "name": "NextActions_OtherPhases_NoPruneSuggestion",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — admission-derived affordances (DR-9, T-13)",
-          "name": "NextActions_AdmissionWouldDeny_OmitsTheVerb",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — admission-derived affordances (DR-9, T-13)",
-          "name": "NextActions_TopologyDisagreesWithAdmission_FailsConsistencyCheck",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — admission-derived affordances (DR-9, T-13)",
-          "name": "NextActions_EventLogDecidesBlocked_PublishesItOnlyAtTheCap",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — admission-derived affordances (DR-9, T-13)",
-          "name": "NextActions_NoAdmissionFacts_KeepsTopologyOnlyBehaviour",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — admission-derived affordances (DR-9, T-13)",
-          "name": "NextActions_EventGatedEdge_WithoutEventLog_IsAdvertisedAsUndecidable",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — admission-derived affordances (DR-9, T-13)",
-          "name": "NextActions_MalformedEvaluatedAt_FailsOpenToTopology",
-          "dynamic": false
-        },
-        {
-          "suite": "computeNextActions — admission-derived affordances (DR-9, T-13)",
-          "name": "NextActions_UnknownWorkflowType_NoAdmissionOpinion_PublishesTopology",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_Denied_IsNotAdvertised",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_Indeterminate_IsNotAdvertised",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_AdjudicationFault_IsNotAdvertised",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_TopologyFallback_IsNotAdvertised",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_PhaseVerb_IsNotAnActionId",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_RetryWithTask_IsNotAnActionId",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_DivergentLoop_IsNotAnActionId",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_MissingAuth_OmitsCapabilityGatedActionIds",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_MergePending_RehydrateTopology_PublishesNoMergeOrchestrate",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_Advertised_UsesWorkflowScopedSubject",
-          "dynamic": false
-        },
-        {
-          "suite": "computeRegistryAdvertisements — allow-only ActionIds",
-          "name": "NextActions_PublishedField_WithholdsRegistryActionIdsOnControlEnvelope",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/next-actions-from-result.test.ts": {
-      "file": "tests/unit/next-actions-from-result.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "nextActionsFromResult — shape recognition",
-          "name": "returns [] for non-success results",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition",
-          "name": "returns [] when payload lacks phase + workflowType",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition",
-          "name": "extracts shape 1 (handler payload) — phase + workflowType at top level",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition",
-          "name": "extracts shape 2 (rehydration document) — workflowState segment",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition",
-          "name": "offers only the review edge from shape 2 when an old merge state is pending",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition",
-          "name": "does NOT surface merge_orchestrate when mergeOrchestrator phase is terminal",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition",
-          "name": "prefers shape 1 when both shapes could match",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union",
-          "name": "NextActionsFromResult_WorkflowHandlerPayload_ParsesShapeOne",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union",
-          "name": "NextActionsFromResult_RehydrationDocument_ParsesShapeTwo",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union > NextActionsFromResult_MalformedPayload_FailsClosed",
-          "name": "returns [] and warns on a payload matching neither shape",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union > NextActionsFromResult_MalformedPayload_FailsClosed",
-          "name": "NextActionsFromResult_AsymmetricPayload_ShapeOneValidShapeTwoAdvertisedInvalid_FailsClosed",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union > NextActionsFromResult_MalformedPayload_FailsClosed",
-          "name": "NextActionsFromResult_AsymmetricPayload_ShapeTwoValidShapeOneAdvertisedInvalid_FailsClosed",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union > NextActionsFromResult_MalformedPayload_FailsClosed",
-          "name": "NextActionsFromResult_HandleCheckpointShape_PhaseOnly_SilentlyReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union > NextActionsFromResult_MalformedPayload_FailsClosed",
-          "name": "NextActionsFromResult_HandleSetIdempotentShape_PhaseOnly_SilentlyReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union",
-          "name": "RehydrationMergeOrchestratorSchema_PhaseEnum_MatchesMergeOrchestratorStateSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union",
-          "name": "NextActionsFromResult_RehydrationDocWithExecutingMergePhase_StillOffersTheReviewEdge",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union",
-          "name": "NextActionsFromResult_NonSuccessResult_ReturnsEmptyArray",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition > #1238 ResultDataSchema discriminated union",
-          "name": "NextActionsFromResult_NullData_ReturnsEmptyArray",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — shape recognition",
-          "name": "returns [] for unknown workflowType in shape 2",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — #1374 cross-boundary pin (reducer ⇒ reader)",
-          "name": "NextActions_FromReducerProjectedRehydrationDoc_AfterWorktreeBearingTaskCompleted_OffersTheReviewEdge",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — #1374 cross-boundary pin (reducer ⇒ reader)",
-          "name": "NextActions_FromReducerProjectedDoc_TaskCompletedWithoutWorktree_DoesNotSurfaceMergeOrchestrate",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — admission-fact widening (DR-9, T-13)",
-          "name": "NextActionsFromResult_FullStatePayload_GatesOnAdmission",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — admission-fact widening (DR-9, T-13)",
-          "name": "NextActionsFromResult_FieldProjection_IsNotTreatedAsAdmissionFacts",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — admission-fact widening (DR-9, T-13)",
-          "name": "NextActionsFromResult_PartialStateMarkers_IsNotTreatedAsAdmissionFacts",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — admission-fact widening (DR-9, T-13)",
-          "name": "NextActionsFromResult_RehydrationDocument_StaysTopologyOnly",
-          "dynamic": false
-        },
-        {
-          "suite": "nextActionsFromResult — admission-fact widening (DR-9, T-13)",
-          "name": "NextActionsFromResult_WidenedKeys_DoNotFailTheShapeParse",
           "dynamic": false
         }
       ]
@@ -36985,22 +36594,6 @@
         {
           "suite": "bisect — binary search over projectAt (T5)",
           "name": "bisect_logarithmicProbeCount_predicateCalledOLogN",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/clone-extraction-fold.regression.test.ts": {
-      "file": "tests/unit/projections/clone-extraction-fold.regression.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "shared-extractor fold identity (DR-10, INV-1)",
-          "name": "Reducers_SharedExtractors_FoldFixtureLogIdentically",
-          "dynamic": false
-        },
-        {
-          "suite": "shared-extractor fold identity (DR-10, INV-1)",
-          "name": "Reducers_SharedExtractors_FoldIsDeterministicAcrossRuns",
           "dynamic": false
         }
       ]
@@ -37333,32 +36926,6 @@
         }
       ]
     },
-    "tests/unit/projections/next-action/reducer.test.ts": {
-      "file": "tests/unit/projections/next-action/reducer.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "next-action reducer — parity with T040 computeNextActions (T060, DR-16)",
-          "name": "NextActionReducer_SameOutputAsLegacyInline",
-          "dynamic": false
-        },
-        {
-          "suite": "next-action reducer — parity with T040 computeNextActions (T060, DR-16)",
-          "name": "NextActionReducer_UnknownPhase_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "next-action reducer — parity with T040 computeNextActions (T060, DR-16)",
-          "name": "NextActionReducer_Apply_IsIdentity",
-          "dynamic": false
-        },
-        {
-          "suite": "projection registry — next-action barrel registration (T060, DR-17)",
-          "name": "Registry_Get_nextActionV1_ReturnsReducer",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/projections/project-at.test.ts": {
       "file": "tests/unit/projections/project-at.test.ts",
       "runner": "vitest:root",
@@ -37557,545 +37124,13 @@
           "dynamic": false
         },
         {
-          "suite": "projection registry — rehydration barrel registration (T026)",
-          "name": "Registry_Get_rehydrationV1_ReturnsReducer",
+          "suite": "projection registry — workflow-state barrel registration (T026)",
+          "name": "Registry_Get_WorkflowStateV1_ReturnsReducer",
           "dynamic": false
         },
         {
-          "suite": "projection registry — rehydration barrel registration (T026)",
+          "suite": "projection registry — workflow-state barrel registration (T026)",
           "name": "Registry_Get_UnknownId_ReturnsUndefined",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/rehydration/chaos.test.ts": {
-      "file": "tests/unit/projections/rehydration/chaos.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "rehydration reducer — chaos test (T057, DR-18)",
-          "name": "Reducer_10kMalformedEvents_NoSilentDropsBoundedHeap",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/rehydration/fingerprint.test.ts": {
-      "file": "tests/unit/projections/rehydration/fingerprint.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "prefix-fingerprint",
-          "name": "PrefixFingerprint_FileExists_ReturnsHash",
-          "dynamic": false
-        },
-        {
-          "suite": "prefix-fingerprint",
-          "name": "PrefixFingerprint_StableAcrossTwoRuns_Matches",
-          "dynamic": false
-        },
-        {
-          "suite": "prefix-fingerprint",
-          "name": "PrefixFingerprint_TemplateEdit_Diverges",
-          "dynamic": false
-        },
-        {
-          "suite": "prefix-fingerprint",
-          "name": "PrefixFingerprint_CommittedValueMatches",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/rehydration/prose-lint.test.ts": {
-      "file": "tests/unit/projections/rehydration/prose-lint.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "prose-lint > ProseLint_BehavioralGuidanceTemplate_NoViolations",
-          "name": "returns zero violations for the current template prose",
-          "dynamic": false
-        },
-        {
-          "suite": "prose-lint > ProseLint_SeededViolation_Fails",
-          "name": "flags a string containing multiple known AI tells",
-          "dynamic": false
-        },
-        {
-          "suite": "prose-lint > ProseLint_SeededViolation_Fails",
-          "name": "records line numbers and excerpts per violation",
-          "dynamic": false
-        },
-        {
-          "suite": "prose-lint > ProseLint_CleanProse_NoViolations",
-          "name": "returns zero violations for natural technical prose",
-          "dynamic": false
-        },
-        {
-          "suite": "prose-lint > ProseLint_CleanProse_NoViolations",
-          "name": "tolerates a single em dash used as punctuation",
-          "dynamic": false
-        },
-        {
-          "suite": "prose-lint > ProseLint_EmDashChain_Flagged",
-          "name": "flags three or more em dashes in a single line",
-          "dynamic": false
-        },
-        {
-          "suite": "prose-lint > ProseLint_NavigateComplexities_Flagged",
-          "name": "flags the \"navigate the complexities\" cliché",
-          "dynamic": false
-        },
-        {
-          "suite": "prose-lint > ProseLint_InConclusion_Flagged",
-          "name": "flags \"in conclusion\" as a canned AI closer",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/rehydration/reducer.test.ts": {
-      "file": "tests/unit/projections/rehydration/reducer.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "rehydration reducer — initial state (T022, DR-3)",
-          "name": "Rehydration_NoEvents_ReturnsV3InitialDocument",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — initial state (T022, DR-3)",
-          "name": "Rehydration_ReducerIdentity_IsCanonical",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — initial state (T022, DR-3)",
-          "name": "Rehydration_ApplyUnknownEvent_ReturnsStateUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — task events fold (T023, DR-3)",
-          "name": "Rehydration_Given_TaskStartedCompleted_When_Fold_Then_ProgressShows1Of1",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — task events fold (T023, DR-3)",
-          "name": "Rehydration_Given_TaskFailed_When_Fold_Then_ProgressShowsFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — task events fold (T023, DR-3)",
-          "name": "Rehydration_Given_DuplicateTaskCompleted_When_Fold_Then_ProgressIdempotent",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — retired feature phases",
-          "name": "Rehydration_FeatureTransitionToMergePending_ReadsAsDelegate",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — retired feature phases",
-          "name": "Rehydration_OtherTypeTransitionToMergePending_KeepsThePhase",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow events fold (T024, DR-3)",
-          "name": "Rehydration_Given_WorkflowStarted_When_Fold_Then_WorkflowStatePopulated",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow events fold (T024, DR-3)",
-          "name": "Rehydration_Given_WorkflowTransition_When_Fold_Then_PhaseAdvances",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — artifacts fold (T025, DR-3)",
-          "name": "Rehydration_Given_StatePatchedWithArtifacts_When_Fold_Then_ArtifactsPopulated",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — artifacts fold (T025, DR-3)",
-          "name": "Rehydration_Given_StatePatchedArtifactsTwice_When_Fold_Then_KeysMergedLastWins",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — artifacts fold (T025, DR-3)",
-          "name": "Rehydration_Given_StatePatchedWithoutArtifacts_When_Fold_Then_Unchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — artifacts fold (T025, DR-3)",
-          "name": "Rehydration_Given_StatePatchedArtifactsWithNullEntry_When_Fold_Then_OtherKeysFolded",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — artifacts fold (T025, DR-3)",
-          "name": "Rehydration_Given_StatePatchedArtifactsNullForExistingKey_When_Fold_Then_KeyDeleted",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — artifacts fold (T025, DR-3)",
-          "name": "Rehydration_Given_StatePatchedArtifactsAllUnactionable_When_Fold_Then_NoOp",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — blockers fold (T025, DR-3)",
-          "name": "Rehydration_Given_ReviewCompletedBlocked_When_Fold_Then_BlockerAppended",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — blockers fold (T025, DR-3)",
-          "name": "Rehydration_Given_ReviewCompletedPass_When_Fold_Then_NoBlockerAdded",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — blockers fold (T025, DR-3)",
-          "name": "Rehydration_Given_ReviewEscalated_When_Fold_Then_BlockerAppended",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — blockers fold (T025, DR-3)",
-          "name": "Rehydration_Given_WorkflowGuardFailed_When_Fold_Then_BlockerAppended",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — decisions fold (T025, DR-3)",
-          "name": "RehydrationReducer_DecisionsFold_HasNoRegisteredEventSourceToFold",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — canonical vocabulary (#1359 / PR4)",
-          "name": "RehydrationReducer_StatePatchedCompleteTask_SurfacesCanonicalCompleteVocabulary",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — state.patched.tasks fold (Fix 2 / #1179)",
-          "name": "Rehydration_StatePatchedTasksWithMixedStatuses_FoldsAllAndAppliesEventOverrides",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — state.patched.tasks fold (Fix 2 / #1179)",
-          "name": "Rehydration_PlanNarrowedByRevision_RetractsDroppedPendingTasks",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — state.patched.tasks fold (Fix 2 / #1179)",
-          "name": "Rehydration_PlanDropsTaskCarryingLifecycleEvidence_RetainsIt",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — state.patched.tasks fold (Fix 2 / #1179)",
-          "name": "Rehydration_StatePatchedWithoutTasksSubtree_LeavesTaskProgressIntact",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — state.patched.tasks fold (Fix 2 / #1179)",
-          "name": "Rehydration_StatePatchedTasksFollowedByPlanReexpansion_DoesNotResurrectCompleted",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — no merge substate",
-          "name": "Rehydration_TaskCompletedWith_%s_KeepsThePhase",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — no merge substate",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "rehydration reducer — no merge substate",
-          "name": "Rehydration_TaskCompletedNoWorktree_LeavesPhaseUntouched",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — no merge substate",
-          "name": "Rehydration_TaskCompletedWithWorktreeOnRefactorWorkflow_KeepsThePhase",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — no merge substate",
-          "name": "Rehydration_%s_InReview_KeepsThePhaseAndTheSequence",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — no merge substate",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "rehydration reducer — no merge substate",
-          "name": "Rehydration_TaskCompletedWithWhitespaceWorktree_KeepsThePhase",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.checkpoint handoff fold (T2 / #1240 / #1246)",
-          "name": "applyWorkflowCheckpoint_NonEmptyHandoff_SetsLatestHandoff",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.checkpoint handoff fold (T2 / #1240 / #1246)",
-          "name": "applyWorkflowCheckpoint_EmptyHandoff_NoStateChange",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.checkpoint handoff fold (T2 / #1240 / #1246)",
-          "name": "applyWorkflowCheckpoint_MultipleEvents_RecentHandoffsBoundedToThree",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.checkpoint handoff fold (T2 / #1240 / #1246)",
-          "name": "applyWorkflowCheckpoint_ReplayFromInitial_ReconstructsLatest",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.checkpoint handoff fold (T2 / #1240 / #1246)",
-          "name": "applyWorkflowCheckpoint_EventRefSequenceIsPrimary_NoIdField",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.checkpoint handoff fold (T2 / #1240 / #1246)",
-          "name": "applyWorkflowCheckpoint_FreshReplayRecoversSnapshotDroppedEntries",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.handoff_summarized fold (#1242)",
-          "name": "Summarized_NoOperatorHandoff_FillsLatestHandoffWithAutoSource",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.handoff_summarized fold (#1242)",
-          "name": "Summarized_DoesNotOverwriteOperatorHandoff_OperatorPrecedence",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.handoff_summarized fold (#1242)",
-          "name": "OperatorCheckpoint_OverwritesPriorSummary_OperatorAlwaysWins",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.handoff_summarized fold (#1242)",
-          "name": "Summarized_OverwritesPriorSummary_MostRecentAutoWins",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.handoff_summarized fold (#1242)",
-          "name": "Summarized_EmptyHandoff_NoStateChange",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.handoff_summarized fold (#1242)",
-          "name": "Summarized_ReplayDeterminism_FoldingTwiceYieldsEqualProjection",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration reducer — workflow.handoff_summarized fold (#1242)",
-          "name": "Summarized_LegacyEntryWithoutSource_TreatedAsOperator",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/rehydration/schema.test.ts": {
-      "file": "tests/unit/projections/rehydration/schema.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "rehydration document stable-sections schema (T011, DR-3)",
-          "name": "RehydrationDoc_MinimalStableSections_Parses",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration document volatile-sections schema (T012, DR-3)",
-          "name": "RehydrationDoc_FullVolatileSections_Parses",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration document volatile-sections schema (T012, DR-3)",
-          "name": "RehydrationDoc_UnknownField_Rejects",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration document top-level schema (T013, DR-3)",
-          "name": "RehydrationDoc_VersionedSchema_RequiresV4",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration document top-level schema (T013, DR-3)",
-          "name": "RehydrationDoc_ProjectionSequence_RequiresNonNegativeInt",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration document serializer — stable-before-volatile order (T050, DR-14)",
-          "name": "DocumentSerialization_StableSectionsFirst_Always",
-          "dynamic": false
-        },
-        {
-          "suite": "rehydration document serializer — stable-before-volatile order (T050, DR-14)",
-          "name": "DocumentSerialization_ReorderedInput_ProducesIdenticalBytes",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowCheckpointData handoff field (T1, #1240)",
-          "name": "WorkflowCheckpointData_HandoffField_AcceptsValidPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowCheckpointData handoff field (T1, #1240)",
-          "name": "WorkflowCheckpointData_NoHandoff_BackwardCompatible",
-          "dynamic": false
-        },
-        {
-          "suite": "HandoffEntrySchemaV2 (T1, #1246)",
-          "name": "HandoffEntrySchemaV2_RequiresSequence_RejectsId",
-          "dynamic": false
-        },
-        {
-          "suite": "HandoffEntrySchemaV1 (T1, #1246 read-back)",
-          "name": "HandoffEntrySchemaV1_AllowsId_SequenceOptional",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrationDocumentSchema version routing (T1, #1246 + T-01)",
-          "name": "RehydrationDocumentSchema_V3Literal_RejectsV1AndV2Documents",
-          "dynamic": false
-        },
-        {
-          "suite": "PhasePlaybookSchema (T-01, rehydration-machinery-refactor)",
-          "name": "PhasePlaybookSchema_MinimalPlaybook_Parses",
-          "dynamic": false
-        },
-        {
-          "suite": "PhasePlaybookSchema (T-01, rehydration-machinery-refactor)",
-          "name": "PhasePlaybookSchema_WithAutoEmittedEvents_Parses",
-          "dynamic": false
-        },
-        {
-          "suite": "PhasePlaybookSchema (T-01, rehydration-machinery-refactor)",
-          "name": "PhasePlaybookSchema_NullValue_Parses",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrationDocumentSchema v:3 envelope (T-01)",
-          "name": "RehydrationDocumentSchema_V3NullPlaybook_Parses",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrationDocumentSchema v:3 envelope (T-01)",
-          "name": "RehydrationDocumentSchema_V3FullPlaybook_Parses",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrationDocumentSchema v:3 envelope (T-01)",
-          "name": "RehydrationDocumentSchema_V2Doc_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "VolatileSectionsSchema handoff fields (T1, #1240 + #1246)",
-          "name": "VolatileSectionsSchema_HandoffFields_StrictBoundary",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/rehydration/serialize.test.ts": {
-      "file": "tests/unit/projections/rehydration/serialize.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "loadRehydrationDocument (T3, #1246 + T-03, rehydration-machinery-refactor)",
-          "name": "loadRehydrationDocument_V2Document_ReturnsLatestShape",
-          "dynamic": false
-        },
-        {
-          "suite": "loadRehydrationDocument (T3, #1246 + T-03, rehydration-machinery-refactor)",
-          "name": "loadRehydrationDocument_V1Document_ReturnsLatestShape",
-          "dynamic": false
-        },
-        {
-          "suite": "loadRehydrationDocument (T3, #1246 + T-03, rehydration-machinery-refactor)",
-          "name": "loadRehydrationDocument_V4Document_NativePassThrough",
-          "dynamic": false
-        },
-        {
-          "suite": "loadRehydrationDocument (T3, #1246 + T-03, rehydration-machinery-refactor)",
-          "name": "loadRehydrationDocument_InvalidEnvelope_ThrowsInvalidEnvelopeError",
-          "dynamic": false
-        },
-        {
-          "suite": "STABLE_KEYS (T-05, rehydration-machinery-refactor)",
-          "name": "StableKeys_IncludesWorkflowState",
-          "dynamic": false
-        },
-        {
-          "suite": "STABLE_KEYS (T-05, rehydration-machinery-refactor)",
-          "name": "StableKeys_ExcludesBehavioralGuidance",
-          "dynamic": false
-        },
-        {
-          "suite": "STABLE_KEYS (T-05, rehydration-machinery-refactor)",
-          "name": "StableKeys_DerivedFromSchema_ExactlyMatchesSchemaShape",
-          "dynamic": false
-        },
-        {
-          "suite": "STABLE_KEYS (T-05, rehydration-machinery-refactor)",
-          "name": "CachePrefixSerialization_V3Doc_IsDeterministic",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/rehydration/upgrade.test.ts": {
-      "file": "tests/unit/projections/rehydration/upgrade.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "upgradeHandoffEntryV1toV2 (T3, #1246, DR-18)",
-          "name": "upgradeHandoffEntryV1toV2_ValidEntry_DropsIdKeepsSequence",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeHandoffEntryV1toV2 (T3, #1246, DR-18)",
-          "name": "upgradeHandoffEntryV1toV2_MissingSequence_ThrowsForFailOpen",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV1toV2 (T3, #1246, DR-18)",
-          "name": "upgradeRehydrationDocumentV1toV2_FullDocument_ReturnsV2Envelope",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV1toV2 (T3, #1246, DR-18)",
-          "name": "upgradeRehydrationDocumentV1toV2_SkipsBadEntries_DegradedBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV1toV2 (T3, #1246, DR-18)",
-          "name": "upgradeRehydrationDocumentV1toV2_AllEntriesBad_ReturnsEmptyHandoffs",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV2toV3 (T-02, rehydration-machinery-refactor)",
-          "name": "upgradeRehydrationDocumentV2toV3_MinimalV2Doc_DropsBehavioralGuidanceAddsPhasePlaybookNull",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV2toV3 (T-02, rehydration-machinery-refactor)",
-          "name": "upgradeRehydrationDocumentV2toV3_PreservesWorkflowStateProjectionSequenceAndVolatileFields",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV2toV3 (T-02, rehydration-machinery-refactor)",
-          "name": "upgradeRehydrationDocumentV2toV3_PropertyTest_AnyValidV2ProducesValidV3",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV2toV3 (T-02, rehydration-machinery-refactor)",
-          "name": "upgradeRehydrationDocumentV2toV3_ChainFromV1_ProducesValidV3",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV3toV4 (#1359 / PR4 T12)",
-          "name": "UpgradeV3ToV4_TaskProgressCompleted_RenamesToComplete",
-          "dynamic": false
-        },
-        {
-          "suite": "upgradeRehydrationDocumentV3toV4 (#1359 / PR4 T12)",
-          "name": "UpgradeChain_FromV1OrV2_TerminatesAtV4",
           "dynamic": false
         }
       ]
@@ -38244,47 +37279,6 @@
         {
           "suite": "Transcript Parser — Session Summary",
           "name": "parseTranscript_FullFixture_ReturnsAllEventTypes",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/shared/task-status-fold.test.ts": {
-      "file": "tests/unit/projections/shared/task-status-fold.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "normalizeTaskStatus",
-          "name": "NormalizeTaskStatus_CanonicalValues_RoundTrip",
-          "dynamic": false
-        },
-        {
-          "suite": "normalizeTaskStatus",
-          "name": "NormalizeTaskStatus_LegacyCompleted_MapsToComplete",
-          "dynamic": false
-        },
-        {
-          "suite": "normalizeTaskStatus",
-          "name": "NormalizeTaskStatus_LegacyAssigned_MapsToInProgress",
-          "dynamic": false
-        },
-        {
-          "suite": "normalizeTaskStatus",
-          "name": "NormalizeTaskStatus_UnknownValue_FallsBackToPending",
-          "dynamic": false
-        },
-        {
-          "suite": "extractPlanTasksFromPatch (legacy status carrier)",
-          "name": "ExtractPlanTasks_LegacyCompletedStatus_MapsToCanonicalComplete",
-          "dynamic": false
-        },
-        {
-          "suite": "promoteStatus + rankOf (monotonic ladder)",
-          "name": "PromoteStatus_LegacyCompletedFold_MonotonicallyPromotesFromInProgress",
-          "dynamic": false
-        },
-        {
-          "suite": "promoteStatus + rankOf (monotonic ladder)",
-          "name": "PromoteStatus_TerminalNeverRegresses",
           "dynamic": false
         }
       ]
@@ -45280,7 +44274,7 @@
         },
         {
           "suite": "EmittedSchemas_Use2020_12ForAllCallSites_PerFile",
-          "name": "projections/rehydration/fingerprint.ts preserves draft-07 (caller passes explicit `target: draft-07`)",
+          "name": "audit fingerprint uses draft-07 for the live MCP envelope",
           "dynamic": false
         }
       ]
@@ -50512,7 +49506,7 @@
         },
         {
           "suite": "the capped prepare receipt",
-          "name": "PrepareEconomy_ACappedResponse_NamesTheReadsOfTheDetailAndNoWindow",
+          "name": "PrepareEconomy_ACappedResponse_CarriesTheTypedCustodyRead",
           "dynamic": false
         },
         {
@@ -52192,12 +51186,52 @@
         },
         {
           "suite": "the capped settle receipt",
-          "name": "SettleEconomy_ACappedRejectedReceipt_KeepsTheOperationAndLeafOfItsFirstFailures",
+          "name": "SettleEconomy_ACappedCorrectiveReceipt_KeepsTheOperationAndLeafOfItsFirstFailures",
           "dynamic": false
         },
         {
           "suite": "the capped settle receipt",
           "name": "SettleEconomy_ASummaryOverTheBudget_DropsTheFindingsPageThenTheOutcomesAndNeverTheCore",
+          "dynamic": false
+        },
+        {
+          "suite": "the capped settle receipt",
+          "name": "SettleEconomy_ASummaryStillOverTheBudget_DropsUnresolvedEntriesFromTheEndAndNeverTheCount",
+          "dynamic": false
+        },
+        {
+          "suite": "the capped settle receipt",
+          "name": "SettleEconomy_TheCorrectiveReceiptOf_%s_AtTheInputBounds_KeepsTheCountAndListsTheEntriesThatFit",
+          "dynamic": false
+        },
+        {
+          "suite": "the capped settle receipt",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "the capped settle receipt",
+          "name": "SettleEconomy_ACappedReceiptAcceptedWithRationale_NamesItsOutcomeAndIsWithinTheBudget",
+          "dynamic": false
+        },
+        {
+          "suite": "the capped settle receipt",
+          "name": "SettleEconomy_ASparseReceiptOverTheBudget_SummarisesWithoutItsAbsentFields",
+          "dynamic": false
+        },
+        {
+          "suite": "the capped settle receipt",
+          "name": "SettleEconomy_TheReplayOnlyRejectedDecidedReceipt_AtTheInputBounds_DropsItsOutcomesAndKeepsItsCore",
+          "dynamic": false
+        },
+        {
+          "suite": "the capped settle receipt",
+          "name": "SettleEconomy_ACappedResponse_KeepsTheBundleReference",
+          "dynamic": false
+        },
+        {
+          "suite": "the capped settle receipt",
+          "name": "SettleEconomy_TheReceiptOnARefusal_IsWholeWithinTheBudgetAndTheSummaryOverIt",
           "dynamic": false
         },
         {
@@ -54653,7 +53687,7 @@
         },
         {
           "suite": "explainDecision — allow and waiver-driven allow",
-          "name": "Allow_Satisfied_ReportsNoUnsatisfiedNoWaivedAndNoNextActions",
+          "name": "Allow_Satisfied_ReportsNoUnsatisfiedNoWaivedAndNoTerminalReasons",
           "dynamic": false
         },
         {
@@ -55908,12 +54942,12 @@
           "dynamic": false
         },
         {
-          "suite": "emitted next_actions conform to the live NextAction schema",
+          "suite": "remediation actions conform to the live schema",
           "name": "ProducingAndWaiverActions_RoundTripThroughTheLiveSchema",
           "dynamic": false
         },
         {
-          "suite": "emitted next_actions conform to the live NextAction schema",
+          "suite": "remediation actions conform to the live schema",
           "name": "LiveSchema_RejectsANonConformingAction_ProvingItIsTheRealGate",
           "dynamic": false
         },
@@ -63064,12 +62098,12 @@
         },
         {
           "suite": "every expected event folds",
-          "name": "PhaseEventContracts_EveryExpectedEvent_FoldsThroughTheReducerAndTheCanonicalProjection",
+          "name": "PhaseEventContracts_EveryExpectedEvent_FoldsThroughTheCanonicalProjection",
           "dynamic": false
         },
         {
           "suite": "every expected event folds",
-          "name": "PhaseEventContracts_EventsWhoseReducerArmsWereDeleted_FoldAsTheSameState",
+          "name": "PhaseEventContracts_RetiredProgressEvents_FoldAsTheSameState",
           "dynamic": false
         }
       ]
