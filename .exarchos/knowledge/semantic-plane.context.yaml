@@ -1088,6 +1088,17 @@ decisions:
     rationale: "A oneshot task completes only through settle, which requires a passing static-analysis record, so the warning default made prepare refuse every oneshot (SCOPE_UNRESOLVED). This meets the #1927 bullet that prepare refuses no built-in workflow type. Narrowing the change to prepare leaves prepare and settle on two severity rules for one gate."
     status: "Built on twoverb/s2-builtins-compile. Reed decides at the PR whether the change stays global."
 
+  - date: "2026-11-27"
+    source: "lead recommendation, 2026-11-27, pending Reed's review"
+    decision: >-
+      D9a amends D9 of 2026-11-05. transition does not survive as an operator verb. It retires in slice 7 behind the ACTION_RETIRED refusal. After S8 and S9 every phase move of every built-in comes from a settlement or from the prepare bootstrap prefix, so no route needs an operator move. The slice 4 skill guard refuses the call recipes (a transition call, a next_actions read, a playbook or runbook lookup), not the word. To recover from a stayed or not-decided move, the operator settles again (a corrective batch) or prepares again. The settle warning PHASE_LEVEL_FAILED, which tells the caller to call transition, is reworded in slice 7.
+      D10a amends D10. In slice 3, .exarchos/invariants.md is amended. INV-9: the authored definitions are the authority for phase sequencing, the phase is an internal projection of settlements and bootstrap rows, and no tool is a phase mutator. INV-12: the next_actions affordance is withdrawn, the settlement or prepare receipt names the one next Exarchos call, and agents do not read next_actions. INV-6: workflow specifics live in definitions and skill text, not in handlers. The D10 clause "next_actions publishes the affordances of the handlers" is dropped. The invariant-catalog digest moves, so the contract authority lock is regenerated in its own commit.
+      R10, skill side: agent-teams mode is excluded from the plane. Slice 3 deletes the delegate reference agent-teams-saga.md and every agent-teams branch of the delegate skill and the worker prompts. Slice 6 deletes the agent-teams-saga runbook. The team.* event schemas stay as history.
+      R15: slice 3 adds --input <path> (a JSON request file, or - for stdin) to the two hoisted verbs exarchos prepare and exarchos settle. An explicit flag wins over a key of the file, and the schema of the action validates the merged request. #2143 owns the general surface contract.
+      R23: the stack has eleven slices instead of six. Skills split in two (the CLI verbs and the delivery skills, then the other skills and the protocol guard). The registry cut splits in three (checks become internal steps, coordination and helpers retire, workflow and event writers retire). Views split in two (sync, outbox and analytic views, then the workflow views). The phase machine splits in two (next_actions and the rehydration projection, then the HSM and the state document).
+    rationale: "C1 (two verbs, local facts only), C2 (one CLI binary) and C5 (the phase machine, protocol actions and views leave). A surviving transition is a third verb that keeps executeTransition and the derived machine alive. The #1927 re-charter of 2026-11-23 names D10 a conflict with C5. The saga is built from exarchos_event append calls and worker MCP calls, which C1 and C5 retire. A 30-claim settle batch is larger than the cmd.exe argument limit. Measured on main d5064c3a, each of the six original slices changed more than 250 files."
+    status: "Recorded on twoverb/s3-cli-verbs-delivery-skills."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
@@ -1399,6 +1410,7 @@ measured:
 open_questions:
   - id: agent-teams
     question: Is agent-teams mode re-designed for the plane (no worker MCP, team.* events as runtime journal) or retired?
+    answer: "Closed 2026-11-27 by R10 (lead recommendation, pending Reed's review): excluded. Slice 3 deletes the agent-teams text of the delegate skill and the worker prompts, slice 6 deletes the agent-teams-saga runbook, and the team.* event schemas stay as history."
   - id: long-running-settle
     question: "settle runs test suites in worktrees inside one MCP request. How does that sit with the 2026-07-28 stateless spec and MCP Tasks (#1604, #1283)?"
   - id: dkg-taxonomy
