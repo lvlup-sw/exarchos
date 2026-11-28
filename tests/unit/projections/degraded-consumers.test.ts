@@ -21,6 +21,7 @@ import { handleView } from '../../../src/projections/views/composite.js';
 import { handleWorkflow } from '../../../src/workflow/composite.js';
 import { getOrCreateMaterializer, resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { seedPatch, seedTransition, seedWorkflowStart } from '../../helpers/seed-workflow.js';
 import {
   assessProjectionFreshness,
   publishProjectionFreshness,
@@ -55,13 +56,9 @@ afterEach(async () => {
   resetMaterializerCache();
 });
 
-/** Seed a REAL workflow stream through the REAL init path, then real activity. */
+/** Seed a workflow stream with the start row of the retired init, then real activity. */
 async function seedWorkflow(): Promise<void> {
-  const init = await handleWorkflow(
-    { action: 'init', featureId: STREAM, workflowType: 'feature' },
-    ctx,
-  );
-  expect(init.success, `seed init failed: ${JSON.stringify(init.error)}`).toBe(true);
+  await seedWorkflowStart(store, STREAM, { workflowType: 'feature', stateDir });
   for (let i = 0; i < 3; i++) {
     await store.append(STREAM, { type: 'task.progressed', data: { i } });
   }
@@ -128,8 +125,8 @@ describe('#1855 — every readiness/workflow/reliability consumer answers', () =
       run: () => handleView({ action: 'tasks', workflowId: STREAM }, ctx),
     },
     {
-      label: 'exarchos_workflow get',
-      run: () => handleWorkflow({ action: 'get', featureId: STREAM }, ctx),
+      label: 'exarchos_view inspect',
+      run: () => handleView({ action: 'inspect', featureId: STREAM }, ctx),
     },
   ];
 
@@ -156,37 +153,25 @@ describe('#1855 — every readiness/workflow/reliability consumer answers', () =
    */
   it('Consumer_RewoundFold_AnswersFromTheTail', async () => {
     await seedWorkflow();
-    const stamped = await handleWorkflow(
-      {
-        action: 'update',
-        featureId: STREAM,
-        updates: { artifacts: { plan: 'a plan the transition guard accepts' } },
-      },
-      ctx,
-    );
-    expect(stamped.success, JSON.stringify(stamped.error)).toBe(true);
-    const moved = await handleWorkflow(
-      { action: 'transition', featureId: STREAM, target: 'plan-review' },
-      ctx,
-    );
-    expect(moved.success, JSON.stringify(moved.error)).toBe(true);
+    await seedPatch(store, STREAM, { artifacts: { plan: 'a plan the transition guard accepts' } });
+    await seedTransition(store, STREAM, 'ideate', 'plan-review');
 
     await injectStaleFold(1);
 
-    const result = await handleWorkflow({ action: 'get', featureId: STREAM }, ctx);
+    const result = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
     expect(result.success, JSON.stringify(result.error)).toBe(true);
-    const data = result.data as { data?: { phase?: string }; phase?: string } | undefined;
+    const data = result.data as { state?: { phase?: string } } | undefined;
     expect(
-      data?.phase ?? data?.data?.phase,
+      data?.state?.phase,
       'the answer came from the rewound fold, not from the durable tail',
     ).toBe('plan-review');
   });
 });
 
 describe('#1855 — the reserved code still separates its neighbours', () => {
-  /** The store answers truly that a stream has no events. So `get` must not report `PROJECTION_DEGRADED` for that stream. */
+  /** The store answers truly that a stream has no events. So `inspect` must not report `PROJECTION_DEGRADED` for that stream. */
   it('DegradedResult_IsNotConfusableWithNoData', async () => {
-    const empty = await handleWorkflow({ action: 'get', featureId: 'never-written' }, ctx);
+    const empty = await handleView({ action: 'inspect', featureId: 'never-written' }, ctx);
     expect(errorCode(empty)).not.toBe(PROJECTION_DEGRADED_ERROR_CODE);
     expect(isProjectionDegradedResult(empty)).toBe(false);
   });
@@ -233,22 +218,5 @@ describe('#1855 — a spent observation clears', () => {
     const reread = await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
     expect(reread.success).toBe(true);
     expect(await readProjectionDegradedState(store, STREAM)).toBeUndefined();
-  });
-
-  /** Writes go to the authoritative log, and `reconcile` repairs the projection. A degraded row must not block either action. */
-  it('WorkflowMutationsAndRecoveryActions_StayUnguarded', async () => {
-    await seedWorkflow();
-    await injectStaleFold(1);
-    await publishLiveDegradation();
-    expect(await readProjectionDegradedState(store, STREAM)).toBeDefined();
-
-    const reconcile = await handleWorkflow({ action: 'reconcile', featureId: STREAM }, ctx);
-    expect(isProjectionDegradedResult(reconcile)).toBe(false);
-
-    const update = await handleWorkflow(
-      { action: 'update', featureId: STREAM, updates: { riskTier: 'low' } },
-      ctx,
-    );
-    expect(isProjectionDegradedResult(update)).toBe(false);
   });
 });
