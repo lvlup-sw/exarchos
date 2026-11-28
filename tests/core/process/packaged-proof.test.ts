@@ -7,7 +7,7 @@
  *   envelope. An action with a `cli.alias` runs by that alias.
  * - Host commands: each composite-tool CLI group and each top-level promoted verb.
  * - Exit codes: the exit of each observed error must equal the stable exit code of its error code.
- * - Effects: `wf init` writes the event store, and `review_diff` spawns `git`.
+ * - Effects: `wf init` writes the event store, and `doctor` spawns `git`.
  * - Cancellation: a `wf init` and then a `wf cancel`.
  *
  * The baseline records the accepted gaps: the error families `authorization`, `output`,
@@ -293,9 +293,9 @@ async function driveEveryAction(binaryPath: string): Promise<ActionObservation[]
  * verb through the contract envelope.
  *
  * The filesystem probe is a `wf init` that must succeed and leave files in the state directory.
- * The process probe is `orch review_diff` in a checkout whose `.git` holds only an object directory.
- * The storage checks pass with no process, so only a spawned `git` can give the `DIFF_FAILED` refusal
- * that quotes the Git failure. The probe passes when the run gives that envelope.
+ * The process probe is `orch doctor` in a checkout whose `.git` holds only an object directory.
+ * A file check sees a `.git` directory, so only a spawned `git` can report that the directory is not a
+ * repository. The probe passes when the report holds that finding.
  */
 async function runSweep(binaryPath: string): Promise<SweepResult> {
   const observations = await driveEveryAction(binaryPath);
@@ -353,16 +353,16 @@ async function runSweep(binaryPath: string): Promise<SweepResult> {
   let processProven = false;
   try {
     await fsp.mkdir(path.join(procCwd, '.git', 'objects'), { recursive: true });
-    const run = await runCli(binaryPath, ['orch', 'review_diff'], {
+    const run = await runCli(binaryPath, ['orch', 'doctor'], {
       cwd: procCwd,
       stateDir: procState,
       timeoutMs: CLI_TIMEOUT_MS,
     });
     const env = extractEnvelope(run.stdout);
-    const spawnedChild = env?.error?.code === 'DIFF_FAILED' && /not a git repository/i.test(run.stdout);
+    const spawnedChild = env !== undefined && /current directory is not a repository/i.test(run.stdout);
     processProven = spawnedChild;
     if (env !== undefined) {
-      exitObservations.push({ label: 'effect:proc:review_diff', code: env.error?.code, exit: run.exit });
+      exitObservations.push({ label: 'effect:proc:doctor', code: env.error?.code, exit: run.exit });
     }
   } finally {
     await rmrfAsync(procState).catch(() => undefined);
@@ -556,7 +556,7 @@ describe('Effect families through the compiled binary (P05-02)', () => {
     expect(SWEEP.filesystemProven).toBe(true);
   });
 
-  it('Process_ReviewDiffSpawnsGit', () => {
+  it('Process_DoctorSpawnsGit', () => {
     expect(SWEEP.processProven).toBe(true);
   });
 });
