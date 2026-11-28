@@ -204,7 +204,7 @@ export const workflowActions: readonly BuiltinToolAction[] = [
        * `applyDotPath`.
        */
       name: 'update',
-      description: 'Mutate non-phase workflow state fields (artifacts, planReview, etc.). Canonical state-mutation surface. Emits exactly one state.patched event on success. For phase changes use action: transition. Settle records each task completion.',
+      description: 'Mutate non-phase workflow state fields (artifacts, planReview, etc.). Canonical state-mutation surface. Emits exactly one state.patched event on success. For phase changes use action: transition. Settle records each task completion through its task_complete step.',
       schema: z.object({
         featureId: featureIdSchema,
         updates: z.record(z.string(), z.unknown()),
