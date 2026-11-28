@@ -36,4 +36,4 @@ Add `--json` to get the full result envelope. The exit code is `0` for success, 
 
 ## Read the schema before you guess
 
-`exarchos prepare --help` and `exarchos settle --help` list every flag with its description. `exarchos schema` lists the schema of each action. Read them before you guess a request shape. One read costs fewer tokens than a failed call and a retry.
+`exarchos prepare --help` and `exarchos settle --help` list every flag with its description. `exarchos schema` lists the schema of each action. `--input` is a help-only option: `exarchos schema` does not list it, because it is not a field of the request. Read them before you guess a request shape. One read costs fewer tokens than a failed call and a retry.
