@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1213,
-    "parsedFiles": 1169,
+    "testFiles": 1211,
+    "parsedFiles": 1167,
     "shellFiles": 44,
-    "cases": 13341,
+    "cases": 13336,
     "dynamicTitles": 268,
     "unparseableFiles": 0
   },
@@ -36234,27 +36234,6 @@
         }
       ]
     },
-    "tests/unit/lifecycle/event-query.test.ts": {
-      "file": "tests/unit/lifecycle/event-query.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "event query --follow (T042, DR-9)",
-          "name": "EventQueryCli_WithFollow_EmitsOneLinePerEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "event query --follow (T042, DR-9)",
-          "name": "EventQueryCli_StreamClose_EmitsEndFrame",
-          "dynamic": false
-        },
-        {
-          "suite": "event query --follow (T042, DR-9)",
-          "name": "EventQueryCli_IdleFollow_EmitsHeartbeat",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/lifecycle/install-skills-bridge.test.ts": {
       "file": "tests/unit/lifecycle/install-skills-bridge.test.ts",
       "runner": "vitest:root",
@@ -63958,12 +63937,12 @@
         },
         {
           "suite": "EXIT PROOF — single phase-mutation authority (DR-7)",
-          "name": "exactly ONE production module other than the definition invokes the primitive",
+          "name": "only the declaration of the retired primitive remains in shipped source",
           "dynamic": false
         },
         {
           "suite": "EXIT PROOF — single phase-mutation authority (DR-7)",
-          "name": "the retired bypass sites (cancel.ts, cleanup.ts) hold no live reference",
+          "name": "the retired cancel and cleanup writers stay absent",
           "dynamic": false
         },
         {
@@ -63973,7 +63952,7 @@
         },
         {
           "suite": "EXIT PROOF — single phase-mutation authority (DR-7)",
-          "name": "KILL PROBE — renaming the guard away from the owner set FAILS as stale cover",
+          "name": "KILL PROBE — a phantom owner of the retired primitive fails the census",
           "dynamic": false
         },
         {
@@ -77049,22 +77028,6 @@
         {
           "suite": "the pin of a full definition",
           "name": "PreparedBundle_ASixBundle_DecodesWithItsExtension",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/workflow/decide/finalization.test.ts": {
-      "file": "tests/unit/workflow/decide/finalization.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Final lifecycle transaction",
-          "name": "EventStore_FinalValidation_AChangeAtTransactionEntry_RefusesTheStaleTrail",
-          "dynamic": false
-        },
-        {
-          "suite": "Final lifecycle transaction",
-          "name": "Finalization_ABrokenSnapshot_RejectsWithoutClaim",
           "dynamic": false
         }
       ]
