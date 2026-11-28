@@ -23,7 +23,7 @@ import { resetInstallFreshnessGateForTest } from '../../../../src/install/freshn
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 const MUTATING_TOOL = 'exarchos_workflow';
-const MUTATING_ARGS = { action: 'init', featureId: 'p05-freshness', workflowType: 'feature' };
+const MUTATING_ARGS = { action: 'feedback', message: 'p05-freshness' };
 
 /** The temp plugin root, in the installed layout. */
 let root: string;
@@ -110,7 +110,7 @@ describe('P05-04 dispatch chokepoint — matching install proceeds', () => {
   });
 
   /**
-   * The new `package.json` makes the binary dimension stale. `get` is read-only
+   * The new `package.json` makes the binary dimension stale. `describe` is read-only
    * and must stay available for diagnosis.
    */
   it('a read-only action is exempt even when the install is stale', async () => {
@@ -119,7 +119,7 @@ describe('P05-04 dispatch chokepoint — matching install proceeds', () => {
     fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version: '9.9.9' }));
     const result = await dispatch(
       MUTATING_TOOL,
-      { action: 'get', featureId: 'p05-freshness' },
+      { action: 'describe', actions: ['feedback'] },
       ctx(),
     );
     expect(result.error?.code).not.toBe('INSTALL_FRESHNESS_MISMATCH');
