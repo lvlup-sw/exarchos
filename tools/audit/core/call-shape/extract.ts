@@ -3,7 +3,7 @@
 //
 // The extractor decides only mechanical facts: which text is a call, which tool
 // and action it names, and whether the registry serves that pair. The path of a
-// call is a judgement. The intent models record it against its source line.
+// call is a judgement. The workflow models record it against its source line.
 //
 // Tool names come from the registry snapshot, so a new or renamed composite tool
 // needs no edit here.
@@ -48,22 +48,6 @@ export interface Site {
   readonly call: string;
   readonly pattern: SitePattern;
   readonly status: SiteStatus;
-  /** The `id:` argument of a call-expression, which is how a runbook fetch names its runbook. */
-  readonly runbookId: string | null;
-}
-
-export type StepSurface = 'exarchos' | 'native' | 'decision';
-
-export interface RunbookStepView {
-  readonly call: string;
-  readonly surface: StepSurface;
-  readonly status: SiteStatus | 'decision';
-}
-
-export interface RunbookLike {
-  readonly id: string;
-  readonly phase: string;
-  readonly steps: readonly { readonly tool: string; readonly action: string }[];
 }
 
 /**
@@ -96,7 +80,6 @@ const CLI_VERBS: Readonly<Record<string, string>> = {
 const CLI_VERB = /\{\{EXARCHOS_CLI\}\}[ \t]+([a-z][\w-]*)/g;
 
 const ACTION_KEY = /\baction\s*:\s*["']([\w-]+)["']/g;
-const RUNBOOK_ID_KEY = /\bid\s*:\s*["']([\w-]+)["']/;
 const SHELL_FENCE = /^[ \t]*(?:>[ \t]*)?```(?:bash|sh|shell)[ \t]*$/gm;
 const CLOSING_FENCE = /^[ \t]*(?:>[ \t]*)?```[ \t]*$/m;
 const PLACEHOLDER = /\{\{([A-Z][A-Z_]*)\b[^}]*\}\}/g;
@@ -168,7 +151,6 @@ interface RawSite {
   readonly call: string;
   readonly pattern: SitePattern;
   readonly status: SiteStatus;
-  readonly runbookId: string | null;
 }
 
 /**
@@ -219,7 +201,6 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
       call: `${tool}.${action ?? '?'}`,
       pattern: 'call-expression',
       status: statusOf(registry, tool, action),
-      runbookId: action === 'runbook' ? (RUNBOOK_ID_KEY.exec(body)?.[1] ?? null) : null,
     });
   }
 
@@ -252,7 +233,6 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
           call: `${tool}.${action}`,
           pattern: 'tool-verb-span',
           status: statusOf(registry, tool, action),
-          runbookId: null,
         });
         continue;
       }
@@ -269,7 +249,6 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
           call: `${tool}.${action}`,
           pattern: 'tool-verb-span',
           status: statusOf(registry, tool, action),
-          runbookId: null,
         });
         si += 1;
         continue;
@@ -287,7 +266,6 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
         call: `${tool}.${action}`,
         pattern: 'tool-with-action-key',
         status: statusOf(registry, tool, action),
-        runbookId: null,
       });
     }
   }
@@ -303,7 +281,6 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
       call: owner === undefined ? `?.${action}` : `${owner.name}.${action}`,
       pattern: 'bare-action-key',
       status: owner !== undefined ? 'registered' : owners.length > 1 ? 'ambiguous' : 'unregistered',
-      runbookId: null,
     });
   }
 
@@ -316,7 +293,6 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
       call: `native:${name}`,
       pattern: 'harness-placeholder',
       status: 'harness',
-      runbookId: null,
     });
   }
 
@@ -332,7 +308,6 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
       call: id ?? `cli.${verb}`,
       pattern: 'cli-verb',
       status: id === undefined ? 'unregistered' : statusOf(registry, tool, action),
-      runbookId: null,
     });
   }
 
@@ -344,7 +319,6 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
       call: 'native:Bash',
       pattern: 'shell-fence',
       status: 'harness',
-      runbookId: null,
     });
   }
 
@@ -356,24 +330,7 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
       call: r.call,
       pattern: r.pattern,
       status: r.status,
-      runbookId: r.runbookId,
     }));
-}
-
-export function classifyRunbookSteps(runbook: RunbookLike, registry: RegistrySnapshot): RunbookStepView[] {
-  return runbook.steps.map((step) => {
-    if (step.tool === 'none') {
-      return { call: `decide.${step.action}`, surface: 'decision', status: 'decision' };
-    }
-    if (step.tool.startsWith('native:')) {
-      return { call: `${step.tool}.${step.action}`, surface: 'native', status: 'harness' };
-    }
-    return {
-      call: `${step.tool}.${step.action}`,
-      surface: 'exarchos',
-      status: statusOf(registry, step.tool, step.action),
-    };
-  });
 }
 
 /** Line of the single occurrence of `needle`, or a reason it does not name one line. */

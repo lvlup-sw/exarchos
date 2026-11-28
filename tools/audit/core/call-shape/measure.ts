@@ -12,7 +12,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
 import {
   buildCallShapeCensus,
   renderCallShapeSummary,
@@ -31,7 +30,6 @@ export const CALL_SHAPE_REGENERATE = 'npx tsx tools/audit/core/call-shape/measur
 
 const REGISTRY_SNAPSHOT = 'tools/audit/registered-actions-snapshot.json';
 const CONTRACT_LOCK = 'src/contract/contract-authority.lock.json';
-const RUNBOOK_DEFINITIONS = 'src/runbooks/definitions.ts';
 
 function field(value: unknown, key: string): unknown {
   if (typeof value !== 'object' || value === null) return undefined;
@@ -78,13 +76,11 @@ function readActionIdRegistryDigest(text: string): string | null {
 export function readLiveCallShapeInputs(root: string = REPO_ROOT): CensusInputs {
   const read = (rel: string): string => readFileSync(path.join(root, rel), 'utf8');
   const pinnedFiles: Record<string, string> = {};
-  for (const file of [...Object.values(CALL_SHAPE_MODEL.sources), RUNBOOK_DEFINITIONS]) {
+  for (const file of Object.values(CALL_SHAPE_MODEL.sources)) {
     pinnedFiles[file] = read(file);
   }
   return {
     pinnedFiles,
-    runbooks: ALL_RUNBOOKS,
-    runbookSource: RUNBOOK_DEFINITIONS,
     registry: readRegistry(read(REGISTRY_SNAPSHOT)),
     registrySource: REGISTRY_SNAPSHOT,
     contractLockSource: CONTRACT_LOCK,

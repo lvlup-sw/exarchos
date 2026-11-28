@@ -1,7 +1,9 @@
 /**
  * The skill text speaks only the two workflow verbs and the CLI reads beside them.
- * Over every Markdown file of content/ and rendered/, the guard refuses an Exarchos MCP tool call, a next_actions read,
- * a playbook, a runbook lookup, an execute_intent call and a transition call recipe.
+ * The guard reads every Markdown file of content/ and rendered/.
+ * It refuses an Exarchos MCP tool call, a next_actions read, a playbook and a runbook lookup.
+ * It also refuses an execute_intent call and a transition call recipe.
+ *
  * It checks recipes, not the word transition: a sentence that says "there is no phase verb" passes.
  * Each exarchos command in a code span or a fenced block names one of the eight CLI verbs.
  * The controls prove that each pattern refuses a sample recipe and that the scan reads the shipped skills.
