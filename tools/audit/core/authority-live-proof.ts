@@ -843,17 +843,35 @@ export const PHASE_EVENTS_SOURCES: {
   readonly contract: string;
   readonly gate: string;
   readonly playbooks: string;
+  readonly prose: readonly string[];
 } = Object.freeze({
   contract: 'src/workflow/topology/phase-events.ts',
   gate: 'src/verbs/gates/check-event-emissions.ts',
   playbooks: 'src/workflow/playbooks.ts',
+  /**
+   * The skill trees that speak prepare and settle. They name no phase event, and
+   * the scan keeps them at zero. A name that comes back opens the row again.
+   */
+  prose: Object.freeze([
+    'content/delivery/skills/delegate',
+    'content/delivery/skills/git-worktrees',
+    'content/review',
+    'content/synthesis',
+  ]),
 });
 
 export interface PhaseEventsSources {
   readonly contract: string;
   readonly gate: string;
   readonly playbooks: string;
+  readonly docs: readonly SkillDoc[];
 }
+
+/**
+ * The representation id of a phase event name in skill prose. It is not in the
+ * committed row, so the census reports a measured prose site as drift.
+ */
+export const PHASE_EVENTS_PROSE_REPRESENTATION_ID = 'phase event names in the prepare and settle skills';
 
 /** The representation ids the committed `phase-events` row uses. Matched exactly. */
 export const PHASE_EVENTS_REPRESENTATION_IDS: {
@@ -1129,10 +1147,15 @@ function typeNameOf(type: ts.TypeNode | undefined): string | undefined {
  * gate tables and the playbook rows must be computed from the contract, through
  * a projection that the file imports from the contract module. A playbook row
  * can also copy a measured row. The gate projection must take the contract table
- * itself. No skill names a phase event, so the boundary has no prose representation.
+ * itself. The prepare and settle skills name no phase event. A name in them is an
+ * unbound prose representation that the committed row does not list.
  */
 export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundary {
   const contractRows = measureDeclaredEventRows(sources.contract, PHASE_EVENTS_SOURCES.contract);
+  const contractEvents = new Set(
+    contractRows.filter((site) => site.kind === 'literal').map((site) => site.subject),
+  );
+  const proseSites = measureProseEventMentions(sources.docs, contractEvents);
   const gateImports = namedImportsFrom(sources.gate, PHASE_EVENTS_SOURCES.gate, CONTRACT_MODULE_SUFFIX);
   const gateSites = measureExportedInitializers(
     sources.gate,
@@ -1197,6 +1220,16 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
       ),
       sites: playbookSites,
     },
+    {
+      id: PHASE_EVENTS_PROSE_REPRESENTATION_ID,
+      binding: {
+        kind: 'unbound',
+        why:
+          'Markdown that names a phase event instructs the model from a copy of the contract. The ' +
+          'prepare and settle skills name none, so each measured site is a regression.',
+      },
+      sites: proseSites,
+    },
   ];
   const present = representations.filter((r) => r.sites.length > 0);
   return {
@@ -1209,7 +1242,7 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
       `${contractRows.length} event rows. Gate tables: ` +
       `${gateSites.filter((s) => s.kind === 'derived').length}/${gateSites.length} initializers computed. ` +
       `Playbook rows: ${playbookSites.filter((s) => s.kind === 'derived').length}/${playbookSites.length} ` +
-      'computed.',
+      `computed. Skill prose: ${proseSites.length} phase event names across ${sources.docs.length} documents.`,
   };
 }
 
@@ -1219,6 +1252,15 @@ export function readPhaseEventsSources(repoRoot: string = REPO_ROOT): PhaseEvent
     contract: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.contract),
     gate: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.gate),
     playbooks: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.playbooks),
+    docs: PHASE_EVENTS_SOURCES.prose
+      .flatMap((dir) => {
+        const abs = path.join(repoRoot, dir);
+        if (!existsSync(abs) || !statSync(abs).isDirectory()) {
+          throw new Error(`${LABEL}: skill tree "${dir}" is not a directory at ${abs}.`);
+        }
+        return walkMarkdown(abs, repoRoot, []);
+      })
+      .sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)),
   };
 }
 
