@@ -186,13 +186,22 @@ const LOCK_NOTE =
   'ActionIds are removed. Eight checks become internal steps of settle, six become plan checks ' +
   'of prepare, and 21 retire with their handlers. The closed retired-action table refuses a call ' +
   'of each before dispatch, with the code ACTION_RETIRED and the message of its successor. All ' +
-  'other authority pins remain unchanged.';
+  'other authority pins remain unchanged.' +
+  ' PENDING Reed re-approval at the pull request for the two-verb stack slice 6 (#2218), under ' +
+  'the lead recommendation of 2026-11-27 (R3, R9, R13): 25 exarchos_orchestrate ' +
+  'ActionIds are removed, the coordination and helper rows. Nine go to exarchos prepare, five to ' +
+  'exarchos settle, one to exarchos describe, seven to skill text and three to the harness. The ' +
+  'closed retired-action table refuses a call of each before dispatch, with the code ACTION_RETIRED ' +
+  'and the message of its successor. All other authority pins remain unchanged.';
 
 /**
  * The approver that the freeze records for the current snapshot. Change it at each new approval, so
  * the lockfile records who approved and not the tool.
  */
 export const CURRENT_APPROVER =
+  'Delegated Claude worker (two-verb stack slice 6, the coordination and helper rows retire ' +
+  'under the lead recommendation of 2026-11-27; pending Reed re-approval at the pull request). ' +
+  'Previously: ' +
   'Delegated Claude worker (two-verb stack slice 5, the check rows become internal steps of ' +
   'settle and prepare under the lead recommendation of 2026-11-27; pending Reed re-approval at ' +
   'the pull request). Previously: ' +
