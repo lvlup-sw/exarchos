@@ -279,6 +279,12 @@ describe('the two-call built-in workflows', () => {
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   }, 120000);
 
+  /** A document-first capsule pins no integration ref, so a compile prepare of a discovery stream with no integration branch compiles. */
+  it('TwoCallBuiltins_CompileDiscoveryWithNoIntegrationBranch_Compiles', async () => {
+    const prepared = await compiledCase('discovery', 'gathering', {}, {}, false);
+    expect(prepared.success, JSON.stringify(prepared)).toBe(true);
+  }, 120000);
+
   /** The synthesis policy on-request refuses, because no settlement writes the synthesis request. */
   it('TwoCallBuiltins_OnRequestPolicy_Refuses', async () => {
     const { prepared } = await preparedCase('oneshot', ['change'], { synthesisPolicy: 'on-request' });

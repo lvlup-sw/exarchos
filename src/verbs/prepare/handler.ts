@@ -938,8 +938,9 @@ async function prepareFromSnapshot(
   }
   const lowered = pinDefinition(workflowType, registered.definition);
   const integrationRef = compilerPolicy(compilerVersion).integration ? integrationRefOf(branchOf(state)) : undefined;
-  if (compilerPolicy(compilerVersion).integration && integrationRef === undefined) {
-    return refused({ code: 'BASE_UNRESOLVED', message: 'Compiler 8-vcs and compiler 9 require a recorded integration branch of the workflow (synthesis.integrationBranch).' });
+  const documentFirst = compilerPolicy(compilerVersion).workflowStages && stepKind === 'document';
+  if (compilerPolicy(compilerVersion).integration && !documentFirst && integrationRef === undefined) {
+    return refused({ code: 'BASE_UNRESOLVED', message: 'Compiler 8-vcs and later require a recorded integration branch of the workflow (synthesis.integrationBranch), unless the capsule starts at a document stage.' });
   }
   if (compilerPolicy(compilerVersion).immutable && snapshot !== undefined) {
     snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
