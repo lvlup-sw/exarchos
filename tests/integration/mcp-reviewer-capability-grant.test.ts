@@ -337,7 +337,6 @@ export const UNTESTED_SHARED_OPERATIONS: readonly string[] = [
   'exarchos_orchestrate.prepare_delegation',
   'exarchos_orchestrate.onboard',
   'exarchos_orchestrate.doctor',
-  'exarchos_sync.now',
 ];
 
 describe('untested shared operations stay named', () => {
