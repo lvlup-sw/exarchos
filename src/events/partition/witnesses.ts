@@ -55,6 +55,14 @@ export const GOVERNANCE_WITNESSES: Readonly<Record<string, AuthorityWitness>> = 
       'Read raw by the stop hook for teammate attribution. Without the event the hook cannot ' +
       'match a stop to the teammate that was dispatched.',
   },
+  'team.task.planned': {
+    arm: 'gate-expectation',
+    evidence: ['src/verbs/gates/check-event-emissions.ts'],
+    because:
+      'The emission gate expects this type in the delegate and review phases. It asks whether the stream ' +
+      'holds the type and reports a missing emission when it does not, so the type stays governance until ' +
+      'it leaves the expectation table.',
+  },
   'team.task.completed': {
     arm: 'raw-reader',
     evidence: ['src/events/schemas.ts'],
