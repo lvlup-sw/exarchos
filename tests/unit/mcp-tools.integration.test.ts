@@ -17,6 +17,7 @@ import { deriveRepoKey } from '../../src/utils/paths.js';
 import { resetMaterializerCache } from '../../src/projections/views/tools.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { ACTION_RETIRED, retiredActionOf } from '../../src/registry/retired-actions.js';
 import { seedEvents, seedWorkflow, seedWorkflowStart } from '../helpers/seed-workflow.js';
 
 function makeCtx(stateDir: string): DispatchContext {
@@ -72,6 +73,29 @@ describe('Unknown actions and kept composite reads', () => {
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
     });
+  });
+});
+
+/**
+ * Describe of a retired name refuses with the row of that name, as the adapters do.
+ * Each composite passes its tool name, so the three tools act the same.
+ */
+describe('Describe_RetiredName_RefusesWithItsRow', () => {
+  it.each([
+    ['exarchos_workflow', 'init', 'exarchos prepare'],
+    ['exarchos_workflow', 'transition', 'exarchos settle'],
+    ['exarchos_event', 'append', 'exarchos settle'],
+    ['exarchos_orchestrate', 'task_claim', 'exarchos prepare'],
+  ] as const)('%s describe of %s refuses with ACTION_RETIRED and the %s successor', async (tool, action, successor) => {
+    const row = retiredActionOf(tool, { action });
+    expect(row?.code).toBe(ACTION_RETIRED);
+    expect(row?.successor).toBe(successor);
+    const handler = tool === 'exarchos_workflow' ? handleWorkflow : tool === 'exarchos_event' ? handleEvent : handleOrchestrate;
+
+    const result = await handler({ action: 'describe', actions: [action] }, ctx());
+
+    expect(result.success).toBe(false);
+    expect(result.error).toEqual({ code: ACTION_RETIRED, message: row?.message });
   });
 });
 

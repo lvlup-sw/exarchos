@@ -30,7 +30,7 @@ export async function handleWorkflow(
         await handleDescribe(
           rest as { actions?: string[]; topology?: string; playbook?: string; config?: boolean },
           workflowActions,
-          { includeStateSchema: true, projectConfig: ctx.projectConfig },
+          { includeStateSchema: true, projectConfig: ctx.projectConfig, tool: 'exarchos_workflow' },
         ),
         startedAt,
       );

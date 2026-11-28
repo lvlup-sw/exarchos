@@ -393,7 +393,7 @@ export async function handleEventDescribe(
         code: 'INVALID_INPUT',
         message: 'At least one of actions, eventTypes, or emissionGuide must be provided',
         expectedShape: {
-          actions: ['append', 'query'],
+          actions: ['describe'],
           eventTypes: ['shepherd.iteration', 'team.spawned'],
           emissionGuide: true,
         },
@@ -404,7 +404,7 @@ export async function handleEventDescribe(
   const results: Record<string, unknown> = {};
 
   if (args.actions && args.actions.length > 0) {
-    const actionResult = await handleDescribe({ actions: args.actions }, toolActions);
+    const actionResult = await handleDescribe({ actions: args.actions }, toolActions, { tool: 'exarchos_event' });
     if (!actionResult.success) return actionResult;
     Object.assign(results, { actions: actionResult.data });
   }
