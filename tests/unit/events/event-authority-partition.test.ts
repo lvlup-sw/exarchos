@@ -438,7 +438,7 @@ describe('EventAuthority — the partition is derived, and telemetry means dropp
   });
 
   /**
-   * The charter names these types as telemetry examples, and the derivation still classifies nine
+   * The charter names these types as telemetry examples, and the derivation still classifies eight
    * of them as governance. The team types and `shepherd.iteration` carry a governance witness:
    * the canonical fold or a reader outside the fold consumes them.
    * `launch.executing_started` derives `auto` from its tier, and only a charter demotion row moves
@@ -478,7 +478,6 @@ describe('EventAuthority — the partition is derived, and telemetry means dropp
       'team.task.assigned',
       'team.task.completed',
       'team.task.failed',
-      'team.task.planned',
       'team.teammate.dispatched',
     ]);
   });
