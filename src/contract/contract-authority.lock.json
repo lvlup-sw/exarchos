@@ -32,7 +32,7 @@
       "kind": "registry",
       "version": null,
       "versionSpec": null,
-      "digest": "sha256:5d1f465edfb88f3c22233770d20e83a0a112ea39e7fe17c66ec88e4143d52c38",
+      "digest": "sha256:159845c018404b601fd7ee96335a892b9bc1347875c2e224db980653328429df",
       "source": "registry.ts TOOL_REGISTRY — flattened, deduped, sorted ActionIds",
       "approved": true
     },
@@ -48,7 +48,7 @@
       "kind": "catalog",
       "version": "3",
       "versionSpec": "3",
-      "digest": "sha256:8875143963d2d8d243e6c3ed3f2c84b9a9cf7845bcf07d536714acaa64ec4dd1",
+      "digest": "sha256:f7706222a5f9de02e5518543d6318bf51a52fe74b1cf02775e6fec8c5cfeaeca",
       "source": ".exarchos/invariants.md pinned at frontmatter schema-version",
       "approved": true
     },
