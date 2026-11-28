@@ -130,7 +130,6 @@ export const AUTHORIZED_DISPATCH_PROJECTIONS: readonly string[] = Object.freeze(
 export const HOST_LOCAL_COMMANDS: readonly string[] = Object.freeze([
   'version',
   'schema',
-  'topology',
   'emissions',
   'mcp',
   'init',

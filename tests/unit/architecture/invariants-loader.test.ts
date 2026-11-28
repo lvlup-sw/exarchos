@@ -729,7 +729,7 @@ invariants:
     expect(inv6!.summary.toLowerCase()).toMatch(/no assumption about which workload/);
     expect(inv6!.summary).toMatch(/tools\/audit\/gates\/lint-inv6\.mjs/);
     expect(inv6!.appliesTo).toContain('runtime-substrate');
-    expect(inv6!.appliesTo).toContain('topology');
+    expect(inv6!.appliesTo).toContain('workflow-definitions');
     expect(inv6!.citations).toBeDefined();
     expect(inv6!.citations!.length).toBeGreaterThanOrEqual(3);
   });

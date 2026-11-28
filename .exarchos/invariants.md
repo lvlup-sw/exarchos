@@ -765,9 +765,8 @@ invariants:
     cost-of-load: always-load
     applies-to:
       - runtime-substrate
-      - topology
+      - workflow-definitions
       - content
-      - playbooks
     summary: >
       The runtime makes no assumption about which workload is executing.
       Substrate guarantees (RT-1..RT-6) hold identically for every workflow
