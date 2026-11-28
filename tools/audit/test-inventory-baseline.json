@@ -7,8 +7,8 @@
     "testFiles": 1410,
     "parsedFiles": 1366,
     "shellFiles": 44,
-    "cases": 15770,
-    "dynamicTitles": 327,
+    "cases": 15771,
+    "dynamicTitles": 328,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -75232,6 +75232,11 @@
           "suite": "no playbook prerequisite names a recorded pull request",
           "name": "Playbooks_Prerequisites_NameNoRecordedPullRequest",
           "dynamic": false
+        },
+        {
+          "suite": "every synthesis boundary is a settle fact",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
         },
         {
           "suite": "every synthesis boundary is a settle fact",
