@@ -17,7 +17,7 @@ describe('exarchos schema', () => {
   /** With a `<tool>.<action>` ref, `schema` prints the JSON Schema of that action. */
   it('schema_ref_outputsValidJson', async () => {
     await withHermeticEnv(async () => {
-      const result = await runCli({ args: ['schema', 'workflow.init'] });
+      const result = await runCli({ args: ['schema', 'workflow.feedback'] });
       expect(result.exitCode).toBe(0);
       const parsed: unknown = JSON.parse(result.stdout);
       expect(parsed).toMatchObject({ type: 'object' });

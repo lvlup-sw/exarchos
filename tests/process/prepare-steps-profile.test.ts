@@ -1,7 +1,7 @@
 /**
  * The packaged chain of the step locator: the binary of the branch compiles the task-batch step of a refactor over MCP.
  *
- * A refactor workflow goes from `explore` to `overhaul-delegate` through the real guards. Then `prepare` compiles that step.
+ * The case seeds a refactor workflow in `overhaul-delegate` with the rows that the retired workflow actions wrote. Then `prepare` compiles that step.
  * The capsule tasks name `overhaul-delegate`, and the non-goal names `overhaul-review`, the step that follows.
  * The capsule holds the digest of the lowered refactor kernel as its definition version. It equals the refactor literal of the golden test.
  *
@@ -13,12 +13,15 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { withHermeticEnv } from '../helpers/hermetic.js';
 import { spawnMcpClient } from '../helpers/mcp-client.js';
 import { driveSaga, type SagaCall, type SagaToolClient } from '../helpers/saga-driver.js';
+import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
+
+vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 const FEATURE = 'packaged-refactor-overhaul';
 const TASK_IDS: readonly string[] = ['task-a', 'task-b'];
@@ -79,45 +82,37 @@ async function dataOf(mcp: SagaToolClient, call: SagaCall): Promise<Readonly<Rec
   return payload.data;
 }
 
-/** One action of the workflow tool. */
-function workflow(action: string, fields: Readonly<Record<string, unknown>>): SagaCall {
-  return { tool: 'exarchos_workflow', arguments: { action, featureId: FEATURE, ...fields } };
-}
-
 /** One action of the orchestrate tool. */
 function orchestrate(action: string, fields: Readonly<Record<string, unknown>>): SagaCall {
   return { tool: 'exarchos_orchestrate', arguments: { action, featureId: FEATURE, ...fields } };
 }
 
-/** Takes a refactor workflow to `overhaul-delegate`, with two tasks and the integration branch. */
-async function seedOverhaulDelegation(mcp: SagaToolClient): Promise<void> {
-  await dataOf(mcp, workflow('init', { workflowType: 'refactor' }));
-  await dataOf(mcp, workflow('update', { updates: { explore: { scopeAssessment: { filesAffected: ['src/a.js'] } } } }));
-  await dataOf(mcp, workflow('transition', { target: 'brief' }));
-  await dataOf(mcp, workflow('update', { updates: { track: 'overhaul' } }));
-  await dataOf(mcp, workflow('transition', { target: 'overhaul-plan' }));
-  await dataOf(mcp, workflow('update', { updates: { 'artifacts.plan': PLAN_PATH } }));
-  await dataOf(mcp, workflow('transition', { target: 'overhaul-plan-review' }));
-  await dataOf(mcp, workflow('update', { updates: { planReview: { approved: true } } }));
-  await dataOf(mcp, workflow('transition', { target: 'overhaul-delegate' }));
-  await dataOf(
-    mcp,
-    workflow('update', {
-      updates: {
-        'synthesis.integrationBranch': INTEGRATION_BRANCH,
-        tasks: TASK_IDS.map((id) => ({ id, title: `the task ${id}`, status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false })),
-      },
-    }),
-  );
+/** Seeds a refactor workflow in `overhaul-delegate`, with two tasks and the integration branch, in the state directory. */
+async function seedOverhaulDelegation(stateDir: string): Promise<void> {
+  await withSeedStore(stateDir, async (store) => {
+    await seedWorkflowStart(store, FEATURE, { workflowType: 'refactor' });
+    await seedPatch(store, FEATURE, { explore: { scopeAssessment: { filesAffected: ['src/a.js'] } } });
+    await seedTransition(store, FEATURE, 'explore', 'brief');
+    await seedPatch(store, FEATURE, { track: 'overhaul' });
+    await seedTransition(store, FEATURE, 'brief', 'overhaul-plan');
+    await seedPatch(store, FEATURE, { 'artifacts.plan': PLAN_PATH });
+    await seedTransition(store, FEATURE, 'overhaul-plan', 'overhaul-plan-review');
+    await seedPatch(store, FEATURE, { planReview: { approved: true } });
+    await seedTransition(store, FEATURE, 'overhaul-plan-review', 'overhaul-delegate');
+    await seedPatch(store, FEATURE, {
+      'synthesis.integrationBranch': INTEGRATION_BRANCH,
+      tasks: TASK_IDS.map((id) => ({ id, title: `the task ${id}`, status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false })),
+    });
+  });
 }
 
 describe('the packaged chain of the step locator', () => {
   it('PackagedChain_ARefactorInOverhaulDelegate_PreparesThatStep', async () => {
     await withHermeticEnv(async (env) => {
       await checkoutFixture(env.gitDir);
+      await seedOverhaulDelegation(env.stateDir);
       const mcp = await spawnMcpClient({ stateDir: env.stateDir });
       try {
-        await seedOverhaulDelegation(mcp);
 
         const prepared = await dataOf(mcp, orchestrate('prepare', { repoRoot: env.gitDir }));
         expect(prepared.capsule).toMatchObject({
