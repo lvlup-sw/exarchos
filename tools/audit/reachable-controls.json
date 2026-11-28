@@ -149,22 +149,10 @@
         "reason": "The cases prove that admission refuses a call before its handler and lets an admitted call reach it. Admission runs before the telemetry wrapper, so the flag cannot change a refusal. No twin runs the admitted calls with the default, and the wrapper then appends an emissions gate row to the subject stream. Not a settle context. The twin is owed, and this record keeps the gap visible."
       },
       {
-        "file": "tests/acceptance/action-admission-parity.test.ts",
-        "default": "state-document-file",
-        "owner": "@rsalus",
-        "reason": "The cases seed each workflow by hand in the JSON file form. No twin runs them on the `workflow_state` row. Not a settle context. The twin is owed, and this record keeps the gap visible."
-      },
-      {
         "file": "tests/acceptance/action-contract-closure.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
-        "reason": "The cases prove that an advertised action dispatches, that changed evidence fails before the handler, that a missing ensure blocks success and that the HSM guard stays the authority. No twin runs them with the default, and the wrapper can append an emissions gate row before an ensure is observed. Not a settle context. The twin is owed, and this record keeps the gap visible."
-      },
-      {
-        "file": "tests/acceptance/action-contract-closure.test.ts",
-        "default": "state-document-file",
-        "owner": "@rsalus",
-        "reason": "The cases seed each workflow by hand in the JSON file form. No twin runs them on the `workflow_state` row. Not a settle context. The twin is owed, and this record keeps the gap visible."
+        "reason": "The cases prove that an advertised action dispatches, that changed evidence fails before the handler and that a missing ensure blocks success. No twin runs them with the default, and the wrapper can append an emissions gate row before an ensure is observed. Not a settle context. The twin is owed, and this record keeps the gap visible."
       },
       {
         "file": "tests/acceptance/action-contract-observation.test.ts",
@@ -468,7 +456,7 @@
         "default": "git-tree-observer",
         "twin": {
           "file": "tests/acceptance/settle-moves-the-phase.test.ts",
-          "test": "SettleMovesThePhase_ThenTransition_IsIdempotentThroughDispatch",
+          "test": "SettleMovesThePhase_TheFoldOfTheRows_EndsInReview",
           "keeps": "shippedContext("
         }
       },
