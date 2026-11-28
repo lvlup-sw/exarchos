@@ -4,7 +4,7 @@
   "counts": {
     "tools": 4,
     "visibleTools": 4,
-    "actions": 24,
+    "actions": 12,
     "eventTypes": 186
   },
   "tools": [
@@ -31,21 +31,9 @@
       "name": "exarchos_view",
       "hidden": false,
       "actions": [
-        "delegation_readiness",
-        "delegation_timeline",
         "describe",
         "export",
-        "inspect",
-        "invariants_effective",
-        "pipeline",
-        "ps",
-        "shepherd_status",
-        "stack_status",
-        "synthesis_readiness",
-        "tasks",
-        "wait",
-        "workflow_status",
-        "worktrees"
+        "inspect"
       ]
     },
     {
@@ -217,7 +205,8 @@
     {
       "type": "ci.status",
       "lifecycle": "retired",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "command.resolved",
@@ -725,7 +714,8 @@
     {
       "type": "stack.restacked",
       "lifecycle": "planned",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "stack.submitted",
@@ -747,7 +737,8 @@
     {
       "type": "subagent.tokens_used",
       "lifecycle": "active",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "synthesize.requested",
@@ -769,7 +760,8 @@
     {
       "type": "task.claimed",
       "lifecycle": "retired",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "task.completed",
