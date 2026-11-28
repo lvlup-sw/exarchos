@@ -194,10 +194,10 @@ describe('plugin-registration ↔ CLI action parity (B-6, DR-11)', () => {
     expect(cliOnly.sort()).toEqual(expectedCliOnly.sort());
   });
 
-  /** `deliveryPath` is a parameter of `rehydrate`, so the CLI must build a `--delivery-path` flag for it. */
+  /** `message` is a parameter of `feedback`, so the CLI must build a `--message` flag for it. */
   it('registration_B6FlaggedActions_ExistInBothSurfaces', () => {
-    expect(cliActions.get('exarchos_workflow')?.has('rehydrate')).toBe(true);
-    expect(mcpActions.get('exarchos_workflow')?.has('rehydrate')).toBe(true);
+    expect(cliActions.get('exarchos_workflow')?.has('feedback')).toBe(true);
+    expect(mcpActions.get('exarchos_workflow')?.has('feedback')).toBe(true);
 
     for (const action of ['worktrees', 'ps', 'invariants_effective']) {
       expect(cliActions.get('exarchos_view')?.has(action), `CLI missing view.${action}`).toBe(true);
@@ -206,9 +206,9 @@ describe('plugin-registration ↔ CLI action parity (B-6, DR-11)', () => {
 
     const program = buildCli(cliContext());
     const wf = program.commands.find((c) => c.name() === 'wf');
-    const rehydrate = wf?.commands.find((c) => c.name() === 'rehydrate');
-    const flagLongs = rehydrate?.options.map((o) => o.long) ?? [];
-    expect(flagLongs).toContain('--delivery-path');
+    const feedback = wf?.commands.find((c) => c.name() === 'feedback');
+    const flagLongs = feedback?.options.map((o) => o.long) ?? [];
+    expect(flagLongs).toContain('--message');
   });
 
   /**

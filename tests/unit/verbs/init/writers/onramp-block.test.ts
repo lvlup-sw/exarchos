@@ -55,8 +55,8 @@ function realCanonicalBody(): string {
 
 describe('onramp-block writers (Task 013, DR-5)', () => {
   /**
-   * The canonical block has no build-time placeholders, names the exarchos MCP
-   * tools, and carries no `@import`. The installed block sits between the binding
+   * The canonical block has no build-time placeholders, names the two workflow
+   * verbs, and carries no `@import`. The installed block sits between the binding
    * fence markers and also carries no `@import`.
    */
   it('writers_AgentsMdBlock_RuntimeNeutralAndNoAtImports', () => {
