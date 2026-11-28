@@ -1,5 +1,4 @@
-/** Builds the bootstrap seed and repairs accepted claims from the ledger. */
-import path from 'node:path';
+/** Builds and replays a bootstrap from the ledger. */
 import { z } from 'zod';
 import { isDeepStrictEqual } from 'node:util';
 import { capsuleDigest } from '../../contract/capsule/capsule-digest.js';
@@ -15,19 +14,13 @@ import {
   type WorkflowEvent, type WorkflowStartedV11,
 } from '../../events/schemas.js';
 import type { ToolResult } from '../../format.js';
+import { foldWorkflowState } from '../../projections/guard-input/fold.js';
 import { lexicalRepoPath } from '../../utils/paths.js';
 import { PhaseAttemptIdSchema } from '../../workflow/admission/types.js';
 import { planBootstrapPrefix, type BootstrapPlanInput, type BootstrapPlanResult } from '../../workflow/design-record/bootstrap-plan.js';
 import { DesignWorkflowSchema } from '../../workflow/design-record/schema.js';
 import { workflowPatchOf, type RefactorTerms } from '../../workflow/design-record/workflow-facts.js';
-import { CURRENT_ES_VERSION } from '../../workflow/handlers/shared.js';
 import { allocateInitialPhaseAttemptId, allocatePhaseAttemptId } from '../../workflow/phase-attempt-id.js';
-import { ErrorCode } from '../../workflow/schemas.js';
-import {
-  buildInitialState, initialStateExists, levelPhaseInStateDocument, projectStateDocument, publishInitialState,
-  StateStoreError, validateStateForWrite,
-} from '../../workflow/state-store.js';
-import type { WorkflowState } from '../../workflow/types.js';
 import { designVersionId, designVersionOf } from './design-version.js';
 import type { BootstrapIntent } from './intent.js';
 import { typedPlanTasks } from './partition-tasks.js';
@@ -63,23 +56,10 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export async function bootstrapCollision(stateDir: string, streamId: string): Promise<ToolResult | undefined> {
-  if (await initialStateExists(path.join(stateDir, `${streamId}.state.json`))) {
-    return failure('BOOTSTRAP_CONFLICT', 'A document already occupies this empty workflow stream.');
-  }
-  return undefined;
-}
-
 type PlanTerms = Omit<BootstrapPlanInput, 'workflowType' | 'approvedDigest' | 'designDepth' | 'seed' | 'refactor'> & {
   readonly repository: string;
   readonly timestamp: string;
 };
-
-function initialState(start: WorkflowStartedV11, sequence: number): WorkflowState {
-  return buildInitialState(start.featureId, start.workflowType, {
-    _eventSequence: sequence, _esVersion: CURRENT_ES_VERSION, phaseAttemptId: start.phaseAttemptId,
-  }, start.initialPhase);
-}
 
 /**
  * Seed the shared planner from the approved record and the closed intent.
@@ -119,12 +99,10 @@ export function buildBootstrapPlan(
     seed: [start, patched], ...(refactor === undefined ? {} : { refactor }),
   });
   if (!planned.ok) return planned;
-  const state = initialState(startData, 1);
-  const candidate = projectStateDocument(state, planned.rows, streamId);
-  const invalid = validateStateForWrite(candidate);
-  if (invalid !== undefined || candidate.workflowType !== workflowType || candidate.phase !== planned.phase
+  const candidate = foldWorkflowState(planned.rows);
+  if (candidate.featureId !== streamId || candidate.workflowType !== workflowType || candidate.phase !== planned.phase
       || candidate.phaseAttemptId !== planned.phaseAttemptId) {
-    throw new Error(invalid ?? 'The bootstrap batch does not reach the validated task-batch entry.');
+    throw new Error('The bootstrap batch does not reach the validated task-batch entry.');
   }
   return { ok: true, rows: planned.rows, phase: planned.phase, phaseAttemptId: planned.phaseAttemptId,
     initialPhaseAttemptId, requestDigest: request.entryDigest };
@@ -318,31 +296,16 @@ export function bootstrapSyncFailure(receipt: BootstrapReceiptIdentity, error: u
   const { streamId, operationId, capsuleVersion, capsuleDigest: digest } = receipt;
   return failure('STATE_SYNC_FAILED',
     `Bootstrap ${operationId} committed capsule v${capsuleVersion} (${digest}) on '${streamId}'. ` +
-    `Retry the same request to repair the document or index. ${messageOf(error)}`);
+    `Retry the same request to repair the stream index. ${messageOf(error)}`);
 }
 
-/** Publish a start-only document, then level from fresh rows on each CAS attempt. */
-async function repairAcceptedBootstrap(
+/** Registers the accepted stream and returns its original receipt. */
+function registerAcceptedBootstrap(
   ctx: DispatchContext,
-  stateDir: string,
   { start, receipt }: AcceptedBootstrap,
-): Promise<ToolResult> {
-  const { streamId } = receipt;
-  const stateFile = path.join(stateDir, `${streamId}.state.json`);
-  const identity = { featureId: streamId, workflowType: start.workflowType };
+): ToolResult {
   try {
-    ctx.eventStore.registerStream(streamId, start.workflowType);
-    let level = await levelPhaseInStateDocument(stateFile, ctx.eventStore, streamId, 3, undefined, identity);
-    if (level.kind === 'skipped') {
-      try {
-        await publishInitialState(stateDir, streamId, initialState(start, 1));
-      } catch (error) {
-        if (!(error instanceof StateStoreError) || error.code !== ErrorCode.STATE_ALREADY_EXISTS) throw error;
-      }
-      level = await levelPhaseInStateDocument(stateFile, ctx.eventStore, streamId, 3, undefined, identity);
-    }
-    if (level.kind === 'failed') throw new Error(level.error);
-    if (level.kind === 'skipped') throw new Error('The bootstrap document disappeared during publication.');
+    ctx.eventStore.registerStream(receipt.streamId, start.workflowType);
     return { success: true, data: receipt };
   } catch (error) {
     return bootstrapSyncFailure(receipt, error);
@@ -355,7 +318,6 @@ function hasBootstrapMarker(row: WorkflowEvent): boolean {
 
 export async function replayBootstrap(
   ctx: DispatchContext,
-  stateDir: string,
   request: BootstrapRequest,
   rows: readonly WorkflowEvent[],
   onMismatch?: ToolResult,
@@ -374,7 +336,7 @@ export async function replayBootstrap(
     if (rows.slice(index + 1).some(hasBootstrapMarker)) {
       integrity('A later prepared row repeats the bootstrap marker.');
     }
-    return repairAcceptedBootstrap(ctx, stateDir, readAcceptedBootstrap(ctx, rows, request, index));
+    return registerAcceptedBootstrap(ctx, readAcceptedBootstrap(ctx, rows, request, index));
   } catch (error) {
     return committed === undefined
       ? failure('BOOTSTRAP_INTEGRITY', messageOf(error))

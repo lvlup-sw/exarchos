@@ -913,7 +913,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     rule('filesystem', 'runtime/agents/', 'agents-fs', 'agent definition reads; read-only', 'none'),
     rule('filesystem', 'runtime/', 'runtime-fs', 'runtime resource reads; read-only', 'none'),
     rule('filesystem', 'projections/telemetry/', 'telemetry-fs', 'append-only telemetry; best-effort', 'none: telemetry is advisory'),
-    rule('filesystem', 'workflow/topology/', 'topology-fs', 'topology reads; read-only', 'none'),
     rule('filesystem', 'lifecycle/', 'cli-fs', 'worktree reads/writes; per-command', 'none: read-mostly'),
     rule('filesystem', 'adapters/', 'adapters-fs', 'adapter io; caller owns idempotency', 'caller-owned'),
     rule('filesystem', 'install/onramp/', 'onramp-fs', 'onboarding scaffold writes; idempotent', 'scaffold is re-runnable'),

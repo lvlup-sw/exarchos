@@ -138,14 +138,11 @@ export async function createServer(
 ): Promise<V2McpServer> {
   const backend = options?.backend;
 
-  const [{ configureStateStoreBackend }, { EventStore }, { buildDefaultProcessResolver }] =
+  const [{ EventStore }, { buildDefaultProcessResolver }] =
     await Promise.all([
-      import('./workflow/state-store.js'),
       import('./events/store.js'),
       import('./workflow/capabilities/resolver.js'),
     ]);
-
-  configureStateStoreBackend(backend);
 
   const eventStore = new EventStore(stateDir, { backend });
 

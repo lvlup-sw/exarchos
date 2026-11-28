@@ -7,9 +7,6 @@ import {
   buildDefaultProcessResolver,
   type CapabilityResolver,
 } from '../../workflow/capabilities/resolver.js';
-import { configureCutoverAutoExport } from '../../workflow/admission/cutover-auto-export.js';
-import { configureStateStoreBackend } from '../../workflow/state-store.js';
-import { loadTopology } from '../../workflow/topology/loader.js';
 import { assertRegistrationWeldsAtStartup } from '../../events/registration-validate.js';
 import { logger } from '../../logger.js';
 import type { ResolvedProjectConfig } from '../../config/resolve.js';
@@ -48,7 +45,7 @@ export interface InitializeContextOptions {
    * backend, which is the only substrate.
    */
   readonly backend?: StorageBackend;
-  /** The project root of the YAML configuration and the topology. */
+  /** The project root of the YAML configuration. */
   readonly projectRoot?: string;
 }
 
@@ -57,8 +54,7 @@ export interface InitializeContextOptions {
  * registration welds, so an unresolvable `EffectProviderId` halts startup before the first append.
  *
  * The context never reads the home directory, and it builds no VCS provider.
- * Without `projectRoot`, it skips config and topology. With it, it lazy-imports the YAML config,
- * applies the storage durability before the first append, and loads `topology.yaml`.
+ * With `projectRoot`, it loads the YAML configuration and applies the storage durability.
  *
  * Startup is data-only. It never imports executable configuration and never runs a hook, and `config` is `{}`.
  */
@@ -70,12 +66,8 @@ export async function initializeContext(
 
   const backend = options?.backend;
 
-  configureStateStoreBackend(backend);
-
   const eventStore = new EventStore(stateDir, backend !== undefined ? { backend } : {});
   await eventStore.initialize();
-
-  configureCutoverAutoExport({ store: eventStore, stateDir });
 
   const enableTelemetry = process.env.EXARCHOS_TELEMETRY !== 'false';
   const capabilityResolver = buildDefaultCapabilityResolver();
@@ -100,31 +92,5 @@ export async function initializeContext(
   const projectConfig = resolveConfig(loadProjectConfig(projectRoot));
   eventStore.setStorageDurability(projectConfig.storage.synchronous);
   warnRetiredExecutableConfiguration(projectRoot, projectConfig);
-  await loadTopologyIfPresent(projectRoot, eventStore);
   return { ...base, config: {}, projectConfig };
-}
-
-/**
- * Loads `<projectRoot>/topology.yaml` at startup. The loader caches the parse. An absent or
- * unreadable file is a no-op, and `getTopology()` then throws.
- *
- * The loader logs a structured error and throws on a malformed file. This function swallows that
- * throw, so a bad topology does not stop startup. The `_eventStore` parameter is unused.
- */
-async function loadTopologyIfPresent(
-  projectRoot: string,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _eventStore: EventStore,
-): Promise<void> {
-  const topologyPath = path.join(projectRoot, 'topology.yaml');
-  try {
-    await fs.promises.access(topologyPath);
-  } catch {
-    return;
-  }
-
-  try {
-    await loadTopology({ topologyPath });
-  } catch {
-  }
 }

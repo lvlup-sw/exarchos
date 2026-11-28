@@ -1,6 +1,5 @@
 /** The task completion handler that settle runs as the internal task_complete step. */
 
-import * as path from 'node:path';
 import { EventStore, SequenceConflictError } from '../../events/store.js';
 import {
   GateExecutedData,
@@ -10,7 +9,6 @@ import {
 } from '../../events/schemas.js';
 import { toEventAck, type ToolResult } from '../../format.js';
 import { resetMaterializerCache } from '../../projections/views/tools.js';
-import { markTasksCompleteInStateDocument, type TaskStatusSyncOutcome } from '../../workflow/state-store.js';
 import type { WorkflowState } from '../../workflow/types.js';
 import { logger } from '../../logger.js';
 import { getFullRegistry, withInternalSteps } from '../../registry.js';
@@ -109,13 +107,6 @@ export function isBlockingGate(gateName: string): boolean {
 export function resetModuleEventStore(): void {
   resetMaterializerCache();
 }
-
-/** The log text for each reason that the sync skips the state document. A missing document logs at debug level, because a tracked workflow can have none. */
-const SYNC_SKIP_REASONS: Record<Extract<TaskStatusSyncOutcome, { kind: 'skipped' }>['reason'], string> = {
-  'no-document': 'the workflow has no state document',
-  'tasks-not-an-array': 'state.tasks is not an array',
-  'tasks-not-found': 'task not found in state.tasks',
-};
 
 /** The gate class that `task_complete` requires for each task. */
 const STATIC_ANALYSIS_GATE = 'static-analysis';
@@ -705,48 +696,6 @@ async function storedCompletion(store: EventStore, streamId: string, taskId: str
   return { stored: rows.find((row) => row.idempotencyKey === key), rows };
 }
 
-/** Marks the task complete on the state document that the transition guards read, and returns the outcome of the sync. */
-function syncTaskDocument(stateDir: string, streamId: string, taskId: string): Promise<TaskStatusSyncOutcome> {
-  return markTasksCompleteInStateDocument(path.join(stateDir, `${streamId}.state.json`), [taskId]);
-}
-
-/**
- * The result of a completion for one outcome of the document sync, beside the ack of the `task.completed` row.
- * A skipped sync is logged. A failed sync returns `STATE_SYNC_FAILED`.
- */
-function completionResult(
-  streamId: string,
-  taskId: string,
-  event: WorkflowEvent,
-  sync: TaskStatusSyncOutcome,
-): ToolResult {
-  if (sync.kind === 'skipped') {
-    const detail = { streamId, taskId, reason: sync.reason };
-    const message = `task_complete state sync skipped: ${SYNC_SKIP_REASONS[sync.reason]}`;
-    if (sync.reason === 'no-document') logger.debug(detail, message);
-    else logger.warn(detail, message);
-  } else if (sync.kind === 'failed') {
-    logger.warn(
-      { streamId, taskId, attempt: sync.attempts, err: sync.error },
-      'task_complete state sync failed',
-    );
-    return {
-      success: false,
-      data: toEventAck(event),
-      error: {
-        code: 'STATE_SYNC_FAILED',
-        message:
-          `task ${taskId} is recorded complete (task.completed at sequence ${event.sequence}), but ` +
-          'the state document the transition guards read could not be updated after ' +
-          `${sync.attempts} attempt(s): ${sync.error}. Ask a maintainer to repair the legacy state document. ` +
-          'After repair, retry the batch with exarchos settle to reuse the recorded task completion.',
-      },
-    };
-  }
-
-  return { success: true, data: toEventAck(event) };
-}
-
 /** The `taskId` field of an event row, or undefined when the row has none. */
 function rowTaskId(row: WorkflowEvent): unknown {
   const data: unknown = row.data;
@@ -764,25 +713,7 @@ async function failedAfterCompletion(
   return laterFailures.some((row) => rowTaskId(row) === taskId);
 }
 
-/**
- * The result for a stored `task.completed` row of the task while the state document lists the task with another status.
- * The caller gives only a stored row that no `task.failed` row of the task follows.
- * The sync brings the document level with the row, and the result returns the row with no gate check and no new row.
- * A failed sync returns `STATE_SYNC_FAILED`.
- * When the document already lists the task complete, or does not list the task, the function returns undefined.
- */
-async function repairStoredCompletion(
-  stateDir: string,
-  streamId: string,
-  taskId: string,
-  stored: WorkflowEvent,
-): Promise<ToolResult | undefined> {
-  const sync = await syncTaskDocument(stateDir, streamId, taskId);
-  if (sync.kind === 'synced' || sync.kind === 'failed') return completionResult(streamId, taskId, stored, sync);
-  return undefined;
-}
-
-/** The `COMPLETE_FAILED` result for an error that the completion read, append or sync threw. */
+/** The `COMPLETE_FAILED` result for an error that the completion read or append threw. */
 function completeFailed(err: unknown): ToolResult {
   return {
     success: false,
@@ -934,7 +865,7 @@ type CompletionAttempt =
 /**
  * Pins the stream tail, then reads the stored completion and the design revisions of the task.
  * A stored completion that no later `task.failed` row of the task follows skips the revision check.
- * When the state document needs no repair, the standing gives that stored row, and the attempt judges no tree.
+ * The standing gives that stored row, and the attempt judges no tree.
  * A landing or a prune can change the tree after the completion, so a retry does not fail on it.
  * A failure after the stored completion reopens the task, so the revision check runs and the gate check runs after it.
  * An error of a read returns `COMPLETE_FAILED`.
@@ -944,7 +875,6 @@ type CompletionAttempt =
 async function completionStanding(
   args: TaskCompleteArgs,
   streamId: string,
-  stateDir: string,
   store: EventStore,
 ): Promise<CompletionStanding> {
   try {
@@ -952,8 +882,7 @@ async function completionStanding(
     const { stored, rows } = await storedCompletion(store, streamId, args.taskId, args.authority);
     const reopened = stored !== undefined && (await failedAfterCompletion(store, streamId, args.taskId, stored));
     if (stored !== undefined && !reopened) {
-      const repaired = await repairStoredCompletion(stateDir, streamId, args.taskId, stored);
-      return repaired === undefined ? { kind: 'stored', row: stored } : { kind: 'result', result: repaired };
+      return { kind: 'stored', row: stored };
     }
     const revision = await revisionRefusal(store, streamId, args.taskId, args.capsuleVersion);
     return revision.kind === 'refused'
@@ -1262,11 +1191,10 @@ function completionData(args: TaskCompleteArgs, named: GateRunTree | undefined):
 async function attemptTaskComplete(
   args: TaskCompleteArgs,
   streamId: string,
-  stateDir: string,
   store: EventStore,
   observer: TreeObserver | undefined,
 ): Promise<CompletionAttempt> {
-  const standing = await completionStanding(args, streamId, stateDir, store);
+  const standing = await completionStanding(args, streamId, store);
   if (standing.kind === 'result') return standing;
 
   const gate = await gateRefusal(args, streamId, store);
@@ -1287,12 +1215,7 @@ async function attemptTaskComplete(
     return { kind: 'result', result: completeFailed(err) };
   }
 
-  try {
-    const sync = await syncTaskDocument(stateDir, streamId, args.taskId);
-    return { kind: 'result', result: completionResult(streamId, args.taskId, event, sync) };
-  } catch (err) {
-    return { kind: 'result', result: completeFailed(err) };
-  }
+  return { kind: 'result', result: { success: true, data: toEventAck(event) } };
 }
 
 /**
@@ -1306,12 +1229,11 @@ async function attemptTaskComplete(
  *
  * Each attempt pins the stream tail before its reads, and the append expects that tail.
  * A sequence conflict starts the next attempt after a backoff. After the last attempt, the result is `CONCURRENCY_CONFLICT`.
- * After the append, the handler syncs the state document that the transition guards read.
  * The task-completion runbook runs the tier-scaled gates before this step.
  */
 export async function handleTaskComplete(
   args: TaskCompleteArgs,
-  stateDir: string,
+  _stateDir: string,
   eventStore: EventStore,
   treeObserver?: TreeObserver,
   authority?: CompletionAuthority,
@@ -1331,7 +1253,7 @@ export async function handleTaskComplete(
   }
 
   for (let attempt = 0; attempt < MAX_COMPLETE_ATTEMPTS; attempt++) {
-    const outcome = await attemptTaskComplete({ ...args, authority }, streamId, stateDir, eventStore, treeObserver);
+    const outcome = await attemptTaskComplete({ ...args, authority }, streamId, eventStore, treeObserver);
     if (outcome.kind === 'result') return outcome.result;
     if (attempt + 1 < MAX_COMPLETE_ATTEMPTS) {
       await sleep(COMPLETE_BASE_DELAY_MS * Math.pow(2, attempt) + Math.random() * COMPLETE_BASE_DELAY_MS);

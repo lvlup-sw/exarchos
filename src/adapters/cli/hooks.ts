@@ -52,7 +52,7 @@ export async function handleHookCommand(
   const directive =
     directiveIdx !== -1 && argv[directiveIdx + 1] ? argv[directiveIdx + 1] : undefined;
 
-  const { resolveStateDir } = await import('../../workflow/state-store.js');
+  const { resolveStateDir } = await import('../../utils/paths.js');
 
   let stdinData: Record<string, unknown>;
   try {
