@@ -1132,9 +1132,9 @@ decisions:
       The call-shape census models each workflow, not each intent: the normal path of every built-in is 2 calls, a correction is 3, the feature decision round is 3 and the material revision is 5. An authoring skill holds no Exarchos call, and a runbook fetch is refused, so the runbook definitions are no longer a census input.
       Tracked lines of #1927: #1829 and #2034 tick, because no skill holds a playbook or a next_actions text. #1687 has its static half done. #1828 is moot, because plan review is outside the plane (D2). The acceptance item "no canonical skill names transition, next_actions or a playbook" holds for the recipes, and the guard keeps it.
     known: >-
-      The old actions still dispatch until slices 5 to 7, and the src text that names them (the copilot command shim preamble, the doctor fix message for the catalog) changes with the registry cut.
+      The old actions still dispatch until slices 5 to 7. The doctor fix message for the catalog still names exarchos view invariants_effective, and it changes with the registry cut. The copilot and cursor command shim names no old action (251ed1cb).
       The observed half of #1687 needs transcripts recorded after this rewrite.
-      One skill file (git-worktrees) names a model event (merge.executed) in a sentence that says no row is appended, so the event-catalog prose representation keeps one site.
+      No skill names a model event, so the skill-prose representation is removed from the committed event-catalog row of the authority topology (ee6da1b5).
       Slice 4 lowers the content floors of the task-completion text census and the shipped-skill citation scan and re-measures the guard-liveness baseline, each in its own commit.
     status: "Built on twoverb/s4-skills-protocol-guard."
 
