@@ -1,11 +1,31 @@
 import { describe, it, expect } from 'vitest';
 import { matchCorrection, applyCorrections, ConsistencyTracker } from '../../../../src/projections/telemetry/auto-correction.js';
-import type { ToolMetrics } from '../../../../src/projections/telemetry/telemetry-projection.js';
-import { initToolMetrics } from '../../../../src/projections/telemetry/telemetry-projection.js';
+import type { ToolMetrics } from '../../../../src/projections/telemetry/auto-correction.js';
 
-/** Builds a `ToolMetrics` from the initial values and the given overrides. */
+/** The metrics of a tool with no calls. */
+const ZERO_METRICS: ToolMetrics = {
+  invocations: 0,
+  errors: 0,
+  totalDurationMs: 0,
+  totalBytes: 0,
+  totalTokens: 0,
+  p50DurationMs: 0,
+  p95DurationMs: 0,
+  p50Bytes: 0,
+  p95Bytes: 0,
+  p50Tokens: 0,
+  p95Tokens: 0,
+  durations: [],
+  sizes: [],
+  tokenEstimates: [],
+  actionErrors: 0,
+  actionErrorBreakdown: {},
+  budgetExceeded: 0,
+};
+
+/** Builds a `ToolMetrics` from the zero values and the given overrides. */
 function makeMetrics(overrides: Partial<ToolMetrics> = {}): ToolMetrics {
-  return { ...initToolMetrics(), ...overrides };
+  return { ...ZERO_METRICS, ...overrides };
 }
 
 describe('matchCorrection', () => {
