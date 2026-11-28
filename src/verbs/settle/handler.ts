@@ -1895,17 +1895,24 @@ function isWalkableEdge(def: DecideDefinition, edge: DecideEdge, routes: boolean
 }
 
 /**
+ * True when a move from a step of the pinned stage path stays on that path.
+ * The target is the next stage step, or a terminal step after the last stage. A step that is no stage gives false.
+ */
+function onPinnedPath(def: DecideDefinition, call: SettlementCall, from: string, to: string): boolean {
+  const stages = call.inputs.capsule.graph.stages ?? [];
+  const index = stages.findIndex(stage => stage.stepId === from);
+  if (index < 0) return false;
+  const next = stages[index + 1]?.stepId;
+  return next === undefined ? def.steps.some(step => step.stepId === to && step.isFinal) : to === next;
+}
+
+/**
  * The admitted edge out of a step that the pinned stage path names, when more than one explicit edge admits.
  * The path names the next stage step, or a terminal step after the last stage. Only one admitted edge can reach that target.
  */
 function pinnedPathEdge(def: DecideDefinition, call: SettlementCall, from: string, verdicts: readonly { readonly transitionId: string; readonly verdict: string }[]): DecideEdge | undefined {
-  const stages = call.inputs.capsule.graph.stages ?? [];
-  const index = stages.findIndex(stage => stage.stepId === from);
-  if (index < 0) return undefined;
-  const next = stages[index + 1]?.stepId;
   const allowed = new Set(verdicts.filter(verdict => verdict.verdict === 'allow').map(verdict => verdict.transitionId));
-  const candidates = def.edges.filter(edge => edge.from === from && allowed.has(edge.transitionId)
-    && (next === undefined ? def.steps.some(step => step.stepId === edge.to && step.isFinal) : edge.to === next));
+  const candidates = def.edges.filter(edge => edge.from === from && allowed.has(edge.transitionId) && onPinnedPath(def, call, from, edge.to));
   return candidates.length === 1 ? candidates[0] : undefined;
 }
 
@@ -1949,6 +1956,8 @@ function plannedEventOf(streamId: string, sequence: number, timestamp: string, r
  *
  * A compiler 9 walk takes no route edge. A compiler 10 walk takes a route edge, but no fix-cycle, revision or cancel edge.
  * When more than one edge admits, a compiler 10 walk takes the one edge to the next step of the pinned stage path.
+ * A compiler 10 walk never leaves that path. An admitted edge off the path stops the walk, and a first hop off the path stays with `edge-not-plain`.
+ *
  * A NEEDS_FIXES critic thus leaves the phase at the critic step. Each move joins the current coordinate and the frozen gate floor of the target.
  *
  * The commit stores the hop rows first and the record last, because replay and standing find the record at the tail sequence.
@@ -2019,7 +2028,8 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
     }
     const move = pinnedMove ?? (decided.kind === 'admit' ? decided.move : undefined);
     const verdicts = decided.kind === 'admit' || decided.kind === 'stay' ? decided.verdicts : [];
-    if (move === undefined || move.edgeKind !== 'explicit' || !(staged ? isWalkableEdge(def, move, routes) : isPlainEdge(def, move))) {
+    if (move === undefined || move.edgeKind !== 'explicit' || !(staged ? isWalkableEdge(def, move, routes) : isPlainEdge(def, move))
+      || (routes && !onPinnedPath(def, call, phase, move.to))) {
       if (hops.length > 0) break;
       return stayed(from, 'edge-not-plain', verdicts);
     }

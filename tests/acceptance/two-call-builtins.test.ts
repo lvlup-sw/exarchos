@@ -115,6 +115,49 @@ function valueAt(state: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((value, key) => typeof value === 'object' && value !== null ? (value as Record<string, unknown>)[key] : undefined, state);
 }
 
+/** The capsule that the bootstrap prepare of a case recorded. The capsule is of compiler 10. */
+async function preparedCapsuleOf(prepared: Awaited<ReturnType<typeof preparedCase>>): Promise<ExarchosCapsuleV1> {
+  expect(prepared.prepared.success, JSON.stringify(prepared.prepared)).toBe(true);
+  const { events, stream } = prepared;
+  const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
+  const receipt = PreparedCapsuleReceiptData.parse(events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId)?.result);
+  const capsule = ExarchosCapsuleV1Schema.parse(receipt.capsule);
+  expect(capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
+  return capsule;
+}
+
+/**
+ * Lands each task of the capsule on the integration ref, commits each document of the case, and settles every claim in one batch.
+ * The critic claim and the document claims name the tip after the last commit.
+ */
+async function settleEveryClaim(prepared: Awaited<ReturnType<typeof preparedCase>>, capsule: ExarchosCapsuleV1, entry: BuiltInCase) {
+  const { repo, stateDir, events, stream } = prepared;
+  const scope = capsule.settlementContract.scope;
+  if (scope === undefined) throw new Error('The prepared capsule lacks its scope');
+  const trees = new Map<string, string>();
+  for (const id of capsule.graph.tasks.map(item => item.taskId)) {
+    trees.set(id, await repo.worktreeFor(id));
+    await repo.commitIn(id, { [`src/${id}.cjs`]: 'module.exports = 1;\n', [`tests/${id}.test.cjs`]: `require('../src/${id}.cjs');\n` });
+    await git(scope.checkout, 'merge', '--no-edit', `task/${id}`);
+  }
+  for (const document of entry.documents ?? []) {
+    for (const file of document.paths) {
+      await mkdir(dirname(join(scope.checkout, file)), { recursive: true });
+      await writeFile(join(scope.checkout, file), `${file}\n`);
+      await git(scope.checkout, 'add', file);
+    }
+  }
+  if ((entry.documents ?? []).length > 0) await git(scope.checkout, 'commit', '-q', '-m', 'add the documents');
+  const tip = await git(scope.checkout, 'rev-parse', 'HEAD');
+  const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
+  return runAsTrustedCaller(stateDir, () => handleSettle({ featureId: stream, capsuleVersion: record.capsuleVersion, batchId: 'all',
+    ...([...trees.keys()].length === 0 ? {} : { claims: [...trees.keys()].map(taskId => ({ taskId,
+      fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) }),
+    ...(entry.critic === undefined ? {} : { critic: { stageId: entry.critic, reviewedTip: tip, high: 0, medium: 0, low: 0 } }),
+    ...(entry.documents === undefined ? {} : { documents: entry.documents.map(document => ({ ...document, head: tip })) }) },
+  stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+}
+
 const CASES: readonly BuiltInCase[] = [
   { name: 'feature', workflowType: 'feature', tasks: ['alpha', 'beta'], entry: 'delegate',
     stages: ['task-batch:delegate', 'critic:review', 'boundary:synthesize'], critic: 'review',
@@ -162,40 +205,14 @@ describe('the two-call built-in workflows', () => {
   /** Each case prepares at its first stage, then one settle of every claim walks the stage path to completed. */
   it.each(CASES)('TwoCallBuiltins_PrepareThenSettle_ReachesCompleted ($name)', async (entry) => {
     const calls = { prepare: 1, settle: 0 };
-    const { repo, stateDir, events, stream, prepared } = await preparedCase(entry.workflowType, entry.tasks, entry.workflow);
-    expect(prepared.success, JSON.stringify(prepared)).toBe(true);
-    const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
-    const receipt = PreparedCapsuleReceiptData.parse(events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId)?.result);
-    const capsule: ExarchosCapsuleV1 = ExarchosCapsuleV1Schema.parse(receipt.capsule);
-    expect(capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
+    const prepared = await preparedCase(entry.workflowType, entry.tasks, entry.workflow);
+    const { events, stream } = prepared;
+    const capsule = await preparedCapsuleOf(prepared);
     expect(capsule.graph.stages?.map(stage => `${stage.kind}:${stage.stepId}`)).toEqual(entry.stages);
     expect(foldWorkflowState(await events.query(stream)).phase).toBe(entry.entry);
-    const scope = capsule.settlementContract.scope;
-    if (scope === undefined) throw new Error('The prepared capsule lacks its scope');
-
-    const trees = new Map<string, string>();
-    for (const id of capsule.graph.tasks.map(item => item.taskId)) {
-      trees.set(id, await repo.worktreeFor(id));
-      await repo.commitIn(id, { [`src/${id}.cjs`]: 'module.exports = 1;\n', [`tests/${id}.test.cjs`]: `require('../src/${id}.cjs');\n` });
-      await git(scope.checkout, 'merge', '--no-edit', `task/${id}`);
-    }
-    for (const document of entry.documents ?? []) {
-      for (const file of document.paths) {
-        await mkdir(dirname(join(scope.checkout, file)), { recursive: true });
-        await writeFile(join(scope.checkout, file), `${file}\n`);
-        await git(scope.checkout, 'add', file);
-      }
-    }
-    if ((entry.documents ?? []).length > 0) await git(scope.checkout, 'commit', '-q', '-m', 'add the documents');
-    const tip = await git(scope.checkout, 'rev-parse', 'HEAD');
 
     calls.settle += 1;
-    const result = await runAsTrustedCaller(stateDir, () => handleSettle({ featureId: stream, capsuleVersion: record.capsuleVersion, batchId: 'all',
-      ...([...trees.keys()].length === 0 ? {} : { claims: [...trees.keys()].map(taskId => ({ taskId,
-        fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) }),
-      ...(entry.critic === undefined ? {} : { critic: { stageId: entry.critic, reviewedTip: tip, high: 0, medium: 0, low: 0 } }),
-      ...(entry.documents === undefined ? {} : { documents: entry.documents.map(document => ({ ...document, head: tip })) }) },
-    stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+    const result = await settleEveryClaim(prepared, capsule, entry);
     expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ outcome: 'settled', findings: [], phaseMove: { kind: 'moved', from: entry.entry, to: 'completed' } });
     expect(calls).toEqual({ prepare: 1, settle: 1 });
@@ -204,6 +221,24 @@ describe('the two-call built-in workflows', () => {
     const state = foldWorkflowState(rows);
     expect(state.phase).toBe('completed');
     for (const [fact, value] of Object.entries(entry.facts)) expect(valueAt(state, fact), fact).toEqual(value);
+  }, 240000);
+
+  /**
+   * A stream fact that changes after prepare can admit one edge off the pinned stage path.
+   * The walk does not take it: the phase stays at the single-agent step, and no settle hop is stored.
+   */
+  it('TwoCallBuiltins_StreamFactOffThePinnedPath_Stays', async () => {
+    const entry = CASES.find(item => item.name === 'oneshot never');
+    if (entry === undefined) throw new Error('The table lacks the oneshot never case');
+    const prepared = await preparedCase(entry.workflowType, entry.tasks, entry.workflow);
+    const capsule = await preparedCapsuleOf(prepared);
+    await prepared.events.append(prepared.stream, { type: 'state.patched', data: { patch: { 'oneshot.synthesisPolicy': 'always' } } });
+    const result = await settleEveryClaim(prepared, capsule, entry);
+    expect(result.success, JSON.stringify(result)).toBe(true);
+    expect(result.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'stayed', phase: 'implementing', reason: 'edge-not-plain' } });
+    const rows = await prepared.events.query(prepared.stream);
+    expect(settleHops(rows)).toEqual([]);
+    expect(foldWorkflowState(rows).phase).toBe('implementing');
   }, 240000);
 
   /** The synthesis policy on-request refuses, because no settlement writes the synthesis request. */
