@@ -338,7 +338,7 @@ There is no other phase verb. The coordinator never moves the phase by hand. Whe
 | `cause` | What it says | Before the correction |
 |---------|--------------|-----------------------|
 | `verification-failed` | A gate of the task halted. The entry also has the `failedLeaf` | Dispatch a fixer to the worktree of the task (Corrections, below) |
-| `worktree-out-of-scope` | The claimed worktree fails a scope rule of the capsule, so no gate ran. The finding message names the rule and the recovery | Do what the message says |
+| `worktree-out-of-scope` | The claimed worktree fails a scope rule of the capsule, so no gate ran. The finding message names the rule and the recovery | Do what the message says: fork a worktree of its own from `baseRef` at `baseCommit`, or commit the listed files of the task and remove each file that a test run left |
 | `task-failed` | The claim reported the task as `failed` | Dispatch a fixer, or dispatch the task again |
 | `task-blocked` | The claim reported the task as `blocked` | Remove the block. If a deviation named the task, the receipt can carry `designRevision` (below) |
 | `task-skipped` | The claim reported the task as `skipped` | Dispatch the task |
@@ -375,10 +375,11 @@ Decide every pending deviation in that one call. Settlement refuses a decision t
 
 - `CAPSULE_INVALID`, `CAPSULE_NOT_PREPARED`, `CAPSULE_DIGEST_MISMATCH`: the capsule version or the submitted capsule is not the recorded one. Use the `capsuleVersion` of the prepare receipt.
 - `CAPSULE_UNRESOLVED`: settlement cannot apply the recorded capsule. Prepare a compile continuation, then claim the tasks in a new batch.
-- `OPERATION_DIGEST_MISMATCH`: the `batchId` has a verdict for a different request. Use a new `batchId`.
+- `OPERATION_DIGEST_MISMATCH`: the `batchId` has a verdict for a different request. Use a new `batchId`. A batch with no verdict whose segments an earlier build ran gets this code too, because the request of each segment now holds `capsuleVersion`. Settle the claims of such a batch under a new batch id.
 - `CONCURRENCY_CONFLICT`: the reads that decide the verdict changed before each of three commits. Settle the same `batchId` again.
 - `BATCH_NOT_HELD`, `DECISION_INCOMPLETE`: the decisions name a batch that is not held, or answer fewer deviations than the batch waits on.
 - `STATE_SYNC_FAILED`: the write of the state document failed, and the facts on the stream stand. Settle the same `batchId` again. If the refusal comes back, stop and report it to a person.
+- `INTENT_SEGMENT_FAILED`, `INTENT_EMISSION_CONTRACT_VIOLATED`: the segment of a task halted, and the halt is not a gate verdict. The completion leaf halts so when `task_complete` refuses the task, or after eight sequence conflicts in a row. Read the message, correct the cause, and settle the claims once under a new batch id.
 - `INVALID_INPUT`: a claim breaks a rule of its `status`, `reason` or `rationale`, a claim has no `worktreePath`, or the batch is empty. Correct the request.
 
 ---

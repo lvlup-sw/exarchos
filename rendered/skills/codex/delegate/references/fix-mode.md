@@ -46,6 +46,8 @@ A fix of a task continues the branch of the earlier attempt of that task. A fixe
 4. Before its report, the fixer removes each untracked file that a test run left, and commits none of them. Settlement refuses a worktree whose status is not empty (`uncommitted-changes`).
 5. The claim names the worktree of the fixer and the same `branch` as the earlier claim, or no branch when the earlier claim named none.
 
+**A fix on a new branch halts.** After a static-analysis failure, a fix on a new branch halts at the completion step of settlement, because the failing record of the earlier branch stays active. The recovery: move the fix commits onto the earlier branch of the task, and settle the claim with that branch under a new batch id.
+
 A fix of a critic finding has no task branch. The fixer works in a new worktree from the integration tip, on a new branch, and the coordinator lands that branch on the integration ref.
 
 ## Fix Task Structure
