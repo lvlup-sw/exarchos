@@ -7,7 +7,7 @@
     "testFiles": 1411,
     "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15788,
+    "cases": 15789,
     "dynamicTitles": 329,
     "unparseableFiles": 0
   },
@@ -62825,6 +62825,11 @@
         {
           "suite": "the document stage",
           "name": "JudgeDocuments_AcceptsOnlyAnObservedTreeThatHoldsEachPath",
+          "dynamic": false
+        },
+        {
+          "suite": "the document stage",
+          "name": "ObserveDocumentTrees_HeadOffIntegrationOrUnchangedPath_IsNamed",
           "dynamic": false
         }
       ]
