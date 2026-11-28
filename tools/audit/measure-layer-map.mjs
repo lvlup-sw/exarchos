@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SRC = path.join(ROOT, 'src');
 
-/** The layer and display name of each target directory. `install` is a declared non-layer peer. */
+/** The layer and display name of each target directory. */
 const TARGETS = {
   storage:     { layer: 'L1', name: 'Storage' },
   events:      { layer: 'L2', name: 'Event store' },
@@ -19,45 +19,35 @@ const TARGETS = {
   adapters:    { layer: 'L8', name: 'Adapters' },
   runtime:     { layer: 'L9', name: 'Cooperative agents' },
   install:     { layer: null, name: 'Install (non-layer peer)' },
+  testgen:     { layer: null, name: 'Testgen (non-layer peer)' },
 };
 
 const M = (target, why) => ({ target, why });
 const X = (destination, why) => ({ exception: true, destination, why });
 
 const MAP = {
-  storage:      M('storage', 'The SQLite backend, its lifecycle and the sidecar merger — L1 itself. Task 012 folded artifacts/ in: the content-addressed store is persistence, and its path-containment guards travel with it.'),
-  events:       M('events', 'Append, expected-sequence, idempotency, the composite reader — L2 itself. Task 012 renamed event-store/ to match its target.'),
-  projections:  M('projections', 'Pure reducers, cursors, snapshot/rebuild — L3 itself. Task 012 folded views/, telemetry/, quality/, session/ and task-store/ in as subdirectories; each remains a read model that derives and never decides.'),
-  workflow:     M('workflow', 'State machines, phase contracts, guards, checkpoint — L4 itself. Task 013 folded topology/ in: the phase-contract loader and staleness signal are workflow-primitive data, not a layer of their own.'),
-
-  config:       M('workflow', 'Cross-cutting by nature, but its output is the resolved config the dispatch context and workflow guards read. Placed at its consumer, not split.'),
-  contract:     M('contract', 'Authority collection, digests, IR and admission — the contract half of the L5 split. Task 014 folded schemas/, sdk/ and shared/ in: all three are contract surface.'),
-  dispatch:     M('dispatch', 'Caller identity, dispatch context, elicitation dispatch — the dispatch half of the L5 split. Task 014 folded core/ in: context.ts and dispatch.ts ARE the single dispatch function L5 describes.'),
-  verbs:        M('verbs', 'The action bodies behind the composite tools — the largest single directory in the tree (159 files) and squarely L6. Task 015 regrouped it from a flat `orchestrate/` into capability families; it now sits at its target.'),
-  review:       M('verbs', 'Review dispatch, classifier and check catalog are composite-tool actions.'),
-  pruner:       M('verbs', 'Prune coordinator and scoring are a composite-tool action.'),
-  stack:        M('verbs', 'Stack tools are composite-tool actions.'),
-  tasks:        M('verbs', 'Task tools are composite-tool actions.'),
-  lifecycle:    M('lifecycle', 'Command bodies invoked by the CLI adapter; the logic is verb-shaped, the surface is not. Task 017 moved it from `cli-commands/` to its L7 target.'),
-  describe:     M('lifecycle', 'L7 names describe explicitly among its generic windows over the log.'),
-  runbooks:     M('lifecycle', 'Resolved here per plan: runbooks are generic operator windows, the same shape as ps/describe/wait/export.'),
-  adapters:     M('adapters', 'CLI and MCP over one dispatch core — L8 itself.'),
-  mcp:          M('adapters', 'MCP wire methods (elicitation, notifications, tasks) are adapter surface.'),
-  cli:          M('adapters', 'Follow-loop and formatter are CLI adapter surface.'),
-  hooks:        M('adapters', 'Hook config is an adapter-side integration point.'),
-
-  ndjson:       M('adapters', 'Frame encoding and heartbeat are transport framing beneath the adapters.'),
-  vcs:          M('adapters', 'GitHub/GitLab/ADO providers adapt an external system; same shape as L8.'),
-  runtime:      M('runtime', 'Environment detection and command shims — L9 itself.'),
-
-  install:      M('install', 'Atomic promotion and freshness checks. Declared NON-layer peer: it installs the engine rather than sitting in its call graph.'),
-
-  architecture: X('tools/conformance/', 'Conformance scanners and seam audits. They read the tree; they are not part of it. Extraction named in the plan.'),
-
-  __tests__:    X('(stays test-adjacent)', 'Integration tests and the parity harness — test-only (44 files).'),
-  commands:     X('(stays test-adjacent)', 'Test-only (3 files, all .test.ts): prose assertions over commands/*.md, which live at the repo root, not here.'),
-
-  utils:        X('(unresolved — task 020)', 'atomic-write, paths, process, task-id: genuinely cross-cutting with consumers in five layers. Splitting it is a task 020 decision, not a naming one; recorded unresolved rather than forced.'),
+  adapters:      M("adapters", "CLI and MCP over one dispatch core — L8 itself."),
+  architecture:  X("tools/conformance/", "Conformance scanners and seam audits. They read the tree; they are not part of it. Extraction named in the plan."),
+  cli:           M("adapters", "Follow-loop and formatter are CLI adapter surface."),
+  config:        M("workflow", "Cross-cutting by nature, but its output is the resolved config the dispatch context and workflow guards read. Placed at its consumer, not split."),
+  contract:      M("contract", "Authority collection, digests, IR and admission — the contract half of the L5 split. Task 014 folded schemas/, sdk/ and shared/ in: all three are contract surface."),
+  describe:      M("lifecycle", "L7 names describe explicitly among its generic windows over the log."),
+  dispatch:      M("dispatch", "Caller identity, dispatch context, elicitation dispatch — the dispatch half of the L5 split. Task 014 folded core/ in: context.ts and dispatch.ts ARE the single dispatch function L5 describes."),
+  events:        M("events", "Append, expected-sequence, idempotency, the composite reader — L2 itself. Task 012 renamed event-store/ to match its target."),
+  install:       M("install", "Atomic promotion and freshness checks. Declared NON-layer peer: it installs the engine rather than sitting in its call graph."),
+  lifecycle:     M("lifecycle", "Command bodies invoked by the CLI adapter; the logic is verb-shaped, the surface is not. Task 017 moved it from `cli-commands/` to its L7 target."),
+  mcp:           M("adapters", "MCP wire methods (elicitation, notifications, tasks) are adapter surface."),
+  ndjson:        M("adapters", "Frame encoding and heartbeat are transport framing beneath the adapters."),
+  projections:   M("projections", "Read models fold stored rows and maintain their cursors and snapshots."),
+  registry:      M("contract", "The tool-declaration authority, decomposed out of one 4,587-line module. Classified with the contract half of L5 because the contract compiler derives its meta-model from these declarations. It keeps its own directory at the root of src/ rather than nesting under contract/: every layer's schemas feed INTO the declarations, so nesting would point the contract layer's import surface at the whole tree."),
+  review:        M("verbs", "The check catalog of the critic segment is part of a composite-tool action."),
+  runbooks:      M("lifecycle", "Runbooks give operators a view over the log, like describe and export."),
+  runtime:       M("runtime", "Environment detection and command shims — L9 itself."),
+  storage:       M("storage", "The SQLite backend, its lifecycle and the sidecar merger — L1 itself. Task 012 folded artifacts/ in: the content-addressed store is persistence, and its path-containment guards travel with it."),
+  testgen:       M("testgen", "Standalone test generation with an independent dispatch path and no workflow or store imports."),
+  utils:         X("(unresolved — task 020)", "atomic-write, paths, process, task-id: genuinely cross-cutting with consumers in five layers. Splitting it is a task 020 decision, not a naming one; recorded unresolved rather than forced."),
+  verbs:         M("verbs", "The action bodies behind the composite tools belong to L6."),
+  workflow:      M("workflow", "State machines, phase contracts, guards, checkpoint — L4 itself. Task 013 folded topology/ in: the phase-contract loader and staleness signal are workflow-primitive data, not a layer of their own."),
 };
 
 const dirs = readdirSync(SRC).filter((d) => statSync(path.join(SRC, d)).isDirectory()).sort();
@@ -86,10 +76,7 @@ const doc = {
   capturedAt: new Date().toISOString().slice(0, 10),
   tree: execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   source: 'src',
-  authority:
-    'docs/system-design.html is the canonical L1-L9 architecture; this file maps the tree onto it. ' +
-    'Task 044 asserts THIS mapping, not set equality, which is why the 11 targets -> 9 published ' +
-    'layers relation is written out rather than inferred.',
+  authority: "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   counts: {
     directories: dirs.length,
     mapped: Object.values(directories).filter((v) => v.disposition === 'mapped').length,
@@ -100,6 +87,7 @@ const doc = {
   publishedLayers,
   nonLayerPeers: {
     install: 'Declared non-layer peer. It installs and packages the engine rather than sitting in its call graph, so it is a sibling of L1-L9, not a tenth layer.',
+    testgen: 'Independent generation product with a bounded SDK seam and its own entry points.',
   },
   splitNote:
     'L5 (Dispatch core) is the one layer served by two target directories: `contract` (what may be ' +
