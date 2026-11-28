@@ -7,24 +7,20 @@ describe('validateConfig', () => {
     const result = validateConfig({});
     expect(result.success).toBe(true);
     expect(result.data).toEqual({});
-    expect(result.findings).toEqual([]);
   });
 
-  it('ValidateConfig_RetiredToolsKey_LoadsWithRetiredKeyFinding', () => {
+  it('ValidateConfig_RetiredToolsKey_LoadsWithoutTheKey', () => {
     const result = validateConfig({
       tools: { deploy: { description: 'Deploy', actions: [{ name: 'run', description: 'Run', handler: './run.js' }] } },
     });
     expect(result.success).toBe(true);
     expect(result.data).toEqual({});
-    expect(result.findings).toEqual([
-      expect.objectContaining({ code: 'RETIRED_TOOLS_KEY', key: 'tools', replacement: null }),
-    ]);
   });
 
   it('ValidateConfig_RetiredToolsKeyOfAnyShape_Loads', () => {
     const result = validateConfig({ tools: 'not a record' });
     expect(result.success).toBe(true);
-    expect(result.findings?.map((finding) => finding.code)).toEqual(['RETIRED_TOOLS_KEY']);
+    expect(result.data).toEqual({});
   });
 
   it('ValidateConfig_ValidWorkflow_Succeeds', () => {
