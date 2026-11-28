@@ -7,7 +7,7 @@
     "testFiles": 1138,
     "parsedFiles": 1094,
     "shellFiles": 44,
-    "cases": 12462,
+    "cases": 12463,
     "dynamicTitles": 267,
     "unparseableFiles": 0
   },
@@ -39120,6 +39120,11 @@
         {
           "suite": "export (DR-6 diagnostic bundle)",
           "name": "Export_ReplayEqualsProjection_Property",
+          "dynamic": false
+        },
+        {
+          "suite": "export and describe of an old log with view-only rows",
+          "name": "ExportAndDescribe_OldLogWithViewOnlyRows_ReadTheRowsAsDataAndTheSameState",
           "dynamic": false
         }
       ]
