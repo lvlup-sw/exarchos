@@ -144,7 +144,7 @@ describe('EventStore cross-path race (#1293)', () => {
   });
 
   /**
-   * Reproduces the interleaving of concurrent `handleEventAppend` and `handleBatchAppend` calls.
+   * Reproduces the interleaving of concurrent appends through the store and through the direct appender.
    * `EventStore.append` and the direct appender write N events each. The persisted sequences must be unique and dense.
    */
   it('EventStore_concurrentLegacyAndDirectAppender_jsonlIntegrity', async () => {

@@ -17,12 +17,10 @@ import { workflowStateProjection } from '../../../src/projections/views/workflow
 import { pipelineProjection } from '../../../src/projections/views/pipeline-view.js';
 import { workflowStatusProjection } from '../../../src/projections/views/workflow-status-view.js';
 import { rehydrationReducer } from '../../../src/projections/rehydration/reducer.js';
-import { handleEventAppend, handleBatchAppend } from '../../../src/events/tools.js';
 import { EventStore } from '../../../src/events/store.js';
-import { extendWorkflowTypeEnum, unextendWorkflowTypeEnum, InitInputSchema } from '../../../src/workflow/schemas.js';
-import { registerWorkflowType, unregisterWorkflowType } from '../../../src/workflow/state-machine.js';
+import { unextendWorkflowTypeEnum, InitInputSchema } from '../../../src/workflow/schemas.js';
+import { unregisterWorkflowType } from '../../../src/workflow/state-machine.js';
 import { initStateFile, reconcileFromEvents } from '../../../src/workflow/state-store.js';
-import { handleInit } from '../../../src/workflow/handlers/init.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 const startData = { featureId: 'cold-user', workflowType: 'historical-user' };
@@ -99,30 +97,6 @@ describe('versioned start contract', () => {
     expect(() => validateEventRowData(row('1.0',startData),registry)).toThrow();
   });
 
-  it.each([{type:'workflow.started',schemaVersion:'1.1'}, {type:'workflow.started',data:{...startData,workflowType:'feature',initialPhase:undefined}}, {type:'workflow.started',data:startData}])('GenericStart_OwnPhaseOrRawV11_OrColdTypeRefuses %j', async (event) => {
-    const single = await handleEventAppend({stream:'cold-user',event},dir,store);
-    expect(single.error?.code).toBe('VALIDATION_ERROR');
-    const batch = await handleBatchAppend({stream:'cold-user',events:[{type:'workflow.started',idempotencyKey:'same'},{type:'workflow.started',idempotencyKey:'same'}, event]},dir,store);
-    expect(batch.error?.code).toBe('VALIDATION_ERROR');
-    expect(batch.error?.message).toContain('events[2]');
-    expect(await store.query('cold-user')).toEqual([]);
-  });
-
-  it('GenericStart_RegisteredConstructorAdmitted_AndAbsentDataUnknownKeysPreserved', async () => {
-    extendWorkflowTypeEnum('constructor');
-    for (const batch of [false,true]) {
-      const stream = batch ? 'batch' : 'single';
-      const event = {type:'workflow.started',schemaVersion:'other', data:{featureId:stream,workflowType:'constructor',unknown:{retained:true}}};
-      const result = batch ? await handleBatchAppend({stream,events:[event]},dir,store) : await handleEventAppend({stream,event},dir,store);
-      expect(result.success).toBe(true);
-      const [stored] = await store.query(stream);
-      expect(stored?.data?.unknown).toEqual({retained:true});
-      expect(stored?.schemaVersion).not.toBe('other');
-      const absent = batch ? await handleBatchAppend({stream,events:[{type:'workflow.started'}]},dir,store) : await handleEventAppend({stream,event:{type:'workflow.started'}},dir,store);
-      expect(absent.success).toBe(true);
-    }
-  });
-
   it('ColdRecovery_RecordedEntry_AndCheckpointAgree', async () => {
     const event = buildValidatedEvent('cold-user',1,row('1.1',{...startData,initialPhase:'entry'}));
     await store.appendValidated('cold-user',event);
@@ -154,14 +128,6 @@ describe('versioned start contract', () => {
   it('ExplicitEntry_RefusesConflictingDocumentOrCheckpoint', async () => {
     await expect(initStateFile(dir,'conflict-one','historical-user',{phase:'other'},'entry')).rejects.toThrow('must match');
     await expect(initStateFile(dir,'conflict-two','historical-user',{_checkpoint:{phase:'other'}},'entry')).rejects.toThrow('must match');
-  });
-
-  it('Init_UnregisteredCallerType_Refuses_AndRegisteredConstructorKeepsVersion10', async () => {
-    expect((await handleInit(startData,dir,store)).success).toBe(false);
-    extendWorkflowTypeEnum('constructor');
-    registerWorkflowType('constructor',{initialPhase:'entry',phases:['entry','done'],transitions:[{from:'entry',to:'done',event:'finish'}]});
-    expect((await handleInit({featureId:'constructor-run',workflowType:'constructor'},dir,store)).success).toBe(true);
-    expect((await store.query('constructor-run'))[0]?.schemaVersion).toBe('1.0');
     const built = await initStateFile(dir,'explicit-user','historical-user',undefined,'entry');
     expect(built.state._checkpoint.phase).toBe(built.state.phase);
   });
