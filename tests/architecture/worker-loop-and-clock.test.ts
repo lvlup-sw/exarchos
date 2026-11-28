@@ -28,7 +28,7 @@ import {
   type SpawnCondition,
   type SyncSpawnWrappers,
 } from '../../tools/test-helpers/runner-dependence-scanner.js';
-import { listTrackedFiles } from '../../tools/test-helpers/tracked-population.js';
+import { listTrackedFiles, trackedFilesMissedBy } from '../../tools/test-helpers/tracked-population.js';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '../..');
 
@@ -50,10 +50,8 @@ function isTestCode(path: string): boolean {
  * stops seeing the shapes that it scans for.
  */
 const POLICY = {
-  minimumScannedFiles: 1200,
   minimumHelperSpawnFiles: 80,
   minimumWallClockFiles: 35,
-  minimumSourceModules: 600,
 } as const;
 
 /**
@@ -87,8 +85,8 @@ const MAX_EXEMPT_TIMEOUT_MS = 15_000;
 const SYNC_SPAWN_EXEMPTIONS: ReadonlyArray<{ readonly file: string; readonly calls: number; readonly forcedBy: string }> = [];
 
 interface Scan {
-  readonly scanned: number;
-  readonly sourceModules: number;
+  readonly scanned: readonly string[];
+  readonly sourceModules: readonly string[];
   readonly wrappers: SyncSpawnWrappers;
   readonly helperSpawnFiles: number;
   readonly childProcessFiles: number;
@@ -97,10 +95,11 @@ interface Scan {
   readonly elapsedAssertions: readonly string[];
 }
 
+const extensions = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'];
+
 let scan: Scan;
 
 beforeAll(async () => {
-  const extensions = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'];
   const sourcePaths = await listTrackedFiles(REPO_ROOT, { extensions, exclude: (path) => !path.startsWith('src/') });
   const sources = [];
   for (const [index, path] of sourcePaths.entries()) {
@@ -112,6 +111,7 @@ beforeAll(async () => {
     extensions,
     exclude: (path) => !isTestCode(path),
   });
+  const scanned: string[] = [];
   const syncSpawns = new Map<string, readonly RunnerDependence[]>();
   const elapsedAssertions: string[] = [];
   let helperSpawnFiles = 0;
@@ -120,6 +120,7 @@ beforeAll(async () => {
   for (const [index, path] of files.entries()) {
     if (index % 25 === 0) await yieldToEventLoop();
     const source = await readFile(join(REPO_ROOT, path), 'utf8');
+    scanned.push(path);
     if (/test-helpers\/spawn\.js['"]/.test(source)) helperSpawnFiles += 1;
     if (importsChildProcess(source, path)) childProcessFiles += 1;
     if (readsWallClock(source, path)) wallClockFiles += 1;
@@ -131,8 +132,8 @@ beforeAll(async () => {
     }
   }
   scan = {
-    scanned: files.length,
-    sourceModules: sources.length,
+    scanned,
+    sourceModules: sources.map(({ path }) => path),
     wrappers,
     helperSpawnFiles,
     childProcessFiles,
@@ -145,8 +146,13 @@ beforeAll(async () => {
 /** Test code spawns child processes only through the async helpers. */
 describe('NoSyncSpawnInTestCode', () => {
   /** The walk reached the test tree and found the code that spawns. */
-  it('Denominator_ScansTheTestTreeAndItsSpawners', () => {
-    expect(scan.scanned, 'test files scanned').toBeGreaterThanOrEqual(POLICY.minimumScannedFiles);
+  it('Denominator_ScansTheTestTreeAndItsSpawners', async () => {
+    const tracked = await listTrackedFiles(REPO_ROOT, {
+      extensions,
+      exclude: (file) => file.startsWith('tests/support/') || file.includes('/runs/') ||
+        !(file.startsWith('tests/') || file.startsWith('tools/test-helpers/') || TEST_FILE.test(file)),
+    });
+    expect(trackedFilesMissedBy(scan.scanned, tracked), 'tracked test code the scan missed').toEqual([]);
     expect(scan.helperSpawnFiles, 'files that spawn through the async helper').toBeGreaterThanOrEqual(
       POLICY.minimumHelperSpawnFiles,
     );
@@ -154,8 +160,9 @@ describe('NoSyncSpawnInTestCode', () => {
   });
 
   /** The derivation read the source tree and found each known exported wrapper with the condition of its spawn. */
-  it('Denominator_DerivesTheKnownSpawnWrappersFromTheSource', () => {
-    expect(scan.sourceModules, 'source modules read').toBeGreaterThanOrEqual(POLICY.minimumSourceModules);
+  it('Denominator_DerivesTheKnownSpawnWrappersFromTheSource', async () => {
+    const tracked = await listTrackedFiles(REPO_ROOT, { extensions, exclude: (file) => !file.startsWith('src/') });
+    expect(trackedFilesMissedBy(scan.sourceModules, tracked), 'tracked source modules the scan missed').toEqual([]);
     const derived = KNOWN_WRAPPERS.map(({ module, name }) => ({ module, name, condition: scan.wrappers.get(module)?.get(name) }));
     expect(derived).toEqual(KNOWN_WRAPPERS);
   });
