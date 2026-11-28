@@ -120,7 +120,43 @@ const SKILL_TEXT_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this check as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
+    message: 'Exarchos retires this action as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
+  },
+};
+
+/** The refusal of a coordination action whose work prepare compiles into the capsule. */
+const PREPARE_COMPILED_REFUSAL = {
+  success: false,
+  error: {
+    code: 'ACTION_RETIRED',
+    message: 'Exarchos retires this action as a command. Prepare compiles the tasks, their steps and the workflow block of the typed plan into one capsule. Run exarchos prepare.',
+  },
+};
+
+/** The refusal of a coordination action whose work settle judges. */
+const SETTLE_JUDGED_REFUSAL = {
+  success: false,
+  error: {
+    code: 'ACTION_RETIRED',
+    message: 'Exarchos retires this action as a command. Settle judges the claims of a batch, runs their steps and records each outcome. Submit the claims with exarchos settle.',
+  },
+};
+
+/** The refusal of a helper that only read the stored workflow. */
+const DESCRIBE_READ_REFUSAL = {
+  success: false,
+  error: {
+    code: 'ACTION_RETIRED',
+    message: 'Exarchos retires this action as a command. Read the stored state of a workflow with exarchos describe.',
+  },
+};
+
+/** The refusal of an action whose work the harness owns. */
+const HARNESS_REFUSAL = {
+  success: false,
+  error: {
+    code: 'ACTION_RETIRED',
+    message: 'Exarchos retires this action as a command. The harness owns this work and does it with its own tools.',
   },
 };
 
@@ -171,15 +207,30 @@ const SKILL_TEXT_CHECKS: readonly string[] = [
   'verify_review_triage',
 ];
 
-/** Each check row of the two-verb cut with its refusal. */
+/** The coordination and helper actions that slice 6 of the two-verb cut retires, with the refusal of each successor. */
+const COORDINATION_ROWS: readonly { readonly action: string; readonly refusal: typeof SETTLE_STEP_REFUSAL }[] = [
+  ...['prepare_delegation', 'prepare_review', 'extract_task', 'task_claim', 'runbook', 'discover_bridge', 'request_synthesize', 'cutover_readiness', 'cutover_decide']
+    .map((action) => ({ action, refusal: PREPARE_COMPILED_REFUSAL })),
+  ...['execute_intent', 'task_fail', 'extract_fix_tasks', 'prepare_synthesis', 'finalize_oneshot'].map((action) => ({ action, refusal: SETTLE_JUDGED_REFUSAL })),
+  { action: 'reconcile_state', refusal: DESCRIBE_READ_REFUSAL },
+  ...['review_triage', 'select_debug_track', 'investigation_timer', 'assess_refactor_scope', 'invariants_add', 'invariants_amend', 'invariants_scaffold']
+    .map((action) => ({ action, refusal: SKILL_TEXT_REFUSAL })),
+  ...['agent_spec', 'stack_place', 'prune_stale_workflows'].map((action) => ({ action, refusal: HARNESS_REFUSAL })),
+];
+
+/** Each row of the two-verb cut with its refusal: the check rows and the coordination rows. */
 const CHECK_ROWS: readonly { readonly action: string; readonly refusal: typeof SETTLE_STEP_REFUSAL }[] = [
   ...SETTLE_STEPS.map((action) => ({ action, refusal: SETTLE_STEP_REFUSAL })),
   ...PREPARE_CHECKS.map((action) => ({ action, refusal: PREPARE_CHECK_REFUSAL })),
   ...SKILL_TEXT_CHECKS.map((action) => ({ action, refusal: SKILL_TEXT_REFUSAL })),
+  ...COORDINATION_ROWS,
 ];
 
 /** One row of each successor class. The full group name and the bare call run for these rows only, to bound the process count. */
-const CLASS_SAMPLES: readonly string[] = ['check_static_analysis', 'check_plan_coverage', 'pre_synthesis_check'];
+const CLASS_SAMPLES: readonly string[] = [
+  'check_static_analysis', 'check_plan_coverage', 'pre_synthesis_check',
+  'prepare_delegation', 'execute_intent', 'reconcile_state', 'invariants_add', 'agent_spec',
+];
 
 /** Resolve one executable from the PATH of the test process, before any shim directory goes first. */
 async function onPath(name: string): Promise<string> {
@@ -292,7 +343,7 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
     expect(topLevelBare.exitCode).toBe(2);
     expect(topLevelBare.stdout).toBe('');
     expect(topLevelBare.stderr).toContain(`Error [PROVIDER_WRITE_RETIRED]: ${MERGE_LANDING_REFUSAL.error.message}`);
-    expect(CHECK_ROWS).toHaveLength(35);
+    expect(CHECK_ROWS).toHaveLength(60);
     for (const row of CHECK_ROWS) {
       const refused = await f.cli(['orch', row.action, '--feature-id', 'retired-check', '--json']);
       expect(refused.exitCode, `${row.action} ${refused.stderr}`).toBe(2);
@@ -314,7 +365,7 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
     expect(await exists(f.marker('config'))).toBe(false);
     expect(await exists(f.marker('mutation'))).toBe(false);
 
-    const live = await f.cli(['orch', 'task_claim', '--json']);
+    const live = await f.cli(['orch', 'read_prepared_capsule', '--json']);
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'MUTATION_TESTING_RETIRED' } });
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'PROVIDER_WRITE_RETIRED' } });
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'PROVIDER_READ_RETIRED' } });
@@ -330,10 +381,10 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedMcp_RefusesBeforeS
     const client = await f.mcp();
     try {
       const listed = await client.client.listTools();
-      expect(JSON.stringify(listed)).toContain('task_claim');
+      expect(JSON.stringify(listed)).toContain('read_prepared_capsule');
       expect(JSON.stringify(listed)).not.toContain('mutation-adequacy');
       const orchestrateActions = JSON.stringify(listed.tools.find((tool) => tool.name === 'exarchos_orchestrate')?.inputSchema.properties?.['action']);
-      expect(orchestrateActions).toContain('task_claim');
+      expect(orchestrateActions).toContain('settle');
       for (const row of CHECK_ROWS) {
         expect(orchestrateActions, row.action).not.toContain(`"${row.action}"`);
         const checkRefused = record(extractEnvelope(await client.client.callTool({
