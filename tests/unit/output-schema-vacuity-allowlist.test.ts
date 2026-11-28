@@ -172,7 +172,6 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     const envelope = (data: unknown): unknown => ({
       success: true,
       data,
-      next_actions: [],
       _meta: {},
       _perf: { ms: 1, bytes: 1, tokens: 1 },
     });

@@ -167,8 +167,6 @@ describe('handleOnboard (DR-2 — onboard verb + pipeline)', () => {
       };
       expect(data.verify.residualBlocking).toBe(0);
 
-      const verbs = (result.next_actions ?? []).map((a) => a.verb);
-      expect(verbs).toContain('doctor');
 
       const types = await onboardEvents(fx);
       expect(types).toContain('onboard.requested');

@@ -27,7 +27,6 @@ import {
   type SettlementOutcome,
 } from '../../../../src/verbs/settle/adjudicate.js';
 import {
-  SETTLE_DETAIL_READ,
   SETTLE_ECONOMY_BUDGET_TOKENS,
   settlementReceiptWithinBudget,
   summarizeSettlementReceipt,
@@ -452,7 +451,6 @@ function wireEnvelopeOf(data: unknown): unknown {
     JSON.stringify({
       success: true,
       data,
-      next_actions: [],
       _meta: {},
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     }),
@@ -1081,32 +1079,23 @@ describe('the capped settle receipt', () => {
   });
 
   /**
-   * `settle` takes no `limit` and no `offset`, so a strict parse refuses both keys. The next action
-   * of a capped response names no window. It names the reads that serve what the summary drops:
-   * the settlement bundle, and the stored record of the batch through the registered `exarchos_view`
-   * export. The capped response with that next action parses against the declared output schema.
+   * The capped receipt keeps the settlement bundle reference, so export can read the full record.
    */
-  it('SettleEconomy_ACappedResponse_NamesTheReadsOfTheDetailAndNoWindow', () => {
+  it('SettleEconomy_ACappedResponse_KeepsTheBundleReference', () => {
     const settle = findActionInRegistry('exarchos_orchestrate', 'settle');
     const exported = findActionInRegistry('exarchos_view', 'export');
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('limit');
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('offset');
     expect(exported).toBeDefined();
-    expect(SETTLE_DETAIL_READ).toContain('exarchos export');
-    expect(SETTLE_DETAIL_READ).toContain('bundleRefs');
 
+    const receipt = maximalSubmittedCorrectiveReceipt();
     const dispatched = enforceResponseEconomy(
-      { success: true, data: maximalSubmittedCorrectiveReceipt() },
+      { success: true, data: receipt },
       'exarchos_orchestrate',
       'settle',
     );
     expect((dispatched._meta as { truncated?: unknown }).truncated).toBe(true);
-    const [affordance, ...others] = dispatched.next_actions ?? [];
-    expect(others).toStrictEqual([]);
-    expect(affordance?.verb).toBe('settle');
-    expect(affordance?.hint).toBeUndefined();
-    expect(affordance?.reason).not.toContain('limit/offset');
-    expect(affordance?.reason.endsWith(SETTLE_DETAIL_READ)).toBe(true);
+    expect(dispatched.data).toMatchObject({ bundleRefs: receipt.bundleRefs });
     expect(declaredSettleOutputSchema().safeParse(JSON.parse(JSON.stringify(toEnvelope(dispatched)))).success).toBe(
       true,
     );

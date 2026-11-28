@@ -25,7 +25,6 @@ import {
   PREPARE_COMPILER_VERSION,
 } from '../../../../src/verbs/prepare/compile-capsule.js';
 import {
-  PREPARE_DETAIL_READ,
   PREPARE_ECONOMY_BUDGET_TOKENS,
   summarizePreparedCapsuleReceipt,
   type PreparedCapsuleReceiptSummary,
@@ -117,7 +116,7 @@ function receiptOf(recompile?: PreparedRecompile): PreparedCapsuleReceipt {
 /** A response in the form that a carrier parses against the declared output schema. */
 function wireEnvelopeOf(data: unknown): unknown {
   return JSON.parse(
-    JSON.stringify({ success: true, data, next_actions: [], _meta: {}, _perf: { ms: 0, bytes: 0, tokens: 0 } }),
+    JSON.stringify({ success: true, data, _meta: {}, _perf: { ms: 0, bytes: 0, tokens: 0 } }),
   );
 }
 
@@ -307,24 +306,19 @@ describe('the capped prepare receipt', () => {
   });
 
   /**
-   * `prepare` takes no `limit` and no `offset`, so a strict parse refuses both keys. The next action
-   * of a capped response names no window. It names two reads of what the summary drops. The capsule
-   * in custody holds the verification terms of each task. The registered `read_prepared_capsule`
-   * returns each page of the capsule. The capped response parses against the declared output
-   * schema.
+   * The capped receipt carries the exact arguments for its paged custody read.
+   * Both schemas accept the arguments and the capped response.
    */
-  it('PrepareEconomy_ACappedResponse_NamesTheReadsOfTheDetailAndNoWindow', () => {
+  it('PrepareEconomy_ACappedResponse_CarriesTheTypedCustodyRead', () => {
     const prepare = findActionInRegistry('exarchos_orchestrate', 'prepare');
     const query = findActionInRegistry('exarchos_orchestrate', 'read_prepared_capsule');
     expect(Object.keys(prepare?.schema.shape ?? {})).not.toContain('limit');
     expect(Object.keys(prepare?.schema.shape ?? {})).not.toContain('offset');
     expect(Object.keys(query?.schema.shape ?? {})).toEqual(expect.arrayContaining(['streamId', 'capsuleVersion']));
     expect(Object.keys(WorkflowPreparedData.shape)).toContain(BUNDLE_REF_FIELD);
-    expect(prepare?.economy?.detailRead).toBe(PREPARE_DETAIL_READ);
-    expect(PREPARE_DETAIL_READ).toContain('read_prepared_capsule');
-    expect(PREPARE_DETAIL_READ).toContain('bundleRefs');
 
     const receipt = receiptOf();
+    receipt.capsule.provenance.compilerVersion = 'exarchos-prepare-8';
     const taskIds = receipt.capsule.graph.tasks.map((task) => task.taskId);
     expect(taskIds).toHaveLength(LARGE_BATCH);
     expect(Object.keys(receipt.capsule.settlementContract.taskVerification ?? {}).sort()).toStrictEqual(
@@ -333,13 +327,13 @@ describe('the capped prepare receipt', () => {
 
     const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'exarchos_orchestrate', 'prepare');
     expect(dispatched._meta).toMatchObject({ [ECONOMY_META_TRUNCATED]: true });
-    const [affordance, ...others] = dispatched.next_actions ?? [];
-    expect(others).toStrictEqual([]);
-    expect(affordance?.verb).toBe('prepare');
-    expect(affordance?.hint).toBeUndefined();
-    expect(affordance?.reason).not.toContain('limit/offset');
-    expect(affordance?.reason).toContain('prepare takes no limit or offset, so a second call returns the same summary.');
-    expect(affordance?.reason.endsWith(PREPARE_DETAIL_READ)).toBe(true);
+    const summary = dispatched.data as PreparedCapsuleReceiptSummary;
+    expect(summary.detailRead).toEqual({
+      tool: 'exarchos_orchestrate',
+      action: 'read_prepared_capsule',
+      arguments: { streamId: receipt.workflowId, capsuleVersion: receipt.capsuleVersion, offset: 0, limit: 10 },
+    });
+    expect(query?.schema.safeParse(summary.detailRead?.arguments).success).toBe(true);
     const declared = prepare?.outputSchema;
     if (declared === undefined) throw new Error('the registry declares no output schema for prepare');
     expect(declared.safeParse(JSON.parse(JSON.stringify(toEnvelope(dispatched)))).success).toBe(true);

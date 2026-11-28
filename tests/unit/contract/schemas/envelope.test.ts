@@ -1,50 +1,15 @@
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { z } from 'zod';
 import {
-  NextActionSchema,
   ErrorEnvelopeSchema,
   EnvelopeSchema,
   SuccessEnvelopeSchema,
   PerfMetricsSchema,
   EventHintsSchema,
-  CacheHintsSchema,
 } from '../../../../src/contract/schemas/envelope.js';
 import { wrap, wrapError } from '../../../../src/format.js';
 import { ConcurrencyError } from '../../../../src/events/concurrency-error.js';
 import { StorageBusyError } from '../../../../src/events/storage-busy-error.js';
-
-describe('NextActionSchema', () => {
-  /** The value holds each base field of `NextAction` in `src/next-action.ts`. */
-  it('NextActionSchema_AcceptsCanonicalNextAction_Succeeds', () => {
-    const canonical = {
-      verb: 'merge_orchestrate',
-      reason: 'Phase guard cleared — proceed to merge.',
-      validTargets: ['integration', 'main'],
-      hint: 'Run after task.completed lands.',
-      idempotencyKey: 'wf-42:merge:1',
-    };
-    const parsed = NextActionSchema.safeParse(canonical);
-    expect(parsed.success).toBe(true);
-  });
-
-  it('NextActionSchema_AcceptsMinimalNextAction_Succeeds', () => {
-    const minimal = { verb: 'describe', reason: 'No workflow context.' };
-    const parsed = NextActionSchema.safeParse(minimal);
-    expect(parsed.success).toBe(true);
-  });
-
-  it('NextActionSchema_RejectsMissingVerb_Fails', () => {
-    const missingVerb = { reason: 'No verb supplied.' };
-    const parsed = NextActionSchema.safeParse(missingVerb);
-    expect(parsed.success).toBe(false);
-  });
-
-  it('NextActionSchema_RejectsEmptyVerb_Fails', () => {
-    const emptyVerb = { verb: '', reason: 'Empty verb.' };
-    const parsed = NextActionSchema.safeParse(emptyVerb);
-    expect(parsed.success).toBe(false);
-  });
-});
 
 describe('ErrorEnvelopeSchema', () => {
   it('ErrorEnvelopeSchema_AcceptsConcurrencyWrapError_Succeeds', () => {
@@ -112,7 +77,6 @@ describe('EnvelopeSchema factory', () => {
     const bad = {
       success: true,
       data: { foo: 42 },
-      next_actions: [],
       _meta: {},
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     };
@@ -124,11 +88,9 @@ describe('EnvelopeSchema factory', () => {
     const full = {
       success: true as const,
       data: { ok: true },
-      next_actions: [{ verb: 'noop', reason: 'idle' }],
       _meta: { phase: 'design' },
       _perf: { ms: 1, bytes: 2, tokens: 3 },
       _eventHints: { missing: [], phase: 'design', checked: 0 },
-      _cacheHints: { type: 'cache_boundary', position: 'after:v', kind: 'ephemeral', ttl: '1h' },
       warnings: ['be careful'],
       _corrections: { applied: [] },
     };
@@ -158,11 +120,6 @@ describe('EnvelopeSchema factory', () => {
       checked: 3,
     };
     expect(EventHintsSchema.safeParse(eh).success).toBe(true);
-  });
-
-  it('CacheHintsSchema_RoundTripsThroughZodType_Succeeds', () => {
-    const ch = { type: 'cache_boundary', position: 'after:v,projectionSequence', kind: 'ephemeral', ttl: '1h' };
-    expect(CacheHintsSchema.safeParse(ch).success).toBe(true);
   });
 
   /**

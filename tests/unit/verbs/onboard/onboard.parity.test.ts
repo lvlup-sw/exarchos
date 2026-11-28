@@ -217,7 +217,7 @@ describe('exarchos onboard CLI/MCP parity (DR-6)', () => {
 
   /**
    * The plan holds a CLI-only install step. The CLI arm runs it. The MCP arm skips the effect and returns a
-   * structured advisory, not an error. The MCP adapter adds an `onboard` pointer to the CLI in `next_actions`.
+   * structured advisory with the CLI commands.
    */
   it('Parity_McpInstallStep_ReturnsStructuredAdvisory', async () => {
     const cliFx = await createFixture('onboard-advisory-cli-');
@@ -262,10 +262,6 @@ describe('exarchos onboard CLI/MCP parity (DR-6)', () => {
       expect(Array.isArray(installAdvisory?.commands)).toBe(true);
       expect((installAdvisory?.commands ?? []).some((c) => c.includes('onboard'))).toBe(true);
 
-      const verbs = (mcpResult.next_actions ?? []).map((a) => a.verb);
-      expect(verbs).toContain('onboard');
-      const onboardHint = (mcpResult.next_actions ?? []).find((a) => a.verb === 'onboard');
-      expect((onboardHint?.hint ?? '') + (onboardHint?.reason ?? '')).toContain('CLI');
     } finally {
       await cleanup(cliFx);
       await cleanup(mcpFx);

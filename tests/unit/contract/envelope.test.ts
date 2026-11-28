@@ -16,13 +16,12 @@ import { ECONOMY_META_TRUNCATED, ECONOMY_META_DEGRADED } from '../../../src/form
 const PERF = { ms: 1, bytes: 2, tokens: 3 };
 
 function baseline(): ToolResult {
-  return { success: true, data: { items: [1, 2, 3] }, next_actions: [], _meta: {}, _perf: PERF };
+  return { success: true, data: { items: [1, 2, 3] }, _meta: {}, _perf: PERF };
 }
 function capped(): ToolResult {
   return {
     success: true,
     data: { summary: 's', counts: { total: 3, shown: 1 }, firstPage: [1] },
-    next_actions: [],
     _meta: { [ECONOMY_META_TRUNCATED]: true },
     _perf: PERF,
   };
@@ -31,7 +30,6 @@ function degraded(): ToolResult {
   return {
     success: true,
     data: { items: [1, 2, 3] },
-    next_actions: [],
     _meta: { [ECONOMY_META_DEGRADED]: true },
     _perf: PERF,
   };
@@ -84,7 +82,6 @@ describe('envelope — economy markers', () => {
     const both: ToolResult = {
       success: true,
       data: {},
-      next_actions: [],
       _meta: { [ECONOMY_META_TRUNCATED]: true, [ECONOMY_META_DEGRADED]: true },
       _perf: PERF,
     };
@@ -113,7 +110,6 @@ describe('envelope — closed output union', () => {
     const bogus: ToolResult = {
       success: true,
       data: { unexpected: 'field-not-in-either-arm' },
-      next_actions: [],
       _meta: {},
       _perf: PERF,
     };

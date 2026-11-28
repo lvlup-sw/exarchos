@@ -36,7 +36,7 @@ export interface CliCallOptions {
 
 /**
  * The return shape of {@link callCli}. `result` is the envelope that `--json` prints through
- * `toCliResult(toEnvelope(...))`. It carries `next_actions`, `_meta` and `_perf` beside `success`,
+ * `toCliResult(toEnvelope(...))`. It carries `_meta` and `_perf` beside `success`,
  * `error.code` and `data`.
  */
 export interface CliCallResult {

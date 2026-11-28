@@ -22,7 +22,7 @@ describe('PARITY_CONTRACT', () => {
       const spec = PARITY_CONTRACT.find((s) => s.action === action);
       expect(spec, action).toBeDefined();
       expect(spec!.fieldsRequiringEquality).toEqual(
-        expect.arrayContaining(['success', 'data', 'next_actions', '_eventHints']),
+        expect.arrayContaining(['success', 'data', '_eventHints']),
       );
     }
   });

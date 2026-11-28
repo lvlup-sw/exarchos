@@ -97,8 +97,8 @@ export const KNOWN_DERIVATIONS: readonly DerivationPair[] = Object.freeze([
   },
   {
     a: 'admission-projection',
-    b: 'next-actions',
-    note: 'DR-9: `next_actions` is computed FROM the admission projection, so comparing the two is admission against admission',
+    b: 'registry-advertisements',
+    note: 'Registry advertisements derive from the admission projection and share its evidence',
   },
 ]);
 

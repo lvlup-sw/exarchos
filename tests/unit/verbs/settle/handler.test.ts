@@ -2876,7 +2876,6 @@ describe('settle — the design revision a decision round records', () => {
     const envelope = (data: unknown): Record<string, unknown> => ({
       success: true,
       data,
-      next_actions: [],
       _meta: {},
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     });

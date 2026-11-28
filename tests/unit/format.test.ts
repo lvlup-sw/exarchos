@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import {
-  applyCacheHints,
   pickFields,
   toEnvelope,
   wrap,
@@ -11,12 +10,6 @@ import {
   type ToolResult,
 } from '../../src/format.js';
 import { EnvelopeSchema, ErrorEnvelopeSchema } from '../../src/contract/schemas/envelope.js';
-import type { NextAction } from '../../src/next-action.js';
-import {
-  ANTHROPIC_NATIVE_CACHING,
-  createInMemoryResolver,
-} from '../../src/workflow/capabilities/resolver.js';
-import { STABLE_PREFIX_KEYS } from '../../src/projections/rehydration/serialize.js';
 import { ConcurrencyError } from '../../src/events/concurrency-error.js';
 import { StorageBusyError } from '../../src/events/storage-busy-error.js';
 
@@ -78,14 +71,12 @@ describe('Envelope<T>', () => {
     const env: Envelope<{ foo: string }> = {
       success: true,
       data: { foo: 'bar' },
-      next_actions: [],
       _meta: {},
       _perf: { ms: 1, bytes: 10, tokens: 3 },
     };
 
     expect(env.data.foo).toBe('bar');
     expect(env.success).toBe(true);
-    expect(env.next_actions).toEqual([]);
     expect(env._perf).toEqual({ ms: 1, bytes: 10, tokens: 3 });
     expect(env._meta).toEqual({});
   });
@@ -101,7 +92,6 @@ describe('wrap<T>', () => {
     expect(env).toEqual({
       success: true,
       data: { foo: 'bar' },
-      next_actions: [],
       _meta: { checkpointAdvised: false },
       _perf: { ms: 5, bytes: 100, tokens: 7 },
     });
@@ -111,7 +101,6 @@ describe('wrap<T>', () => {
     const env = wrap({ phase: 'ideate' });
     expect(env.success).toBe(true);
     expect(env.data).toEqual({ phase: 'ideate' });
-    expect(env.next_actions).toEqual([]);
     expect(env._meta).toEqual({});
     expect(env._perf).toEqual({ ms: 0, bytes: 0, tokens: 0 });
   });
@@ -130,33 +119,6 @@ describe('wrap<T>', () => {
     const env = wrap({ id: 99 });
     const id: number = env.data.id;
     expect(id).toBe(99);
-  });
-
-  /** The composite layer computes `next_actions` from the workflow state and passes them to `wrap`. */
-  it('Envelope_NextActions_NonEmptyForActiveWorkflow', () => {
-    const action: NextAction = {
-      verb: 'delegate',
-      reason: 'Transition to delegate',
-      validTargets: ['delegate'],
-    };
-
-    const env = wrap(
-      { phase: 'plan-review' },
-      { checkpointAdvised: false },
-      { ms: 5 },
-      [action],
-    );
-
-    expect(env.next_actions).toEqual([action]);
-    expect(env.success).toBe(true);
-    expect(env.data).toEqual({ phase: 'plan-review' });
-    expect(env._meta).toEqual({ checkpointAdvised: false });
-    expect(env._perf.ms).toBe(5);
-  });
-
-  it('Envelope_NextActions_DefaultsToEmpty_WhenOmitted', () => {
-    const env = wrap({ phase: 'ideate' }, undefined, undefined);
-    expect(env.next_actions).toEqual([]);
   });
 });
 
@@ -228,43 +190,6 @@ describe('wrapWithPassthrough — diagnostic side-channels (CodeRabbit MEDIUM #1
     };
     const out = wrapWithPassthrough(source, makeEnvelope()) as unknown as Record<string, unknown>;
     expect(out._eventHints).toEqual(source._eventHints);
-  });
-});
-
-/**
- * The rehydration document has a stable prefix (`STABLE_PREFIX_KEYS`) and a volatile suffix.
- * On a runtime with native Anthropic caching, the envelope marks the boundary between them in a sibling `_cacheHints` field.
- * JSON has no inline boundary markup, and a consumer that does not know the hint can ignore the field.
- */
-describe('applyCacheHints (T051, DR-14)', () => {
-  it('EnvelopeSerializer_AnthropicNative_IncludesCacheControl', () => {
-    const resolver = createInMemoryResolver([ANTHROPIC_NATIVE_CACHING]);
-    const envelope = wrap({ v: 1, projectionSequence: 7 });
-
-    const hinted = applyCacheHints(envelope, resolver);
-
-    expect(hinted._cacheHints).toBeDefined();
-    expect(hinted._cacheHints).toEqual({
-      kind: 'ephemeral',
-      ttl: '1h',
-      type: 'cache_boundary',
-      position: `after:${STABLE_PREFIX_KEYS.join(',')}`,
-    });
-    expect(hinted.success).toBe(true);
-    expect(hinted.data).toEqual({ v: 1, projectionSequence: 7 });
-    expect(hinted.next_actions).toEqual([]);
-  });
-
-  it('EnvelopeSerializer_OtherRuntime_OmitsMarkers', () => {
-    const resolver = createInMemoryResolver([]);
-    const envelope = wrap({ v: 1, projectionSequence: 7 });
-
-    const hinted = applyCacheHints(envelope, resolver);
-
-    expect(hinted._cacheHints).toBeUndefined();
-    expect('_cacheHints' in hinted).toBe(false);
-    expect(hinted.success).toBe(true);
-    expect(hinted.data).toEqual({ v: 1, projectionSequence: 7 });
   });
 });
 
@@ -375,7 +300,6 @@ describe('toEnvelope', () => {
     expect(env.success).toBe(true);
     if (env.success) {
       expect(env.data).toEqual({ x: 1 });
-      expect(env.next_actions).toEqual([]);
       expect(env._meta).toEqual({ phase: 'design' });
       expect(env._perf).toEqual({ ms: 5, bytes: 100, tokens: 25 });
     }
@@ -438,31 +362,8 @@ describe('toEnvelope', () => {
     expect(parsed.success).toBe(true);
   });
 
-  /**
-   * `envelopeWrap` returns an envelope cast as `ToolResult`, with `next_actions` and the side channels already set.
-   * `toEnvelope` must keep them. If it drops `next_actions`, the caller does not see a computed `merge_orchestrate` action.
-   */
-  it('toEnvelope_SuccessWithNextActions_PreservesAffordances', () => {
-    const verb: NextAction = {
-      verb: 'merge_orchestrate',
-      reason: 'worktree-bearing task.completed auto-detour',
-      idempotencyKey: 'p2-detour:merge_orchestrate:001',
-    };
-    const result = {
-      success: true,
-      data: { phase: 'delegate' },
-      next_actions: [verb],
-      _meta: {},
-      _perf: { ms: 1, bytes: 0, tokens: 0 },
-    } as unknown as ToolResult;
-    const env = toEnvelope(result);
-    expect(env.success).toBe(true);
-    if (env.success) {
-      expect(env.next_actions).toEqual([verb]);
-    }
-  });
 
-  it('toEnvelope_SuccessWithSideChannels_PreservesWarningsCorrectionsEventHintsCacheHints', () => {
+  it('toEnvelope_SuccessWithSideChannels_PreservesWarningsCorrectionsEventHints', () => {
     const result = {
       success: true,
       data: { ok: true },
@@ -471,28 +372,15 @@ describe('toEnvelope', () => {
       warnings: ['stale projection'],
       _corrections: { applied: [] },
       _eventHints: { missing: [], phase: 'delegate', checked: 0 },
-      _cacheHints: {
-        type: 'cache_boundary' as const,
-        position: 'after:v,projectionSequence',
-        kind: 'ephemeral' as const,
-        ttl: '1h' as const,
-      },
     } as unknown as ToolResult;
     const env = toEnvelope(result) as Envelope<unknown> & {
       warnings?: readonly string[];
       _corrections?: unknown;
       _eventHints?: unknown;
-      _cacheHints?: unknown;
     };
     expect(env.warnings).toEqual(['stale projection']);
     expect(env._corrections).toEqual({ applied: [] });
     expect(env._eventHints).toEqual({ missing: [], phase: 'delegate', checked: 0 });
-    expect(env._cacheHints).toEqual({
-      type: 'cache_boundary',
-      position: 'after:v,projectionSequence',
-      kind: 'ephemeral',
-      ttl: '1h',
-    });
   });
 
   /**
