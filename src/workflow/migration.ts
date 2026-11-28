@@ -1,11 +1,9 @@
-import * as fs from 'node:fs/promises';
-
 export const CURRENT_VERSION = '1.1';
 
 interface Migration {
   readonly from: string;
   readonly to: string;
-  migrate: (state: Record<string, unknown>) => Record<string, unknown>;
+  migrate: (state: Record<string, unknown>, timestamp: string) => Record<string, unknown>;
 }
 
 const migrations: readonly Migration[] = [
@@ -16,7 +14,7 @@ const migrations: readonly Migration[] = [
      * Maps the legacy `jules` assignee to `subagent`.
      * Removes `_events` and `_eventSequence`, because the events live in the event store.
      */
-    migrate: (state) => {
+    migrate: (state, timestamp) => {
       const tasks = Array.isArray(state.tasks)
         ? (state.tasks as Record<string, unknown>[]).map((task) => ({
             ...task,
@@ -34,26 +32,19 @@ const migrations: readonly Migration[] = [
         _history: rest._history ?? {},
         _checkpoint: rest._checkpoint ?? {
           timestamp:
-            (state.updatedAt as string) ?? new Date().toISOString(),
+            (state.updatedAt as string) ?? timestamp,
           phase: (state.phase as string) ?? 'unknown',
           summary: '',
           operationsSince: 0,
           fixCycleCount: 0,
           lastActivityTimestamp:
-            (state.updatedAt as string) ?? new Date().toISOString(),
+            (state.updatedAt as string) ?? timestamp,
           staleAfterMinutes: 120,
         },
       };
     },
   },
 ];
-
-/** Copies the state file to `<stateFile>.bak` and returns the backup path. */
-export async function backupStateFile(stateFile: string): Promise<string> {
-  const backupPath = `${stateFile}.bak`;
-  await fs.copyFile(stateFile, backupPath);
-  return backupPath;
-}
 
 export interface MigrationRecord {
   readonly from: string;
@@ -65,7 +56,7 @@ export interface MigrationRecord {
  * Applies the migration chain from the state version (`1.0` when absent) to `CURRENT_VERSION`.
  * @throws an error with a `MIGRATION_FAILED` message when the input is not an object or no migration path exists.
  */
-export function migrateState(raw: unknown): unknown {
+export function migrateState(raw: unknown, timestamp = new Date().toISOString()): unknown {
   if (typeof raw !== 'object' || raw === null) {
     throw new Error('MIGRATION_FAILED: state must be a non-null object');
   }
@@ -98,8 +89,8 @@ export function migrateState(raw: unknown): unknown {
       );
     }
 
-    current = migration.migrate(current);
-    records.push({ from: migration.from, to: migration.to, timestamp: new Date().toISOString() });
+    current = migration.migrate(current, timestamp);
+    records.push({ from: migration.from, to: migration.to, timestamp });
     currentVersion = migration.to;
     iterations++;
   }
