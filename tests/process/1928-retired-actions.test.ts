@@ -207,7 +207,7 @@ const SKILL_TEXT_CHECKS: readonly string[] = [
   'verify_review_triage',
 ];
 
-/** The coordination and helper actions that slice 6 of the two-verb cut retires, with the refusal of each successor. */
+/** The coordination and helper actions that the two-verb cut retires, with the refusal of each successor. */
 const COORDINATION_ROWS: readonly { readonly action: string; readonly refusal: typeof SETTLE_STEP_REFUSAL }[] = [
   ...['prepare_delegation', 'prepare_review', 'extract_task', 'task_claim', 'runbook', 'discover_bridge', 'request_synthesize', 'cutover_readiness', 'cutover_decide']
     .map((action) => ({ action, refusal: PREPARE_COMPILED_REFUSAL })),
