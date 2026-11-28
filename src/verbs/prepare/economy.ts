@@ -22,7 +22,7 @@ export const PREPARE_ECONOMY_BUDGET_TOKENS = 8000;
  */
 export const PREPARE_DETAIL_READ =
   'The capsule in custody under bundleRefs holds each task and its verification terms. ' +
-  'exarchos_event query with filter.type workflow.prepared returns the record of the compilation.';
+  'exarchos capsule (exarchos_orchestrate read_prepared_capsule) returns each page of the capsule.';
 
 /** The list limit of a summary that no trim cut. */
 const WHOLE_LIST = Number.POSITIVE_INFINITY;

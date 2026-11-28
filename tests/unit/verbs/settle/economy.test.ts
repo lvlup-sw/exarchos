@@ -1083,16 +1083,16 @@ describe('the capped settle receipt', () => {
   /**
    * `settle` takes no `limit` and no `offset`, so a strict parse refuses both keys. The next action
    * of a capped response names no window. It names the reads that serve what the summary drops:
-   * the settlement bundle, and the `execution.settled` record through the registered `exarchos_event`
-   * query. The capped response with that next action parses against the declared output schema.
+   * the settlement bundle, and the stored record of the batch through the registered `exarchos_view`
+   * export. The capped response with that next action parses against the declared output schema.
    */
   it('SettleEconomy_ACappedResponse_NamesTheReadsOfTheDetailAndNoWindow', () => {
     const settle = findActionInRegistry('exarchos_orchestrate', 'settle');
-    const query = findActionInRegistry('exarchos_event', 'query');
+    const exported = findActionInRegistry('exarchos_view', 'export');
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('limit');
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('offset');
-    expect(Object.keys(query?.schema.shape ?? {})).toEqual(expect.arrayContaining(['stream', 'filter']));
-    expect(SETTLE_DETAIL_READ).toContain('exarchos_event query with filter.type execution.settled');
+    expect(exported).toBeDefined();
+    expect(SETTLE_DETAIL_READ).toContain('exarchos export');
     expect(SETTLE_DETAIL_READ).toContain('bundleRefs');
 
     const dispatched = enforceResponseEconomy(
