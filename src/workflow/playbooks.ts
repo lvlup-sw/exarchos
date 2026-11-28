@@ -7,12 +7,13 @@ import { resolveVerificationPolicy } from './verification-policy-resolver.js';
  * The gate names come from `resolveVerificationPolicy`, so a policy change updates the text.
  * The text renders at module load without project config, so the resolver uses the built-in table.
  * The text gives the medium-tier sequence and the gates that a boundary-touching task adds.
+ * Settle runs these gates as internal steps, so the text names them as steps and not as calls.
  */
 function verificationLadderGuidance(): string {
   const mediumGates = resolveVerificationPolicy('medium', false).sequence;
   const boundaryGates = resolveVerificationPolicy('medium', true).sequence;
   const boundaryDelta = boundaryGates.filter((g) => !mediumGates.includes(g));
-  const base = `Verification ladder (by riskTier/boundaryTouching): medium clears ${mediumGates.join(' → ')}`;
+  const base = `Verification ladder that settle runs as steps (by riskTier/boundaryTouching): medium runs ${mediumGates.join(' → ')}`;
   const boundary =
     boundaryDelta.length > 0
       ? `; boundary adds ${boundaryDelta.join(' → ')}`
@@ -33,7 +34,7 @@ export interface EventInstruction {
 }
 
 /**
- * An event that the runtime emits for the model, for example `task.completed` from `task_complete`.
+ * An event that the runtime emits for the model, for example `task.completed` from the `task_complete` step of settle.
  * It is a separate type from {@link EventInstruction}, so the guidance does not list it as an event for the model to emit.
  * `emittedBy` names the runtime surface, usually an `exarchos_orchestrate <action>` call.
  */
@@ -211,7 +212,7 @@ register({
       tool: 'exarchos_workflow',
       action: 'update',
       purpose:
-        'Record fields other than a completion (task_complete records it), transition to review when all complete',
+        'Record fields other than a completion (settle records it), transition to review when all complete',
     },
     {
       tool: 'exarchos_event',
@@ -225,8 +226,8 @@ register({
     },
     {
       tool: 'exarchos_orchestrate',
-      action: 'task_complete',
-      purpose: 'Mark individual task complete',
+      action: 'settle',
+      purpose: 'Settle the batch. Settle runs the task-completion steps and marks each accepted task complete',
     },
   ],
   events: phaseEventInstructions('delegate'),
@@ -234,10 +235,10 @@ register({
   transitionCriteria: 'All tasks complete → review',
   guardPrerequisites:
     "tasks[].status = 'complete' for every task",
-  validationScripts: ['post_delegation_check'],
+  validationScripts: [],
   humanCheckpoint: false,
   compactGuidance:
-    'Dispatch implementation tasks. Emit task.assigned via exarchos_event per dispatch. Complete tasks via exarchos_orchestrate task_complete (emits event, syncs state). Use exarchos_workflow update only for metadata/phase transitions. Before task_complete, run the task-completion runbook: check_static_analysis (with taskId), with repoRoot \'auto\' and worktreePath. Run post-delegation-check.sh when all tasks finish. Transition to review when complete. Call exarchos_event describe(eventTypes: [...]) before first emission of any event type. Parallel vs sequential dispatch; self-contained subagent prompts. Anti-pattern: referencing plan without pasting context. Escalate: same task fails 3x or scope exceeds declared module. Build context packages via runbook(task-classification). ' +
+    'Dispatch implementation tasks. Emit task.assigned via exarchos_event per dispatch. Complete tasks by settling each batch with exarchos settle: settle runs the task-completion steps in each worktree and marks each accepted task complete. Use exarchos_workflow update only for metadata/phase transitions. Transition to review when complete. Call exarchos_event describe(eventTypes: [...]) before first emission of any event type. Parallel vs sequential dispatch; self-contained subagent prompts. Anti-pattern: referencing plan without pasting context. Escalate: same task fails 3x or scope exceeds declared module. Build context packages via runbook(task-classification). ' +
     verificationLadderGuidance(),
 });
 
@@ -259,8 +260,8 @@ register({
     },
     {
       tool: 'exarchos_orchestrate',
-      action: 'check_review_verdict',
-      purpose: 'Run the review gates',
+      action: 'settle',
+      purpose: 'Settle the critic claim. Settle runs the review gates as steps',
     },
   ],
   events: phaseEventInstructions('review'),
@@ -271,7 +272,7 @@ register({
   validationScripts: [],
   humanCheckpoint: false,
   compactGuidance:
-    'You are running two-stage code review (spec + quality). Run each review gate through exarchos_orchestrate; the runtime records gate.executed, never emit it via exarchos_event. Use exarchos_workflow update to record review results. Transition to synthesize when all reviews pass, or back to delegate if fixes needed. Before first-time emission of any event type, call exarchos_event describe(eventTypes: [...]) to discover required fields. Key decision: pass vs fix-cycle vs block — assess severity of each finding. Anti-pattern: trusting passing tests as proof of completeness — check what the tests actually verify and look for missing coverage. Escalate: same finding appears in 2+ review cycles. Two-pass evaluation: first pass is high-recall (flag everything suspicious), second pass is high-precision (filter to actionable findings only). Follow the review-strategy runbook for structured evaluation criteria.',
+    'You are running two-stage code review (spec + quality). Settle the critic claim with exarchos settle; settle runs the review gates and records gate.executed, never emit it via exarchos_event. Use exarchos_workflow update to record review results. Transition to synthesize when all reviews pass, or back to delegate if fixes needed. Before first-time emission of any event type, call exarchos_event describe(eventTypes: [...]) to discover required fields. Key decision: pass vs fix-cycle vs block — assess severity of each finding. Anti-pattern: trusting passing tests as proof of completeness — check what the tests actually verify and look for missing coverage. Escalate: same finding appears in 2+ review cycles. Two-pass evaluation: first pass is high-recall (flag everything suspicious), second pass is high-precision (filter to actionable findings only). Follow the review-strategy runbook for structured evaluation criteria.',
 });
 
 register({
@@ -290,22 +291,15 @@ register({
       action: 'update',
       purpose: 'Record PR URLs and synthesis metadata',
     },
-    {
-      tool: 'exarchos_orchestrate',
-      action: 'pre_synthesis_check',
-      purpose: 'Run the pre-synthesis checks',
-    },
   ],
   events: phaseEventInstructions('synthesize'),
   autoEmittedEvents: phaseRuntimeEmissions('synthesize'),
   transitionCriteria: 'A settlement reaches the synthesis boundary → completed',
   guardPrerequisites: SYNTHESIS_BOUNDARY_PREREQUISITE,
-  validationScripts: [
-    'pre_synthesis_check',
-  ],
+  validationScripts: [],
   humanCheckpoint: true,
   compactGuidance:
-    'You are creating PRs via GitHub CLI. Run pre-synthesis-check.sh first (exarchos_orchestrate pre_synthesis_check); the runtime records gate.executed, never emit it via exarchos_event. Wait for user confirmation to merge. This is a human checkpoint — pause and confirm before proceeding. Key decision: single PR vs stacked PRs based on change scope. Anti-pattern: merging without CI green on all checks. Escalate: CI fails 3+ times on the same issue.',
+    'You are creating PRs via GitHub CLI. Use exarchos_workflow update to record PR URLs. Settle records gate.executed, never emit it via exarchos_event. Wait for user confirmation to merge. This is a human checkpoint — pause and confirm before proceeding. Key decision: single PR vs stacked PRs based on change scope. Anti-pattern: merging without CI green on all checks. Escalate: CI fails 3+ times on the same issue.',
 });
 
 register(
@@ -563,11 +557,6 @@ register({
       action: 'update',
       purpose: 'Record PR URLs and synthesis metadata',
     },
-    {
-      tool: 'exarchos_orchestrate',
-      action: 'pre_synthesis_check',
-      purpose: 'Run the pre-synthesis checks',
-    },
   ],
   events: phaseEventInstructions('synthesize'),
   autoEmittedEvents: phaseRuntimeEmissions('synthesize'),
@@ -786,7 +775,7 @@ register({
     {
       tool: 'exarchos_workflow',
       action: 'update',
-      purpose: 'Record fields other than a completion (task_complete records it)',
+      purpose: 'Record fields other than a completion (settle records it)',
     },
     {
       tool: 'exarchos_event',
@@ -795,8 +784,8 @@ register({
     },
     {
       tool: 'exarchos_orchestrate',
-      action: 'task_complete',
-      purpose: 'Mark individual task complete',
+      action: 'settle',
+      purpose: 'Settle the batch. Settle runs the task-completion steps and marks each accepted task complete',
     },
   ],
   events: phaseEventInstructions('overhaul-delegate'),
@@ -806,7 +795,7 @@ register({
   validationScripts: [],
   humanCheckpoint: false,
   compactGuidance:
-    'Dispatch overhaul tasks. Emit task.assigned via exarchos_event per dispatch. Complete tasks via exarchos_orchestrate task_complete (emits event, syncs state). Use exarchos_workflow update only for metadata/phase transitions. Before task_complete, run the task-completion runbook: check_static_analysis (with taskId), with repoRoot \'auto\' and worktreePath. Transition to overhaul-review when complete. Parallel dispatch: each agent gets own worktree and self-contained prompt. Anti-pattern: sharing worktrees or referencing shared state without explicit context. Escalate: 3 failures on same task.',
+    'Dispatch overhaul tasks. Emit task.assigned via exarchos_event per dispatch. Complete tasks by settling each batch with exarchos settle: settle runs the task-completion steps in each worktree and marks each accepted task complete. Use exarchos_workflow update only for metadata/phase transitions. Transition to overhaul-review when complete. Parallel dispatch: each agent gets own worktree and self-contained prompt. Anti-pattern: sharing worktrees or referencing shared state without explicit context. Escalate: 3 failures on same task.',
 });
 
 register({
@@ -827,8 +816,8 @@ register({
     },
     {
       tool: 'exarchos_orchestrate',
-      action: 'check_review_verdict',
-      purpose: 'Run the review gates',
+      action: 'settle',
+      purpose: 'Settle the critic claim. Settle runs the review gates as steps',
     },
   ],
   events: phaseEventInstructions('overhaul-review'),
@@ -839,7 +828,7 @@ register({
   validationScripts: [],
   humanCheckpoint: false,
   compactGuidance:
-    'You are reviewing the overhaul refactoring. Run each review gate through exarchos_orchestrate; the runtime records gate.executed, never emit it via exarchos_event. Use exarchos_workflow update to record review results. Transition to overhaul-update-docs when all reviews pass, or back to overhaul-delegate if fixes needed. Key decision: review depth proportional to change scope. Anti-pattern: trusting subagent self-assessment — independently verify test output and coverage. Escalate: regression findings appear in modules unrelated to the refactoring.',
+    'You are reviewing the overhaul refactoring. Settle the critic claim with exarchos settle; settle runs the review gates and records gate.executed, never emit it via exarchos_event. Use exarchos_workflow update to record review results. Transition to overhaul-update-docs when all reviews pass, or back to overhaul-delegate if fixes needed. Key decision: review depth proportional to change scope. Anti-pattern: trusting subagent self-assessment — independently verify test output and coverage. Escalate: regression findings appear in modules unrelated to the refactoring.',
 });
 
 register({
@@ -880,19 +869,12 @@ register({
       action: 'update',
       purpose: 'Record PR URLs and synthesis metadata',
     },
-    {
-      tool: 'exarchos_orchestrate',
-      action: 'pre_synthesis_check',
-      purpose: 'Run the pre-synthesis checks',
-    },
   ],
   events: phaseEventInstructions('synthesize'),
   autoEmittedEvents: phaseRuntimeEmissions('synthesize'),
   transitionCriteria: 'A settlement reaches the synthesis boundary → completed',
   guardPrerequisites: SYNTHESIS_BOUNDARY_PREREQUISITE,
-  validationScripts: [
-    'pre_synthesis_check',
-  ],
+  validationScripts: [],
   humanCheckpoint: true,
   compactGuidance:
     'You are creating PRs via GitHub CLI for the overhaul refactoring. Use exarchos_workflow update to record PR URLs. Wait for user confirmation before merging. This is a human checkpoint — pause and confirm before proceeding. Key decision: single PR vs stacked PRs based on change scope. Anti-pattern: merging without CI green on all checks. Escalate: CI fails 3+ times on the same issue.',
@@ -1011,20 +993,15 @@ export const oneshotPlaybook: readonly PhasePlaybook[] = [
         action: 'update',
         purpose: 'Record PR URLs and synthesis metadata',
       },
-      {
-        tool: 'exarchos_orchestrate',
-        action: 'pre_synthesis_check',
-        purpose: 'Run the pre-synthesis checks',
-      },
     ],
     events: phaseEventInstructions('synthesize'),
     autoEmittedEvents: phaseRuntimeEmissions('synthesize'),
     transitionCriteria: 'A settlement reaches the synthesis boundary → completed',
     guardPrerequisites: SYNTHESIS_BOUNDARY_PREREQUISITE,
-    validationScripts: ['pre_synthesis_check'],
+    validationScripts: [],
     humanCheckpoint: true,
     compactGuidance:
-      'Oneshot synthesis reuses the existing synthesize pipeline. Create the PR via GitHub CLI (gh pr create), run pre-synthesis-check.sh via exarchos_orchestrate pre_synthesis_check (the runtime records gate.executed; never emit it via exarchos_event). Wait for merge verification before transitioning to completed. This is a human checkpoint — pause and confirm before merge. Anti-pattern: merging without CI green.',
+      'Oneshot synthesis reuses the existing synthesize pipeline. Create the PR via GitHub CLI (gh pr create). Settle records gate.executed, never emit it via exarchos_event. Wait for merge verification before transitioning to completed. This is a human checkpoint — pause and confirm before merge. Anti-pattern: merging without CI green.',
   },
   terminalPlaybook(
     'oneshot',

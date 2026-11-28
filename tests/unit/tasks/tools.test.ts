@@ -1479,8 +1479,9 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
 
   /**
    * Every recovery text that names the static-analysis call names the params of the runbook step.
-   * The texts are the refusal, the guidance of a refused `gate.executed` append and the two delegation playbooks.
+   * The texts are the refusal and the guidance of a refused `gate.executed` append.
    * The description of `task_complete` and the describe text of the `taskId` field of `check_static_analysis` are texts too.
+   * The two delegation playbooks send completion to settle, so they name no static-analysis call recipe.
    */
   it('RecoveryTexts_NameTheParamsOfTheStaticAnalysisStep', async () => {
     const store = new EventStore(tempDir);
@@ -1498,8 +1499,8 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     expect(guidance).toContain('check_static_analysis');
     expect(unnamedStepParams(guidance, 'guidance')).toEqual([]);
     for (const text of playbooks) {
-      expect(text).toContain('check_static_analysis');
-      expect(unnamedStepParams(text, 'guidance')).toEqual([]);
+      expect(text).toContain('exarchos settle');
+      expect(text).not.toContain('task-completion runbook: check_static_analysis');
     }
     expect(completion).toContain('check_static_analysis');
     expect(unnamedStepParams(completion, 'guidance')).toEqual([]);

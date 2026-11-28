@@ -58,7 +58,8 @@ describe('renderPlaybook', () => {
     expect(rendered).toMatch(/Auto-?emitted|auto[- ]emit/i);
     expect(rendered).toContain('task.completed');
     expect(rendered).toContain('task.failed');
-    expect(rendered).toContain('exarchos_orchestrate task_complete');
+    expect(rendered).toContain('exarchos settle (its task_complete step)');
+    expect(rendered).not.toContain('exarchos_orchestrate task_complete');
   });
 });
 
@@ -94,12 +95,11 @@ describe('Feature workflow playbooks', () => {
     expect(playbook.validationScripts).toEqual([]);
   });
 
-  it('getPlaybook_FeatureSynthesize_HasPreSynthesisScript', () => {
+  /** The pre-synthesis check retired, so the synthesize playbook names no validation script. */
+  it('getPlaybook_FeatureSynthesize_HasNoValidationScript', () => {
     const playbook = getPlaybook('feature', 'synthesize')!;
-    const hasPreSynthesis = playbook.validationScripts.some((s) =>
-      s.includes('pre_synthesis'),
-    );
-    expect(hasPreSynthesis).toBe(true);
+    expect(playbook.validationScripts).toEqual([]);
+    expect(playbook.tools.map((t) => t.action)).not.toContain('pre_synthesis_check');
   });
 
   it('getPlaybook_FeatureSynthesize_IsHumanCheckpoint', () => {
@@ -387,7 +387,7 @@ describe('serializePlaybooks', () => {
     expect(types).toContain('task.failed');
     const completed = auto.find((e) => e.type === 'task.completed')!;
     expect(completed.source).toBe('auto');
-    expect(completed.emittedBy).toBe('exarchos_orchestrate task_complete (directly, or as the terminal leaf settle composes)');
+    expect(completed.emittedBy).toBe('exarchos settle (its task_complete step)');
     expect(completed.fields).toContain('taskId');
   });
 
@@ -505,7 +505,7 @@ describe('Review contract consistency across playbooks and tools.ts', () => {
   });
 });
 
-/** Review verdicts go through `check_review_verdict`, so the review playbook must not instruct the model to emit `review.completed`. */
+/** Review verdicts go through the review verdict step of settle, so the review playbook must not instruct the model to emit `review.completed`. */
 describe('review.completed in review phase', () => {
   it('ReviewPlaybook_Events_DoNotInstructReviewCompleted', () => {
     const playbooks = serializePlaybooks('feature');
@@ -516,21 +516,35 @@ describe('review.completed in review phase', () => {
   });
 });
 
+/**
+ * The delegate playbooks send task completion to settle. The completion checks are internal steps of settle,
+ * so the guidance names no call of a retired check or of task_complete.
+ */
 describe('Delegation playbook gate prerequisites', () => {
+  const RETIRED_RECIPES = [
+    'check_test_adequacy',
+    'exarchos_orchestrate check_static_analysis',
+    'clears check_static_analysis',
+    'task_complete',
+    'post-delegation-check',
+    'post_delegation_check',
+  ];
+
   it('DelegationPlaybook_CompactGuidance_MentionsGatePrerequisites', () => {
     const playbook = getPlaybook('feature', 'delegate')!;
     expect(playbook).toBeDefined();
-    expect(playbook.compactGuidance).not.toContain('check_test_adequacy');
-    expect(playbook.compactGuidance).toContain('check_static_analysis');
-    expect(playbook.compactGuidance).toContain('task_complete');
+    expect(playbook.compactGuidance).toContain('exarchos settle');
+    for (const recipe of RETIRED_RECIPES) expect(playbook.compactGuidance).not.toContain(recipe);
+    expect(playbook.tools.map((t) => t.action)).toContain('settle');
+    expect(playbook.validationScripts).toEqual([]);
   });
 
   it('OverhaulDelegatePlaybook_CompactGuidance_MentionsGatePrerequisites', () => {
     const playbook = getPlaybook('refactor', 'overhaul-delegate')!;
     expect(playbook).toBeDefined();
-    expect(playbook.compactGuidance).not.toContain('check_test_adequacy');
-    expect(playbook.compactGuidance).toContain('check_static_analysis');
-    expect(playbook.compactGuidance).toContain('task_complete');
+    expect(playbook.compactGuidance).toContain('exarchos settle');
+    for (const recipe of RETIRED_RECIPES) expect(playbook.compactGuidance).not.toContain(recipe);
+    expect(playbook.tools.map((t) => t.action)).toContain('settle');
   });
 });
 
@@ -693,7 +707,7 @@ describe('Oneshot workflow playbooks', () => {
 });
 
 /**
- * The `task_complete` and `task_fail` handlers emit `task.completed` and `task.failed`.
+ * The `task_complete` step of settle and the `task_fail` handler emit `task.completed` and `task.failed`.
  * The model must not emit them, so the `events` array omits them.
  * `autoEmittedEvents` lists them for telemetry, docs and agent context.
  * `tests/unit/workflow/topology/phase-events.test.ts` tests the refusal of a wrongly sourced event.
@@ -726,7 +740,7 @@ describe('T6: autoEmittedEvents sibling field (#1227)', () => {
     const completed = (auto ?? []).find((e) => e.type === 'task.completed');
     expect(completed).toBeDefined();
     expect(completed!.source).toBe('auto');
-    expect(completed!.emittedBy).toBe('exarchos_orchestrate task_complete (directly, or as the terminal leaf settle composes)');
+    expect(completed!.emittedBy).toBe('exarchos settle (its task_complete step)');
     expect(completed!.when).toBeTruthy();
     const fields = completed!.fields ?? [];
     expect(fields).toContain('taskId');
