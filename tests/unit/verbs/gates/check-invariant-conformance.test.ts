@@ -5,8 +5,7 @@
  * `loadInvariantsFn` reads no catalog file.
  *
  * The tests stub the phase-gate runner down to its provider call, because they
- * test the provider verdict. `gate-runner.test.ts` and
- * `check-invariant-conformance.parity.test.ts` test the real runner.
+ * test the provider verdict. `gate-runner.test.ts` tests the real runner.
  */
 
 import { describe, it, expect, vi } from 'vitest';
