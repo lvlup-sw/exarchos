@@ -32,7 +32,7 @@
       "kind": "registry",
       "version": null,
       "versionSpec": null,
-      "digest": "sha256:159845c018404b601fd7ee96335a892b9bc1347875c2e224db980653328429df",
+      "digest": "sha256:cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6",
       "source": "registry.ts TOOL_REGISTRY — flattened, deduped, sorted ActionIds",
       "approved": true
     },
@@ -56,7 +56,7 @@
       "kind": "schema",
       "version": "1.0.0",
       "versionSpec": "1.0.0",
-      "digest": "sha256:23af63c9fd859f1364a7b144bd852822b666aea49355a9955008cddf48770627",
+      "digest": "sha256:f585d20b3ea1d92d1f010a8ef0d72b7532a68573971ab30a1df44b0467baa2aa",
       "source": "src/contract/{error-families,envelope,request-context,compatibility}.ts closed contract surface (P03-02), pinned at CONTRACT_SURFACE_VERSION",
       "approved": true
     }
