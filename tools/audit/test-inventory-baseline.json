@@ -1915,11 +1915,11 @@
     },
     {
       "from": "src/projections/rehydration/fingerprint.test.ts",
-      "to": "tests/unit/projections/rehydration/fingerprint.test.ts"
+      "to": "tests/scripts/audit/fingerprint.test.ts"
     },
     {
       "from": "src/projections/rehydration/prose-lint.test.ts",
-      "to": "tests/unit/projections/rehydration/prose-lint.test.ts"
+      "to": "tests/scripts/audit/prose-lint.test.ts"
     },
     {
       "from": "src/projections/rehydration/reducer.delegate-contract.test.ts",
