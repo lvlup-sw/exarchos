@@ -1,5 +1,4 @@
 import type { CodeQualityViewState } from '../views/code-quality-view.js';
-import type { EventStore } from '../../events/store.js';
 import type { RefinementSignal } from './refinement-signal.js';
 import type { TelemetryViewState } from '../telemetry/telemetry-projection.js';
 import { generateHints as generateTelemetryHints } from '../telemetry/hints.js';
@@ -106,15 +105,13 @@ function severityOrder(severity: QualityHint['severity']): number {
 /**
  * Generates quality hints, with warnings first, and keeps at most `MAX_HINTS`.
  * Per-skill rules run for each skill. Global rules run once, for the target skill or the first skill.
- * The function adds telemetry hints and calibration data when the caller gives them.
- * When hints exist and `eventStore` is given, it appends `quality.hint.generated` without a wait and ignores a failure.
+ * The function adds telemetry hints and calibration data when the caller gives them. It appends no event.
  */
 export function generateQualityHints(
   state: CodeQualityViewState,
   targetSkill?: string,
   calibrationContext?: CalibrationContext,
   telemetryState?: TelemetryViewState,
-  eventStore?: EventStore | null,
 ): QualityHint[] {
   const hints: QualityHint[] = [];
   const skills = targetSkill ? [targetSkill] : Object.keys(state.skills);
@@ -151,24 +148,7 @@ export function generateQualityHints(
     : hints;
 
   enrichedHints.sort((a, b) => severityOrder(a.severity) - severityOrder(b.severity));
-  const result = enrichedHints.slice(0, MAX_HINTS);
-
-  if (result.length > 0 && eventStore) {
-    eventStore
-      .append('quality-hints', {
-        type: 'quality.hint.generated',
-        data: {
-          skill: targetSkill ?? 'global',
-          hintCount: result.length,
-          categories: [...new Set(result.map(h => h.category))],
-          generatedAt: new Date().toISOString(),
-        },
-      })
-      .catch(() => {
-      });
-  }
-
-  return result;
+  return enrichedHints.slice(0, MAX_HINTS);
 }
 
 /**

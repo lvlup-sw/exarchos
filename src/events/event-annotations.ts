@@ -411,7 +411,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
    * People read the record, but no code folds it.
    */
   'emission.violated': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** The `execute_intent` handler appends this record after a commit and after a failure. */
+  /** The executor appends this record after the commit or the failure of each segment that settle runs. */
   'orchestrate.intent_executed': {
     lifecycle: 'active',
     tier: 'substrate',

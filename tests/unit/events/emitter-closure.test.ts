@@ -51,7 +51,6 @@ const UNRESOLVED_BASELINE: Readonly<Record<string, number>> = Object.freeze({
   'projections/task-store/event-sourced-task-store.ts': 1,
   'storage/sidecar-merger.ts': 1,
   'storage/sidecar-scheduler.ts': 1,
-  'verbs/team/prepare-delegation.ts': 1,
   'workflow/cancel.ts': 1,
 });
 
@@ -132,8 +131,8 @@ describe('emitter closure', () => {
     );
     const closure = auditEmitterClosure(census, declaredEmissionEdges());
 
-    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThan(45);
-    expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(24);
+    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThan(29);
+    expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(7);
     expect(
       closure.explainedByModule,
       'no site was explained by the non-action surface',
@@ -172,7 +171,7 @@ describe('emitter closure', () => {
   /**
    * Each declared action event must resolve to a measured site or be in the pinned allowance.
    * The undeclared arm starts from measured sites, so it cannot see an event that nothing appends.
-   * The audit must count each distinct event of the edges that it receives, and a floor of 50
+   * The audit must count each distinct event of the edges that it receives, and a floor
    * catches a collapsed edge list.
    * The last assertion is a bijection: each allowance row covers exactly one declared, unresolved
    * event.
@@ -191,7 +190,7 @@ describe('emitter closure', () => {
       distinctDeclaredEvents,
     );
     expect(closure.declaredActionEventCount, 'the declared population collapsed').toBeGreaterThan(
-      43,
+      27,
     );
     expect(UNRESOLVED_ACTION_EVENT_ALLOWANCE.length, 'the allowance is empty').toBeGreaterThan(0);
 
@@ -279,8 +278,8 @@ describe('emitter closure', () => {
   /**
    * The attribution arm over the live tree. The census must find each owned append in its module,
    * and the owning action must declare it.
-   * The denominators come first: an empty ownership table or an empty abstention population gives
-   * a clean verdict over nothing.
+   * The ownership table is empty since the actions that owned an append through a router closure retired.
+   * The abstention population still needs a denominator, because an empty population gives a clean verdict over nothing.
    */
   it('EmitterClosure_ActionOwnedAppends_HaveRegistryEdges', async () => {
     const census = await scanAppendSites(
@@ -290,14 +289,9 @@ describe('emitter closure', () => {
     );
     const audit = auditActionOwnedAppends(census, declaredEmissionEdges());
 
-    expect(ACTION_APPEND_OWNERSHIP.length, 'the ownership table is empty').toBeGreaterThanOrEqual(
-      4,
-    );
-    expect(
-      audit.confirmedOwnedAppends,
-      'no ownership row was confirmed against the census',
-    ).toBe(ACTION_APPEND_OWNERSHIP.length);
-    expect(audit.abstainingActions, 'no action declares a reasoned abstention').toBeGreaterThan(45);
+    expect(ACTION_APPEND_OWNERSHIP, 'the actions that owned an append through a router closure retired').toEqual([]);
+    expect(audit.confirmedOwnedAppends).toBe(0);
+    expect(audit.abstainingActions, 'no action declares a reasoned abstention').toBeGreaterThan(34);
 
     expect(audit.stale, 'an ownership row outlived the append it names').toEqual([]);
     expect(
@@ -321,10 +315,15 @@ describe('emitter closure', () => {
       { 'workflow.plan-review-dispatched': ['verbs/team/prepare-review.ts'] },
       ['verbs/team/prepare-review.ts'],
     );
-    const ownership = ACTION_APPEND_OWNERSHIP.filter(
-      (row) => row.action === 'prepare_review',
-    );
-    expect(ownership, 'the seeded row left the ownership table').toHaveLength(1);
+    const ownership = [
+      {
+        action: 'prepare_review',
+        declaringTool: 'exarchos_orchestrate',
+        module: 'verbs/team/prepare-review.ts',
+        event: 'workflow.plan-review-dispatched',
+        wiring: 'seeded',
+      },
+    ];
 
     const audit = auditActionOwnedAppends(
       census,
@@ -403,7 +402,7 @@ describe('emitter closure', () => {
   /** A finding message quotes the abstention reason, so a blank reason makes the finding unreadable. */
   it('EmitterClosure_LiveAbstentions_QuoteTheirReason', () => {
     const abstentions = reasonedAbstentions();
-    expect(abstentions.length).toBeGreaterThan(45);
+    expect(abstentions.length).toBeGreaterThan(34);
     expect(abstentions.filter((row) => row.because.trim().length === 0)).toEqual([]);
   });
 
