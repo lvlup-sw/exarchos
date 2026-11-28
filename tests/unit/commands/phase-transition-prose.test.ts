@@ -1,7 +1,7 @@
 /**
- * Each skill that changes the workflow phase must name the canonical mechanism, and never
+ * Each skill whose workflow changes phase must name the canonical mechanism, and never
  * `action: "update"` with `updates: { phase: ... }`. The runtime rejects a `phase` key in
- * `updates` with `INVALID_INPUT`. For the review and synthesize skills the mechanism is the settle.
+ * `updates` with `INVALID_INPUT`. The mechanism is the settle: it moves the phase in its commit.
  *
  * The suite reads the skill sources, because each command is a shim that points to its skill.
  * A skill names a transition target as a phase name in prose, so the target check is a
@@ -22,8 +22,14 @@ const SKILLS_WITH_PHASE_TRANSITIONS: ReadonlyArray<{
   mechanism: RegExp;
   expectedTargets: readonly string[];
 }> = [
-  /** `finalize_oneshot` resolves the choice between `completed` and `synthesize`, so that verb is the marker. */
-  { name: 'oneshot', file: 'content/delivery/skills/oneshot/SKILL.md', mechanism: /finalize_oneshot/, expectedTargets: ['implementing'] },
+  /** Prepare walks the plan phase to `implementing`, and the settle of the task walks to `completed`. */
+  { name: 'oneshot', file: 'content/delivery/skills/oneshot/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['implementing', 'completed'] },
+  /** The settle of the fix walks the stage path of the track to `completed`. */
+  { name: 'debug', file: 'content/remediation/skills/debug/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['hotfix-implement', 'debug-implement', 'completed'] },
+  /** The settle of the task and documentation claims walks the stage path of the track to `completed`. */
+  { name: 'refactor', file: 'content/remediation/skills/refactor/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['polish-implement', 'overhaul-delegate', 'completed'] },
+  /** The settle of the two document claims walks `gathering` and `synthesizing` to `completed`. */
+  { name: 'discover', file: 'content/design/skills/discover/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['gathering', 'synthesizing', 'completed'] },
   /**
    * The review skill moves the phase only through the settle of its critic claim. That settle walks
    * review to synthesize to completed, and never to delegate or blocked, so `completed` is the target.
