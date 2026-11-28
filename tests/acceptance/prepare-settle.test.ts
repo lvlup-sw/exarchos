@@ -48,6 +48,9 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
 
+vi.mock('../../src/registry.js', async (importOriginal) =>
+  (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+
 const STREAM = 'feat-prepare-settle-acceptance';
 
 /** Real npm scripts — the cheapest processes that exit 0 and 1. */

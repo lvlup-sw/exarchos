@@ -38,6 +38,9 @@ import { releaseCheckDefinition } from '../helpers/definitions/user-definition.j
 import { copyWorkflowStream } from '../helpers/replay/workflow-replay.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 
+vi.mock('../../src/registry.js', async (importOriginal) =>
+  (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+
 const BASE = 'integration';
 const PLAN = 'design.md';
 const DEFINITION = '.exarchos/workflows/release-check.json';

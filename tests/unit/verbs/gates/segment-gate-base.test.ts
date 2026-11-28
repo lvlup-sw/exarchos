@@ -38,6 +38,9 @@ import { execFileAsync, isolatedSync } from '../../../../tools/test-helpers/spaw
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt, withTrustedCaller } from '../../../../tools/test-helpers/trusted-context.js';
 
+vi.mock('../../../../src/registry.js', async (importOriginal) =>
+  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+
 /** The range of each call of the constrained diff read, in call order. The spy keeps the result of the real read. */
 const { diffCalls } = vi.hoisted(() => {
   const calls: ConstrainedDiffRange[] = [];

@@ -14,7 +14,7 @@
  * No case here covers the degraded-projection marker. A read that can prove its own coverage does not refuse on a durable marker.
  * `tests/unit/projections/fold-at-tail.test.ts` asserts that behavior at the seam.
  */
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
@@ -32,6 +32,9 @@ import {
   deriveMcpCallerIdentity,
 } from '../../../../src/dispatch/caller-identity.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+
+vi.mock('../../../../src/registry.js', async (importOriginal) =>
+  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 type Rec = Record<string, unknown>;
 

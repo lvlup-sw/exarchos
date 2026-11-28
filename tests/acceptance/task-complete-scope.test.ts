@@ -12,7 +12,7 @@
  * @oracle-sources: ../../src/verbs/tasks/tools.ts, the replies of each dispatched call, the rows of the real event store, and the trees that real git reports in each case
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
@@ -28,6 +28,9 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type FixtureFiles, type ScopedRepository } from '../helpers/scoped-repository.js';
 import { seedStaticAnalysisVerdict } from '../helpers/static-analysis-verdict.js';
+
+vi.mock('../../src/registry.js', async (importOriginal) =>
+  (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 const STREAM = 'feat-task-complete-scope-acceptance';
 const INTEGRATION_BRANCH = 'feature/task-complete-scope';

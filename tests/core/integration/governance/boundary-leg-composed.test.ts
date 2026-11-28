@@ -7,7 +7,7 @@
  *
  * Each case reads the reply and the durable `gate.executed` row of its task.
  */
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -18,6 +18,9 @@ import { deriveLocalOperatorIdentity } from '../../../../src/dispatch/caller-ide
 import { findLocalDepcruise } from '../../../../src/config/boundary-adapters.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type FixtureFiles } from '../../../helpers/scoped-repository.js';
+
+vi.mock('../../../../src/registry.js', async (importOriginal) =>
+  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 type Rec = Record<string, unknown>;
 

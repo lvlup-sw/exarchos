@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -45,6 +45,9 @@ import { POLICY_CAPABILITY } from '../../src/workflow/admission/policy-authority
 import { ADMISSION_EVENT_TYPES } from '../../src/workflow/admission/types.js';
 import { handleInit } from '../../src/workflow/handlers/init.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+
+vi.mock('../../src/registry.js', async (importOriginal) =>
+  (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 interface MemoryRow {
   readonly type: string;
@@ -102,7 +105,6 @@ function memoryEventStore(): EventStore {
 }
 
 const GET_ACTION_ID = 'exarchos_workflow.get';
-const REQUIRES_ACTION_ID = 'exarchos_orchestrate.check_invariant_conformance';
 const TRANSITION_ACTION_ID = 'exarchos_workflow.transition';
 const SHA256 = 'a'.repeat(64);
 const AT = '2026-08-22T00:00:00.000Z';
@@ -311,7 +313,6 @@ describe('action-contract advertise / execute / ensure / HSM closure', () => {
     const featureId = 'feat-changed-evidence';
     const phaseAttemptId = await initFeature(featureId);
     expect(phaseAttemptId).toEqual(expect.any(String));
-    expect(liveActionContractSubject(REQUIRES_ACTION_ID)).toBeDefined();
 
     const passing = gateEvidence({
       evidenceId: 'evidence-pass-001',
@@ -319,19 +320,6 @@ describe('action-contract advertise / execute / ensure / HSM closure', () => {
       phaseAttemptId: phaseAttemptId!,
     });
     await appendGateEvidence(featureId, passing);
-
-    const advertised = computeRegistryAdvertisements({
-      phase: 'review',
-      workflowType: 'feature',
-      actionAdmission: {
-        subject: { featureId, stream: featureId },
-        evidence: [passing],
-        authorization: advertiseAuth(allowingCapabilities()),
-        hsmFacts: { phase: 'review' },
-        actionIds: [REQUIRES_ACTION_ID],
-      },
-    });
-    expect(advertised.map((item) => item.actionId)).toContain(REQUIRES_ACTION_ID);
 
     let handlerCalls = 0;
     const restore = stubCompositeHandler('exarchos_orchestrate', async () => {

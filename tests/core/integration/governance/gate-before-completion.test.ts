@@ -13,7 +13,7 @@
  *
  * One `settle` case brings the state document level in the `workflow_state` row of the shipped store.
  */
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import * as path from 'node:path';
 import {
@@ -27,6 +27,9 @@ import { initStateFile, readStateFile, writeStateFile } from '../../../../src/wo
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { scopedRepository } from '../../../helpers/scoped-repository.js';
 import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+
+vi.mock('../../../../src/registry.js', async (importOriginal) =>
+  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 type Rec = Record<string, unknown>;
 
