@@ -4552,13 +4552,8 @@
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: a settlement must judge the synthesis boundary (synthesis.boundaryReached)",
-        "guardDescription": "A settlement must reach the synthesis boundary",
-        "guardExpectedShape": {
-          "synthesis": {
-            "boundaryReached": true
-          }
-        }
+        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it",
+        "guardDescription": "A settlement must reach the synthesis boundary"
       }
     },
     {
@@ -6266,13 +6261,8 @@
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: a settlement must judge the synthesis boundary (synthesis.boundaryReached)",
-        "guardDescription": "A settlement must reach the synthesis boundary",
-        "guardExpectedShape": {
-          "synthesis": {
-            "boundaryReached": true
-          }
-        }
+        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it",
+        "guardDescription": "A settlement must reach the synthesis boundary"
       }
     },
     {
@@ -6603,13 +6593,8 @@
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: a settlement must judge the synthesis boundary (synthesis.boundaryReached)",
-        "guardDescription": "A settlement must reach the synthesis boundary",
-        "guardExpectedShape": {
-          "synthesis": {
-            "boundaryReached": true
-          }
-        }
+        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it",
+        "guardDescription": "A settlement must reach the synthesis boundary"
       }
     },
     {
