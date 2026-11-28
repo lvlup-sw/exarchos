@@ -44,7 +44,7 @@ function computeBlockers(state: Omit<DelegationReadinessState, 'ready' | 'blocke
   }
 
   if (state.plan.taskCount === 0) {
-    blockers.push('no task.assigned events found — prepare_delegation announces the plan\'s tasks itself; give the workflow a task list (workflow update with tasks) or pass tasks, so there is something to announce');
+    blockers.push('no task.assigned events found — the typed plan that exarchos prepare compiles holds the tasks; prepare a typed plan that lists them');
   }
 
   const pendingWorktrees = state.worktrees.expected - state.worktrees.ready;
@@ -294,9 +294,9 @@ export interface ScopedWorktreesResult {
  * returns the global values.
  *
  * The projection counts each `task.assigned` event on the stream, so a small wave must
- * not wait on all worktrees. `prepare_delegation` and the `delegation_readiness` view
- * both use this helper, so they report the same readiness for a wave. It compares ids
- * after `canonicaliseTaskId`, because emitters and callers spell one id in different forms.
+ * not wait on all worktrees. The `delegation_readiness` view uses this helper to report
+ * the readiness of a wave. It compares ids after `canonicaliseTaskId`, because emitters
+ * and callers spell one id in different forms.
  *
  * The `"<N> worktrees pending"` blocker gets the wave count. It goes away when the wave
  * is ready, and the helper adds it when only the wave has pending worktrees. Other
@@ -373,7 +373,7 @@ export const delegationReadinessProjection: ViewProjection<DelegationReadinessSt
     blockers: [
       'plan not approved',
       'Plan artifact is missing',
-      'no task.assigned events found — prepare_delegation announces the plan\'s tasks itself; give the workflow a task list (workflow update with tasks) or pass tasks, so there is something to announce',
+      'no task.assigned events found — the typed plan that exarchos prepare compiles holds the tasks; prepare a typed plan that lists them',
     ],
     plan: { approved: false, taskCount: 0, artifactPresent: false },
     quality: { queried: false, gatePassRate: null, regressions: [] },
