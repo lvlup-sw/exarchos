@@ -105,8 +105,8 @@ describe('dispatch', () => {
     const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
     const result = await dispatch(
-      'exarchos_workflow',
-      { action: 'get', featureId: 'test-feature' },
+      'exarchos_view',
+      { action: 'inspect', featureId: 'test-feature' },
       ctx(),
     );
 
@@ -136,17 +136,17 @@ describe('dispatch', () => {
    */
   it('Dispatch_LoadCompositeHandlerThrows_ReturnsCompositeLoadFailed', async () => {
     const { COMPOSITE_HANDLERS, COMPOSITE_HANDLER_LOADERS, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-    const toolName = 'exarchos_workflow';
+    const toolName = 'exarchos_view';
     const origLoader = COMPOSITE_HANDLER_LOADERS[toolName];
     const origCache = COMPOSITE_HANDLERS[toolName];
     delete COMPOSITE_HANDLERS[toolName];
     COMPOSITE_HANDLER_LOADERS[toolName] = () =>
-      Promise.reject(new Error("Cannot find module '../workflow/composite.js'"));
+      Promise.reject(new Error("Cannot find module '../projections/views/composite.js'"));
 
     try {
       const result = await dispatch(
         toolName,
-        { action: 'get', featureId: 'test' },
+        { action: 'inspect', featureId: 'test' },
         ctx(),
       );
 
@@ -167,8 +167,8 @@ describe('dispatch', () => {
     const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
     const result = await dispatch(
-      'exarchos_workflow',
-      { action: 'get', featureId: 'test-feature' },
+      'exarchos_view',
+      { action: 'inspect', featureId: 'test-feature' },
       { stateDir: tmpDir, eventStore, enableTelemetry: true },
     );
 
@@ -331,15 +331,15 @@ describe('dispatch', () => {
       const rehydratedSeq = await seedRehydrated(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: { stub: true },
       }));
 
       try {
         const result = await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
         expect(result.success).toBe(true);
@@ -370,20 +370,20 @@ describe('dispatch', () => {
       await seedRehydrated(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
         await dispatch(
@@ -408,20 +408,20 @@ describe('dispatch', () => {
       const seqB = await seedRehydrated(streamB);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId: streamA },
+          'exarchos_view',
+          { action: 'inspect', featureId: streamA },
           ctx(),
         );
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId: streamB },
+          'exarchos_view',
+          { action: 'inspect', featureId: streamB },
           ctx(),
         );
       } finally {
@@ -441,36 +441,6 @@ describe('dispatch', () => {
     });
 
     /**
-     * The interceptor skips the `rehydrate` action. A successful rehydrate emits
-     * `workflow.rehydrated`, so a reaction in the same dispatch causes a loop.
-     */
-    it('T12_RehydrateActionItself_DoesNotTriggerSessionMachineryConsumed', async () => {
-      const featureId = 'feat-t12-rehydrate-shortcircuit';
-      await seedRehydrated(featureId);
-
-      const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
-        success: true,
-        data: {},
-      }));
-
-      try {
-        await dispatch(
-          'exarchos_workflow',
-          { action: 'rehydrate', featureId },
-          ctx(),
-        );
-      } finally {
-        restore();
-      }
-
-      const events = await eventStore.query(featureId, {
-        type: 'session.machinery_consumed',
-      });
-      expect(events.length).toBe(0);
-    });
-
-    /**
      * With no `workflow.rehydrated` event there is no sequence to refer to, so the interceptor
      * emits nothing.
      */
@@ -478,15 +448,15 @@ describe('dispatch', () => {
       const featureId = 'feat-t12-no-rehydrate';
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
       } finally {
@@ -504,15 +474,15 @@ describe('dispatch', () => {
       await seedRehydrated(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
       } finally {
@@ -524,7 +494,7 @@ describe('dispatch', () => {
       });
       expect(events.length).toBe(1);
       const data = events[0].data as { firstActionVerb: string };
-      expect(data.firstActionVerb).toBe('get');
+      expect(data.firstActionVerb).toBe('inspect');
     });
   });
 
@@ -568,14 +538,14 @@ describe('dispatch', () => {
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
       const seqS1 = await seedRehydratedT13(featureId);
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
       } finally {
@@ -591,14 +561,14 @@ describe('dispatch', () => {
       const seqS2 = await seedRehydratedT13(featureId);
       expect(seqS2).toBeGreaterThan(seqS1);
 
-      const restore2 = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore2 = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
       } finally {
@@ -620,7 +590,7 @@ describe('dispatch', () => {
       const seqS1 = await seedRehydratedT13(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
@@ -628,8 +598,8 @@ describe('dispatch', () => {
       try {
         for (let i = 0; i < 4; i++) {
           await dispatch(
-            'exarchos_workflow',
-            { action: 'get', featureId },
+            'exarchos_view',
+            { action: 'inspect', featureId },
             ctx(),
           );
         }
@@ -671,7 +641,7 @@ describe('dispatch', () => {
             const mod = await import('../../../../src/dispatch/core/interceptors/session-machinery.js');
             mod.__resetMachineryConsumedCache();
 
-            const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+            const restore = stubCompositeHandler('exarchos_view', async () => ({
               success: true,
               data: {},
             }));
@@ -716,8 +686,8 @@ describe('dispatch', () => {
                   });
                 } else {
                   await dispatch(
-                    'exarchos_workflow',
-                    { action: 'get', featureId },
+                    'exarchos_view',
+                    { action: 'inspect', featureId },
                     ctx(),
                   );
                 }
@@ -746,15 +716,15 @@ describe('dispatch', () => {
       const seqS = await seedRehydratedT13(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
       } finally {
@@ -772,14 +742,14 @@ describe('dispatch', () => {
       const mod = await import('../../../../src/dispatch/core/interceptors/session-machinery.js');
       mod.__resetMachineryConsumedCache();
 
-      const restore2 = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore2 = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
       } finally {
@@ -806,14 +776,14 @@ describe('dispatch', () => {
       const seqS = await seedRehydratedT13(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+      const restore = stubCompositeHandler('exarchos_view', async () => ({
         success: true,
         data: {},
       }));
       try {
         await dispatch(
-          'exarchos_workflow',
-          { action: 'get', featureId },
+          'exarchos_view',
+          { action: 'inspect', featureId },
           ctx(),
         );
       } finally {
@@ -947,9 +917,9 @@ describe('dispatch', () => {
     const inboundCausationId = 'event-upstream-3';
 
     const result = await dispatch(
-      'exarchos_workflow',
+      'exarchos_view',
       {
-        action: 'get',
+        action: 'inspect',
         featureId: 'test-feature',
         _meta: {
           correlationId: inboundCorrelationId,
@@ -1077,75 +1047,6 @@ describe('dispatch', () => {
       });
     }
 
-    it('RetryWithTaskHint_TaskSuitableActionWithoutTaskTtlExceededThreshold_PrependsHint', async () => {
-      const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const stub = async (_args: Record<string, unknown>, _ctx: DispatchContext): Promise<ToolResult> => ({
-        success: true,
-        data: { ok: true },
-      });
-      const restore = stubCompositeHandler('exarchos_workflow', stub);
-
-      installClockSequence([0, 11_000]);
-
-      try {
-        const result = await dispatch(
-          'exarchos_workflow',
-          {
-            action: 'cleanup',
-            featureId: 'hint-test',
-            mergeVerified: true,
-          },
-          ctx(),
-        );
-
-        expect(result.success).toBe(true);
-        const nextActions = (result as ToolResult & { next_actions?: readonly { verb: string; reason: string; ttl_suggestion_ms?: number }[] }).next_actions;
-        expect(nextActions).toBeDefined();
-        expect(nextActions!.length).toBeGreaterThanOrEqual(1);
-        const hint = nextActions![0];
-        expect(hint.verb).toBe('retry_with_task');
-        expect(hint.ttl_suggestion_ms).toBe(60_000);
-        expect(typeof hint.reason).toBe('string');
-        expect(hint.reason).toMatch(/11000ms|Tasks-augmented/);
-      } finally {
-        restore();
-      }
-    });
-
-    /** The elapsed time is 9,999 ms. The rule uses `>`, so 10,000 ms also gives no hint. */
-    it('RetryWithTaskHint_ElapsedBelowThreshold_HintNotEmitted', async () => {
-      const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const stub = async (_args: Record<string, unknown>, _ctx: DispatchContext): Promise<ToolResult> => ({
-        success: true,
-        data: { ok: true },
-      });
-      const restore = stubCompositeHandler('exarchos_workflow', stub);
-
-      installClockSequence([0, 9_999]);
-
-      try {
-        const result = await dispatch(
-          'exarchos_workflow',
-          {
-            action: 'cleanup',
-            featureId: 'hint-below-threshold',
-            mergeVerified: true,
-          },
-          ctx(),
-        );
-
-        expect(result.success).toBe(true);
-        const nextActions = (result as ToolResult & { next_actions?: readonly { verb: string }[] }).next_actions;
-        if (nextActions !== undefined && nextActions.length > 0) {
-          expect(nextActions[0].verb).not.toBe('retry_with_task');
-        }
-        const hasHint = (nextActions ?? []).some((n) => n.verb === 'retry_with_task');
-        expect(hasHint).toBe(false);
-      } finally {
-        restore();
-      }
-    });
-
     /**
      * `exarchos_view describe` does not declare `dispatch.taskSuitable`, so a long elapsed time
      * gives no hint.
@@ -1163,7 +1064,7 @@ describe('dispatch', () => {
       try {
         const result = await dispatch(
           'exarchos_view',
-          { action: 'describe', actions: ['cleanup'] },
+          { action: 'describe', actions: ['inspect'] },
           ctx(),
         );
 
@@ -1176,85 +1077,6 @@ describe('dispatch', () => {
       }
     });
 
-    /**
-     * The caller already sent `task: { ttl }`. This context has no `taskStore`, so the call uses
-     * the one-shot path. The suppression must depend on the request of the caller and not on the
-     * path that ran. Otherwise a fallback caller gets a hint to retry with the TTL that it sent.
-     */
-    it('RetryWithTaskHint_TaskTtlAlreadyThreaded_HintNotEmitted', async () => {
-      const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const stub = async (_args: Record<string, unknown>, _ctx: DispatchContext): Promise<ToolResult> => ({
-        success: true,
-        data: { ok: true },
-      });
-      const restore = stubCompositeHandler('exarchos_workflow', stub);
-
-      installClockSequence([0, 30_000]);
-
-      try {
-        const result = await dispatch(
-          'exarchos_workflow',
-          {
-            action: 'cleanup',
-            featureId: 'hint-task-threaded',
-            mergeVerified: true,
-            task: { ttl: 60_000 },
-          },
-          ctx(),
-        );
-
-        expect(result.success).toBe(true);
-        const nextActions = (result as ToolResult & { next_actions?: readonly { verb: string }[] }).next_actions;
-        const hasHint = (nextActions ?? []).some((n) => n.verb === 'retry_with_task');
-        expect(hasHint).toBe(false);
-      } finally {
-        restore();
-      }
-    });
-
-    /**
-     * The full dispatch flow for the task-suitable `cleanup`, with a stubbed composite handler. The stub
-     * returns one `next_actions` entry. Dispatch must put the hint before that entry and still
-     * attach the `_meta` correlation block.
-     */
-    it('Dispatch_SlowTaskSuitableAction_EmitsRetryWithTaskHintInMeta', async () => {
-      const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const stub = async (_args: Record<string, unknown>, _ctx: DispatchContext): Promise<ToolResult> => ({
-        success: true,
-        data: { cleaned: true },
-        next_actions: [
-          { verb: 'completed', reason: 'cleanup finished' },
-        ],
-      });
-      const restore = stubCompositeHandler('exarchos_workflow', stub);
-
-      installClockSequence([0, 12_500]);
-
-      try {
-        const result = await dispatch(
-          'exarchos_workflow',
-          {
-            action: 'cleanup',
-            featureId: 'integration-hint',
-            mergeVerified: true,
-          },
-          ctx(),
-        );
-
-        expect(result.success).toBe(true);
-        const nextActions = (result as ToolResult & { next_actions?: readonly { verb: string; ttl_suggestion_ms?: number }[] }).next_actions;
-        expect(nextActions).toBeDefined();
-        expect(nextActions!.length).toBe(2);
-        expect(nextActions![0].verb).toBe('retry_with_task');
-        expect(nextActions![0].ttl_suggestion_ms).toBe(60_000);
-        expect(nextActions![1].verb).toBe('completed');
-        const meta = (result as ToolResult & { _meta?: Record<string, unknown> })._meta;
-        expect(meta).toBeDefined();
-        expect(typeof meta!.operationId).toBe('string');
-      } finally {
-        restore();
-      }
-    });
   });
 });
 
