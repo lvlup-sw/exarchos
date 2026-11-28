@@ -181,17 +181,6 @@ export const ACCEPTED_GAPS: readonly AcceptedGap[] = Object.freeze([
   },
 
   {
-    id: 'dr7-c1/cancel-is-an-untrailed-phase-mutation',
-    kind: 'known-defect',
-    files: ['tests/core/integration/governance/denied-transition.test.ts'],
-    suppresses: [],
-    owner: 'workflow-platform',
-    expires: '2027-02-28',
-    why: 'T-37 labelled the `cancel` half of DR-7 criterion 1 a CHARACTERIZATION OF A KNOWN GAP: cancel is a second phase-mutation path, appends `workflow.cancel` twice (the HSM event and the completion event) and appends no phase-boundary event. `Governance_Dr7_PhaseMutation_OnlyThroughGuardedTransition` pins that behavior on purpose, so a fix must redden it, and no detector flags it. It is registered here so the category is DECLARED with an owner rather than living only in the KNOWN GAP note of that test.',
-    closedBy: 'DR-7 (exactly one action mutates a phase): cancel moves the phase through the guarded transition path with one `workflow.cancel` and a phase-boundary event, and the pinned assertions flip',
-  },
-
-  {
     id: 'legacy/shape-annotation-debt',
     kind: 'shape-annotation-debt',
     files: LEGACY_SHAPE_DEBT,
