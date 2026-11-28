@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-11-28",
-  "trackedFiles": 2881,
-  "scannedFiles": 2748,
+  "trackedFiles": 2808,
+  "scannedFiles": 2675,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -12,16 +12,16 @@
     "docs/designs": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 23,
+      "externalReferrers": 20,
       "referrersByKind": {
-        "code": 14,
+        "code": 11,
         "config": 0,
         "snapshot": 1,
         "markdownLive": 6,
         "markdownArchival": 1,
         "other": 1
       },
-      "liveReferrers": 22,
+      "liveReferrers": 19,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
@@ -30,74 +30,71 @@
         "docs/README.md",
         "rendered/skills/standard/discover/SKILL.md",
         "src/config/artifacts.ts",
-        "src/workflow/playbooks.ts",
         "tests/architecture/artifact-dir-literals.test.ts",
         "tests/migration/__snapshots__/snapshots.test.ts.snap",
         "tests/scripts/lib/comment-classifier.test.ts",
-        "tests/scripts/validate-no-legacy.test.sh"
+        "tests/scripts/validate-no-legacy.test.sh",
+        "tests/unit/architecture/doc-scanners-specs.test.ts"
       ],
       "sampleLiveCodeReferrers": [
         "src/config/artifacts.ts",
-        "src/workflow/playbooks.ts",
         "tests/architecture/artifact-dir-literals.test.ts",
         "tests/scripts/lib/comment-classifier.test.ts",
         "tests/unit/architecture/doc-scanners-specs.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
         "tests/unit/config/artifact-dir-symlink.test.ts",
-        "tests/unit/config/artifacts.test.ts"
+        "tests/unit/config/artifacts.test.ts",
+        "tests/unit/events/schemas.legacy.test.ts"
       ]
     },
     "docs/plans": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 13,
+      "externalReferrers": 11,
       "referrersByKind": {
-        "code": 8,
+        "code": 6,
         "config": 1,
         "snapshot": 0,
         "markdownLive": 4,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 13,
+      "liveReferrers": 11,
       "sampleReferrers": [
         ".claude-plugin/packaging-policy.json",
         "content/design/skills/plan/references/plan-document-template.md",
         "src/architecture/vocabulary-lint.ts",
         "src/config/vendor/package-manager-detector/README.md",
         "src/verbs/fixtures/plans/agency-csl-auto-pr.md",
-        "src/workflow/playbooks.ts",
         "tests/unit/architecture/doc-scanners-specs.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
         "tests/unit/config/artifacts.test.ts",
         "tests/unit/verbs/prepare/handler.test.ts",
         "tests/unit/verbs/resolve-state.test.ts",
-        "tests/unit/workflow/reconcile-from-events.test.ts"
+        "tools/audit/comment-quality/audit.md"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
-        "src/workflow/playbooks.ts",
         "tests/unit/architecture/doc-scanners-specs.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
         "tests/unit/config/artifacts.test.ts",
         "tests/unit/verbs/prepare/handler.test.ts",
-        "tests/unit/verbs/resolve-state.test.ts",
-        "tests/unit/workflow/reconcile-from-events.test.ts"
+        "tests/unit/verbs/resolve-state.test.ts"
       ]
     },
     "docs/research": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 15,
+      "externalReferrers": 13,
       "referrersByKind": {
-        "code": 5,
+        "code": 3,
         "config": 0,
         "snapshot": 1,
         "markdownLive": 9,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 15,
+      "liveReferrers": 13,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
@@ -110,14 +107,12 @@
         "src/workflow/design-record/exploration-depth.ts",
         "tests/integration/bootstrap-source-gates.test.ts",
         "tests/migration/__snapshots__/snapshots.test.ts.snap",
-        "tests/unit/workflow/guards.artifact.test.ts"
+        "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
         "src/workflow/design-record/exploration-depth.ts",
-        "tests/integration/bootstrap-source-gates.test.ts",
-        "tests/unit/workflow/guards.artifact.test.ts",
-        "tests/unit/workflow/guards.test.ts"
+        "tests/integration/bootstrap-source-gates.test.ts"
       ]
     },
     "docs/audits": {
@@ -161,16 +156,16 @@
     "docs/rca": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 24,
+      "externalReferrers": 23,
       "referrersByKind": {
-        "code": 4,
+        "code": 3,
         "config": 4,
         "snapshot": 1,
         "markdownLive": 12,
         "markdownArchival": 0,
         "other": 3
       },
-      "liveReferrers": 24,
+      "liveReferrers": 23,
       "sampleReferrers": [
         ".claude/scripts/workflow-state.sh",
         ".github/workflows/benchmark-gate.yml",
@@ -188,7 +183,6 @@
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
         "tests/unit/event-store/single-composition-root.test.ts",
-        "tests/unit/workflow/guards.artifact.test.ts",
         "tools/audit/gates/check-event-store-composition-root.mjs"
       ]
     },
