@@ -1,8 +1,8 @@
 /**
  * Derives a workflow intent from the diff and an optional transcript, and stores it in workflow
- * state for review and for the `validate_pr_body` advisory.
+ * state for review. `prepare_review` is the one caller.
  * `deriveIntent` is pure and has no `workflowType` parameter, so each workflow type uses the same derivation.
- * `persistIntent` and `readIntent` are fail-soft, so a state failure cannot break review or the advisory.
+ * `persistIntent` is fail-soft, so a state failure cannot break review.
  *
  * `changedFilesAgainstBase` mirrors the diff helper in `prepare-synthesis.ts`, but it returns `[]` on a git error.
  * The `prepare-synthesis.ts` helper returns `null` and fails closed, so the two do not share one symbol.
@@ -11,9 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import type { EventStore } from '../../events/store.js';
 import { handleUpdate } from '../../workflow/tools.js';
-import { WorkflowIntentSchema } from '../../workflow/schemas.js';
 import type { WorkflowIntent } from '../../workflow/schemas.js';
-import { resolveWorkflowState } from '../resolve-state.js';
 
 export type { WorkflowIntent } from '../../workflow/schemas.js';
 
@@ -147,48 +145,4 @@ export async function persistIntent(
     const message = err instanceof Error ? err.message : String(err);
     return { persisted: false, warning: `intent persistence failed: ${message}` };
   }
-}
-
-/**
- * Reads `artifacts.intent` back from workflow state through {@link resolveWorkflowState}, and parses
- * it with {@link WorkflowIntentSchema}. It never throws. It returns `undefined` when `featureId` or
- * the event store is absent, the state is not readable, or the intent is absent or not valid.
- * The `validate_pr_body` advisory then reports no intent, so a state failure cannot break the check.
- */
-export async function readIntent(
-  featureId: string | undefined,
-  eventStore: EventStore | undefined,
-): Promise<WorkflowIntent | undefined> {
-  if (!featureId || !eventStore) return undefined;
-  try {
-    const resolved = await resolveWorkflowState({ featureId, eventStore });
-    if ('error' in resolved) return undefined;
-    const artifacts = resolved.state['artifacts'];
-    if (typeof artifacts !== 'object' || artifacts === null) return undefined;
-    const rawIntent = (artifacts as Record<string, unknown>)['intent'];
-    if (rawIntent === undefined) return undefined;
-    const parsed = WorkflowIntentSchema.safeParse(rawIntent);
-    return parsed.success ? parsed.data : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * The marker of the `## Intent` section in a PR body. It is an HTML comment, so GitHub does not
- * show it. `validate_pr_body` uses it as a presence check.
- */
-export const INTENT_GROUNDING_MARKER = '<!-- intent-grounded -->';
-
-/** Whether a body already carries the intent-grounding marker. The `validate_pr_body` advisory reads it. */
-export function bodyHasIntentMarker(body: string): boolean {
-  return body.includes(INTENT_GROUNDING_MARKER);
-}
-
-/**
- * An intent is meaningful only when it names at least one changed file. The empty-diff floor does
- * not ground a PR body. `buildIntentGrounding` in `prepare-review.ts` uses the same rule.
- */
-export function isMeaningfulIntent(intent: WorkflowIntent): boolean {
-  return intent.changedFiles.length > 0;
 }
