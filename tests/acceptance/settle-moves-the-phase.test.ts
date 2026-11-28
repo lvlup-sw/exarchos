@@ -1,7 +1,7 @@
 /**
  * A settle moves the phase of a feature workflow through the real dispatcher, real git and the SQLite store.
  *
- * Each case starts a feature workflow through the workflow actions, plans two tasks and moves to `delegate`. Then it prepares
+ * Each case seeds a feature workflow with the seed helper, plans two tasks and moves to `delegate`. Then it prepares
  * the batch and settles it with a claim on the linked worktree of each task. The commit moves the phase to `review`.
  *
  * Each call keeps the shipped defaults. Telemetry is on, and real git observes the repository of `repoRoot` and each claimed
@@ -26,8 +26,10 @@ import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { SqliteBackend } from '../../src/storage/sqlite-backend.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { configureStateStoreBackend } from '../../src/workflow/state-store.js';
+import { deriveRepoKey } from '../../src/utils/paths.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
+import { seedPatch, seedStateDocument, seedTransition, seedWorkflowStart } from '../helpers/seed-workflow.js';
 
 /** The stream of each case. */
 const STREAM = 'settle-moves-the-phase';
@@ -127,21 +129,19 @@ const SettledView = z.object({
   phaseMove: z.object({ kind: z.string() }).passthrough().optional(),
 });
 
-/** The fields of an idempotent transition reply that the cases read. */
-const TransitionView = z.object({ phase: z.string(), idempotent: z.boolean().optional() }).passthrough();
-
 /**
- * Starts a feature workflow, plans two ready tasks and moves to `delegate`, each step through the workflow actions.
+ * Seeds a feature workflow that plans two ready tasks and moves to `delegate`, with the rows that the retired workflow actions wrote.
  * Then it prepares the batch at the checkout of the repository and returns the capsule version.
  */
 async function walkToAPreparedBatch(context: DispatchContext): Promise<number> {
-  await succeed('exarchos_workflow', { action: 'init', workflowType: 'feature' }, context);
-  await succeed('exarchos_workflow', { action: 'update', updates: { 'artifacts.plan': DESIGN_RECORD } }, context);
-  await succeed('exarchos_workflow', { action: 'transition', target: 'plan-review' }, context);
-  await succeed('exarchos_workflow', { action: 'update', updates: { planReview: { approved: true } } }, context);
-  await succeed('exarchos_workflow', { action: 'transition', target: 'delegate' }, context);
+  await seedWorkflowStart(eventStore, STREAM, { workflowType: 'feature', repoRoot: deriveRepoKey(process.cwd()), stateDir });
+  await seedPatch(eventStore, STREAM, { 'artifacts.plan': DESIGN_RECORD });
+  await seedTransition(eventStore, STREAM, 'ideate', 'plan-review');
+  await seedPatch(eventStore, STREAM, { planReview: { approved: true } });
+  await seedTransition(eventStore, STREAM, 'plan-review', 'delegate');
   const tasks = TASK_IDS.map((id) => ({ id, title: id, status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }));
-  await succeed('exarchos_workflow', { action: 'update', updates: { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks } }, context);
+  await seedPatch(eventStore, STREAM, { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks });
+  await seedStateDocument(stateDir, STREAM, eventStore);
   const prepared = await succeed('exarchos_orchestrate', { action: 'prepare', repoRoot: repository.checkout }, context);
   return PreparedView.parse(prepared.data).capsuleVersion;
 }
@@ -204,45 +204,10 @@ describe('a settle moves the phase of the stream', () => {
    * The settle moves `delegate -> review` and levels the document. A later `transition` to `review` through the dispatcher is
    * idempotent. It succeeds with no emission violation and appends no `workflow.transition` row.
    */
-  it('SettleMovesThePhase_ThenTransition_IsIdempotentThroughDispatch', async () => {
-    const context = shippedContext();
-    const capsuleVersion = await walkToAPreparedBatch(context);
-    const settled = await settle(context, capsuleVersion);
-    expect(settled.outcome).toBe('settled');
-    expect(settled.phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review' });
-    expect(documentOf().phase).toBe('review');
-    const transitions = (await rowsOf('workflow.transition')).length;
-
-    const moved = await succeed('exarchos_workflow', { action: 'transition', target: 'review' }, context);
-
-    expect(TransitionView.parse(moved.data)).toMatchObject({ phase: 'review', idempotent: true });
-    expect(await rowsOf('workflow.transition')).toHaveLength(transitions);
-    expect(await rowsOf('emission.violated')).toHaveLength(0);
-  }, CASE_TIMEOUT_MS);
-
   /**
    * The case writes the document back to `delegate`, with `_eventSequence` at the tail before the settle rows. So the document
    * misses the level, as a document of an earlier build does. A reconcile folds the settle rows, and the document reaches `review`.
    */
-  it('SettleMovesThePhase_ThenReconcile_KeepsThePhase', async () => {
-    const context = shippedContext();
-    const capsuleVersion = await walkToAPreparedBatch(context);
-    const settled = await settle(context, capsuleVersion);
-    expect(settled.phaseMove).toMatchObject({ kind: 'moved', to: 'review' });
-    const settleRow = (await rowsOf('workflow.transition')).find((row) => row.data?.trigger === 'settle');
-    if (settleRow === undefined) throw new Error('the stream holds no transition row of the settle');
-    const lagging = documentOf();
-    const state = backend.getState(STREAM);
-    if (state === null) throw new Error('the store holds no document');
-    backend.setState(STREAM, { ...state, phase: 'delegate', _eventSequence: settleRow.sequence - 1, _version: (state._version ?? 1) + 1 });
-    expect(documentOf().phase).toBe('delegate');
-    expect(lagging.phase).toBe('review');
-
-    await succeed('exarchos_workflow', { action: 'reconcile' }, context);
-
-    expect(documentOf().phase).toBe('review');
-  }, CASE_TIMEOUT_MS);
-
   /** The fold of the rows of the stream ends in `review`, and the transition row of the settle comes before the record. */
   it('SettleMovesThePhase_TheFoldOfTheRows_EndsInReview', async () => {
     const context = shippedContext();
@@ -259,10 +224,10 @@ describe('a settle moves the phase of the stream', () => {
   }, CASE_TIMEOUT_MS);
 
   /**
-   * The claim of the batch holds the result of a build before the phase move, so its replay returns no `phaseMove`. The fallback
-   * `transition` then moves the stream to `review` through the dispatcher, with one new `workflow.transition` row.
+   * The claim of the batch holds the result of a build before the phase move, so its replay returns no `phaseMove`.
+   * The replay appends only the emission gate row, and the fold of the rows stays in `delegate`. No operator call moves the phase.
    */
-  it('SettleMovesThePhase_AReplayWithNoPhaseMove_ThenTransition_Moves', async () => {
+  it('SettleMovesThePhase_AReplayWithNoPhaseMove_LeavesThePhase', async () => {
     const context = shippedContext();
     const capsuleVersion = await walkToAPreparedBatch(context);
     commitAsAnEarlierBuild();
@@ -288,13 +253,7 @@ describe('a settle moves the phase of the stream', () => {
     expect(appended[0]?.correlationId).toBe(appended[0]?.operationId);
     expect(appended[0]?.idempotencyKey).toBe(`gate.executed:event-emissions:${appended[0]?.operationId}`);
     expect(after.filter((row) => row.type !== 'gate.executed')).toEqual(before.filter((row) => row.type !== 'gate.executed'));
-    const transitions = (await rowsOf('workflow.transition')).length;
-
-    const moved = await succeed('exarchos_workflow', { action: 'transition', target: 'review' }, context);
-
-    expect(TransitionView.parse(moved.data).phase).toBe('review');
-    expect(await rowsOf('workflow.transition')).toHaveLength(transitions + 1);
-    expect(documentOf().phase).toBe('review');
+    expect(foldWorkflowState(after).phase).toBe('delegate');
   }, CASE_TIMEOUT_MS);
 });
 
