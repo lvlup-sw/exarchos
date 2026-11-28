@@ -805,7 +805,10 @@ export async function handlePrepare(
   return replayBootstrap(ctx, stateDir, bootstrap, current, original);
 }
 
-/** Compile from the first stream read. An empty stream supplies only checked bootstrap facts. */
+/**
+ * Compile from the first stream read. An empty stream supplies only checked bootstrap facts.
+ * An empty stream with no bootstrap request refuses, because the typed-plan bootstrap is the only start of a workflow.
+ */
 async function prepareFromSnapshot(
   intent: CompileIntent | undefined,
   streamId: string,
@@ -816,7 +819,10 @@ async function prepareFromSnapshot(
   bootstrap?: BootstrapRequest,
 ): Promise<ToolResult> {
   if (events.length === 0 && bootstrap === undefined) {
-    return refused({ code: 'WORKFLOW_NOT_FOUND', message: `no workflow is recorded for '${streamId}'` });
+    return refused({
+      code: 'WORKFLOW_NOT_FOUND',
+      message: `no workflow is recorded for '${streamId}'. A new workflow starts only through prepare with an approved typed plan`,
+    });
   }
   const tail = events[events.length - 1]?.sequence ?? 0;
   const capsuleVersion = events.filter((event) => event.type === 'workflow.prepared').length + 1;

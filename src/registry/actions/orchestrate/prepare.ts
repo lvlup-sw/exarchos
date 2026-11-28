@@ -62,7 +62,7 @@ export const prepareActions: readonly BuiltinToolAction[] = [
     name: 'prepare',
     description:
       'Compile the work selected by the pinned compiler into one capsule and record workflow.prepared. ' +
-      'Bootstrap an empty stream with type, base, relative designRef and approved SHA-256. ' +
+      'A new workflow starts only as a bootstrap of an empty stream with type, base, relative designRef and approved SHA-256. ' +
       'Use compile intent for later typed preparation. Legacy plans allow no intent. ' +
       'Repeat a bootstrap request to recover its receipt or repair its document. ' +
       'Run without governance calls, then settle with capsuleVersion and batchId. ' +
