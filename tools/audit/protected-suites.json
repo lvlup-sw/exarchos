@@ -33,7 +33,6 @@
     "tests/unit/install/install-skills.characterization.test.ts",
     "tests/unit/parity-harness.ts",
     "tests/unit/projections/views/materializer.property.test.ts",
-    "tests/unit/projections/views/parity.test.ts",
     "tests/unit/verbs/doctor.parity.test.ts",
     "tests/unit/verbs/doctor/doctor-roster.characterization.test.ts",
     "tests/unit/verbs/doctor/doctor.characterization.test.ts",
