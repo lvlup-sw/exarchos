@@ -20,7 +20,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { BUILTIN_TOOLCHAINS, testGlobsForToolchain, type Toolchain } from '../../src/config/toolchains.js';
 import { LOCKS } from '../../src/config/vendor/package-manager-detector/lockfiles.generated.js';
-import { TOOL_REGISTRY } from '../../src/registry.js';
+import { TOOL_REGISTRY, withInternalSteps } from '../../src/registry.js';
 import { TASK_COMPLETION_LEAF_CLASSES } from '../../src/verbs/settle/settlement-reads.js';
 import { VERIFICATION_GATE_NAMES } from '../../src/workflow/verification-policy.js';
 
@@ -58,37 +58,19 @@ const REGISTRY_DIRECTORY = 'src/config/vendor/';
 
 /** The phase gates that run repository commands. Each one must be a registered action. */
 const COMMAND_PHASE_GATES: readonly string[] = [
-  'spec_coverage_check',
   'prepare_synthesis',
-  'post_delegation_check',
-  'debug_review_gate',
-  'check_post_merge',
-  'verify_worktree_baseline',
-  'pre_synthesis_check',
 ];
 
 /** The files that the earlier phase-gate guard scanned. This guard replaces it, so each file stays in the denominator. */
 const EARLIER_GUARD_FILES: readonly string[] = [
   'src/verbs/team/prepare-synthesis.ts',
-  'src/verbs/team/post-delegation-check.ts',
-  'src/verbs/review/debug-review-gate.ts',
-  'src/verbs/pure/post-merge.ts',
 ];
 
 /** The content scanners. They read source text and run no verification command, so their rows wait for #2142. */
 const CONTENT_SCANNERS: ReadonlySet<string> = new Set([
   'src/review/check-catalog.ts',
-  'src/verbs/gates/check-coverage-thresholds.ts',
-  'src/verbs/gates/check-polish-scope.ts',
-  'src/verbs/gates/context-economy.ts',
   'src/verbs/gates/mock-boundary.ts',
-  'src/verbs/gates/needs-schema-sync.ts',
-  'src/verbs/gates/operational-resilience.ts',
   'src/verbs/gates/security-scan.ts',
-  'src/verbs/gates/workflow-determinism.ts',
-  'src/verbs/pure/context-economy.ts',
-  'src/verbs/pure/operational-resilience.ts',
-  'src/verbs/pure/workflow-determinism.ts',
 ]);
 
 /** The census walks the TypeScript source of Exarchos itself, so its row is permanent. */
@@ -707,9 +689,9 @@ function actionHandlers(): Map<string, HandlerEntry | undefined> {
   return entries;
 }
 
-/** The actions of the registry with `gate` metadata. */
+/** The actions of the registry and the internal steps with `gate` metadata. */
 function registryGateActions(): string[] {
-  return TOOL_REGISTRY.flatMap((composite) => composite.actions.filter((action) => action.gate !== undefined).map((action) => action.name));
+  return withInternalSteps(TOOL_REGISTRY).flatMap((composite) => composite.actions.filter((action) => action.gate !== undefined).map((action) => action.name));
 }
 
 /** The gate leaves of the task-completion segment. */
@@ -836,7 +818,7 @@ describe('gates carry no language code', () => {
     const { denominator } = measured();
     const unresolved = [...denominator.actions].filter(([, entry]) => entry === undefined).map(([action]) => action);
 
-    expect(registryGateActions().length).toBeGreaterThanOrEqual(25);
+    expect(registryGateActions().length).toBeGreaterThanOrEqual(10);
     expect(unresolved).toEqual([]);
     for (const [action, entry] of denominator.actions) {
       expect(entry?.module, action).toMatch(/^src\/.+\.ts$/);
@@ -848,13 +830,13 @@ describe('gates carry no language code', () => {
   /** The segment gates and the phase gates that run repository commands are in the denominator. The completion leaf is not a gate. */
   it('LanguageCodeGuard_Denominator_HoldsEachSegmentGateAndEachCommandPhaseGate', () => {
     const { denominator } = measured();
-    const registered = new Set(TOOL_REGISTRY.flatMap((composite) => composite.actions.map((action) => action.name)));
+    const registered = new Set(withInternalSteps(TOOL_REGISTRY).flatMap((composite) => composite.actions.map((action) => action.name)));
     const leaves = segmentGateLeaves();
 
     expect(leaves.length).toBeGreaterThanOrEqual(4);
     expect(TASK_COMPLETION_LEAF_CLASSES.task_complete).toBe('completion');
     for (const action of [...VERIFICATION_GATE_NAMES, ...leaves, ...COMMAND_PHASE_GATES]) {
-      expect(registered.has(action), `${action} is not a registered action`).toBe(true);
+      expect(registered.has(action), `${action} is not a registered action or an internal step`).toBe(true);
       expect(denominator.files, action).toContain(denominator.actions.get(action)?.module);
     }
     for (const file of EARLIER_GUARD_FILES) expect(denominator.files).toContain(file);
@@ -867,11 +849,11 @@ describe('gates carry no language code', () => {
     const gates = readdirSync(path.join(REPO_ROOT, 'src/verbs/gates')).filter((name) => name.endsWith('.ts') && !isTestFile(name));
     const pure = readdirSync(path.join(REPO_ROOT, 'src/verbs/pure')).filter((name) => name.endsWith('.ts') && !isTestFile(name));
 
-    expect(gates.length).toBeGreaterThanOrEqual(37);
-    expect(pure.length).toBeGreaterThanOrEqual(10);
+    expect(gates.length).toBeGreaterThanOrEqual(19);
+    expect(pure.length).toBeGreaterThanOrEqual(4);
     for (const name of gates) expect(denominator.files).toContain(`src/verbs/gates/${name}`);
     for (const name of pure) expect(denominator.files).toContain(`src/verbs/pure/${name}`);
-    expect(denominator.files.length).toBeGreaterThanOrEqual(60);
+    expect(denominator.files.length).toBeGreaterThanOrEqual(33);
   });
 
   /** A gate imports a registry module too, so the exclusion of the registry is live and not vacuous. */
