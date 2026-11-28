@@ -2,7 +2,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
 import { expect, it } from 'vitest';
 import { collectCanonicalSkillSet } from '../../src/install/install-skills.js';
 import { prepareActions } from '../../src/registry/actions/orchestrate/prepare.js';
@@ -31,7 +30,7 @@ const AUTHORING_FILES = [
   'plan/references/worked-example.md',
 ];
 const DELEGATE = path.join(CONTENT, 'delivery/skills/delegate');
-const DELEGATE_RECIPES = ['SKILL.md', 'references/worked-example.md', 'references/workflow-steps.md'];
+const DELEGATE_RECIPES = ['SKILL.md', 'references/worked-example.md'];
 const registry = readLiveCallShapeInputs(ROOT).registry;
 const prepare = prepareActions.find((action) => action.name === 'prepare');
 const DESIGN_REF = 'docs/specs/2026-02-28-add-email-validation.md';
@@ -245,40 +244,21 @@ const digests = new Map([
   ['approvedCurrentFileSha256', sha256(editedBytes)],
 ]);
 
-/** Read only literal objects and the digest inputs of the recipe. */
-function literal(node: ts.Expression): unknown {
-  if (ts.isStringLiteral(node)) return node.text;
-  if (ts.isIdentifier(node) && digests.has(node.text)) return digests.get(node.text);
-  if (ts.isObjectLiteralExpression(node)) {
-    return Object.fromEntries(node.properties.map((property) => {
-      if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name)) {
-        throw new Error(`Expected a named recipe field: ${property.getText()}`);
-      }
-      return [property.name.text, literal(property.initializer)];
-    }));
-  }
-  throw new Error(`Expected literal recipe input: ${node.getText()}`);
+/** Replace each digest input of a recipe, written as a quoted placeholder, with its digest. */
+function withDigests(block: string): string {
+  let text = block;
+  for (const [name, digest] of digests) text = text.replaceAll(`"<${name}>"`, JSON.stringify(digest));
+  return text;
 }
 
+/** The prepare request files of a recipe: each JSON block with an `intent`, parsed by the registered prepare schema. */
 function recipes(relative: string) {
   if (prepare === undefined) throw new Error('Missing registered prepare schema.');
   const source = read(path.join(DELEGATE, relative));
-  const blocks = templateFences(source, '```', 'typescript').filter((block) => block.includes('action: "prepare"'));
+  const blocks = templateFences(source, '```', 'json').filter((block) => block.includes('"intent"'));
   expect(blocks).toHaveLength(2);
   return blocks.map((block) => {
-    const file = ts.createSourceFile(relative + '.ts', block, ts.ScriptTarget.Latest, true);
-    const [statement] = file.statements;
-    if (file.statements.length !== 1 || statement === undefined || !ts.isExpressionStatement(statement)
-      || !ts.isCallExpression(statement.expression) || statement.expression.expression.getText() !== 'exarchos_orchestrate') {
-      throw new Error(`Expected one prepare call in ${relative}`);
-    }
-    const [argument] = statement.expression.arguments;
-    if (argument === undefined || !ts.isObjectLiteralExpression(argument)) throw new Error('Expected a prepare object.');
-    const { action, ...input } = Object.fromEntries(argument.properties.map((property) => {
-      if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name)) throw new Error('Expected a prepare field.');
-      return [property.name.text, literal(property.initializer)];
-    }));
-    expect(action).toBe('prepare');
+    const input: unknown = JSON.parse(withDigests(block));
     const parsed = prepare.schema.parse(input);
     return { featureId: parsed.featureId, repoRoot: parsed.repoRoot, intent: PrepareIntentSchema.parse(parsed.intent) };
   });

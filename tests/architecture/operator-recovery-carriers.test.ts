@@ -176,7 +176,7 @@ const CARRIED: readonly CarriedRecovery[] = [
       path: 'rendered/skills/claude/delegate/SKILL.md',
       phrases: [
         '`CONCURRENCY_CONFLICT`: the reads that decide the verdict changed before each of three commits',
-        'Settle the same batch id again. The retry replays the segments that verified tasks',
+        'Settle the same `batchId` again.',
       ],
     },
   },
@@ -311,18 +311,6 @@ const CARRIED: readonly CarriedRecovery[] = [
     },
   },
   {
-    id: 'fix-on-a-new-branch',
-    notes: 'Recovery: when a fix on a new branch halts at the completion leaf',
-    carrier: {
-      kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/references/fix-mode.md',
-      phrases: [
-        '**A fix on a new branch halts.**',
-        "the earlier branch as `branch`, `repoRoot: 'auto'` and the `worktreePath` of the new tree",
-      ],
-    },
-  },
-  {
     id: 'completion-named-tree',
     notes: 'Recovery: when `task_complete` refuses with `other-tree`, `tree-unnamed` or `repo-root-missing`',
     carrier: {
@@ -434,6 +422,14 @@ const CARRIED: readonly CarriedRecovery[] = [
  * because a row joins it only when no shipped surface can carry the recovery.
  */
 const REGISTERED: readonly RegisteredRecovery[] = [
+  {
+    id: 'fix-on-a-new-branch',
+    notes: 'Recovery: when a fix on a new branch halts at the completion leaf',
+    owner: 'the registry cut of #2218, which makes check_static_analysis an internal step of settle',
+    reason:
+      'the delivery skills name no Exarchos call except prepare and settle, so no shipped skill names the check_static_analysis call. ' +
+      'The fix-mode reference carries the git recovery instead: move the fix commits onto the earlier branch of the task',
+  },
   {
     id: 'one-build-per-store',
     notes: 'Recovery: after you change the binary, restart every session',
@@ -705,7 +701,7 @@ describe('OperatorRecoveryCarriers — each recovery of the notes reaches a ship
     const shipped: Carrier = {
       kind: 'shipped-text',
       path: 'rendered/skills/claude/delegate/SKILL.md',
-      phrases: ['check_static_analysis'],
+      phrases: ['exarchos settle'],
     };
     expect(carrierProblems('seeded', shipped, world)).toEqual([]);
     expect(carrierProblems('seeded', { ...shipped, phrases: ['a phrase that no skill holds'] }, world)).toEqual([
