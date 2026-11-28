@@ -7,7 +7,7 @@
     "testFiles": 1408,
     "parsedFiles": 1364,
     "shellFiles": 44,
-    "cases": 15746,
+    "cases": 15750,
     "dynamicTitles": 324,
     "unparseableFiles": 0
   },
@@ -5500,6 +5500,16 @@
         {
           "suite": "the two-call feature workflow",
           "name": "TwoCallFeature_NeedsFixesThenRedFixCommit_StaysAtReview",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_ReviewOnlyInvariantViolated_NeedsFixes",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call feature workflow",
+          "name": "TwoCallFeature_DiffThatTurnsTheInvariantLeafOff_FailsClosed",
           "dynamic": false
         },
         {
@@ -62672,6 +62682,11 @@
         },
         {
           "suite": "the critic segment",
+          "name": "CriticSegment_APinnedIdThatTheCatalogLacks_FailsTheInvariantLeaf",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic segment",
           "name": "CriticSegment_AClaimThatIsNotApproved_FailsTheReviewLeaf",
           "dynamic": false
         }
@@ -91122,6 +91137,11 @@
         {
           "suite": "complete approved graph compilation",
           "name": "DefaultTypedCompiler_ActivatesCompleteApprovedGraph",
+          "dynamic": false
+        },
+        {
+          "suite": "complete approved graph compilation",
+          "name": "DefaultTypedCompiler_PinsTheCatalogOfTheCriticStep",
           "dynamic": false
         },
         {
