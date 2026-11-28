@@ -7,7 +7,7 @@
     "testFiles": 1349,
     "parsedFiles": 1305,
     "shellFiles": 44,
-    "cases": 15034,
+    "cases": 15029,
     "dynamicTitles": 313,
     "unparseableFiles": 0
   },
@@ -61252,31 +61252,6 @@
         {
           "suite": "extract-intent (DR-1 #1593)",
           "name": "ExtractIntent_PersistWithoutWorkflow_FailsSoft",
-          "dynamic": false
-        },
-        {
-          "suite": "readIntent (DR-1 task 006)",
-          "name": "ReadIntent_PersistedMeaningfulIntent_RoundTrips",
-          "dynamic": false
-        },
-        {
-          "suite": "readIntent (DR-1 task 006)",
-          "name": "ReadIntent_NoFeatureId_ReturnsUndefined",
-          "dynamic": false
-        },
-        {
-          "suite": "readIntent (DR-1 task 006)",
-          "name": "ReadIntent_NoEventStore_ReturnsUndefined",
-          "dynamic": false
-        },
-        {
-          "suite": "readIntent (DR-1 task 006)",
-          "name": "ReadIntent_NoPersistedIntent_ReturnsUndefined",
-          "dynamic": false
-        },
-        {
-          "suite": "readIntent (DR-1 task 006)",
-          "name": "ReadIntent_UnknownWorkflow_FailsSoftToUndefined",
           "dynamic": false
         }
       ]
