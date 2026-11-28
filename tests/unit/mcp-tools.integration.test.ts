@@ -95,8 +95,8 @@ describe('Describe_RetiredName_RefusesWithItsRow', () => {
 });
 
 describe('Task 8: View + Orchestrate Integration Tests', () => {
-  describe('View_Pipeline_MaterializesFromEvents', () => {
-    it('should return pipeline view reflecting workflow events', async () => {
+  describe('View_Inspect_ReflectsWorkflowEvents', () => {
+    it('should return the inspect read reflecting workflow events', async () => {
       const pipelineCtx = ctx();
       await seedWorkflow(pipelineCtx.eventStore, 'pipeline-test', {
         workflowType: 'feature',
@@ -107,14 +107,16 @@ describe('Task 8: View + Orchestrate Integration Tests', () => {
       });
 
       const viewResult = await handleView(
-        { action: 'pipeline' },
+        { action: 'inspect', featureId: 'pipeline-test' },
         ctx(),
       );
 
       expect(viewResult.success).toBe(true);
-      const viewData = viewResult.data as { workflows: Array<Record<string, unknown>>; total: number };
-      expect(viewData.total).toBeGreaterThanOrEqual(1);
-      expect(viewData.workflows.length).toBeGreaterThanOrEqual(1);
+      const viewData = viewResult.data as { workflowExists: boolean; eventCount: number; state?: { phase?: string }; artifacts?: Record<string, unknown> };
+      expect(viewData.workflowExists).toBe(true);
+      expect(viewData.eventCount).toBeGreaterThanOrEqual(1);
+      expect(viewData.state?.phase).toBe('plan');
+      expect(viewData.artifacts?.design).toBe('design.md');
     });
   });
 
@@ -134,21 +136,15 @@ describe('Task 9: Cross-Tool Integration Tests', () => {
       expect(events.length).toBeGreaterThanOrEqual(3);
       expect(events.filter((e) => e.type === 'task.assigned')).toHaveLength(2);
 
-      const taskView = await handleView(
-        { action: 'tasks', workflowId: 'consistency-feat' },
+      const inspected = await handleView(
+        { action: 'inspect', featureId: 'consistency-feat' },
         ctx(),
       );
-      expect(taskView.success).toBe(true);
-      const tasks = taskView.data as Array<Record<string, unknown>>;
-      expect(tasks.length).toBe(2);
-
-      const statusView = await handleView(
-        { action: 'workflow_status', workflowId: 'consistency-feat' },
-        ctx(),
-      );
-      expect(statusView.success).toBe(true);
-      const statusData = statusView.data as Record<string, unknown>;
-      expect(statusData).toBeDefined();
+      expect(inspected.success).toBe(true);
+      const data = inspected.data as { eventCount: number; state?: unknown; taskProgress?: { total: number } };
+      expect(data.taskProgress?.total).toBe(2);
+      expect(data.eventCount).toBe(events.length);
+      expect(data.state).toBeDefined();
     });
   });
 });

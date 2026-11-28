@@ -260,7 +260,7 @@ describe('createMcpServer', () => {
 
     const result = await dispatch(
       'exarchos_view',
-      { action: 'pipeline' },
+      { action: 'inspect', featureId: 'mcp-cold-feature' },
       readonlyCtx,
     );
 
@@ -403,8 +403,8 @@ describe('createMcpServer', () => {
   /**
    * The MCP handler converts the dispatch result with `toEnvelope`, checks the envelope against the
    * `outputSchema` of the action, and maps it with `toMcpResult`. The test takes the handler from a
-   * `registerTool` spy, so it needs no MCP transport. `pipeline` has a permissive output schema,
-   * so each well-formed envelope passes. The `finally` block restores the spy even when an assertion throws.
+   * `registerTool` spy, so it needs no MCP transport. The `inspect` read of a cold featureId gives
+   * a well-formed envelope that its output schema admits. The `finally` block restores the spy even when an assertion throws.
    */
   it('MCPHandler_DispatchResultMatchesPerActionSchema_PassesThrough', async () => {
     const { V2_MCP_SERVER_CLASS: McpServer } = await import('../../../../src/contract/sdk/seam.js');
@@ -417,7 +417,7 @@ describe('createMcpServer', () => {
       expect(viewCall).toBeDefined();
       const handler = viewCall![2] as (args: Record<string, unknown>) => Promise<unknown>;
 
-      const result = (await handler({ action: 'pipeline' })) as {
+      const result = (await handler({ action: 'inspect', featureId: 'mcp-cold-feature' })) as {
         content: { type: string; text: string }[];
         structuredContent: unknown;
         isError: boolean;
@@ -426,7 +426,7 @@ describe('createMcpServer', () => {
       expect(result.structuredContent).toBeDefined();
       expect(result.content[0].type).toBe('text');
       const action = TOOL_REGISTRY.find(t => t.name === 'exarchos_view')!.actions.find(
-        a => a.name === 'pipeline',
+        a => a.name === 'inspect',
       )!;
       const parsed = action.outputSchema.safeParse(result.structuredContent);
       expect(parsed.success).toBe(true);
@@ -518,7 +518,7 @@ describe('createMcpServer', () => {
     const call = spy.mock.calls.find(c => c[0] === 'exarchos_view');
     const handler = call![2] as (args: Record<string, unknown>) => Promise<unknown>;
 
-    const result = (await handler({ action: 'pipeline' })) as {
+    const result = (await handler({ action: 'inspect', featureId: 'mcp-cold-feature' })) as {
       content?: unknown;
       structuredContent?: unknown;
     };

@@ -264,11 +264,11 @@ describe('MCP Server Entry Point', () => {
     it('should route exarchos_view to handleView', async () => {
       await createServer('/tmp/test-state-dir');
       await toolRegistrations.get('exarchos_view')!.handler({
-        action: 'pipeline',
+        action: 'inspect', featureId: 'routed-feature',
       });
 
       expect(mockHandleView).toHaveBeenCalledWith(
-        { action: 'pipeline' },
+        { action: 'inspect', featureId: 'routed-feature' },
         expect.objectContaining({ stateDir: '/tmp/test-state-dir' }),
       );
     });

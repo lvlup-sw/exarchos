@@ -620,18 +620,18 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
 
   /**
    * A capped response of a typed-output action must pass its registered `outputSchema`, which is
-   * the contract that the MCP facade enforces. The `worktrees` view registers
-   * `withCappedShape(WorktreesOutputSchema)`. The stub returns 200 entries, which is more than the
+   * the contract that the MCP facade enforces. The `inspect` read registers
+   * `withCappedShape(InspectOutputSchema)`. The stub returns 200 recent events, which is more than the
    * default budget of 2,000 tokens.
    */
   it('dispatchEconomy_CappedTypedOutputSchemaAction_ConformsToRegisteredSchema', async () => {
     const restore = stubCompositeHandler('exarchos_view', async () => ({
       success: true,
-      data: { worktrees: bigArray(200) },
+      data: { featureId: 'capped-feature', workflowExists: true, recentEvents: bigArray(200), eventCount: 200 },
       next_actions: [],
     }));
     try {
-      const result = await dispatch('exarchos_view', { action: 'worktrees' }, ctx);
+      const result = await dispatch('exarchos_view', { action: 'inspect', featureId: 'capped-feature' }, ctx);
 
       expect(result.success).toBe(true);
       expect((result._meta as { truncated?: unknown }).truncated).toBe(true);
@@ -639,7 +639,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
       expect(typeof data.summary).toBe('string');
       expect(Array.isArray(data.firstPage)).toBe(true);
 
-      const action = findActionInRegistry('exarchos_view', 'worktrees');
+      const action = findActionInRegistry('exarchos_view', 'inspect');
       expect(action).toBeDefined();
       const envelope = toEnvelope(result);
       const parsed = action!.outputSchema.safeParse(envelope);
