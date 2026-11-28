@@ -38,10 +38,10 @@ import { TOOL_REGISTRY, type CompositeTool, type ToolAction } from '../../../../
  * The measured action denominator. The ratchet has two sides: coverage has no
  * missing action, and the covered count stays at or above this floor. Thus
  * deleted actions cannot make the sweep pass. The surface went from 126 to 108
- * actions with the first retired rows, and from 108 to 73 with the check rows.
- * Raise the floor when the surface grows. A lower floor needs a review.
+ * actions with the first retired rows, from 108 to 73 with the check rows, and from 73 to 48 with the
+ * coordination rows. Raise the floor when the surface grows. A lower floor needs a review.
  */
-const ACTION_COVERAGE_FLOOR = 73;
+const ACTION_COVERAGE_FLOOR = 48;
 
 /**
  * The floor for actions whose outcome comes from the composite handler when

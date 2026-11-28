@@ -346,7 +346,7 @@ describe('RetirementSafety_LiveDisposition (P07-05 exit-proof d)', () => {
     );
     expect((d?.productionReferences.length ?? 0)).toBeGreaterThan(0);
     expect(d?.productionReferences).toContain('workflow/state-machine.ts');
-    expect(d?.productionReferences).toContain('verbs/tasks/finalize-oneshot.ts');
+    expect(d?.productionReferences).not.toContain('verbs/tasks/finalize-oneshot.ts');
   });
 
   /** The importer is the transition handler, which drives the legacy executor. */
