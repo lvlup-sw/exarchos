@@ -109,7 +109,7 @@ Write the report with `references/report-template.md`. Include the counts of eac
 
 ### Step 7: Offer to file issues
 
-For the **Code Bug** and **Documentation Issue** findings, offer to file issues. Show each draft first: its title (`<type>: <summary>`), its body and its labels. File an issue only after the user confirms it. The coordinator files it through its harness, outside governance.
+For the **Code Bug** and **Documentation Issue** findings, offer to file issues. Show each draft first: its title (`<type>: <summary>`), its body and its labels. After the user confirms a draft, the coordinator files the issue through its harness, outside governance.
 
 ## Required Output Format
 
