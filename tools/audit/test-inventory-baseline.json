@@ -8,7 +8,7 @@
     "parsedFiles": 1364,
     "shellFiles": 44,
     "cases": 15759,
-    "dynamicTitles": 330,
+    "dynamicTitles": 332,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -39504,8 +39504,8 @@
           "dynamic": false
         },
         {
-          "suite": "live documentation holds no MCP tool example",
-          "name": "content/ holds no exarchos_* tool example",
+          "suite": "live documentation ↔ registered schema agreement (WFQ-011 drift guard)",
+          "name": "every exarchos_* example in content/ and commands/ validates clean",
           "dynamic": false
         },
         {
@@ -84238,7 +84238,12 @@
         },
         {
           "suite": "call-shape census",
-          "name": "CallShapeCensus_UnexpandedRunbookFetch_ReportsCallsOnOnlyOneSide",
+          "name": "CallShapeCensus_RunbookFetch_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "call-shape census",
+          "name": "CallShapeCensus_ExarchosCallInAnAuthoringSkill_IsRefused",
           "dynamic": false
         },
         {
@@ -84264,12 +84269,32 @@
         },
         {
           "suite": "static call-shape census",
-          "name": "CallShapeCensus_DelegationNormalPath_IsPrepareThenSettle",
+          "name": "CallShapeCensus_Workflows_AreTheBuiltIns",
           "dynamic": false
         },
         {
           "suite": "static call-shape census",
-          "name": "CallShapeCensus_NormalPaths_MatchAuthoringAndDeliveryCounts",
+          "name": "CallShapeCensus_NormalPath_IsPrepareThenSettle (%s)",
+          "dynamic": false
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "CallShapeCensus_Correction_IsThreeCalls (%s)",
+          "dynamic": false
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "<dynamic-case-2>",
+          "dynamic": true
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "CallShapeCensus_FeatureDecisionAndMaterialPaths_AreThreeAndFive",
           "dynamic": false
         },
         {
@@ -90247,17 +90272,17 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "the delegation call shape",
+          "suite": "the feature call shape",
           "name": "CallShape_APhaseNotMoved_IsRecoveredWithAnotherSettle",
           "dynamic": false
         },
         {
-          "suite": "the delegation call shape",
+          "suite": "the feature call shape",
           "name": "CallShape_TheNormalPath_IsTwoCallsWithNoPerTaskCall",
           "dynamic": false
         },
         {
-          "suite": "the delegation call shape",
+          "suite": "the feature call shape",
           "name": "CallShape_TheLandingAndTheCorrection_AddNoPerTaskExarchosCall",
           "dynamic": false
         }
