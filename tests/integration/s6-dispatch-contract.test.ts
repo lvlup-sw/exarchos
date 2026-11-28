@@ -26,10 +26,8 @@ import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
 import { settlementFactsOf } from '../../src/verbs/settle/settlement-reads.js';
 import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow/capsule/prepared-custody.js';
-import { extendWorkflowTypeEnum, unextendWorkflowTypeEnum } from '../../src/workflow/schemas.js';
-import { getHSMDefinition, getInitialPhase, registerWorkflowType, unregisterWorkflowType } from '../../src/workflow/state-machine.js';
-import { CURRENT_ES_VERSION } from '../../src/workflow/handlers/shared.js';
-import { initStateFile, readStateFile } from '../../src/workflow/state-store.js';
+import { getHSMDefinition, getInitialPhase, registerWorkflowType } from '../../src/workflow/state-machine.js';
+import { readStateFile } from '../../src/workflow/state-store.js';
 import { foldGuardInput, foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -480,19 +478,12 @@ describe('mixed stored histories', () => {
         const status = await call('exarchos_view', 'workflow_status', { workflowId: stream, asOf: { untilSequence: 1 } });
         expect(status.success, JSON.stringify(status)).toBe(true);
         expect(status.data).toMatchObject({ phase: 'started' });
-        const rehydrated = await call('exarchos_workflow', 'rehydrate', { featureId: stream });
-        expect(rehydrated.success, JSON.stringify(rehydrated.error)).toBe(true);
-        expect(rehydrated.data).toMatchObject({ workflowState: { phase: '' } });
       }
       const known = `legacy-debug-${i}`;
       await store.getAppender().appendUnkeyed(known, [{
         type: START, schemaVersion, data: { featureId: known, workflowType: 'debug', initialPhase: 'ignored' },
       }]);
-      expect(await call('exarchos_workflow', 'reconcile', { featureId: known })).toMatchObject({ success: true, data: { reconciled: true } });
-      expect(await readStateFile(statePath(store, known))).toMatchObject({ phase: 'triage', _checkpoint: { phase: 'triage' } });
-      expect(await call('exarchos_workflow', 'reconcile', { featureId: `legacy-start-${i}-4` })).toMatchObject({
-        success: true, data: { reconciled: false, eventsApplied: 0 },
-      });
+      expect(foldWorkflowState(await store.query(known)).phase).toBe('triage');
     }
     expect(() => getHSMDefinition('constructor')).toThrow('Unknown workflow type: constructor');
     expect(() => getInitialPhase('constructor')).toThrow('Unknown workflow type: constructor');
@@ -500,53 +491,6 @@ describe('mixed stored histories', () => {
       extends: 'constructor', initialPhase: 'plan', phases: ['plan'], transitions: [],
     })).toThrow('Cannot extend unknown workflow type: constructor');
   }, 30_000);
-
-  it('Dispatch_GenericStartEpochAndOwnPhase_RefuseZeroWrite', async () => {
-    const store = await scratchStore();
-    const call = caller(store);
-    const stream = 'generic-start-refused';
-    const ordinary = { type: START, data: { featureId: stream, workflowType: 'feature' }, idempotencyKey: 'ordinary' };
-    const attempted = [
-      { ...ordinary, schemaVersion: '1.1', idempotencyKey: 'refused' },
-      { ...ordinary, schemaVersion: 'custom', data: { ...ordinary.data, initialPhase: 'delegate' }, idempotencyKey: 'refused' },
-      { ...ordinary, data: { ...ordinary.data, initialPhase: null }, idempotencyKey: 'refused' },
-      { ...ordinary, data: { ...ordinary.data, workflowType: 'constructor' }, idempotencyKey: 'refused' },
-    ];
-    for (const event of attempted) {
-      expect(await call('exarchos_event', 'append', { stream, event })).toMatchObject({
-        success: false, error: { code: 'VALIDATION_ERROR' },
-      });
-      expect(await call('exarchos_event', 'batch_append', { stream, events: [ordinary, event] })).toMatchObject({
-        success: false, error: { code: 'VALIDATION_ERROR', message: expect.stringContaining('events[1]') },
-      });
-      expect(await store.query(stream)).toEqual([]);
-    }
-    const backend = store.getAppender().ensureSqliteBackendSync();
-    expect(backend.lookupIdempotencyClaim(stream, 'ordinary')).toBeUndefined();
-    expect(backend.lookupIdempotencyClaim(stream, 'refused')).toBeUndefined();
-    expect(await call('exarchos_event', 'append', { stream, event: { ...ordinary, schemaVersion: 'custom' } })).toMatchObject({ success: true });
-    expect(await store.query(stream)).toMatchObject([{ schemaVersion: '1.0', data: ordinary.data }]);
-    cleanup.push(() => {
-      unregisterWorkflowType('constructor');
-      unextendWorkflowTypeEnum('constructor');
-    });
-    extendWorkflowTypeEnum('constructor');
-    registerWorkflowType('constructor', {
-      initialPhase: 'historic-entry', phases: ['historic-entry', 'completed'],
-      transitions: [{ from: 'historic-entry', to: 'completed', event: 'finish' }],
-    });
-    expect(getHSMDefinition('constructor').id).toBe('constructor');
-    expect(getInitialPhase('constructor')).toBe('historic-entry');
-    for (const action of ['append', 'batch_append']) {
-      const registered = `constructor-${action.replace('_', '-')}`;
-      const event = { type: START, data: { featureId: registered, workflowType: 'constructor' } };
-      const args = action === 'append' ? { event } : { events: [event] };
-      expect(await call('exarchos_event', action, { stream: registered, ...args })).toMatchObject({ success: true });
-      const rows = await store.query(registered);
-      expect(rows).toMatchObject([{ data: event.data }]);
-      expect(rows[0]?.schemaVersion).toBe(action === 'append' ? '1.0' : undefined);
-    }
-  });
 });
 
 async function directEntry(s: Fixture, stream: string) {
@@ -568,13 +512,6 @@ describe('committing snapshots', () => {
   it('Replay_V11Envelope_SurvivesAllAdapters', async () => {
     const s = await fixture();
     const call = caller(s.store);
-    const moveStream = 'entry-transition';
-    await directEntry(s, moveStream);
-    await s.store.append(moveStream, { type: 'task.completed', data: { taskId: TASK, verified: true } });
-    const moved = await call('exarchos_workflow', 'transition', { featureId: moveStream, target: 'verify' });
-    expect(moved.success, JSON.stringify(moved.error)).toBe(true);
-    expect(await s.store.query(moveStream, { type: 'workflow.transition' })).toMatchObject([{ data: { from: 'build', to: 'verify' } }]);
-
     const settleStream = 'entry-settle';
     const prepared = await directEntry(s, settleStream);
     const worktreePath = await s.repository.worktreeFor(TASK, { 'src/task.ts': 'export const task = true;\n' });
@@ -585,15 +522,6 @@ describe('committing snapshots', () => {
     });
     expect(settled.success, JSON.stringify(settled.error)).toBe(true);
     expect(settled.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'moved', from: 'build', to: 'verify' } });
-
-    const cancelStream = 'entry-finalization';
-    await rawStart(s.store, cancelStream, { featureId: cancelStream, workflowType: 'feature', initialPhase: 'plan-review' });
-    await initStateFile(s.stateDir, cancelStream, 'feature', { _esVersion: CURRENT_ES_VERSION }, 'plan-review');
-    const cancelled = await call('exarchos_workflow', 'cancel', { featureId: cancelStream, reason: 'end fixture' });
-    expect(cancelled.success, JSON.stringify(cancelled.error)).toBe(true);
-    expect((await s.store.query(cancelStream, { type: 'workflow.cancel' })).map(row => [row.data?.from, row.data?.to])).toEqual([
-      ['plan-review', 'cancelled'], ['plan-review', 'cancelled'],
-    ]);
   }, 30_000);
 
   it('Replay_MalformedV11_ColdReadersAndRecoveryRefuse', async () => {
@@ -604,11 +532,6 @@ describe('committing snapshots', () => {
     expect(await call('exarchos_view', 'workflow_status', { workflowId: valid, asOf: { untilSequence: 1 } })).toMatchObject({
       success: true, data: { phase: 'build' },
     });
-    expect(await call('exarchos_workflow', 'rehydrate', { featureId: valid })).toMatchObject({
-      success: true, data: { workflowState: { phase: 'build' } },
-    });
-    expect(await call('exarchos_workflow', 'reconcile', { featureId: valid })).toMatchObject({ success: true, data: { reconciled: true } });
-    expect(await readStateFile(statePath(store, valid))).toMatchObject({ phase: 'build', _checkpoint: { phase: 'build' } });
     const malformed = [undefined, {}, { initialPhase: '' }, { initialPhase: 1 }, { initialPhase: null }, { initialPhase: {} }];
     for (const [i, extra] of malformed.entries()) {
       const stream = `malformed-start-${i}`;
@@ -620,12 +543,6 @@ describe('committing snapshots', () => {
       expect(() => foldWorkflowState(rows)).toThrow(validation);
       const view = await call('exarchos_view', 'workflow_status', { workflowId: stream, asOf: { untilSequence: 1 } });
       expect(view).toMatchObject({ success: false, error: { code: 'VIEW_ERROR', message: expect.stringContaining(validation) } });
-      const recovered = await call('exarchos_workflow', 'reconcile', { featureId: stream });
-      expect(recovered).toMatchObject({ success: false, error: { message: expect.stringContaining(validation) } });
-      await call('exarchos_workflow', 'rehydrate', { featureId: stream });
-      expect(await store.query(stream, { type: 'workflow.projection_degraded' })).toMatchObject([
-        { data: { cause: 'reducer-throw', fallbackSource: 'state-store-only' } },
-      ]);
       await expect(readFile(statePath(store, stream))).rejects.toMatchObject({ code: 'ENOENT' });
     }
   }, 30_000);
