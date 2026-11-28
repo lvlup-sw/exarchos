@@ -112,6 +112,8 @@ export interface IntentModel {
   readonly boundary: { readonly label: string; readonly cite: Cite };
   readonly normal: readonly Step[];
   readonly authoringOnly?: true;
+  /** The normal path makes no Exarchos work call. The source can still name an Exarchos call on an exception, a condition or an exclusion. */
+  readonly harnessOnly?: true;
   readonly exceptions: readonly ExceptionModel[];
   /** Calls prescribed only under a condition that is on neither path, such as a fallback. */
   readonly conditional: readonly Step[];
@@ -581,6 +583,10 @@ export function buildCallShapeCensus(
       if (sourceSites.some((site) => site.status !== 'harness') || normalCalls.some((call) => call.role !== 'native')
         || intent.exceptions.length > 0 || intent.conditional.length > 0) {
         fail(`AUTHORING_EXARCHOS_CALL ${intent.id}: authoring must use only harness calls`);
+      }
+    } else if (intent.harnessOnly) {
+      if (normalCounts.exarchos.atUnit !== 0) {
+        fail(`HARNESS_ONLY_EXARCHOS_CALL ${intent.id}: a harness-only intent makes an Exarchos work call on its normal path`);
       }
     } else if (normalCounts.exarchos.atUnit === 0) {
       fail(
