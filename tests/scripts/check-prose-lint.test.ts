@@ -1,10 +1,8 @@
 /**
  * Tests for the CLI contract of the prose-lint gate.
  *
- * The gate keeps the prose of the rehydration template free of the AI-writing
- * patterns that the `humanize` skill catalogs. Agents that hydrate from the
- * template copy its style.
- * `tests/unit/projections/rehydration/prose-lint.test.ts` covers the pattern set.
+ * The gate checks the authored workflow rehydrate skill for AI-writing patterns.
+ * `tests/scripts/audit/prose-lint.test.ts` covers the pattern set.
  */
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -21,9 +19,8 @@ const SCRIPT = path.join(REPO_ROOT, 'tools', 'audit', 'gates', 'check-prose-lint
 const ROOT_PACKAGE_JSON = path.join(REPO_ROOT, 'package.json');
 
 /**
- * Spawns the check script. With no arguments the script lints the live template.
- * `--template-source <path>` lints that file, so a test can seed patterns and
- * leave the real template unchanged.
+ * Spawns the check script. With no arguments it lints the workflow rehydrate skill.
+ * `--template-source <path>` lints the file that a test supplies.
  * The script runs `tsx`, so the child inherits the full environment.
  */
 async function runCheck(extraArgs: string[] = []): Promise<{
@@ -47,8 +44,8 @@ describe('check-prose-lint CLI (T049, DR-13)', () => {
     expect(existsSync(SCRIPT)).toBe(true);
   });
 
-  /** A non-zero exit means that the template drifted, or that the wrapper is wired incorrectly. */
-  it('Validate_CleanTemplate_ExitsZero', async () => {
+  /** A non-zero exit means that the skill has a violation or the wrapper failed. */
+  it('Validate_CleanWorkflowSkill_ExitsZero', async () => {
     const { status, stdout, stderr } = await runCheck();
     expect(status, `stderr: ${stderr}\nstdout: ${stdout}`).toBe(0);
   });

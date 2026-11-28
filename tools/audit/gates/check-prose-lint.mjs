@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
- * CI gate: keeps the prose of the rehydration template free of the AI-writing
- * patterns of the `humanize` skill. Agents that hydrate from the template copy its style.
+ * CI gate for the authored workflow rehydrate skill.
  *
- * The pattern catalog and scanner are in `src/projections/rehydration/prose-lint.ts`.
- * This wrapper runs the co-located `prose-lint-cli.ts` with `tsx`, so the gate needs
- * no prior build. `--template-source <path>` lints that file instead of the template.
+ * The pattern catalog and scanner are in `prose-lint.ts`.
+ * This wrapper runs `prose-lint-cli.ts` with `tsx`, so it needs no prior build.
+ * `--template-source <path>` lints that file in place of the skill.
  *
  * Exit 0 when clean, 1 on violations (rows on stderr), and 2 on a usage or environment error.
  */
@@ -17,13 +16,7 @@ import process from 'node:process';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '..', '..', '..');
-const CLI_ENTRY = path.join(
-  REPO_ROOT,
-  'src',
-  'projections',
-  'rehydration',
-  'prose-lint-cli.ts',
-);
+const CLI_ENTRY = path.join(SCRIPT_DIR, 'prose-lint', 'prose-lint-cli.ts');
 
 /**
  * Returns `{ command, args }` for `spawnSync`. It runs `tsx/dist/cli.mjs` with
@@ -90,7 +83,7 @@ function printHelp() {
       '',
       'Flags:',
       '  --template-source <path>  Lint the file at <path> instead of the',
-      '                            live rehydration template. Used by tests.',
+      '                            authored workflow rehydrate skill.',
       '  --help                    Show this help message.',
       '',
       'Exit codes: 0 clean, 1 violations, 2 usage/env error.',

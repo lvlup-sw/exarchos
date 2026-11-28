@@ -1,8 +1,6 @@
 /**
- * Prose lint for the rehydration document template.
- *
- * It scans the template prose for AI-writing patterns from the `humanize` skill, so that agents do not learn to copy them.
- * It checks a small, high-signal subset of those patterns. Ambiguous patterns, for example title case, are out of scope.
+ * Checks the workflow rehydrate skill for AI-writing patterns from the `humanize` skill.
+ * The skill supplies the guidance that agents read when they restore workflow context.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -117,54 +115,14 @@ export function lintProse(text: string): Violation[] {
   return violations;
 }
 
-function readSibling(relativeUrl: string): string {
-  const fileUrl = new URL(relativeUrl, import.meta.url);
-  return readFileSync(fileURLToPath(fileUrl), 'utf8');
-}
+/** The authored skill that supplies the workflow context recovery guidance. */
+export const WORKFLOW_SKILL_SOURCE = fileURLToPath(
+  new URL('../../../../content/continuity/skills/rehydrate/SKILL.md', import.meta.url),
+);
 
-/**
- * Returns each single- or double-quoted string after `compactGuidance:` in `source`.
- * It decodes the escapes for quotes, newline and backslash, and does not evaluate the string as JS.
- */
-function extractCompactGuidanceStrings(source: string): string[] {
-  const out: string[] = [];
-  const rx = /compactGuidance:\s*(['"])((?:\\.|(?!\1)[\s\S])*?)\1/gu;
-  let match: RegExpExecArray | null;
-  while ((match = rx.exec(source)) !== null) {
-    const raw = match[2] ?? '';
-    const unescaped = raw
-      .replace(/\\'/gu, "'")
-      .replace(/\\"/gu, '"')
-      .replace(/\\n/gu, '\n')
-      .replace(/\\\\/gu, '\\');
-    out.push(unescaped);
-  }
-  return out;
-}
-
-/** Returns the body of each JSDoc block in `source`, joined by newlines. */
-function extractDocComments(source: string): string {
-  const out: string[] = [];
-  const rx = /\/\*\*([\s\S]*?)\*\//gu;
-  let m: RegExpExecArray | null;
-  while ((m = rx.exec(source)) !== null) {
-    out.push(m[1] ?? '');
-  }
-  return out.join('\n');
-}
-
-/**
- * Lints the template prose: the doc comments of `schema.ts` and the `compactGuidance` string literals of `workflow/playbooks.ts`.
- * The literals become `phasePlaybook.compactGuidance` in the rehydration document.
- * It reads both files as text, so it does not load the playbook registry.
- */
-export function lintTemplate(): Violation[] {
-  const schemaSrc = readSibling('./schema.ts');
-  const playbooksSrc = readSibling('../../workflow/playbooks.ts');
-
-  const guidanceStrings = extractCompactGuidanceStrings(playbooksSrc);
-  const schemaDocs = extractDocComments(schemaSrc);
-
-  const combined = [schemaDocs, ...guidanceStrings].join('\n\n');
-  return lintProse(combined);
+/** Lints the authored skill, including the examples that the agent receives. */
+export function lintWorkflowSkill(): Violation[] {
+  const text = readFileSync(WORKFLOW_SKILL_SOURCE, 'utf8');
+  if (text.trim().length === 0) throw new Error('The workflow rehydrate skill is empty.');
+  return lintProse(text);
 }

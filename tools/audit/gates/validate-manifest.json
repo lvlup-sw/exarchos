@@ -36,13 +36,13 @@
       "id": "prefix-fingerprint",
       "command": "node",
       "args": ["tools/audit/gates/check-prefix-fingerprint.mjs"],
-      "why": "DR-12 rehydration prefix fingerprint — the assembled prefix may not drift silently."
+      "why": "DR-12 pins the shared MCP response envelope and workflow tool description."
     },
     {
       "id": "prose-lint",
       "command": "node",
       "args": ["tools/audit/gates/check-prose-lint.mjs"],
-      "why": "DR-13 rehydration prose lint — slop may not re-enter the assembled context."
+      "why": "DR-13 checks the authored workflow rehydrate skill for AI-writing patterns."
     },
     {
       "id": "event-store-composition-root",

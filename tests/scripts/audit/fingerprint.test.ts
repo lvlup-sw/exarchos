@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computePrefixFingerprint, loadPrefixFingerprint } from '../../../../src/projections/rehydration/fingerprint.js';
+import { computePrefixFingerprint, loadPrefixFingerprint } from '../../../tools/audit/gates/prefix-fingerprint/fingerprint.js';
 
 describe('prefix-fingerprint', () => {
   it('PrefixFingerprint_FileExists_ReturnsHash', () => {
@@ -18,7 +18,7 @@ describe('prefix-fingerprint', () => {
   });
 
   /** The input overrides change one input each, so the real schema and registry stay untouched. */
-  it('PrefixFingerprint_TemplateEdit_Diverges', () => {
+  it('PrefixFingerprint_SchemaOrDescriptionEdit_Diverges', () => {
     const baseline = computePrefixFingerprint();
     const mutated = computePrefixFingerprint({
       schemaJson: '{"mutated":true}',

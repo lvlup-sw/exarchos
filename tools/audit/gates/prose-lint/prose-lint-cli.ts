@@ -1,15 +1,15 @@
 /**
- * The CLI entrypoint for the rehydration prose lint. `tools/audit/gates/check-prose-lint.mjs` runs it
+ * The CLI entrypoint for the workflow skill prose lint. `tools/audit/gates/check-prose-lint.mjs` runs it
  * under `tsx`, because that wrapper cannot import TypeScript. The pattern catalog stays in `prose-lint.ts`.
  *
- * With no flag, it lints the live template with `lintTemplate()`. With `--template-source <path>`, it runs
- * `lintProse()` over that file, so the wrapper tests can seed patterns and not change the real template.
+ * With no flag, it lints the authored workflow rehydrate skill. With `--template-source <path>`, it runs
+ * the same checks over the supplied file.
  *
  * On clean input it prints nothing and exits 0. On violations it writes a tab-separated table to stderr
  * and exits 1. On a usage or read error it exits 2.
  */
 import { readFileSync } from 'node:fs';
-import { lintProse, lintTemplate, type Violation } from './prose-lint.js';
+import { lintProse, lintWorkflowSkill, WORKFLOW_SKILL_SOURCE, type Violation } from './prose-lint.js';
 
 interface ParsedArgs {
   readonly templateSource: string | null;
@@ -59,20 +59,16 @@ function main(): void {
   const { templateSource } = parseArgs(process.argv.slice(2));
 
   let violations: Violation[];
-  if (templateSource === null) {
-    violations = lintTemplate();
-  } else {
-    let text: string;
-    try {
-      text = readFileSync(templateSource, 'utf8');
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      process.stderr.write(
-        `prose-lint-cli: cannot read template source ${templateSource}: ${message}\n`,
-      );
-      process.exit(2);
-    }
-    violations = lintProse(text);
+  try {
+    violations = templateSource === null
+      ? lintWorkflowSkill()
+      : lintProse(readFileSync(templateSource, 'utf8'));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(
+      `prose-lint-cli: cannot lint ${templateSource ?? WORKFLOW_SKILL_SOURCE}: ${message}\n`,
+    );
+    process.exit(2);
   }
 
   if (violations.length === 0) {

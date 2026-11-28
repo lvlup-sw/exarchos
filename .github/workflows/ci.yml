@@ -628,7 +628,7 @@ jobs:
       # `tsx` over the product TypeScript source, so the job installs the package
       # dependencies (step below).
       #
-      # Rehydration prefix and prose gates. They run on this UNFILTERED host, so they
+      # MCP envelope fingerprint and workflow skill prose gates. They run on this UNFILTERED host, so they
       # fire on every PR. Each runs `tsx` on the TypeScript source (fingerprint-cli.ts,
       # prose-lint-cli.ts), so the install comes first. The install stays near the end
       # of the job, so the fast install-free structural gates run first.
@@ -757,10 +757,10 @@ jobs:
         with:
           bun-version-file: .bun-version
 
-      - name: Prefix-fingerprint gate — rehydration stable-prefix drift (DR-12)
+      - name: Prefix-fingerprint gate for the MCP envelope and tool description (DR-12)
         run: node tools/audit/gates/check-prefix-fingerprint.mjs
 
-      - name: Prose-lint gate — rehydration prose slop (DR-13)
+      - name: Prose-lint gate for the workflow rehydrate skill (DR-13)
         run: node tools/audit/gates/check-prose-lint.mjs
 
       # Primary-owner population census (#1854 K2). `--check` re-derives the
