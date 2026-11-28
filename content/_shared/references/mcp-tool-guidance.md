@@ -34,6 +34,6 @@ Add `--json` to get the full result envelope. The exit code is `0` for success, 
 
 > Additional tool guidance (Serena, GitHub MCP, Context7) comes from optional companions. Install: `npx create-exarchos`
 
-## Read the schema before you guess
+## Read the help before you guess
 
-`exarchos prepare --help` and `exarchos settle --help` list every flag with its description. `exarchos schema` lists the schema of each action. `--input` is a help-only option: `exarchos schema` does not list it, because it is not a field of the request. Read them before you guess a request shape. One read costs fewer tokens than a failed call and a retry.
+`exarchos prepare --help` and `exarchos settle --help` list every flag with its description, `--input` too. Read them before you guess a request shape. One read costs fewer tokens than a failed call and a retry.
