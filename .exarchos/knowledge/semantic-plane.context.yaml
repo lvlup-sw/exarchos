@@ -17,7 +17,7 @@
 packet:
   id: exarchos-semantic-plane
   version: 2
-  as_of: 2026-11-27
+  as_of: 2026-11-28
   main_at: d5064c3a
   owner_issue: 1875            # the decision record and build-order log
   roadmap_issue: 1599
@@ -1070,6 +1070,23 @@ decisions:
       The facts that the judged stages set (implementation.complete, validation.testsPass, validation.docsUpdated, artifacts.sources, artifacts.report) can still be written by a state.patched row, unlike synthesis.boundaryReached. Route B of drift row completion-gate-row stays with slice 7 and S11, which retire the generic writers.
       finalize_oneshot stays registered until slice 6, and its guard facts now come from settle: under the policy never, an accepted single-agent stage moves implementing to completed. An in-flight compiler 8, 8-vcs or 9 debug, refactor or oneshot workflow at synthesize reaches completed only through the universal cleanup edge after this slice.
     status: "Built on twoverb/s2-builtins-compile."
+
+  - date: "2026-11-28"
+    source: "#1927 S9 review fixes, twoverb/s2-builtins-compile (lead recommendation, 2026-11-28, pending Reed's review)"
+    decision: >-
+      A compiler 10 capsule that starts at a document stage holds only document stages. Such a capsule has no task and pins no integration ref, so a verify, critic or boundary stage after it can never be judged. Prepare refuses that phase (PHASE_NOT_PREPARABLE), and the reference pass refuses such a list. The only built-in phase that hits the rule is overhaul-update-docs. The recovery after an overhaul settle that fails its document claim is a second settle of the first capsule with the document claim and the critic claim at the new tip, which reaches completed.
+      The compiler 10 stage path ends at a terminal step or before a later step that is no stage, as the compiler 9 locator ends. Only a first step that is no stage, an exit that no rule selects or a repeated step gives no path. A settle walk moves from the last stage onto a terminal step or onto such a step, so a typed prepare of a user definition whose stage exits to a step that is no stage still compiles.
+      A document claim is tied to the workflow. When the capsule pins an integration ref, its tip must contain the claimed head. When the capsule has tasks, each claimed path must differ from the blob at the task base commit. This supersedes the 2026-11-27 known sentence that the claim does not check the integration ref.
+      The single-agent, verify and document stages are judged only for a batch that moves the phase, or for a corrective batch whose only unresolved entries are stages (the rule of the phase decision). A rejected, held or task-corrective batch records no judged stage, so the workflow-state fold sets no stage fact from it.
+    rationale: "C1 (local facts only): a stage that settle cannot judge locally must not be compiled, and a document fact must come from a commit that the local boundary covers. The S3 rule that any registered definition compiles stays true for typed bootstraps."
+    status: "Built on twoverb/s2-builtins-compile."
+
+  - date: "2026-11-28"
+    source: "#1927 S9 build, twoverb/s2-builtins-compile (lead recommendation, 2026-11-27, pending Reed's review; separate decision for the PR body)"
+    decision: >-
+      The warning-only oneshot default of the ladder gates (WORKFLOW_DEFAULT_SEVERITY) is removed for every caller, not only for prepare. Oneshot ladder gates are blocking unless the project config sets a gate or dimension severity. The resolver table stays empty until the check actions retire in slice 5.
+    rationale: "A oneshot task completes only through settle, which requires a passing static-analysis record, so the warning default made prepare refuse every oneshot (SCOPE_UNRESOLVED). This meets the #1927 bullet that prepare refuses no built-in workflow type. Narrowing the change to prepare leaves prepare and settle on two severity rules for one gate."
+    status: "Built on twoverb/s2-builtins-compile. Reed decides at the PR whether the change stays global."
 
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
