@@ -97,7 +97,7 @@ describe('type-test coverage', () => {
         extensions: ['.type-test.ts'],
         exclude: (file) => !TYPE_TEST_ROOTS.some((root) => file.startsWith(`${root}/`)),
       });
-      expect(tracked).toEqual(expect.arrayContaining(REQUIRED_TYPE_TESTS));
+      expect(tracked).toEqual(expect.arrayContaining([...REQUIRED_TYPE_TESTS]));
       const trackedAbsolute = new Set(tracked.map((file) => resolve(REPO_ROOT, file)));
       expect(typeTests.filter((file) => trackedAbsolute.has(file)).sort()).toEqual([...trackedAbsolute].sort());
 
