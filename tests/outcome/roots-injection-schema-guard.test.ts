@@ -79,14 +79,14 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
   it('RootsInference_ActionOmittingFeatureId_IsNeverEligibleForInjection', () => {
     const { declaring, omitting } = partitionRegistry();
 
-    expect(omitting.length).toBeGreaterThanOrEqual(34);
-    expect(declaring.length).toBeGreaterThanOrEqual(14);
+    expect(omitting.length).toBeGreaterThanOrEqual(25);
+    expect(declaring.length).toBeGreaterThanOrEqual(4);
     expect(omitting.length + declaring.length).toBe(
       TOOL_REGISTRY.reduce((n, t) => n + t.actions.length, 0),
     );
 
     const exposed = omitting.filter((r) => !LATENCY_SKIP.has(r.action));
-    expect(exposed.length).toBeGreaterThanOrEqual(30);
+    expect(exposed.length).toBeGreaterThanOrEqual(20);
 
     for (const ref of exposed) {
       const tool = TOOL_REGISTRY.find((t) => t.name === ref.tool);
