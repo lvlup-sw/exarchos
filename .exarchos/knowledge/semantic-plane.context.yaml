@@ -1147,6 +1147,19 @@ decisions:
     rationale: "#2218: checks keep their logic and lose their command. Only checks that settle or prepare run keep a runner. One code reuses the #1928 table and refusal path, so the stack adds no second mechanism. C1 (two verbs) and C5 (protocol actions leave)."
     status: "Recorded on twoverb/s5-checks-internal."
 
+  - date: "2026-11-28"
+    source: "#2218 checks part build, twoverb/s5-checks-internal (lead recommendation, 2026-11-27, pending Reed's review)"
+    decision: >-
+      The check rows become internal steps of settle and prepare. exarchos_orchestrate goes from 66 to 31 registered actions, and the registry from 108 to 73. The 35 retired rows carry ACTION_RETIRED and a successor (8 'settle internal step', 6 'prepare plan check', 21 'skill text'). The CLI, MCP and describe refuse each row with its message before any claim, configuration read, event append or process start.
+      src/registry/internal-steps.ts holds the eight step contracts. The segment compiler (findStepOrAction), the delegated evidence kinds and plane capabilities of prepare, the severity wrapper, isBlockingGate and the runbook handler read it. The emitter closure audit, the emission edges of the boot weld, the reachability emissions, the delivery closure, the gate ownership census and the primary owner measurer read the registry with the steps added (withInternalSteps), so every declared append keeps its owner. The meta-model, the runtime authority audit, the action contract closure and the ActionId flattening of the authority collector stay on the registry, because the table is not part of the compiled contract.
+      The markdown plan-gate handlers are deleted (#1657, #1999), with 33 handler modules, the quality-evaluation and plan-closeout runbooks and 60 subject-only test files. bootstrap-plan.ts keeps the typed evaluators. dispatch.classified is annotated retired, and the governance promotion of team.task.planned retires with the delegation saga verifier.
+    known: >-
+      The composite router still reaches an internal step for an in-process caller of handleOrchestrate. Dispatch refuses the name, because it validates against the registry, and the adapters refuse it first. Fourteen suites that prove gate admission through dispatch mock the registry module with tests/helpers/internal-step-registry.ts.
+      check-event-emissions.ts stays, because the telemetry middleware reads its hints. extractFiles and extractDependencies move into parse-task-stamps.ts for prepare_delegation, which retires in slice 6.
+      Pre-existing on twoverb/s4-skills-protocol-guard and not changed here: the delivery closure obligation invariant-conformance-audit-prompt fails, because the review skill no longer names auditPrompt; check-type-debt reports workflow-state-projection.ts over budget (4 of 3); pinned-plan-races expects compiler 8-vcs where a fresh prepare compiles 10.
+      The contract authority lock (action-id-registry), the CLI surface, the proof fixtures, the reachability graph, the tools-list golden, the registered-actions, verb registration, primary owner, language-code, type-debt, guard-liveness, reference, protected-suite, packaged-proof and call-shape baselines and the test inventory moved, each in its own commit, pending Reed's re-approval at the PR.
+    status: "Built on twoverb/s5-checks-internal."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
@@ -1511,6 +1524,8 @@ issue_map:
   first_adapter: "1912 (closed, complete)"
   executor: "1857 (closed; engine is settle's core)"
   workflow_scoped_capsule: 1927
+  two_verb_surface: "2218 (the two-verb cut, slices 5 to 9 of the stack). The checks part is built on twoverb/s5-checks-internal: 35 rows retire with ACTION_RETIRED, eight become settle internal steps (src/registry/internal-steps.ts), six become prepare plan checks and 21 retire to skill text. The coordination, helper, workflow and event rows follow in slices 6 to 9."
+  plan_gate_parsers: "1657 and 1999 (closed; lines of #1927). Slice 5 of the two-verb stack deletes the markdown plan-gate handlers (plan-coverage, spec-coverage-check, provenance-chain, generate-traceability, check-exploration-depth, task-decomposition). Prepare keeps the typed plan checks of bootstrap-plan.ts."
   vcs_demotion: 1928                   # widened 2026-10-01 to every Git/PR write: merge_orchestrate, merge_pr, add_pr_comment, create_issue
   verification_scope_leg: 1929
   knowledge_binding_leg: 1930
