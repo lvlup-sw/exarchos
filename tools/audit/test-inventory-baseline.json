@@ -7,7 +7,7 @@
     "testFiles": 1177,
     "parsedFiles": 1133,
     "shellFiles": 44,
-    "cases": 12854,
+    "cases": 12852,
     "dynamicTitles": 268,
     "unparseableFiles": 0
   },
@@ -56204,16 +56204,6 @@
         {
           "suite": "projections/views/tools.ts composite error paths > HandleViewShepherdStatus_QueryThrowsNonError_ReturnsViewError",
           "name": "should return VIEW_ERROR when queryDeltaEvents throws a string error",
-          "dynamic": false
-        },
-        {
-          "suite": "projections/views/tools.ts composite error paths > HandleViewConvergence_QueryThrowsError_ReturnsViewError",
-          "name": "should return VIEW_ERROR when queryDeltaEvents throws an Error",
-          "dynamic": false
-        },
-        {
-          "suite": "projections/views/tools.ts composite error paths > HandleViewProvenance_QueryThrowsError_ReturnsViewError",
-          "name": "should return VIEW_ERROR when queryDeltaEvents throws an Error",
           "dynamic": false
         },
         {
