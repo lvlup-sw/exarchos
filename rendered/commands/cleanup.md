@@ -1,5 +1,5 @@
 ---
-description: Resolve merged workflow to completed state
+description: Remove the worktrees and branches of a merged workflow
 ---
 
-Resolve a merged workflow to the completed state. Follow `@skills/cleanup/SKILL.md` to handle: $ARGUMENTS
+Remove the worktrees and merged branches of a completed, merged workflow. Follow `@skills/cleanup/SKILL.md` to handle: $ARGUMENTS

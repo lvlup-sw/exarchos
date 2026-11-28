@@ -1,9 +1,9 @@
 ---
 name: synthesize
-description: "Create pull request from completed feature branch using GitHub-native stacked PRs. Use when the user says 'create PR', 'submit for review', 'synthesize', or runs /synthesize. Validates branch readiness, creates PR with structured description, and manages merge queue. Do NOT use before review phase completes. Not for draft PRs."
+description: "Create pull requests from a completed workflow with harness tools, after the settle that judged the synthesis boundary. Use when the user says 'create PR', 'submit for review', 'synthesize', or runs /synthesize. Pushes the integration branch, writes the PR description, creates the PRs and enables auto-merge with gh or the provider CLI. Makes no Exarchos call. Do NOT use before the boundary settle reaches completed. Not for draft PRs."
 metadata:
   author: exarchos
-  version: 2.0.0
+  version: 3.0.0
   mcp-server: exarchos
   category: workflow
   phase-affinity: synthesize
@@ -11,89 +11,45 @@ metadata:
 
 # Synthesis Skill
 
-## VCS Provider
-
-Exarchos reads no PR, CI or review state, and it does no VCS write.
-Read PR, CI and review state with your own tools: `gh` or the GitHub MCP server for GitHub, `glab` for GitLab, `az repos` for Azure DevOps.
-The coordinator creates each PR, enables auto-merge, merges and posts each comment through its harness, outside governance.
-If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to an Exarchos action.
-
-> **Not to be confused with the integration merge.** This skill merges user-facing PRs on `main` through the harness of the coordinator, a remote operation. During delegation the coordinator lands each accepted head on the integration branch through its harness (`@skills/delegate/SKILL.md`). Settle observes each landing by ancestry. Synthesize lands no integration commit.
-
 ## Overview
 
-Submit stacked PRs after review phase completes. The `prepare_synthesis` composite action consolidates readiness checks, stack verification, test validation, and quality signal analysis into a single call -- eliminating the multi-script coordination that historically caused synthesis failures.
+Synthesis is harness work. It starts after the settle that judged the synthesis boundary, and it makes **no Exarchos call**.
 
-**Prerequisites:**
-- All delegated tasks complete with reviews passed (spec + quality)
-- The integration branch already exists from delegation phase
-- Task branches present and pushed to remote
+The settle that judges the boundary moves the workflow to `completed` in its commit. The boundary holds when every task of the capsule is accepted, every accepted head is an ancestor of the integration tip, the integration suite is green at that tip and the critic approved at that tip. Exarchos reads no PR, CI or review state, and it does no VCS write. The coordinator opens, merges and comments on each PR through its own tools: `gh` or the GitHub MCP server for GitHub, `glab` for GitLab, `az repos` for Azure DevOps.
 
-Do NOT proceed if either review is incomplete or failed -- return to `review` first.
-
-**Entry points:** Synthesis is normally reached from the `review` phase of
-feature / debug / refactor workflows. It is also reachable from `oneshot`
-workflows via the opt-in path — when a user signals "let's open a PR for
-this" during `plan` or `implementing`, the `request_synthesize` event is
-appended, and `finalize_oneshot` then resolves the choice state and
-transitions the workflow to `synthesize`. See
-`@skills/oneshot/SKILL.md` for the opt-in mechanics and
-`synthesisPolicy` semantics.
+> **Not to be confused with the integration landing.** The delegate skill lands each accepted head on the integration branch with git, before the settle. Synthesis lands nothing on the integration branch. It opens the PRs that carry the integration branch to `main`.
 
 ## Triggers
 
 Activate this skill when:
-- User runs `synthesize` command
-- All reviews have passed successfully
+- User runs the `synthesize` command
+- A settle receipt reached `completed` with `critic.verdict: "APPROVED"` and a `boundary`
 - Ready to submit PRs
-- Oneshot workflow resolved to `synthesize` via `finalize_oneshot`
 
 ## Process
 
-> **Runbook:** Follow the synthesis-flow runbook:
-> `exarchos_orchestrate({ action: "runbook", id: "synthesis-flow" })`
-> If runbook unavailable, use `describe` to retrieve action schemas: `exarchos_orchestrate({ action: "describe", actions: ["prepare_synthesis"] })`
+### Step 1: Confirm the boundary
 
-### Step 1: Verify Readiness
+Read the last settle receipt. It must show `phaseMove.to: "completed"`, `critic.verdict: "APPROVED"` and a `boundary` with the integration ref and its tip. If you do not hold the receipt, read the workflow:
 
-Call the `prepare_synthesis` composite action to validate all preconditions in a single operation:
-
-```typescript
-exarchos:exarchos_orchestrate({
-  action: "prepare_synthesis",
-  featureId: "<id>",
-  repoRoot: "<absolute path of the repo under synthesis>"
-})
+```bash
+{{EXARCHOS_CLI}} describe -f <featureId> --json
 ```
 
-`repoRoot` is required. All four readiness legs (test suite, typecheck, stack, changed files) shell out with it as their working directory, so it names the tree the verdict is about. The gate will not fall back to whatever directory the server was launched in — omit it and the call is rejected rather than answered about the wrong repo. During a stacked synthesis, pass the integration worktree's absolute path.
+The phase must be `completed`. If it is not, the boundary is open: go back to the delegate skill or the review skill, and settle again. Do not open a PR for an open boundary.
 
-This action performs:
-- **Phase readiness** -- Confirms workflow is in the correct phase with all reviews complete
-- **Stack integrity** -- Detects diverged branches, missing task branches, or broken parent chains and reconstructs automatically
-- **Test verification** -- Runs `npm run test:run && npm run typecheck` from the stack top
-- **Benchmark regression** -- If `state.verification.hasBenchmarks` is true, checks for performance regressions
-- **Quality signals** -- Queries `code_quality` view for regressions and actionable hints
-- **Document readiness** -- Touched doc-surfaces must carry corresponding doc updates (auto-waives when no doc surface is touched)
-- **Gate events** -- Auto-emits `gate.executed` events for each check (tests, benchmarks, CodeRabbit)
+Check that the branch to submit holds the boundary tip: `git merge-base --is-ancestor <boundary tip> <branch>`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with `{{EXARCHOS_CLI}} prepare`.
 
-For the full breakdown of individual checks the composite action performs, see `references/synthesis-steps.md`.
+### Step 2: Write the PR descriptions
 
-**On success:** All checks passed. The response includes a readiness summary with any quality hints to present to the user. Proceed to Step 2.
-
-**On failure:** The response identifies which check failed and provides remediation guidance. Follow the guidance -- typically returning to `review` or `delegate`.
-
-If any quality hint has `confidenceLevel: 'actionable'`, present the `suggestedAction` to the user before proceeding.
-
-### Step 2: Write and Validate PR Descriptions
-
-For each PR in the stack, write a structured description following `references/pr-descriptions.md`. Required sections: **Summary**, **Changes**, **Test Plan**, plus a footer. Projects can override required sections via `.exarchos/pr-template.md`.
+For each PR, write a structured description that follows `references/pr-descriptions.md`. Required sections: **Summary**, **Changes**, **Test Plan**, and a footer. A project can override the sections with `.exarchos/pr-template.md`.
 
 **Title format:** `<type>: <what>` (max 72 chars)
 
-Write the PR body to a temp file:
+Write the body to a temp file, and check it against the required sections yourself before the create:
+
 ```bash
-cat > /tmp/pr-body.md <<'EOF'
+cat > /tmp/pr-body.md <<'BODY'
 ## Summary
 [2-3 sentences: what changed, why it matters]
 
@@ -107,146 +63,62 @@ cat > /tmp/pr-body.md <<'EOF'
 **Results:** Tests X pass · Build 0 errors
 **Design:** [doc](path)
 **Related:** #issue
-EOF
+BODY
 ```
 
-Validate **before** creating the PR:
-```typescript
-exarchos:exarchos_orchestrate({
-  action: "validate_pr_body",
-  bodyFile: "/tmp/pr-body.md"
-})
-```
+Put the intent of the design record into the Summary, so a reader sees what was asked for.
 
-**Do NOT create the PR until validation passes.** If validation fails, fix the body and re-validate.
+### Step 3: Submit and merge
 
-`validate_pr_body` reports `intentGrounded` as advisory only. If the report says that the body is not grounded, add the intent from `artifacts.intent` to the body before the create.
+First run the [Idempotency](#idempotency) procedure for every head of the stack. If it stops, create no PR. Then, for each head of the stack, bottom-up:
 
-### Step 3: Submit and Merge
+1. **Push** the branch: `git push -u origin <branch>`.
+2. **Create** the PR for a create candidate: `gh pr create --base <parent-branch> --head <branch> --title "<type>: <what>" --body-file /tmp/pr-body.md`. For a reused open match, create no PR.
+3. **Enable auto-merge** with the squash strategy: `gh pr merge <number> --auto --squash`.
+4. **Apply the benchmark label** when the work adds benchmarks: `gh pr edit <number> --add-label has-benchmarks`.
 
-First run the [Idempotency](#idempotency) procedure for every head of the stack. It classifies each head as a reused open match, a recorded merged match, or a create candidate. If it stops, create no PR. Then do these steps for each head of the stack, bottom-up, in this order:
+If your tools cannot do one of these writes, stop and report. There is no Exarchos fallback.
 
-1. **Create** -- For a create candidate, the coordinator creates the PR through its harness, outside governance. It uses base `<parent-branch>`, head `<branch>`, the title `<type>: <what>` and the validated body file. For a reused open match, create no PR.
-2. **Record the PR URL** -- Record the URL that the harness returns as soon as it returns it, before auto-merge is enabled. Record the provider web URL exactly as the harness returns it, and do not normalize it. For a reused open match, record the URL of the single exact open match of your own read filtered by head and base: `gh pr list --head <branch> --base <parent-branch> --state all --limit 100 --json url,state,headRefName,baseRefName`. Never record an unrecorded merged match. Never record an unfiltered list of open PRs, because it can hold unrelated PRs.
-3. **Update state** -- `update` replaces each array whole. Thus each write holds the full list of URLs recorded so far in both `artifacts.pr` and `synthesis.prUrl`, not only the new URL:
+For the merge order of a stack, see `references/merge-ordering.md`. For GitHub-native stacking, see `references/github-native-stacking.md`.
 
-```typescript
-exarchos:exarchos_workflow({
-  action: "update", featureId: "<id>", updates: {
-    "artifacts": { "pr": ["<url1>", "<url2>"] },
-    "synthesis": { "mergeOrder": ["<branch1>", ...], "prUrl": ["<url1>", ...], "prFeedback": [] }
-  }
-})
-```
+**Human checkpoint:** output "Stacked PRs enqueued: [URLs]. Waiting for CI/merge queue." then **PAUSE for user input**: "Merge stack? (yes/no/feedback)"
 
-A URL is recorded only after this `update` succeeds. After a lost `update` reply, send the same full list again before the next step.
-4. **Enable auto-merge** -- Only after the `update` succeeds, the coordinator enables auto-merge on the PR through its harness, outside governance, with the squash strategy.
-5. **Apply benchmark label** -- If `verification.hasBenchmarks` is true, apply label: `gh pr edit <number> --add-label has-benchmarks`
-
-If the harness cannot do one of these writes, stop and report. Do not fall back to an Exarchos action.
-
-For merge ordering strategy, see `references/merge-ordering.md`.
-
-**Human checkpoint:** Output "Stacked PRs enqueued: [URLs]. Waiting for CI/merge queue." then **PAUSE for user input**: "Merge stack? (yes/no/feedback)"
-
-- **'yes'** -- PRs merge; transition to completed via `cleanup`
-- **'feedback'** -- Route to `shepherd [PR_URL]` to address comments, then return here
-- **'no'** -- Pause workflow; resume later with `rehydrate`
-
-### Event Emissions
-
-After PRs are created and auto-merge is enabled, record the submission with a `stack.submitted` event. This is a telemetry record of what went up — nothing decides anything from it, and `check-event-emissions` does not ask for it:
-
-```typescript
-exarchos:exarchos_event({ action: "append", stream: "<featureId>", event: {
-  type: "stack.submitted",
-  data: {
-    branches: ["task-001-branch", "task-002-branch"],
-    prNumbers: [101, 102]
-  }
-}})
-```
-
-During shepherd iterations (CI monitoring loop), emit after each assessment of your own PR, CI and review reads (REQUIRED — the `shepherd_status` view counts these events, and its `iteration` value is the count that bounds the loop):
-
-```typescript
-exarchos:exarchos_event({ action: "append", stream: "<featureId>", event: {
-  type: "shepherd.iteration",
-  data: {
-    iteration: 1,
-    prsAssessed: 2,
-    fixesApplied: 0,
-    status: "all-green"
-  }
-}})
-```
-
-Checked by `check-event-emissions` in this phase: `team.spawned`, `team.disbanded`, `shepherd.iteration`.
-
-A missing one comes back as a hint with `complete: false` — on the explicit gate call, and on the `_eventHints` field the telemetry middleware adds to tool results while hints are outstanding. `stack.submitted` is not checked.
-
-### Post-Merge Cleanup
-
-After PRs merge, invoke cleanup:
-```typescript
-exarchos:exarchos_workflow({
-  action: "cleanup", featureId: "<id>", mergeVerified: true,
-  prUrl: ["<url>", ...], mergedBranches: ["<branch>", ...]
-})
-```
-
-Then sync: `git fetch --prune` and reclaim worktrees.
-
-> **Worktree reclamation — after the merge.** Once the PRs merge, the
-> coordinator removes the worktrees of this workflow through its harness,
-> outside governance. It removes only the worktrees that this workflow recorded,
-> skips one that is already removed, and never force-removes one with
-> uncommitted work: it resolves the reason first. The full rule is in
-> `@skills/cleanup/SKILL.md`.
+- **'yes'**: the PRs merge. Then run the cleanup skill to remove the worktrees.
+- **'feedback'**: run the shepherd skill on the PR URL, then come back here.
+- **'no'**: stop. The workflow is complete in Exarchos, and the PRs stay open.
 
 ## Idempotency
 
-Exarchos has no PR-creation action and reads no PR, so no action decides that a PR already exists. The coordinator runs this procedure with its own tools for every head of the stack before the harness creates any PR. The reads below use `gh`. For GitLab use `glab mr list`, and for Azure DevOps use `az repos pr list`, with the same filters. It compares URLs as exact strings, in the `url` form that the provider returns.
+Exarchos records no PR, so your own reads decide whether a PR exists. Run this procedure for every head of the stack before you create any PR. The reads below use `gh`. For GitLab use `glab mr list`, and for Azure DevOps use `az repos pr list`, with the same filters.
 
-1. Read the PR URLs that `synthesis.prUrl` and `artifacts.pr` record.
-2. For each head, run `gh pr list --head <head> --base <base> --state all --limit 100 --json url,state,headRefName,baseRefName`. Keep each result whose `headRefName` equals the head and whose `baseRefName` equals the base.
-3. For each head, also run `gh pr list --head <head> --state all --limit 100 --json url,state,headRefName,baseRefName`. The provider retargets a stacked PR to the base of its merged parent. Thus a recorded URL that this read shows into the base of a lower head of the stack is the match for this head.
-4. Compare `state` without case. `OPEN` is open and `MERGED` is merged. Any other value, `CLOSED` included, is a stop. An unknown state is never "no match".
-5. Classify each head:
-   - One open match is reused, recorded or not, and the harness creates no PR for it. An open PR carries the current tip of its head branch.
-   - One merged match counts only when `synthesis.prUrl` or `artifacts.pr` records its URL. A recorded merged match needs no new PR.
+1. For each head, run `gh pr list --head <head> --state all --limit 100 --json url,state,headRefName,baseRefName`. Keep each result whose `headRefName` equals the head.
+2. Compare `state` without case. `OPEN` is open and `MERGED` is merged. Any other value, `CLOSED` included, is a stop. An unknown state is never "no match".
+3. Classify each head:
+   - One open match into the expected base is reused, and you create no PR for it. An open PR carries the current tip of its head branch.
    - A head with no match is a create candidate.
-6. Stop and report, and create no PR for any head, on one of these:
-   - a match that is closed and not merged
+4. Stop and report, and create no PR for any head, on one of these:
+   - a merged or closed match. A merged PR carries only the tip of its head branch at merge time, so it does not prove that it holds the boundary tip. It can be an old PR of another workflow on a reused branch name.
    - more than one match for a head
-   - a recorded URL that no read for any head of the stack shows
+   - an open match into another base than the base of the head below it, or `main` for the bottom head
    - a failed read. A read that returns as many PRs as its `--limit` is a failed read, because more PRs can exist.
-   - an unrecorded merged match into the same base
-   - an unrecorded open or merged PR for the head into another base
-   - a recorded PR for the head into another base that is not the base of a lower head of the stack
-   - a create candidate beside a head with a merged match
-7. When each head of the stack has a recorded merged match, take the merged-PR escape hatch below. An unrecorded merged match never takes the escape hatch.
-8. Otherwise the harness creates a PR for each create candidate only, bottom-up (Step 3).
 
-A merged match counts only when it is recorded. A merged PR carries only the tip of its head branch at merge time, so it does not prove that it holds the head commit of this workflow. The integration branch name can be used again (`synthesis.integrationBranch`, else the current branch, else the featureId). Thus an unrecorded merged match can be an old PR of another workflow. The workflow state record is the only proof that a merged PR belongs to this workflow.
-
-The user resolves the reason for each stop. A reused or long-lived branch can hold old closed or merged PRs, so the procedure stops on that branch until the user resolves it. A lower head can auto-merge before an upper head is created, for example after a failed create or after a lost reply before the record. The procedure then stops on the create candidate beside the merged head. Step 3 records each URL before it enables auto-merge, so only a human merge can make an unrecorded PR merged. If a reply is lost and a human then merges that PR, the procedure stops and opens no duplicate. The coordinator never records an unrecorded merged URL itself, not even to clear a stop. The user records that URL in the workflow state only after the user confirms that the PR holds the head commit of this workflow. Then run synthesize again.
-
-The post-merge case is distinct from create-time idempotency. Every built-in workflow (feature, debug, refactor and oneshot) has the guard `synthesis-boundary` on `synthesize` → `completed`, and only settle satisfies it. The settlement that judges the boundary moves the workflow to `completed` before the harness opens or merges a PR. The `pr-url-exists` escape hatch is gone, so a `transition` call (`action: "transition"`, `target: "completed"`) does not reach `completed` from `synthesize`, and the procedure records no new URL. When each head of the stack has a recorded merged match and the workflow is still at `synthesize`, only `cleanup` moves it to `completed`, via `action: "cleanup"` on the universal cleanup edge.
+The user resolves the reason for each stop.
 
 ## Direct Edits to Stack Branches
 
-You can make direct edits to stack branches at any time — edit files, then stage and amend (`git add <files> && git commit --amend`). Push with the **explicit-SHA** lease, never a bare `--force-with-lease`:
+You can edit a stack branch at any time: edit the files, then stage and amend (`git add <files> && git commit --amend`). Push with the **explicit-SHA** lease, never a bare `--force-with-lease`:
 
 ```bash
 git push --force-with-lease=<ref>:<expected-sha>
 ```
 
-A bare lease anchors to the (possibly stale) local remote-tracking ref and can clobber a concurrent push. `<expected-sha>` is the remote SHA that the loop last read with `git ls-remote --heads origin <ref>`. Read it fresh before each push.
+A bare lease anchors to the local remote-tracking ref, which can be stale, and it can overwrite a concurrent push. `<expected-sha>` is the remote SHA that you last read with `git ls-remote --heads origin <ref>`. Read it again before each push.
+
+An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with `{{EXARCHOS_CLI}} prepare`.
 
 ## Completion Output
 
-When the PR is created and checks pass, report:
+When the PR is created and its checks pass, report:
 
 ```markdown
 ## Synthesis Complete
@@ -259,34 +131,19 @@ Tests: X pass | Build: 0 errors
 
 | Don't | Do Instead |
 |-------|------------|
-| Skip review phase | Always run `review` first |
-| Force push stack branches | Use normal push |
-| Delete worktrees before merge | Wait for merge confirmation |
-| Create PR with failing tests | Ensure review phase passes first |
-| Run readiness scripts manually | Use `prepare_synthesis` composite action |
+| Open a PR before the boundary settle | Settle the critic and the tasks until the phase is `completed` |
+| Push new work after the boundary tip as if it were judged | Test and review it yourself, or start a new workflow |
+| Force push stack branches with a bare lease | Use the explicit-SHA lease |
+| Delete worktrees before merge | Wait for merge confirmation, then run the cleanup skill |
+| Fall back to an Exarchos call for a PR write | Use your own tools, or stop and report |
 
 ## Handling Failures
 
-See `references/troubleshooting.md` for test failures, PR check failures, merge queue rejections, and MCP tool errors.
-
-## Phase Transitions and Guards
-
-For the full transition table, consult `@skills/checkpoint/references/phase-transitions.md`.
-
-**Quick reference:** A feature workflow reaches `completed` through settle. The guard `synthesis-boundary` reads `synthesis.boundaryReached`, and only the settlement that judges the boundary sets it, so no `update` or `transition` call satisfies it. The same guard is on debug, refactor and oneshot, so every built-in reaches `completed` through settle. The `pr-url-exists` escape hatch is gone: writing `synthesis.prUrl` or `artifacts.pr` does not satisfy any guard. Record no new URL from the Idempotency reads.
-
-### Schema Discovery
-
-Use `exarchos_workflow({ action: "describe", actions: ["update", "init"] })` for
-parameter schemas and `exarchos_workflow({ action: "describe", playbook: "feature" })`
-for phase transitions, guards, and playbook guidance. Use
-`exarchos_orchestrate({ action: "describe", actions: ["prepare_synthesis"] })`
-for orchestrate action schemas.
+See `references/troubleshooting.md` for push failures, PR check failures and merge queue rejections.
 
 ## Completion Criteria
 
-- [ ] `prepare_synthesis` readiness check passed
+- [ ] The last settle receipt shows `completed`, an approved critic and a boundary
 - [ ] PR descriptions written per `references/pr-descriptions.md`
 - [ ] PRs created and auto-merge enabled
-- [ ] PR links provided to user
-- [ ] State updated with PR URLs and merge order
+- [ ] PR links given to the user

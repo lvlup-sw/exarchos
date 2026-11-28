@@ -21,17 +21,9 @@ main
  └── task/003-integration   ← merges last
 ```
 
-## State Tracking
+## Order Tracking
 
-Record the merge order in workflow state after PR submission:
-```typescript
-action: "update", featureId: "<id>", updates: {
-  "synthesis": {
-    "mergeOrder": ["task/001-types", "task/002-core", "task/003-integration"],
-    "prUrl": ["<url1>", "<url2>", "<url3>"]
-  }
-}
-```
+Exarchos records no merge order and no PR URL. The PR chain on the provider is the record: read it with `gh pr list --state all --json number,url,headRefName,baseRefName`.
 
 ## Handling Merge Failures
 

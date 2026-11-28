@@ -13,7 +13,7 @@ metadata:
 
 ## Overview
 
-Create and manage isolated git worktrees for parallel development tasks.
+Create and manage isolated git worktrees for parallel development tasks. This is harness work with git. No Exarchos call makes, checks or removes a worktree. Settlement observes the worktree that each claim names.
 
 ## Triggers
 
@@ -67,19 +67,16 @@ See `references/commands-reference.md` for the full environment setup table and 
 
 ### 3. Baseline Verification
 
-Run baseline tests to ensure the worktree is ready:
+Run the baseline tests with the project test command in the worktree, to confirm that it is ready:
 
-```typescript
-exarchos_orchestrate({
-  action: "verify_worktree_baseline",
-  worktreePath: ".worktrees/task-name"
-})
+```bash
+cd .worktrees/task-name && <project test command>
 ```
 
-The check resolves the test command of the worktree and runs it. Each built-in toolchain row of the registry gives the project-type label of its test command, such as `Go` for `go test ./...`, and a package-manager profile gives the label of its package manager. A test command of no row and no profile gets a label that names its source.
+Take the test command from `.exarchos.yml` (`test`), or from the task runner of the project (`npm run test:run`, `cargo test`, `go test ./...`, `pytest`, `dotnet test`).
 
-**On `passed: true`:** Baseline tests pass — worktree is ready for implementation.
-**On `passed: false`:** Baseline tests failed or unknown project type — investigate before proceeding.
+**On a pass:** the worktree is ready for implementation.
+**On a failure, or no test command:** investigate before you continue.
 
 If baseline fails:
 1. Check if main branch has failing tests
@@ -121,25 +118,15 @@ Subagents MUST verify they're in a worktree before making changes. Working in th
 
 ### Worktree Verification
 
-Run the worktree verification script before any file modifications:
+Check the worktree with git before any file change:
 
-```typescript
-exarchos_orchestrate({
-  action: "verify_worktree"
-})
+```bash
+pwd
+git rev-parse --show-toplevel
+git rev-parse --git-common-dir
 ```
 
-To check a specific path instead of the current directory:
-
-```typescript
-exarchos_orchestrate({
-  action: "verify_worktree",
-  cwd: "/path/to/.worktrees/task-name"
-})
-```
-
-**On `passed: true`:** In a valid worktree — proceed with implementation.
-**On `passed: false`:** NOT in a worktree — STOP immediately, do not modify files.
+The path must be under `.worktrees/`, the top level must be that path, and the common dir must be the `.git` of the main repository. When a check fails, you are NOT in a linked worktree: STOP at once, and do not change a file.
 
 ### Subagent Instructions
 
@@ -148,11 +135,9 @@ Include in all implementer prompts:
 ```markdown
 ## CRITICAL: Worktree Verification (MANDATORY)
 
-Before making ANY file changes, run:
+Before making ANY file changes, run `pwd` and confirm that the path is under `.worktrees/`.
 
-    exarchos_orchestrate({ action: "verify_worktree" })
-
-If `passed: false`: STOP and report error.
+If it is not: STOP and report an error.
 DO NOT proceed with any modifications outside a worktree.
 ```
 
