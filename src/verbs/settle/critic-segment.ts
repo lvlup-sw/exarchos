@@ -1,7 +1,7 @@
 /**
  * The critic segment of a compiler 9 settlement. Settle runs the leaves of the critic-stage runbook in order, at the tip that the integration gate observed.
  * The security scan is advisory. The invariant leaf evaluates the pinned check-mode trees on the diff from the capsule base to the tip.
- * The review verdict leaf applies the review verdict rule to the claim counts. The first failed stop leaf ends the segment.
+ * The review verdict leaf applies the critic claim verdict: the review verdict rule on the counts, and a failed dimension. The first failed stop leaf ends the segment.
  *
  * The segment appends no row. Its outcome goes into the judgement inputs, so the commit judges again with the same outcome.
  */
@@ -9,8 +9,7 @@
 import { CRITIC_STAGE } from '../../runbooks/definitions.js';
 import { conformanceOfDiff } from '../gates/check-invariant-conformance.js';
 import { scanDiffContent } from '../gates/security-scan.js';
-import { computeVerdict } from '../review/verdict-rule.js';
-import type { CriticClaim, CriticLeaf, CriticLeafResult, CriticSegmentOutcome } from './critic.js';
+import { criticClaimVerdict, type CriticClaim, type CriticLeaf, type CriticLeafResult, type CriticSegmentOutcome } from './critic.js';
 
 /**
  * The leaf names of the runbook are the leaf names of the critic outcome. `Expect` requires `true`, so the compiler fails when they part.
@@ -51,7 +50,7 @@ function runLeaf(leaf: CriticLeaf, input: CriticSegmentInput): Omit<CriticLeafRe
         : { outcome: 'failed', message: `the pinned invariants give ${conformance.verdict} with ${conformance.high} HIGH finding(s)` };
     }
     case 'check_review_verdict': {
-      const verdict = computeVerdict(input.claim);
+      const verdict = criticClaimVerdict(input.claim);
       return verdict === 'APPROVED' ? { outcome: 'passed' } : { outcome: 'failed', message: `the critic claim gives ${verdict}` };
     }
   }

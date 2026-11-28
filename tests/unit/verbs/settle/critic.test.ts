@@ -101,9 +101,9 @@ describe('the critic segment', () => {
     expect(outcome.message).toContain('1 HIGH finding');
   });
 
-  /** A HIGH finding or a blocked reason in the claim fails the review verdict leaf. */
+  /** A HIGH finding, a blocked reason or a failed dimension in the claim fails the review verdict leaf. */
   it('CriticSegment_AClaimThatIsNotApproved_FailsTheReviewLeaf', () => {
-    for (const claim of [{ high: 1 }, { blockedReason: 'the design does not hold' }]) {
+    for (const claim of [{ high: 1 }, { blockedReason: 'the design does not hold' }, { dimensionResults: { spec: { passed: false, findingCount: 1 } } }]) {
       const outcome = runCriticSegment(segment(claim, addedLine('export const a = 1;')));
       expect(outcome.failedLeaf).toBe('check_review_verdict');
       expect(outcome.tip).toBe(TIP);
