@@ -2352,7 +2352,8 @@ describe('prepare then settle, through the dispatcher', () => {
    * Settlement takes a completion row as the result of a required task, and it runs no gate for
    * that task again. If a generic surface can write the row, a caller can complete a task that no
    * gate checked. The append, the batch append and a write of `_events` through `update` refuse
-   * it and leave no row. The gated writer `task_complete` still writes it after the gate passed.
+   * it and leave no row. The gated writer, the `task_complete` step of settle, still writes it after the gate
+   * passed, so the refusal names settle.
    */
   it('PrepareSettle_ACompletionRow_CannotBeAppendedByAnyoneButTaskComplete', async () => {
     await seedDelegatingFeature();
@@ -2362,8 +2363,10 @@ describe('prepare then settle, through the dispatcher', () => {
     const appended = await call('exarchos_event', { action: 'append', stream: STREAM, event: row });
     expect(appended).toMatchObject({
       success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'task.completed', registeredHandler: 'task_complete' },
+      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'task.completed' },
     });
+    expect(appended.error).not.toHaveProperty('registeredHandler');
+    expect(appended.error?.message).toContain('exarchos settle');
 
     const batched = await call('exarchos_event', {
       action: 'batch_append',

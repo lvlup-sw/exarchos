@@ -90,7 +90,7 @@ const CARRIED: readonly CarriedRecovery[] = [
       kind: 'produced',
       test: 'tests/unit/tasks/tools.test.ts',
       testCase: 'HandleTaskComplete_NoRunnerVerdict_NamesTheRerunOfTheStep',
-      phrases: ['then call task_complete again', 'settle the claim under a new batch id'],
+      phrases: ['settle the claim again under a new batch id', 'Settle then runs its step check_static_analysis with'],
     },
   },
 

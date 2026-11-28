@@ -278,7 +278,7 @@ function repoRootMissingRun(taskId: string): StaticAnalysisRun {
       '## Static Analysis Report',
       '',
       `**Result: SKIP**. The call named task '${taskId}' and no repoRoot, so the run scanned nothing.`,
-      "Run check_static_analysis again with repoRoot 'auto' and the worktreePath of the task.",
+      "Settle the claim again under a new batch id, so that the step runs with repoRoot 'auto' and the worktreePath of the task.",
     ].join('\n'),
     passCount: 0,
     failCount: 0,
