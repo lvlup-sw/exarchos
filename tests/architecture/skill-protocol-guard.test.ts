@@ -25,7 +25,7 @@ const CLI_VERBS: ReadonlySet<string> = new Set(['prepare', 'settle', 'capsule', 
 
 /** Each refused recipe, with a sample text that the pattern refuses. */
 const REFUSED: readonly { readonly id: string; readonly pattern: RegExp; readonly sample: string }[] = [
-  { id: 'mcp-tool-call', pattern: /\bexarchos_(?:workflow|event|view|orchestrate|sync)\b/, sample: 'exarchos:exarchos_workflow({ action: "get" })' },
+  { id: 'mcp-tool-call', pattern: /(?<![A-Za-z0-9])exarchos_(?:workflow|event|view|orchestrate|sync)\b/, sample: 'exarchos:exarchos_workflow({ action: "get" })' },
   { id: 'next-actions-read', pattern: /\bnext_actions\b/, sample: 'read the next_actions of the envelope' },
   { id: 'execute-intent', pattern: /\bexecute_intent\b/, sample: 'call execute_intent with the intent' },
   { id: 'playbook', pattern: /\bplaybooks?\b/i, sample: 'describe(playbook: "debug")' },
@@ -121,6 +121,13 @@ describe('the skill protocol guard', () => {
   /** Each refused pattern matches its sample recipe, so a pattern that matches nothing fails here. */
   it.each(REFUSED)('SkillProtocolGuard_RefusedPattern_MatchesItsSample ($id)', ({ id, sample }) => {
     expect(refusalsOf(sample)).toContain(id);
+  });
+
+  /** The full MCP tool name of each runtime is refused, although an underscore comes before the tool name. */
+  it('SkillProtocolGuard_PrefixedMcpToolName_IsRefused', () => {
+    expect(refusalsOf('mcp__plugin_exarchos_exarchos__exarchos_event({ action: "append" })')).toContain('mcp-tool-call');
+    expect(refusalsOf('call mcp__exarchos__exarchos_workflow with action get')).toContain('mcp-tool-call');
+    expect(refusalsOf('{{MCP_PREFIX}}exarchos_view')).toContain('mcp-tool-call');
   });
 
   /** The guard checks recipes, not words: a sentence about the absent phase verb and a recovery by settle pass. */
