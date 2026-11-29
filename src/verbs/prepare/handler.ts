@@ -414,6 +414,13 @@ function capsuleBaseOf(capsule: PreparedCapsuleReceipt['capsule']): string | und
   return refs.size === 1 ? refs.values().next().value : undefined;
 }
 
+/** A document-only capsule has no task base. Its custody can support another document-only prepare. */
+function hasOnlyDocumentStages(capsule: PreparedCapsuleReceipt['capsule']): boolean {
+  const stages = capsule.graph.stages;
+  return capsule.graph.tasks.length === 0 && stages !== undefined && stages.length > 0
+    && stages.every((stage) => stage.kind === 'document');
+}
+
 /** Validate claim and commit receipts before accepting them as a result or a replay hint. */
 function matchesReceipt(receipt: PreparedCapsuleReceipt, streamId: string, operationId: string): boolean {
   const identity = receipt?.capsule?.identity;
@@ -985,7 +992,8 @@ async function prepareFromSnapshot(
       } catch (error) {
         return preparedAuthorityRefusal(error);
       }
-      if (pinnedBase === undefined && authority.kind === 'typed') {
+      const documentContinuation = documentFirst && checkedPin !== undefined && hasOnlyDocumentStages(checkedPin.capsule);
+      if (pinnedBase === undefined && authority.kind === 'typed' && !documentContinuation) {
         return preparedAuthorityRefusal(new Error('The typed capsule needs one common base ref.'));
       }
       branch = pinnedBase ?? branch;
@@ -1079,7 +1087,7 @@ async function prepareFromSnapshot(
 
   const retainedStanding: unknown[] = [];
   const emptyStandingReplay = authenticatedReplayBase && emptyStandingHistory;
-  if (compilerPolicy(compilerVersion).immutable && snapshot !== undefined && authority !== undefined && !emptyStandingReplay) {
+  if (!documentFirst && compilerPolicy(compilerVersion).immutable && snapshot !== undefined && authority !== undefined && !emptyStandingReplay) {
     try {
       checkedPin ??= await loadPreparedCustody(authority, bundles);
       if (recompile !== undefined) {
@@ -1184,7 +1192,8 @@ async function prepareFromSnapshot(
     if (authority !== undefined) {
       try {
         checkedPin ??= await loadPreparedCustody(authority, bundles);
-        if (checkedPin.kind === 'typed' && capsuleBaseOf(checkedPin.capsule) !== baseRef) {
+        const documentContinuation = documentFirst && hasOnlyDocumentStages(checkedPin.capsule);
+        if (checkedPin.kind === 'typed' && !documentContinuation && capsuleBaseOf(checkedPin.capsule) !== baseRef) {
           return preparedAuthorityRefusal(new Error('The typed capsule pins a different base.'));
         }
       } catch (error) {

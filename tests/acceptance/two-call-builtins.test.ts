@@ -110,7 +110,10 @@ async function preparedCase(workflowType: string, tasks: readonly string[], work
  * Prepares a typed plan in compile mode on a stream that a start row and a state patch recorded, with the default compiler.
  * The patch holds the stream facts of the case, and the integration branch unless the case leaves it out.
  */
-async function compiledCase(workflowType: string, initialPhase: string, workflow: Record<string, unknown>, patch: Record<string, unknown>, branch = true) {
+async function compiledCase(
+  workflowType: string, initialPhase: string, workflow: Record<string, unknown>, patch: Record<string, unknown>,
+  options: { readonly recordedBranch?: boolean; readonly replay?: boolean } = {},
+) {
   const text = recordText(['change'], workflow);
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': CONFIG } });
   cleanup.push(() => rmrfAsync(repo.root));
@@ -119,11 +122,19 @@ async function compiledCase(workflowType: string, initialPhase: string, workflow
   cleanup.push(async () => { events.close(); await rmrfAsync(stateDir); });
   const stream = `compiled-${workflowType}`;
   await events.append(stream, { type: 'workflow.started', schemaVersion: '1.1', data: { featureId: stream, workflowType, initialPhase } });
-  const recorded = { ...(branch ? { 'synthesis.integrationBranch': 'integration' } : {}), ...patch };
+  const recorded = { ...(options.recordedBranch !== false ? { 'synthesis.integrationBranch': 'integration' } : {}), ...patch };
   if (Object.keys(recorded).length > 0) await events.append(stream, { type: 'state.patched', data: { patch: recorded } });
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
     approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
-  return runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
+  const prepare = () => runAsTrustedCaller(stateDir,
+    () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
+  const prepared = await prepare();
+  if (options.replay === true) {
+    expect(prepared.success, JSON.stringify(prepared)).toBe(true);
+    expect(await prepare()).toEqual(prepared);
+    expect(await events.query(stream, { type: 'workflow.prepared' })).toHaveLength(1);
+  }
+  return prepared;
 }
 
 /** The settle hops of a stream, in order, as `from->to`. */
@@ -383,7 +394,7 @@ describe('the two-call built-in workflows', () => {
 
   /** A document-first capsule pins no integration ref, so a compile prepare of a discovery stream with no integration branch compiles. */
   it('TwoCallBuiltins_CompileDiscoveryWithNoIntegrationBranch_Compiles', async () => {
-    const prepared = await compiledCase('discovery', 'gathering', {}, {}, false);
+    const prepared = await compiledCase('discovery', 'gathering', {}, {}, { recordedBranch: false, replay: true });
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   }, 120000);
 
