@@ -339,7 +339,9 @@ describe('prepare compiles a user definition of the checkout', () => {
     expect(refusal.message).toContain('(finding: no-definition)');
     expect(refusal.message).toContain('legacy-check');
     expect(refusal.message).toContain(path.join(checkout, '.exarchos', 'workflows'));
-    expect(counting.calls).toStrictEqual([]);
+    expect(counting.calls).toStrictEqual(['observe']);
+    expect(await preparedRows()).toStrictEqual([]);
+    expect(await bundleBlobCount()).toBe(0);
   });
 
   it('PrepareUser_ABrokenFile_NamesTheFileRuleAndPath', async () => {
