@@ -129,7 +129,7 @@ describe('emitter closure', () => {
     );
     const closure = auditEmitterClosure(census, declaredEmissionEdges());
 
-    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThan(29);
+    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThan(28);
     expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(7);
     expect(
       closure.explainedByModule,

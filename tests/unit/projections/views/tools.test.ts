@@ -12,20 +12,11 @@ import * as path from 'node:path';
 import {
   resetMaterializerCache,
   handleViewDelegationTimeline,
-  handleViewTeamPerformance,
   handleViewWorkflowStatus,
   handleViewTasks,
-  handleViewCodeQuality,
-  handleViewEvalResults,
-  handleViewQualityHints,
-  handleViewQualityCorrelation,
-  handleViewQualityAttribution,
-  handleViewSessionProvenance,
   handleViewDelegationReadiness,
   handleViewSynthesisReadiness,
   handleViewShepherdStatus,
-  handleViewProvenance,
-  handleViewConvergence,
 } from '../../../../src/projections/views/tools.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { TOOL_REGISTRY, resolveEconomyBudget } from '../../../../src/registry.js';
@@ -58,7 +49,7 @@ async function seedAssignedTask(
   });
 }
 
-/** The inventory views: `delegation_timeline`, `team_performance`, `workflow_status` and `tasks`. */
+/** The inventory views: `delegation_timeline`, `workflow_status` and `tasks`. */
 describe('DR-8 inventory view contract (Task 013)', () => {
   let tmpDir: string;
   let store: EventStore;
@@ -183,47 +174,6 @@ describe('DR-8 inventory view contract (Task 013)', () => {
     expect(unscopedData.unscopedTotal).toBe(2);
   });
 
-  /**
-   * The compact response drops the `modules` roll-up and the `moduleExpertise` of each teammate.
-   * `detail: true` restores both.
-   */
-  it('viewsContract_TeamPerformance_CompactByDefault_DetailRestoresModules', async () => {
-    const streamId = 'contract-team';
-    await store.append(streamId, {
-      type: 'team.task.completed',
-      data: {
-        taskId: 'task-1',
-        teammateName: 'worker-1',
-        durationMs: 5000,
-        filesChanged: ['src/auth/login.ts'],
-        testsPassed: true,
-        qualityGateResults: {},
-      },
-    });
-
-    const compact = await handleViewTeamPerformance({ workflowId: streamId }, tmpDir, store);
-    expect(compact.success).toBe(true);
-    const compactData = compact.data as {
-      teammates: Record<string, Record<string, unknown>>;
-      modules?: unknown;
-    };
-    expect(compactData.teammates).toHaveProperty('worker-1');
-    expect(compactData.modules).toBeUndefined();
-    expect(compactData.teammates['worker-1']).not.toHaveProperty('moduleExpertise');
-
-    const detailed = await handleViewTeamPerformance(
-      { workflowId: streamId, detail: true },
-      tmpDir,
-      store,
-    );
-    const detailedData = detailed.data as {
-      modules: Record<string, unknown>;
-      teammates: Record<string, Record<string, unknown>>;
-    };
-    expect(detailedData).toHaveProperty('modules');
-    expect(detailedData.teammates['worker-1']).toHaveProperty('moduleExpertise');
-  });
-
   /** The compact response keeps the public fields and omits the internal `_taskStore`. */
   it('viewsContract_WorkflowStatus_CompactStripsInternalTaskStore', async () => {
     const streamId = 'contract-status';
@@ -328,11 +278,7 @@ function asRecord(data: unknown): Record<string, unknown> {
   return data as Record<string, unknown>;
 }
 
-/**
- * The analytic views: `code_quality`, `eval_results`, `quality_hints`, `quality_correlation`,
- * `quality_attribution`, `session_provenance`, `delegation_readiness`, `synthesis_readiness`,
- * `shepherd_status`, `provenance` and `convergence`.
- */
+/** The readiness and shepherd views: `delegation_readiness`, `synthesis_readiness` and `shepherd_status`. */
 describe('DR-8 analytic view contract (Task 024)', () => {
   let tmpDir: string;
   let store: EventStore;
@@ -346,192 +292,6 @@ describe('DR-8 analytic view contract (Task 024)', () => {
   afterEach(async () => {
     resetMaterializerCache();
     await rmrfAsync(tmpDir);
-  });
-
-  async function seedGate(
-    streamId: string,
-    details: Record<string, unknown>,
-    passed = true,
-  ): Promise<void> {
-    await store.append(streamId, {
-      type: 'gate.executed',
-      data: { gateName: 'typecheck', layer: 'build', passed, duration: 100, details },
-    });
-  }
-
-  async function seedEvalRun(streamId: string, suiteId: string, runId: string): Promise<void> {
-    await store.append(streamId, {
-      type: 'eval.run.completed',
-      data: { runId, suiteId, total: 10, passed: 8, failed: 2, avgScore: 0.8, duration: 5000, regressions: [] },
-    });
-  }
-
-  /**
-   * A skill filter on `code_quality` gives the scope `filtered`. The records before the filter are
-   * two skills and one shared `typecheck` gate, so `unscopedTotal` is 3. The list-shaped
-   * `provenance` view carries `page`.
-   */
-  it('viewsContract_AnalyticViews_ReturnPageAndScopeMetadata', async () => {
-    const scopeStream = 'analytic-scope';
-    await seedGate(scopeStream, { skill: 'delegation' });
-    await seedGate(scopeStream, { skill: 'synthesis' });
-
-    const scoped = await handleViewCodeQuality(
-      { workflowId: scopeStream, skill: 'delegation' },
-      tmpDir,
-      store,
-    );
-    expect(scoped.success).toBe(true);
-    const scopedData = asRecord(scoped.data);
-    expect(scopedData.scope).toBe('filtered');
-    expect(scopedData.unscopedTotal).toBe(3);
-    expect(scoped.next_actions?.some((a) => a.verb === 'code_quality')).toBe(true);
-
-    const unscoped = await handleViewCodeQuality({ workflowId: scopeStream }, tmpDir, store);
-    expect(asRecord(unscoped.data).scope).toBe('all');
-
-    const pageStream = 'analytic-page';
-    await store.append(pageStream, {
-      type: 'workflow.started',
-      data: { featureId: pageStream, workflowType: 'feature' },
-    });
-    const paged = await handleViewProvenance({ workflowId: pageStream }, tmpDir, store);
-    expect(paged.success).toBe(true);
-    const page = asRecord(paged.data).page as Page;
-    expect(page).toBeDefined();
-    expect(page).toEqual(
-      expect.objectContaining({
-        total: expect.any(Number),
-        offset: 0,
-        limit: DEFAULT_VIEW_ITEM_CAP,
-        hasMore: expect.any(Boolean),
-      }),
-    );
-  });
-
-  /**
-   * 250 per-model records make the full projection exceed the effective budget. The compact
-   * response drops `models`, which brings it under the budget. All events share one skill, so the
-   * per-model records are the payload that the strip removes.
-   */
-  it('viewsContract_AnalyticView_StaysUnderEffectiveBudget', async () => {
-    const streamId = 'analytic-budget';
-    for (let i = 0; i < 250; i++) {
-      await seedGate(streamId, { model: `model-${i}`, skill: 'delegation' });
-    }
-
-    const compact = await handleViewCodeQuality({ workflowId: streamId }, tmpDir, store);
-    const detail = await handleViewCodeQuality({ workflowId: streamId, detail: true }, tmpDir, store);
-    expect(compact.success).toBe(true);
-
-    const budget = effectiveBudget('code_quality');
-    expect(estimateOutputTokens(detail.data)).toBeGreaterThan(budget);
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(budget);
-    expect(estimateOutputTokens(compact.data)).toBeLessThan(estimateOutputTokens(detail.data));
-    expect(asRecord(compact.data).models).toBeUndefined();
-    expect(asRecord(detail.data).models).toBeDefined();
-  });
-
-  it('viewsContract_CodeQuality_StaysUnderEffectiveBudget_StripsModelsByDefault', async () => {
-    const streamId = 'cq';
-    await seedGate(streamId, { model: 'm1', skill: 'delegation' });
-
-    const compact = await handleViewCodeQuality({ workflowId: streamId }, tmpDir, store);
-    const detail = await handleViewCodeQuality({ workflowId: streamId, detail: true }, tmpDir, store);
-    expect(compact.success).toBe(true);
-    expect(asRecord(compact.data).models).toBeUndefined();
-    expect(asRecord(detail.data).models).toBeDefined();
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('code_quality'));
-  });
-
-  /** The test also checks that a skill filter gives the scope `filtered`. */
-  it('viewsContract_EvalResults_StaysUnderEffectiveBudget_StripsCalibrationsByDefault', async () => {
-    const streamId = 'er';
-    await seedEvalRun(streamId, 'delegation', 'run-1');
-
-    const compact = await handleViewEvalResults({ workflowId: streamId }, tmpDir, store);
-    const detail = await handleViewEvalResults({ workflowId: streamId, detail: true }, tmpDir, store);
-    expect(compact.success).toBe(true);
-    expect(asRecord(compact.data).calibrations).toBeUndefined();
-    expect(asRecord(detail.data).calibrations).toBeDefined();
-    const scoped = await handleViewEvalResults({ workflowId: streamId, skill: 'delegation' }, tmpDir, store);
-    expect(asRecord(scoped.data).scope).toBe('filtered');
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('eval_results'));
-  });
-
-  it('viewsContract_QualityHints_StaysUnderEffectiveBudget_PagesHints', async () => {
-    const streamId = 'qh';
-    await seedGate(streamId, { skill: 'delegation' }, false);
-
-    const compact = await handleViewQualityHints({ workflowId: streamId }, tmpDir, store);
-    expect(compact.success).toBe(true);
-    const page = asRecord(compact.data).page as Page;
-    expect(page).toEqual(
-      expect.objectContaining({ offset: 0, limit: DEFAULT_VIEW_ITEM_CAP, hasMore: expect.any(Boolean) }),
-    );
-    expect(asRecord(compact.data).scope).toBe('all');
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('quality_hints'));
-  });
-
-  /** The compact skill row keeps `evalScore`. Only `detail: true` shows `regressionCount`. */
-  it('viewsContract_QualityCorrelation_StaysUnderEffectiveBudget_StripsSkillTrendsByDefault', async () => {
-    const streamId = 'qc';
-    await seedGate(streamId, { skill: 'delegation' });
-    await seedEvalRun(streamId, 'delegation', 'run-1');
-
-    const compact = await handleViewQualityCorrelation({ workflowId: streamId }, tmpDir, store);
-    const detail = await handleViewQualityCorrelation({ workflowId: streamId, detail: true }, tmpDir, store);
-    expect(compact.success).toBe(true);
-    const compactSkill = asRecord(asRecord(compact.data).skills)['delegation'] as Record<string, unknown>;
-    const detailSkill = asRecord(asRecord(detail.data).skills)['delegation'] as Record<string, unknown>;
-    expect(compactSkill).toBeDefined();
-    expect(compactSkill).toHaveProperty('evalScore');
-    expect(compactSkill).not.toHaveProperty('regressionCount');
-    expect(detailSkill).toHaveProperty('regressionCount');
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('quality_correlation'));
-  });
-
-  it('viewsContract_QualityAttribution_StaysUnderEffectiveBudget_PagesEntriesStripsCorrelations', async () => {
-    const streamId = 'qa';
-    await seedGate(streamId, { skill: 'delegation' });
-    await seedEvalRun(streamId, 'delegation', 'run-1');
-
-    const compact = await handleViewQualityAttribution(
-      { workflowId: streamId, dimension: 'skill' },
-      tmpDir,
-      store,
-    );
-    const detail = await handleViewQualityAttribution(
-      { workflowId: streamId, dimension: 'skill', detail: true },
-      tmpDir,
-      store,
-    );
-    expect(compact.success).toBe(true);
-    expect(asRecord(compact.data).page).toBeDefined();
-    expect(asRecord(compact.data).correlations).toBeUndefined();
-    expect(asRecord(detail.data).correlations).toBeDefined();
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('quality_attribution'));
-  });
-
-  it('viewsContract_SessionProvenance_StaysUnderEffectiveBudget_StripsFileListsByDefault', async () => {
-    const sessionId = 'sess-1';
-    await fs.mkdir(path.join(tmpDir, 'sessions'), { recursive: true });
-    const events = [
-      { t: 'tool', ts: '2026-01-01T00:00:00Z', tool: 'Read', cat: 'native', inB: 100, outB: 200, files: ['src/a.ts'], sid: sessionId },
-      { t: 'tool', ts: '2026-01-01T00:01:00Z', tool: 'Write', cat: 'native', inB: 50, outB: 150, files: ['src/b.ts'], sid: sessionId },
-    ];
-    await fs.writeFile(
-      path.join(tmpDir, 'sessions', `${sessionId}.events.jsonl`),
-      events.map((e) => JSON.stringify(e)).join('\n') + '\n',
-      'utf-8',
-    );
-
-    const compact = await handleViewSessionProvenance({ sessionId }, tmpDir);
-    const detail = await handleViewSessionProvenance({ sessionId, detail: true }, tmpDir);
-    expect(compact.success).toBe(true);
-    expect(asRecord(compact.data).files).toBeUndefined();
-    expect(asRecord(detail.data).files).toBeDefined();
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('session_provenance'));
   });
 
   it('viewsContract_DelegationReadiness_StaysUnderEffectiveBudget_StripsTaskIdListsByDefault', async () => {
@@ -586,38 +346,4 @@ describe('DR-8 analytic view contract (Task 024)', () => {
     expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('shepherd_status'));
   });
 
-  it('viewsContract_Provenance_StaysUnderEffectiveBudget_StripsInternalTaskIdsPagesRequirements', async () => {
-    const streamId = 'pv';
-    await store.append(streamId, {
-      type: 'workflow.started',
-      data: { featureId: streamId, workflowType: 'feature' },
-    });
-
-    const compact = await handleViewProvenance({ workflowId: streamId }, tmpDir, store);
-    const detail = await handleViewProvenance({ workflowId: streamId, detail: true }, tmpDir, store);
-    expect(compact.success).toBe(true);
-    expect(asRecord(compact.data).page).toBeDefined();
-    expect(asRecord(compact.data)._completedTaskIds).toBeUndefined();
-    expect(asRecord(detail.data)._completedTaskIds).toBeDefined();
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('provenance'));
-  });
-
-  it('viewsContract_Convergence_StaysUnderEffectiveBudget_StripsGateResultsByDefault', async () => {
-    const streamId = 'cv';
-    await store.append(streamId, {
-      type: 'gate.executed',
-      data: { gateName: 'design-completeness', layer: 'validation', passed: true, duration: 500, details: { dimension: 'D1' } },
-    });
-
-    const compact = await handleViewConvergence({ workflowId: streamId }, tmpDir, store);
-    const detail = await handleViewConvergence({ workflowId: streamId, detail: true }, tmpDir, store);
-    expect(compact.success).toBe(true);
-    const compactDim = asRecord(asRecord(compact.data).dimensions)['D1'] as Record<string, unknown>;
-    const detailDim = asRecord(asRecord(detail.data).dimensions)['D1'] as Record<string, unknown>;
-    expect(compactDim).toBeDefined();
-    expect(compactDim).toHaveProperty('converged');
-    expect(compactDim).not.toHaveProperty('gateResults');
-    expect(detailDim).toHaveProperty('gateResults');
-    expect(estimateOutputTokens(compact.data)).toBeLessThanOrEqual(effectiveBudget('convergence'));
-  });
 });

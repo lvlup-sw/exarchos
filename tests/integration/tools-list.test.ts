@@ -5,7 +5,7 @@
 //   - Each visible composite tool is present, and each entry has `outputSchema` and `annotations`.
 //   - Each schema declares a recognised JSON Schema `$schema` URL.
 //   - `annotations` holds the four boolean hint fields.
-//   - A hidden tool (`exarchos_sync`) is absent from the model-facing surface.
+//   - No hidden tool is on the model-facing surface.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs/promises';

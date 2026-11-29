@@ -83,9 +83,9 @@ export function assertCharterCitations(
 }
 
 const TOOL_RECORD =
-  'Appended once per dispatched call by the telemetry wrapper (projections/telemetry/middleware.ts) ' +
-  'and folded only by the `telemetry` view, which turns the family into per-tool latency, size ' +
-  'and error metrics. The canonical workflow-state arm is identity; no module under `src/` ' +
+  'Appended once per dispatched call by the telemetry wrapper (projections/telemetry/middleware.ts). ' +
+  'The `telemetry` view that turned the family into per-tool latency, size and error metrics is ' +
+  'deleted, so no view folds it. The canonical workflow-state arm is identity; no module under `src/` ' +
   'outside `src/projections/` names the type (the offline eval harness under `tools/evals/` reads ' +
   '`tool.errored` as a dataset heuristic, and is outside the shipped tree); and no contract, ' +
   'expectation row or liveness descriptor does. The charter files per-tool records as runtime ' +
@@ -105,8 +105,8 @@ export const CHARTER_DEMOTIONS: Readonly<Record<string, CharterDemotion>> = Obje
     act: CHARTER_ACT,
     record: DECISION_RECORD,
     because:
-      'A per-turn output-token aggregate the `telemetry` view folds into `view.turns` for the ' +
-      'quality-hint generators. Its lifecycle is `planned` — no producer exists yet — so nothing ' +
+      'A per-turn output-token aggregate that the deleted `telemetry` view folded into `view.turns`. ' +
+      'Its lifecycle is `planned` — no producer exists yet — so nothing ' +
       'can have come to depend on it; the canonical arm is identity and no module under `src/` ' +
       'outside `src/projections/` names it. The charter files turn records beside per-tool ' +
       'records as runtime telemetry.',
@@ -117,7 +117,7 @@ export const CHARTER_DEMOTIONS: Readonly<Record<string, CharterDemotion>> = Obje
     because:
       'Appended by exarchos code on the SubagentStop trigger (lifecycle/subagent-stop.ts) after ' +
       'the subagent has terminated — `capability` tier, so `auto`, whatever the decision record ' +
-      'called it — and folded by the delegation-timeline and team-performance views to attribute ' +
+      'called it — and folded by the delegation-timeline view to attribute ' +
       'output tokens to a task. The canonical arm is identity, no module under `src/` outside ' +
       '`src/projections/` reads it, and the code that appends it resolves the teammate from ' +
       '`team.task.assigned` and `team.teammate.dispatched` — never from this type. It rides the ' +

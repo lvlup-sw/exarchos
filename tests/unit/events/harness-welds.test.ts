@@ -37,13 +37,15 @@ const harnessRow = (module: string): EventRegistration => ({
 
 describe('harness welds', () => {
   /**
-   * The denominator comes first: an audit that assessed nothing returns no diagnostics, which
-   * looks like a clean tree.
+   * The live catalog holds no `harness` row. The eval-results view was the only consumer of the one
+   * harness event, so that event is an operation record now. The seeded cases below assess the audit.
    */
-  it('HarnessWelds_LiveCatalog_EveryRowHoldsAgainstTheTree', () => {
-    const audit = auditHarnessWelds(EVENT_ANNOTATIONS, readFromDisk);
+  it('HarnessWelds_LiveCatalog_HoldsNoHarnessRow', () => {
+    const harnessRows = Object.entries(EVENT_ANNOTATIONS).filter(([, registration]) => registration.tier === 'harness');
+    expect(harnessRows).toEqual([]);
 
-    expect(audit.assessedCount, 'no harness registration was assessed').toBeGreaterThan(0);
+    const audit = auditHarnessWelds(EVENT_ANNOTATIONS, readFromDisk);
+    expect(audit.assessedCount).toBe(0);
     expect(audit.diagnostics).toEqual([]);
     expect(audit.ok).toBe(true);
   });

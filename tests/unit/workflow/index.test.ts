@@ -222,22 +222,6 @@ describe('MCP Server Entry Point', () => {
       }
     });
 
-    it('should include telemetry action in exarchos_view', async () => {
-      await createServer('/tmp/test-state-dir');
-
-      const viewTool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view');
-      expect(viewTool).toBeDefined();
-
-      const actionNames = viewTool!.actions.map((a) => a.name);
-      expect(actionNames).toContain('telemetry');
-    });
-
-    it('should mention telemetry in exarchos_view description', async () => {
-      await createServer('/tmp/test-state-dir');
-
-      const viewReg = toolRegistrations.get('exarchos_view')!;
-      expect(viewReg.description).toContain('telemetry');
-    });
   });
 
   describe('composite handler routing', () => {

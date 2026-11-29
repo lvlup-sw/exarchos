@@ -1,11 +1,10 @@
 import { coercedNonnegativeInt, coercedPositiveInt, coercedRecord, coercedStringArray } from '../../../coerce.js';
-import { vacuityWaiver, withCappedShape } from '../../../output-schema-declaration.js';
+import { vacuityWaiver } from '../../../output-schema-declaration.js';
 import { scopeField as lifecycleScopeField } from '../../../projections/views/lifecycle/schema-fields.js';
 import { AsOfSchema } from '../../../workflow/schemas.js';
 import { z } from 'zod';
 import { none, withActionContract } from '../../action-contract.js';
 import { CORRELATION_TUPLE_FILTER_SHAPE, LOCAL_MUTATION, READ_ONLY_LOCAL } from '../../annotations.js';
-import { TelemetryViewOutputSchema } from '../../output-schemas.js';
 import { ALL_PHASES, ROLE_ANY, STACK_PHASES } from '../../phases.js';
 import type { BuiltinActionDraft, BuiltinToolAction } from '../../types.js';
 
@@ -111,39 +110,6 @@ const CORE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     annotations: READ_ONLY_LOCAL,
   },
   {
-    name: 'telemetry',
-    description: 'Get telemetry metrics with per-tool performance data and optimization hints',
-    schema: z.object({
-      compact: z.boolean().optional(),
-      tool: z.string().optional(),
-      sort: z.enum(['tokens', 'invocations', 'duration']).optional(),
-      limit: coercedPositiveInt().optional(),
-      offset: coercedNonnegativeInt().optional(),
-      detail: z.boolean().optional(),
-      /** The correlation tuple filters scope the telemetry rollup to one dispatch boundary. */
-      ...CORRELATION_TUPLE_FILTER_SHAPE,
-    }),
-    phases: ALL_PHASES,
-    roles: ROLE_ANY,
-    /** The typed envelope includes the capped-shape fallback, so a capped telemetry response validates against its own contract. */
-    outputSchema: withCappedShape(TelemetryViewOutputSchema),
-    annotations: READ_ONLY_LOCAL,
-  },
-  {
-    name: 'team_performance',
-    description: 'Team performance metrics from delegation events',
-    schema: z.object({
-      workflowId: z.string().optional(),
-      limit: coercedPositiveInt().optional(),
-      offset: coercedNonnegativeInt().optional(),
-      detail: z.boolean().optional(),
-    }),
-    phases: ALL_PHASES,
-    roles: ROLE_ANY,
-    outputSchema: vacuityWaiver('exarchos_view.team_performance'),
-    annotations: READ_ONLY_LOCAL,
-  },
-  {
     name: 'delegation_timeline',
     description: 'Delegation timeline with bottleneck detection',
     schema: z.object({
@@ -157,24 +123,6 @@ const CORE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     phases: ALL_PHASES,
     roles: ROLE_ANY,
     outputSchema: vacuityWaiver('exarchos_view.delegation_timeline'),
-    annotations: READ_ONLY_LOCAL,
-  },
-  {
-    name: 'code_quality',
-    description: 'Code quality metrics with gate pass rates, skill attribution, and regression detection',
-    schema: z.object({
-      workflowId: z.string().optional(),
-      skill: z.string().optional(),
-      gate: z.string().optional(),
-      limit: coercedPositiveInt().optional(),
-      offset: coercedNonnegativeInt().optional(),
-      detail: z.boolean().optional(),
-      /** The correlation tuple filters scope the projection fold to one dispatch boundary. */
-      ...CORRELATION_TUPLE_FILTER_SHAPE,
-    }),
-    phases: ALL_PHASES,
-    roles: ROLE_ANY,
-    outputSchema: vacuityWaiver('exarchos_view.code_quality'),
     annotations: READ_ONLY_LOCAL,
   },
 ];

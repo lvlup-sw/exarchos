@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-11-28",
-  "trackedFiles": 3042,
-  "scannedFiles": 2913,
+  "trackedFiles": 2983,
+  "scannedFiles": 2850,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -12,16 +12,16 @@
     "docs/designs": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 25,
+      "externalReferrers": 26,
       "referrersByKind": {
-        "code": 16,
+        "code": 17,
         "config": 0,
         "snapshot": 1,
         "markdownLive": 6,
         "markdownArchival": 1,
         "other": 1
       },
-      "liveReferrers": 24,
+      "liveReferrers": 25,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
@@ -50,16 +50,16 @@
     "docs/plans": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 15,
+      "externalReferrers": 16,
       "referrersByKind": {
-        "code": 10,
+        "code": 11,
         "config": 1,
         "snapshot": 0,
         "markdownLive": 4,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 15,
+      "liveReferrers": 16,
       "sampleReferrers": [
         ".claude-plugin/packaging-policy.json",
         "content/design/skills/plan/references/plan-document-template.md",

@@ -37,7 +37,7 @@ describe('router-source resolution — the tool → shipped router map', () => {
   });
 
   it('THROWS when the dispatch loader map and the provider map disagree on the tool set', () => {
-    const providers = EFFECT_PROVIDERS.filter((p) => p.tool !== 'exarchos_sync');
+    const providers = EFFECT_PROVIDERS.filter((p) => p.tool !== 'exarchos_view');
     expect(() => resolveRouterSources(providers, COMPOSITE_HANDLER_LOADERS)).toThrow(
       DispatchRouteScanError,
     );

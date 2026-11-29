@@ -10,7 +10,6 @@ import { DEFAULT_VIEW_ITEM_CAP } from '../../../dispatch/core/economy.js';
 import type { NextAction } from '../../../next-action.js';
 import type { TimelineTask } from '../delegation-timeline-view.js';
 import type { TaskDetail } from '../task-detail-view.js';
-import type { TeammateMetrics } from '../team-performance-view.js';
 
 /**
  * Resolve the paging window of an inventory view. Without `limit`, the window holds at most
@@ -43,13 +42,6 @@ export function scopeHiddenAffordance(verb: string, hiddenCount: number): NextAc
 export type CompactTimelineTask = Omit<TimelineTask, 'assignedAt' | 'completedAt'>;
 export function compactTimelineTask(t: TimelineTask): CompactTimelineTask {
   const { assignedAt: _assignedAt, completedAt: _completedAt, ...rest } = t;
-  return rest;
-}
-
-/** Compact `TeammateMetrics` without the module-expertise list. `detail: true` returns it. */
-export type CompactTeammateMetrics = Omit<TeammateMetrics, 'moduleExpertise'>;
-export function compactTeammate(m: TeammateMetrics): CompactTeammateMetrics {
-  const { moduleExpertise: _moduleExpertise, ...rest } = m;
   return rest;
 }
 

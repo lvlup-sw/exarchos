@@ -3,13 +3,33 @@ import { withTelemetry, createInstrumentedRegistrar } from '../../../../src/proj
 import type { CoreHandler } from '../../../../src/projections/telemetry/middleware.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { TELEMETRY_STREAM } from '../../../../src/projections/telemetry/constants.js';
-import { initToolMetrics } from '../../../../src/projections/telemetry/telemetry-projection.js';
-import type { ToolMetrics } from '../../../../src/projections/telemetry/telemetry-projection.js';
+import type { ToolMetrics } from '../../../../src/projections/telemetry/auto-correction.js';
 import type { ToolResult } from '../../../../src/format.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as os from 'node:os';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+
+/** The metrics of a tool with no calls. */
+const ZERO_METRICS: ToolMetrics = {
+  invocations: 0,
+  errors: 0,
+  totalDurationMs: 0,
+  totalBytes: 0,
+  totalTokens: 0,
+  p50DurationMs: 0,
+  p95DurationMs: 0,
+  p50Bytes: 0,
+  p95Bytes: 0,
+  p50Tokens: 0,
+  p95Tokens: 0,
+  durations: [],
+  sizes: [],
+  tokenEstimates: [],
+  actionErrors: 0,
+  actionErrorBreakdown: {},
+  budgetExceeded: 0,
+};
 
 describe('withTelemetry', () => {
   let tmpDir: string;
@@ -282,7 +302,7 @@ describe('auto-correction integration', () => {
   });
 
   function makeMetrics(overrides: Partial<ToolMetrics> = {}): ToolMetrics {
-    return { ...initToolMetrics(), ...overrides };
+    return { ...ZERO_METRICS, ...overrides };
   }
 
   it('WithTelemetry_ThresholdExceeded_AppliesAutoCorrection', async () => {

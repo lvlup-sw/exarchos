@@ -167,8 +167,7 @@ interface ToolFixture {
 }
 
 /**
- * `exarchos_event` and `exarchos_sync` have no fixture. The event tool keeps only `describe`.
- * The one sync action, `now`, declares no field. So neither tool has a required field to omit or to give a wrong type.
+ * `exarchos_event` has no fixture. The event tool keeps only `describe`, so it has no required field to omit or to give a wrong type.
  */
 const TOOL_FIXTURES: ReadonlyArray<ToolFixture> = [
   {

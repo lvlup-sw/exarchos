@@ -867,7 +867,6 @@ invariants:
     references:
       - src/verbs/gates/check-invariant-conformance.ts
       - lvlup-sw/docs:exarchos/docs/research/2026-05-14-semantic-merge-queue-audit.md
-      - src/sync
   - id: INV-17
     dimension: response-economy
     axis: substrate

@@ -168,7 +168,7 @@ describe('createMcpServer', () => {
     const server = createMcpServer(ctx);
 
     expect(server).toBeDefined();
-    expect(TOOL_REGISTRY.length).toBe(5);
+    expect(TOOL_REGISTRY.length).toBe(4);
   });
 
   it('createMcpServer_declaresChannelCapability', async () => {

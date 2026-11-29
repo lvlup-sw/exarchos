@@ -404,20 +404,6 @@
       "similarity": 0.94
     },
     {
-      "from": "views/tools.ts composite error paths > HandleViewConvergence_QueryThrowsError_ReturnsViewError::should return VIEW_ERROR when queryDeltaEvents throws an Error",
-      "fromFile": "servers/exarchos-mcp/src/__tests__/views/tools-error-paths.test.ts",
-      "to": "projections/views/tools.ts composite error paths > HandleViewConvergence_QueryThrowsError_ReturnsViewError::should return VIEW_ERROR when queryDeltaEvents throws an Error",
-      "toFile": "tests/unit/views/tools-error-paths.test.ts",
-      "similarity": 0.93
-    },
-    {
-      "from": "views/tools.ts composite error paths > HandleViewProvenance_QueryThrowsError_ReturnsViewError::should return VIEW_ERROR when queryDeltaEvents throws an Error",
-      "fromFile": "servers/exarchos-mcp/src/__tests__/views/tools-error-paths.test.ts",
-      "to": "projections/views/tools.ts composite error paths > HandleViewProvenance_QueryThrowsError_ReturnsViewError::should return VIEW_ERROR when queryDeltaEvents throws an Error",
-      "toFile": "tests/unit/views/tools-error-paths.test.ts",
-      "similarity": 0.93
-    },
-    {
       "from": "views/tools.ts composite error paths > HandleViewShepherdStatus_QueryThrowsNonError_ReturnsViewError::should return VIEW_ERROR when queryDeltaEvents throws a string error",
       "fromFile": "servers/exarchos-mcp/src/__tests__/views/tools-error-paths.test.ts",
       "to": "projections/views/tools.ts composite error paths > HandleViewShepherdStatus_QueryThrowsNonError_ReturnsViewError::should return VIEW_ERROR when queryDeltaEvents throws a string error",

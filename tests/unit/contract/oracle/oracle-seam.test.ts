@@ -40,10 +40,10 @@ import {
 } from '../../../../src/contract/oracle/fixtures.js';
 
 describe('P03-09 oracle — (a) the live system passes the oracle', () => {
-  /** The suite must observe the live surface: at least 73 actions. */
+  /** The suite must observe the live surface: at least 24 actions. */
   it('EveryRealActionOutputContractAdmitsTheRuntimeErrorEnvelope', async () => {
     const subjects = liveOutputSubjects();
-    expect(subjects.length).toBeGreaterThanOrEqual(36);
+    expect(subjects.length).toBeGreaterThanOrEqual(24);
 
     const suite = await runOracleSuite(subjects);
     expect(suite.failures.map((f) => `${f.actionId}/${f.axis}: ${f.diagnostic}`)).toEqual([]);
@@ -53,13 +53,13 @@ describe('P03-09 oracle — (a) the live system passes the oracle', () => {
   /**
    * Most actions accept the success envelope over empty data. An action with a typed `data` shape
    * rejects it and goes into `skipped`. The error-envelope test above observes those actions.
-   * The floor of 46 is the measured count of subjects. A paydown of a vacuous schema moves an action
+   * The floor of 15 is the measured count of subjects. A paydown of a vacuous schema moves an action
    * into `skipped`, and a deleted action leaves the registry. Each change measures the count again
    * and lowers the floor.
    */
   it('EveryDataAgnosticActionAdmitsTheRuntimeSuccessEnvelope', async () => {
     const { subjects, skipped } = liveSuccessOutputSubjects();
-    expect(subjects.length).toBeGreaterThanOrEqual(25);
+    expect(subjects.length).toBeGreaterThanOrEqual(15);
     expect(skipped.length).toBeLessThan(subjects.length);
 
     const suite = await runOracleSuite(subjects, { axes: ['malformed-output'] });

@@ -1,6 +1,6 @@
 /**
- * Tests for the five composite handlers: `handleWorkflow`, `handleEvent`, `handleView`,
- * `handleOrchestrate` and `handleSync`. Each test uses real file-backed state and event stores in
+ * Tests for the four composite handlers: `handleWorkflow`, `handleEvent`, `handleView` and
+ * `handleOrchestrate`. Each test uses real file-backed state and event stores in
  * a temporary directory.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -11,7 +11,6 @@ import { handleWorkflow } from '../../src/workflow/composite.js';
 import { handleEvent } from '../../src/events/composite.js';
 import { handleView } from '../../src/projections/views/composite.js';
 import { handleOrchestrate } from '../../src/verbs/composite.js';
-import { handleSync } from '../../src/sync/composite.js';
 import { EventStore } from '../../src/events/store.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
 import { resetMaterializerCache } from '../../src/projections/views/tools.js';
@@ -68,11 +67,6 @@ describe('Unknown actions and kept composite reads', () => {
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
     });
 
-    it('should return UNKNOWN_ACTION for handleSync', async () => {
-      const result = await handleSync({ action: 'nonexistent' }, ctx());
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('UNKNOWN_ACTION');
-    });
   });
 });
 
@@ -86,11 +80,12 @@ describe('Describe_RetiredName_RefusesWithItsRow', () => {
     ['exarchos_workflow', 'transition', 'exarchos settle'],
     ['exarchos_event', 'append', 'exarchos settle'],
     ['exarchos_orchestrate', 'task_claim', 'exarchos prepare'],
+    ['exarchos_view', 'telemetry', 'exarchos export'],
   ] as const)('%s describe of %s refuses with ACTION_RETIRED and the %s successor', async (tool, action, successor) => {
     const row = retiredActionOf(tool, { action });
     expect(row?.code).toBe(ACTION_RETIRED);
     expect(row?.successor).toBe(successor);
-    const handler = tool === 'exarchos_workflow' ? handleWorkflow : tool === 'exarchos_event' ? handleEvent : handleOrchestrate;
+    const handler = tool === 'exarchos_workflow' ? handleWorkflow : tool === 'exarchos_event' ? handleEvent : tool === 'exarchos_view' ? handleView : handleOrchestrate;
 
     const result = await handler({ action: 'describe', actions: [action] }, ctx());
 
@@ -99,7 +94,7 @@ describe('Describe_RetiredName_RefusesWithItsRow', () => {
   });
 });
 
-describe('Task 8: View + Orchestrate + Sync Integration Tests', () => {
+describe('Task 8: View + Orchestrate Integration Tests', () => {
   describe('View_Pipeline_MaterializesFromEvents', () => {
     it('should return pipeline view reflecting workflow events', async () => {
       const pipelineCtx = ctx();
@@ -123,37 +118,6 @@ describe('Task 8: View + Orchestrate + Sync Integration Tests', () => {
     });
   });
 
-  describe('View_Telemetry_ReturnsValidStructure', () => {
-    it('should return a valid telemetry view structure even with no events', async () => {
-      const viewResult = await handleView(
-        { action: 'telemetry' },
-        ctx(),
-      );
-
-      expect(viewResult.success).toBe(true);
-      const data = viewResult.data as Record<string, unknown>;
-      expect(data).toHaveProperty('session');
-      expect(data).toHaveProperty('tools');
-      expect(data).toHaveProperty('hints');
-
-      const session = data.session as Record<string, unknown>;
-      expect(session).toHaveProperty('totalInvocations');
-      expect(session).toHaveProperty('totalTokens');
-    });
-  });
-
-  describe('Sync_Now_ReturnsValidResult', () => {
-    it('should return a valid sync result with no outbox streams', async () => {
-      const syncResult = await handleSync(
-        { action: 'now' },
-        ctx(),
-      );
-
-      expect(syncResult.success).toBe(true);
-      const data = syncResult.data as Record<string, unknown>;
-      expect(data.streams).toBe(0);
-    });
-  });
 });
 
 describe('Task 9: Cross-Tool Integration Tests', () => {

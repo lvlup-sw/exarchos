@@ -6,7 +6,7 @@
     "distinctEventsWithEdges": 22,
     "distinctOwners": 3,
     "registeredEvents": 186,
-    "moduleEmitterRows": 22
+    "moduleEmitterRows": 21
   },
   "keys": {
     "per-event-type/primary-edges": {
@@ -396,12 +396,6 @@
       "event": "quality.hint.generated",
       "module": "projections/telemetry/middleware.ts",
       "trigger": "dispatch-wrapper",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "quality.regression",
-      "module": "projections/quality/regression-detector.ts",
-      "trigger": "read-path-publisher",
       "alsoDeclaredByAnAction": false
     },
     {

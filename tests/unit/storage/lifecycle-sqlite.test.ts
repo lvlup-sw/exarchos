@@ -93,7 +93,7 @@ describe('Lifecycle with SqliteBackend', () => {
    * With a backend, `compactWorkflow` reads the state from SQLite. The state file
    * on disk exists so that the test can check its removal.
    */
-  it('compactWorkflow_SqliteBackend_DeletesEventsStateOutboxRows', async () => {
+  it('compactWorkflow_SqliteBackend_DeletesEventsAndStateRows', async () => {
     const { stateDir } = setup();
     const featureId = 'compact-test';
 
@@ -110,9 +110,6 @@ describe('Lifecycle with SqliteBackend', () => {
 
     const stateFile = join(stateDir, `${featureId}.state.json`);
     writeFileSync(stateFile, JSON.stringify(completedState), 'utf-8');
-
-    backend.addOutboxEntry(featureId, makeEvent({ streamId: featureId, sequence: 1 }));
-    backend.addOutboxEntry(featureId, makeEvent({ streamId: featureId, sequence: 2 }));
 
     const eventsBefore = backend.queryEvents(featureId);
     expect(eventsBefore.length).toBe(5);

@@ -14,20 +14,10 @@ import {
   handleViewPipeline,
   handleViewTasks,
   handleViewWorkflowStatus,
-  handleViewTeamPerformance,
   handleViewDelegationTimeline,
   handleViewDelegationReadiness,
-  handleViewCodeQuality,
-  handleViewQualityHints,
-  handleViewEvalResults,
-  handleViewQualityCorrelation,
-  handleViewSessionProvenance,
-  handleViewQualityAttribution,
   handleViewSynthesisReadiness,
   handleViewShepherdStatus,
-  handleViewProvenance,
-  handleViewConvergence,
-  handleViewGateReliability,
   getOrCreateMaterializer,
 } from './tools.js';
 import { handleViewInvariantsEffective } from './effective-catalog.js';
@@ -37,7 +27,6 @@ import { handleViewWait, type WaitDeps } from './lifecycle/wait.js';
 import { handleViewPs } from './lifecycle/ps.js';
 import { handleViewWorktrees } from '../../verbs/worktree/handlers.js';
 import { handleStackStatus } from '../../verbs/stack/tools.js';
-import { handleViewTelemetry } from '../telemetry/tools.js';
 import type { QualityHintsConfig } from '../../workflow/capabilities/resolver.js';
 import { deriveRepoKey } from '../../utils/paths.js';
 import { viewLogger } from '../../logger.js';
@@ -47,7 +36,7 @@ const viewActions = TOOL_REGISTRY.find(t => t.name === 'exarchos_view')!.actions
 
 /**
  * Wraps a view result with the shared `envelopeWrap` and `mergeHandlerActions` on. A view handler can set
- * `result.next_actions`, such as the `output_tokens_high` hint of `handleViewTelemetry`. The wrap puts
+ * `result.next_actions`, such as the launch liveness hint of `ps`. The wrap puts
  * those actions before the HSM-derived verbs, so the envelope carries both.
  */
 function wrapView(result: ToolResult, startedAt: number): ToolResult {
@@ -127,9 +116,8 @@ async function clearProjectionHealth(
 /**
  * Dispatches `action` to its handler and wraps the result in the envelope. This layer owns caller
  * identity: `pipeline` gets a repo key from `ctx.cwd`, and `deriveRepoKey` maps the main checkout and
- * each worktree to one key. `pipeline` and `telemetry` get `ctx.config` for
- * `qualityHints.outputTokenThreshold`. `gate_reliability` is diagnostic only and has no admission or
- * transition authority. An unknown action gives `UNKNOWN_ACTION`.
+ * each worktree to one key. `pipeline` gets `ctx.config` for `qualityHints.outputTokenThreshold`.
+ * An unknown action gives `UNKNOWN_ACTION`.
  */
 async function dispatchViewAction(
   args: Record<string, unknown>,
@@ -196,35 +184,6 @@ async function dispatchViewAction(
         startedAt,
       );
 
-    case 'telemetry':
-      return wrapView(
-        await handleViewTelemetry(
-          rest as {
-            compact?: boolean;
-            tool?: string;
-            sort?: 'tokens' | 'invocations' | 'duration';
-            limit?: number;
-            operationId?: string;
-            correlationId?: string;
-            causationId?: string;
-          },
-          stateDir,
-          eventStore,
-          ctx.config as QualityHintsConfig | undefined,
-        ),
-        startedAt,
-      );
-
-    case 'team_performance':
-      return wrapView(
-        await handleViewTeamPerformance(
-          rest as { workflowId?: string },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
     case 'delegation_timeline':
       return wrapView(
         await handleViewDelegationTimeline(
@@ -250,93 +209,6 @@ async function dispatchViewAction(
         startedAt,
       );
 
-    case 'code_quality':
-      return wrapView(
-        await handleViewCodeQuality(
-          rest as {
-            workflowId?: string;
-            skill?: string;
-            gate?: string;
-            limit?: number;
-            operationId?: string;
-            correlationId?: string;
-            causationId?: string;
-          },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
-    case 'quality_hints':
-      return wrapView(
-        await handleViewQualityHints(
-          rest as { workflowId?: string; skill?: string },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
-    case 'eval_results':
-      return wrapView(
-        await handleViewEvalResults(
-          rest as {
-            workflowId?: string;
-            skill?: string;
-            limit?: number;
-            operationId?: string;
-            correlationId?: string;
-            causationId?: string;
-          },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
-    case 'quality_correlation':
-      return wrapView(
-        await handleViewQualityCorrelation(
-          rest as {
-            workflowId?: string;
-            operationId?: string;
-            correlationId?: string;
-            causationId?: string;
-          },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
-    case 'quality_attribution':
-      return wrapView(
-        await handleViewQualityAttribution(
-          rest as {
-            workflowId?: string;
-            dimension?: string;
-            skill?: string;
-            timeRange?: { start: string; end: string };
-            operationId?: string;
-            correlationId?: string;
-            causationId?: string;
-          },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
-    case 'session_provenance':
-      return wrapView(
-        await handleViewSessionProvenance(
-          rest as { sessionId?: string; workflowId?: string; metric?: string },
-          stateDir,
-        ),
-        startedAt,
-      );
-
     case 'synthesis_readiness':
       return wrapView(
         await handleViewSynthesisReadiness(
@@ -351,36 +223,6 @@ async function dispatchViewAction(
       return wrapView(
         await handleViewShepherdStatus(
           rest as { workflowId?: string },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
-    case 'provenance':
-      return wrapView(
-        await handleViewProvenance(
-          rest as { workflowId?: string },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
-    case 'convergence':
-      return wrapView(
-        await handleViewConvergence(
-          rest as { workflowId?: string },
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-
-    case 'gate_reliability':
-      return wrapView(
-        await handleViewGateReliability(
-          rest as { workflowId?: string; detail?: boolean },
           stateDir,
           eventStore,
         ),
@@ -420,7 +262,7 @@ async function dispatchViewAction(
 
     case 'describe':
       return wrapView(
-        await handleDescribe(rest as { actions: string[] }, viewActions),
+        await handleDescribe(rest as { actions: string[] }, viewActions, { tool: 'exarchos_view' }),
         startedAt,
       );
 
@@ -435,21 +277,10 @@ async function dispatchViewAction(
             'tasks',
             'workflow_status',
             'stack_status',
-            'telemetry',
-            'team_performance',
             'delegation_timeline',
             'delegation_readiness',
-            'code_quality',
-            'quality_hints',
-            'eval_results',
-            'quality_correlation',
-            'quality_attribution',
-            'session_provenance',
             'synthesis_readiness',
             'shepherd_status',
-            'provenance',
-            'convergence',
-            'gate_reliability',
             'invariants_effective',
             'worktrees',
             'ps',

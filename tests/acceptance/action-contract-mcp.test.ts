@@ -101,6 +101,7 @@ describe('MCP compact action-contract registration', () => {
     }
   });
 
+  /** The four registered tools are all visible. The hidden sync tool is deleted, so no tool is hidden. */
   it('McpRegistration_VisibleToolCount_RemainsFour', () => {
     const visible = TOOL_REGISTRY.filter((tool) => !tool.hidden);
     expect(visible).toHaveLength(4);
@@ -110,7 +111,7 @@ describe('MCP compact action-contract registration', () => {
       VISIBLE_TOOL_NAMES.includes(tool.tool as (typeof VISIBLE_TOOL_NAMES)[number]),
     );
     expect(advertisedTools).toHaveLength(4);
-    expect(TOOL_REGISTRY.some((tool) => tool.hidden === true)).toBe(true);
+    expect(TOOL_REGISTRY.some((tool) => tool.hidden === true)).toBe(false);
   });
 
   it('McpRegistration_Compact_RetainsDimensionPresence', () => {

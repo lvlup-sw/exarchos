@@ -35,16 +35,12 @@ const MEASURED_CONTRADICTIONS: readonly string[] = Object.freeze([]);
  * The structural gap. Each append is in an area that no provider owns, so no annotation over the
  * current vocabulary is correct.
  *
- * The list must only shrink. The entries are the dispatch wrapper (`projections/telemetry/`) and the
- * process hooks (`lifecycle/`). The review triage handler left the list when it retired. To remove an
- * entry, move the append into an area that a provider owns. Do not widen the vocabulary.
+ * The list must only shrink. The entry is the process hook (`lifecycle/`). The review triage handler left
+ * the list when it retired. The dispatch wrapper left it when the `tool` family became operation records with the
+ * telemetry view. To remove an entry, move the append into an area that a provider owns. Do not widen the vocabulary.
  */
 const MEASURED_UNGOVERNED: readonly string[] = Object.freeze([
   'subagent.tokens_used -> lifecycle/subagent-stop.ts',
-  'tool.action_errored -> projections/telemetry/middleware.ts',
-  'tool.budget_exceeded -> projections/telemetry/middleware.ts',
-  'tool.completed -> projections/telemetry/middleware.ts',
-  'tool.errored -> projections/telemetry/middleware.ts',
 ]);
 
 /** A census carrying exactly the sites a test supplies. */
@@ -75,11 +71,11 @@ describe('provider-area audit', () => {
     );
 
     expect(census.scannedModuleCount, 'the scan read no modules').toBeGreaterThan(500);
-    expect(census.modulesByEvent.size, 'the scan resolved no append sites').toBeGreaterThan(28);
+    expect(census.modulesByEvent.size, 'the scan resolved no append sites').toBeGreaterThan(27);
 
     const audit = auditProviderAreas(census);
-    expect(audit.subjectCount, 'no capability registration was assessed').toBeGreaterThanOrEqual(46);
-    expect(audit.measuredCount, 'no subject had a measured append site').toBeGreaterThan(10);
+    expect(audit.subjectCount, 'no capability registration was assessed').toBeGreaterThanOrEqual(36);
+    expect(audit.measuredCount, 'no subject had a measured append site').toBeGreaterThan(6);
 
     expect(
       audit.contradictions

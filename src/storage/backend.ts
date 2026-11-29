@@ -5,40 +5,10 @@ import type { SnapshotRecord } from '../projections/snapshot-schema.js';
 
 export type { QueryFilters } from '../events/store.js';
 
-/**
- * Abstraction for sending events to a remote endpoint.
- * Used by outbox drain operations to decouple from specific transport implementations.
- */
-export interface EventSender {
-  appendEvents(
-    streamId: string,
-    events: Array<{
-      streamId: string;
-      sequence: number;
-      timestamp: string;
-      type: string;
-      correlationId?: string | undefined;
-      causationId?: string | undefined;
-      agentId?: string | undefined;
-      agentRole?: string | undefined;
-      source?: string | undefined;
-      schemaVersion?: string | undefined;
-      data?: Record<string, unknown> | undefined;
-      idempotencyKey?: string | undefined;
-    }>,
-  ): Promise<{ accepted: number; streamVersion: number }>;
-}
-
 /** Cached view state with its high-water mark for incremental materialization. */
 export interface ViewCacheEntry {
   readonly state: unknown;
   readonly highWaterMark: number;
-}
-
-/** Result of draining the outbox for a given stream. */
-export interface DrainResult {
-  readonly sent: number;
-  readonly failed: number;
 }
 
 /**
@@ -159,7 +129,6 @@ export function matchesStoredStateIdentity(state: unknown, expected: StoredState
  * Provides operations for:
  * - Event append and query (event sourcing)
  * - Workflow state get/set with CAS versioning
- * - Outbox for reliable event replication
  * - View cache for materialized view snapshots
  * - Cleanup for lifecycle compaction and rotation
  * - Lifecycle management (initialize/close)
@@ -209,18 +178,6 @@ export interface StorageBackend {
    * for the lifecycle axes, so they return the same rows.
    */
   listWorkflowSummaries(filter?: WorkflowSummaryFilter): WorkflowSummary[];
-
-  addOutboxEntry(streamId: string, event: WorkflowEvent): string;
-  /**
-   * Async because `sender.appendEvents` returns a Promise. The backend must await
-   * it before it confirms a row. Otherwise a rejected send strands the event in
-   * the outbox with no retry.
-   */
-  drainOutbox(
-    streamId: string,
-    sender: EventSender,
-    batchSize?: number,
-  ): Promise<DrainResult>;
 
   getViewCache(streamId: string, viewName: string): ViewCacheEntry | null;
   setViewCache(streamId: string, viewName: string, state: unknown, hwm: number): void;

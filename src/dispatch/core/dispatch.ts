@@ -21,7 +21,6 @@ import { logger } from '../../logger.js';
 import type { EventStore } from '../../events/store.js';
 import type { ExarchosConfig } from '../../config/define.js';
 import type { ResolvedProjectConfig } from '../../config/resolve.js';
-import type { Outbox } from '../../sync/outbox.js';
 import type { ChannelEmitter } from '../../adapters/channel/emitter.js';
 import type { CapabilityResolver } from '../../workflow/capabilities/resolver.js';
 import type { StorageBackend } from '../../storage/backend.js';
@@ -106,7 +105,6 @@ export interface DispatchContext {
   readonly config?: ExarchosConfig;
   readonly projectConfig?: ResolvedProjectConfig;
   readonly slimRegistration?: boolean;
-  readonly outbox?: Outbox;
   readonly channelEmitter?: ChannelEmitter;
   /**
    * The runtime capability resolver. A composite tool that emits cache-control hints asks it whether
@@ -379,7 +377,6 @@ export const COMPOSITE_HANDLER_LOADERS: Record<string, () => Promise<CompositeHa
   exarchos_event: () => import('../../events/composite.js').then((m) => m.handleEvent),
   exarchos_orchestrate: () => import('../../verbs/composite.js').then((m) => m.handleOrchestrate),
   exarchos_view: () => import('../../projections/views/composite.js').then((m) => m.handleView),
-  exarchos_sync: () => import('../../sync/composite.js').then((m) => m.handleSync),
 };
 
 /**

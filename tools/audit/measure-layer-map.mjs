@@ -41,7 +41,6 @@ const MAP = {
   lifecycle:    M('lifecycle', 'Command bodies invoked by the CLI adapter; the logic is verb-shaped, the surface is not. Task 017 moved it from `cli-commands/` to its L7 target.'),
   describe:     M('lifecycle', 'L7 names describe explicitly among its generic windows over the log.'),
   runbooks:     M('lifecycle', 'Resolved here per plan: runbooks are generic operator windows, the same shape as ps/describe/wait/export.'),
-  sync:         M('lifecycle', 'Outbox and sync handler are lifecycle-shaped generic windows, not workflow primitives.'),
   adapters:     M('adapters', 'CLI and MCP over one dispatch core — L8 itself.'),
   mcp:          M('adapters', 'MCP wire methods (elicitation, notifications, tasks) are adapter surface.'),
   cli:          M('adapters', 'Follow-loop and formatter are CLI adapter surface.'),

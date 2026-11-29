@@ -252,7 +252,8 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'cancel.ready': { lifecycle: 'retired', tier: 'substrate', rationale: 'compensation-record' },
 
   'stack.enqueued': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'quality.regression': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with the code-quality view, whose regression detector wrote it. The schema stays so that old logs stay readable as data. No code writes this event, and no view folds it. */
+  'quality.regression': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'quality.hint.generated': {
     lifecycle: 'active',
     tier: 'substrate',
@@ -497,7 +498,6 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
       'task-store@v1',
       'workflow-state@v1',
       'pipeline',
-      'provenance',
       'synthesis-readiness',
       'workflow-status',
     ],
@@ -516,21 +516,17 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
       'workflow-status',
     ],
   },
-  /** Retired with workflow transition. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.fix-cycle': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'exarchos_workflow',
-    consumedBy: ['team-performance'],
-  },
+  /**
+   * Retired with workflow transition. No code writes this event, and the team-performance view that folded it is deleted.
+   * The schema stays so that old logs stay readable as data, so it is an operation record of history.
+   */
+  'workflow.fix-cycle': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'gate.executed': {
     lifecycle: 'active',
     tier: 'capability',
     provider: 'exarchos_orchestrate',
     consumedBy: [
       'workflow-state@v1',
-      'code-quality',
-      'convergence',
       'delegation-readiness',
       'synthesis-readiness',
     ],
@@ -565,14 +561,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   },
   /**
    * Retired with `assess_stack`, which appended one row for each check beside `ci.status`.
-   * `code-quality` still folds old rows, because the pass rate of the checks is the shepherd outcome.
+   * The code-quality view that folded old rows is deleted, so it is an operation record of history.
    */
-  'ci.check_observed': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'exarchos_orchestrate',
-    consumedBy: ['code-quality'],
-  },
+  'ci.check_observed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** Retired with `merge_orchestrate`. The schema, the readers and the projections stay so that old logs replay the same, but no code writes this event. */
   'merge.preflight': {
     lifecycle: 'retired',
@@ -677,45 +668,21 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     provider: 'exarchos_orchestrate',
     consumedBy: ['worktrees@v1'],
   },
-  'tool.completed': {
-    lifecycle: 'active',
-    tier: 'capability',
-    provider: 'exarchos_event',
-    consumedBy: ['telemetry'],
-  },
+  /**
+   * The telemetry wrapper appends the `tool` family to the telemetry stream. The telemetry view
+   * that folded it is deleted, so each type of the family is an operation record.
+   */
+  'tool.completed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   /**
    * The telemetry wrapper appends this event to the telemetry stream, as it does for the rest of
    * the `tool` family. It derives GOVERNANCE. A demotion is a separate roadmap decision, because
    * `CHARTER_TELEMETRY_EXAMPLES` in the partition test does not include it.
    */
-  'tool.budget_exceeded': {
-    lifecycle: 'active',
-    tier: 'capability',
-    provider: 'exarchos_event',
-    consumedBy: ['telemetry'],
-  },
-  'tool.errored': {
-    lifecycle: 'active',
-    tier: 'capability',
-    provider: 'exarchos_event',
-    consumedBy: ['telemetry'],
-  },
-  'tool.action_errored': {
-    lifecycle: 'active',
-    tier: 'capability',
-    provider: 'exarchos_event',
-    consumedBy: ['telemetry'],
-  },
-  /**
-   * No code appends this per-turn aggregate. The `telemetry` fold (`view.turns`) reads a shape
-   * that nothing writes.
-   */
-  'turn.completed': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'exarchos_event',
-    consumedBy: ['telemetry'],
-  },
+  'tool.budget_exceeded': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  'tool.errored': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  'tool.action_errored': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** No code appends this per-turn aggregate, and no view folds it. */
+  'turn.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
   /**
    * The SubagentStop hook triggers the append, but `lifecycle/subagent-stop.ts` writes it. The
    * source is therefore `auto`, not `hook`.
@@ -724,36 +691,21 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     lifecycle: 'active',
     tier: 'capability',
     provider: 'exarchos_event',
-    consumedBy: ['delegation-timeline', 'team-performance'],
+    consumedBy: ['delegation-timeline'],
   },
   /**
    * Only the evaluation harness under `tools/` appends this event, outside the governed source
-   * root. The `harness` tier names that coupling.
+   * root. The eval-results view that folded it is deleted, so it is an operation record.
    */
-  'eval.judge.calibrated': {
-    lifecycle: 'active',
-    tier: 'harness',
-    module: 'tools/evals/evals/harness.ts',
-    consumedBy: ['eval-results'],
-  },
+  'eval.judge.calibrated': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   /** Planned. No code emits this event or the next two `eval` events. */
   'eval.run.started': {
     lifecycle: 'planned',
     tier: 'substrate',
     rationale: 'operation-record',
   },
-  'eval.case.completed': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'exarchos_view',
-    consumedBy: ['eval-results'],
-  },
-  'eval.run.completed': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'exarchos_view',
-    consumedBy: ['eval-results'],
-  },
+  'eval.case.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
+  'eval.run.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
   /**
    * `workflow-state@v1` folds all twelve admission events. The `planned` ones have no admission
    * action. `verbs/gates/gate-runner.ts` appends this event and `gate.executed` in one body, so
@@ -835,15 +787,10 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     consumedBy: ['workflow-state@v1'],
   },
   /**
-   * The `code-quality` fold reads the results, but no module appends this event. The only
-   * producer is a fixture factory under `tools/evals/` that builds synthetic streams.
+   * No module appends `benchmark.completed`, and the code-quality view that read it is deleted.
+   * The only producer is a fixture factory under `tools/evals/` that builds synthetic streams.
    */
-  'benchmark.completed': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'exarchos_event',
-    consumedBy: ['code-quality'],
-  },
+  'benchmark.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
 
   'review.completed': {
     lifecycle: 'active',

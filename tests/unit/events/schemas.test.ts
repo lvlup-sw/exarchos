@@ -139,6 +139,7 @@ describe('EVENT_EMISSION_REGISTRY', () => {
   /**
    * Action handlers emit these events, so each source is `auto`.
    * The writers of `task.claimed`, `task.failed` and `review.routed` retired, so their source is `retired`.
+   * The writer of `quality.regression`, the regression detector, is deleted, so its source is `retired` too.
    */
   it('EventEmissionRegistry_AutoEvents_IncludesWorkflowAndTask', () => {
     const autoSpotChecks: Array<typeof EventTypes[number]> = [
@@ -148,12 +149,11 @@ describe('EVENT_EMISSION_REGISTRY', () => {
       'gate.executed',
       'state.patched',
       'tool.invoked',
-      'quality.regression',
     ];
     for (const eventType of autoSpotChecks) {
       expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('auto');
     }
-    for (const eventType of ['task.claimed', 'task.failed', 'review.routed', 'workflow.checkpoint', 'workflow.cancel'] as const) {
+    for (const eventType of ['task.claimed', 'task.failed', 'review.routed', 'workflow.checkpoint', 'workflow.cancel', 'quality.regression'] as const) {
       expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('retired');
     }
   });

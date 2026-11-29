@@ -236,7 +236,7 @@ const CHECK_ROWS: readonly { readonly action: string; readonly refusal: typeof S
   ...COORDINATION_ROWS,
 ];
 
-/** The retired workflow and event rows: the composite tool, its CLI group alias, its full group name, the action and its refusal. */
+/** The retired workflow, event and view rows: the composite tool, its CLI group alias, its full group name, the action and its refusal. */
 const WRITER_ROWS: readonly {
   readonly tool: string;
   readonly alias: string;
@@ -250,6 +250,10 @@ const WRITER_ROWS: readonly {
   ...['cancel', 'cleanup', 'checkpoint'].map((action) => ({ tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action, refusal: HARNESS_REFUSAL })),
   ...['append', 'batch_append'].map((action) => ({ tool: 'exarchos_event', alias: 'ev', group: 'event', action, refusal: SETTLE_JUDGED_REFUSAL })),
   { tool: 'exarchos_event', alias: 'ev', group: 'event', action: 'query', refusal: EXPORT_READ_REFUSAL },
+  ...[
+    'code_quality', 'convergence', 'eval_results', 'gate_reliability', 'provenance', 'quality_attribution',
+    'quality_correlation', 'quality_hints', 'session_provenance', 'team_performance', 'telemetry',
+  ].map((action) => ({ tool: 'exarchos_view', alias: 'vw', group: 'view', action, refusal: EXPORT_READ_REFUSAL })),
 ];
 
 /** One row of each successor class. The full group name and the bare call run for these rows only, to bound the process count. */
@@ -386,7 +390,7 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
       expect(bare.stdout).toBe('');
       expect(bare.stderr).toContain(`Error [ACTION_RETIRED]: ${row?.refusal.error.message ?? ''}`);
     }
-    expect(WRITER_ROWS).toHaveLength(12);
+    expect(WRITER_ROWS).toHaveLength(23);
     for (const row of WRITER_ROWS) {
       for (const group of [row.alias, row.group]) {
         const refused = await f.cli([group, row.action, '--feature-id', 'retired-writer', '--json']);
@@ -401,6 +405,11 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
       expect(bare.exitCode, action).toBe(2);
       expect(bare.stdout).toBe('');
       expect(bare.stderr).toContain(`Error [ACTION_RETIRED]: ${row?.refusal.error.message ?? ''}`);
+    }
+    for (const group of ['sy', 'sync']) {
+      const sync = await f.cli([group, 'now', '--json']);
+      expect(sync.exitCode, `${group} now ${sync.stderr}`).toBe(2);
+      expect(JSON.parse(sync.stdout), `${group} now`).toMatchObject(HARNESS_REFUSAL);
     }
     for (const group of ['wf', 'workflow']) {
       const status = await f.cli([group, 'status', '--feature-id', 'retired-writer', '--json']);

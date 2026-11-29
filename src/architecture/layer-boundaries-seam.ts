@@ -396,11 +396,6 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
       'may re-derive from its own compiled output.',
   ),
   allowance(
-    'sync',
-    [ROOT_LAYER, 'contract', 'dispatch', 'events', 'storage', 'utils'],
-    'Marketplace/plugin sync over the contract and the event store.',
-  ),
-  allowance(
     'lifecycle',
     ['config', 'events', 'projections', 'runtime', 'verbs'],
     'Process lifecycle; no root-surface edge.',
@@ -485,10 +480,10 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
     'dispatch',
     [
       ROOT_LAYER, 'adapters', 'adapters/cli', 'config', 'contract', 'events',
-      'install', 'projections', 'registry', 'review', 'runtime', 'storage', 'sync',
+      'install', 'projections', 'registry', 'review', 'runtime', 'storage',
       'utils', 'verbs', 'workflow',
     ],
-    'The dispatch core — 16 targets after the nested CLI adapter split out of the parent facade and the ' +
+    'The dispatch core — 15 targets after the nested CLI adapter split out of the parent facade and the ' +
       'action contract took up residence under `registry/`, which dispatch reads to decide admission. ' +
       'It is the hub, so breadth is expected; the row exists so the breadth stops growing silently. ' +
       'The `utils` edge is the store-path resolver: the chokepoint refuses a mutation whose resolved ' +

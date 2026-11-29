@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { fc } from '@fast-check/vitest';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import type { WorkflowState } from '../../../src/workflow/types.js';
-import type { EventSender } from '../../../src/storage/backend.js';
 import { InMemoryBackend } from '../../../src/storage/memory-backend.js';
 
 function makeEvent(overrides: Partial<WorkflowEvent> = {}): WorkflowEvent {
@@ -183,36 +182,6 @@ describe('InMemoryBackend State Operations', () => {
 
     const updatedState = makeState({ featureId: 'my-feature', phase: 'plan' });
     expect(() => backend.setState('my-feature', updatedState, 1)).not.toThrow();
-  });
-});
-
-describe('InMemoryBackend Outbox Operations', () => {
-  it('InMemoryBackend_addOutboxEntry_DrainOutbox_SendsAndRemoves', async () => {
-    const backend = new InMemoryBackend();
-    backend.initialize();
-
-    const event = makeEvent({ streamId: 'test-stream', sequence: 1 });
-    const entryId = backend.addOutboxEntry('test-stream', event);
-    expect(typeof entryId).toBe('string');
-    expect(entryId.length).toBeGreaterThan(0);
-
-    const sentEvents: WorkflowEvent[] = [];
-    const mockSender: EventSender = {
-      appendEvents: async (_streamId, events) => {
-        for (const e of events) {
-          sentEvents.push(e as unknown as WorkflowEvent);
-        }
-        return { accepted: events.length, streamVersion: 1 };
-      },
-    };
-
-    const result = await backend.drainOutbox('test-stream', mockSender);
-    expect(result.sent).toBe(1);
-    expect(result.failed).toBe(0);
-    expect(sentEvents).toHaveLength(1);
-
-    const result2 = await backend.drainOutbox('test-stream', mockSender);
-    expect(result2.sent).toBe(0);
   });
 });
 

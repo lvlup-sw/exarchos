@@ -53,14 +53,14 @@ describe('listSchemas', () => {
   it('ListSchemas_ReturnsAllToolsAndActions', () => {
     const schemas = listSchemas();
 
-    expect(schemas).toHaveLength(5);
+    expect(schemas).toHaveLength(4);
 
     const toolNames = schemas.map((s) => s.tool);
     expect(toolNames).toContain('exarchos_workflow');
     expect(toolNames).toContain('exarchos_event');
     expect(toolNames).toContain('exarchos_orchestrate');
     expect(toolNames).toContain('exarchos_view');
-    expect(toolNames).toContain('exarchos_sync');
+    expect(toolNames).not.toContain('exarchos_sync');
 
     const workflow = schemas.find((s) => s.tool === 'exarchos_workflow')!;
     const actionNames = workflow.actions.map((a) => a.name);
@@ -75,15 +75,13 @@ describe('listSchemas', () => {
   });
 
   /**
-   * The CLI surface lists the full registry, with the tools that MCP `tools/list` hides.
-   * Each entry carries a `hidden` flag, so a renderer can mark those tools as operator-only.
+   * The CLI surface lists the full registry. Each entry carries a `hidden` flag, so a renderer can mark a tool as operator-only.
+   * No registered tool is hidden after the sync tool is deleted, so each entry is visible.
    */
   it('ListSchemas_TagsHiddenTools_PreservingTierModel', () => {
     const schemas = listSchemas();
 
-    const sync = schemas.find((s) => s.tool === 'exarchos_sync');
-    expect(sync, 'exarchos_sync must remain in the CLI introspection surface').toBeDefined();
-    expect(sync!.hidden).toBe(true);
+    expect(schemas.filter((s) => s.hidden)).toEqual([]);
 
     for (const visibleName of [
       'exarchos_workflow',

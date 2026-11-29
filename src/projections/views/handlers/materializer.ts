@@ -1,20 +1,13 @@
 import type { WorkflowEvent } from '../../../events/schemas.js';
-import { TELEMETRY_VIEW, telemetryProjection } from '../../telemetry/telemetry-projection.js';
-import { CODE_QUALITY_VIEW, codeQualityProjection } from '../code-quality-view.js';
-import { CONVERGENCE_VIEW, convergenceProjection } from '../convergence-view.js';
 import { DELEGATION_READINESS_VIEW, delegationReadinessProjection } from '../delegation-readiness-view.js';
 import { DELEGATION_TIMELINE_VIEW, delegationTimelineProjection } from '../delegation-timeline-view.js';
-import { EVAL_RESULTS_VIEW, evalResultsProjection } from '../eval-results-view.js';
-import { GATE_RELIABILITY_VIEW, gateReliabilityProjection } from '../gate-reliability-view.js';
 import { ViewMaterializer, type ViewProjection } from '../materializer.js';
 import { PIPELINE_SNAPSHOT_NAME, PIPELINE_VIEW, pipelineProjection } from '../pipeline-view.js';
-import { PROVENANCE_VIEW, provenanceProjection } from '../provenance-view.js';
 import { SHEPHERD_STATUS_VIEW, shepherdStatusProjection } from '../shepherd-status-view.js';
 import { SnapshotStore } from '../snapshot-store.js';
 import { STACK_VIEW, stackViewProjection } from '../stack-view.js';
 import { SYNTHESIS_READINESS_VIEW, synthesisReadinessProjection } from '../synthesis-readiness-view.js';
 import { TASK_DETAIL_VIEW, taskDetailProjection } from '../task-detail-view.js';
-import { TEAM_PERFORMANCE_VIEW, teamPerformanceProjection } from '../team-performance-view.js';
 import { WORKFLOW_STATE_VIEW, workflowStateProjection } from '../workflow-state-projection.js';
 import { WORKFLOW_STATUS_VIEW, workflowStatusProjection } from '../workflow-status-view.js';
 
@@ -50,18 +43,11 @@ export const REGISTERED_VIEWS: readonly RegisteredView[] = Object.freeze([
   registeredView(TASK_DETAIL_VIEW, taskDetailProjection),
   registeredView(PIPELINE_VIEW, pipelineProjection),
   registeredView(STACK_VIEW, stackViewProjection),
-  registeredView(TELEMETRY_VIEW, telemetryProjection),
-  registeredView(TEAM_PERFORMANCE_VIEW, teamPerformanceProjection),
   registeredView(DELEGATION_TIMELINE_VIEW, delegationTimelineProjection),
-  registeredView(CODE_QUALITY_VIEW, codeQualityProjection),
-  registeredView(EVAL_RESULTS_VIEW, evalResultsProjection),
   registeredView(WORKFLOW_STATE_VIEW, workflowStateProjection),
   registeredView(DELEGATION_READINESS_VIEW, delegationReadinessProjection),
   registeredView(SYNTHESIS_READINESS_VIEW, synthesisReadinessProjection),
   registeredView(SHEPHERD_STATUS_VIEW, shepherdStatusProjection),
-  registeredView(PROVENANCE_VIEW, provenanceProjection),
-  registeredView(CONVERGENCE_VIEW, convergenceProjection),
-  registeredView(GATE_RELIABILITY_VIEW, gateReliabilityProjection),
 ]);
 
 /**

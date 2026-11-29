@@ -2,7 +2,7 @@ import type { RuntimeMap } from '../runtimes/types.js';
 import { CALL_MACRO_REGEX } from '../skill-vocabulary.js';
 
 /**
- * The five composite MCP tools of Exarchos: four visible and the hidden sync tool.
+ * The four composite MCP tools of Exarchos.
  * `parseCallMacro` uses this set as a coarse pre-check against typos.
  * The registry check in `validateCallMacro` is authoritative.
  * When you add a composite tool, update this set and register the tool in `src/registry/tools.ts`.
@@ -12,7 +12,6 @@ const KNOWN_TOOLS: ReadonlySet<string> = new Set([
   'exarchos_event',
   'exarchos_orchestrate',
   'exarchos_view',
-  'exarchos_sync',
 ]);
 
 /**

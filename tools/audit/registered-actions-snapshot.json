@@ -2,9 +2,9 @@
   "note": "Live TOOL_REGISTRY and event-annotation denominator. Regenerated from the live registry whenever a registration is deliberately added or removed; the counts are a measurement, not a target.",
   "capturedAt": "2026-09-13",
   "counts": {
-    "tools": 5,
+    "tools": 4,
     "visibleTools": 4,
-    "actions": 36,
+    "actions": 24,
     "eventTypes": 186
   },
   "tools": [
@@ -28,39 +28,21 @@
       ]
     },
     {
-      "name": "exarchos_sync",
-      "hidden": true,
-      "actions": [
-        "now"
-      ]
-    },
-    {
       "name": "exarchos_view",
       "hidden": false,
       "actions": [
-        "code_quality",
-        "convergence",
         "delegation_readiness",
         "delegation_timeline",
         "describe",
-        "eval_results",
         "export",
-        "gate_reliability",
         "inspect",
         "invariants_effective",
         "pipeline",
-        "provenance",
         "ps",
-        "quality_attribution",
-        "quality_correlation",
-        "quality_hints",
-        "session_provenance",
         "shepherd_status",
         "stack_status",
         "synthesis_readiness",
         "tasks",
-        "team_performance",
-        "telemetry",
         "wait",
         "workflow_status",
         "worktrees"
@@ -139,7 +121,8 @@
     {
       "type": "benchmark.completed",
       "lifecycle": "planned",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "branch.delete.executed",
@@ -228,7 +211,8 @@
     {
       "type": "ci.check_observed",
       "lifecycle": "retired",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "ci.status",
@@ -314,17 +298,20 @@
     {
       "type": "eval.case.completed",
       "lifecycle": "planned",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "eval.judge.calibrated",
       "lifecycle": "active",
-      "tier": "harness"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "eval.run.completed",
       "lifecycle": "planned",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "eval.run.started",
@@ -648,7 +635,7 @@
     },
     {
       "type": "quality.regression",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -860,22 +847,26 @@
     {
       "type": "tool.action_errored",
       "lifecycle": "active",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "tool.budget_exceeded",
       "lifecycle": "active",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "tool.completed",
       "lifecycle": "active",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "tool.errored",
       "lifecycle": "active",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "tool.invoked",
@@ -886,7 +877,8 @@
     {
       "type": "turn.completed",
       "lifecycle": "planned",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "typecheck.result",
@@ -980,7 +972,8 @@
     {
       "type": "workflow.fix-cycle",
       "lifecycle": "retired",
-      "tier": "capability"
+      "tier": "substrate",
+      "rationale": "operation-record"
     },
     {
       "type": "workflow.guard-failed",

@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import type { WorkflowState } from '../../../src/workflow/types.js';
-import type { EventSender } from '../../../src/storage/backend.js';
 import { SqliteBackend, SqliteImmediateUnsupportedError } from '../../../src/storage/sqlite-backend.js';
 import { VersionConflictError } from '../../../src/storage/memory-backend.js';
 import { AtomicAppender } from '../../../src/events/atomic-appender.js';
@@ -477,152 +476,6 @@ describe('SqliteBackend State Operations', () => {
   });
 });
 
-/**
- * `nowMs` is a mutable clock. A retry test moves it past the `nextRetryAt` of
- * the exponential backoff without a sleep. `beforeEach` resets it to the wall
- * clock.
- */
-describe('SqliteBackend Outbox Operations', () => {
-  let backend: SqliteBackend;
-  let nowMs: number;
-
-  beforeEach(() => {
-    nowMs = Date.now();
-    backend = new SqliteBackend(':memory:', { clock: () => new Date(nowMs) });
-    backend.initialize();
-  });
-
-  afterEach(() => {
-    backend.close();
-  });
-
-  it('SqliteBackend_addOutboxEntry_CreatesWithPendingStatus', () => {
-    const event = makeEvent({ streamId: 'test-stream', sequence: 1 });
-    const entryId = backend.addOutboxEntry('test-stream', event);
-
-    expect(typeof entryId).toBe('string');
-    expect(entryId.length).toBeGreaterThan(0);
-  });
-
-  it('SqliteBackend_drainOutbox_SendsPendingAndUpdatesStatus', async () => {
-    const event = makeEvent({ streamId: 'test-stream', sequence: 1 });
-    backend.addOutboxEntry('test-stream', event);
-
-    const sentEvents: unknown[] = [];
-    const mockSender: EventSender = {
-      appendEvents: async (_streamId, events) => {
-        sentEvents.push(...events);
-        return { accepted: events.length, streamVersion: 1 };
-      },
-    };
-
-    const result = await backend.drainOutbox('test-stream', mockSender);
-    expect(result.sent).toBe(1);
-    expect(result.failed).toBe(0);
-    expect(sentEvents).toHaveLength(1);
-
-    const result2 = await backend.drainOutbox('test-stream', mockSender);
-    expect(result2.sent).toBe(0);
-    expect(result2.failed).toBe(0);
-  });
-
-  /**
-   * After the first failure the row stays pending, but its backoff is 2 seconds.
-   * The test moves the clock 5 seconds, so the second drain finds the row due.
-   */
-  it('SqliteBackend_drainOutbox_FailedEntry_SetsRetryAndIncrementsAttempts', async () => {
-    const event = makeEvent({ streamId: 'test-stream', sequence: 1 });
-    backend.addOutboxEntry('test-stream', event);
-
-    const failingSender: EventSender = {
-      appendEvents: async (_streamId, _events) => {
-        throw new Error('Network error');
-      },
-    };
-
-    const result = await backend.drainOutbox('test-stream', failingSender);
-    expect(result.sent).toBe(0);
-    expect(result.failed).toBe(1);
-
-    nowMs += 5_000;
-    const successSender: EventSender = {
-      appendEvents: async (_streamId, events) => {
-        return { accepted: events.length, streamVersion: 1 };
-      },
-    };
-
-    const result2 = await backend.drainOutbox('test-stream', successSender);
-    expect(result2.sent).toBe(1);
-  });
-
-  /**
-   * `selectPendingOutbox` must skip a pending row whose `nextRetryAt` is in the
-   * future. A filter on `status` alone retries the row at once and defeats the
-   * backoff. After the clock passes `nextRetryAt`, the drain sends the row.
-   */
-  it('SqliteBackend_drainOutbox_NextRetryAtFuture_ExcludesEntryFromBatch', async () => {
-    const event = makeEvent({ streamId: 'test-stream', sequence: 1 });
-    backend.addOutboxEntry('test-stream', event);
-
-    const failingSender: EventSender = {
-      appendEvents: async () => { throw new Error('temporary failure'); },
-    };
-
-    const r1 = await backend.drainOutbox('test-stream', failingSender);
-    expect(r1.failed).toBe(1);
-    expect(r1.sent).toBe(0);
-
-    let recordedCalls = 0;
-    const recordingSender: EventSender = {
-      appendEvents: async () => {
-        recordedCalls++;
-        return { accepted: 1, streamVersion: 1 };
-      },
-    };
-    const r2 = await backend.drainOutbox('test-stream', recordingSender);
-    expect(r2.sent).toBe(0);
-    expect(r2.failed).toBe(0);
-    expect(recordedCalls).toBe(0);
-
-    nowMs += 10_000;
-    const r3 = await backend.drainOutbox('test-stream', recordingSender);
-    expect(r3.sent).toBe(1);
-    expect(recordedCalls).toBe(1);
-  });
-
-  /**
-   * The row becomes a dead letter at the fifth failed attempt. Each failure
-   * doubles the backoff, so the clock moves 60 seconds between drains, which is
-   * longer than each backoff. Without that, the row stays in backoff and
-   * `attempts` stays at 1.
-   */
-  it('SqliteBackend_drainOutbox_MaxRetries_MarksDeadLetter', async () => {
-    const event = makeEvent({ streamId: 'test-stream', sequence: 1 });
-    backend.addOutboxEntry('test-stream', event);
-
-    const failingSender: EventSender = {
-      appendEvents: async (_streamId, _events) => {
-        throw new Error('Permanent failure');
-      },
-    };
-
-    for (let i = 0; i < 6; i++) {
-      await backend.drainOutbox('test-stream', failingSender);
-      nowMs += 60_000;
-    }
-
-    const successSender: EventSender = {
-      appendEvents: async (_streamId, events) => {
-        return { accepted: events.length, streamVersion: 1 };
-      },
-    };
-
-    const result = await backend.drainOutbox('test-stream', successSender);
-    expect(result.sent).toBe(0);
-    expect(result.failed).toBe(0);
-  });
-});
-
 describe('SqliteBackend View Cache Operations', () => {
   let backend: SqliteBackend;
 
@@ -661,39 +514,6 @@ describe('SqliteBackend View Cache Operations', () => {
   it('SqliteBackend_getViewCache_ReturnsNullWhenEmpty', () => {
     const result = backend.getViewCache('test-stream', 'nonexistent-view');
     expect(result).toBeNull();
-  });
-});
-
-describe('SqliteBackend Transactional Operations', () => {
-  let backend: SqliteBackend;
-
-  beforeEach(() => {
-    backend = new SqliteBackend(':memory:');
-    backend.initialize();
-  });
-
-  afterEach(() => {
-    backend.close();
-  });
-
-  it('SqliteBackend_appendEvent_WithOutbox_BothInSameTransaction', async () => {
-    const event = makeEvent({ streamId: 'test-stream', sequence: 1 });
-    backend.appendEvent('test-stream', event);
-    backend.addOutboxEntry('test-stream', event);
-
-    const events = backend.queryEvents('test-stream');
-    expect(events).toHaveLength(1);
-
-    const sentEvents: unknown[] = [];
-    const mockSender: EventSender = {
-      appendEvents: async (_streamId, evts) => {
-        sentEvents.push(...evts);
-        return { accepted: evts.length, streamVersion: 1 };
-      },
-    };
-
-    const result = await backend.drainOutbox('test-stream', mockSender);
-    expect(result.sent).toBe(1);
   });
 });
 
@@ -990,38 +810,6 @@ describe('SqliteBackend Property Tests', () => {
     );
   });
 
-  it('Outbox drain idempotence: drain(drain(x)) === drain(x) for confirmed entries', async () => {
-    await fc.assert(
-      fc.asyncProperty(
-        fc.integer({ min: 1, max: 10 }),
-        async (count) => {
-          const propBackend = new SqliteBackend(':memory:');
-          propBackend.initialize();
-
-          const streamId = 'drain-stream';
-          for (let i = 1; i <= count; i++) {
-            const event = makeEvent({ streamId, sequence: i });
-            propBackend.addOutboxEntry(streamId, event);
-          }
-
-          const successSender: EventSender = {
-            appendEvents: async (_streamId, events) => {
-              return { accepted: events.length, streamVersion: 1 };
-            },
-          };
-
-          const result1 = await propBackend.drainOutbox(streamId, successSender);
-          expect(result1.sent).toBe(count);
-
-          const result2 = await propBackend.drainOutbox(streamId, successSender);
-          expect(result2.sent).toBe(0);
-          expect(result2.failed).toBe(0);
-
-          propBackend.close();
-        },
-      ),
-    );
-  });
 });
 
 describe('SqliteBackend Cleanup Operations', () => {

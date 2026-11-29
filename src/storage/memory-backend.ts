@@ -3,9 +3,7 @@ import type { WorkflowState } from '../workflow/types.js';
 import type { QueryFilters } from '../events/store.js';
 import type {
   StorageBackend,
-  EventSender,
   ViewCacheEntry,
-  DrainResult,
   WorkflowSummary,
   WorkflowSummaryFilter,
   StoredStateIdentity,
@@ -33,11 +31,6 @@ interface StateEntry {
   version: number;
 }
 
-interface OutboxItem {
-  id: string;
-  event: WorkflowEvent;
-}
-
 /**
  * Map-based in-memory implementation of StorageBackend.
  * Used as a test double and for lightweight in-process scenarios.
@@ -49,9 +42,6 @@ export class InMemoryBackend implements StorageBackend {
   /** featureId -> { state, version } with CAS versioning */
   private readonly states = new Map<string, StateEntry>();
 
-  /** streamId -> outbox items (FIFO) */
-  private readonly outbox = new Map<string, OutboxItem[]>();
-
   /** `${streamId}:${viewName}` -> ViewCacheEntry */
   private readonly viewCache = new Map<string, ViewCacheEntry>();
 
@@ -60,9 +50,6 @@ export class InMemoryBackend implements StorageBackend {
    * insertion order. `readLatestProjectionSnapshot` scans for the highest sequence.
    */
   private readonly projectionSnapshots = new Map<string, SnapshotRecord[]>();
-
-  /** Counter for generating unique outbox entry IDs */
-  private outboxIdCounter = 0;
 
   /**
    * Change token for {@link StorageBackend.dataVersion}, bumped on each
@@ -282,71 +269,6 @@ export class InMemoryBackend implements StorageBackend {
     });
   }
 
-  addOutboxEntry(streamId: string, event: WorkflowEvent): string {
-    let items = this.outbox.get(streamId);
-    if (!items) {
-      items = [];
-      this.outbox.set(streamId, items);
-    }
-
-    this.outboxIdCounter++;
-    const id = `outbox-${this.outboxIdCounter}`;
-    items.push({ id, event });
-    return id;
-  }
-
-  /**
-   * Send queued events in FIFO order. An entry leaves the queue only after
-   * `appendEvents` resolves, so a failed send keeps it for the next drain, as in
-   * `SqliteBackend`. The drain stops at the first failure, because events sent
-   * past a stuck event reach the consumer out of `sequence` order.
-   */
-  async drainOutbox(
-    streamId: string,
-    sender: EventSender,
-    batchSize?: number,
-  ): Promise<DrainResult> {
-    const items = this.outbox.get(streamId);
-    if (!items || items.length === 0) {
-      return { sent: 0, failed: 0 };
-    }
-
-    const batch = batchSize !== undefined ? items.slice(0, batchSize) : items.slice();
-    let sent = 0;
-    let failed = 0;
-
-    for (const item of batch) {
-      try {
-        await sender.appendEvents(streamId, [
-          {
-            streamId: item.event.streamId,
-            sequence: item.event.sequence,
-            timestamp: item.event.timestamp,
-            type: item.event.type,
-            correlationId: item.event.correlationId,
-            causationId: item.event.causationId,
-            agentId: item.event.agentId,
-            agentRole: item.event.agentRole,
-            source: item.event.source,
-            schemaVersion: item.event.schemaVersion,
-            data: item.event.data,
-            ...(item.event.idempotencyKey ? { idempotencyKey: item.event.idempotencyKey } : {}),
-          },
-        ]);
-        const idx = items.findIndex((queued) => queued.id === item.id);
-        if (idx >= 0) items.splice(idx, 1);
-        sent++;
-      } catch {
-        failed++;
-        break;
-      }
-    }
-
-    if (items.length === 0) this.outbox.delete(streamId);
-
-    return { sent, failed };
-  }
-
   getViewCache(streamId: string, viewName: string): ViewCacheEntry | null {
     const key = `${streamId}:${viewName}`;
     return this.viewCache.get(key) ?? null;
@@ -358,13 +280,12 @@ export class InMemoryBackend implements StorageBackend {
   }
 
   /**
-   * Delete a stream with its outbox, view-cache, and snapshot entries, as
+   * Delete a stream with its view-cache and snapshot entries, as
    * `SqliteBackend.deleteStream` does. Without the cache cleanup, a new stream
    * with the same id gets stale views and folds against old snapshots.
    */
   deleteStream(streamId: string): void {
     this.events.delete(streamId);
-    this.outbox.delete(streamId);
     const streamPrefix = `${streamId}:`;
     for (const key of this.viewCache.keys()) {
       if (key.startsWith(streamPrefix)) this.viewCache.delete(key);

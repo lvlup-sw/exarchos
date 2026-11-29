@@ -165,7 +165,7 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     const live = TOOL_REGISTRY.flatMap((t) =>
       t.actions.map((a) => ({ id: `${t.name}.${a.name}`, schema: a.outputSchema })),
     );
-    expect(live.length).toBeGreaterThanOrEqual(36);
+    expect(live.length).toBeGreaterThanOrEqual(24);
     expect(live.filter((a) => isExtensionOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
     expect(live.filter((a) => !isDeclaredOutputSchema(a.schema)).map((a) => a.id)).toEqual([]);
 
@@ -366,6 +366,16 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'exarchos_orchestrate.task_claim',
       'exarchos_orchestrate.task_fail',
       'exarchos_sync.now',
+      'exarchos_view.code_quality',
+      'exarchos_view.convergence',
+      'exarchos_view.eval_results',
+      'exarchos_view.gate_reliability',
+      'exarchos_view.provenance',
+      'exarchos_view.quality_attribution',
+      'exarchos_view.quality_correlation',
+      'exarchos_view.quality_hints',
+      'exarchos_view.session_provenance',
+      'exarchos_view.team_performance',
       'exarchos_view.stack_place',
       'exarchos_workflow.cancel',
       'exarchos_workflow.checkpoint',
@@ -479,6 +489,17 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'exarchos_workflow.rehydrate',
       'exarchos_workflow.transition',
       'exarchos_workflow.update',
+      'exarchos_sync.now',
+      'exarchos_view.code_quality',
+      'exarchos_view.convergence',
+      'exarchos_view.eval_results',
+      'exarchos_view.gate_reliability',
+      'exarchos_view.provenance',
+      'exarchos_view.quality_attribution',
+      'exarchos_view.quality_correlation',
+      'exarchos_view.quality_hints',
+      'exarchos_view.session_provenance',
+      'exarchos_view.team_performance',
     ].sort());
 
     const retirementShape = (entry: { owner: string; retiredAt: string }): boolean =>

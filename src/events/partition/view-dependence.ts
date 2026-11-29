@@ -35,55 +35,6 @@ export interface ViewTelemetryDependence {
 export const VIEW_TELEMETRY_DEPENDENCE: Readonly<
   Record<string, ViewTelemetryDependence>
 > = Object.freeze({
-  telemetry: {
-    kind: 'display',
-    paths: [
-      /**
-       * Per-field paths, because `tool.budget_exceeded` is governance and creates the
-       * per-tool entry on both sides. `budgetExceeded` is the same on both sides. If
-       * `tool.budget_exceeded` becomes telemetry, these paths collapse to `tools.sample-tool`.
-       */
-      'tools.sample-tool.actionErrorBreakdown.sample-errorCode',
-      'tools.sample-tool.actionErrors',
-      'tools.sample-tool.durations',
-      'tools.sample-tool.errors',
-      'tools.sample-tool.invocations',
-      'tools.sample-tool.p50Bytes',
-      'tools.sample-tool.p50DurationMs',
-      'tools.sample-tool.p50Tokens',
-      'tools.sample-tool.p95Bytes',
-      'tools.sample-tool.p95DurationMs',
-      'tools.sample-tool.p95Tokens',
-      'tools.sample-tool.sizes',
-      'tools.sample-tool.tokenEstimates',
-      'tools.sample-tool.totalBytes',
-      'tools.sample-tool.totalDurationMs',
-      'tools.sample-tool.totalTokens',
-      'totalInvocations',
-      'totalTokens',
-      'turns',
-    ],
-    because:
-      'The view whose entire purpose is to fold the per-tool and per-turn records. ' +
-      'Its independence would mean the telemetry partition folds nowhere at all.',
-  },
-  'team-performance': {
-    kind: 'display',
-    paths: ['teammates.sample-teammateName.subagentRuns'],
-    because:
-      'Token attribution per teammate. A run count and a token total, reported; ' +
-      'no gate, guard or transition reads them.',
-  },
-  'code-quality': {
-    kind: 'display',
-    /**
-     * One field, because `ci.check_observed` is governance and creates the skill entry
-     * on both sides. The pass-rate fields survive a telemetry drop.
-     */
-    paths: ['skills.sample-skill.avgRemediationAttempts'],
-    because:
-      'Per-skill remediation metrics. Displayed by `view quality`; nothing decides on them.',
-  },
   'synthesis-readiness': {
     kind: 'verdict',
     paths: [
@@ -131,9 +82,7 @@ export const VIEW_TELEMETRY_DEPENDENCE: Readonly<
  * reproduce it. This list can only SHRINK. A path leaves when an event carries its value.
  */
 export const CLOCK_DEPENDENT_VIEW_PATHS: Readonly<Record<string, readonly string[]>> =
-  Object.freeze({
-    telemetry: ['sessionStart'],
-  });
+  Object.freeze({});
 
 /**
  * Views that read a telemetry type in source but fold independently of it under the

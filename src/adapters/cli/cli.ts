@@ -151,7 +151,6 @@ export const VIEW_FOLLOW_ACTIONS: ReadonlySet<string> = new Set([
   'workflow_status',
   'shepherd_status',
   'pipeline',
-  'convergence',
   'delegation_timeline',
 ]);
 

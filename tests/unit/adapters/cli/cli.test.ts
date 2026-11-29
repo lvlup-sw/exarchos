@@ -50,9 +50,9 @@ vi.mock('../../../../src/adapters/cli/schema-introspection.js', () => ({
       ],
     },
     {
-      tool: 'exarchos_sync',
+      tool: 'exarchos_hidden_fixture',
       hidden: true,
-      actions: [{ name: 'now', description: 'Trigger immediate sync' }],
+      actions: [{ name: 'probe', description: 'A hidden fixture action' }],
     },
   ]),
   resolveSchemaRef: vi.fn(() => ({
@@ -133,7 +133,7 @@ describe('buildCli', () => {
     expect(commandNames).toContain('ev');
     expect(commandNames).toContain('orch');
     expect(commandNames).toContain('vw');
-    expect(commandNames).toContain('sy');
+    expect(commandNames).not.toContain('sy');
   });
 
   /** The workflow tool keeps `feedback` and `describe`. The retired actions get no subcommand. */
@@ -237,7 +237,6 @@ describe('buildCli', () => {
     { action: 'workflow_status', cliName: 'workflow_status' },
     { action: 'shepherd_status', cliName: 'shepherd_status' },
     { action: 'pipeline', cliName: 'ls' },
-    { action: 'convergence', cliName: 'convergence' },
     { action: 'delegation_timeline', cliName: 'delegation_timeline' },
   ];
 
@@ -297,7 +296,7 @@ describe('schema command', () => {
   });
 
   /**
-   * The CLI schema listing keeps hidden tools such as `exarchos_sync` and marks each one `(hidden)`.
+   * The CLI schema listing keeps a hidden tool and marks it `(hidden)`. The mocked listing holds one.
    * The MCP `tools/list` omits them, and that difference is intended.
    */
   it('SchemaCommand_NoArgs_MarksHiddenTools', async () => {
@@ -308,7 +307,7 @@ describe('schema command', () => {
 
     const output = stdoutSpy.mock.calls.map(([s]) => s).join('');
     expect(output).toMatch(/^exarchos_workflow:$/m);
-    expect(output).toMatch(/^exarchos_sync \(hidden\):$/m);
+    expect(output).toMatch(/^exarchos_hidden_fixture \(hidden\):$/m);
 
     stdoutSpy.mockRestore();
   });

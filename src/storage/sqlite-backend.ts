@@ -13,9 +13,7 @@ import type { WorkflowState } from '../workflow/types.js';
 import type { QueryFilters } from '../events/store.js';
 import type {
   StorageBackend,
-  EventSender,
   ViewCacheEntry,
-  DrainResult,
   WorkflowSummary,
   WorkflowSummaryFilter,
   StoredStateIdentity,
@@ -35,7 +33,6 @@ import type {
 import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
 import type { Statements } from './sqlite/statements.js';
 import {
-  MAX_OUTBOX_RETRIES,
   WORKFLOW_TYPE_EXPR,
   SQLITE_BUSY_RETRY_POLICY,
   DECIDE_ONCE_CLAIM_STREAM,
@@ -116,7 +113,6 @@ function canonicalPath(p: string): string {
 export class SqliteBackend implements StorageBackend {
   private db!: Database;
   private stmts!: Statements;
-  private outboxIdCounter = 0;
 
   /**
    * Whether {@link close} succeeded. A second `db.close()` throws on the
@@ -170,12 +166,6 @@ export class SqliteBackend implements StorageBackend {
   private workflowTypePushdownQueries = 0;
 
   /**
-   * The clock for outbox retry times. Tests inject it to skip the backoff
-   * waits. Defaults to the wall clock.
-   */
-  private readonly clock: () => Date;
-
-  /**
    * The `PRAGMA synchronous` value. `'normal'`, the default, survives a
    * process crash, but an OS crash or a power loss can lose the last commits.
    * The crash-recovery design accepts that tail loss. `'full'` syncs each
@@ -185,9 +175,8 @@ export class SqliteBackend implements StorageBackend {
 
   constructor(
     private readonly dbPath: string,
-    opts: { clock?: () => Date; synchronous?: 'normal' | 'full' } = {},
+    opts: { synchronous?: 'normal' | 'full' } = {},
   ) {
-    this.clock = opts.clock ?? (() => new Date());
     if (
       opts.synchronous !== undefined &&
       opts.synchronous !== 'normal' &&
@@ -763,8 +752,6 @@ export class SqliteBackend implements StorageBackend {
    * `insertEventStrict` and `insertIdempotencyClaim` raise on a collision, so
    * the transaction rolls back. `upsertSequenceMonotonic` serves the startup
    * repair only, and it can raise a gate but never lower it.
-   * `selectPendingOutbox` skips a row before its `nextRetryAt`, so a drain
-   * obeys the backoff.
    */
   private prepareStatements(): Statements {
     return {
@@ -795,24 +782,6 @@ export class SqliteBackend implements StorageBackend {
       ),
       getStateVersion: this.db.prepare(
         'SELECT version FROM workflow_state WHERE featureId = ?',
-      ),
-      insertOutbox: this.db.prepare(
-        'INSERT INTO outbox (id, streamId, event, status, attempts, createdAt) VALUES (?, ?, ?, ?, ?, ?)',
-      ),
-      selectPendingOutbox: this.db.prepare(
-        `SELECT id, streamId, event, attempts FROM outbox
-         WHERE streamId = ? AND status = ?
-           AND (nextRetryAt IS NULL OR nextRetryAt <= ?)
-         ORDER BY createdAt`,
-      ),
-      updateOutboxConfirmed: this.db.prepare(
-        'UPDATE outbox SET status = ?, lastAttemptAt = ? WHERE id = ?',
-      ),
-      updateOutboxFailed: this.db.prepare(
-        'UPDATE outbox SET status = ?, attempts = ?, lastAttemptAt = ?, nextRetryAt = ?, error = ? WHERE id = ?',
-      ),
-      updateOutboxDeadLetter: this.db.prepare(
-        'UPDATE outbox SET status = ?, lastAttemptAt = ?, error = ? WHERE id = ?',
       ),
       getViewCache: this.db.prepare(
         'SELECT state, highWaterMark FROM view_cache WHERE streamId = ? AND viewName = ?',
@@ -1725,106 +1694,6 @@ export class SqliteBackend implements StorageBackend {
 
     const lifecycleFilter: WorkflowSummaryFilter = { ...filter, workflowType: undefined };
     return summaries.filter((summary) => matchesWorkflowSummaryFilter(summary, lifecycleFilter));
-  }
-
-  addOutboxEntry(streamId: string, event: WorkflowEvent): string {
-    if (streamId === SEGMENT_INPUT_CLAIM_STREAM) throw new Error('Reserved input binding namespace');
-    this.outboxIdCounter++;
-    const id = `outbox-${this.outboxIdCounter}-${Date.now()}`;
-    this.stmts.insertOutbox.run(
-      id,
-      streamId,
-      JSON.stringify(event),
-      'pending',
-      0,
-      new Date().toISOString(),
-    );
-    return id;
-  }
-
-  /**
-   * Sends the due outbox rows in order, and awaits each send before it marks
-   * the row confirmed. The first failure stops the drain, so later events
-   * never arrive out of order. A failed row keeps its error, cut to 512
-   * characters, and gets an exponential backoff from the injected clock.
-   * After `MAX_OUTBOX_RETRIES` attempts, the row becomes a dead letter.
-   */
-  async drainOutbox(
-    streamId: string,
-    sender: EventSender,
-    batchSize?: number,
-  ): Promise<DrainResult> {
-    const nowDate = this.clock();
-    const nowIso = nowDate.toISOString();
-    const rows = this.stmts.selectPendingOutbox.all(streamId, 'pending', nowIso) as Array<{
-      id: string;
-      streamId: string;
-      event: string;
-      attempts: number;
-    }>;
-
-    if (rows.length === 0) {
-      return { sent: 0, failed: 0 };
-    }
-
-    const batch = batchSize !== undefined ? rows.slice(0, batchSize) : rows;
-    let sent = 0;
-    let failed = 0;
-
-    for (const row of batch) {
-      const event = JSON.parse(row.event) as WorkflowEvent;
-      try {
-        await sender.appendEvents(streamId, [
-          {
-            streamId: event.streamId,
-            sequence: event.sequence,
-            timestamp: event.timestamp,
-            type: event.type,
-            correlationId: event.correlationId,
-            causationId: event.causationId,
-            agentId: event.agentId,
-            agentRole: event.agentRole,
-            source: event.source,
-            schemaVersion: event.schemaVersion,
-            data: event.data,
-            ...(event.idempotencyKey ? { idempotencyKey: event.idempotencyKey } : {}),
-          },
-        ]);
-
-        this.stmts.updateOutboxConfirmed.run('confirmed', nowIso, row.id);
-        sent++;
-      } catch (err) {
-        const newAttempts = row.attempts + 1;
-        const rawMessage = err instanceof Error ? err.message : String(err);
-        const errorMessage = rawMessage.length > 512
-          ? `${rawMessage.slice(0, 509)}...`
-          : rawMessage;
-
-        if (newAttempts >= MAX_OUTBOX_RETRIES) {
-          this.stmts.updateOutboxDeadLetter.run(
-            'dead-letter',
-            nowIso,
-            `Max retries exceeded: ${errorMessage}`,
-            row.id,
-          );
-        } else {
-          const retryDelayMs = Math.pow(2, newAttempts) * 1000;
-          const nextRetry = new Date(nowDate.getTime() + retryDelayMs).toISOString();
-          this.stmts.updateOutboxFailed.run(
-            'pending',
-            newAttempts,
-            nowIso,
-            nextRetry,
-            errorMessage,
-            row.id,
-          );
-        }
-        failed++;
-        break;
-      }
-    }
-
-    return { sent, failed };
   }
 
   getViewCache(streamId: string, viewName: string): ViewCacheEntry | null {

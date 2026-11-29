@@ -132,7 +132,7 @@ describe('the census baseline is a real number, not a definition', () => {
   it('the untouched live tree is fully closed', () => {
     expect(BASELINE.ok).toBe(true);
     expect(BASELINE.closedActions).toBe(BASELINE.totalActions);
-    expect(BASELINE.totalActions).toBeGreaterThanOrEqual(36);
+    expect(BASELINE.totalActions).toBeGreaterThanOrEqual(24);
   });
 });
 
@@ -167,12 +167,12 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
 
   it('a DUPLICATED routing arm is an AMBIGUOUS route, not a silently-accepted one', () => {
     const file = mutatedSource(
-      path.join(SOURCE_ROOT, 'sync', 'composite.ts'),
-      'sync-composite-duplicated.ts',
-      (text) => text.replace("case 'now':", "case 'now':\n    case 'now':"),
+      path.join(SOURCE_ROOT, 'events', 'composite.ts'),
+      'event-composite-duplicated.ts',
+      (text) => text.replace("case 'describe':", "case 'describe':\n    case 'describe':"),
     );
-    const report = censusFor({ compiled: COMPILED, routerSources: routersWith('exarchos_sync', file) });
-    expectKilled(report, BASELINE, 'route', 'exarchos_sync.now');
+    const report = censusFor({ compiled: COMPILED, routerSources: routersWith('exarchos_event', file) });
+    expectKilled(report, BASELINE, 'route', 'exarchos_event.describe');
     expect(report.diagnostics.find((d) => d.hop === 'route')?.kind).toBe('ambiguous');
   });
 
@@ -215,9 +215,9 @@ describe('KILL: handler — removing a real dispatch loader drops the census', (
 
   it('a DUPLICATE binding for a real tool is an AMBIGUOUS handler', () => {
     const real = buildBindingTable();
-    const duplicated = [...real, ...real.filter((b) => b.tool === 'exarchos_sync')];
+    const duplicated = [...real, ...real.filter((b) => b.tool === 'exarchos_event')];
     const report = censusFor({ compiled: COMPILED, bindings: duplicated });
-    expectKilled(report, BASELINE, 'handler', 'exarchos_sync.now');
+    expectKilled(report, BASELINE, 'handler', 'exarchos_event.describe');
     expect(report.diagnostics.find((d) => d.hop === 'handler')?.kind).toBe('ambiguous');
   });
 });
@@ -287,7 +287,7 @@ describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseli
   });
 
   it('an action missing from the packaged proof baseline breaks the fixture hop', () => {
-    const target = 'exarchos_sync.now';
+    const target = 'exarchos_event.describe';
     const fixturesFile = mutatedArtifact(PROOF_FIXTURES_FILE, 'fixtures-missing.json', 'actions', (entries) =>
       entries.filter((e) => e.actionId !== target),
     );
@@ -309,7 +309,7 @@ describe('KILL: artifact — removing a SHIPPED client command drops the census'
   });
 
   it('a DUPLICATED shipped command is an AMBIGUOUS artifact', () => {
-    const target = 'exarchos_sync.now';
+    const target = 'exarchos_event.describe';
     const cliSurfaceFile = mutatedArtifact(CLI_SURFACE_FILE, 'cli-surface-dup.json', 'commands', (entries) => [
       ...entries,
       ...entries.filter((e) => e.actionId === target),

@@ -4,8 +4,8 @@
   "source": "src",
   "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   "counts": {
-    "directories": 23,
-    "mapped": 21,
+    "directories": 22,
+    "mapped": 20,
     "exceptions": 2,
     "targets": 12,
     "publishedLayers": 9
@@ -179,12 +179,6 @@
       "target": "storage",
       "layer": "L1",
       "reason": "The SQLite backend, its lifecycle and the sidecar merger \u2014 L1 itself. Task 012 folded artifacts/ in: the content-addressed store is persistence, and its path-containment guards travel with it."
-    },
-    "sync": {
-      "disposition": "mapped",
-      "target": "lifecycle",
-      "layer": "L7",
-      "reason": "Outbox and sync handler are lifecycle-shaped generic windows, not workflow primitives."
     },
     "testgen": {
       "disposition": "mapped",

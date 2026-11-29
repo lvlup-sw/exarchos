@@ -186,7 +186,7 @@ describe('DR-24 — the oracle observes real handlers', () => {
     const effectCoverage = combined.find((c) => c.axis === 'undeclared-effect');
     expect(effectCoverage?.pass).toBe(0);
     expect(effectCoverage?.observed).toBe(0);
-    expect(effectCoverage?.notObserved).toBeGreaterThanOrEqual(55);
+    expect(effectCoverage?.notObserved).toBeGreaterThanOrEqual(34);
 
     const instrumented = await runOracle(correctBaselineSubject());
     expect(verdictFor(instrumented, 'undeclared-effect')?.status).toBe('pass');
@@ -196,14 +196,14 @@ describe('DR-24 — the oracle observes real handlers', () => {
 describe('DR-24 — live declarations are registry-derived, not fixture literals', () => {
   /**
    * The roles and the effects of each declaration equal those of the registry entry of its action.
-   * No role list and no effect list is empty. At least one action must declare a restrictive role.
-   * If none does, populated roles prove nothing.
+   * No role list and no effect list is empty. The deleted sync tool held the last restrictive role.
+   * Every live action now declares only the open role, and a new restrictive action must update this pin.
    */
   it('EveryLiveSubjectCarriesTheRealRegistryRolesAndEffects', () => {
     const subjects = liveOutputSubjects();
     const actions = realRegistryActions();
     expect(subjects.length).toBe(actions.length);
-    expect(subjects.length).toBeGreaterThanOrEqual(36);
+    expect(subjects.length).toBeGreaterThanOrEqual(24);
 
     for (const [index, subject] of subjects.entries()) {
       const entry = actions[index];
@@ -220,7 +220,7 @@ describe('DR-24 — live declarations are registry-derived, not fixture literals
     const restrictive = subjects.filter(
       (s) => !s.declaration.requiredRoles.every((r) => r === OPEN_ROLE_MARKER),
     );
-    expect(restrictive.length).toBeGreaterThan(0);
+    expect(restrictive.length).toBe(0);
   });
 
   /** No annotation claims a subprocess, so `process` is never a declared effect. */
@@ -329,12 +329,12 @@ describe('the emission vocabulary is shared by the registry, compiler, verifier 
 
 describe('DR-24 — real handlers are invoked through the real binding table', () => {
   /**
-   * The oracle invokes at least 15 real actions. Each action that it cannot probe is in `notProbed`
+   * The oracle invokes at least 10 real actions. Each action that it cannot probe is in `notProbed`
    * with a reason, and the two lists together cover the registry. Each probed tool has a shipped
    * binding. The output axis observes a real returned value for each subject.
    */
   it('RealRegistryActionsAreObservedThroughTheShippedBindings', async () => {
-    expect(realHandlers.subjects.length).toBeGreaterThanOrEqual(15);
+    expect(realHandlers.subjects.length).toBeGreaterThanOrEqual(10);
     expect(realHandlers.notProbed.length).toBeGreaterThan(0);
     for (const entry of realHandlers.notProbed) {
       expect(entry.reason.length).toBeGreaterThan(0);
@@ -687,7 +687,7 @@ describe('the emission axis reaches a verdict on a live subject', () => {
    */
   it('OracleEmission_ZeroObservedSubjects_FailsForThisAxisOnly', async () => {
     const vacuous = await runEmissionOracleSuite(liveOutputSubjects());
-    expect(vacuous.suite.reports.length).toBeGreaterThanOrEqual(36);
+    expect(vacuous.suite.reports.length).toBeGreaterThanOrEqual(24);
     expect(vacuous.coverage.observed).toBe(0);
     expect(vacuous.coverage.notObserved).toBe(vacuous.suite.reports.length);
 

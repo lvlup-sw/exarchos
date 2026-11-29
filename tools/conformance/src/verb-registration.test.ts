@@ -38,7 +38,6 @@ const COMPOSITES: Readonly<Record<string, string>> = {
   exarchos_event: 'events/composite.ts',
   exarchos_orchestrate: 'verbs/composite.ts',
   exarchos_view: 'projections/views/composite.ts',
-  exarchos_sync: 'sync/composite.ts',
 };
 
 /** Action names a composite has a `case '<name>'` branch for. */
@@ -53,7 +52,7 @@ describe('VerbRegistration_AfterRegrouping_EveryActionStillRegisters', () => {
   const ids = registeredActionIds();
 
   it('the registry is non-empty and every id is well formed', () => {
-    expect(ids.length).toBeGreaterThan(30);
+    expect(ids.length).toBeGreaterThan(20);
     for (const id of ids) expect(id).toMatch(/^exarchos_[a-z]+\.[a-z0-9_-]+$/);
   });
 

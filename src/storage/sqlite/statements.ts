@@ -10,11 +10,6 @@ export interface Statements {
   upsertState: Statement;
   selectAllStates: Statement;
   getStateVersion: Statement;
-  insertOutbox: Statement;
-  selectPendingOutbox: Statement;
-  updateOutboxConfirmed: Statement;
-  updateOutboxFailed: Statement;
-  updateOutboxDeadLetter: Statement;
   getViewCache: Statement;
   upsertViewCache: Statement;
   insertSchemaVersion: Statement;

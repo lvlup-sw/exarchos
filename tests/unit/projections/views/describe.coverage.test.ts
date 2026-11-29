@@ -117,7 +117,7 @@ describe('ExarchosViewDescribe — registry-vs-dispatch parity (T1, #1446 residu
   });
 
   /**
-   * The dispatched set must hold `session_provenance` and `provenance`, so an empty parse cannot pass.
+   * The dispatched set must hold `delegation_timeline` and `invariants_effective`, so an empty parse cannot pass.
    * `describe` returns `UNKNOWN_ACTION` for the first unregistered name, so one missing registration fails the call.
    * The last loop is a superset check: the `describe` response must hold a key for each dispatched name.
    */
@@ -125,8 +125,9 @@ describe('ExarchosViewDescribe — registry-vs-dispatch parity (T1, #1446 residu
     const dispatched = collectDispatchedActionNames();
 
     expect(dispatched.length).toBeGreaterThan(0);
-    expect(dispatched).toContain('session_provenance');
-    expect(dispatched).toContain('provenance');
+    expect(dispatched).toContain('delegation_timeline');
+    expect(dispatched).toContain('invariants_effective');
+    expect(dispatched).not.toContain('session_provenance');
 
     const ctx: DispatchContext = {
       stateDir: tempStateDir,

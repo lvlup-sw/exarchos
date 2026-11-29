@@ -126,7 +126,7 @@ export function auditProviderAreas(
             'The registration names a provider because every capability event is welded to one, ' +
             'but no value in the current vocabulary describes this append site, so the annotation ' +
             'cannot be made right by editing it. Either the append belongs in a governed area, or ' +
-            'the model needs a way to name an emitter that is not one of the five composite tools.',
+            'the model needs a way to name an emitter that is not one of the four composite tools.',
         });
         continue;
       }

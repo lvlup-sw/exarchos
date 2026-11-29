@@ -375,9 +375,9 @@ describe('DR-4: outputSchema vacuity census', () => {
 
     expect(sites).toHaveLength(waiverSites + cappedSites);
     expect(literalVacuousSites).toBe(0);
-    expect(waiverSites).toBe(22);
-    expect(cappedSites).toBe(13);
-    expect(waiverSites + cappedSites).toBe(35);
+    expect(waiverSites).toBe(12);
+    expect(cappedSites).toBe(11);
+    expect(waiverSites + cappedSites).toBe(23);
     expect(namedBindingSites).toBe(0);
 
     const factoryDuplicates = report.total - sites.length;
@@ -386,19 +386,18 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(report.vacuousCount).toBe(waiverSites + factoryDuplicates);
     expect(report.substantiveCount).toBe(cappedSites);
 
-    expect(report.total).toBe(36);
-    expect(report.vacuousCount).toBe(23);
-    expect(report.substantiveCount).toBe(13);
+    expect(report.total).toBe(24);
+    expect(report.vacuousCount).toBe(13);
+    expect(report.substantiveCount).toBe(11);
     expect(countByReason(report)).toEqual({
-      'unknown-data': 23,
+      'unknown-data': 13,
       'wrapped-unknown-data': 0,
-      'typed-data': 13,
+      'typed-data': 11,
       'unreadable-envelope': 0,
     });
 
     for (const id of [
       'exarchos_event.describe',
-      'exarchos_sync.now',
       'exarchos_workflow.describe',
       'exarchos_workflow.feedback',
     ]) {

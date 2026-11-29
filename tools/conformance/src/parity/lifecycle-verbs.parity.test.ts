@@ -358,7 +358,7 @@ describe('lifecycle-verb three-path CLI parity (DR-7 / DR-8, task-015)', () => {
 
   /**
    * The promotion is a `cli.topLevel` stamp on `exarchos_view` actions, so it adds no visible
-   * composite tool. `exarchos_sync` is the only hidden composite. This case extends the
+   * composite tool, and no composite is hidden. This case extends the
    * `Registry_VisibleToolCount_UnchangedByPhaseKind` fence in `registry.test.ts`.
    */
   it('Registry_VisibleCompositeCount_RemainsFour', () => {
@@ -370,7 +370,7 @@ describe('lifecycle-verb three-path CLI parity (DR-7 / DR-8, task-015)', () => {
       'exarchos_view',
       'exarchos_workflow',
     ]);
-    expect(TOOL_REGISTRY).toHaveLength(5);
+    expect(TOOL_REGISTRY).toHaveLength(4);
 
     for (const { action, topLevelExpected } of VERBS) {
       expect(viewAction(action).cli?.topLevel).toBe(topLevelExpected);

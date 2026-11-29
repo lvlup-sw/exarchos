@@ -5,6 +5,9 @@
  */
 import { RETIRED_ACTIONS, TOOL_REGISTRY, retiredActionResult, type RetiredAction } from '../../registry.js';
 
+/** The CLI group alias of each deleted composite tool. The registry holds no row of a deleted tool, so its alias stays here. */
+const DELETED_TOOL_ALIASES: Readonly<Record<string, string>> = Object.freeze({ exarchos_sync: 'sy' });
+
 /**
  * The retired row that a CLI argument vector names, or undefined.
  * The vector starts with the runtime path and the script path. The group is the tool alias or the tool name without its prefix.
@@ -16,7 +19,7 @@ function retiredCliCallOf(argv: readonly string[]): RetiredAction | undefined {
   return RETIRED_ACTIONS.find((entry) => {
     if (entry.topLevel !== undefined && group === entry.topLevel) return true;
     if (action === undefined || (entry.action !== action && entry.aliases?.includes(action) !== true)) return false;
-    const alias = TOOL_REGISTRY.find((tool) => tool.name === entry.tool)?.cli?.alias;
+    const alias = TOOL_REGISTRY.find((tool) => tool.name === entry.tool)?.cli?.alias ?? DELETED_TOOL_ALIASES[entry.tool];
     return group === entry.tool.replace(/^exarchos_/, '') || group === alias;
   });
 }

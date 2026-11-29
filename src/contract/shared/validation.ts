@@ -1,6 +1,5 @@
 /**
- * Shared validation for stream IDs. Callers include the event store, the atomic appender and the
- * outbox.
+ * Shared validation for stream IDs. Callers include the event store and the atomic appender.
  *
  * A stream ID can hold one `/`, so a subagent stream can be `<feature-id>/<subagent-id>`. Each
  * segment holds letters, digits, hyphens, dots, and underscores. The validator rejects empty
