@@ -46693,7 +46693,7 @@
         },
         {
           "suite": "Runbook definitions",
-          "name": "AgentTeamsSaga_HasTwelveSteps",
+          "name": "AgentTeamsSaga_HasElevenSteps",
           "dynamic": false
         },
         {
