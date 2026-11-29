@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 
 /**
  * Canonical error code for an argument failure at the adapter boundary. The CLI
@@ -179,7 +179,9 @@ export interface FlagOverrides {
  * Required fields are plain options, so Commander does not exit on a missing
  * value. The Zod schema enforces them, and their help text starts with
  * `[required]`. A boolean gets `--flag` and `--no-flag`, and
- * {@link validateRequiredBooleans} checks it after the parse.
+ * {@link validateRequiredBooleans} checks it after the parse. Commander's
+ * inferred negation is disabled for the positive form so a field named
+ * `noHooks` treats `--no-hooks` as true.
  */
 export function addFlagsFromSchema(
   cmd: Command,
@@ -199,7 +201,9 @@ export function addFlagsFromSchema(
 
     if (field.type === 'boolean') {
       const posFlag = alias ? `-${alias}, --${kebab}` : `--${kebab}`;
-      cmd.option(posFlag, desc);
+      const positive = new Option(posFlag, desc);
+      positive.negate = false;
+      cmd.addOption(positive);
       cmd.option(`--no-${kebab}`, `Negate --${kebab}`);
       continue;
     }
