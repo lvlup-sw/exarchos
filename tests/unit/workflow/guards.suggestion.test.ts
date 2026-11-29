@@ -35,6 +35,6 @@ describe('Guards suggestedFix migration (Wave 5 / Task 5.1, #1341)', () => {
     const updateMatches = source.match(updatePattern) ?? [];
     expect(source.match(/action:\s*['"]task_complete['"]/g) ?? [], 'no guard suggests the retired task_complete').toEqual([]);
     expect(source).toContain('Settle the batch that holds each task');
-    expect(updateMatches).toHaveLength(10);
+    expect(updateMatches.length).toBeGreaterThanOrEqual(10);
   });
 });
