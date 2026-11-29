@@ -193,14 +193,14 @@ describe('#1855 — the reserved code still separates its neighbours', () => {
   it('SuggestedFix_NeverNamesTheCallThatFailed', () => {
     expect(
       isSameCall(
-        { tool: 'exarchos_event', params: { action: 'query', stream: STREAM } },
-        { tool: 'exarchos_event', action: 'query' },
+        { tool: 'exarchos_view', params: { action: 'export', featureId: STREAM } },
+        { tool: 'exarchos_view', action: 'export' },
       ),
       'a remedy identical to the failing call must be recognised as circular',
     ).toBe(true);
     expect(
       isSameCall(
-        { tool: 'exarchos_event', params: { action: 'query', stream: STREAM } },
+        { tool: 'exarchos_view', params: { action: 'export', featureId: STREAM } },
         { tool: 'exarchos_view', action: 'workflow_status' },
       ),
     ).toBe(false);

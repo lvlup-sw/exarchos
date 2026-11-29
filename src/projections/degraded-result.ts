@@ -81,8 +81,8 @@ function describe(detail: ProjectionDegradedDetail): string {
 /**
  * Build the typed degraded result for a read whose coverage is undecidable.
  *
- * `suggestedFix` points at `exarchos_event` `query`, because the log answers
- * without a fold. `remedyFor` drops the suggestion when it names the call that
+ * `suggestedFix` points at `exarchos_view` `export`, which reads the log for
+ * a diagnostic bundle. `remedyFor` drops the suggestion when it names the call that
  * failed. Otherwise a caller repeats the failing read in a loop that never ends.
  */
 export function toProjectionDegradedResult(
@@ -100,7 +100,7 @@ export function toProjectionDegradedResult(
         `${describe(projectionDegraded)}. This is NOT "no data", and it is not ` +
         `mere staleness — a lagging fold is folded forward before any read ` +
         `answers. The log did not produce events the fold had already counted, ` +
-        `so coverage cannot be established at all. Read the durable log directly.`,
+        `so coverage cannot be established at all. Export the durable log for diagnosis.`,
       ...(context?.tool === undefined ? {} : { tool: context.tool }),
       ...(context?.action === undefined ? {} : { action: context.action }),
       ...(suggestedFix === undefined ? {} : { suggestedFix }),
@@ -114,12 +114,12 @@ function remedyFor(
   streamId: string,
   context?: { readonly tool?: string | undefined; readonly action?: string | undefined },
 ): { tool: string; params: Record<string, unknown> } | undefined {
-  const remedy = { tool: REMEDY_TOOL, params: { action: REMEDY_ACTION, stream: streamId } };
+  const remedy = { tool: REMEDY_TOOL, params: { action: REMEDY_ACTION, featureId: streamId } };
   return isSameCall(remedy, context) ? undefined : remedy;
 }
 
-const REMEDY_TOOL = 'exarchos_event';
-const REMEDY_ACTION = 'query';
+const REMEDY_TOOL = 'exarchos_view';
+const REMEDY_ACTION = 'export';
 
 /** True when a suggestion names the call that produced the error. Tests call it directly. */
 export function isSameCall(
