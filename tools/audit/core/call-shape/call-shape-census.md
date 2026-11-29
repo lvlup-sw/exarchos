@@ -159,6 +159,6 @@ Exception `corrective-capsule`: a task or a stage is unresolved after settlement
 - `content/design/skills/ideate/SKILL.md` sha256 `99e501c1adc94757de5243ff4e6bb6d8b2108a5f913ed2b1f06c588160eb9cd3`
 - `content/design/skills/plan/SKILL.md` sha256 `8e01c126680e25568897b97c69e837a781f166c2a37021051e68040d69bb4e1b`
 - `content/remediation/skills/debug/SKILL.md` sha256 `51b316672177372ee91f4b2c0a9580e5a7ee6fa119f94a0a8726ed4aac17892d`
-- `content/remediation/skills/refactor/SKILL.md` sha256 `4a9d7256c5549105249db2f6a94b695a642967b1e7d281f5ded30bb9a5b56fd6`
+- `content/remediation/skills/refactor/SKILL.md` sha256 `aed223ca3ff3b3f8979febd4f67431be56e253fbb19e153ae2439b10d2936639`
 - `content/review/skills/review/SKILL.md` sha256 `2aed22e7390f3e86a61393b6dc833cb182d34f99ac5f23b08d67330d08f09cef`
 - `content/synthesis/skills/synthesize/SKILL.md` sha256 `3602e5fc83f37b2b35a96d2ff10812f96b8bcf63b16dcdabbdd61c81df27c637`
