@@ -44,6 +44,7 @@ export interface ShimEmitterDeps {
  */
 export const COMMAND_DESCRIPTIONS: Record<string, string> = {
   ideate: 'Start collaborative design exploration for a feature or problem',
+  onboard: 'Set up Exarchos in an existing repository',
   plan: 'Create TDD implementation plan from design document',
   review: 'Run two-stage review (spec compliance + code quality)',
   synthesize: 'Create pull request from feature branch',
