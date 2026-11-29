@@ -81,7 +81,7 @@ it('Acceptance_TypedFeature_PrepareAndSettleUsesApprovedPlan', async () => {
       capsule: {
         settlementContract: { integration: { ref: `refs/heads/${BASE}` } },
         graph: { tasks: IDS.map(taskId => expect.objectContaining({ taskId, stepId: 'delegate' })) },
-        provenance: { compilerVersion: 'exarchos-prepare-9', sources: expect.arrayContaining([{ sourceId: 'design-record', digest: designDigest }]) },
+        provenance: { compilerVersion: 'exarchos-prepare-10', sources: expect.arrayContaining([{ sourceId: 'design-record', digest: designDigest }]) },
       },
     });
     const rows = await events.query(STREAM);

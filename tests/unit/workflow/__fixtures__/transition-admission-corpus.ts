@@ -354,10 +354,10 @@ const debugCases: readonly LegacyTransitionFixture[] = [
     workflowType: 'debug',
     from: 'synthesize',
     to: 'completed',
-    guardId: 'pr-url-exists',
-    pass: { artifacts: { pr: 'https://example.test/pr/2' } },
+    guardId: 'synthesis-boundary',
+    pass: { synthesis: { boundaryReached: true } },
     fail: {},
-    failReason: 'pr-url-exists not satisfied: synthesis.prUrl or artifacts.pr must be set',
+    failReason: 'synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it',
   }),
 ];
 
@@ -394,11 +394,10 @@ const oneshotCases: readonly LegacyTransitionFixture[] = [
     workflowType: 'oneshot',
     from: 'synthesize',
     to: 'completed',
-    guardId: 'merge-verified',
-    pass: { _cleanup: { mergeVerified: true } },
+    guardId: 'synthesis-boundary',
+    pass: { synthesis: { boundaryReached: true } },
     fail: {},
-    failReason:
-      'Cleanup requires mergeVerified flag — verify PRs are merged via GitHub API before invoking cleanup',
+    failReason: 'synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it',
   }),
 ];
 
@@ -576,10 +575,10 @@ const refactorCases: readonly LegacyTransitionFixture[] = [
     workflowType: 'refactor',
     from: 'synthesize',
     to: 'completed',
-    guardId: 'pr-url-exists',
-    pass: { synthesis: { prUrl: 'https://example.test/pr/3' } },
+    guardId: 'synthesis-boundary',
+    pass: { synthesis: { boundaryReached: true } },
     fail: {},
-    failReason: 'pr-url-exists not satisfied: synthesis.prUrl or artifacts.pr must be set',
+    failReason: 'synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it',
   }),
 ];
 

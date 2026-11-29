@@ -119,6 +119,23 @@ export interface SettledBoundary {
 }
 
 /**
+ * A non-batch stage that a compiler 10 settlement judged, and the fact that the workflow-state fold sets from it.
+ * - `single-agent`: the one task of the stage is accepted. The fold sets `implementation.complete`.
+ * - `verify`: the integration suite passed at the observed tip, which holds each accepted head. The fold sets `validation.testsPass`.
+ * - `document`: each claimed path exists at the claimed head. The fold sets the pinned fact from the paths.
+ */
+export type SettledStage =
+  | { readonly kind: 'single-agent'; readonly stepId: string; readonly taskId: string }
+  | { readonly kind: 'verify'; readonly stepId: string; readonly tip: string; readonly suiteEvidenceDigest: string }
+  | {
+      readonly kind: 'document';
+      readonly stepId: string;
+      readonly fact: 'validation.docsUpdated' | 'artifacts.sources' | 'artifacts.report';
+      readonly head: string;
+      readonly paths: readonly string[];
+    };
+
+/**
  * What the commit of a batch did to the phase.
  * - `moved`: a walk of plain explicit edges admitted, and the commit appended the rows of each hop before the record.
  *   `from` is the first source, `to` the last target, and `transitionId` the first edge. `path` lists each hop when the walk took more than one.
@@ -213,6 +230,8 @@ export interface SettlementReceipt {
   readonly phaseMove?: PhaseMove;
   /** The critic verdict that a compiler 9 commit judged at the observed integration tip. */
   readonly critic?: SettledCritic;
-  /** The synthesis boundary that a compiler 9 commit reached. */
+  /** The synthesis boundary that a compiler 9 or compiler 10 commit reached. */
   readonly boundary?: SettledBoundary;
+  /** The single-agent, verify and document stages that a compiler 10 commit judged, in stage order. */
+  readonly judgedStages?: readonly SettledStage[];
 }

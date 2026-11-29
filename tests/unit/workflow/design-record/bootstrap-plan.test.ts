@@ -12,6 +12,9 @@ import { checkUserDefinition } from '../../../../src/workflow/definitions/user.j
 import { planBootstrapPrefix, type BootstrapPlanInput } from '../../../../src/workflow/design-record/bootstrap-plan.js';
 import { INITIAL_ATTEMPT, prefixInput, seed } from '../../../helpers/capsule/bootstrap-prefix.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
+import { buildValidatedEvent } from '../../../../src/events/event-factory.js';
+import { workflowPatchOf } from '../../../../src/workflow/design-record/workflow-facts.js';
+import type { DesignWorkflow } from '../../../../src/workflow/design-record/schema.js';
 
 const BASE_TRANSITION = { fromStepId: 'scope', toStepId: 'build', transitionId: 'scope->build', isDefault: false };
 const EMPTY_EDGE = { category: 'route-condition', obligation: { kind: 'none' } } as const;
@@ -110,8 +113,8 @@ describe('bootstrap prefix routing', () => {
     expectRefusal(prefixInput('release-check', userPrefix(['SYNTHESIZE'])), 'PHASE_NOT_PREPARABLE');
   });
 
-  it('Bootstrap_SingleAgentImplement_Refuses', () => {
-    expectRefusal(prefixInput('oneshot', builtInDefinition('oneshot')), 'PHASE_NOT_PREPARABLE');
+  it('Bootstrap_SingleAgentImplement_StopsAtTheFirstStage', () => {
+    expect(planBootstrapPrefix(prefixInput('oneshot', builtInDefinition('oneshot')))).toMatchObject({ ok: true, phase: 'implementing' });
   });
 
   it('Bootstrap_SkipRemovesApproval_Refuses', () => {
@@ -331,5 +334,54 @@ describe('bootstrap frozen entry association', () => {
     expectRefusal({ ...input, approvedDigest: 'f'.repeat(64) }, 'DESIGN_APPROVAL_MISMATCH');
     expectRefusal({ ...input, seed: [{ ...start, schemaVersion: '1.0' }, patch] });
     expectRefusal({ ...input, seed: [{ ...start, data: { ...start.data, phaseAttemptId: undefined } }, patch] });
+  });
+});
+
+/** A planner input for a built-in type whose compatibility patch also holds the facts of a workflow block. */
+function blockInput(type: 'feature' | 'debug' | 'refactor' | 'oneshot' | 'discovery', workflow: DesignWorkflow): BootstrapPlanInput {
+  const definition = builtInDefinition(type);
+  const input = prefixInput(type, definition);
+  const [start, patch] = input.seed;
+  const fields = { ...(patch.data?.patch as Record<string, unknown>), ...workflowPatchOf(type, workflow) };
+  const withBlock = buildValidatedEvent(patch.streamId, 2, { type: 'state.patched', timestamp: patch.timestamp,
+    data: { fields: Object.keys(fields), patch: fields } });
+  return { ...input, snapshot: { ...input.snapshot, workflow }, seed: [start, withBlock] };
+}
+
+/**
+ * The bootstrap prefix of every built-in walks to the first stage with the facts of the workflow block.
+ * A missing prefix fact, an unknown track, the on-request policy and an unapproved record each refuse with no row.
+ */
+describe('the bootstrap prefix of every built-in', () => {
+  it.each<[string, 'feature' | 'debug' | 'refactor' | 'oneshot' | 'discovery', DesignWorkflow, string]>([
+    ['feature', 'feature', {}, 'delegate'],
+    ['debug thorough', 'debug', { track: 'thorough', symptom: 'Lost line.', rcaPath: 'docs/rca.md', fixDesignPath: 'docs/fix.md' }, 'debug-implement'],
+    ['debug hotfix', 'debug', { track: 'hotfix', symptom: 'Lost line.' }, 'hotfix-implement'],
+    ['refactor polish', 'refactor', { track: 'polish', scopeAssessment: 'One module.' }, 'polish-implement'],
+    ['oneshot', 'oneshot', { synthesisPolicy: 'never' }, 'implementing'],
+    ['discovery', 'discovery', {}, 'gathering'],
+  ])('Bootstrap_%s_StopsAtTheFirstStage', (_name, type, workflow, phase) => {
+    expect(planBootstrapPrefix(blockInput(type, workflow))).toMatchObject({ ok: true, phase });
+  });
+
+  it('Bootstrap_ThoroughDebugWithNoRootCausePath_RefusesAndNamesTheField', () => {
+    const result = planBootstrapPrefix(blockInput('debug', { track: 'thorough', symptom: 'Lost line.', fixDesignPath: 'docs/fix.md' }));
+    expect(result).toMatchObject({ ok: false, code: 'BOOTSTRAP_UNSUPPORTED', message: expect.stringContaining('workflow.rcaPath') });
+  });
+
+  it('Bootstrap_AnUnknownTrackOrTheOnRequestPolicy_Refuses', () => {
+    expectRefusal(blockInput('debug', { track: 'polish', symptom: 'Lost line.' }));
+    expectRefusal(blockInput('oneshot', { synthesisPolicy: 'on-request' }));
+  });
+
+  /** The plan-review approval is a term of the first prepare. A patch that does not approve the record discharges no plan gate. */
+  it('Bootstrap_AnUnapprovedRecord_Refuses', () => {
+    const input = prefixInput();
+    const [start, patch] = input.seed;
+    const fields = { ...(patch.data?.patch as Record<string, unknown>), 'planReview.approved': false };
+    const unapproved = buildValidatedEvent(patch.streamId, 2, { type: 'state.patched', timestamp: patch.timestamp,
+      data: { fields: Object.keys(fields), patch: fields } });
+    expectRefusal({ ...input, seed: [start, unapproved] }, 'DESIGN_APPROVAL_MISMATCH');
+    expectRefusal({ ...input, approvedDigest: '0'.repeat(64) }, 'DESIGN_APPROVAL_MISMATCH');
   });
 });

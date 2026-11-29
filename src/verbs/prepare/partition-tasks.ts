@@ -299,3 +299,18 @@ export function partitionTypedGraph(snapshot: DesignRecordSnapshot, stepId: stri
     completedBlockers: {},
   };
 }
+
+/**
+ * The typed graph of the first stage of a compiler 10 capsule. A task batch holds every task of the plan, and a single-agent stage holds the one task of the plan.
+ * A document stage holds no task, so its batch is empty, and the plan tasks stay in the approved source only.
+ */
+export function partitionStageGraph(snapshot: DesignRecordSnapshot, stepId: string, kind: string): PartitionOutcome {
+  if (kind === 'document') {
+    return { ok: true, batch: { tasks: [], dependencies: [], joins: [], requiredResults: [] }, completedBlockers: {} };
+  }
+  if (kind === 'single-agent' && snapshot.tasks.length !== 1) {
+    return { ok: false, refusal: { code: 'PLAN_UNSOUND',
+      message: `The single-agent stage '${stepId}' takes one task, and the plan has ${snapshot.tasks.length}. Use one task, or a workflow with a task batch.` } };
+  }
+  return partitionTypedGraph(snapshot, stepId);
+}

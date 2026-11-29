@@ -28,6 +28,7 @@ import {
   acceptedMaterialDeviations,
   adjudicateSettlement,
   outcomeVerifies,
+  SETTLEMENT_OUTCOME_RULES,
   type AdjudicationContext,
   type IntegrationFailure,
   type ProposedDeviation,
@@ -42,6 +43,8 @@ import { claimScopeOf, completionTreeOf, type ClaimedTree } from './settle-scope
 import type { SettlementVerificationTrace } from './types.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import type { CriticClaim, CriticSegmentOutcome } from './critic.js';
+import type { DocumentClaim, DocumentObservation } from './document-stage.js';
+import type { SettledStage } from './types.js';
 
 /** Authenticated custody and exact row/claim recheck retained for the final settlement fence. */
 export type StandingProof = Extract<Awaited<ReturnType<typeof resolveTaskStanding>>, { kind: 'accepted' | 'provisional' }>['proof'];
@@ -246,6 +249,10 @@ export interface SettlementInputs {
   readonly integrationObserved?: IntegrationObservedTip;
   /** The critic segment that settle ran at the observed tip. The final pass judges the critic claim with it. */
   readonly criticSegment?: CriticSegmentOutcome;
+  /** The document claims of the batch. The adjudication judges them on each pass. */
+  readonly documents?: readonly DocumentClaim[];
+  /** The tree observation of each claimed document head, by stage id. The integration gate refreshes them against the tip it judged. */
+  readonly documentObservations?: ReadonlyMap<string, DocumentObservation>;
 }
 
 /** The integration tip that one gate observed. `suiteEvidenceDigest` is present only when a resolved suite ran for the tip. */
@@ -291,20 +298,64 @@ export interface SettlementJudgement {
   readonly refusal?: ToolResult;
   /** The synthesis boundary, when the capsule has a boundary stage and the final pass reaches it. */
   readonly boundary?: SynthesisBoundary;
+  /** The single-agent, verify and document stages that the final pass judged, in stage order. */
+  readonly judgedStages?: readonly SettledStage[];
+}
+
+/** The task ids of the capsule graph that are accepted, from standing or from this verdict. */
+function acceptedTaskIds(inputs: SettlementInputs, verdict: SettlementVerdict): ReadonlySet<string> {
+  return new Set([...(inputs.acceptedStanding?.keys() ?? []), ...verdict.acceptedTasks]);
+}
+
+/**
+ * The single-agent, verify and document stages that a final verdict judged, in stage order.
+ * A verdict whose outcome does not move the phase judges no stage, unless each unresolved entry of a corrective verdict names a stage.
+ * This is the rule of the phase decision. Thus a refused, held or task-corrective batch sets no stage fact in the workflow-state fold.
+ *
+ * A single-agent stage holds when its one task is accepted. A verify stage holds when each capsule task is accepted,
+ * the integration ref contains each accepted head and the suite passed at the tip. No claim judges it.
+ * A document stage holds when the verdict accepted its document claim.
+ */
+function judgedStagesOf(inputs: SettlementInputs, verdict: SettlementVerdict): SettledStage[] {
+  const stageIds = new Set((inputs.capsule.graph.stages ?? []).map(stage => stage.stageId));
+  const stagesOnly = verdict.outcome === 'corrective-capsule' && verdict.unresolved.length > 0
+    && verdict.unresolved.every(entry => stageIds.has(entry.taskId));
+  if (!SETTLEMENT_OUTCOME_RULES[verdict.outcome].movesPhase && !stagesOnly) return [];
+  const accepted = acceptedTaskIds(inputs, verdict);
+  const allAccepted = inputs.capsule.graph.tasks.every(task => accepted.has(task.taskId));
+  const observed = inputs.integrationObserved;
+  const documents = new Map((verdict.documents ?? []).map(document => [document.stageId, document]));
+  return (inputs.capsule.graph.stages ?? []).flatMap((stage): SettledStage[] => {
+    if (stage.kind === 'single-agent') {
+      const task = inputs.capsule.graph.tasks.find(candidate => candidate.stage?.stepId === stage.stepId);
+      return task !== undefined && accepted.has(task.taskId) ? [{ kind: 'single-agent', stepId: stage.stepId, taskId: task.taskId }] : [];
+    }
+    if (stage.kind === 'verify') {
+      if (!allAccepted || inputs.integrationFailure !== undefined || observed?.suiteEvidenceDigest === undefined) return [];
+      return [{ kind: 'verify', stepId: stage.stepId, tip: observed.tip, suiteEvidenceDigest: observed.suiteEvidenceDigest }];
+    }
+    if (stage.kind === 'document') {
+      const document = documents.get(stage.stageId);
+      return document === undefined ? []
+        : [{ kind: 'document', stepId: stage.stepId, fact: document.fact, head: document.head, paths: [...document.paths] }];
+    }
+    return [];
+  });
 }
 
 /**
  * The synthesis boundary of a final verdict, or undefined. The boundary holds when each task of the capsule graph is accepted,
  * from standing or from this verdict, and the verdict leaves nothing unresolved. The integration ref must contain each accepted head,
- * and the suite must pass at its tip. The critic must approve at that same tip.
+ * and the suite must pass at its tip. When the capsule has a critic stage, the critic must approve at that same tip.
  */
 function boundaryOf(inputs: SettlementInputs, verdict: SettlementVerdict): SynthesisBoundary | undefined {
   const stage = inputs.capsule.graph.stages?.find(candidate => candidate.kind === 'boundary');
   const observed = inputs.integrationObserved;
   if (stage === undefined || observed?.suiteEvidenceDigest === undefined || inputs.integrationFailure !== undefined) return undefined;
   if (!outcomeVerifies(verdict.outcome) || verdict.unresolved.length > 0) return undefined;
-  if (verdict.critic?.verdict !== 'APPROVED' || verdict.critic.tip !== observed.tip) return undefined;
-  const accepted = new Set([...(inputs.acceptedStanding?.keys() ?? []), ...verdict.acceptedTasks]);
+  const hasCritic = inputs.capsule.graph.stages?.some(candidate => candidate.kind === 'critic') === true;
+  if (hasCritic && (verdict.critic?.verdict !== 'APPROVED' || verdict.critic.tip !== observed.tip)) return undefined;
+  const accepted = acceptedTaskIds(inputs, verdict);
   if (!inputs.capsule.graph.tasks.every(task => accepted.has(task.taskId))) return undefined;
   return { stepId: stage.stepId, ref: observed.ref, tip: observed.tip, suiteEvidenceDigest: observed.suiteEvidenceDigest };
 }
@@ -436,6 +487,7 @@ export function judgeSettlement(
     },
     ...(inputs.round === 0 ? {} : { decided }),
     ...(inputs.critic === undefined ? {} : { critic: inputs.critic }),
+    ...(inputs.documents === undefined ? {} : { documents: inputs.documents }),
     supersedingDesignVersion: (taskId) => facts.revisions.get(taskId),
     taskComplete: (taskId) => completed.has(taskId),
     ...(taskStanding !== undefined ? { taskStanding } : {}),
@@ -480,11 +532,14 @@ export function judgeSettlement(
   const verdict = adjudicateSettlement(capsule, claims, deviations, { ...context, verification: outcomes,
     ...(inputs.integrationFailure === undefined ? {} : { integrationFailure: inputs.integrationFailure }),
     ...(inputs.integrationObserved === undefined ? {} : { criticTip: inputs.integrationObserved.tip }),
-    ...(inputs.criticSegment === undefined ? {} : { criticSegment: inputs.criticSegment }) });
+    ...(inputs.criticSegment === undefined ? {} : { criticSegment: inputs.criticSegment }),
+    ...(inputs.documentObservations === undefined ? {} : { documentObservations: inputs.documentObservations }) });
   const boundary = boundaryOf(inputs, verdict);
+  const judgedStages = compilerPolicy(capsule.provenance.compilerVersion).workflowStages ? judgedStagesOf(inputs, verdict) : [];
   return {
     verdict,
     ...(boundary === undefined ? {} : { boundary }),
+    ...(judgedStages.length === 0 ? {} : { judgedStages }),
     verifies: true,
     outcomes,
     traces,
@@ -501,7 +556,7 @@ export function judgeSettlement(
  * record the same verdict, the same verification outcomes and the same revision.
  *
  * The key holds the outcome, the accepted and unresolved tasks, the findings and the rationales. It
- * also holds the decision count, the outcome of each task, the revising deviations, the critic verdict and the boundary. It holds no
+ * also holds the decision count, the outcome of each task, the revising deviations, the critic verdict, the boundary and the judged stages. It holds no
  * bundle byte and no bundle reference, because the bundle holds the time of the settlement.
  */
 export function judgementKey(judgement: SettlementJudgement): string {
@@ -517,6 +572,8 @@ export function judgementKey(judgement: SettlementJudgement): string {
     revising: judgement.revising,
     ...(judgement.verdict.critic === undefined ? {} : { critic: judgement.verdict.critic }),
     ...(judgement.boundary === undefined ? {} : { boundary: judgement.boundary }),
+    ...(judgement.judgedStages === undefined ? {} : { judgedStages: judgement.judgedStages }),
+    ...(judgement.verdict.documents === undefined ? {} : { documents: judgement.verdict.documents }),
   });
 }
 

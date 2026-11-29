@@ -42,8 +42,27 @@ export const DesignTaskSchema = z.object({
   }
 });
 
+/**
+ * The workflow block of a typed plan. Bootstrap writes these facts into the compatibility patch, and the prefix walk and the stage path read them.
+ * `track` selects the track of a debug or refactor workflow. `synthesisPolicy` selects whether a oneshot or a debug hotfix reaches synthesize.
+ * The other fields name the facts that the bootstrap prefix of a debug or refactor workflow requires.
+ * The block is optional, so a plan that a feature workflow approved before it existed keeps its meaning.
+ */
+export const DesignWorkflowSchema = z.object({
+  track: z.enum(['polish', 'overhaul', 'thorough', 'hotfix']).optional(),
+  synthesisPolicy: z.enum(['never', 'always', 'on-request']).optional(),
+  symptom: TextSchema.optional(),
+  rcaPath: FileSchema.optional(),
+  fixDesignPath: FileSchema.optional(),
+  scopeAssessment: TextSchema.optional(),
+}).strict();
+
+/** The workflow block of a typed plan, as {@link DesignWorkflowSchema} parses it. */
+export type DesignWorkflow = z.infer<typeof DesignWorkflowSchema>;
+
 export const DesignPlanSchema = z.object({
   version: z.literal(1),
+  workflow: DesignWorkflowSchema.optional(),
   requirements: unique(RequirementSchema).min(1),
   tasks: z.array(DesignTaskSchema).min(1).refine(
     (tasks) => new Set(tasks.map((task) => task.id)).size === tasks.length,
@@ -76,6 +95,8 @@ export interface DesignRecordSnapshot {
   readonly digest: string;
   readonly rawBytes: readonly number[];
   readonly version: 1;
+  /** The workflow block of the plan. It is absent when the plan states none. */
+  readonly workflow?: Immutable<DesignWorkflow>;
   readonly requirements: readonly string[];
   readonly tasks: readonly (Immutable<DesignTask> & { readonly span: SourceSpan })[];
   readonly definitions: readonly RequirementDefinition[];

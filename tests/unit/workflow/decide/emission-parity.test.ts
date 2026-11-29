@@ -182,10 +182,11 @@ describe('the emission over a definition', () => {
     expect([...deltaIds()].sort()).toEqual(THE_SIX);
     const six = LIVE.filter((live) => THE_SIX.includes(live.input.caseId));
     expect(six.map((live) => projectionOf(live.result).errorCode)).toEqual(THE_SIX.map(() => 'GUARD_FAILED'));
-    const cleanupCase = LIVE.find((live) => live.input.caseId === 'oneshot-synthesize-to-completed-pass');
-    expect(cleanupCase === undefined ? undefined : projectionOf(cleanupCase.result).events).toEqual([
-      { type: 'cleanup', from: 'synthesize', to: 'completed', trigger: 'cleanup' },
-    ]);
+    const boundaryCase = LIVE.find((live) => live.input.caseId === 'oneshot-synthesize-to-completed-pass');
+    const boundaryEvents = boundaryCase === undefined ? undefined : projectionOf(boundaryCase.result).events;
+    expect(Array.isArray(boundaryEvents) ? boundaryEvents[0] : undefined).toEqual(
+      { type: 'transition', from: 'synthesize', to: 'completed', trigger: 'execute-transition' },
+    );
   });
 
   it('PhaseMoveEvents_AFixCycleAtTheLimit_GivesCircuitOpen', () => {

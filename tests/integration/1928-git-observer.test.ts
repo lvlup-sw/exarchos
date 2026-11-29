@@ -109,6 +109,14 @@ describe('constrained Git structural reader', () => {
     const alias = join(f.root, 'alias'); await symlink(f.linked, alias);
     expect(await f.observer.checkout({ ...f.input, checkout: alias })).toEqual(selected);
     expect(await snapshot(f.repository)).toEqual(before);
+    const linkBlob = await git(f.linked, 'rev-parse', 'HEAD:file.txt');
+    await git(f.linked, 'update-index', '--add', '--cacheinfo', `120000,${linkBlob},claimed-doc.md`);
+    await git(f.linked, 'update-index', '--add', '--cacheinfo', `100755,${linkBlob},script.sh`);
+    await git(f.linked, 'commit', '-m', 'record file modes');
+    const newHead = await git(f.linked, 'rev-parse', 'HEAD');
+    expect(await f.observer.treePaths(f.input, newHead)).toEqual({
+      kind: 'observed', value: new Map([['file.txt', linkBlob], ['script.sh', linkBlob]]),
+    });
     await git(f.linked, 'reset', '--hard', f.base);
     expect(await f.observer.ancestry(f.input, f.head, f.base)).toEqual({ kind: 'observed', value: false });
     expect(await f.observer.ancestry(f.input, f.base, f.head)).toEqual({ kind: 'observed', value: true });

@@ -62,6 +62,7 @@ import { frozenFloorOf, mergeFloors, phaseMoveEvents, statedCoordinate } from '.
 import { phaseRowsOf } from '../../workflow/decide/rows.js';
 import { pinnedExtensionOf, transitionOptionsOf } from '../../workflow/decide/pinned.js';
 import { validateExtension } from '../../workflow/definitions/extension.js';
+import { stageKindOf } from '../../workflow/definitions/step-locator.js';
 import { allocatePhaseAttemptId, readPhaseAttemptId } from '../../workflow/phase-attempt-id.js';
 import {
   levelPhaseInStateDocument,
@@ -92,7 +93,11 @@ import {
   type TaskStanding,
   type UnresolvedTask,
 } from './adjudicate.js';
-import { claimOfRequest, claimOfTrace, claimTraceOf, criticClaimOfRequest, criticOfTrace, criticTraceOf } from './claim-codec.js';
+import {
+  claimOfRequest, claimOfTrace, claimTraceOf, criticClaimOfRequest, criticOfTrace, criticTraceOf,
+  documentClaimsOfRequest, documentsOfTraces, documentTracesOf,
+} from './claim-codec.js';
+import type { DocumentClaim, DocumentObservation } from './document-stage.js';
 import { criticStageOf, type CriticClaim } from './critic.js';
 import { settlementReceiptWithinBudget } from './economy.js';
 import {
@@ -140,7 +145,7 @@ import {
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import { HostedAdequacyPending, hostedPendingResult } from '../gates/gate-runner.js';
 import { integrationAttemptIntact, integrationRefusal, runIntegrationAttempt, unresolvedIntegrationMessage } from './integration-attempts.js';
-import { observeIntegration, observeIntegrationDiff } from './integration-observation.js';
+import { observeDocumentTrees, observeIntegration, observeIntegrationDiff } from './integration-observation.js';
 import { runCriticSegment } from './critic-segment.js';
 
 /** The runbook every accepted task's verification is compiled from. */
@@ -188,7 +193,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * The replay comparison key, over the capsule identity and the batch contents.
  * The encoding is canonical, so two encodings that differ only in key order
- * are one request. A batch with no critic claim keeps the key of an earlier build.
+ * are one request. A batch with no critic claim and no document claim keeps the key of an earlier build.
  */
 function requestDigestOf(
   streamId: string,
@@ -196,8 +201,10 @@ function requestDigestOf(
   claims: readonly SettlementClaim[],
   deviations: readonly ProposedDeviation[],
   critic?: CriticClaim,
+  documents?: readonly DocumentClaim[],
 ): string {
-  return canonicalRequestDigest({ streamId, identity, claims, deviations, ...(critic === undefined ? {} : { critic }) });
+  return canonicalRequestDigest({ streamId, identity, claims, deviations, ...(critic === undefined ? {} : { critic }),
+    ...(documents === undefined ? {} : { documents }) });
 }
 
 /** The decision round's replay comparison key: the decisions, over the same identity. */
@@ -346,6 +353,7 @@ type HeldBatchLookup =
       readonly claims: SettlementClaim[];
       readonly deviations: ProposedDeviation[];
       readonly critic?: CriticClaim;
+      readonly documents?: readonly DocumentClaim[];
     }
   | { readonly kind: 'not-settled' }
   | { readonly kind: 'not-held'; readonly outcome: SettlementOutcome };
@@ -406,12 +414,14 @@ async function authenticatedHeldBatch(ctx: DispatchContext, streamId: string, id
   const claims = bundle.claims.map(claimOfTrace);
   const deviations = bundle.deviations.map(held => normalDeviation(held.deviationKind, held.statement, held.affectedTasks, held.proposedChange));
   const critic = bundle.criticClaim === undefined ? undefined : criticOfTrace(bundle.criticClaim);
-  requireHeld(requestDigestOf(streamId, identity, claims, deviations, critic) === claim.requestDigest
+  const documents = bundle.documentClaims === undefined ? undefined : documentsOfTraces(bundle.documentClaims);
+  requireHeld(requestDigestOf(streamId, identity, claims, deviations, critic, documents) === claim.requestDigest
     && canonicalJson(pendingDeviationsOf(identity, deviations)) === canonicalJson(receipt.pendingDeviations),
   'the recovered original inputs do not reproduce the held request');
   const capturedClaim = canonicalJson(claim);
   const capturedRows = members.map(row => ({ sequence: row.sequence, value: canonicalJson(row) }));
-  return { kind: 'held', claims, deviations, ...(critic === undefined ? {} : { critic }), recheck: (currentRows, lookup) => {
+  return { kind: 'held', claims, deviations, ...(critic === undefined ? {} : { critic }),
+    ...(documents === undefined ? {} : { documents }), recheck: (currentRows, lookup) => {
     try {
       return canonicalJson(lookup(operationId)) === capturedClaim && capturedRows.every(member => {
         const matching = currentRows.filter(row => row.streamId === streamId && row.sequence === member.sequence);
@@ -467,6 +477,7 @@ async function heldBatch(
       normalDeviation(held.deviationKind, held.statement, held.affectedTasks, held.proposedChange),
     ),
     ...(bundle.criticClaim === undefined ? {} : { critic: criticOfTrace(bundle.criticClaim) }),
+    ...(bundle.documentClaims === undefined ? {} : { documents: documentsOfTraces(bundle.documentClaims) }),
   };
 }
 
@@ -1633,8 +1644,11 @@ async function settleAttempt(call: SettlementCall): Promise<ToolResult> {
     const levelRefusal = await levelSettledComplete(call, judgement.alreadyComplete, levelled, warnings);
     if (levelRefusal !== undefined) return levelRefusal;
   }
-  if (compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).integration
-    && judgement.verifies && (judgement.verdict.acceptedTasks.length > 0 || call.inputs.critic !== undefined)) {
+  const gatedCapsule = call.namedAuthority.capsule;
+  const laterStages = compilerPolicy(gatedCapsule.provenance.compilerVersion).workflowStages
+    && gatedCapsule.graph.tasks.length > 0 && call.inputs.documents !== undefined;
+  if (compilerPolicy(gatedCapsule.provenance.compilerVersion).integration && gatedCapsule.settlementContract.integration !== undefined
+    && judgement.verifies && (judgement.verdict.acceptedTasks.length > 0 || call.inputs.critic !== undefined || laterStages)) {
     const gated = await integrationGate(call, judgement);
     if (gated.kind === 'refused') return gated.result;
     judgement = gated.judgement;
@@ -1656,7 +1670,8 @@ function withoutIntegrationFailure(inputs: SettlementInputs): SettlementInputs {
  * The suite runs in the local executor, so no connector and no operator identity take part.
  */
 async function integrationPrecheck(capsule: ExarchosCapsuleV1): Promise<ToolResult | undefined> {
-  if (!compilerPolicy(capsule.provenance.compilerVersion).integration) return undefined;
+  const policy = compilerPolicy(capsule.provenance.compilerVersion);
+  if (!policy.integration || (policy.workflowStages && capsule.graph.tasks.length === 0)) return undefined;
   const { integration, scope, verificationProfile } = capsule.settlementContract;
   if (integration === undefined || scope === undefined || verificationProfile === undefined) {
     return integrationRefusal('The compiler 8-vcs capsule lacks its integration ref, scope or profile. Nothing was recorded.');
@@ -1692,6 +1707,17 @@ function integrationHeads(call: SettlementCall, judgement: SettlementJudgement):
 type IntegrationGate =
   | { readonly kind: 'refused'; readonly result: ToolResult }
   | { readonly kind: 'judged'; readonly judgement: SettlementJudgement };
+
+async function observeBatchDocuments(
+  capsule: ExarchosCapsuleV1, documents: readonly DocumentClaim[], gitPath: string | undefined, integrationTip?: string,
+): Promise<ReadonlyMap<string, DocumentObservation>> {
+  const { scope, integration, taskVerification } = capsule.settlementContract;
+  return observeDocumentTrees(gitPath, scope, documents, {
+    ...(integration === undefined ? {} : { integrationRef: integration.ref }),
+    ...(integrationTip === undefined ? {} : { integrationTip }),
+    baseCommits: Object.values(taskVerification ?? {}).flatMap(({ baseCommit }) => baseCommit === undefined ? [] : [baseCommit]),
+  });
+}
 
 /**
  * Judge the integration tip of a compiler 8-vcs or compiler 9 adjudication that accepts at least one task or carries a critic claim.
@@ -1764,6 +1790,11 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
     if (staged) {
       call.inputs = { ...call.inputs, integrationObserved: { ref, tip: final.tip,
         ...(bound === undefined || failure !== undefined ? {} : { suiteEvidenceDigest: bound.evidenceDigest }) } };
+      const documents = call.inputs.documents;
+      if (documents !== undefined) {
+        const documentObservations = await observeBatchDocuments(capsule, documents, gitPath, final.tip);
+        call.inputs = { ...call.inputs, documentObservations };
+      }
       const critic = call.inputs.critic;
       const stage = critic === undefined ? undefined : criticStageOf(capsule, critic.stageId);
       if (critic !== undefined && stage !== undefined && critic.reviewedTip === final.tip && critic.blockedReason === undefined) {
@@ -1874,19 +1905,47 @@ interface PhaseDecisionInput {
  * True when a walk can take an edge. The edge is explicit, it has no route, no fix-cycle flag and no revision flag,
  * and it does not reach the cancel target. A walk crosses a group boundary, so a group exit is walkable.
  */
-function isWalkableEdge(def: DecideDefinition, edge: DecideEdge): boolean {
+function isWalkableEdge(def: DecideDefinition, edge: DecideEdge, routes: boolean): boolean {
   const route = edge.route.node;
-  return route.kind === 'all' && route.operands.length === 0 && edge.isFixCycle !== true
+  return (routes || (route.kind === 'all' && route.operands.length === 0)) && edge.isFixCycle !== true
     && edge.isRevision !== true && edge.to !== def.cancel?.to;
 }
 
 /**
- * The steps of the stages that one compiler 9 judgement judged. The task-batch step always counts.
+ * True when a move from a step of the pinned stage path stays on that path.
+ * The target is the next stage step. After the last stage, the target is a terminal step or a step that is no stage of the pinned definition.
+ * The locator ends the path before such a step. A source step that is no stage gives false.
+ */
+function onPinnedPath(def: DecideDefinition, call: SettlementCall, from: string, to: string): boolean {
+  const stages = call.inputs.capsule.graph.stages ?? [];
+  const index = stages.findIndex(stage => stage.stepId === from);
+  if (index < 0) return false;
+  const next = stages[index + 1]?.stepId;
+  if (next !== undefined) return to === next;
+  if (def.steps.some(step => step.stepId === to && step.isFinal)) return true;
+  const extension = pinnedExtensionOf(call.pinnedDefinition);
+  return extension !== undefined && def.steps.some(step => step.stepId === to)
+    && stageKindOf({ ...call.pinnedDefinition, exarchos: extension }, to) === undefined;
+}
+
+/**
+ * The admitted edge out of a step that the pinned stage path names, when more than one explicit edge admits.
+ * The path names the next stage step, or a terminal step after the last stage. Only one admitted edge can reach that target.
+ */
+function pinnedPathEdge(def: DecideDefinition, call: SettlementCall, from: string, verdicts: readonly { readonly transitionId: string; readonly verdict: string }[]): DecideEdge | undefined {
+  const allowed = new Set(verdicts.filter(verdict => verdict.verdict === 'allow').map(verdict => verdict.transitionId));
+  const candidates = def.edges.filter(edge => edge.from === from && allowed.has(edge.transitionId) && onPinnedPath(def, call, from, edge.to));
+  return candidates.length === 1 ? candidates[0] : undefined;
+}
+
+/**
+ * The steps of the stages that one staged judgement judged. The task-batch step always counts.
+ * A single-agent, verify or document step counts when the judgement lists it in its judged stages.
  * The caller reaches this only after the immutable checks, which make sure that each task of the latest graph is accepted and complete.
  * The critic step counts on an APPROVED verdict, and the boundary step counts when the judgement reached the boundary.
  */
 function judgedStageSteps(call: SettlementCall, judgement: SettlementJudgement): ReadonlySet<string> {
-  const judged = new Set<string>();
+  const judged = new Set<string>((judgement.judgedStages ?? []).map(stage => stage.stepId));
   for (const stage of call.inputs.capsule.graph.stages ?? []) {
     if (stage.kind === 'task-batch') judged.add(stage.stepId);
     if (stage.kind === 'critic' && judgement.verdict.critic?.stepId === stage.stepId && judgement.verdict.critic.verdict === 'APPROVED') {
@@ -1913,19 +1972,17 @@ function plannedEventOf(streamId: string, sequence: number, timestamp: string, r
 }
 
 /**
- * Named and latest authority must agree before a settlement moves the phase.
- * The named definition freezes skip routing. The latest whole plan supplies membership, with completion from committing rows.
- * Outcome and revision reasons take precedence over a valid policy mismatch.
+ * Named and latest authority must agree before a settlement moves the phase. The named definition freezes skip routing.
+ * A compiler 8 commit takes one plain explicit edge. A staged commit walks: it decides, adds the rows of the move to the in-memory fold,
+ * and decides again. The fold starts with the record of the commit, and each hop starts at a step whose stage this batch judged.
  *
- * A compiler 8 commit takes one plain explicit edge. A compiler 9 commit walks: it decides, adds the rows of the move to the in-memory fold,
- * and decides again. The fold starts with the record of the commit. The first hop starts at a step whose stage this batch judged.
- * The walk stops at a step whose stage this batch did not judge, or after one hop for each stage of the capsule.
+ * A compiler 9 walk takes no route edge. A compiler 10 walk takes a route edge, but no fix-cycle, revision or cancel edge.
+ * When more than one edge admits, a compiler 10 walk takes the one edge to the next step of the pinned stage path.
+ * A compiler 10 walk never leaves that path. An admitted edge off the path stops the walk, and a first hop off the path stays with `edge-not-plain`.
  *
- * The walk never takes a route edge. A corrective judgement whose only unresolved entries are stages still walks the task-batch hop.
- * Thus a NEEDS_FIXES critic leaves the phase at the critic step. Each move joins the current coordinate and the target's frozen gate floor.
+ * A NEEDS_FIXES critic thus leaves the phase at the critic step. Each move joins the current coordinate and the frozen gate floor of the target.
  *
- * The stored order is not the decision order. The commit stores the hop rows first and the record last, because replay and standing find the record at the tail sequence.
- * A replay that checks each stored transition against the rows before it must read the record of the same transaction first.
+ * The commit stores the hop rows first and the record last, because replay and standing find the record at the tail sequence.
  */
 function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   const { call, outcome, revised, events, version, judgement } = input;
@@ -1979,9 +2036,11 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   let phase = from;
   let attempt: unknown = readPhaseAttemptId(prior);
   let first: { readonly transitionId: string; readonly guardId?: string } | undefined;
+  const routes = compilerPolicy(call.inputs.capsule.provenance.compilerVersion).workflowStages;
   for (let hop = 0; hop < limit; hop += 1) {
     const decided = decide(def, guardInput, { kind: 'settle' });
-    if (decided.kind !== 'admit') {
+    const pinnedMove = routes && decided.kind === 'stay' ? pinnedPathEdge(def, call, phase, decided.verdicts) : undefined;
+    if (decided.kind !== 'admit' && pinnedMove === undefined) {
       if (hops.length > 0) break;
       if (decided.kind === 'stay') {
         const admitted = decided.verdicts.filter((verdict) => verdict.verdict === 'allow').length;
@@ -1989,10 +2048,12 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
       }
       return stayed(from, 'no-edge-admits', []);
     }
-    const move = decided.move;
-    if (move.edgeKind !== 'explicit' || !(staged ? isWalkableEdge(def, move) : isPlainEdge(def, move))) {
+    const move = pinnedMove ?? (decided.kind === 'admit' ? decided.move : undefined);
+    const verdicts = decided.kind === 'admit' || decided.kind === 'stay' ? decided.verdicts : [];
+    if (move === undefined || move.edgeKind !== 'explicit' || !(staged ? isWalkableEdge(def, move, routes) : isPlainEdge(def, move))
+      || (routes && !onPinnedPath(def, call, phase, move.to))) {
       if (hops.length > 0) break;
-      return stayed(from, 'edge-not-plain', decided.verdicts);
+      return stayed(from, 'edge-not-plain', verdicts);
     }
     const phaseAttemptId = allocatePhaseAttemptId(call.streamId, phase, move.to, attempt, version + moveRows.length);
     const priorCoordinate = statedCoordinate(guardInput);
@@ -2003,7 +2064,7 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
     const result = phaseMoveEvents(def, { ...guardInput, _pendingPhaseAttemptId: phaseAttemptId }, move, floor);
     if (!result.success) {
       if (hops.length > 0) break;
-      return stayed(from, 'phase-blocked', decided.verdicts);
+      return stayed(from, 'phase-blocked', verdicts);
     }
     const moveEvents = result.events.map((event) => ({ ...event, trigger: SETTLE_TRIGGER }));
     const hopRows = phaseRowsOf(moveEvents, call.streamId, { guardId: move.guardId, rows }).map((row) => ({ ...row }));
@@ -2088,6 +2149,8 @@ async function commitJudgement(
   const settledCritic = settledCriticOf(verdict.critic);
   const settledBoundary = judgement.boundary === undefined ? undefined
     : { ref: judgement.boundary.ref, tip: judgement.boundary.tip, suiteEvidenceDigest: judgement.boundary.suiteEvidenceDigest };
+  const judgedStages = judgement.judgedStages === undefined || judgement.judgedStages.length === 0 ? undefined
+    : judgement.judgedStages.map((stage) => stage.kind === 'document' ? { ...stage, paths: [...stage.paths] } : { ...stage });
 
   const bytes = encodeSettlementBundle({
     bundleVersion: SETTLEMENT_BUNDLE_VERSION,
@@ -2114,6 +2177,8 @@ async function commitJudgement(
     ...(inputs.critic === undefined ? {} : { criticClaim: criticTraceOf(inputs.critic) }),
     ...(settledCritic === undefined ? {} : { critic: settledCritic }),
     ...(settledBoundary === undefined ? {} : { boundary: settledBoundary }),
+    ...(inputs.documents === undefined ? {} : { documentClaims: documentTracesOf(inputs.documents) }),
+    ...(judgedStages === undefined ? {} : { judgedStages }),
     settledAt,
   });
 
@@ -2144,6 +2209,7 @@ async function commitJudgement(
       findingCounts,
       ...(settledCritic === undefined ? {} : { critic: settledCritic }),
       ...(settledBoundary === undefined ? {} : { boundary: settledBoundary }),
+      ...(judgedStages === undefined ? {} : { judgedStages }),
       adjudicated: verdict.adjudicated,
       requestDigest,
       bundleRefs: [ref],
@@ -2271,6 +2337,7 @@ async function commitJudgement(
                 ...(revision !== undefined ? { designRevision: revision.receipt } : {}),
                 ...(settledCritic === undefined ? {} : { critic: settledCritic }),
                 ...(settledBoundary === undefined ? {} : { boundary: settledBoundary }),
+                ...(judgedStages === undefined ? {} : { judgedStages }),
                 phaseMove: phase.phaseMove,
               },
             };
@@ -2318,6 +2385,7 @@ interface ReplayRequest {
   readonly claims: readonly SettlementClaim[];
   readonly deviations: readonly ProposedDeviation[];
   readonly critic?: CriticClaim;
+  readonly documents?: readonly DocumentClaim[];
   readonly submitted?: ExarchosCapsuleV1;
 }
 
@@ -2353,7 +2421,7 @@ async function replaySettlement(request: ReplayRequest): Promise<ToolResult | un
       }
     }
     const digest = round === DECISION_ROUND ? decisionDigestOf(streamId, receipt.capsule, request.decisions)
-      : requestDigestOf(streamId, receipt.capsule, request.claims, request.deviations, request.critic);
+      : requestDigestOf(streamId, receipt.capsule, request.claims, request.deviations, request.critic, request.documents);
     if (claim.requestDigest !== digest) return refused('OPERATION_DIGEST_MISMATCH',
       `Batch '${batchId}' was already ${round === DECISION_ROUND ? 'decided' : 'settled'} under a different request.`);
     return repairSettlement(request, receipt);
@@ -2489,12 +2557,19 @@ export async function handleSettle(
   const parsedCritic = deciding || raw.critic === undefined ? undefined : criticClaimOfRequest(raw.critic);
   if (typeof parsedCritic === 'string') return invalid(parsedCritic);
   const submittedCritic: CriticClaim | undefined = parsedCritic;
+  if (deciding && raw.documents !== undefined) {
+    return invalid('a decision round carries decisions only: the document claims it decides are the ones the batch was held with');
+  }
+  const parsedDocuments = deciding ? undefined : documentClaimsOfRequest(raw.documents);
+  if (typeof parsedDocuments === 'string') return invalid(parsedDocuments);
+  const submittedDocuments: readonly DocumentClaim[] | undefined = parsedDocuments;
 
   const round = deciding ? DECISION_ROUND : 0;
   const replay = (): Promise<ToolResult | undefined> => replaySettlement({
     ctx, deps, stateDir, streamId, capsuleVersion, batchId: batch.data, round,
     decisions, claims: submittedClaims, deviations: submittedDeviations, ...(submitted ? { submitted } : {}),
     ...(submittedCritic === undefined ? {} : { critic: submittedCritic }),
+    ...(submittedDocuments === undefined ? {} : { documents: submittedDocuments }),
   });
   const existing = await replay();
   if (existing !== undefined) return existing;
@@ -2554,6 +2629,13 @@ export async function handleSettle(
   if (submittedCritic !== undefined && criticStageOf(capsule, submittedCritic.stageId) === undefined) {
     return invalid(`critic.stageId ${JSON.stringify(submittedCritic.stageId)} names no critic stage of the capsule`);
   }
+  if (submittedDocuments !== undefined && !compilerPolicy(capsule.provenance.compilerVersion).workflowStages) {
+    return refused(
+      'STAGE_UNSUPPORTED',
+      `the capsule of compiler ${capsule.provenance.compilerVersion} has no document stage, so it judges no document claim. ` +
+        'Nothing was recorded. Prepare the workflow under compiler 10 to settle a document claim.',
+    );
+  }
 
   const precheck = await integrationPrecheck(capsule);
   if (precheck !== undefined) return precheck;
@@ -2568,17 +2650,20 @@ export async function handleSettle(
   const operationId = settlementClaimKey(streamId, identity, round);
   const requestDigest = deciding
     ? decisionDigestOf(streamId, identity, decisions)
-    : requestDigestOf(streamId, identity, submittedClaims, submittedDeviations, submittedCritic);
+    : requestDigestOf(streamId, identity, submittedClaims, submittedDeviations, submittedCritic, submittedDocuments);
   const batchLabel = `batch '${identity.batchId}' of capsule v${identity.capsuleVersion}`;
 
   return runExclusivePerOperation(operationId, async (): Promise<ToolResult> => {
     const cached = await replay();
     if (cached !== undefined) return cached;
-    if (!deciding && submittedClaims.length === 0 && submittedCritic === undefined) return claimlessBatch(batchLabel);
+    if (!deciding && submittedClaims.length === 0 && submittedCritic === undefined && submittedDocuments === undefined) {
+      return claimlessBatch(batchLabel);
+    }
 
     let claims: SettlementClaim[] = submittedClaims;
     let deviations: ProposedDeviation[] = submittedDeviations;
     let critic: CriticClaim | undefined = submittedCritic;
+    let documents: readonly DocumentClaim[] | undefined = submittedDocuments;
     let heldOrigin: HeldOriginFence | undefined;
     if (deciding) {
       let held: HeldBatchLookup;
@@ -2603,6 +2688,7 @@ export async function handleSettle(
       claims = held.claims;
       deviations = held.deviations;
       critic = held.critic;
+      documents = held.documents;
       heldOrigin = held.recheck;
       const pending = new Map(pendingDeviationsOf(identity, deviations).map((p) => [p.deviationId, p]));
       const unknown = decisions.filter((decision) => !pending.has(decision.deviationId));
@@ -2639,8 +2725,11 @@ export async function handleSettle(
     const reads = { pinnedSequence: pinned.sequence, cited: claims.flatMap((claim) => claim.evidence) };
     const observations = compilerPolicy(capsule.provenance.compilerVersion).immutable ? new Map<string, ClaimedTree>()
       : await observeClaimedTrees(ctx, capsule, claims);
+    const documentObservations: ReadonlyMap<string, DocumentObservation> | undefined = documents === undefined ? undefined
+      : await observeBatchDocuments(capsule, documents, processObservationalGitPath());
     let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations,
-      ...(critic === undefined ? {} : { critic }) };
+      ...(critic === undefined ? {} : { critic }),
+      ...(documents === undefined || documentObservations === undefined ? {} : { documents, documentObservations }) };
     if (deviations.some((deviation) => deviation.affectedTasks !== undefined)) {
       const standing = await planStandingLookup(ctx, streamId);
       if (standing.ok) inputs = { ...inputs, planStanding: standing.standingOf };

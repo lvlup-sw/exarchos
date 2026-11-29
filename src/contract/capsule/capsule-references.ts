@@ -187,8 +187,38 @@ function findDependencyCycles(
   return cycles;
 }
 
-/** The order of the stage kinds in a stage list. */
-const STAGE_ORDER: Readonly<Record<'task-batch' | 'critic' | 'boundary', number>> = { 'task-batch': 0, critic: 1, boundary: 2 };
+/** The order of the stage kinds in a compiler 9 stage list. */
+const STAGE_ORDER: Readonly<Record<string, number>> = { 'task-batch': 0, critic: 1, boundary: 2 };
+
+/** The task stage kinds. A task stage holds the tasks of the capsule, and only the first stage can be one. */
+const TASK_STAGE_KINDS: ReadonlySet<string> = new Set(['task-batch', 'single-agent']);
+
+/**
+ * The rules of a compiler 10 stage list. The first stage is a task batch, a single-agent stage or a document stage, and no later stage holds tasks.
+ * At most one verify stage and at most one critic stage occur, and a boundary stage is last.
+ * A task-batch capsule has at least one task, a single-agent capsule has one task, and a document capsule has none.
+ * A capsule pins the integration ref and requires results exactly when it has tasks. A document capsule thus holds only document stages.
+ */
+function workflowStageSemantics(capsule: ExarchosCapsuleV1, fail: (ref: string, at: string, message: string) => void): void {
+  const stages = capsule.graph.stages ?? [];
+  const kinds = stages.map(stage => stage.kind);
+  const [first] = kinds;
+  const count = (kind: string): number => kinds.filter(candidate => candidate === kind).length;
+  if (first === undefined || (!TASK_STAGE_KINDS.has(first) && first !== 'document') || kinds.slice(1).some(kind => TASK_STAGE_KINDS.has(kind))
+      || count('verify') > 1 || count('critic') > 1 || count('boundary') > 1 || (kinds.includes('boundary') && kinds.at(-1) !== 'boundary')) {
+    fail(kinds.join(','), 'graph.stages', 'The stages are one first stage that is a task batch, a single-agent stage or a document stage, then the later stages, with a boundary stage last.');
+  }
+  const tasks = capsule.graph.tasks.length;
+  if ((first === 'task-batch' && tasks === 0) || (first === 'single-agent' && tasks !== 1) || (first === 'document' && tasks !== 0)) {
+    fail(first ?? 'none', 'graph.tasks', 'A task batch holds at least one task, a single-agent stage holds one task, and a document stage holds none.');
+  }
+  if (first === 'document' && kinds.some(kind => kind !== 'document')) {
+    fail(kinds.join(','), 'graph.stages', 'A capsule that starts at a document stage pins no integration ref, so it holds only document stages.');
+  }
+  if ((tasks > 0) !== (capsule.settlementContract.integration !== undefined) || (tasks > 0) !== (capsule.settlementContract.requiredResults.length > 0)) {
+    fail(capsule.provenance.compilerVersion, 'settlementContract.integration', 'A compiler 10 capsule pins the integration ref and requires results exactly when it has tasks.');
+  }
+}
 
 /**
  * The rules of a stage list. The list has exactly one task-batch stage, and it is first.
@@ -205,9 +235,15 @@ function stageSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[]
     violations.push({ kind: 'compiler-semantics', ref, at, message });
   };
   const kinds = stages.map(stage => stage.kind);
-  const ordered = kinds.every((kind, index) => index === 0 || STAGE_ORDER[kind] > STAGE_ORDER[kinds[index - 1] ?? 'task-batch']);
-  if (kinds[0] !== 'task-batch' || !ordered || (kinds.includes('boundary') && !kinds.includes('critic'))) {
-    fail(kinds.join(','), 'graph.stages', 'The stages are one task-batch stage, then at most one critic stage, then at most one boundary stage.');
+  if (compilerPolicy(capsule.provenance.compilerVersion).workflowStages) {
+    workflowStageSemantics(capsule, fail);
+  } else {
+    const ordered = kinds.every((kind, index) => index === 0
+      || (STAGE_ORDER[kind] ?? -1) > (STAGE_ORDER[kinds[index - 1] ?? 'task-batch'] ?? -1));
+    if (kinds[0] !== 'task-batch' || !ordered || (kinds.includes('boundary') && !kinds.includes('critic'))
+        || kinds.some(kind => STAGE_ORDER[kind] === undefined)) {
+      fail(kinds.join(','), 'graph.stages', 'The stages are one task-batch stage, then at most one critic stage, then at most one boundary stage.');
+    }
   }
   const taskIds = new Set(capsule.graph.tasks.map(task => task.taskId));
   const invariantIds = new Set(capsule.authority.invariants.flatMap(statement => statement.id === undefined ? [] : [statement.id]));
@@ -216,8 +252,9 @@ function stageSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[]
     if (stage.stageId !== stage.stepId || taskIds.has(stage.stageId)) {
       fail(stage.stageId, at, 'A stage id equals its step id and names no task.');
     }
-    if (stage.kind === 'task-batch' && capsule.graph.tasks.some(task => task.stage?.stepId !== stage.stepId)) {
-      fail(stage.stepId, at, 'The task-batch stage names the stage of each task.');
+    if ((stage.kind === 'task-batch' || stage.kind === 'single-agent')
+        && capsule.graph.tasks.some(task => task.stage?.stepId !== stage.stepId || task.stage.kind !== stage.kind)) {
+      fail(stage.stepId, at, 'The task stage names the stage of each task.');
     }
     if (stage.kind === 'critic') {
       for (const invariantId of stage.reviewContext.invariantIds) {
@@ -239,13 +276,17 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
     violations.push({ kind: 'compiler-semantics', ref, at, message });
   };
   const terms = capsule.settlementContract;
-  if (policy.integration !== (terms.integration !== undefined)) {
+  const taskless = policy.workflowStages && capsule.graph.tasks.length === 0;
+  if (!policy.workflowStages && (capsule.graph.tasks.length === 0 || terms.requiredResults.length === 0)) {
+    fail(capsule.provenance.compilerVersion, 'graph.tasks', 'Only a compiler 10 capsule with no task stage has no task and requires no result.');
+  }
+  if (!policy.workflowStages && policy.integration !== (terms.integration !== undefined)) {
     fail(capsule.provenance.compilerVersion, 'settlementContract.integration',
       policy.integration ? 'Compiler 8-vcs and compiler 9 require the integration ref.' : 'Only compiler 8-vcs and compiler 9 pin an integration ref.');
   }
   if (policy.stages !== (capsule.graph.stages !== undefined)) {
     fail(capsule.provenance.compilerVersion, 'graph.stages',
-      policy.stages ? 'Compiler 9 requires the stage list.' : 'Only compiler 9 lists the stages.');
+      policy.stages ? 'Compiler 9 requires the stage list.' : 'Only compiler 9 and compiler 10 list the stages.');
   }
   violations.push(...stageSemantics(capsule));
   if (!policy.immutable) return violations;
@@ -310,8 +351,8 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
       }
     } else if (joins.length !== 0) fail(task.taskId, 'graph.joins', 'Roots and single-blocker tasks have no fan-in join.');
   }
-  if (bases.size !== 1) fail('base', 'settlementContract.taskVerification', 'All tasks share one pinned base coordinate.');
-  if (stages.size !== 1) fail('stage', 'graph.tasks', 'All compiler-8 tasks belong to one implementation stage.');
+  if (!taskless && bases.size !== 1) fail('base', 'settlementContract.taskVerification', 'All tasks share one pinned base coordinate.');
+  if (!taskless && stages.size !== 1) fail('stage', 'graph.tasks', 'All compiler-8 tasks belong to one implementation stage.');
   for (const join of capsule.graph.joins) {
     if (taskIds.has(join.joinId) || join.forTaskId === undefined || !taskIds.has(join.forTaskId)) {
       fail(join.joinId, 'graph.joins', 'Join ids cannot collide with tasks and each join must name its dependent.');

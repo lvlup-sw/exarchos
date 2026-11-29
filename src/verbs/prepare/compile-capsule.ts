@@ -222,7 +222,8 @@ export interface CompileCapsuleInput {
   readonly baseRef: string;
   /**
    * The full integration ref of the workflow, which the handler resolved from the recorded integration branch.
-   * Only compiler 8-vcs pins it, as the integration term of the settlement contract. Each other compiler ignores it.
+   * Only compiler 8-vcs and later pin it, as the integration term of the settlement contract. Each other compiler ignores it.
+   * A capsule with no task pins no integration term.
    */
   readonly integrationRef?: string;
   /**
@@ -250,8 +251,8 @@ export interface CompileCapsuleInput {
   readonly skipPhases?: readonly string[];
   readonly compiledAt: string;
   /**
-   * The stages of the batch step in definition order, from the step locator. Only compiler 9 writes them into the capsule.
-   * A compiler 9 compilation with no stages gets the task-batch stage alone.
+   * The stages of the batch step in definition order, from the step locator. Only compiler 9 and compiler 10 write them into the capsule.
+   * A staged compilation with no stages gets the task-batch stage alone. A compiler 10 compilation gets the whole stage path of the workflow.
    */
   readonly stages?: readonly LocatedStage[];
   /**
@@ -459,6 +460,9 @@ function reviewInvariantIdsOf(authority: ExarchosCapsuleAuthorityV1, catalog: re
 function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | undefined, invariantIds: readonly string[]): CapsuleStage[] {
   const stages = located ?? [{ kind: 'task-batch', stepId }];
   return stages.map((stage): CapsuleStage => {
+    if (stage.kind === 'document') {
+      return { kind: 'document', stageId: stage.stepId, stepId: stage.stepId, fact: stage.fact ?? 'validation.docsUpdated' };
+    }
     if (stage.kind === 'critic') {
       return {
         kind: 'critic', stageId: stage.stepId, stepId: stage.stepId,
@@ -473,8 +477,14 @@ function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | unde
   });
 }
 
-/** The success criterion that a critic or a boundary stage adds to a compiler 9 capsule. */
+/** The success criterion that a critic, verify, document or boundary stage adds to a staged capsule. */
 function stageCriterion(stage: CapsuleStage): string | undefined {
+  if (stage.kind === 'verify') {
+    return `The integration suite passes at the observed integration tip, which contains each accepted task head ('${stage.stageId}').`;
+  }
+  if (stage.kind === 'document') {
+    return `A document claim for the stage '${stage.stageId}' lists the produced paths, and each path exists in the tree of the claimed head.`;
+  }
   if (stage.kind === 'critic') {
     return `The critic stage '${stage.stageId}' returns an APPROVED verdict for the observed integration tip.`;
   }
@@ -529,7 +539,8 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
   }
 
   const policy = compilerPolicy(input.compilerVersion);
-  const firstStep = batch.tasks[0]?.stepId ?? '';
+  const firstStep = batch.tasks[0]?.stepId ?? input.stages?.[0]?.stepId ?? '';
+  const taskStageKind = input.stages?.[0]?.kind === 'single-agent' ? 'single-agent' : 'task-batch';
   const invariantIds = reviewInvariantIdsOf(authority, criticCatalog);
   if (policy.stages && invariantIds.length > REVIEW_INVARIANT_ID_LIMIT) {
     return {
@@ -595,7 +606,9 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     intent: {
       goals: [
         statement(
-          `Complete the ${batch.tasks.length} outstanding task(s) of workflow '${workflowId}'.`,
+          batch.tasks.length === 0
+            ? `Complete the ${stages?.length ?? 0} stage(s) of workflow '${workflowId}'.`
+            : `Complete the ${batch.tasks.length} outstanding task(s) of workflow '${workflowId}'.`,
         ),
       ],
       nonGoals: downstream.map((step) =>
@@ -615,7 +628,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     graph: {
       tasks: batch.tasks.map((task) => ({
         taskId: task.taskId, title: task.title, stepId: task.stepId,
-        ...(fullGraph ? { stage: { kind: 'task-batch', stepId: task.stepId }, taskContext: task.taskContext } : {}),
+        ...(fullGraph ? { stage: { kind: taskStageKind, stepId: task.stepId }, taskContext: task.taskContext } : {}),
       })),
       dependencies: batch.dependencies.map((edge) => ({ ...edge })),
       joins: batch.joins.map((join) => ({
@@ -680,7 +693,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
         ? { skipPhases: [...(input.skipPhases ?? [])] }
         : {}),
       ...(input.verificationProfile !== undefined ? { verificationProfile: input.verificationProfile } : {}),
-      ...(policy.integration && input.integrationRef !== undefined ? { integration: { ref: input.integrationRef } } : {}),
+      ...(policy.integration && input.integrationRef !== undefined && batch.tasks.length > 0 ? { integration: { ref: input.integrationRef } } : {}),
     },
   };
 

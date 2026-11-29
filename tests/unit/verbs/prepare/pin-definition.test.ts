@@ -24,9 +24,9 @@ import { releaseCheckDefinition } from '../../../helpers/definitions/user-defini
  */
 const PINNED_DIGESTS: Readonly<Record<string, string>> = {
   feature: '4a7b4783e378ea8eef94d017041f1dc5ee5a59a3ba856f1619da8d584d300105',
-  debug: '6a4436937d5070c2a8835a9125786c11c33e8878299592cfe347f8d9db45c6fb',
-  refactor: '82b8309111effc171d24c8bb7f90e12e962236596b29d980eb18ae69e9e66535',
-  oneshot: '1c2d901122a08c393f60f750d22bcd4d77f2481172b864741deb7043ae449bd5',
+  debug: '918347ffde9f46c9cdf43a297594b5d032e1694fcdc186f562c9784103f38f9a',
+  refactor: '2538ac6346eb2b179be0df5cab15ca74051328f0c183cf5355a4478392dcc0ba',
+  oneshot: '17567e8a688ef7a495b383e7d01a19f0138742288760d2077a61e3c40ab2dfae',
   discovery: '964beffda2a3f0f4ab784a10918983f804a84e5e67602ca916fa2b8367398c7f',
 };
 

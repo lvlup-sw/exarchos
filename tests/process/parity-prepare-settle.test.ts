@@ -242,7 +242,7 @@ describe('packaged bootstrap parity', () => {
         capsule: {
           graph: { tasks: [{ taskId: 'T-01', stepId: 'delegate' }], stages: [
             { kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }, { kind: 'boundary', stepId: 'synthesize' }] },
-          provenance: { compilerVersion: 'exarchos-prepare-9' },
+          provenance: { compilerVersion: 'exarchos-prepare-10' },
           settlementContract: { integration: { ref: `refs/heads/${INTEGRATION_BRANCH}` } },
         },
       });

@@ -647,18 +647,6 @@ describe('Track Selection Guards Structured Failures', () => {
   }
 });
 
-describe('PrUrlExists Structured Failure', () => {
-  it('PrUrlExists_Missing_ReturnsExpectedShapeAndSuggestedFix', () => {
-    const state = { featureId: 'test-feature' };
-    const result = guards.prUrlExists.evaluate(state);
-    expect(result).not.toBe(true);
-    const failure = result as GuardFailure;
-    expect(failure.expectedShape).toEqual({ synthesis: { prUrl: '<pr-url>' } });
-    expect(failure.suggestedFix?.tool).toBe('exarchos_workflow');
-    expect(failure.suggestedFix?.params.updates).toEqual({ synthesis: { prUrl: '<pr-url>' } });
-  });
-});
-
 describe('HumanUnblocked Structured Failure', () => {
   it('HumanUnblocked_NotSet_ReturnsExpectedShapeAndSuggestedFix', () => {
     const state = { featureId: 'test-feature' };

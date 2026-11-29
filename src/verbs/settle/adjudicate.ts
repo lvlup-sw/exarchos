@@ -16,6 +16,7 @@ import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import { criticShapeFindings, judgeCritic, type CriticClaim, type CriticJudgement } from './critic.js';
 import type { CriticSegmentOutcome } from './critic.js';
+import { documentShapeFindings, judgeDocuments, type DocumentClaim, type DocumentObservation, type SettledDocument } from './document-stage.js';
 
 /** Every kind of finding adjudication can report. */
 export const SETTLEMENT_FINDING_KINDS = [
@@ -45,6 +46,7 @@ export const SETTLEMENT_FINDING_KINDS = [
   'critic-stale-tip',
   'critic-needs-fixes',
   'critic-integration-failed',
+  'document-unverified',
 ] as const;
 
 /** What adjudication found wrong with one claim, one task, or one deviation. */
@@ -69,6 +71,7 @@ export type SettlementFindingClass = 'stale' | 'refuse' | 'hold' | 'unresolved';
  * So does a claimed worktree outside the scope that the capsule pins, because its recovery is a correction of that task.
  * A critic claim for a stage that the capsule does not name refuses the batch, and a blocked critic holds it.
  * A stale critic tip, a NEEDS_FIXES verdict and a failed integration tip leave the critic stage unresolved, with the stage id as the subject.
+ * A document claim whose head tree lacks a claimed path leaves the document stage unresolved in the same way.
  */
 export const SETTLEMENT_FINDING_CLASSES = Object.freeze({
   'unknown-task': 'refuse',
@@ -97,6 +100,7 @@ export const SETTLEMENT_FINDING_CLASSES = Object.freeze({
   'critic-stale-tip': 'unresolved',
   'critic-needs-fixes': 'unresolved',
   'critic-integration-failed': 'unresolved',
+  'document-unverified': 'unresolved',
 } satisfies Record<SettlementFindingKind, SettlementFindingClass>);
 
 /** The finding kinds that the class table puts in one of the given classes. */
@@ -511,6 +515,10 @@ export interface AdjudicationContext {
   readonly criticTip?: string;
   /** The critic segment that settle ran at the observed tip. Only the final pass reads it. */
   readonly criticSegment?: CriticSegmentOutcome;
+  /** The document claims of the batch. Each pass judges their shape, and the final pass judges them on `documentObservations`. */
+  readonly documents?: readonly DocumentClaim[];
+  /** The tree observation of each claimed document head, keyed by stage id. Only the final pass reads it. */
+  readonly documentObservations?: ReadonlyMap<string, DocumentObservation>;
 }
 
 /** The batch verdict: the outcome, every finding, and what was adjudicated. */
@@ -537,6 +545,8 @@ export interface SettlementVerdict {
   readonly adjudicated: SettlementCensus;
   /** The critic verdict that the final pass judged at the observed tip. It is absent with no critic claim and for a stale tip. */
   readonly critic?: CriticJudgement;
+  /** The document stages that the final pass accepted, in claim order. It is absent with no accepted document claim. */
+  readonly documents?: readonly SettledDocument[];
 }
 
 /** What the pass actually looked at. */
@@ -1012,6 +1022,16 @@ export function adjudicateSettlement(
     }
   }
 
+  let documents: SettledDocument[] = [];
+  if (context.documents !== undefined && context.documents.length > 0) {
+    findings.push(...documentShapeFindings(capsule, context.documents));
+    if (context.verification !== undefined) {
+      const judged = judgeDocuments(capsule, context.documents, context.documentObservations);
+      findings.push(...judged.findings);
+      documents = judged.accepted;
+    }
+  }
+
   const outcome = outcomeOf(findings, recorded.length > 0);
   return {
     outcome,
@@ -1022,6 +1042,7 @@ export function adjudicateSettlement(
     rationales: outcomeVerifies(outcome) ? sortedOnce(recorded) : [],
     adjudicated: census,
     ...(critic === undefined ? {} : { critic }),
+    ...(documents.length === 0 ? {} : { documents }),
   };
 }
 

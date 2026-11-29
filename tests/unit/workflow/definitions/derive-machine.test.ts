@@ -267,8 +267,8 @@ describe('the phase machine that derives from each built-in definition', () => {
     expect(() =>
       buildGuardBindings([guards.planArtifactExists, guards.designArtifactExists, guards.planArtifactExists]),
     ).toThrow(/the guard id 'plan-artifact-exists' has more than one binding/);
-    expect(() => buildGuardBindings([...GUARD_BINDINGS.values(), { ...guards.prUrlExists }])).toThrow(
-      /the guard id 'pr-url-exists' has more than one binding/,
+    expect(() => buildGuardBindings([...GUARD_BINDINGS.values(), { ...guards.synthesisBoundary }])).toThrow(
+      /the guard id 'synthesis-boundary' has more than one binding/,
     );
     expect(buildGuardBindings([...GUARD_BINDINGS.values()]).size).toBe(GUARD_BINDINGS.size);
 

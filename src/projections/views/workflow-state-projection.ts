@@ -73,6 +73,8 @@ export interface WorkflowStateView {
   /** Records of the `team.spawned`, `team.disbanded`, `synthesize.requested`, and `workflow.pruned` events. */
   _events: Array<{type: string; timestamp: string; data?: unknown}>;
   _version: number;
+  /** Tasks that still back the settlement-derived implementation fact. */
+  _settledImplementationTasks?: readonly string[];
   _history: Record<string, string>;
   _checkpoint: CheckpointEntry;
   /**
@@ -298,16 +300,48 @@ function keepSettledBoundary(before: WorkflowStateView, after: WorkflowStateView
   return { ...after, synthesis: { ...rest, ...(reached ? { boundaryReached: true as const } : {}) } };
 }
 
+/** The view with one field of a top-level record set. A missing or non-record top-level value becomes an empty record first. */
+function withFact(view: WorkflowStateView, key: string, field: string, value: unknown): WorkflowStateView {
+  const current: unknown = view[key];
+  const child = isPlainObject(current) ? current : {};
+  return { ...view, [key]: { ...child, [field]: value } };
+}
+
+/**
+ * Folds the judged stages of one compiler 10 settlement record. A single-agent stage sets `implementation.complete`, and a verify stage
+ * sets `validation.testsPass`. A document stage sets its fact: `validation.docsUpdated` becomes true, `artifacts.sources` holds the paths,
+ * and `artifacts.report` holds the first path. An entry of another shape changes nothing.
+ */
+function foldJudgedStages(view: WorkflowStateView, judged: readonly Record<string, unknown>[]): WorkflowStateView {
+  let next = view;
+  for (const stage of judged) {
+    if (stage.kind === 'single-agent' && typeof stage.taskId === 'string') {
+      const tasks = new Set(next._settledImplementationTasks);
+      tasks.add(stage.taskId);
+      next = withFact({ ...next, _settledImplementationTasks: [...tasks] }, 'implementation', 'complete', true);
+    }
+    if (stage.kind === 'verify') next = withFact(next, 'validation', 'testsPass', true);
+    if (stage.kind !== 'document' || !Array.isArray(stage.paths)) continue;
+    const paths = stage.paths.filter((path): path is string => typeof path === 'string');
+    if (stage.fact === 'validation.docsUpdated') next = withFact(next, 'validation', 'docsUpdated', true);
+    if (stage.fact === 'artifacts.sources') next = withFact(next, 'artifacts', 'sources', paths);
+    if (stage.fact === 'artifacts.report' && paths[0] !== undefined) next = withFact(next, 'artifacts', 'report', paths[0]);
+  }
+  return next;
+}
+
 /**
  * Folds the critic and boundary fields of one settlement record. The critic sets `reviews.<stepId>` to passed on APPROVED and to failed otherwise.
  * Each new critic record replaces the review entries that settle owns. Other review entries stay.
  * Each settlement replaces the boundary fact with the result for that batch.
+ * The judged stages of a compiler 10 record fold first.
  */
 function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStateView {
   if (!isPlainObject(data)) return view;
   const critic = isPlainObject(data.critic) ? data.critic : undefined;
   const boundary = isPlainObject(data.boundary) ? data.boundary : undefined;
-  let next = view;
+  const judged = Array.isArray(data.judgedStages) ? data.judgedStages.filter(isPlainObject) : [];
+  let next = foldJudgedStages(view, judged);
   if (critic !== undefined && typeof critic.stepId === 'string' && typeof critic.verdict === 'string') {
     const status = critic.verdict === 'APPROVED' ? 'passed' : 'failed';
     const dimensions = isPlainObject(critic.dimensions) ? critic.dimensions : {};
@@ -562,7 +596,11 @@ export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
       case 'task.failed': {
         const data = event.data as { taskId?: string } | undefined;
         if (!data?.taskId) return view;
-        return updateTask(view, data.taskId, (t) => ({ ...t, status: 'failed' }));
+        const updated = updateTask(view, data.taskId, (t) => ({ ...t, status: 'failed' }));
+        const tasks = view._settledImplementationTasks;
+        if (tasks === undefined || !tasks.includes(data.taskId)) return updated;
+        const remaining = tasks.filter((taskId) => taskId !== data.taskId);
+        return withFact({ ...updated, _settledImplementationTasks: remaining }, 'implementation', 'complete', remaining.length > 0);
       }
 
       case 'stack.position-filled': {

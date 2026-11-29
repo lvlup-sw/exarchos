@@ -497,7 +497,7 @@ export type ImplementMode = 'audit' | 'enforce';
 /**
  * IMPLEMENT-phase graduation mode by workflow type. A phase blocks only when its mode is
  * `enforce` and its severity from {@link resolveGateSeverity} is `blocking`. `oneshot` is in
- * `audit`, because its severity is already advisory. An unmapped workflow type gets `enforce`.
+ * `audit`, so a failing gate call of a oneshot gives a finding, not a block. An unmapped workflow type gets `enforce`.
  * The table is per workflow, so it must not move into the kind-universal `KIND_OBLIGATIONS`.
  */
 export const IMPLEMENT_PHASE_MODE: Readonly<Record<string, ImplementMode>> =

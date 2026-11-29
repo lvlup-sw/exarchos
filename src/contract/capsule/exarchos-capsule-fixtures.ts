@@ -418,16 +418,11 @@ export const CAPSULE_ROUNDTRIP_FIXTURES: readonly CapsuleFixture[] = [
 
   bend('no goals', (b) => ({ ...b, intent: { ...b.intent, goals: [] } })),
   bend('no success criteria', (b) => ({ ...b, intent: { ...b.intent, successCriteria: [] } })),
-  bend('no tasks', (b) => ({ ...b, graph: { ...b.graph, tasks: [] } })),
   bend('no evidence kinds', (b) => ({
     ...b,
     contracts: { ...b.contracts, evidenceKinds: [] },
   })),
   bend('a material deviation kind that is not a string', (b) => withMaterialKinds(b, [7])),
-  bend('no required results', (b) => ({
-    ...b,
-    settlementContract: { ...b.settlementContract, requiredResults: [] },
-  })),
   bend('a verification tier outside the vocabulary', (b) => ({
     ...b,
     settlementContract: {

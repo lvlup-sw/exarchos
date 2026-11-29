@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1408,
-    "parsedFiles": 1364,
+    "testFiles": 1411,
+    "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15750,
-    "dynamicTitles": 324,
+    "cases": 15790,
+    "dynamicTitles": 329,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -5515,6 +5515,92 @@
         {
           "suite": "the two-call feature workflow",
           "name": "TwoCallFeature_MovedRef_MakesTheCriticStale",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/acceptance/two-call-builtins.test.ts": {
+      "file": "tests/acceptance/two-call-builtins.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_PrepareRefusesNoBuiltInType",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_PrepareThenSettle_ReachesCompleted ($name)",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_StreamFactOffThePinnedPath_Stays",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_BootstrapReplay_ReturnsTheOriginalClaim ($name)",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "<dynamic-case-2>",
+          "dynamic": true
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_OverhaulFailedDocumentClaim_SettlesTheFirstCapsuleAgain",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_UserDefinitionWithAStepThatIsNoStage_Compiles",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileStreamFactDiffersFromPlan_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileOnRequestPolicy_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileStreamFactsAgree_Compiles",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileStreamTrackWithNoWorkflowBlock_Compiles",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_CompileDiscoveryWithNoIntegrationBranch_Compiles",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_OnRequestPolicy_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_MissingPrefixFact_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the two-call built-in workflows",
+          "name": "TwoCallBuiltins_UnknownTrack_Refuses",
           "dynamic": false
         }
       ]
@@ -22448,6 +22534,26 @@
         {
           "suite": "compiler 8-vcs integration term",
           "name": "CompilerPolicy_IntegrationRefIsAFullBranchRefPattern",
+          "dynamic": false
+        },
+        {
+          "suite": "compiler 8-vcs integration term",
+          "name": "CompilerPolicy_OnlyCompilerTenHasNoTask",
+          "dynamic": false
+        },
+        {
+          "suite": "compiler 10 stage list",
+          "name": "WorkflowStages_SingleAgentAndDocumentPaths_Pass",
+          "dynamic": false
+        },
+        {
+          "suite": "compiler 10 stage list",
+          "name": "WorkflowStages_BadPaths_AreRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "compiler 10 stage list",
+          "name": "WorkflowStages_DocumentPathWithBoundary_IsRefused",
           "dynamic": false
         }
       ]
@@ -45151,6 +45257,16 @@
           "suite": "the settlement stage fold",
           "name": "SettledCritic_WithNoBoundaryAfterABoundary_RemovesTheFact",
           "dynamic": false
+        },
+        {
+          "suite": "the judged stage fold",
+          "name": "JudgedStages_SingleAgentVerifyAndDocs_SetTheirFacts",
+          "dynamic": false
+        },
+        {
+          "suite": "the judged stage fold",
+          "name": "JudgedStages_DiscoveryDocuments_SetTheSourcesAndTheReport",
+          "dynamic": false
         }
       ]
     },
@@ -55652,12 +55768,12 @@
         },
         {
           "suite": "resolveGateSeverity per-workflow severity",
-          "name": "WORKFLOW_DEFAULT_SEVERITY_OneshotEntry_IsWarning",
+          "name": "WORKFLOW_DEFAULT_SEVERITY_HasNoOneshotEntry",
           "dynamic": false
         },
         {
           "suite": "resolveGateSeverity per-workflow severity",
-          "name": "ResolveGateSeverity_OneshotLadderGate_DefaultsToWarning",
+          "name": "ResolveGateSeverity_OneshotLadderGate_DefaultsToBlocking",
           "dynamic": false
         },
         {
@@ -62564,7 +62680,7 @@
         },
         {
           "suite": "settlement adjudication",
-          "name": "Adjudicate_TheClassTable_CoversEachKindAndNamesTheSevenThatDoNotRefuse",
+          "name": "Adjudicate_TheClassTable_CoversEachKindAndNamesTheTwelveThatDoNotRefuse",
           "dynamic": false
         }
       ]
@@ -62688,6 +62804,32 @@
         {
           "suite": "the critic segment",
           "name": "CriticSegment_AClaimThatIsNotApproved_FailsTheReviewLeaf",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/verbs/settle/document-stage.test.ts": {
+      "file": "tests/unit/verbs/settle/document-stage.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the document stage",
+          "name": "DocumentClaimsOfRequest_ReadsValidClaimsAndRefusesBadPaths",
+          "dynamic": false
+        },
+        {
+          "suite": "the document stage",
+          "name": "DocumentShapeFindings_UnknownOrDuplicateStage_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the document stage",
+          "name": "JudgeDocuments_AcceptsOnlyAnObservedTreeThatHoldsEachPath",
+          "dynamic": false
+        },
+        {
+          "suite": "the document stage",
+          "name": "ObserveDocumentTrees_HeadOffIntegrationOrUnchangedPath_IsNamed",
           "dynamic": false
         }
       ]
@@ -63980,6 +64122,11 @@
         {
           "suite": "judgeSettlement — the outcome of each task from the facts and the runs",
           "name": "SettlementFactsOf_ARevisionAfterThePin_MakesTheBatchStale",
+          "dynamic": false
+        },
+        {
+          "suite": "judgeSettlement — the judged stages of a compiler 10 batch",
+          "name": "JudgeSettlement_TaskCorrectiveBatch_JudgesNoDocumentStage",
           "dynamic": false
         },
         {
@@ -72070,7 +72217,7 @@
         },
         {
           "suite": "bootstrap prefix routing",
-          "name": "Bootstrap_SingleAgentImplement_Refuses",
+          "name": "Bootstrap_SingleAgentImplement_StopsAtTheFirstStage",
           "dynamic": false
         },
         {
@@ -72201,6 +72348,31 @@
         {
           "suite": "bootstrap frozen entry association",
           "name": "Bootstrap_SeedRequiresExactApprovalAndAttempt",
+          "dynamic": false
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "Bootstrap_%s_StopsAtTheFirstStage",
+          "dynamic": false
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "<dynamic-case-5>",
+          "dynamic": true
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "Bootstrap_ThoroughDebugWithNoRootCausePath_RefusesAndNamesTheField",
+          "dynamic": false
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "Bootstrap_AnUnknownTrackOrTheOnRequestPolicy_Refuses",
+          "dynamic": false
+        },
+        {
+          "suite": "the bootstrap prefix of every built-in",
+          "name": "Bootstrap_AnUnapprovedRecord_Refuses",
           "dynamic": false
         }
       ]
@@ -73012,11 +73184,6 @@
           "dynamic": true
         },
         {
-          "suite": "PrUrlExists Structured Failure",
-          "name": "PrUrlExists_Missing_ReturnsExpectedShapeAndSuggestedFix",
-          "dynamic": false
-        },
-        {
           "suite": "HumanUnblocked Structured Failure",
           "name": "HumanUnblocked_NotSet_ReturnsExpectedShapeAndSuggestedFix",
           "dynamic": false
@@ -73535,7 +73702,7 @@
         },
         {
           "suite": "guards — malformed state is narrowed, not asserted (DR-24) > object-shaped state fields",
-          "name": "PrUrlExists_SynthesisIsString_DoesNotSatisfyTheGuard",
+          "name": "SynthesisBoundary_SynthesisIsString_DoesNotSatisfyTheGuard",
           "dynamic": false
         },
         {
@@ -75158,8 +75325,18 @@
           "dynamic": false
         },
         {
-          "suite": "the recorded pull request is a caller-asserted prerequisite",
-          "name": "SynthesizePlaybooks_PrPrerequisite_IsMarkedCallerAsserted",
+          "suite": "no playbook prerequisite names a recorded pull request",
+          "name": "Playbooks_Prerequisites_NameNoRecordedPullRequest",
+          "dynamic": false
+        },
+        {
+          "suite": "every synthesis boundary is a settle fact",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "every synthesis boundary is a settle fact",
+          "name": "SynthesizePlaybook_%s_PrerequisiteIsTheSynthesisBoundary",
           "dynamic": false
         }
       ]
@@ -76968,16 +77145,6 @@
         },
         {
           "suite": "Guard edge cases",
-          "name": "prUrlExists guard checks synthesis.prUrl",
-          "dynamic": false
-        },
-        {
-          "suite": "Guard edge cases",
-          "name": "prUrlExists guard checks artifacts.pr as fallback",
-          "dynamic": false
-        },
-        {
-          "suite": "Guard edge cases",
           "name": "allReviewsPassed returns false when no reviews",
           "dynamic": false
         },
@@ -77409,6 +77576,11 @@
         {
           "suite": "Oneshot Workflow HSM",
           "name": "oneshot_cannotTransitionFromFinalCompleted",
+          "dynamic": false
+        },
+        {
+          "suite": "Guard edge cases",
+          "name": "the debug synthesize exit reads the synthesis boundary, not a recorded pull request",
           "dynamic": false
         }
       ]
@@ -86572,6 +86744,27 @@
         }
       ]
     },
+    "tests/unit/workflow/definitions/extension-schema.test.ts": {
+      "file": "tests/unit/workflow/definitions/extension-schema.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the definition extension JSON Schema artifact",
+          "name": "ExtensionSchemaArtifact_OnDisk_MatchesAFreshGeneration",
+          "dynamic": false
+        },
+        {
+          "suite": "the definition extension JSON Schema artifact",
+          "name": "ExtensionSchemaArtifact_IsCanonicalJsonWithATrailingNewline",
+          "dynamic": false
+        },
+        {
+          "suite": "the definition extension JSON Schema artifact",
+          "name": "ExtensionSchemaArtifact_EachBuiltInExtension_Validates",
+          "dynamic": false
+        }
+      ]
+    },
     "tests/unit/workflow/definitions/extension.test.ts": {
       "file": "tests/unit/workflow/definitions/extension.test.ts",
       "runner": "vitest:root",
@@ -87552,6 +87745,31 @@
         {
           "suite": "the step locator",
           "name": "StepLocator_TheUserFixture_LocatesBuild",
+          "dynamic": false
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "StageKindOf_EachBuiltInStep_HasItsKind",
+          "dynamic": false
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "LocateWorkflowStages_%s_From_%s_FollowsThePlanFacts",
+          "dynamic": false
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "<dynamic-case-2>",
+          "dynamic": true
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "LocateWorkflowStages_NoStageOrNoAdmittedExit_GivesNoPath",
+          "dynamic": false
+        },
+        {
+          "suite": "the compiler 10 stage path",
+          "name": "LocateWorkflowStages_LaterStepThatIsNoStage_EndsThePath",
           "dynamic": false
         }
       ]

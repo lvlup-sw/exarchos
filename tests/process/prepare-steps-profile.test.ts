@@ -30,7 +30,7 @@ const OK = 'node -e ""';
 /** The chain runs each call of the drive, one prepare and each git step of the fixture. */
 const CASE_TIMEOUT_MS = 120_000;
 /** The pinned digest of the full refactor definition. It equals the refactor literal of `pin-definition.test.ts`, and both change together. */
-const REFACTOR_DEFINITION_VERSION = '82b8309111effc171d24c8bb7f90e12e962236596b29d980eb18ae69e9e66535';
+const REFACTOR_DEFINITION_VERSION = '2538ac6346eb2b179be0df5cab15ca74051328f0c183cf5355a4478392dcc0ba';
 
 function git(cwd: string, args: readonly string[]): Promise<string> {
   return execFileAsync('git', args, { cwd, timeout: 30_000 });

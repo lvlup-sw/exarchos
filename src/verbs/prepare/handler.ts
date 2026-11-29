@@ -39,7 +39,7 @@ import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
 import { ConcurrencyError } from '../../events/concurrency-error.js';
 import { validateEventRowData } from '../../events/event-validation.js';
 import { DesignRevisedData, WorkflowStartedData, type DesignRevised, type WorkflowEvent } from '../../events/schemas.js';
-import { foldWorkflowState, rowStatusByTask } from '../../projections/guard-input/fold.js';
+import { foldGuardInput, foldWorkflowState, rowStatusByTask } from '../../projections/guard-input/fold.js';
 import type { ToolResult } from '../../format.js';
 import { findActionInRegistry } from '../../registry.js';
 import { ALL_RUNBOOKS } from '../../runbooks/definitions.js';
@@ -69,7 +69,7 @@ import {
 import { resolveDefinition } from './definition-registry.js';
 import { DESIGN_REVISED_TYPE, designVersionOf } from './design-version.js';
 import { PrepareIntentSchema, type CompileIntent } from './intent.js';
-import { partitionDelegationBatch, partitionTypedGraph, typedPlanTasks } from './partition-tasks.js';
+import { partitionDelegationBatch, partitionStageGraph, typedPlanTasks } from './partition-tasks.js';
 import { pinDefinition } from './pin-definition.js';
 import {
   configDigestAt,
@@ -90,9 +90,14 @@ import { commitPreparedCapsule, type PreparedCommit } from './prepared-record.js
 import { PreparedCapsuleReceiptData } from './schemas.js';
 import { resolveTaskStanding } from '../settle/task-standing.js';
 import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
-import { compilableSteps, locateStages, locateStep, type StepFindingRule } from './step-locator.js';
+import { compilableSteps, locateStages, locateStep, locateWorkflowStages, stageKindOf, type LocatedStage, type StepFindingRule } from './step-locator.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from './types.js';
-import { compilerPolicy, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION } from '../../contract/capsule/compiler-policy.js';
+import {
+  compilerPolicy, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, WORKFLOW_COMPILER_VERSION,
+} from '../../contract/capsule/compiler-policy.js';
+import { projectStateToFacts } from '../../workflow/admission/legacy-state-translation.js';
+import type { FactScalar } from '../../workflow/admission/edge-condition.js';
+import { workflowBlockRefusal, workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
 import { constrainedBranchRef } from '../../utils/git-tree.js';
 
 /** The runbook that settlement composes for each accepted task. Its leaf needs are the batch needs. */
@@ -409,6 +414,13 @@ function capsuleBaseOf(capsule: PreparedCapsuleReceipt['capsule']): string | und
   return refs.size === 1 ? refs.values().next().value : undefined;
 }
 
+/** A document-only capsule has no task base. Its custody can support another document-only prepare. */
+function hasOnlyDocumentStages(capsule: PreparedCapsuleReceipt['capsule']): boolean {
+  const stages = capsule.graph.stages;
+  return capsule.graph.tasks.length === 0 && stages !== undefined && stages.length > 0
+    && stages.every((stage) => stage.kind === 'document');
+}
+
 /** Validate claim and commit receipts before accepting them as a result or a replay hint. */
 function matchesReceipt(receipt: PreparedCapsuleReceipt, streamId: string, operationId: string): boolean {
   const identity = receipt?.capsule?.identity;
@@ -486,16 +498,89 @@ function compileStateOf(rows: readonly WorkflowEvent[]) {
   return foldWorkflowState(inputs);
 }
 
+/** The typed compilers that a workflow keeps for its later prepares, so its prepares replay with their original results. */
+const KEPT_COMPILERS: ReadonlySet<string> = new Set([IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, CRITIC_BOUNDARY_COMPILER_VERSION]);
+
 /**
- * The compiler of a typed compilation. A fresh typed workflow gets compiler 9.
- * A workflow whose latest typed capsule is of compiler 8 or compiler 8-vcs keeps that compiler.
- * Its prepares replay with their original results. These compilers do not produce a staged synthesis verdict.
+ * A fresh typed workflow gets compiler 10. A workflow keeps its earlier supported compiler for replay.
+ * Compiler 8 and 8-vcs do not produce a staged synthesis verdict.
  * On a checkout that still has the cleanup route, completion through cleanup needs verified merge evidence.
  */
 function typedCompilerOf(authority: PreparedAuthoritySelection | undefined): string {
-  if (authority?.kind !== 'typed') return CRITIC_BOUNDARY_COMPILER_VERSION;
+  if (authority?.kind !== 'typed') return WORKFLOW_COMPILER_VERSION;
   const kept = authority.record.compilerVersion;
-  return kept === IMMUTABLE_COMPILER_VERSION || kept === INTEGRATION_COMPILER_VERSION ? kept : CRITIC_BOUNDARY_COMPILER_VERSION;
+  return KEPT_COMPILERS.has(kept) ? kept : WORKFLOW_COMPILER_VERSION;
+}
+
+/** The stage kinds that can open a compiler 10 capsule. The step of the phase must be one of them. */
+const FIRST_STAGE_KINDS: ReadonlySet<string> = new Set(['task-batch', 'single-agent', 'document']);
+
+/** The stages of a compilation: the first stage and the path, or the refusal of the phase. */
+type StageSelection =
+  | { readonly ok: true; readonly first: LocatedStage; readonly stages: readonly LocatedStage[] }
+  | { readonly ok: false; readonly refusal: PrepareRefusal };
+
+/**
+ * The stages of a compiler 10 compilation. The phase must be a task batch, a single-agent stage or a document stage.
+ * The path follows the definition from that step under the facts of the workflow block of the plan.
+ * A capsule that starts at a document stage has no task and pins no integration ref. Its path must hold only document stages,
+ * because a verify, critic or boundary stage needs the suite at the integration tip. Settle the earlier capsule again for such a phase.
+ */
+function workflowStagesOf(
+  definition: Parameters<typeof locateWorkflowStages>[0], workflowType: string, phase: string | undefined,
+  facts: Parameters<typeof locateWorkflowStages>[2], taskCount: number,
+): StageSelection {
+  const first = phase === undefined ? undefined : stageKindOf(definition, phase);
+  if (phase === undefined || first === undefined || !FIRST_STAGE_KINDS.has(first.kind)) {
+    return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE',
+      message: `Phase '${phase ?? 'unknown'}' is not the first stage of a '${workflowType}' capsule. A capsule starts at a task batch, a single-agent stage or a document stage.` } };
+  }
+  const path = locateWorkflowStages(definition, phase, facts, taskCount);
+  if (!path.ok) return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE', message: path.message } };
+  if (first.kind === 'document' && path.stages.some(stage => stage.kind !== 'document')) {
+    return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE',
+      message: `Phase '${phase}' starts a document capsule whose path holds a ${path.stages.filter(stage => stage.kind !== 'document').map(stage => stage.kind).join(', ')} stage. `
+        + 'A document capsule pins no integration ref, so settle the latest capsule again with the document claim and the critic claim.' } };
+  }
+  return { ok: true, first, stages: path.stages };
+}
+
+/** The stage path facts that a recorded stream holds, from its guard-input fold: the track, the oneshot policy and the synthesis request. */
+function streamStageFactsOf(rows: readonly WorkflowEvent[], workflowType: string): Record<string, FactScalar> | undefined {
+  let fields: Readonly<Record<string, FactScalar>>;
+  try {
+    fields = projectStateToFacts({ ...foldGuardInput(rows) }).fields;
+  } catch {
+    return undefined;
+  }
+  return {
+    ...(typeof fields.track === 'string' && fields.track.length > 0 ? { track: fields.track } : {}),
+    ...(workflowType === 'oneshot' && typeof fields['oneshot.synthesisPolicy'] === 'string'
+      ? { 'oneshot.synthesisPolicy': fields['oneshot.synthesisPolicy'] } : {}),
+    'synthesis.requested': fields['synthesis.requested'] === true,
+  };
+}
+
+/**
+ * The refusal of a compile prepare on a recorded stream, or undefined. The stage path reads the plan facts only,
+ * because custody recomputes the path from the stored plan. Settle decides on the facts of the stream, so a plan fact
+ * that differs from the stream fact refuses. The workflow block gets the bootstrap check, with the stream track for a plan with no track.
+ * The stream policy `on-request` refuses, because no settlement writes the synthesis request.
+ */
+function compileStageFactsRefusal(
+  rows: readonly WorkflowEvent[], workflowType: string, definition: Parameters<typeof workflowBlockRefusal>[0],
+  workflow: Parameters<typeof workflowBlockRefusal>[1], refactor: Parameters<typeof workflowBlockRefusal>[3],
+): PrepareRefusal | undefined {
+  const stream = streamStageFactsOf(rows, workflowType);
+  if (stream === undefined) return unsoundRecord('The stream does not fold to the facts of the stage path.');
+  const planFacts = workflowPlanFactsOf(workflowType, workflow, refactor);
+  const block = workflowBlockRefusal(definition, workflow, planFacts.track ?? stream.track, refactor);
+  if (block !== undefined) return unsoundRecord(block);
+  if (stream['oneshot.synthesisPolicy'] === 'on-request') {
+    return unsoundRecord("The stream holds the synthesis policy 'on-request'. No settlement writes the synthesis request, so prepare compiles only 'never' or 'always'.");
+  }
+  const differing = Object.entries(stream).find(([fact, value]) => Object.hasOwn(planFacts, fact) && planFacts[fact] !== value);
+  return differing === undefined ? undefined : unsoundRecord(`The stream fact '${differing[0]}' differs from the workflow block of the plan.`);
 }
 
 function branchOf(state: Record<string, unknown>): unknown {
@@ -769,9 +854,6 @@ async function prepareFromSnapshot(
     if (intent.refactor !== undefined && recordedType !== 'refactor') {
       return invalid('Refactor terms require the refactor workflow type.');
     }
-    if (recordedType === 'refactor' && intent.refactor === undefined) {
-      return invalid('Refactor compile requires overhaul terms.');
-    }
     if (authority !== undefined && authority.record.workflowType !== recordedType) {
       return preparedAuthorityRefusal(new Error('The latest prepared workflow type differs from the start.'));
     }
@@ -829,16 +911,6 @@ async function prepareFromSnapshot(
     }
     planned = prefix;
   }
-  const phase = planned?.phase ?? (typeof state.phase === 'string' ? state.phase : undefined);
-  const location = phase === undefined ? undefined : locateStep(registered.definition, phase);
-  if (location === undefined || !location.ok) {
-    const rule = location?.rule ?? 'not-a-step';
-    const compilable = location?.compilable ?? compilableSteps(registered.definition);
-    return refused(stepRefusal(streamId, workflowType, phase, rule, compilable));
-  }
-  const lowered = pinDefinition(workflowType, registered.definition);
-  const stages = locateStages(registered.definition, location.step.stepId);
-
   if (intent !== undefined) {
     if (checkoutLocation === undefined) {
       const checkoutResult = await locateCheckout(repoRoot, git);
@@ -848,11 +920,41 @@ async function prepareFromSnapshot(
     const approved = await approvedDesignAt(checkoutLocation.toplevel, intent);
     if (!approved.ok) return refused(approved.refusal);
     snapshot = approved.snapshot;
+    if (recordedType === 'refactor' && intent.refactor === undefined && snapshot.workflow?.track === undefined) {
+      return invalid('Refactor compile requires overhaul terms or a track in the workflow block of the plan.');
+    }
   }
   const compilerVersion = deps.compilerVersion ?? (snapshot === undefined ? PREPARE_COMPILER_VERSION : typedCompilerOf(authority));
+  const phase = planned?.phase ?? (typeof state.phase === 'string' ? state.phase : undefined);
+  let stepId: string;
+  let stepKind: LocatedStage['kind'];
+  let stages: readonly LocatedStage[];
+  if (compilerPolicy(compilerVersion).workflowStages) {
+    if (planned === undefined) {
+      const streamRefusal = compileStageFactsRefusal(events, workflowType, registered.definition, snapshot?.workflow, approvedIntent?.refactor);
+      if (streamRefusal !== undefined) return refused(streamRefusal);
+    }
+    const selection = workflowStagesOf(registered.definition, workflowType, phase, workflowPlanFactsOf(workflowType, snapshot?.workflow), snapshot?.tasks.length ?? 0);
+    if (!selection.ok) return refused(selection.refusal);
+    stepId = selection.first.stepId;
+    stepKind = selection.first.kind;
+    stages = selection.stages;
+  } else {
+    const location = phase === undefined ? undefined : locateStep(registered.definition, phase);
+    if (location === undefined || !location.ok) {
+      const rule = location?.rule ?? 'not-a-step';
+      const compilable = location?.compilable ?? compilableSteps(registered.definition);
+      return refused(stepRefusal(streamId, workflowType, phase, rule, compilable));
+    }
+    stepId = location.step.stepId;
+    stepKind = location.step.kind;
+    stages = locateStages(registered.definition, stepId);
+  }
+  const lowered = pinDefinition(workflowType, registered.definition);
   const integrationRef = compilerPolicy(compilerVersion).integration ? integrationRefOf(branchOf(state)) : undefined;
-  if (compilerPolicy(compilerVersion).integration && integrationRef === undefined) {
-    return refused({ code: 'BASE_UNRESOLVED', message: 'Compiler 8-vcs and compiler 9 require a recorded integration branch of the workflow (synthesis.integrationBranch).' });
+  const documentFirst = compilerPolicy(compilerVersion).workflowStages && stepKind === 'document';
+  if (compilerPolicy(compilerVersion).integration && !documentFirst && integrationRef === undefined) {
+    return refused({ code: 'BASE_UNRESOLVED', message: 'Compiler 8-vcs and later require a recorded integration branch of the workflow (synthesis.integrationBranch), unless the capsule starts at a document stage.' });
   }
   if (compilerPolicy(compilerVersion).immutable && snapshot !== undefined) {
     snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
@@ -864,8 +966,8 @@ async function prepareFromSnapshot(
     ? typedPlanTasks(snapshot, rowStatusByTask(events))
     : Array.isArray(state.tasks) ? state.tasks : [];
   const partition = compilerPolicy(compilerVersion).immutable && snapshot !== undefined
-    ? partitionTypedGraph(snapshot, location.step.stepId)
-    : partitionDelegationBatch(plan, location.step.stepId);
+    ? partitionStageGraph(snapshot, stepId, stepKind)
+    : partitionDelegationBatch(plan, stepId);
   if (!partition.ok) return refused(partition.refusal);
   const { completedBlockers } = partition;
   let batch = partition.batch;
@@ -890,7 +992,8 @@ async function prepareFromSnapshot(
       } catch (error) {
         return preparedAuthorityRefusal(error);
       }
-      if (pinnedBase === undefined && authority.kind === 'typed') {
+      const documentContinuation = documentFirst && checkedPin !== undefined && hasOnlyDocumentStages(checkedPin.capsule);
+      if (pinnedBase === undefined && authority.kind === 'typed' && !documentContinuation) {
         return preparedAuthorityRefusal(new Error('The typed capsule needs one common base ref.'));
       }
       branch = pinnedBase ?? branch;
@@ -938,7 +1041,7 @@ async function prepareFromSnapshot(
   const { projectConfig, outcome } = loaded.config;
   const verificationProfile = bootstrapProfile ?? resolveVerificationProfile(checkout, { loadConfig: () => outcome });
 
-  const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: location.step.stepId, workflowType });
+  const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: stepId, workflowType });
   if (!catalog.ok) return refused(catalog.refusal);
   const catalogInvariants = catalog.invariants;
   const criticStep = compilerPolicy(compilerVersion).stages ? stages.find((stage) => stage.kind === 'critic')?.stepId : undefined;
@@ -984,7 +1087,7 @@ async function prepareFromSnapshot(
 
   const retainedStanding: unknown[] = [];
   const emptyStandingReplay = authenticatedReplayBase && emptyStandingHistory;
-  if (compilerPolicy(compilerVersion).immutable && snapshot !== undefined && authority !== undefined && !emptyStandingReplay) {
+  if (!documentFirst && compilerPolicy(compilerVersion).immutable && snapshot !== undefined && authority !== undefined && !emptyStandingReplay) {
     try {
       checkedPin ??= await loadPreparedCustody(authority, bundles);
       if (recompile !== undefined) {
@@ -1089,7 +1192,8 @@ async function prepareFromSnapshot(
     if (authority !== undefined) {
       try {
         checkedPin ??= await loadPreparedCustody(authority, bundles);
-        if (checkedPin.kind === 'typed' && capsuleBaseOf(checkedPin.capsule) !== baseRef) {
+        const documentContinuation = documentFirst && hasOnlyDocumentStages(checkedPin.capsule);
+        if (checkedPin.kind === 'typed' && !documentContinuation && capsuleBaseOf(checkedPin.capsule) !== baseRef) {
           return preparedAuthorityRefusal(new Error('The typed capsule pins a different base.'));
         }
       } catch (error) {

@@ -181,7 +181,7 @@ describe('registered prepare', () => {
     const first = receipt(await call('exarchos_orchestrate', 'prepare', args));
     expect(estimateOutputTokens(first)).toBeLessThan(PREPARE_ECONOMY_BUDGET_TOKENS);
     expect(first.capsule.graph.tasks.map(({ taskId, stepId }) => [taskId, stepId])).toEqual([[TASK, 'delegate']]);
-    expect(first.capsule.provenance.compilerVersion).toBe('exarchos-prepare-9');
+    expect(first.capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
     expect(first.capsule.settlementContract.integration).toEqual({ ref: `refs/heads/${BASE}` });
     await vi.waitFor(async () => expect((await s.store.query(stream)).filter(telemetryRow)).toHaveLength(1));
     const before = (await s.store.query(stream)).filter(row => !telemetryRow(row));

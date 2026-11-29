@@ -969,7 +969,7 @@ describe('Debug HSM executeTransition', () => {
       const hsm = getHSMDefinition('debug');
       const state: Record<string, unknown> = {
         phase: 'synthesize',
-        synthesis: { prUrl: 'https://github.com/org/repo/pull/1' },
+        synthesis: { boundaryReached: true },
         _events: [],
         _history: {},
       };
@@ -1456,7 +1456,7 @@ describe('Refactor HSM executeTransition', () => {
       const hsm = getHSMDefinition('refactor');
       const state: Record<string, unknown> = {
         phase: 'synthesize',
-        artifacts: { pr: 'https://github.com/org/repo/pull/1' },
+        synthesis: { boundaryReached: true },
         _events: [],
         _history: {},
       };
@@ -1682,30 +1682,18 @@ describe('getValidTransitions guard metadata', () => {
 });
 
 describe('Guard edge cases', () => {
-  it('prUrlExists guard checks synthesis.prUrl', () => {
+  it('the debug synthesize exit reads the synthesis boundary, not a recorded pull request', () => {
     const hsm = getHSMDefinition('debug');
-    const state: Record<string, unknown> = {
+    const recorded: Record<string, unknown> = {
       phase: 'synthesize',
       synthesis: { prUrl: 'https://github.com/org/repo/pull/1' },
-      _events: [],
-      _history: {},
-    };
-
-    const result = executeTransition(hsm, state, 'completed');
-    expect(result.success).toBe(true);
-  });
-
-  it('prUrlExists guard checks artifacts.pr as fallback', () => {
-    const hsm = getHSMDefinition('debug');
-    const state: Record<string, unknown> = {
-      phase: 'synthesize',
       artifacts: { pr: 'https://github.com/org/repo/pull/1' },
       _events: [],
       _history: {},
     };
-
-    const result = executeTransition(hsm, state, 'completed');
-    expect(result.success).toBe(true);
+    expect(executeTransition(hsm, recorded, 'completed').success).toBe(false);
+    const settled: Record<string, unknown> = { phase: 'synthesize', synthesis: { boundaryReached: true }, _events: [], _history: {} };
+    expect(executeTransition(hsm, settled, 'completed').success).toBe(true);
   });
 
   it('allReviewsPassed returns false when no reviews', () => {
@@ -2961,7 +2949,7 @@ describe('Oneshot Workflow HSM', () => {
     );
     expect(synthToCompleted).toBeDefined();
     expect(synthToCompleted!.guard).toBeDefined();
-    expect(synthToCompleted!.guard!.id).toBe('merge-verified');
+    expect(synthToCompleted!.guard!.id).toBe('synthesis-boundary');
   });
 
   it('oneshot_initialPhaseIsPlan', () => {

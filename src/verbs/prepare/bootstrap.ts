@@ -18,6 +18,8 @@ import type { ToolResult } from '../../format.js';
 import { lexicalRepoPath } from '../../utils/paths.js';
 import { PhaseAttemptIdSchema } from '../../workflow/admission/types.js';
 import { planBootstrapPrefix, type BootstrapPlanInput, type BootstrapPlanResult } from '../../workflow/design-record/bootstrap-plan.js';
+import { DesignWorkflowSchema } from '../../workflow/design-record/schema.js';
+import { workflowPatchOf, type RefactorTerms } from '../../workflow/design-record/workflow-facts.js';
 import { CURRENT_ES_VERSION } from '../../workflow/handlers/shared.js';
 import { allocateInitialPhaseAttemptId, allocatePhaseAttemptId } from '../../workflow/phase-attempt-id.js';
 import { ErrorCode } from '../../workflow/schemas.js';
@@ -68,7 +70,7 @@ export async function bootstrapCollision(stateDir: string, streamId: string): Pr
   return undefined;
 }
 
-type PlanTerms = Omit<BootstrapPlanInput, 'workflowType' | 'approvedDigest' | 'designDepth' | 'seed'> & {
+type PlanTerms = Omit<BootstrapPlanInput, 'workflowType' | 'approvedDigest' | 'designDepth' | 'seed' | 'refactor'> & {
   readonly repository: string;
   readonly timestamp: string;
 };
@@ -79,7 +81,11 @@ function initialState(start: WorkflowStartedV11, sequence: number): WorkflowStat
   }, start.initialPhase);
 }
 
-/** Seed the shared planner from the approved record and the closed intent. */
+/**
+ * Seed the shared planner from the approved record and the closed intent.
+ * The compatibility patch names the approved record, the approval and the integration branch.
+ * It also holds the facts of the workflow block of the plan, with the refactor terms of the intent first.
+ */
 export function buildBootstrapPlan(
   request: BootstrapRequest, terms: PlanTerms,
 ): Extract<BootstrapPlanResult, { ok: false }> | ({ readonly ok: true } & NonNullable<PreparedCommit['bootstrap']>) {
@@ -100,7 +106,7 @@ export function buildBootstrapPlan(
     'planReview.approved': true,
     tasks: typedPlanTasks(snapshot, new Map()),
     'synthesis.integrationBranch': baseRef,
-    ...(refactor === undefined ? {} : { 'explore.scopeAssessment': refactor.scopeAssessment, track: refactor.track }),
+    ...workflowPatchOf(workflowType, snapshot.workflow, refactor),
   };
   const start = buildValidatedEvent(streamId, 1, {
     type: 'workflow.started', schemaVersion: WORKFLOW_STARTED_SCHEMA_VERSION, source: 'workflow', timestamp, data: startData,
@@ -110,7 +116,7 @@ export function buildBootstrapPlan(
   });
   const planned = planBootstrapPrefix({
     workflowType, definition, snapshot, approvedDigest: approval.designDigest, designDepth, profile, skipPhases,
-    seed: [start, patched],
+    seed: [start, patched], ...(refactor === undefined ? {} : { refactor }),
   });
   if (!planned.ok) return planned;
   const state = initialState(startData, 1);
@@ -157,7 +163,10 @@ function claimCoversPrefix(
     });
 }
 
-/** Check the committed route in order, from the initial entry to the compiled batch. */
+/**
+ * Check the committed route in order, from the initial entry to the first stage of the capsule.
+ * A capsule with a stage list ends the route at its first stage step. Each other capsule ends it at the first `IMPLEMENT` entry.
+ */
 function bootstrapTrailPhase(
   rows: readonly WorkflowEvent[], start: WorkflowStartedV11, request: BootstrapRequest, capsule: ExarchosCapsuleV1,
 ): string {
@@ -169,6 +178,7 @@ function bootstrapTrailPhase(
   let attempt = PhaseAttemptIdSchema.parse(start.phaseAttemptId);
   let index = 2;
   const visited = new Set<string>();
+  const firstStage = capsule.graph.stages?.[0]?.stepId;
   while (index < rows.length) {
     const entry = PhaseEnteredData.parse(rows[index]?.data);
     if (types[index] !== 'phase.entered' || entry.phase !== phase || visited.has(phase)
@@ -177,7 +187,7 @@ function bootstrapTrailPhase(
     }
     visited.add(phase);
     index += 1;
-    if (entry.kind === 'IMPLEMENT') break;
+    if (firstStage === undefined ? entry.kind === 'IMPLEMENT' : entry.phase === firstStage) break;
     if (entry.kind !== 'PLAN' && entry.kind !== 'GATHER') integrity('The bootstrap route has an unsupported source.');
     const transition = WorkflowTransitionData.parse(rows[index]?.data);
     if (types[index] !== 'workflow.transition' || transition.from !== phase || transition.featureId !== request.streamId) {
@@ -209,6 +219,36 @@ function bootstrapTrailPhase(
     integrity('The bootstrap prefix has different task announcements.');
   }
   return phase;
+}
+
+/** The keys that a bootstrap compatibility patch can hold: the approval keys and the facts of a workflow block. */
+const BOOTSTRAP_PATCH_KEYS: ReadonlySet<string> = new Set([
+  'artifacts.design', 'artifacts.plan', 'planReview.approved', 'tasks', 'synthesis.integrationBranch',
+  'triage.symptom', 'explore.scopeAssessment', 'track', 'artifacts.rca', 'artifacts.fixDesign', 'oneshot.synthesisPolicy', 'synthesis.requested',
+]);
+
+/** The approval keys of a bootstrap compatibility patch. Each other key of the patch is a fact of the workflow block. */
+const APPROVAL_PATCH_KEYS: ReadonlySet<string> = new Set(['artifacts.design', 'artifacts.plan', 'planReview.approved', 'tasks', 'synthesis.integrationBranch']);
+
+/**
+ * True when the workflow block facts of a stored patch are the patch that bootstrap writes for the type and the refactor terms.
+ * The check builds the workflow block again from the facts, then compares the patch of that block with the stored facts.
+ * The stored rows hold no approved snapshot, so this check does not compare the values with the plan.
+ * A later compile prepare compares the stage path facts of the stream with the approved plan.
+ */
+function workflowFactsConsistent(patch: Readonly<Record<string, unknown>>, workflowType: string, refactor: RefactorTerms | undefined): boolean {
+  const facts = Object.fromEntries(Object.entries(patch).filter(([key]) => !APPROVAL_PATCH_KEYS.has(key)));
+  const policy = facts['oneshot.synthesisPolicy'] ?? (facts['synthesis.requested'] === true ? 'always' : undefined);
+  const block = DesignWorkflowSchema.safeParse({
+    ...(refactor === undefined && facts.track !== undefined ? { track: facts.track } : {}),
+    ...(policy === undefined ? {} : { synthesisPolicy: policy }),
+    ...(facts['triage.symptom'] === undefined ? {} : { symptom: facts['triage.symptom'] }),
+    ...(facts['artifacts.rca'] === undefined ? {} : { rcaPath: facts['artifacts.rca'] }),
+    ...(facts['artifacts.fixDesign'] === undefined ? {} : { fixDesignPath: facts['artifacts.fixDesign'] }),
+    ...(refactor === undefined && facts['explore.scopeAssessment'] !== undefined ? { scopeAssessment: facts['explore.scopeAssessment'] } : {}),
+  });
+  return block.success && block.data.synthesisPolicy !== 'on-request'
+    && isDeepStrictEqual(workflowPatchOf(workflowType, block.data, refactor), facts);
 }
 
 /** Resolve the first marker to its real operation claim without reading custody. */
@@ -262,7 +302,8 @@ function readAcceptedBootstrap(
   const phase = bootstrapTrailPhase(rows.slice(0, index), start, request, capsule);
   if (patch['artifacts.design'] !== intent.designRef || patch['artifacts.plan'] !== intent.designRef
       || patch['synthesis.integrationBranch'] !== intent.baseRef || patch['planReview.approved'] !== true
-      || patch.track !== intent.refactor?.track || patch['explore.scopeAssessment'] !== intent.refactor?.scopeAssessment
+      || Object.keys(patch).some((key) => !BOOTSTRAP_PATCH_KEYS.has(key))
+      || !workflowFactsConsistent(patch, intent.workflowType, intent.refactor)
       || capsule.graph.tasks.some(({ stepId, taskId }) => stepId !== phase
           || settlementContract.taskVerification?.[taskId]?.baseRef !== intent.baseRef)) {
     integrity('The stored bootstrap prefix does not match the approved entry and compiled task batch.');

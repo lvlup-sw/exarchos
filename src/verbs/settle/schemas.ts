@@ -227,6 +227,9 @@ export const SettlementReceiptData = z
       .object({ ref: z.string().min(1), tip: z.string().min(1), suiteEvidenceDigest: z.string().min(1) })
       .passthrough()
       .optional(),
+    judgedStages: z
+      .array(z.object({ kind: z.enum(['single-agent', 'verify', 'document']), stepId: z.string().min(1) }).passthrough())
+      .optional(),
   })
   .passthrough();
 

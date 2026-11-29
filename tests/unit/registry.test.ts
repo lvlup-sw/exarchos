@@ -3602,6 +3602,7 @@ const CLAIM_FIELD = ['claims', 'items', 'properties'];
 const EVIDENCE_FIELD = [...CLAIM_FIELD, 'evidence', 'items', 'properties'];
 const RATIONALE_FIELD = [...CLAIM_FIELD, 'rationale', 'items', 'properties'];
 const CRITIC_FIELD = ['critic', 'properties'];
+const DOCUMENT_FIELD = ['documents', 'items', 'properties'];
 
 /**
  * Each string or array bound that the request reader of `settle` applies to the claims. The claim codec applies each of them but the first.
@@ -3629,6 +3630,8 @@ const CLAIM_REQUEST_BOUNDS: readonly ClaimRequestBound[] = [
   { path: [...CRITIC_FIELD, 'blockedReason'], keyword: 'maxLength', value: 280 },
   { path: [...CRITIC_FIELD, 'pluginFindings'], keyword: 'maxItems', value: { constant: 'MAX_CRITIC_PLUGIN_FINDINGS' } },
   { path: [...CRITIC_FIELD, 'dimensionResults'], keyword: 'maxProperties', value: { constant: 'MAX_CRITIC_DIMENSIONS' } },
+  { path: ['documents'], keyword: 'maxItems', value: { constant: 'MAX_DOCUMENT_CLAIMS' } },
+  { path: [...DOCUMENT_FIELD, 'paths'], keyword: 'maxItems', value: { constant: 'MAX_DOCUMENT_PATHS' } },
 ];
 
 /**
@@ -3691,6 +3694,8 @@ describe('settle — the published input schema and the request reader', () => {
       'MAX_CRITIC_FINDING_COUNT',
       'MAX_CRITIC_PLUGIN_FINDINGS',
       'MAX_DELEGATED_DECISION_ID_LENGTH',
+      'MAX_DOCUMENT_CLAIMS',
+      'MAX_DOCUMENT_PATHS',
       'MAX_RATIONALE_ENTRIES_PER_CLAIM',
       'MAX_RATIONALE_STATEMENT_LENGTH',
     ]);

@@ -59,7 +59,7 @@ describe('the audit mode of the implement phase never softens a skip', () => {
   /**
    * Under a blocking config, the skip keeps `passed: false` and gets no warning.
    * The failing verdict of the same call becomes advisory with the audit-mode warning.
-   * The shipped defaults make a oneshot ladder gate warning-only, and the skip stays there too.
+   * Under the shipped defaults, the skip stays the same too.
    */
   it('GateSeverity_AnAuditModeSkip_KeepsPassedFalseAndGetsNoWarning', async () => {
     expect(resolvePhaseMode('IMPLEMENT', ONESHOT)).toBe('audit');

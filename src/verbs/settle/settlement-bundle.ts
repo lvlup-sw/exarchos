@@ -17,7 +17,8 @@ import { canonicalJson } from '../../contract/request-context.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
 import { SETTLEMENT_FINDING_KINDS, SETTLEMENT_OUTCOMES } from './adjudicate.js';
-import { ClaimTraceSchema, CriticClaimTraceSchema } from './claim-codec.js';
+import { ClaimTraceSchema, CriticClaimTraceSchema, DocumentClaimTraceSchema } from './claim-codec.js';
+import { SettlementJudgedStage } from '../../events/schemas.js';
 
 /** The `kind` discriminator every settlement bundle carries. */
 export const SETTLEMENT_BUNDLE_KIND = 'settlement-adjudication';
@@ -188,6 +189,10 @@ export const SettlementBundleV1Schema = z
     critic: SettledCriticSchema.optional(),
     /** The synthesis boundary that the adjudication reached. */
     boundary: SettledBoundarySchema.optional(),
+    /** The document claims of a compiler 10 batch, as adjudicated. The claim codec owns their shape. */
+    documentClaims: z.array(DocumentClaimTraceSchema).min(1).optional(),
+    /** The single-agent, verify and document stages that the adjudication judged. */
+    judgedStages: z.array(SettlementJudgedStage).min(1).optional(),
     settledAt: z.iso.datetime({ offset: true }),
   })
   .strict();

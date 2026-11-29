@@ -3,7 +3,8 @@ import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw
 import { z } from 'zod';
 import { readDesignRecord } from '../../workflow/design-record/read.js';
 import { checkDefinitionDocument } from '../../workflow/definitions/extension.js';
-import { classifyStep, locateStages } from '../../workflow/definitions/step-locator.js';
+import { classifyStep, locateStages, locateWorkflowStages, stageKindOf } from '../../workflow/definitions/step-locator.js';
+import { workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
 import { validateDesignRecord } from '../../workflow/design-record/validate.js';
 import { resolveCapsuleReferences } from './capsule-references.js';
 import { ExarchosCapsuleV1Schema, type ExarchosCapsuleV1 } from './exarchos-capsule.js';
@@ -33,29 +34,44 @@ export interface PreparedBundleV1 {
   readonly designRecord?: { readonly reference: string; readonly text: string };
 }
 
+/** The prefix of the name of a built-in definition. The rest of the name is the workflow type. */
+const BUILT_IN_NAME_PREFIX = 'exarchos.';
+
 /**
  * New compiler custody requires the complete semantic contract and its approved source bytes.
  * Compiler 9 custody also requires the stage list that the step locator gives for the pinned definition.
+ * Compiler 10 custody requires the stage path that the locator gives from the first stage under the workflow block of the stored plan.
+ * A compiler 10 capsule whose first stage is a document stage holds no task, so the approved tasks stay in the stored plan only.
  */
 function requireCompilerCustody(bundle: PreparedBundleV1): void {
-  if (!compilerPolicy(bundle.capsule.provenance.compilerVersion).immutable) return;
+  const policy = compilerPolicy(bundle.capsule.provenance.compilerVersion);
+  if (!policy.immutable) return;
   const verdict = resolveCapsuleReferences(bundle.capsule, { definition: bundle.definition });
   if (!verdict.ok) throw new Error(`Incomplete compiler-8 custody: ${JSON.stringify(verdict.violations)}`);
   if (bundle.designRecord === undefined) throw new Error('Compiler-8 custody requires the approved design record');
   const definition = checkDefinitionDocument(bundle.definition, () => []);
-  if (!definition.ok || bundle.capsule.graph.tasks.some(task => task.stepId === undefined || classifyStep(definition.definition, task.stepId) !== 'task-batch')) {
+  const taskKind = policy.workflowStages ? bundle.capsule.graph.stages?.[0]?.kind : 'task-batch';
+  if (!definition.ok || bundle.capsule.graph.tasks.some(task => task.stepId === undefined
+      || (policy.workflowStages ? stageKindOf(definition.definition, task.stepId)?.kind : classifyStep(definition.definition, task.stepId)) !== taskKind)) {
     throw new Error('Compiler-8 custody requires a located implementation stage');
-  }
-  if (compilerPolicy(bundle.capsule.provenance.compilerVersion).stages) {
-    const stepId = bundle.capsule.graph.tasks[0]?.stepId ?? '';
-    const located = locateStages(definition.definition, stepId).map(stage => ({ kind: stage.kind, stepId: stage.stepId }));
-    const pinned = (bundle.capsule.graph.stages ?? []).map(stage => ({ kind: stage.kind, stepId: stage.stepId }));
-    if (canonicalJson(located) !== canonicalJson(pinned)) throw new Error('Compiler-9 custody requires the located stages of its definition');
   }
   const text = bundle.designRecord.text;
   if (Buffer.from(text, 'utf8').toString('utf8') !== text) throw new Error('Invalid UTF-8 source text');
   const read = readDesignRecord(Buffer.from(text, 'utf8'), bundle.designRecord.reference);
   if (read.kind !== 'typed' || !validateDesignRecord(read.snapshot).passed) throw new Error('Invalid compiler-8 approved plan');
+  if (policy.stages) {
+    const pinned = (bundle.capsule.graph.stages ?? []).map(stage => ({ kind: stage.kind, stepId: stage.stepId,
+      ...(stage.kind === 'document' ? { fact: stage.fact } : {}) }));
+    const name = definition.definition.name;
+    const workflowType = name.startsWith(BUILT_IN_NAME_PREFIX) ? name.slice(BUILT_IN_NAME_PREFIX.length) : name;
+    const path = policy.workflowStages
+      ? locateWorkflowStages(definition.definition, pinned[0]?.stepId ?? '', workflowPlanFactsOf(workflowType, read.snapshot.workflow), read.snapshot.tasks.length)
+      : { ok: true as const, stages: locateStages(definition.definition, bundle.capsule.graph.tasks[0]?.stepId ?? '') };
+    const located = path.ok ? path.stages.map(stage => ({ kind: stage.kind, stepId: stage.stepId,
+      ...(stage.fact === undefined ? {} : { fact: stage.fact }) })) : [];
+    if (canonicalJson(located) !== canonicalJson(pinned)) throw new Error('Compiler-9 custody requires the located stages of its definition');
+  }
+  if (policy.workflowStages && taskKind === 'document') return;
   if (canonicalJson(bundle.capsule.graph.tasks.map(task => task.taskId)) !== canonicalJson(read.snapshot.tasks.map(task => task.id))) {
     throw new Error('Compiler-8 graph must retain every approved task in order');
   }

@@ -342,6 +342,9 @@ export async function decideRelation(located: ObservationalCheckout, kind: 'ance
  * The storage checks of a checkout start no process and run before any Git read. The current observation reads the symbolic HEAD itself.
  * A current observation is observation only. It never selects a verifier identity, resource or request subject.
  * A base name resolves to a full object ID, then `refs/heads/<name>`, then `refs/remotes/<name>`. A rejected name refuses, and no later form is tried.
+ *
+ * `treePaths` reads the blob path and blob id of each regular file in the tree of one commit. It needs no registered branch.
+ * A document stage checks its claimed paths with it.
  */
 export async function createGitObserver(executable: string) {
   const reads = await createConstrainedGitReads(executable);
@@ -429,6 +432,18 @@ export async function createGitObserver(executable: string) {
         throw new Error('Registered checkout changed during the immutable diff');
       }
       return diff;
+    }),
+    treePaths: (input: { readonly checkout: string; readonly repository: string }, head: string) => observe(async () => {
+      commitId(head);
+      const located = await locate(input);
+      await reads.requireCommit(located.gitDir, located.checkout, head);
+      const listing = (await reads.treeListing(located.gitDir, located.checkout, head)).toString('utf8');
+      return new Map(listing.split('\0').filter(Boolean).flatMap((entry): [string, string][] => {
+        const tab = entry.indexOf('\t');
+        const [mode, type, objectId] = entry.slice(0, tab).split(' ');
+        const regular = mode === '100644' || mode === '100755';
+        return tab > 0 && regular && type === 'blob' && objectId !== undefined ? [[entry.slice(tab + 1), objectId]] : [];
+      }));
     }),
     cleanliness: () => ({ kind: 'refused', reason: 'Hosted clean-tree evidence is required; this reader never runs status' }),
   };

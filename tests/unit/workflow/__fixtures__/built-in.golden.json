@@ -437,8 +437,8 @@
     },
     "debug": {
       "initialPhase": "triage",
-      "machine": "{\"id\":\"debug\",\"states\":{\"triage\":{\"id\":\"triage\",\"type\":\"atomic\",\"kind\":\"GATHER\"},\"investigate\":{\"id\":\"investigate\",\"type\":\"atomic\",\"kind\":\"GATHER\"},\"thorough-track\":{\"id\":\"thorough-track\",\"type\":\"compound\",\"initial\":\"rca\",\"maxFixCycles\":2,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"rca\":{\"id\":\"rca\",\"type\":\"atomic\",\"kind\":\"PLAN\",\"parent\":\"thorough-track\"},\"design\":{\"id\":\"design\",\"type\":\"atomic\",\"kind\":\"PLAN\",\"parent\":\"thorough-track\"},\"debug-implement\":{\"id\":\"debug-implement\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"thorough-track\"},\"debug-validate\":{\"id\":\"debug-validate\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"thorough-track\"},\"debug-review\":{\"id\":\"debug-review\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"thorough-track\"},\"hotfix-track\":{\"id\":\"hotfix-track\",\"type\":\"compound\",\"initial\":\"hotfix-implement\",\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"hotfix-implement\":{\"id\":\"hotfix-implement\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"hotfix-track\"},\"hotfix-validate\":{\"id\":\"hotfix-validate\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"hotfix-track\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\",\"kind\":\"SYNTHESIZE\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\",\"kind\":\"GATHER\"}},\"transitions\":[{\"from\":\"triage\",\"to\":\"investigate\",\"guard\":{\"id\":\"triage-complete\",\"description\":\"Triage must be complete\"}},{\"from\":\"investigate\",\"to\":\"rca\",\"guard\":{\"id\":\"thorough-track-selected\",\"description\":\"Thorough track must be selected\"}},{\"from\":\"investigate\",\"to\":\"hotfix-implement\",\"guard\":{\"id\":\"hotfix-track-selected\",\"description\":\"Hotfix track must be selected\"}},{\"from\":\"investigate\",\"to\":\"cancelled\",\"guard\":{\"id\":\"escalation-required\",\"description\":\"Investigation determined fix requires architectural redesign\"}},{\"from\":\"investigate\",\"to\":\"completed\",\"guard\":{\"id\":\"fix-verified-directly\",\"description\":\"Fix was pushed directly to main without PR\"}},{\"from\":\"rca\",\"to\":\"design\",\"guard\":{\"id\":\"rca-document-complete\",\"description\":\"RCA document must be complete\"}},{\"from\":\"design\",\"to\":\"debug-implement\",\"guard\":{\"id\":\"fix-design-complete\",\"description\":\"Fix design must be complete\"}},{\"from\":\"debug-implement\",\"to\":\"debug-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"debug-validate\",\"to\":\"debug-review\",\"guard\":{\"id\":\"validation-passed\",\"description\":\"Validation must have passed\"}},{\"from\":\"debug-review\",\"to\":\"synthesize\",\"guard\":{\"id\":\"review-passed\",\"description\":\"Review must have passed\"}},{\"from\":\"hotfix-implement\",\"to\":\"hotfix-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"hotfix-validate\",\"to\":\"synthesize\",\"guard\":{\"id\":\"validation+pr-requested\",\"description\":\"Validation must pass and PR must be requested\"}},{\"from\":\"hotfix-validate\",\"to\":\"completed\",\"guard\":{\"id\":\"validation-passed\",\"description\":\"Validation must have passed\"}},{\"from\":\"synthesize\",\"to\":\"debug-implement\",\"guard\":{\"id\":\"synthesize-retryable+thorough-track\",\"description\":\"Synthesis retryable on thorough track\"}},{\"from\":\"synthesize\",\"to\":\"hotfix-implement\",\"guard\":{\"id\":\"synthesize-retryable+hotfix-track\",\"description\":\"Synthesis retryable on hotfix track\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"pr-url-exists\",\"description\":\"PR URL must exist\"}}]}",
-      "topology": "{\"workflowType\":\"debug\",\"initialPhase\":\"triage\",\"states\":{\"triage\":{\"id\":\"triage\",\"type\":\"atomic\"},\"investigate\":{\"id\":\"investigate\",\"type\":\"atomic\"},\"thorough-track\":{\"id\":\"thorough-track\",\"type\":\"compound\",\"initial\":\"rca\",\"maxFixCycles\":2,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"rca\":{\"id\":\"rca\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"design\":{\"id\":\"design\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"debug-implement\":{\"id\":\"debug-implement\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"debug-validate\":{\"id\":\"debug-validate\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"debug-review\":{\"id\":\"debug-review\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"hotfix-track\":{\"id\":\"hotfix-track\",\"type\":\"compound\",\"initial\":\"hotfix-implement\",\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"hotfix-implement\":{\"id\":\"hotfix-implement\",\"type\":\"atomic\",\"parent\":\"hotfix-track\"},\"hotfix-validate\":{\"id\":\"hotfix-validate\",\"type\":\"atomic\",\"parent\":\"hotfix-track\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\"}},\"transitions\":[{\"from\":\"triage\",\"to\":\"investigate\",\"guard\":{\"id\":\"triage-complete\",\"description\":\"Triage must be complete\"}},{\"from\":\"investigate\",\"to\":\"rca\",\"guard\":{\"id\":\"thorough-track-selected\",\"description\":\"Thorough track must be selected\"}},{\"from\":\"investigate\",\"to\":\"hotfix-implement\",\"guard\":{\"id\":\"hotfix-track-selected\",\"description\":\"Hotfix track must be selected\"}},{\"from\":\"investigate\",\"to\":\"cancelled\",\"guard\":{\"id\":\"escalation-required\",\"description\":\"Investigation determined fix requires architectural redesign\"}},{\"from\":\"investigate\",\"to\":\"completed\",\"guard\":{\"id\":\"fix-verified-directly\",\"description\":\"Fix was pushed directly to main without PR\"}},{\"from\":\"rca\",\"to\":\"design\",\"guard\":{\"id\":\"rca-document-complete\",\"description\":\"RCA document must be complete\"}},{\"from\":\"design\",\"to\":\"debug-implement\",\"guard\":{\"id\":\"fix-design-complete\",\"description\":\"Fix design must be complete\"}},{\"from\":\"debug-implement\",\"to\":\"debug-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"debug-validate\",\"to\":\"debug-review\",\"guard\":{\"id\":\"validation-passed\",\"description\":\"Validation must have passed\"}},{\"from\":\"debug-review\",\"to\":\"synthesize\",\"guard\":{\"id\":\"review-passed\",\"description\":\"Review must have passed\"}},{\"from\":\"hotfix-implement\",\"to\":\"hotfix-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"hotfix-validate\",\"to\":\"synthesize\",\"guard\":{\"id\":\"validation+pr-requested\",\"description\":\"Validation must pass and PR must be requested\"}},{\"from\":\"hotfix-validate\",\"to\":\"completed\",\"guard\":{\"id\":\"validation-passed\",\"description\":\"Validation must have passed\"}},{\"from\":\"synthesize\",\"to\":\"debug-implement\",\"guard\":{\"id\":\"synthesize-retryable+thorough-track\",\"description\":\"Synthesis retryable on thorough track\"}},{\"from\":\"synthesize\",\"to\":\"hotfix-implement\",\"guard\":{\"id\":\"synthesize-retryable+hotfix-track\",\"description\":\"Synthesis retryable on hotfix track\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"pr-url-exists\",\"description\":\"PR URL must exist\"}}],\"tracks\":{\"thorough-track\":[\"rca\",\"design\",\"debug-implement\",\"debug-validate\",\"debug-review\"],\"hotfix-track\":[\"hotfix-implement\",\"hotfix-validate\"]}}",
+      "machine": "{\"id\":\"debug\",\"states\":{\"triage\":{\"id\":\"triage\",\"type\":\"atomic\",\"kind\":\"GATHER\"},\"investigate\":{\"id\":\"investigate\",\"type\":\"atomic\",\"kind\":\"GATHER\"},\"thorough-track\":{\"id\":\"thorough-track\",\"type\":\"compound\",\"initial\":\"rca\",\"maxFixCycles\":2,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"rca\":{\"id\":\"rca\",\"type\":\"atomic\",\"kind\":\"PLAN\",\"parent\":\"thorough-track\"},\"design\":{\"id\":\"design\",\"type\":\"atomic\",\"kind\":\"PLAN\",\"parent\":\"thorough-track\"},\"debug-implement\":{\"id\":\"debug-implement\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"thorough-track\"},\"debug-validate\":{\"id\":\"debug-validate\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"thorough-track\"},\"debug-review\":{\"id\":\"debug-review\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"thorough-track\"},\"hotfix-track\":{\"id\":\"hotfix-track\",\"type\":\"compound\",\"initial\":\"hotfix-implement\",\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"hotfix-implement\":{\"id\":\"hotfix-implement\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"hotfix-track\"},\"hotfix-validate\":{\"id\":\"hotfix-validate\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"hotfix-track\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\",\"kind\":\"SYNTHESIZE\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\",\"kind\":\"GATHER\"}},\"transitions\":[{\"from\":\"triage\",\"to\":\"investigate\",\"guard\":{\"id\":\"triage-complete\",\"description\":\"Triage must be complete\"}},{\"from\":\"investigate\",\"to\":\"rca\",\"guard\":{\"id\":\"thorough-track-selected\",\"description\":\"Thorough track must be selected\"}},{\"from\":\"investigate\",\"to\":\"hotfix-implement\",\"guard\":{\"id\":\"hotfix-track-selected\",\"description\":\"Hotfix track must be selected\"}},{\"from\":\"investigate\",\"to\":\"cancelled\",\"guard\":{\"id\":\"escalation-required\",\"description\":\"Investigation determined fix requires architectural redesign\"}},{\"from\":\"investigate\",\"to\":\"completed\",\"guard\":{\"id\":\"fix-verified-directly\",\"description\":\"Fix was pushed directly to main without PR\"}},{\"from\":\"rca\",\"to\":\"design\",\"guard\":{\"id\":\"rca-document-complete\",\"description\":\"RCA document must be complete\"}},{\"from\":\"design\",\"to\":\"debug-implement\",\"guard\":{\"id\":\"fix-design-complete\",\"description\":\"Fix design must be complete\"}},{\"from\":\"debug-implement\",\"to\":\"debug-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"debug-validate\",\"to\":\"debug-review\",\"guard\":{\"id\":\"validation-passed\",\"description\":\"Validation must have passed\"}},{\"from\":\"debug-review\",\"to\":\"synthesize\",\"guard\":{\"id\":\"review-passed\",\"description\":\"Review must have passed\"}},{\"from\":\"hotfix-implement\",\"to\":\"hotfix-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"hotfix-validate\",\"to\":\"synthesize\",\"guard\":{\"id\":\"validation+pr-requested\",\"description\":\"Validation must pass and PR must be requested\"}},{\"from\":\"hotfix-validate\",\"to\":\"completed\",\"guard\":{\"id\":\"validation-passed\",\"description\":\"Validation must have passed\"}},{\"from\":\"synthesize\",\"to\":\"debug-implement\",\"guard\":{\"id\":\"synthesize-retryable+thorough-track\",\"description\":\"Synthesis retryable on thorough track\"}},{\"from\":\"synthesize\",\"to\":\"hotfix-implement\",\"guard\":{\"id\":\"synthesize-retryable+hotfix-track\",\"description\":\"Synthesis retryable on hotfix track\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-boundary\",\"description\":\"A settlement must reach the synthesis boundary\"}}]}",
+      "topology": "{\"workflowType\":\"debug\",\"initialPhase\":\"triage\",\"states\":{\"triage\":{\"id\":\"triage\",\"type\":\"atomic\"},\"investigate\":{\"id\":\"investigate\",\"type\":\"atomic\"},\"thorough-track\":{\"id\":\"thorough-track\",\"type\":\"compound\",\"initial\":\"rca\",\"maxFixCycles\":2,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"rca\":{\"id\":\"rca\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"design\":{\"id\":\"design\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"debug-implement\":{\"id\":\"debug-implement\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"debug-validate\":{\"id\":\"debug-validate\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"debug-review\":{\"id\":\"debug-review\",\"type\":\"atomic\",\"parent\":\"thorough-track\"},\"hotfix-track\":{\"id\":\"hotfix-track\",\"type\":\"compound\",\"initial\":\"hotfix-implement\",\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"hotfix-implement\":{\"id\":\"hotfix-implement\",\"type\":\"atomic\",\"parent\":\"hotfix-track\"},\"hotfix-validate\":{\"id\":\"hotfix-validate\",\"type\":\"atomic\",\"parent\":\"hotfix-track\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\"}},\"transitions\":[{\"from\":\"triage\",\"to\":\"investigate\",\"guard\":{\"id\":\"triage-complete\",\"description\":\"Triage must be complete\"}},{\"from\":\"investigate\",\"to\":\"rca\",\"guard\":{\"id\":\"thorough-track-selected\",\"description\":\"Thorough track must be selected\"}},{\"from\":\"investigate\",\"to\":\"hotfix-implement\",\"guard\":{\"id\":\"hotfix-track-selected\",\"description\":\"Hotfix track must be selected\"}},{\"from\":\"investigate\",\"to\":\"cancelled\",\"guard\":{\"id\":\"escalation-required\",\"description\":\"Investigation determined fix requires architectural redesign\"}},{\"from\":\"investigate\",\"to\":\"completed\",\"guard\":{\"id\":\"fix-verified-directly\",\"description\":\"Fix was pushed directly to main without PR\"}},{\"from\":\"rca\",\"to\":\"design\",\"guard\":{\"id\":\"rca-document-complete\",\"description\":\"RCA document must be complete\"}},{\"from\":\"design\",\"to\":\"debug-implement\",\"guard\":{\"id\":\"fix-design-complete\",\"description\":\"Fix design must be complete\"}},{\"from\":\"debug-implement\",\"to\":\"debug-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"debug-validate\",\"to\":\"debug-review\",\"guard\":{\"id\":\"validation-passed\",\"description\":\"Validation must have passed\"}},{\"from\":\"debug-review\",\"to\":\"synthesize\",\"guard\":{\"id\":\"review-passed\",\"description\":\"Review must have passed\"}},{\"from\":\"hotfix-implement\",\"to\":\"hotfix-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"hotfix-validate\",\"to\":\"synthesize\",\"guard\":{\"id\":\"validation+pr-requested\",\"description\":\"Validation must pass and PR must be requested\"}},{\"from\":\"hotfix-validate\",\"to\":\"completed\",\"guard\":{\"id\":\"validation-passed\",\"description\":\"Validation must have passed\"}},{\"from\":\"synthesize\",\"to\":\"debug-implement\",\"guard\":{\"id\":\"synthesize-retryable+thorough-track\",\"description\":\"Synthesis retryable on thorough track\"}},{\"from\":\"synthesize\",\"to\":\"hotfix-implement\",\"guard\":{\"id\":\"synthesize-retryable+hotfix-track\",\"description\":\"Synthesis retryable on hotfix track\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-boundary\",\"description\":\"A settlement must reach the synthesis boundary\"}}],\"tracks\":{\"thorough-track\":[\"rca\",\"design\",\"debug-implement\",\"debug-validate\",\"debug-review\"],\"hotfix-track\":[\"hotfix-implement\",\"hotfix-validate\"]}}",
       "validTargets": {
         "triage": [
           {
@@ -683,8 +683,8 @@
           {
             "phase": "completed",
             "guard": {
-              "id": "pr-url-exists",
-              "description": "PR URL must exist"
+              "id": "synthesis-boundary",
+              "description": "A settlement must reach the synthesis boundary"
             }
           },
           {
@@ -1061,7 +1061,7 @@
           "to": "completed",
           "toPhaseKind": "SYNTHESIZE",
           "category": "admission-requirement",
-          "legacyGuardId": "pr-url-exists",
+          "legacyGuardId": "synthesis-boundary",
           "route": {
             "kind": "all",
             "operands": []
@@ -1069,19 +1069,11 @@
           "routeSerialized": "{\"kind\":\"all\",\"operands\":[]}",
           "obligation": {
             "kind": "gate",
-            "gateId": "pr-url",
+            "gateId": "synthesis-boundary",
             "presence": {
-              "kind": "any",
-              "operands": [
-                {
-                  "kind": "factPresent",
-                  "field": "synthesis.prUrl"
-                },
-                {
-                  "kind": "factPresent",
-                  "field": "artifacts.pr"
-                }
-              ]
+              "kind": "factEquals",
+              "field": "synthesis.boundaryReached",
+              "value": true
             }
           }
         }
@@ -1089,8 +1081,8 @@
     },
     "refactor": {
       "initialPhase": "explore",
-      "machine": "{\"id\":\"refactor\",\"states\":{\"explore\":{\"id\":\"explore\",\"type\":\"atomic\",\"kind\":\"GATHER\"},\"brief\":{\"id\":\"brief\",\"type\":\"atomic\",\"kind\":\"PLAN\"},\"polish-track\":{\"id\":\"polish-track\",\"type\":\"compound\",\"initial\":\"polish-implement\",\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"polish-implement\":{\"id\":\"polish-implement\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"polish-track\"},\"polish-validate\":{\"id\":\"polish-validate\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"polish-track\"},\"polish-update-docs\":{\"id\":\"polish-update-docs\",\"type\":\"atomic\",\"kind\":\"GATHER\",\"parent\":\"polish-track\"},\"overhaul-track\":{\"id\":\"overhaul-track\",\"type\":\"compound\",\"initial\":\"overhaul-plan\",\"maxFixCycles\":3,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"overhaul-plan\":{\"id\":\"overhaul-plan\",\"type\":\"atomic\",\"kind\":\"PLAN\",\"parent\":\"overhaul-track\"},\"overhaul-plan-review\":{\"id\":\"overhaul-plan-review\",\"type\":\"atomic\",\"kind\":\"PLAN\",\"parent\":\"overhaul-track\"},\"overhaul-delegate\":{\"id\":\"overhaul-delegate\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"overhaul-track\"},\"overhaul-review\":{\"id\":\"overhaul-review\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"overhaul-track\"},\"overhaul-update-docs\":{\"id\":\"overhaul-update-docs\",\"type\":\"atomic\",\"kind\":\"GATHER\",\"parent\":\"overhaul-track\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\",\"kind\":\"SYNTHESIZE\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\",\"kind\":\"GATHER\"}},\"transitions\":[{\"from\":\"explore\",\"to\":\"brief\",\"guard\":{\"id\":\"scope-assessment-complete\",\"description\":\"Scope assessment must be complete\"}},{\"from\":\"brief\",\"to\":\"polish-implement\",\"guard\":{\"id\":\"polish-track-selected\",\"description\":\"Polish track must be selected\"}},{\"from\":\"brief\",\"to\":\"overhaul-plan\",\"guard\":{\"id\":\"overhaul-track-selected\",\"description\":\"Overhaul track must be selected\"}},{\"from\":\"polish-implement\",\"to\":\"polish-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"polish-validate\",\"to\":\"polish-update-docs\",\"guard\":{\"id\":\"goals-verified\",\"description\":\"Refactor goals must be verified\"}},{\"from\":\"polish-update-docs\",\"to\":\"completed\",\"guard\":{\"id\":\"docs-updated\",\"description\":\"Documentation must be updated\"}},{\"from\":\"overhaul-plan\",\"to\":\"overhaul-plan-review\",\"guard\":{\"id\":\"plan-artifact-exists\",\"description\":\"Plan artifact must exist\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"plan-review-complete\",\"description\":\"Plan review must be complete with no gaps\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"blocked\",\"guard\":{\"id\":\"revisions-exhausted\",\"description\":\"Plan revision count has reached the maximum allowed\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"overhaul-plan\",\"guard\":{\"id\":\"plan-review-gaps-found\",\"description\":\"Plan review found coverage gaps\"},\"isRevision\":true,\"effects\":[\"log\"]},{\"from\":\"blocked\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"human-unblocked\",\"description\":\"Human must have unblocked the workflow\"}},{\"from\":\"overhaul-delegate\",\"to\":\"overhaul-review\",\"guard\":{\"id\":\"all-tasks-complete\",\"description\":\"All tasks must be complete\"}},{\"from\":\"overhaul-review\",\"to\":\"overhaul-update-docs\",\"guard\":{\"id\":\"all-reviews-passed\",\"description\":\"All required reviews must be present and have passed\"}},{\"from\":\"overhaul-review\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"any-review-failed\",\"description\":\"At least one review must have failed\"},\"isFixCycle\":true,\"effects\":[\"increment-fix-cycle\"]},{\"from\":\"overhaul-update-docs\",\"to\":\"synthesize\",\"guard\":{\"id\":\"docs-updated\",\"description\":\"Documentation must be updated\"}},{\"from\":\"synthesize\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"synthesize-retryable\",\"description\":\"Synthesis can be retried (has error and retries remaining)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"pr-url-exists\",\"description\":\"PR URL must exist\"}}]}",
-      "topology": "{\"workflowType\":\"refactor\",\"initialPhase\":\"explore\",\"states\":{\"explore\":{\"id\":\"explore\",\"type\":\"atomic\"},\"brief\":{\"id\":\"brief\",\"type\":\"atomic\"},\"polish-track\":{\"id\":\"polish-track\",\"type\":\"compound\",\"initial\":\"polish-implement\",\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"polish-implement\":{\"id\":\"polish-implement\",\"type\":\"atomic\",\"parent\":\"polish-track\"},\"polish-validate\":{\"id\":\"polish-validate\",\"type\":\"atomic\",\"parent\":\"polish-track\"},\"polish-update-docs\":{\"id\":\"polish-update-docs\",\"type\":\"atomic\",\"parent\":\"polish-track\"},\"overhaul-track\":{\"id\":\"overhaul-track\",\"type\":\"compound\",\"initial\":\"overhaul-plan\",\"maxFixCycles\":3,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"overhaul-plan\":{\"id\":\"overhaul-plan\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"overhaul-plan-review\":{\"id\":\"overhaul-plan-review\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"overhaul-delegate\":{\"id\":\"overhaul-delegate\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"overhaul-review\":{\"id\":\"overhaul-review\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"overhaul-update-docs\":{\"id\":\"overhaul-update-docs\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\"}},\"transitions\":[{\"from\":\"explore\",\"to\":\"brief\",\"guard\":{\"id\":\"scope-assessment-complete\",\"description\":\"Scope assessment must be complete\"}},{\"from\":\"brief\",\"to\":\"polish-implement\",\"guard\":{\"id\":\"polish-track-selected\",\"description\":\"Polish track must be selected\"}},{\"from\":\"brief\",\"to\":\"overhaul-plan\",\"guard\":{\"id\":\"overhaul-track-selected\",\"description\":\"Overhaul track must be selected\"}},{\"from\":\"polish-implement\",\"to\":\"polish-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"polish-validate\",\"to\":\"polish-update-docs\",\"guard\":{\"id\":\"goals-verified\",\"description\":\"Refactor goals must be verified\"}},{\"from\":\"polish-update-docs\",\"to\":\"completed\",\"guard\":{\"id\":\"docs-updated\",\"description\":\"Documentation must be updated\"}},{\"from\":\"overhaul-plan\",\"to\":\"overhaul-plan-review\",\"guard\":{\"id\":\"plan-artifact-exists\",\"description\":\"Plan artifact must exist\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"plan-review-complete\",\"description\":\"Plan review must be complete with no gaps\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"blocked\",\"guard\":{\"id\":\"revisions-exhausted\",\"description\":\"Plan revision count has reached the maximum allowed\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"overhaul-plan\",\"guard\":{\"id\":\"plan-review-gaps-found\",\"description\":\"Plan review found coverage gaps\"},\"isRevision\":true,\"effects\":[\"log\"]},{\"from\":\"blocked\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"human-unblocked\",\"description\":\"Human must have unblocked the workflow\"}},{\"from\":\"overhaul-delegate\",\"to\":\"overhaul-review\",\"guard\":{\"id\":\"all-tasks-complete\",\"description\":\"All tasks must be complete\"}},{\"from\":\"overhaul-review\",\"to\":\"overhaul-update-docs\",\"guard\":{\"id\":\"all-reviews-passed\",\"description\":\"All required reviews must be present and have passed\"}},{\"from\":\"overhaul-review\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"any-review-failed\",\"description\":\"At least one review must have failed\"},\"isFixCycle\":true,\"effects\":[\"increment-fix-cycle\"]},{\"from\":\"overhaul-update-docs\",\"to\":\"synthesize\",\"guard\":{\"id\":\"docs-updated\",\"description\":\"Documentation must be updated\"}},{\"from\":\"synthesize\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"synthesize-retryable\",\"description\":\"Synthesis can be retried (has error and retries remaining)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"pr-url-exists\",\"description\":\"PR URL must exist\"}}],\"tracks\":{\"polish-track\":[\"polish-implement\",\"polish-validate\",\"polish-update-docs\"],\"overhaul-track\":[\"overhaul-plan\",\"overhaul-plan-review\",\"overhaul-delegate\",\"overhaul-review\",\"overhaul-update-docs\"]}}",
+      "machine": "{\"id\":\"refactor\",\"states\":{\"explore\":{\"id\":\"explore\",\"type\":\"atomic\",\"kind\":\"GATHER\"},\"brief\":{\"id\":\"brief\",\"type\":\"atomic\",\"kind\":\"PLAN\"},\"polish-track\":{\"id\":\"polish-track\",\"type\":\"compound\",\"initial\":\"polish-implement\",\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"polish-implement\":{\"id\":\"polish-implement\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"polish-track\"},\"polish-validate\":{\"id\":\"polish-validate\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"polish-track\"},\"polish-update-docs\":{\"id\":\"polish-update-docs\",\"type\":\"atomic\",\"kind\":\"GATHER\",\"parent\":\"polish-track\"},\"overhaul-track\":{\"id\":\"overhaul-track\",\"type\":\"compound\",\"initial\":\"overhaul-plan\",\"maxFixCycles\":3,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"overhaul-plan\":{\"id\":\"overhaul-plan\",\"type\":\"atomic\",\"kind\":\"PLAN\",\"parent\":\"overhaul-track\"},\"overhaul-plan-review\":{\"id\":\"overhaul-plan-review\",\"type\":\"atomic\",\"kind\":\"PLAN\",\"parent\":\"overhaul-track\"},\"overhaul-delegate\":{\"id\":\"overhaul-delegate\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\",\"parent\":\"overhaul-track\"},\"overhaul-review\":{\"id\":\"overhaul-review\",\"type\":\"atomic\",\"kind\":\"REVIEW\",\"parent\":\"overhaul-track\"},\"overhaul-update-docs\":{\"id\":\"overhaul-update-docs\",\"type\":\"atomic\",\"kind\":\"GATHER\",\"parent\":\"overhaul-track\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\",\"kind\":\"SYNTHESIZE\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\",\"kind\":\"GATHER\"}},\"transitions\":[{\"from\":\"explore\",\"to\":\"brief\",\"guard\":{\"id\":\"scope-assessment-complete\",\"description\":\"Scope assessment must be complete\"}},{\"from\":\"brief\",\"to\":\"polish-implement\",\"guard\":{\"id\":\"polish-track-selected\",\"description\":\"Polish track must be selected\"}},{\"from\":\"brief\",\"to\":\"overhaul-plan\",\"guard\":{\"id\":\"overhaul-track-selected\",\"description\":\"Overhaul track must be selected\"}},{\"from\":\"polish-implement\",\"to\":\"polish-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"polish-validate\",\"to\":\"polish-update-docs\",\"guard\":{\"id\":\"goals-verified\",\"description\":\"Refactor goals must be verified\"}},{\"from\":\"polish-update-docs\",\"to\":\"completed\",\"guard\":{\"id\":\"docs-updated\",\"description\":\"Documentation must be updated\"}},{\"from\":\"overhaul-plan\",\"to\":\"overhaul-plan-review\",\"guard\":{\"id\":\"plan-artifact-exists\",\"description\":\"Plan artifact must exist\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"plan-review-complete\",\"description\":\"Plan review must be complete with no gaps\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"blocked\",\"guard\":{\"id\":\"revisions-exhausted\",\"description\":\"Plan revision count has reached the maximum allowed\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"overhaul-plan\",\"guard\":{\"id\":\"plan-review-gaps-found\",\"description\":\"Plan review found coverage gaps\"},\"isRevision\":true,\"effects\":[\"log\"]},{\"from\":\"blocked\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"human-unblocked\",\"description\":\"Human must have unblocked the workflow\"}},{\"from\":\"overhaul-delegate\",\"to\":\"overhaul-review\",\"guard\":{\"id\":\"all-tasks-complete\",\"description\":\"All tasks must be complete\"}},{\"from\":\"overhaul-review\",\"to\":\"overhaul-update-docs\",\"guard\":{\"id\":\"all-reviews-passed\",\"description\":\"All required reviews must be present and have passed\"}},{\"from\":\"overhaul-review\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"any-review-failed\",\"description\":\"At least one review must have failed\"},\"isFixCycle\":true,\"effects\":[\"increment-fix-cycle\"]},{\"from\":\"overhaul-update-docs\",\"to\":\"synthesize\",\"guard\":{\"id\":\"docs-updated\",\"description\":\"Documentation must be updated\"}},{\"from\":\"synthesize\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"synthesize-retryable\",\"description\":\"Synthesis can be retried (has error and retries remaining)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-boundary\",\"description\":\"A settlement must reach the synthesis boundary\"}}]}",
+      "topology": "{\"workflowType\":\"refactor\",\"initialPhase\":\"explore\",\"states\":{\"explore\":{\"id\":\"explore\",\"type\":\"atomic\"},\"brief\":{\"id\":\"brief\",\"type\":\"atomic\"},\"polish-track\":{\"id\":\"polish-track\",\"type\":\"compound\",\"initial\":\"polish-implement\",\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"polish-implement\":{\"id\":\"polish-implement\",\"type\":\"atomic\",\"parent\":\"polish-track\"},\"polish-validate\":{\"id\":\"polish-validate\",\"type\":\"atomic\",\"parent\":\"polish-track\"},\"polish-update-docs\":{\"id\":\"polish-update-docs\",\"type\":\"atomic\",\"parent\":\"polish-track\"},\"overhaul-track\":{\"id\":\"overhaul-track\",\"type\":\"compound\",\"initial\":\"overhaul-plan\",\"maxFixCycles\":3,\"onEntry\":[\"log\"],\"onExit\":[\"log\"]},\"overhaul-plan\":{\"id\":\"overhaul-plan\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"overhaul-plan-review\":{\"id\":\"overhaul-plan-review\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"overhaul-delegate\":{\"id\":\"overhaul-delegate\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"overhaul-review\":{\"id\":\"overhaul-review\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"overhaul-update-docs\":{\"id\":\"overhaul-update-docs\",\"type\":\"atomic\",\"parent\":\"overhaul-track\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"},\"blocked\":{\"id\":\"blocked\",\"type\":\"atomic\"}},\"transitions\":[{\"from\":\"explore\",\"to\":\"brief\",\"guard\":{\"id\":\"scope-assessment-complete\",\"description\":\"Scope assessment must be complete\"}},{\"from\":\"brief\",\"to\":\"polish-implement\",\"guard\":{\"id\":\"polish-track-selected\",\"description\":\"Polish track must be selected\"}},{\"from\":\"brief\",\"to\":\"overhaul-plan\",\"guard\":{\"id\":\"overhaul-track-selected\",\"description\":\"Overhaul track must be selected\"}},{\"from\":\"polish-implement\",\"to\":\"polish-validate\",\"guard\":{\"id\":\"implementation-complete\",\"description\":\"Implementation must be complete\"}},{\"from\":\"polish-validate\",\"to\":\"polish-update-docs\",\"guard\":{\"id\":\"goals-verified\",\"description\":\"Refactor goals must be verified\"}},{\"from\":\"polish-update-docs\",\"to\":\"completed\",\"guard\":{\"id\":\"docs-updated\",\"description\":\"Documentation must be updated\"}},{\"from\":\"overhaul-plan\",\"to\":\"overhaul-plan-review\",\"guard\":{\"id\":\"plan-artifact-exists\",\"description\":\"Plan artifact must exist\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"plan-review-complete\",\"description\":\"Plan review must be complete with no gaps\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"blocked\",\"guard\":{\"id\":\"revisions-exhausted\",\"description\":\"Plan revision count has reached the maximum allowed\"}},{\"from\":\"overhaul-plan-review\",\"to\":\"overhaul-plan\",\"guard\":{\"id\":\"plan-review-gaps-found\",\"description\":\"Plan review found coverage gaps\"},\"isRevision\":true,\"effects\":[\"log\"]},{\"from\":\"blocked\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"human-unblocked\",\"description\":\"Human must have unblocked the workflow\"}},{\"from\":\"overhaul-delegate\",\"to\":\"overhaul-review\",\"guard\":{\"id\":\"all-tasks-complete\",\"description\":\"All tasks must be complete\"}},{\"from\":\"overhaul-review\",\"to\":\"overhaul-update-docs\",\"guard\":{\"id\":\"all-reviews-passed\",\"description\":\"All required reviews must be present and have passed\"}},{\"from\":\"overhaul-review\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"any-review-failed\",\"description\":\"At least one review must have failed\"},\"isFixCycle\":true,\"effects\":[\"increment-fix-cycle\"]},{\"from\":\"overhaul-update-docs\",\"to\":\"synthesize\",\"guard\":{\"id\":\"docs-updated\",\"description\":\"Documentation must be updated\"}},{\"from\":\"synthesize\",\"to\":\"overhaul-delegate\",\"guard\":{\"id\":\"synthesize-retryable\",\"description\":\"Synthesis can be retried (has error and retries remaining)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-boundary\",\"description\":\"A settlement must reach the synthesis boundary\"}}],\"tracks\":{\"polish-track\":[\"polish-implement\",\"polish-validate\",\"polish-update-docs\"],\"overhaul-track\":[\"overhaul-plan\",\"overhaul-plan-review\",\"overhaul-delegate\",\"overhaul-review\",\"overhaul-update-docs\"]}}",
       "validTargets": {
         "explore": [
           {
@@ -1361,8 +1353,8 @@
           {
             "phase": "completed",
             "guard": {
-              "id": "pr-url-exists",
-              "description": "PR URL must exist"
+              "id": "synthesis-boundary",
+              "description": "A settlement must reach the synthesis boundary"
             }
           },
           {
@@ -1737,7 +1729,7 @@
           "to": "completed",
           "toPhaseKind": "SYNTHESIZE",
           "category": "admission-requirement",
-          "legacyGuardId": "pr-url-exists",
+          "legacyGuardId": "synthesis-boundary",
           "route": {
             "kind": "all",
             "operands": []
@@ -1745,19 +1737,11 @@
           "routeSerialized": "{\"kind\":\"all\",\"operands\":[]}",
           "obligation": {
             "kind": "gate",
-            "gateId": "pr-url",
+            "gateId": "synthesis-boundary",
             "presence": {
-              "kind": "any",
-              "operands": [
-                {
-                  "kind": "factPresent",
-                  "field": "synthesis.prUrl"
-                },
-                {
-                  "kind": "factPresent",
-                  "field": "artifacts.pr"
-                }
-              ]
+              "kind": "factEquals",
+              "field": "synthesis.boundaryReached",
+              "value": true
             }
           }
         }
@@ -1765,8 +1749,8 @@
     },
     "oneshot": {
       "initialPhase": "plan",
-      "machine": "{\"id\":\"oneshot\",\"states\":{\"plan\":{\"id\":\"plan\",\"type\":\"atomic\",\"kind\":\"PLAN\"},\"implementing\":{\"id\":\"implementing\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\",\"kind\":\"SYNTHESIZE\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"}},\"transitions\":[{\"from\":\"plan\",\"to\":\"implementing\",\"guard\":{\"id\":\"oneshot-plan-set\",\"description\":\"Oneshot workflow plan artifact is captured in state.artifacts.plan as a non-empty string (plan contents or path). `oneshot.planSummary` is a pipeline-view hint, not a plan, and is not sufficient alone to transition plan → implementing.\"}},{\"from\":\"implementing\",\"to\":\"synthesize\",\"guard\":{\"id\":\"synthesis-opted-in\",\"description\":\"Oneshot workflow opted into synthesis: synthesisPolicy=always OR a synthesize.requested event has been emitted on an on-request policy\"}},{\"from\":\"implementing\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-opted-out\",\"description\":\"Oneshot workflow opted out of synthesis: synthesisPolicy=never OR an on-request policy with no synthesize.requested event (direct-commit path)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"merge-verified\",\"description\":\"Merge must be verified by the orchestrator before cleanup\"}}]}",
-      "topology": "{\"workflowType\":\"oneshot\",\"initialPhase\":\"plan\",\"states\":{\"plan\":{\"id\":\"plan\",\"type\":\"atomic\"},\"implementing\":{\"id\":\"implementing\",\"type\":\"atomic\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"}},\"transitions\":[{\"from\":\"plan\",\"to\":\"implementing\",\"guard\":{\"id\":\"oneshot-plan-set\",\"description\":\"Oneshot workflow plan artifact is captured in state.artifacts.plan as a non-empty string (plan contents or path). `oneshot.planSummary` is a pipeline-view hint, not a plan, and is not sufficient alone to transition plan → implementing.\"}},{\"from\":\"implementing\",\"to\":\"synthesize\",\"guard\":{\"id\":\"synthesis-opted-in\",\"description\":\"Oneshot workflow opted into synthesis: synthesisPolicy=always OR a synthesize.requested event has been emitted on an on-request policy\"}},{\"from\":\"implementing\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-opted-out\",\"description\":\"Oneshot workflow opted out of synthesis: synthesisPolicy=never OR an on-request policy with no synthesize.requested event (direct-commit path)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"merge-verified\",\"description\":\"Merge must be verified by the orchestrator before cleanup\"}}],\"tracks\":{}}",
+      "machine": "{\"id\":\"oneshot\",\"states\":{\"plan\":{\"id\":\"plan\",\"type\":\"atomic\",\"kind\":\"PLAN\"},\"implementing\":{\"id\":\"implementing\",\"type\":\"atomic\",\"kind\":\"IMPLEMENT\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\",\"kind\":\"SYNTHESIZE\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"}},\"transitions\":[{\"from\":\"plan\",\"to\":\"implementing\",\"guard\":{\"id\":\"oneshot-plan-set\",\"description\":\"Oneshot workflow plan artifact is captured in state.artifacts.plan as a non-empty string (plan contents or path). `oneshot.planSummary` is a pipeline-view hint, not a plan, and is not sufficient alone to transition plan → implementing.\"}},{\"from\":\"implementing\",\"to\":\"synthesize\",\"guard\":{\"id\":\"synthesis-opted-in\",\"description\":\"Oneshot workflow opted into synthesis: synthesisPolicy=always OR a synthesize.requested event has been emitted on an on-request policy\"}},{\"from\":\"implementing\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-opted-out\",\"description\":\"Oneshot workflow opted out of synthesis: synthesisPolicy=never OR an on-request policy with no synthesize.requested event (direct-commit path)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-boundary\",\"description\":\"A settlement must reach the synthesis boundary\"}}]}",
+      "topology": "{\"workflowType\":\"oneshot\",\"initialPhase\":\"plan\",\"states\":{\"plan\":{\"id\":\"plan\",\"type\":\"atomic\"},\"implementing\":{\"id\":\"implementing\",\"type\":\"atomic\"},\"synthesize\":{\"id\":\"synthesize\",\"type\":\"atomic\"},\"completed\":{\"id\":\"completed\",\"type\":\"final\"},\"cancelled\":{\"id\":\"cancelled\",\"type\":\"final\"}},\"transitions\":[{\"from\":\"plan\",\"to\":\"implementing\",\"guard\":{\"id\":\"oneshot-plan-set\",\"description\":\"Oneshot workflow plan artifact is captured in state.artifacts.plan as a non-empty string (plan contents or path). `oneshot.planSummary` is a pipeline-view hint, not a plan, and is not sufficient alone to transition plan → implementing.\"}},{\"from\":\"implementing\",\"to\":\"synthesize\",\"guard\":{\"id\":\"synthesis-opted-in\",\"description\":\"Oneshot workflow opted into synthesis: synthesisPolicy=always OR a synthesize.requested event has been emitted on an on-request policy\"}},{\"from\":\"implementing\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-opted-out\",\"description\":\"Oneshot workflow opted out of synthesis: synthesisPolicy=never OR an on-request policy with no synthesize.requested event (direct-commit path)\"}},{\"from\":\"synthesize\",\"to\":\"completed\",\"guard\":{\"id\":\"synthesis-boundary\",\"description\":\"A settlement must reach the synthesis boundary\"}}],\"tracks\":{}}",
       "validTargets": {
         "plan": [
           {
@@ -1813,8 +1797,8 @@
           {
             "phase": "completed",
             "guard": {
-              "id": "merge-verified",
-              "description": "Merge must be verified by the orchestrator before cleanup"
+              "id": "synthesis-boundary",
+              "description": "A settlement must reach the synthesis boundary"
             }
           },
           {
@@ -1925,7 +1909,7 @@
           "to": "completed",
           "toPhaseKind": "SYNTHESIZE",
           "category": "admission-requirement",
-          "legacyGuardId": "merge-verified",
+          "legacyGuardId": "synthesis-boundary",
           "route": {
             "kind": "all",
             "operands": []
@@ -1933,10 +1917,10 @@
           "routeSerialized": "{\"kind\":\"all\",\"operands\":[]}",
           "obligation": {
             "kind": "gate",
-            "gateId": "merge-verified",
+            "gateId": "synthesis-boundary",
             "presence": {
               "kind": "factEquals",
-              "field": "cleanup.mergeVerified",
+              "field": "synthesis.boundaryReached",
               "value": true
             }
           }
@@ -4511,8 +4495,8 @@
         "type": "debug",
         "target": "completed",
         "state": {
-          "artifacts": {
-            "pr": "https://example.test/pr/2"
+          "synthesis": {
+            "boundaryReached": true
           },
           "phase": "synthesize"
         }
@@ -4563,30 +4547,13 @@
             "to": "completed",
             "trigger": "execute-transition",
             "metadata": {
-              "guard": "pr-url-exists"
+              "guard": "synthesis-boundary"
             }
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'pr-url-exists' failed: pr-url-exists not satisfied: synthesis.prUrl or artifacts.pr must be set",
-        "guardDescription": "PR URL must exist",
-        "guardExpectedShape": {
-          "synthesis": {
-            "prUrl": "<pr-url>"
-          }
-        },
-        "guardSuggestedFix": {
-          "tool": "exarchos_workflow",
-          "params": {
-            "action": "update",
-            "featureId": "<featureId>",
-            "updates": {
-              "synthesis": {
-                "prUrl": "<pr-url>"
-              }
-            }
-          }
-        }
+        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it",
+        "guardDescription": "A settlement must reach the synthesis boundary"
       }
     },
     {
@@ -6238,7 +6205,7 @@
         "target": "completed",
         "state": {
           "synthesis": {
-            "prUrl": "https://example.test/pr/3"
+            "boundaryReached": true
           },
           "phase": "synthesize"
         }
@@ -6289,30 +6256,13 @@
             "to": "completed",
             "trigger": "execute-transition",
             "metadata": {
-              "guard": "pr-url-exists"
+              "guard": "synthesis-boundary"
             }
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'pr-url-exists' failed: pr-url-exists not satisfied: synthesis.prUrl or artifacts.pr must be set",
-        "guardDescription": "PR URL must exist",
-        "guardExpectedShape": {
-          "synthesis": {
-            "prUrl": "<pr-url>"
-          }
-        },
-        "guardSuggestedFix": {
-          "tool": "exarchos_workflow",
-          "params": {
-            "action": "update",
-            "featureId": "<featureId>",
-            "updates": {
-              "synthesis": {
-                "prUrl": "<pr-url>"
-              }
-            }
-          }
-        }
+        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it",
+        "guardDescription": "A settlement must reach the synthesis boundary"
       }
     },
     {
@@ -6586,8 +6536,8 @@
         "type": "oneshot",
         "target": "completed",
         "state": {
-          "_cleanup": {
-            "mergeVerified": true
+          "synthesis": {
+            "boundaryReached": true
           },
           "phase": "synthesize"
         }
@@ -6599,10 +6549,20 @@
         "effects": [],
         "events": [
           {
-            "type": "cleanup",
+            "type": "transition",
             "from": "synthesize",
             "to": "completed",
-            "trigger": "cleanup"
+            "trigger": "execute-transition"
+          },
+          {
+            "type": "phase.exited",
+            "from": "synthesize",
+            "to": "completed",
+            "trigger": "execute-transition",
+            "metadata": {
+              "phase": "synthesize",
+              "allRequiredGatesPassed": true
+            }
           }
         ]
       }
@@ -6628,13 +6588,13 @@
             "to": "completed",
             "trigger": "execute-transition",
             "metadata": {
-              "guard": "merge-verified"
+              "guard": "synthesis-boundary"
             }
           }
         ],
         "errorCode": "GUARD_FAILED",
-        "errorMessage": "Guard 'merge-verified' failed: Cleanup requires mergeVerified flag — verify PRs are merged via GitHub API before invoking cleanup",
-        "guardDescription": "Merge must be verified by the orchestrator before cleanup"
+        "errorMessage": "Guard 'synthesis-boundary' failed: synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it",
+        "guardDescription": "A settlement must reach the synthesis boundary"
       }
     },
     {

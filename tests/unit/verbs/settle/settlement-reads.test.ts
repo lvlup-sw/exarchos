@@ -347,6 +347,41 @@ const UNCITED_RECORD = {
   },
 };
 
+/** A compiler 10 capsule whose tasks sit in the task batch `delegate` with no dependency, then a document stage `notes`. */
+function documentCapsule(): ExarchosCapsuleV1 {
+  const base = baseValidCapsule();
+  return { ...base, provenance: { ...base.provenance, compilerVersion: 'exarchos-prepare-10' },
+    graph: { ...base.graph, dependencies: [], joins: [], stages: [
+      { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },
+      { kind: 'document', stageId: 'notes', stepId: 'notes', fact: 'validation.docsUpdated' },
+    ] } };
+}
+
+describe('judgeSettlement — the judged stages of a compiler 10 batch', () => {
+  const head = 'a'.repeat(40);
+
+  /**
+   * An accepted document claim is a judged stage only when the batch moves the phase.
+   * A task whose gate failed makes the batch corrective for that task. The record then holds no judged stage, and the fold sets no document fact.
+   */
+  it('JudgeSettlement_TaskCorrectiveBatch_JudgesNoDocumentStage', () => {
+    const inputs: SettlementInputs = { ...inputsOf(documentCapsule(), [passing(VERIFY)]),
+      documents: [{ stageId: 'notes', head, paths: ['docs/notes.md'] }],
+      documentObservations: new Map([['notes', { kind: 'observed', head, missing: [] }]]) };
+    const failed = judgeSettlement(inputs, factsOf([]), new Map<string, VerificationRun>([[VERIFY, {
+      kind: 'ran',
+      outcome: { kind: 'failed', failedLeaf: 'check_mock_boundary', message: 'the gate refused' },
+      trace: { taskId: VERIFY, outcome: 'failed', operationId: 'settle-task:run-of-task-verify', failedLeaf: 'check_mock_boundary', message: 'the gate refused' },
+    }]]));
+    expect(failed.verdict.outcome).toBe('corrective-capsule');
+    expect(failed.judgedStages).toBeUndefined();
+    const verified = judgeSettlement(inputs, factsOf([]), new Map([[VERIFY, verifiedRun(VERIFY)]]));
+    expect(verified.verdict.findings).toEqual([]);
+    expect(verified.verdict.outcome).toBe('settled');
+    expect(verified.judgedStages).toEqual([{ kind: 'document', stepId: 'notes', fact: 'validation.docsUpdated', head, paths: ['docs/notes.md'] }]);
+  });
+});
+
 describe('judgeSettlement — the cited evidence', () => {
   const CITED = { kind: 'test', ref: 'evidence-cited' };
   const KEY = 'test\u0000evidence-cited';

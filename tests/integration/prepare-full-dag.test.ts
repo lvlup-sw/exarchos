@@ -172,7 +172,7 @@ describe('complete approved graph compilation', () => {
   it('DefaultTypedCompiler_ActivatesCompleteApprovedGraph', async () => {
     const s = await fixture(textOf(threeWaves()));
     const receipt = await s.prepare({ compilerVersion: undefined });
-    expect(receipt.capsule.provenance.compilerVersion).toBe('exarchos-prepare-9');
+    expect(receipt.capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
     expect(receipt.capsule.settlementContract.integration).toBeDefined();
     expect(receipt.capsule.graph.stages?.map(stage => stage.kind)).toEqual(['task-batch', 'critic', 'boundary']);
     expect(receipt.capsule.graph.tasks.map(node => node.taskId)).toEqual(['root', 'left', 'right', 'finish']);

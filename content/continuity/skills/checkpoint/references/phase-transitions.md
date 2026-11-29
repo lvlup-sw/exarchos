@@ -89,7 +89,7 @@ triage → investigate → [hotfix-track | thorough-track] → synthesize → co
 
 | From | To | Guard | Prerequisite |
 |------|----|-------|-------------|
-| `synthesize` | `completed` | `pr-url-exists` | Set `synthesis.prUrl` or `artifacts.pr` |
+| `synthesize` | `completed` | `synthesis-boundary` | Only settle sets `synthesis.boundaryReached`, when one settlement judges the boundary |
 
 ## Refactor Workflow
 
@@ -122,7 +122,7 @@ explore → brief → [polish-track | overhaul-track] → completed
 | `overhaul-review` | `overhaul-update-docs` | `all-reviews-passed` | All `reviews.{name}.status` passing |
 | `overhaul-review` | `overhaul-delegate` | `any-review-failed` | Any `reviews.{name}.status` failing (fix cycle) |
 | `overhaul-update-docs` | `synthesize` | `docs-updated` | Set `validation.docsUpdated = true` |
-| `synthesize` | `completed` | `pr-url-exists` | Set `synthesis.prUrl` or `artifacts.pr` |
+| `synthesize` | `completed` | `synthesis-boundary` | Only settle sets `synthesis.boundaryReached`, when one settlement judges the boundary |
 
 **Compound state:** `overhaul-track` contains `overhaul-plan`, `overhaul-plan-review`, `overhaul-delegate`, `overhaul-review`, and `overhaul-update-docs`. Max 3 fix cycles.
 
@@ -138,7 +138,7 @@ plan → implementing ─┬→ completed              (direct-commit path)
 | `plan` | `implementing` | `oneshot-plan-set` | Set `artifacts.plan` (non-empty string; `oneshot.planSummary` is optional metadata but does **not** satisfy the guard) |
 | `implementing` | `synthesize` | `synthesis-opted-in` | Policy `always` OR (`on-request` + `synthesize.requested` event) |
 | `implementing` | `completed` | `synthesis-opted-out` | Policy `never` OR (`on-request` + no event) |
-| `synthesize` | `completed` | `pr-url-exists` | Set `synthesis.prUrl` or `artifacts.pr` |
+| `synthesize` | `completed` | `synthesis-boundary` | Only settle sets `synthesis.boundaryReached`, when one settlement judges the boundary |
 
 **Choice state (end of `implementing`).** The fork after `implementing` is a UML choice state, implemented as two mutually-exclusive HSM transitions whose guards are pure functions of `state.oneshot.synthesisPolicy` and the `synthesize.requested` event count on the stream. At init, the user declares intent via `synthesisPolicy` (`always`, `never`, or `on-request` — default). During implementing, the user can opt in at any time by calling `exarchos_orchestrate request_synthesize`, which appends a `synthesize.requested` event without changing the phase. The decision is only evaluated when `finalize_oneshot` is called: the handler hydrates events, runs the guards, and calls `handleSet` with the resolved target. **Policy wins over event** — if policy is `never`, any `synthesize.requested` event is ignored and the guard routes to `completed`. Policy `always` short-circuits the event check and always routes to `synthesize`.
 
