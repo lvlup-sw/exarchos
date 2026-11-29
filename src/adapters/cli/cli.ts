@@ -851,6 +851,10 @@ function registerActionCommand(
   return actionCmd;
 }
 
+function isRequestObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 /** The result of {@link readRequestInput}: the request object, or the reason that it cannot be read. */
 type RequestInputRead =
   | { readonly ok: true; readonly value: Record<string, unknown> }
@@ -864,9 +868,11 @@ async function readRequestInput(source: string): Promise<RequestInputRead> {
   let text: string;
   try {
     if (source === '-') {
-      const chunks: Buffer[] = [];
+      const chunks: Uint8Array[] = [];
       for await (const chunk of process.stdin) {
-        chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer));
+        if (typeof chunk === 'string') chunks.push(Buffer.from(chunk));
+        else if (chunk instanceof Uint8Array) chunks.push(chunk);
+        else return { ok: false, message: 'stdin must supply text or bytes' };
       }
       text = Buffer.concat(chunks).toString('utf8');
     } else {
@@ -883,10 +889,8 @@ async function readRequestInput(source: string): Promise<RequestInputRead> {
     const message = err instanceof Error ? err.message : String(err);
     return { ok: false, message: `is not valid JSON: ${message}` };
   }
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { ok: false, message: 'must hold one JSON object' };
-  }
-  return { ok: true, value: parsed as Record<string, unknown> };
+  if (!isRequestObject(parsed)) return { ok: false, message: 'must hold one JSON object' };
+  return { ok: true, value: parsed };
 }
 
 /**

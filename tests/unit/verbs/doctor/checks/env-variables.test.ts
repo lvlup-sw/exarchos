@@ -91,7 +91,8 @@ describe('env-variables', () => {
    * The test sets every name at once, so that one Warning names every unrecognized name.
    */
   it('EnvVariables_EveryNameTheSourceMentions_IsRecognized', async () => {
-    const names = [...scanExarchosNames(SRC_ROOT)].sort();
+    // The renderer substitutes EXARCHOS_CLI as a skill token. It never reads it from the environment.
+    const names = [...scanExarchosNames(SRC_ROOT)].filter((name) => name !== 'EXARCHOS_CLI').sort();
 
     expect(names.length).toBeGreaterThan(20);
 
