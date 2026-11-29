@@ -823,26 +823,6 @@ function treeEntries(records: readonly string[]): Map<string, string> | undefine
   return entries;
 }
 
-/**
- * The blob IDs of the regular files of one exact commit by path, from the closed tree listing. It runs no checkout filter.
- * A failed listing, an entry that does not parse or a tree beyond the bounds gives undefined.
- */
-export async function closedListingBlobs(reads: ObserverReads, gitDir: string, checkout: string, commit: string): Promise<ReadonlyMap<string, string> | undefined> {
-  try {
-    const records = nulRecords(await reads.treeListing(gitDir, checkout, commit));
-    const entries = records.length > CLEAN_TREE_ENTRIES ? undefined : treeEntries(records);
-    if (entries === undefined) return undefined;
-    const blobs = new Map<string, string>();
-    for (const [path, entry] of entries) {
-      const [mode = '', oid = ''] = entry.split(' ');
-      if (mode === '100644' || mode === '100755') blobs.set(path, oid);
-    }
-    return blobs;
-  } catch {
-    return undefined;
-  }
-}
-
 /** The Git mode of a symbolic link. Its blob holds the bytes of the link target. */
 const SYMLINK_MODE = '120000';
 
