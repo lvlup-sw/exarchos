@@ -12,15 +12,6 @@ export interface SnapshotData<T = unknown> {
 
 const SAFE_ID_PATTERN = /^[a-z0-9-]+$/;
 
-/**
- * Whether `id` is safe to use as a snapshot filename segment.
- * The write-side `validateStreamId` also accepts slashes, dots and underscores. A snapshot name must stay kebab-case, because a slash or a dot allows path traversal.
- * A caller that iterates arbitrary stream IDs, such as the pipeline view, must skip an ID that fails this check.
- */
-export function isSnapshotSafeId(id: string): boolean {
-  return SAFE_ID_PATTERN.test(id);
-}
-
 function assertSafeId(value: string, label: string): void {
   if (!SAFE_ID_PATTERN.test(value)) {
     throw new Error(

@@ -78,37 +78,6 @@ function describe(detail: ProjectionDegradedDetail): string {
     : `a fold of it claims ${Math.abs(detail.lag)} event(s) the log cannot produce (tail ${detail.eventTail}, cursor ${detail.projectionCursor})`;
 }
 
-/**
- * Build the typed degraded result for a read whose coverage is undecidable.
- *
- * `suggestedFix` points at `exarchos_view` `export`, which reads the log for
- * a diagnostic bundle. `remedyFor` drops the suggestion when it names the call that
- * failed. Otherwise a caller repeats the failing read in a loop that never ends.
- */
-export function toProjectionDegradedResult(
-  state: DurableProjectionDegradedState,
-  context?: { readonly tool?: string | undefined; readonly action?: string | undefined },
-): ToolResult {
-  const projectionDegraded = toProjectionDegradedDetail(state);
-  const suggestedFix = remedyFor(projectionDegraded.streamId, context);
-  return {
-    success: false,
-    error: {
-      code: PROJECTION_DEGRADED_ERROR_CODE,
-      message:
-        `Cannot answer from stream '${projectionDegraded.streamId}': ` +
-        `${describe(projectionDegraded)}. This is NOT "no data", and it is not ` +
-        `mere staleness — a lagging fold is folded forward before any read ` +
-        `answers. The log did not produce events the fold had already counted, ` +
-        `so coverage cannot be established at all. Export the durable log for diagnosis.`,
-      ...(context?.tool === undefined ? {} : { tool: context.tool }),
-      ...(context?.action === undefined ? {} : { action: context.action }),
-      ...(suggestedFix === undefined ? {} : { suggestedFix }),
-      projectionDegraded,
-    },
-  };
-}
-
 /** The remedy for this result, or `undefined` when the remedy names the failing call. */
 function remedyFor(
   streamId: string,
@@ -132,51 +101,4 @@ export function isSameCall(
 /** True when a result is the reserved degraded refusal (and not a domain error). */
 export function isProjectionDegradedResult(result: ToolResult): boolean {
   return result.success === false && result.error?.code === PROJECTION_DEGRADED_ERROR_CODE;
-}
-
-/**
- * The failure envelope for the catch block of a view handler.
- *
- * A {@link ProjectionCoverageError} keeps the reserved code. Each other fault
- * becomes `VIEW_ERROR`. One function decides this, so the handlers cannot drift apart.
- */
-export function toViewFailure(
-  err: unknown,
-  context?: { readonly tool?: string | undefined; readonly action?: string | undefined },
-): ToolResult {
-  return toCoverageFailure(err, context) ?? {
-    success: false,
-    error: {
-      code: 'VIEW_ERROR',
-      message: err instanceof Error ? err.message : String(err),
-    },
-  };
-}
-
-/**
- * The degraded result for a coverage failure, or `undefined` for a different fault.
- *
- * It is separate from {@link toViewFailure} because some catch sites use a
- * different fallback, such as a legacy default or `STATUS_FAILED`. That fallback
- * is correct for an ordinary fault, but it hides a coverage failure. So a site
- * calls this function first and returns its result when the result is defined.
- */
-export function toCoverageFailure(
-  err: unknown,
-  context?: { readonly tool?: string | undefined; readonly action?: string | undefined },
-): ToolResult | undefined {
-  if (!(err instanceof ProjectionCoverageError)) return undefined;
-  return toProjectionDegradedResult(
-    {
-      streamId: err.streamId,
-      reason: err.freshness.reason ?? 'projection-behind',
-      eventTail: err.freshness.eventTail,
-      projectionCursor: err.freshness.projectionCursor,
-      lag: err.freshness.lag,
-      staleViews: err.freshness.staleViews,
-      sequence: 0,
-      observedAt: new Date().toISOString(),
-    },
-    context,
-  );
 }

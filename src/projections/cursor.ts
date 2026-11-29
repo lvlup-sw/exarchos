@@ -78,19 +78,6 @@ export interface AsOfParam {
 }
 
 /**
- * Bounds `events` by the schema-shaped `asOf` param, and returns a new array.
- * The `get` and `view` surfaces both use this function, so they bound events identically.
- * An omitted or empty param keeps all events. A param with both keys throws {@link MutuallyExclusiveBoundError}.
- */
-export function resolveAsOfEvents(
-  events: readonly WorkflowEvent[],
-  asOf?: AsOfParam,
-): WorkflowEvent[] {
-  const bound = toAsOfBound(asOf);
-  return boundEvents(events, bound);
-}
-
-/**
  * Converts an {@link AsOfParam} into an {@link AsOfBound}, or `undefined` when no key is set.
  * A param with both keys passes through unchanged so that {@link boundEvents} throws for it.
  * The type cannot hold both keys, so that case casts through `unknown`.
