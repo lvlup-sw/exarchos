@@ -873,14 +873,7 @@
             }
           ]
         },
-        "message": "Guard 'all-tasks-complete+team-disbanded' failed: all-tasks-complete not satisfied: 1 task(s) incomplete (t1). Only settle marks a task complete. Settle the batch that holds each task with exarchos settle.",
-        "suggestedFix": {
-          "params": {
-            "action": "settle",
-            "featureId": "transition-rows-feature-denied"
-          },
-          "tool": "exarchos_orchestrate"
-        }
+        "message": "Guard 'all-tasks-complete+team-disbanded' failed: all-tasks-complete not satisfied: 1 task(s) incomplete (t1). Only settle marks a task complete. Settle the batch that holds each task with exarchos settle."
       },
       "success": false
     },

@@ -2529,13 +2529,6 @@
               "status": "complete"
             }
           ]
-        },
-        "guardSuggestedFix": {
-          "tool": "exarchos_orchestrate",
-          "params": {
-            "action": "settle",
-            "featureId": "<featureId>"
-          }
         }
       }
     },
@@ -5781,13 +5774,6 @@
               "status": "complete"
             }
           ]
-        },
-        "guardSuggestedFix": {
-          "tool": "exarchos_orchestrate",
-          "params": {
-            "action": "settle",
-            "featureId": "<featureId>"
-          }
         }
       }
     },
