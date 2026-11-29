@@ -12,7 +12,7 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 **Diagnosis:** compare the refused field with `exarchos settle --help` (or `prepare --help`) and with the capsule term that the field answers. If the input is a valid real-world state, the schema is too strict.
 
-**Trace check:** read the capsule with `exarchos capsule`. If `contracts.taskResults[taskId]` declares the field and settle refuses it, the code has a bug.
+**Trace check:** read the capsule in the matching prepare receipt. If `contracts.taskResults[taskId]` declares the field and settle refuses it, the code has a bug.
 
 ### Verdict Contradicts the Evidence
 
@@ -64,7 +64,7 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 **Diagnosis:** check whether the skill tells the agent to do the step. If it does not, the skill needs the instruction.
 
-**Trace check:** read the capsule stages. Each `critic` stage needs a critic claim, and each `document` stage needs a documentation claim.
+**Trace check:** read the capsule stages in the matching prepare receipt. Each `critic` stage needs a critic claim, and each `document` stage needs a documentation claim.
 
 ### Path Resolution
 
@@ -72,7 +72,7 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 **Diagnosis:** check whether the file is at the path that the skill names, and whether the path is relative to the checkout that prepare read.
 
-**Trace check:** compare `settlementContract.scope.checkout` of the capsule with the path that the skill gives.
+**Trace check:** compare `settlementContract.scope.checkout` in the matching prepare receipt with the path that the skill gives.
 
 ---
 

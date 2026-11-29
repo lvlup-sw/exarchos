@@ -34,6 +34,8 @@ The agent asks the author to name the paths and the phase where the rule bites.
 
 ## Step 3 — Weight
 
+- `axis` is `substrate` because the rule governs runtime behavior.
+- `cost-of-load` is `always-load` and `references` points to the handlers.
 - `severity.default`: `blocking` (a missing audit event is a compliance gap)
 - `severity.by-workflow`: `{ oneshot: advisory }` (downgrade for cheap throwaway work)
 - `integrity-class`: `user` (the entry's override authority — consumer-authored)
@@ -56,8 +58,7 @@ enforcement:
 ```
 
 (If the author later wants a mechanical grep check, the agent switches to
-`mode: check` (see `check-mode.md`) and validates the combinator tree with
-doctor before showing it.)
+`mode: check` (see `check-mode.md`) and shows the combinator tree for confirmation. Doctor validates the registered catalog after the approved entry is written.)
 
 ## Step 5 — Number
 
@@ -73,6 +74,9 @@ The agent drafts the entry with its id:
 ```yaml
   - id: U-3
     dimension: audit-completeness
+    axis: substrate
+    cost-of-load: always-load
+    references: [src/handlers/]
     integrity-class: user
     phase-affinity: [ review ]
     applies-to:

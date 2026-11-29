@@ -77,14 +77,16 @@ Show the file to the user and ask for approval. Read the approved file as raw by
 
 ## Step 2: Prepare
 
-Write the bootstrap request to a file and prepare it. Use the absolute path of the integration checkout as `repoRoot`, and the integration branch as `baseRef`:
+For the PR path (`always`), create and check out an integration branch from the PR target before prepare. This example uses `git switch -c fix-readme-typo main`. The PR still targets `main`. For direct commit (`never`), use the branch you intend to update.
+
+Write the bootstrap request to a file. Use the absolute checkout path as `repoRoot` and the checked-out integration branch as `baseRef`.
 
 ```json
 {
   "featureId": "fix-readme-typo",
   "repoRoot": "/project",
   "intent": {
-    "mode": "bootstrap", "workflowType": "oneshot", "baseRef": "main",
+    "mode": "bootstrap", "workflowType": "oneshot", "baseRef": "fix-readme-typo",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-fix-readme-typo.md",
     "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
   }

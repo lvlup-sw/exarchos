@@ -133,7 +133,7 @@ Add a focused regression test that fails without the fix. On the thorough track,
 1. **Before the fix:** write a test that documents the current (buggy) behavior. It passes with the bug present.
 2. **The fix test:** write a test that describes the correct behavior. It fails.
 3. **Apply the fix.** The fix test passes, and the characterization test now fails.
-4. **Verify.** A failing characterization test confirms that the fix changed the behavior. If it still passes, the fix did not address the root cause.
+4. **Verify.** Confirm the characterization test now fails for the expected reason. Remove it or update it to assert the corrected behavior before committing. Keep the passing fix test as a regression test and rerun the suite.
 
 Change only what the fix needs. Commit the fix atomically, and land the branch on the integration ref:
 

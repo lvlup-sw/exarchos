@@ -87,25 +87,7 @@ Add the workflow block:
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
-## Step 3: Characterization tests (both tracks)
-
-Before you change any behavior, capture the current behavior as characterization tests:
-
-1. **Before the change:** write tests that document what the code **does now**, not what it should do. Use the most suitable observable seam (API, CLI, integration boundary or function).
-2. **During the change:** each characterization failure means that behavior changed. Decide: intended or accidental?
-3. **After the change:** record which failures were expected. The other characterization tests become regression tests.
-
-### Oracle integrity
-
-The characterization tests are the oracle. Before you settle, read the test diff:
-
-```bash
-git diff -- tests/
-```
-
-A refactor can **add** tests. It must **never silently change** an existing characterization assertion: an edited oracle passes against the changed behavior and hides the regression that it was written to catch. If an assertion must change, that is a behavior change. State it and give the reason.
-
-## Step 4: Prepare
+## Step 3: Prepare
 
 **Polish:** prepare the approved plan here:
 
@@ -129,6 +111,24 @@ The receipt holds the capsule. `graph.stages` lists the stage path of the track.
 
 **Overhaul:** do not prepare here. The delegate skill prepares the approved plan, with `"workflowType": "refactor"`, as its first step.
 
+## Step 4: Characterization tests (both tracks)
+
+After prepare creates the capsule, create the linked task worktree at the task base. Capture current behavior in that worktree before changing the implementation. For overhaul, each assigned worker does this in its own task worktree.
+
+1. **Before the change:** write tests in the task worktree that document what the code **does now**. Use the most suitable observable seam (API, CLI, integration boundary or function).
+2. **During the change:** each characterization failure means that behavior changed. Decide: intended or accidental?
+3. **After the change:** record which failures were expected. The other characterization tests become regression tests.
+
+### Oracle integrity
+
+The characterization tests are the oracle. Before you settle, read the test diff:
+
+```bash
+git diff -- tests/
+```
+
+A refactor can **add** tests. It must **never silently change** an existing characterization assertion: an edited oracle passes against the changed behavior and hides the regression that it was written to catch. If an assertion must change, that is a behavior change. State it and give the reason.
+
 ## Step 5: Do the work and settle
 
 **Polish:** follow `references/polish-track.md`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
@@ -139,7 +139,7 @@ exarchos settle --input settle-request.json --json
 
 A polish receipt that is not `settled` takes a correction: fix the cause, land the new head, and settle a new `batchId` on the same capsule.
 
-**Overhaul:** follow `references/overhaul-track.md`. The delegate skill prepares, dispatches the task graph, and settles it with the critic claim and the documentation claim: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
+**Overhaul:** follow `references/overhaul-track.md`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
 
 Use `references/doc-update-checklist.md` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 

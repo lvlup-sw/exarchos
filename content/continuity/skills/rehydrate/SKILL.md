@@ -100,7 +100,8 @@ Render a compact summary:
 | `workflowExists: false` | No workflow. Start one with the skill of its type (the first call is `{{EXARCHOS_CLI}} prepare`) |
 | Prepared, no settlement | Continue the work of the capsule, then settle the batch |
 | Last outcome `corrective-capsule` | Fix the unresolved tasks, then settle a new batch on the same capsule |
-| Last outcome `deviation-pending` | Ask a person to decide each pending deviation, then settle the same batch with the decisions |
+| Last outcome `deviation-pending` with entries in `pendingDeviations` | Ask a person to decide each pending deviation, then settle the same batch with the decisions |
+| Finding `critic-blocked` | Resolve the blocker, then submit the corrected critic claim with a new `batchId` |
 | Last outcome `recompile-required`, or a design revision | Prepare a compile continuation |
 | Phase `completed` | The workflow is complete. Continue with the harness steps after the boundary (PR, merge) |
 

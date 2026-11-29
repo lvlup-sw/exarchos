@@ -49,12 +49,15 @@ Ask the author to state the rule in one sentence. Distill it into a precise `sum
 ### 2. Locate: `dimension`, `applies-to`, affinities
 
 - `dimension`: a free-text grouping (for example `audit-completeness`, `error-handling`).
+- `axis` is `substrate` for runtime behavior or `authoring` for authoring artifacts.
+- `references` lists relevant paths or URLs. Use `[]` when the author has no references.
 - `applies-to`: the globs that the rule governs. Ask the author to name the paths (`src/handlers/**`, `**/*.ts`). These are **author-named globs**, never inferred from the framework (INV-6: the surface is workload-neutral).
 - `phase-affinity`: the phases where it applies (`ideate | plan | delegate | review | synthesize`). Absent means all phases.
 - `workflow-affinity`: the workflow types (`feature | debug | refactor | discovery | oneshot`). Absent means all.
 
 ### 3. Weight: `severity`, `integrity-class`, and the catalog
 
+- `cost-of-load` is `always-load`, `reference-only`, or `archivable`. Ask when the rule should be loaded.
 - `severity.default`: `blocking` or `advisory`.
 - `severity.by-workflow` (optional): a lower severity for cheap workflows (for example `oneshot: advisory`).
 - `integrity-class` (enum `substrate | sdlc | authoring | user`): the override authority of the entry, not its namespace. For a rule of the consumer project, this is `user`. `substrate` and `sdlc` are the classes of Exarchos itself.
@@ -74,7 +77,7 @@ enforcement:
     Cite the offending file + line.
 ```
 
-Offer `mode: check` only as an **advanced opt-in** when the rule is mechanically checkable. Propose a declarative combinator tree over grep, structural or heuristic leaves, and validate it with doctor before you show it. See `@references/check-mode.md` for the vocabulary and the opt-in flow. The enforcement DSL is strict and declarative: there is no `script`, `exec` or `code` field (INV-4), so you cannot write an executable check even if asked.
+Offer `mode: check` only as an **advanced opt-in** when the rule is mechanically checkable. Propose a declarative combinator tree over grep, structural or heuristic leaves, and show it for confirmation. Validate the registered catalog with doctor after writing the approved entry. See `@references/check-mode.md` for the vocabulary and the opt-in flow. The enforcement DSL is strict and declarative: there is no `script`, `exec` or `code` field (INV-4), so you cannot write an executable check even if asked.
 
 ### 5. Number: the next free id
 

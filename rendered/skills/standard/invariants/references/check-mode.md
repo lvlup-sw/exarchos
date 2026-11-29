@@ -16,17 +16,9 @@ coaxed.
 2. **Agent proposes the tree.** Draft a combinator tree from the rule. Express
    it as declarative leaves over **author-named globs** (never framework-inferred
    — INV-6).
-3. **Validate with doctor.** Write the draft entry into the catalog, with no
-   commit, and run `exarchos doctor`. The `invariants-catalog` check parses the entry against
-   the v3 schema, including the strict enforcement DSL. The agent never declares
-   the tree valid on its own authority: doctor is the validator.
-4. **Self-correct on a warning.** A rejected tree gives a Warning that names the
-   cause. For an unknown leaf `kind`, the valid kinds are
-   `grep | structural | heuristic`, and the DSL is declarative only. Fix the
-   tree and run doctor again.
-5. **Show + confirm, then commit.** Show the validated entry and get explicit
-   confirmation. Then commit the catalog with git. If the author declines,
-   restore the catalog with `git restore <catalog>`.
+3. **Show the entry and get confirmation.** Keep the draft outside the live catalog until the author approves it. If the author declines, discard the draft and leave existing edits in place.
+4. **Append and register the approved entry.** If the target catalog is new, register it under `invariants.catalogs` in `.exarchos.yml` before validation.
+5. **Validate with doctor.** Run `exarchos doctor` and check `invariants-catalog`. Fix warnings, confirm any material changes to the approved rule, and rerun doctor. Commit the validated catalog and any registration change.
 
 ## Leaf vocabulary
 
@@ -69,8 +61,7 @@ enforcement:
           { kind: grep, pattern: "return\\s+res\\b", file-glob: "src/handlers/**/*.ts" }
 ```
 
-Propose this, validate it with `exarchos doctor`, show the entry, confirm,
-then commit. If the author cannot reduce the
+Show the proposed entry and get confirmation. Append it to the registered catalog, validate it with `exarchos doctor`, and commit it. If the author cannot reduce the
 rule to grep/structural/heuristic signals, stay on `mode: audit` — judgment is
 the portable default, not a fallback.
 

@@ -34,7 +34,7 @@ Use the plan skill to decompose the brief into a typed task graph and to critiqu
 
 ## 4. Prepare and delegate
 
-Follow the delegate skill. It prepares the approved plan with `"workflowType": "refactor"`, dispatches one worker for each task, lands each head on the integration ref, and runs the review skill on the integration tip for the critic claim. The `stageId` of the critic claim is `overhaul-review`.
+Follow the delegate skill. It prepares the approved plan with `"workflowType": "refactor"`, dispatches one worker for each task, lands each head on the integration ref, and pauses before the critic review so the documentation can be committed.
 
 Emphasize these review dimensions for a refactor:
 - The behavior is unchanged, and the characterization tests pass.
@@ -43,7 +43,7 @@ Emphasize these review dimensions for a refactor:
 
 ## 5. Update the documentation
 
-Use `doc-update-checklist.md`. Commit the architecture and API documents on the integration branch.
+Use `doc-update-checklist.md`. Commit the architecture and API documents on the integration branch before running the review skill. Review the resulting integration tip for the `overhaul-review` critic claim. If another commit moves the tip before settlement, review the new tip and replace the critic claim.
 
 ## 6. Settle
 

@@ -54,7 +54,7 @@ Group a retry sequence as one finding.
 For each workflow in scope (the `$ARGUMENTS` feature ID, or the workflows of the session):
 
 1. Read the workflow with `{{EXARCHOS_CLI}} describe -f <featureId> --json`. Check `workflowExists` first.
-2. For a settle failure, read the capsule that the batch named with `{{EXARCHOS_CLI}} capsule`. Compare the claims with `contracts.taskResults`, the critic claim with the `critic` stage, and the documentation claims with the `document` stages.
+2. For a settle failure, recover the prepare receipt for the capsule version named by the batch. Compare the claims with `contracts.taskResults`, the critic claim with the `critic` stage, and the documentation claims with the `document` stages in that receipt. Use `{{EXARCHOS_CLI}} capsule` for paged task details and follow its continuation as needed. Record any full-capsule evidence you could not recover.
 3. For a sequence question, write the bundle with `{{EXARCHOS_CLI}} export` and read `events.jsonl`: the `workflow.prepared`, `execution.settled` and `workflow.transition` rows, in order.
 4. Run `{{EXARCHOS_CLI}} doctor` when the failure points at the install, the config or the catalog.
 
