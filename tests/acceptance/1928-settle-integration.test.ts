@@ -516,7 +516,8 @@ describe('compiler 8-vcs settlement', () => {
     const before = await events.query(stream);
     const refused = await prepare();
     expect(refused, JSON.stringify(refused)).toMatchObject({ success: false, error: { code: 'BASE_UNRESOLVED' } });
-    expect(refused.error?.message).toContain('synthesis.integrationBranch');
+    expect(refused.error?.message).toContain('requires a recorded integration branch');
+    expect(refused.error?.message).toContain('intent.baseRef');
     expect(await events.query(stream)).toEqual(before);
     await events.append(stream, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': 'integration' } } });
     const accepted = await prepare();
