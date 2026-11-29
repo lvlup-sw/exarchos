@@ -65,7 +65,7 @@ them locally.
   every variant, honors `SKILL.<runtime>.md` overrides, and emits canonical command aliases for
   runtimes declaring `canonicalCommandAliases`. `npm run render:guard` re-renders and fails CI on
   any drift in `rendered/`.
-- **Tool surface** — 4 visible composite tools + 1 hidden `exarchos_sync`, over
+- **Tool surface** — four composite tools, over
   `@modelcontextprotocol/sdk` + `zod` on stdio. Actions are DECLARED once in `src/registry/`;
   the MCP registration, the CLI verb tree, `describe` and the compiled contract are all
   projections of those declarations. Handlers are typed TS returning structured `ToolResult` —

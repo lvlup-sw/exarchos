@@ -34,13 +34,12 @@ plugin contract). `manifest.json` is the package manifest the installer reads.
 ## MCP Server Architecture
 
 The server lives in `src/` alongside the CLI — they are two front-ends over one
-dispatch core, not separate programs. Five composite tools:
+dispatch core. Four composite tools are registered.
 
-- **exarchos_workflow** — workflow lifecycle (init/get/update/transition/cancel/checkpoint/rehydrate)
-- **exarchos_event** — the event store (append/query/batch_append)
-- **exarchos_orchestrate** — task coordination, quality gates, VCS operations
-- **exarchos_view** — CQRS materialized views (pipeline, tasks, status, telemetry, lifecycle)
-- **exarchos_sync** — remote sync (hidden; planned)
+- **exarchos_workflow** — workflow feedback
+- **exarchos_event** — event schema descriptions
+- **exarchos_orchestrate** — prepare and settle workflows, read prepared capsules, onboard, and diagnose the installation
+- **exarchos_view** — inspect and export workflows
 
 Actions are DECLARED in one place, `src/registry/`. Every other description of
 the action surface — the MCP registration, the CLI verb tree, `describe`, the
