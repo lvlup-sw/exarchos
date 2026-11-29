@@ -44,7 +44,7 @@ Before you land, check the scope against the polish limits:
 git diff --name-only <baseCommit>...HEAD
 ```
 
-The limits are 5 changed files and 2 top-level directories, and each changed implementation file has a test file. A change to a structural file (`index.ts`, `types.ts`, or a path that holds `interface`) in a diff that spans more than one top-level directory also passes a limit. If the diff passes a limit, stop and switch to overhaul (see the skill).
+The diff must change 5 files or fewer in one top-level module, and each changed implementation file must have a test file. If the diff exceeds these limits, stop and switch to overhaul (see the skill).
 
 Land the branch on the integration ref:
 

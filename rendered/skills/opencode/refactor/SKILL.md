@@ -156,7 +156,7 @@ Settlement checks that each path is in the tree of that commit. List at least on
 
 ## Track switching
 
-If the scope grows past the polish limits before prepare, select overhaul and write the plan again. After prepare, the track is a term of the capsule. If a polish task grows past 5 files or more than 2 top-level directories, stop. Do not settle it. Write an overhaul plan, get approval for it, and start a new workflow with a new feature ID. The polish stream stays inert.
+If the scope grows past the polish limits before prepare, select overhaul and write the plan again. After prepare, the track is a term of the capsule. If a polish task changes more than 5 files or spans more than one top-level module, stop. Do not settle it. Write an overhaul plan, get approval for it, and start a new workflow with a new feature ID. The polish stream stays inert.
 
 ## Anti-patterns
 
