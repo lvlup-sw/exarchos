@@ -1,8 +1,9 @@
 # Worked example — authoring one `U-*` entry end-to-end
 
-This walks the 6-step interview for a single consumer-authored (`tier: user`)
-invariant, from a rule in the author's head to a verified catalog entry. The
-agent drives the verbs; it never writes catalog YAML by hand.
+This walks the 6-step interview for one consumer-authored invariant in a user
+catalog, from a rule in the head of the author to a verified catalog entry. The
+agent writes the entry into the catalog file, and `exarchos doctor` validates
+it.
 
 ## The rule
 
@@ -33,14 +34,15 @@ The agent asks the author to name the paths and the phase where the rule bites.
 
 ## Step 3 — Weight
 
+- `axis` is `substrate` because the rule governs runtime behavior.
+- `cost-of-load` is `always-load` and `references` points to the handlers.
 - `severity.default`: `blocking` (a missing audit event is a compliance gap)
 - `severity.by-workflow`: `{ oneshot: advisory }` (downgrade for cheap throwaway work)
 - `integrity-class`: `user` (the entry's override authority — consumer-authored)
-- author into **`tier: user`** (→ `U-N` ids) — the default namespace for
-  *everyone* consuming exarchos. `tier: dev` (→ `INV-N`) is exarchos's own
-  reserved substrate namespace, used only inside the exarchos repo itself; the
-  verbs reject a consumer `tier: dev` (see step 6a, where the verb is called
-  with `tier: "user"`).
+- author into the **user catalog** (`U-N` ids), registered as
+  `{ path: .exarchos/invariants.md, tier: user }`. The dev catalog (`INV-N`) is
+  the reserved substrate catalog of Exarchos, used only inside the Exarchos
+  repository.
 
 ## Step 4 — Enforce (DEFAULT `mode: audit`)
 
@@ -55,67 +57,65 @@ enforcement:
     before emitting an audit event? Cite the offending file + line.
 ```
 
-(If the author later wants a mechanical grep check, the agent would switch to
-`mode: check` — see `check-mode.md` — and validate the combinator tree via a
-dry-run before showing it.)
+(If the author later wants a mechanical grep check, the agent switches to
+`mode: check` (see `check-mode.md`) and shows the combinator tree for confirmation. Doctor validates the registered catalog after the approved entry is written.)
 
 ## Step 5 — Number
 
-The agent does **not** pick an id. It calls the verb and lets it allocate the
-next free id in the `user` namespace. The catalog already has `U-1` and `U-2`,
-so the verb assigns `U-3`.
+The agent reads the catalog. It already has `U-1` and `U-2`, so the next free
+id is `U-3`.
 
-## Step 6 — Commit (dry-run → confirm → write → verify)
+## Step 6 — Commit (draft → confirm → write → verify)
 
-### 6a. Dry-run preview (writes nothing)
+### 6a. Draft
 
-```ts
-exarchos_orchestrate({
-  action: "invariants_add",
-  tier: "user",
-  catalog: ".exarchos/invariants.md",
-  entry: {
-    dimension: "audit-completeness",
-    "applies-to": ["src/handlers/**"],
-    "phase-affinity": ["review"],
-    summary: "Every request handler emits an audit event before returning a response.",
-    severity: { default: "blocking", "by-workflow": { oneshot: "advisory" } },
-    "integrity-class": "user",
-    enforcement: {
-      mode: "audit",
-      "audit-prompt": "Does this diff let a request handler in src/handlers/** return a response before emitting an audit event? Cite the offending file + line."
-    }
-  }
-})
+The agent drafts the entry with its id:
+
+```yaml
+  - id: U-3
+    dimension: audit-completeness
+    axis: substrate
+    cost-of-load: always-load
+    references: [src/handlers/]
+    integrity-class: user
+    phase-affinity: [ review ]
+    applies-to:
+      - src/handlers/**
+    severity:
+      default: blocking
+      by-workflow:
+        oneshot: advisory
+    enforcement:
+      mode: audit
+      audit-prompt: >-
+        Does this diff let a request handler in src/handlers/** return a response
+        before emitting an audit event? Cite the offending file + line.
+    summary: >-
+      Every request handler emits an audit event before returning a response.
 ```
-
-The verb returns `committed: false`, the auto-assigned `id: "U-3"`, the rendered
-YAML entry, and a `+`-prefixed append diff.
 
 ### 6b. Show + confirm
 
-The agent shows the rendered entry and the diff, then asks explicitly:
+The agent shows the entry and asks explicitly:
 
-> "This will add `U-3` (audit-completeness, blocking, audit-mode) to
-> `.exarchos/invariants.md`. Commit it?"
+> "This adds `U-3` (audit-completeness, blocking, audit mode) to
+> `.exarchos/invariants.md`. Add it?"
 
-It does **not** proceed until the author confirms.
+It does **not** write until the author confirms.
 
-### 6c. Commit (only after confirmation)
+### 6c. Write (only after confirmation)
 
-Re-invoke the identical call with `dryRun: false`. The verb appends the entry,
-wires the catalog into `.exarchos.yml` if it was not already registered, and
-emits `invariant.authored` (plus `catalog.registered` if this was the catalog's
-first registration). The result carries `committed: true` and
-`next_actions: ["doctor", "view invariants_effective"]`.
+The agent appends the entry to the `invariants:` list of the front matter. The
+catalog is already registered in `.exarchos.yml`, so the registration does not
+change.
 
 ### 6d. Verify
 
-- Run `doctor` → the `invariants-catalog` check parses the catalog and confirms
-  no malformed entries or reserved-namespace ids.
-- Run `view invariants_effective` → `U-3` now appears in the merged, projected
-  catalog with its resolved severity, confirming exactly what the gate will
-  enforce.
+```bash
+exarchos doctor
+```
 
-The rule is now a registered, enforced invariant — authored entirely through
-the verbs, with no hand-written YAML.
+The `invariants-catalog` check parses and merges the catalog, and reports Pass:
+no malformed entry and no reserved-namespace id. The agent commits the catalog
+with git. The next `exarchos prepare` binds `U-3` into the capsule, and the
+critic review audits each diff under `src/handlers/**` against it.

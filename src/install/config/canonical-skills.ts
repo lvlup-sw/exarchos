@@ -17,7 +17,6 @@
  * sort gives the drift test a stable shape.
  */
 export const COMMAND_TO_SKILL: Readonly<Record<string, readonly string[]>> = {
-  checkpoint: ['checkpoint'],
   cleanup: ['cleanup'],
   debug: ['debug'],
   delegate: ['delegate', 'git-worktrees'],
@@ -27,7 +26,6 @@ export const COMMAND_TO_SKILL: Readonly<Record<string, readonly string[]>> = {
   invariants: ['invariants'],
   oneshot: ['oneshot', 'synthesize'],
   plan: ['plan'],
-  prune: ['prune'],
   refactor: ['refactor'],
   rehydrate: ['rehydrate'],
   review: ['review'],
@@ -41,7 +39,6 @@ export const COMMAND_TO_SKILL: Readonly<Record<string, readonly string[]>> = {
  */
 export const COMMAND_ONLY: ReadonlySet<string> = new Set<string>([
   'autocompact',
-  'tag',
 ]);
 
 /**

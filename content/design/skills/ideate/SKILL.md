@@ -30,6 +30,8 @@ For deep work, use `references/design-template.md`. Research the question locall
 
 ## Save and continue
 
+Ideation makes no Exarchos call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
+
 Write numbered `DR-N` headings under `## Design & Rationale`. Give each requirement concrete acceptance criteria and cover relevant failure cases. Save the file, verify it exists, and pass its checkout-relative path as `$SPEC_PATH` to plan. Set `$DESIGN_DEPTH` to the selected depth. Pass it as the second argument.
 
 ```typescript

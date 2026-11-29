@@ -229,7 +229,8 @@ describe('authority census — the event-catalog row, live', () => {
   /**
    * The parsed events must be contained in the live registry, because `registerEventType` can add
    * types at runtime. Every `PHASE_EVENT_CONTRACTS` row and emission row names its event as a
-   * literal, so both representations are unbound. Skill prose is unbound by structure.
+   * literal, so both representations are unbound. The skills speak prepare and settle, so no skill
+   * names a model event, and the row has no prose representation. The scan of the skills stays live.
    *
    * `PHASE_EXPECTED_EVENTS` must stay unbound on both carriers, so a relabel on one row cannot hide
    * the finding. If all literals but one are derived, the row stays open. The full remediation
@@ -265,21 +266,21 @@ describe('authority census — the event-catalog row, live', () => {
     expect(literalSites(emissionRows)).toHaveLength(emissionRows.sites.length);
     expect(emissionRows.binding.kind).toBe('unbound');
 
-    const prose = representation(catalog, EVENT_CATALOG_REPRESENTATION_IDS.prose);
-    expect(prose.sites.length).toBeGreaterThan(0);
-    expect(new Set(prose.sites.map((s) => s.file)).size).toBeGreaterThan(1);
-    for (const site of prose.sites) {
-      expect(site.file.endsWith('.md')).toBe(true);
-      expect(site.kind).toBe('literal');
-      expect(catalog.modelEvents.has(site.subject)).toBe(true);
-    }
-    expect(prose.binding.kind).toBe('unbound');
+    expect(catalog.representations.map((r) => r.id)).not.toContain(EVENT_CATALOG_REPRESENTATION_IDS.prose);
+    const returned = [...catalog.modelEvents][0] ?? '';
+    const named = measureEventCatalog({
+      ...sources,
+      docs: [...sources.docs, { file: 'content/returned/SKILL.md', text: `Append \`${returned}\`.` }],
+    });
+    expect(representation(named, EVENT_CATALOG_REPRESENTATION_IDS.prose).sites).toHaveLength(1);
+    expect(tuplesFor(runAuthorityCensus(liveTopology([named])), 'event-catalog')).toContain(
+      `event-catalog | binding | missing | ${EVENT_CATALOG_REPRESENTATION_IDS.prose}`,
+    );
 
     const live = runAuthorityCensus(liveTopology([catalog]));
     expect(live.totality.ok).toBe(true);
     expect(live.evaluatedRows).toBe(topologyRows().length);
     expect(tuplesFor(live, 'event-catalog')).toEqual([
-      `event-catalog | binding | missing | ${EVENT_CATALOG_REPRESENTATION_IDS.prose}`,
       `event-catalog | binding | missing | ${EVENT_CATALOG_REPRESENTATION_IDS.phaseExpectedEvents}`,
       `event-catalog | binding | missing | ${EVENT_CATALOG_REPRESENTATION_IDS.emissions}`,
     ]);

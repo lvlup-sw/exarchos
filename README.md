@@ -193,7 +193,7 @@ Exarchos handles workflow structure and nothing else. It won't duplicate your co
 | `/synthesize` | Create PR from feature branch |
 | `/shepherd` | Push PRs through CI and reviews to merge readiness |
 
-Plus `/checkpoint`, `/rehydrate`, `/reload`, and `/autocompact` for session continuity; `/cleanup` and `/prune` for workflow hygiene; `/tag` and `/tdd` for attribution and strict TDD. Full reference: [docs](https://lvlup-sw.github.io/exarchos/).
+Plus `/rehydrate`, `/reload`, and `/autocompact` for session continuity, `/cleanup` for workflow hygiene, and `/tdd` for strict TDD. Full reference: [docs](https://lvlup-sw.github.io/exarchos/).
 
 ## Build & test
 

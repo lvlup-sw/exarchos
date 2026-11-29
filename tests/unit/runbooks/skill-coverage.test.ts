@@ -1,15 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { skillDir } from '../../../tools/test-helpers/content-tree.js';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const skillsDir = resolve(__dirname, '../../../content');
 
 /**
  * Reads `<skill>/<rest…>` from the authored `content/` tree, not from a rendered runtime variant.
- * A runbook reference is the same in every runtime variant, so one check on the source is enough.
  * The first segment is a skill name, and `skillDir` finds the domain that owns it.
  */
 function readSkillFile(relativePath: string): string {
@@ -18,35 +13,30 @@ function readSkillFile(relativePath: string): string {
 }
 
 /**
- * Passes when the content holds `action: "runbook"` and the quoted id, each at any position.
- * It also passes when the content holds `id: "<runbookId>"`.
+ * The decision runbooks of the debug and refactor tracks moved into the skill text.
+ * Each skill states its own track rule and cites no runbook, so no Exarchos call selects a track.
  */
-function assertRunbookReference(content: string, runbookId: string): void {
-  const hasRunbookAction = content.includes('action: "runbook"') && content.includes(`"${runbookId}"`);
-  const hasRunbookIdField = content.includes(`id: "${runbookId}"`);
-  expect(
-    hasRunbookAction || hasRunbookIdField,
-    `Expected reference to runbook "${runbookId}" (e.g., action: "runbook", id: "${runbookId}")`,
-  ).toBe(true);
-}
-
-/**
- * The delivery, review and synthesis skills speak prepare and settle and cite no runbook. The cases that bound
- * their runbook citations are deleted with that text. The skills that still cite a runbook keep their case.
- */
-describe('Skill coverage — runbook references', () => {
-  it('SkillCoverage_DebugSkill_ReferencesTriageDecisionRunbook', () => {
+describe('Skill coverage — track rules in skill text', () => {
+  /** The debug skill selects hotfix only for critical or high urgency with a known root cause. */
+  it('SkillCoverage_DebugSkill_StatesTheTrackRule', () => {
     const content = readSkillFile('debug/SKILL.md');
-    assertRunbookReference(content, 'triage-decision');
+    expect(content).toContain('| `critical` or `high` | yes | hotfix |');
+    expect(content).toContain('| `medium` or `low` | either | thorough |');
+    expect(content).not.toMatch(/action:\s*"runbook"/);
   });
 
-  it('SkillCoverage_DebugSkill_ReferencesInvestigationDecisionRunbook', () => {
+  /** The hotfix investigation has a time box of 15 minutes that the coordinator measures itself. */
+  it('SkillCoverage_DebugSkill_StatesTheInvestigationTimeBox', () => {
     const content = readSkillFile('debug/SKILL.md');
-    assertRunbookReference(content, 'investigation-decision');
+    expect(content).toMatch(/Note the start time of the investigation/);
+    expect(content).toMatch(/At 15 minutes, stop/);
   });
 
-  it('SkillCoverage_RefactorSkill_ReferencesScopeDecisionRunbook', () => {
+  /** The refactor skill selects polish for 5 files or fewer in one top-level module. */
+  it('SkillCoverage_RefactorSkill_StatesTheScopeRule', () => {
     const content = readSkillFile('refactor/SKILL.md');
-    assertRunbookReference(content, 'scope-decision');
+    expect(content).toContain('| Files affected | 5 or fewer | More than 5 |');
+    expect(content).toContain('| Top-level modules affected | 1 | More than 1 |');
+    expect(content).not.toMatch(/action:\s*"runbook"/);
   });
 });

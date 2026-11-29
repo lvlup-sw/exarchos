@@ -1,30 +1,28 @@
 // Turns located call sites and recorded path judgements into the call-shape census.
-// For each intent, the census counts the Exarchos calls that the source prescribes up
-// to the next authority boundary. It also records the exception paths, discovery
-// calls and harness calls of the intent.
+// For each workflow, the census counts the Exarchos calls that the skills of the
+// workflow prescribe up to the authority boundary of the workflow. It also records
+// the exception paths, the reads beside the two verbs and the harness calls.
 //
 // The census reports an error, not a smaller number, in each of these cases,
 // because each case can otherwise read as a true count:
 // - a judgement whose anchor does not resolve
 // - a counted call that the registry does not serve
 // - a located call that no judgement accounts for
-// - an intent whose normal path holds no Exarchos call
+// - a workflow whose normal path holds no Exarchos call
+// - an Exarchos call in an authoring skill, or a runbook fetch anywhere
 
 import { createHash } from 'node:crypto';
 import {
-  classifyRunbookSteps,
   extractSites,
   locateNeedle,
   namedReferenceFiles,
   type RegistrySnapshot,
-  type RunbookLike,
-  type RunbookStepView,
   type Site,
   type SitePattern,
   type SiteStatus,
 } from './extract.js';
 
-export type Multiplicity = 'once' | 'perTask' | 'perPr';
+export type Multiplicity = 'once' | 'perTask' | 'perPr' | 'perPage';
 
 export interface Cite {
   readonly source: string;
@@ -39,6 +37,7 @@ export interface SiteRef {
 }
 
 interface StepNotes {
+  readonly track?: string;
   readonly why?: string;
   /** Set when the judgement records something the source gets wrong, not just a reading of it. */
   readonly flag?: string;
@@ -59,25 +58,7 @@ export interface MentionStep extends StepNotes {
   readonly why: string;
 }
 
-/** A fetched runbook whose steps the prose says to execute, expanded in place. */
-export interface RunbookStep extends StepNotes {
-  readonly kind: 'runbook';
-  readonly id: string;
-  readonly via: SiteRef;
-  readonly omit?: readonly string[];
-  readonly per?: Multiplicity;
-  readonly why: string;
-}
-
-/** Another intent's normal path, run as part of this one. */
-export interface IntentStep extends StepNotes {
-  readonly kind: 'intent';
-  readonly intent: string;
-  readonly per: Multiplicity;
-  readonly why: string;
-}
-
-export type Step = SiteStep | MentionStep | RunbookStep | IntentStep;
+export type Step = SiteStep | MentionStep;
 
 export interface ExceptionModel {
   readonly id: string;
@@ -86,7 +67,7 @@ export interface ExceptionModel {
   /** The normal path runs up to and including this call first. A null value runs all of the normal path. */
   readonly through: string | null;
   readonly extra: readonly Step[];
-  /** The branch re-invokes the skill, so the whole normal path runs again after `extra`. */
+  /** The branch starts the workflow again, so the whole normal path runs again after `extra`. */
   readonly reentersNormalPath: boolean;
   readonly bound?: { readonly max: number; readonly cite: Cite };
   readonly why: string;
@@ -106,16 +87,18 @@ export interface Exclusion {
   readonly flag?: string;
 }
 
-export interface IntentModel {
+/**
+ * One workflow type: the skills that it reads, the boundary where Exarchos stops judging it, and its paths.
+ * A step can name a site of any skill of the model, so one workflow spans its design, delivery, review and synthesis skills.
+ */
+export interface WorkflowModel {
   readonly id: string;
-  readonly source: string;
+  readonly skills: readonly string[];
   readonly boundary: { readonly label: string; readonly cite: Cite };
   readonly normal: readonly Step[];
-  readonly authoringOnly?: true;
-  /** The normal path makes no Exarchos work call. The source can still name an Exarchos call on an exception, a condition or an exclusion. */
-  readonly harnessOnly?: true;
+  readonly tracks?: readonly string[];
   readonly exceptions: readonly ExceptionModel[];
-  /** Calls prescribed only under a condition that is on neither path, such as a fallback. */
+  /** Calls prescribed only under a condition that is on neither path, such as a recovery read. */
   readonly conditional: readonly Step[];
   readonly excluded: readonly Exclusion[];
 }
@@ -123,14 +106,14 @@ export interface IntentModel {
 export interface CensusModel {
   /** Source key to repo-relative path. Every located site in these files must be accounted for. */
   readonly sources: Readonly<Record<string, string>>;
-  readonly intents: readonly IntentModel[];
+  /** The source keys of the authoring skills. They hold no Exarchos call, so they can hold no site at all. */
+  readonly authoring: readonly string[];
+  readonly workflows: readonly WorkflowModel[];
 }
 
 export interface CensusInputs {
-  /** Repo-relative path to contents, for every model source and the runbook definitions. */
+  /** Repo-relative path to contents, for every model source. */
   readonly pinnedFiles: Readonly<Record<string, string>>;
-  readonly runbooks: readonly RunbookLike[];
-  readonly runbookSource: string;
   readonly registry: RegistrySnapshot;
   readonly registrySource: string;
   readonly contractLockSource: string;
@@ -152,6 +135,7 @@ export interface Tally {
   readonly fixed: number;
   readonly perTask: number;
   readonly perPr: number;
+  readonly perPage?: number;
   readonly formula: string;
   /** The count with every loop variable set to 1. */
   readonly atUnit: number;
@@ -160,8 +144,6 @@ export interface Tally {
 export interface PathTally {
   readonly exarchos: Tally;
   readonly describe: Tally;
-  readonly runbookFetch: Tally;
-  readonly exarchosWithDiscovery: Tally;
   readonly native: Tally;
 }
 
@@ -181,28 +163,21 @@ export interface ExceptionView {
   readonly counts: PathTally;
 }
 
-export interface DivergenceView {
-  readonly runbook: string;
-  readonly fetchedAt: Location;
-  readonly onlyInRunbook: readonly string[];
-  readonly onlyInProse: readonly string[];
-}
-
 export interface ExclusionView extends Location {
   readonly call: string;
   readonly kind: ExclusionKind;
   readonly why: string;
 }
 
-export interface IntentView {
+export interface WorkflowView {
   readonly id: string;
-  readonly source: string;
+  readonly skills: readonly string[];
   readonly boundary: Location & { readonly label: string };
   readonly normal: { readonly calls: readonly CallEntry[]; readonly counts: PathTally };
+  readonly tracks?: Readonly<Record<string, WorkflowView['normal']>>;
   readonly exceptions: readonly ExceptionView[];
   readonly conditional: readonly CallEntry[];
   readonly excluded: readonly ExclusionView[];
-  readonly runbookDivergence: readonly DivergenceView[];
 }
 
 export interface SiteView {
@@ -211,12 +186,11 @@ export interface SiteView {
   readonly call: string;
   readonly pattern: SitePattern;
   readonly status: SiteStatus;
-  readonly runbookId: string | null;
   readonly dispositions: readonly string[];
 }
 
 export interface Judgement {
-  readonly intent: string;
+  readonly workflow: string;
   readonly path: string;
   readonly kind: string;
   readonly subject: string;
@@ -227,15 +201,15 @@ export interface Judgement {
 }
 
 export interface SummaryRow {
-  readonly intent: string;
+  readonly workflow: string;
   readonly endsAt: string;
   readonly normalExarchos: string;
   readonly normalExarchosAtUnit: number;
   readonly exceptions: readonly { readonly id: string; readonly exarchos: string; readonly atUnit: number }[];
   readonly describe: string;
-  readonly runbookFetch: string;
-  readonly conditionalDiscovery: number;
+  readonly conditionalReads: number;
   readonly native: string;
+  readonly trackNative?: Readonly<Record<string, string>>;
 }
 
 export interface CallShapeCensus {
@@ -256,13 +230,7 @@ export interface CallShapeCensus {
     };
     readonly contractAuthority: { readonly file: string; readonly actionIdRegistryDigest: string | null };
   };
-  readonly intents: readonly IntentView[];
-  readonly runbooks: readonly {
-    readonly id: string;
-    readonly phase: string;
-    readonly steps: readonly RunbookStepView[];
-    readonly counts: { readonly exarchos: number; readonly native: number; readonly decision: number };
-  }[];
+  readonly workflows: readonly WorkflowView[];
   readonly sites: Readonly<Record<string, readonly SiteView[]>>;
   readonly judgements: readonly Judgement[];
   readonly findings: {
@@ -271,9 +239,7 @@ export interface CallShapeCensus {
       readonly status: SiteStatus;
       readonly dispositions: readonly string[];
     })[];
-    readonly unregisteredRunbookSteps: readonly { readonly runbook: string; readonly step: number; readonly call: string }[];
-    readonly runbookDivergence: readonly (DivergenceView & { readonly intent: string })[];
-    readonly flagged: readonly (Location & { readonly intent: string; readonly subject: string; readonly flag: string })[];
+    readonly flagged: readonly (Location & { readonly workflow: string; readonly subject: string; readonly flag: string })[];
   };
   readonly scope: {
     readonly counted: string;
@@ -283,22 +249,23 @@ export interface CallShapeCensus {
 }
 
 const CAVEAT =
-  'Source-derived: this counts the calls the canonical skills and runbooks PRESCRIBE, not the calls agents were observed to make. ' +
+  'Source-derived: this counts the calls the canonical skills PRESCRIBE for each workflow, not the calls agents were observed to make. ' +
   'It is a hypothesis baseline, not production evidence. The observed half, replayed from real transcripts, is not part of this file.';
 
 const METHOD: readonly string[] = [
-  'Call sites are located by spelling, never hand-listed: call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, harness-call placeholders, and fenced shell blocks.',
+  'Call sites are located by spelling, never hand-listed: CLI verbs after the EXARCHOS_CLI placeholder, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, harness-call placeholders, and fenced shell blocks.',
   'Tool names and the action roster come from the registry snapshot. A counted call the roster does not serve is refused, not counted.',
+  'The unit is the workflow. One workflow model reads every skill that its path passes through, and each step names a site of one of those skills.',
   'Which path a located site belongs to is a recorded judgement anchored to text in its source. Every located site must be placed on a path or excluded with a reason, so a new call cannot be silently ignored and a removed one cannot silently count as zero.',
-  'Where the prose names a loop, a call is counted per task or per pull request and reported as a formula. Where it names none, the call is counted once.',
-  'Exception paths count only the calls their branch names. A branch that re-invokes the skill adds the normal path again. Re-runs the prose does not name are not counted, so exception counts are lower bounds.',
-  'A fetched runbook is expanded in place only when the skill says to execute its steps. Otherwise its steps are compared with the prose path and every difference is reported.',
-  'describe and runbook calls are Exarchos MCP calls, counted apart from work calls. Harness calls are counted apart and are in no Exarchos total.',
+  'Where the prose names a loop, a call is counted per task, pull request, or capsule page and reported as a formula. Where it names none, the call is counted once.',
+  'Exception paths count only the calls their branch names. Re-runs the prose does not name are not counted, so exception counts are lower bounds.',
+  'describe calls are Exarchos calls, counted apart from work calls. Harness calls are counted apart and are in no Exarchos total. An authoring skill holds no Exarchos call, and no skill fetches a runbook.',
 ];
 
 const LOOPS: Readonly<Record<string, string>> = {
-  tasks: 'tasks dispatched in one delegation',
+  tasks: 'tasks dispatched in one workflow',
   prs: 'pull requests in one synthesized stack',
+  pages: 'pages read for a capped capsule receipt',
   atUnit: 'every loop variable set to 1',
 };
 
@@ -306,53 +273,51 @@ function sha256(text: string): string {
   return createHash('sha256').update(text).digest('hex');
 }
 
+/** The role of a call. The observed counter reads historical transcripts with the same roles, so the two totals agree on a role. */
 export function roleOf(call: string): CallRole {
   if (call.startsWith('native:')) return 'native';
-  if (call.endsWith('.describe')) return 'describe';
+  if (call.endsWith('.describe') || call === 'exarchos_view.inspect') return 'describe';
   if (call === 'exarchos_orchestrate.runbook') return 'runbook-fetch';
   return 'work';
 }
 
-function formulaOf(fixed: number, perTask: number, perPr: number): string {
+function formulaOf(fixed: number, perTask: number, perPr: number, perPage: number): string {
   const terms: string[] = [];
   if (fixed > 0) terms.push(String(fixed));
   if (perTask > 0) terms.push(`${perTask}*tasks`);
   if (perPr > 0) terms.push(`${perPr}*prs`);
+  if (perPage > 0) terms.push(`${perPage}*pages`);
   return terms.length === 0 ? '0' : terms.join(' + ');
 }
 
-function tally(calls: readonly CallEntry[], roles: ReadonlySet<CallRole>): Tally {
+function tally(calls: readonly CallEntry[], role: CallRole): Tally {
   let fixed = 0;
   let perTask = 0;
   let perPr = 0;
+  let perPage = 0;
   for (const call of calls) {
-    if (!roles.has(call.role)) continue;
+    if (call.role !== role) continue;
     if (call.per === 'once') fixed += 1;
     else if (call.per === 'perTask') perTask += 1;
-    else perPr += 1;
+    else if (call.per === 'perPr') perPr += 1;
+    else perPage += 1;
   }
-  return { fixed, perTask, perPr, formula: formulaOf(fixed, perTask, perPr), atUnit: fixed + perTask + perPr };
-}
-
-function tallyPath(calls: readonly CallEntry[]): PathTally {
   return {
-    exarchos: tally(calls, new Set(['work'])),
-    describe: tally(calls, new Set(['describe'])),
-    runbookFetch: tally(calls, new Set(['runbook-fetch'])),
-    exarchosWithDiscovery: tally(calls, new Set(['work', 'describe', 'runbook-fetch'])),
-    native: tally(calls, new Set(['native'])),
+    fixed, perTask, perPr,
+    ...(perPage > 0 ? { perPage } : {}),
+    formula: formulaOf(fixed, perTask, perPr, perPage),
+    atUnit: fixed + perTask + perPr + perPage,
   };
 }
 
-interface Fetch {
-  readonly runbook: string;
-  readonly at: Location;
+function tallyPath(calls: readonly CallEntry[]): PathTally {
+  return { exarchos: tally(calls, 'work'), describe: tally(calls, 'describe'), native: tally(calls, 'native') };
 }
 
 /**
  * Builds the census and the list of errors that make its counts untrustworthy.
  * A registry snapshot whose sorted roster digest differs from the contract lock is an error.
- * Each normal path must hold a call that the extractor located, because runbook steps and prose mentions resolve without the extractor.
+ * Each normal path must hold a call that the extractor located, because prose mentions resolve without the extractor.
  * An exception `through` call that occurs more than once on the normal path is an error, because the branch point is then not clear.
  */
 export function buildCallShapeCensus(
@@ -381,7 +346,11 @@ export function buildCallShapeCensus(
   const sitesBySource = new Map<string, readonly Site[]>();
   const dispositions = new Map<string, Set<string>>();
   const fileOf = (key: string): string => model.sources[key] ?? key;
+  const authoring = new Set(model.authoring);
 
+  for (const key of authoring) {
+    if (model.sources[key] === undefined) fail(`UNKNOWN_SOURCE authoring: ${key}`);
+  }
   for (const [key, file] of Object.entries(model.sources)) {
     const text = inputs.pinnedFiles[file];
     if (text === undefined) {
@@ -390,16 +359,15 @@ export function buildCallShapeCensus(
     }
     texts.set(key, text);
     const sites = extractSites(text, registry);
-    const sourceIntents = model.intents.filter((intent) => intent.source === key);
-    const authoringOnly = sourceIntents.length > 0 && sourceIntents.every((intent) => intent.authoringOnly);
-    if (sites.length === 0 && !authoringOnly) fail(`EMPTY_SOURCE ${file}: the extractor located no call sites`);
+    if (authoring.has(key)) {
+      if (sites.some((site) => site.status !== 'harness')) fail(`AUTHORING_EXARCHOS_CALL ${key}: authoring must use only harness calls`);
+    } else if (sites.length === 0) {
+      fail(`EMPTY_SOURCE ${file}: the extractor located no call sites`);
+    }
+    for (const site of sites) {
+      if (roleOf(site.call) === 'runbook-fetch') fail(`RUNBOOK_FETCH ${file}:${site.line}: no skill fetches a runbook`);
+    }
     sitesBySource.set(key, sites);
-  }
-
-  const runbookViews = new Map<string, readonly RunbookStepView[]>();
-  for (const runbook of inputs.runbooks) {
-    if (runbookViews.has(runbook.id)) fail(`DUPLICATE_RUNBOOK ${runbook.id}`);
-    runbookViews.set(runbook.id, classifyRunbookSteps(runbook, registry));
   }
 
   const locate = (cite: Cite, context: string, code: string): Location => {
@@ -439,181 +407,82 @@ export function buildCallShapeCensus(
     return site;
   };
 
-  const compose = (outer: Multiplicity, inner: Multiplicity, context: string): Multiplicity => {
-    if (outer === 'once') return inner;
-    if (inner !== 'once') fail(`NESTED_LOOP ${context}: ${inner} inside ${outer} is not modelled`);
-    return outer;
-  };
-
-  const expand = (
-    step: Step,
-    outer: Multiplicity,
-    label: string,
-    stack: readonly string[],
-    fetches: Fetch[],
-  ): CallEntry[] => {
-    const per = compose(outer, step.per ?? 'once', label);
-    switch (step.kind) {
-      case 'site': {
-        const site = resolveSite(step.ref, label);
-        if (site === null) return [];
-        const source = fileOf(step.ref.source);
-        if (site.status !== 'registered' && site.status !== 'harness') {
-          fail(`UNREGISTERED_STEP ${label}: ${source}:${site.line} ${site.call} is ${site.status} and cannot be counted`);
-        }
-        const role = roleOf(site.call);
-        if (role === 'runbook-fetch' && site.runbookId !== null) {
-          fetches.push({ runbook: site.runbookId, at: { source, line: site.line } });
-        }
-        return [{ call: site.call, role, per, source, line: site.line, via: 'site' }];
+  const expand = (step: Step, label: string): CallEntry[] => {
+    const per = step.per ?? 'once';
+    if (step.kind === 'site') {
+      const site = resolveSite(step.ref, label);
+      if (site === null) return [];
+      const source = fileOf(step.ref.source);
+      if (site.status !== 'registered' && site.status !== 'harness') {
+        fail(`UNREGISTERED_STEP ${label}: ${source}:${site.line} ${site.call} is ${site.status} and cannot be counted`);
       }
-      case 'mention': {
-        const at = locate(step.cite, `${label} ${step.call}`, 'UNRESOLVED_CITE');
-        if (!step.call.startsWith('native:') && !registered.has(step.call)) {
-          fail(`UNREGISTERED_STEP ${label}: the mentioned call ${step.call} is not a registered action`);
-        }
-        return [{ call: step.call, role: roleOf(step.call), per, source: at.source, line: at.line, via: 'mention' }];
-      }
-      case 'runbook': {
-        const out: CallEntry[] = [];
-        const site = resolveSite(step.via, label);
-        if (site !== null) {
-          if (site.call !== 'exarchos_orchestrate.runbook' || site.runbookId !== step.id) {
-            fail(
-              `RUNBOOK_VIA_MISMATCH ${label}: ${fileOf(step.via.source)}:${site.line} fetches ${site.runbookId ?? 'no runbook'}, not ${step.id}`,
-            );
-          }
-          out.push({
-            call: site.call,
-            role: 'runbook-fetch',
-            per,
-            source: fileOf(step.via.source),
-            line: site.line,
-            via: 'site',
-          });
-        }
-        const views = runbookViews.get(step.id);
-        if (views === undefined) {
-          fail(`UNKNOWN_RUNBOOK ${label}: ${step.id}`);
-          return out;
-        }
-        const omit = new Set(step.omit ?? []);
-        for (const name of omit) {
-          if (!views.some((view) => view.call === name)) fail(`OMIT_NOT_IN_RUNBOOK ${label}: ${step.id} has no ${name} step`);
-        }
-        views.forEach((view, index) => {
-          if (view.surface === 'decision' || omit.has(view.call)) return;
-          if (view.status === 'unregistered') {
-            fail(`UNREGISTERED_STEP ${label}: runbook ${step.id} step ${index + 1} ${view.call} is not a registered action`);
-          }
-          out.push({
-            call: view.call,
-            role: view.surface === 'native' ? 'native' : roleOf(view.call),
-            per,
-            source: inputs.runbookSource,
-            line: null,
-            via: `runbook:${step.id}#${index + 1}`,
-          });
-        });
-        return out;
-      }
-      case 'intent': {
-        if (stack.includes(step.intent)) {
-          fail(`INTENT_CYCLE ${label}: ${[...stack, step.intent].join(' > ')}`);
-          return [];
-        }
-        const inner = model.intents.find((candidate) => candidate.id === step.intent);
-        if (inner === undefined) {
-          fail(`UNKNOWN_INTENT ${label}: ${step.intent}`);
-          return [];
-        }
-        return inner.normal
-          .flatMap((innerStep) => expand(innerStep, per, label, [...stack, step.intent], []))
-          .map((entry) => ({ ...entry, via: `intent:${step.intent}/${entry.via}` }));
-      }
+      return [{ call: site.call, role: roleOf(site.call), per, source, line: site.line, via: 'site' }];
     }
+    const at = locate(step.cite, `${label} ${step.call}`, 'UNRESOLVED_CITE');
+    if (!step.call.startsWith('native:') && !registered.has(step.call)) {
+      fail(`UNREGISTERED_STEP ${label}: the mentioned call ${step.call} is not a registered action`);
+    }
+    return [{ call: step.call, role: roleOf(step.call), per, source: at.source, line: at.line, via: 'mention' }];
   };
 
   const judgements: Judgement[] = [];
-  const judgeStep = (intent: string, pathName: string, step: Step): void => {
+  const judgeStep = (workflow: string, pathName: string, step: Step): void => {
     const per = step.per ?? 'once';
     if (step.why === undefined && step.flag === undefined && per === 'once') return;
-    let subject: string;
-    let at: Location;
-    switch (step.kind) {
-      case 'site':
-        subject = step.ref.call;
-        at = locate({ source: step.ref.source, needle: step.ref.at }, `${intent}:${pathName}`, 'UNRESOLVED_SITE_REF');
-        break;
-      case 'mention':
-        subject = step.call;
-        at = locate(step.cite, `${intent}:${pathName}`, 'UNRESOLVED_CITE');
-        break;
-      case 'runbook':
-        subject = `runbook:${step.id}`;
-        at = locate({ source: step.via.source, needle: step.via.at }, `${intent}:${pathName}`, 'UNRESOLVED_SITE_REF');
-        break;
-      case 'intent':
-        subject = `intent:${step.intent}`;
-        at = { source: `intent:${step.intent}`, line: null };
-        break;
-    }
+    const subject = step.kind === 'site' ? step.ref.call : step.call;
+    const at = step.kind === 'site'
+      ? locate({ source: step.ref.source, needle: step.ref.at }, `${workflow}:${pathName}`, 'UNRESOLVED_SITE_REF')
+      : locate(step.cite, `${workflow}:${pathName}`, 'UNRESOLVED_CITE');
     const decision = [step.why, per === 'once' ? undefined : `counted ${per}`]
       .filter((part): part is string => part !== undefined)
       .join('; ');
-    judgements.push({
-      intent,
-      path: pathName,
-      kind: step.kind,
-      subject,
-      decision,
-      source: at.source,
-      line: at.line,
-      flag: step.flag ?? null,
-    });
+    judgements.push({ workflow, path: pathName, kind: step.kind, subject, decision, source: at.source, line: at.line, flag: step.flag ?? null });
   };
 
-  const intents: IntentView[] = model.intents.map((intent) => {
-    if (model.sources[intent.source] === undefined) fail(`UNKNOWN_SOURCE ${intent.id}: ${intent.source}`);
-    const fetches: Fetch[] = [];
-    const normalCalls = intent.normal.flatMap((step) => expand(step, 'once', `${intent.id}:normal`, [intent.id], fetches));
+  const workflows: WorkflowView[] = model.workflows.map((workflow) => {
+    for (const skill of workflow.skills) {
+      if (model.sources[skill] === undefined) fail(`UNKNOWN_SOURCE ${workflow.id}: ${skill}`);
+    }
+    const normalParts = workflow.normal.map((step) => ({
+      track: step.track,
+      calls: expand(step, `${workflow.id}:normal${step.track === undefined ? '' : `:${step.track}`}`),
+    }));
+    const callsFor = (track?: string): CallEntry[] =>
+      normalParts.flatMap((part) => part.track === undefined || part.track === track ? part.calls : []);
+    const normalCalls = callsFor();
     const normalCounts = tallyPath(normalCalls);
-    if (intent.authoringOnly) {
-      const sourceSites = sitesBySource.get(intent.source) ?? [];
-      if (sourceSites.some((site) => site.status !== 'harness') || normalCalls.some((call) => call.role !== 'native')
-        || intent.exceptions.length > 0 || intent.conditional.length > 0) {
-        fail(`AUTHORING_EXARCHOS_CALL ${intent.id}: authoring must use only harness calls`);
-      }
-    } else if (intent.harnessOnly) {
-      if (normalCounts.exarchos.atUnit !== 0) {
-        fail(`HARNESS_ONLY_EXARCHOS_CALL ${intent.id}: a harness-only intent makes an Exarchos work call on its normal path`);
-      }
-    } else if (normalCounts.exarchos.atUnit === 0) {
+    const tracks = workflow.tracks === undefined ? undefined : Object.fromEntries(workflow.tracks.map((track) => {
+      const calls = callsFor(track);
+      return [track, { calls, counts: tallyPath(calls) }];
+    }));
+    if (normalCounts.exarchos.atUnit === 0) {
       fail(
-        `EMPTY_NORMAL_PATH ${intent.id}: no Exarchos work call resolved on the normal path, and a census that counts nothing cannot tell zero calls from a broken extractor`,
+        `EMPTY_NORMAL_PATH ${workflow.id}: no Exarchos work call resolved on the normal path, and a census that counts nothing cannot tell zero calls from a broken extractor`,
       );
     }
-    if (!intent.authoringOnly && !normalCalls.some((call) => call.via === 'site' || call.via.endsWith('/site'))) {
+    if (!normalCalls.some((call) => call.via === 'site')) {
       fail(
-        `NORMAL_PATH_UNLOCATED ${intent.id}: no call on the normal path was located in its source, so the count does not depend on the extractor reading it`,
+        `NORMAL_PATH_UNLOCATED ${workflow.id}: no call on the normal path was located in its source, so the count does not depend on the extractor reading it`,
       );
     }
 
-    const boundaryAt = locate(intent.boundary.cite, `${intent.id}:boundary`, 'UNRESOLVED_CITE');
+    const boundaryAt = locate(workflow.boundary.cite, `${workflow.id}:boundary`, 'UNRESOLVED_CITE');
     judgements.push({
-      intent: intent.id,
+      workflow: workflow.id,
       path: 'boundary',
       kind: 'boundary',
       subject: 'boundary',
-      decision: intent.boundary.label,
+      decision: workflow.boundary.label,
       source: boundaryAt.source,
       line: boundaryAt.line,
       flag: null,
     });
-    for (const step of intent.normal) judgeStep(intent.id, 'normal', step);
+    for (const step of workflow.normal) {
+      judgeStep(workflow.id, step.track === undefined ? 'normal' : `normal:${step.track}`, step);
+    }
 
-    const exceptions: ExceptionView[] = intent.exceptions.map((exception) => {
-      const label = `${intent.id}:exception:${exception.id}`;
+    const exceptions: ExceptionView[] = workflow.exceptions.map((exception) => {
+      const label = `${workflow.id}:exception:${exception.id}`;
       let base = normalCalls;
       if (exception.through !== null) {
         const through = exception.through;
@@ -624,7 +493,7 @@ export function buildCallShapeCensus(
           fail(`EXCEPTION_THROUGH_AMBIGUOUS ${label}: ${through} occurs ${occurrences} times on the normal path`);
         } else base = normalCalls.slice(0, cut + 1);
       }
-      const extraCalls = exception.extra.flatMap((step) => expand(step, 'once', label, [intent.id], []));
+      const extraCalls = exception.extra.flatMap((step) => expand(step, label));
       if (exception.through === null && extraCalls.length === 0 && !exception.reentersNormalPath) {
         fail(`VACUOUS_EXCEPTION ${label}: it runs the whole normal path and adds nothing, so it is not a different path`);
       }
@@ -634,7 +503,7 @@ export function buildCallShapeCensus(
           ? null
           : { max: exception.bound.max, ...locate(exception.bound.cite, `${label} bound`, 'UNRESOLVED_CITE') };
       judgements.push({
-        intent: intent.id,
+        workflow: workflow.id,
         path: `exception:${exception.id}`,
         kind: 'exception',
         subject: exception.label,
@@ -643,7 +512,7 @@ export function buildCallShapeCensus(
         line: trigger.line,
         flag: null,
       });
-      for (const step of exception.extra) judgeStep(intent.id, `exception:${exception.id}`, step);
+      for (const step of exception.extra) judgeStep(workflow.id, `exception:${exception.id}`, step);
       return {
         id: exception.id,
         label: exception.label,
@@ -656,20 +525,18 @@ export function buildCallShapeCensus(
       };
     });
 
-    const conditional = intent.conditional.flatMap((step) =>
-      expand(step, 'once', `${intent.id}:conditional`, [intent.id], []),
-    );
-    for (const step of intent.conditional) judgeStep(intent.id, 'conditional', step);
+    const conditional = workflow.conditional.flatMap((step) => expand(step, `${workflow.id}:conditional`));
+    for (const step of workflow.conditional) judgeStep(workflow.id, 'conditional', step);
 
-    const excluded: ExclusionView[] = intent.excluded.flatMap((exclusion) => {
-      const site = resolveSite(exclusion.ref, `${intent.id}:excluded:${exclusion.kind}`);
+    const excluded: ExclusionView[] = workflow.excluded.flatMap((exclusion) => {
+      const site = resolveSite(exclusion.ref, `${workflow.id}:excluded:${exclusion.kind}`);
       if (site === null) return [];
       const source = fileOf(exclusion.ref.source);
       if (exclusion.kind === 'stale-unregistered' && site.status === 'registered') {
-        fail(`STALE_EXCLUSION_IS_REGISTERED ${intent.id}: ${source}:${site.line} ${site.call} is registered`);
+        fail(`STALE_EXCLUSION_IS_REGISTERED ${workflow.id}: ${source}:${site.line} ${site.call} is registered`);
       }
       judgements.push({
-        intent: intent.id,
+        workflow: workflow.id,
         path: 'excluded',
         kind: exclusion.kind,
         subject: site.call,
@@ -681,36 +548,15 @@ export function buildCallShapeCensus(
       return [{ call: site.call, kind: exclusion.kind, why: exclusion.why, source, line: site.line }];
     });
 
-    const runbookDivergence: DivergenceView[] = fetches.flatMap((fetch) => {
-      const views = runbookViews.get(fetch.runbook);
-      if (views === undefined) {
-        fail(`UNKNOWN_RUNBOOK ${intent.id}: the prose fetches ${fetch.runbook}`);
-        return [];
-      }
-      if (!views.some((view) => view.surface === 'exarchos')) return [];
-      const runbookCalls = new Set(views.filter((view) => view.surface !== 'decision').map((view) => view.call));
-      const proseCalls = new Set(
-        normalCalls.filter((call) => call.role === 'work' || call.role === 'native').map((call) => call.call),
-      );
-      return [
-        {
-          runbook: fetch.runbook,
-          fetchedAt: fetch.at,
-          onlyInRunbook: [...runbookCalls].filter((call) => !proseCalls.has(call)).sort(),
-          onlyInProse: [...proseCalls].filter((call) => !runbookCalls.has(call)).sort(),
-        },
-      ];
-    });
-
     return {
-      id: intent.id,
-      source: fileOf(intent.source),
-      boundary: { label: intent.boundary.label, ...boundaryAt },
+      id: workflow.id,
+      skills: workflow.skills.map(fileOf),
+      boundary: { label: workflow.boundary.label, ...boundaryAt },
       normal: { calls: normalCalls, counts: normalCounts },
+      ...(tracks === undefined ? {} : { tracks }),
       exceptions,
       conditional,
       excluded,
-      runbookDivergence,
     };
   });
 
@@ -719,43 +565,28 @@ export function buildCallShapeCensus(
     sites[fileOf(key)] = list.map((site, index) => {
       const labels = [...(dispositions.get(`${key}#${index}`) ?? [])].sort();
       if (labels.length === 0) {
-        fail(
-          `UNDISPOSITIONED_SITE ${fileOf(key)}:${site.line} ${site.call} is on no path and excluded by no judgement`,
-        );
+        fail(`UNDISPOSITIONED_SITE ${fileOf(key)}:${site.line} ${site.call} is on no path and excluded by no judgement`);
       }
-      return { ...site, dispositions: labels };
+      return { line: site.line, endLine: site.endLine, call: site.call, pattern: site.pattern, status: site.status, dispositions: labels };
     });
   }
 
-  const runbooks = inputs.runbooks.map((runbook) => {
-    const steps = runbookViews.get(runbook.id) ?? [];
-    return {
-      id: runbook.id,
-      phase: runbook.phase,
-      steps,
-      counts: {
-        exarchos: steps.filter((step) => step.surface === 'exarchos').length,
-        native: steps.filter((step) => step.surface === 'native').length,
-        decision: steps.filter((step) => step.surface === 'decision').length,
-      },
-    };
-  });
-
-  const summary: SummaryRow[] = intents.map((intent) => ({
-    intent: intent.id,
-    endsAt: intent.boundary.label,
-    normalExarchos: intent.normal.counts.exarchos.formula,
-    normalExarchosAtUnit: intent.normal.counts.exarchos.atUnit,
-    exceptions: intent.exceptions.map((exception) => ({
+  const summary: SummaryRow[] = workflows.map((workflow) => ({
+    workflow: workflow.id,
+    endsAt: workflow.boundary.label,
+    normalExarchos: workflow.normal.counts.exarchos.formula,
+    normalExarchosAtUnit: workflow.normal.counts.exarchos.atUnit,
+    exceptions: workflow.exceptions.map((exception) => ({
       id: exception.id,
       exarchos: exception.counts.exarchos.formula,
       atUnit: exception.counts.exarchos.atUnit,
     })),
-    describe: intent.normal.counts.describe.formula,
-    runbookFetch: intent.normal.counts.runbookFetch.formula,
-    conditionalDiscovery: intent.conditional.filter((call) => call.role === 'describe' || call.role === 'runbook-fetch')
-      .length,
-    native: intent.normal.counts.native.formula,
+    describe: workflow.normal.counts.describe.formula,
+    conditionalReads: workflow.conditional.filter((call) => call.role !== 'native').length,
+    native: workflow.normal.counts.native.formula,
+    ...(workflow.tracks === undefined ? {} : {
+      trackNative: Object.fromEntries(Object.entries(workflow.tracks).map(([track, path]) => [track, path.counts.native.formula])),
+    }),
   }));
 
   const census: CallShapeCensus = {
@@ -781,47 +612,23 @@ export function buildCallShapeCensus(
         actionIdRegistryDigest: inputs.actionIdRegistryDigest,
       },
     },
-    intents,
-    runbooks,
+    workflows,
     sites,
     judgements,
     findings: {
       unregisteredSites: Object.entries(sites).flatMap(([source, list]) =>
         list
           .filter((site) => site.status !== 'registered' && site.status !== 'harness')
-          .map((site) => ({
-            source,
-            line: site.line,
-            call: site.call,
-            status: site.status,
-            dispositions: site.dispositions,
-          })),
-      ),
-      unregisteredRunbookSteps: runbooks.flatMap((runbook) =>
-        runbook.steps.flatMap((step, index) =>
-          step.status === 'unregistered' ? [{ runbook: runbook.id, step: index + 1, call: step.call }] : [],
-        ),
-      ),
-      runbookDivergence: intents.flatMap((intent) =>
-        intent.runbookDivergence.map((divergence) => ({ intent: intent.id, ...divergence })),
+          .map((site) => ({ source, line: site.line, call: site.call, status: site.status, dispositions: site.dispositions })),
       ),
       flagged: judgements.flatMap((judgement) =>
         judgement.flag === null
           ? []
-          : [
-              {
-                intent: judgement.intent,
-                subject: judgement.subject,
-                flag: judgement.flag,
-                source: judgement.source,
-                line: judgement.line,
-              },
-            ],
+          : [{ workflow: judgement.workflow, subject: judgement.subject, flag: judgement.flag, source: judgement.source, line: judgement.line }],
       ),
     },
     scope: {
-      counted:
-        'Exarchos MCP calls and harness calls spelled out in each SKILL.md body, plus the steps of the runbooks those bodies say to execute.',
+      counted: 'Exarchos calls and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.',
       lowerBound:
         'The references/ files a SKILL.md names are not read. A call whose only recipe lives there is not counted, so every path here is a lower bound on what the full skill tree prescribes.',
       unreadReferences: Object.entries(model.sources).map(([key, file]) => ({
@@ -863,33 +670,48 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
     '',
     `> ${census.caveat}`,
     '',
-    'Counts read `fixed + k*tasks + m*prs`. The N=1 columns set every loop variable to 1. Describe and runbook fetches are Exarchos MCP calls, counted apart from the work calls. Harness calls are not Exarchos calls and are in no Exarchos total. Conditional discovery counts describe or runbook calls prescribed only as a fallback or reference.',
+    'One row for each workflow. Counts read `fixed + k*tasks + m*prs + p*pages`. The N=1 columns set every loop variable to 1. Describe calls are Exarchos calls, counted apart from the work calls. Harness calls are not Exarchos calls and are in no Exarchos total. Conditional reads count the Exarchos calls prescribed only under a condition, such as a recovery read.',
     '',
-    '| Intent | Ends at | Exarchos, normal | N=1 | Exception paths, Exarchos (N=1) | Describe | Runbook fetch | Conditional discovery | Harness |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Workflow | Ends at | Exarchos, normal | N=1 | Exception paths, Exarchos (N=1) | Describe | Conditional reads | Harness |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const row of census.summary) {
     const exceptions =
       row.exceptions.length === 0
         ? 'none'
         : row.exceptions.map((exception) => `${exception.id}: ${exception.exarchos} (${exception.atUnit})`).join('<br>');
+    const native = row.trackNative === undefined ? row.native
+      : Object.entries(row.trackNative).map(([track, count]) => `${track}: ${count}`).join('<br>');
     out.push(
-      `| ${row.intent} | ${row.endsAt} | ${row.normalExarchos} | ${row.normalExarchosAtUnit} | ${exceptions} | ${row.describe} | ${row.runbookFetch} | ${row.conditionalDiscovery} | ${row.native} |`,
+      `| ${row.workflow} | ${row.endsAt} | ${row.normalExarchos} | ${row.normalExarchosAtUnit} | ${exceptions} | ${row.describe} | ${row.conditionalReads} | ${native} |`,
     );
   }
 
-  for (const intent of census.intents) {
-    out.push('', `## ${intent.id}`, '', `Ends at: ${intent.boundary.label} (\`${where(intent.boundary)}\`)`, '');
-    intent.normal.calls.forEach((call, index) => {
+  for (const workflow of census.workflows) {
+    out.push(
+      '',
+      `## ${workflow.id}`,
+      '',
+      `Skills: ${workflow.skills.map((skill) => `\`${skill}\``).join(', ')}`,
+      '',
+      `Ends at: ${workflow.boundary.label} (\`${where(workflow.boundary)}\`)`,
+      '',
+    );
+    workflow.normal.calls.forEach((call, index) => {
       const per = call.per === 'once' ? '' : `, ${call.per}`;
       const via = call.via === 'site' ? '' : `, via ${call.via}`;
       out.push(`${index + 1}. \`${call.call}\` (${call.role}${per}${via}) \`${where(call)}\``);
     });
-    for (const exception of intent.exceptions) {
+    const outside = workflow.excluded.filter((entry) =>
+      entry.kind === 'beyond-boundary' && roleOf(entry.call) !== 'native');
+    if (outside.length > 0) {
+      out.push('', 'Exarchos calls outside the completed workflow budget:');
+      for (const entry of outside) out.push(`- \`${entry.call}\` at \`${where(entry)}\` — ${entry.why}`);
+    }
+    for (const exception of workflow.exceptions) {
       const runs =
         exception.through === null ? 'the whole normal path' : `the normal path through \`${exception.through}\``;
       const again = exception.reentersNormalPath ? ', then the whole normal path again' : '';
-      const bound = exception.bound === null ? '' : `, at most ${exception.bound.max} times (\`${where(exception.bound)}\`)`;
       const extra =
         exception.extraCalls.length === 0
           ? 'no named call'
@@ -899,9 +721,14 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
         '',
         `Exception \`${exception.id}\`: ${exception.label} (\`${where(exception.trigger)}\`)`,
         '',
-        `- Runs ${runs}, adds ${extra}${again}${bound}.`,
-        `- Exarchos ${counts.exarchos.formula}; describe ${counts.describe.formula}; runbook fetch ${counts.runbookFetch.formula}; harness ${counts.native.formula}.`,
+        `- Runs ${runs}, adds ${extra}${again}.`,
+        `- ${exception.bound === null ? '' : 'Through the first correction round: '}Exarchos ${counts.exarchos.formula}, describe ${counts.describe.formula}, harness ${counts.native.formula}.`,
       );
+      if (exception.bound !== null) {
+        const repeat = tallyPath(exception.extraCalls);
+        out.push(`- Each additional round adds Exarchos ${repeat.exarchos.formula}, describe ${repeat.describe.formula}, harness ${repeat.native.formula}.`);
+        out.push(`- At most ${exception.bound.max} correction rounds (\`${where(exception.bound)}\`).`);
+      }
     }
   }
 
@@ -911,16 +738,8 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
   for (const site of findings.unregisteredSites) {
     out.push(`- Unregistered: \`${site.call}\` (${site.status}) at \`${where(site)}\`, ${site.dispositions.join(', ')}.`);
   }
-  for (const step of findings.unregisteredRunbookSteps) {
-    out.push(`- Unregistered runbook step: \`${step.call}\` in ${step.runbook} step ${step.step}.`);
-  }
-  for (const divergence of findings.runbookDivergence) {
-    out.push(
-      `- ${divergence.intent} fetches runbook ${divergence.runbook} at \`${where(divergence.fetchedAt)}\` but spells a different path. Only in the runbook: ${divergence.onlyInRunbook.map((call) => `\`${call}\``).join(', ') || 'nothing'}. Only in the prose: ${divergence.onlyInProse.map((call) => `\`${call}\``).join(', ') || 'nothing'}.`,
-    );
-  }
   for (const flagged of findings.flagged) {
-    out.push(`- ${flagged.intent}, \`${flagged.subject}\` at \`${where(flagged)}\`: ${flagged.flag}`);
+    out.push(`- ${flagged.workflow}, \`${flagged.subject}\` at \`${where(flagged)}\`: ${flagged.flag}`);
   }
 
   out.push('', '## Scope', '', `- ${census.scope.counted}`, `- ${census.scope.lowerBound}`);

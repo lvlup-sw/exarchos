@@ -56,26 +56,9 @@ How will you know the refactor is complete?
 ### Docs to Update (Required)
 List documentation files that need updating after refactor.
 
-## State Update
+## Where the brief lives
 
-**Save brief, then advance:**
-
-```
-action: "update", featureId: "refactor-<slug>", updates: {
-  "brief": {
-    "problem": "<problem statement>",
-    "goals": ["<goal 1>", "<goal 2>"],
-    "approach": "<approach description>",
-    "affectedAreas": ["<area 1>", "<area 2>"],
-    "outOfScope": ["<exclusion 1>", "<exclusion 2>"],
-    "successCriteria": ["<criterion 1>", "<criterion 2>"],
-    "docsToUpdate": ["<doc 1>", "<doc 2>"]
-  }
-}
-action: "transition", featureId: "refactor-<slug>", target: "<polish-implement|overhaul-plan>"
-```
-
-The target follows `track`: `polish` goes to `polish-implement`, and `overhaul` goes to `overhaul-plan`.
+The brief is the Design & Rationale section of the design record (`docs/specs/YYYY-MM-DD-refactor-<slug>.md`). Its typed plan holds the tasks and the workflow block with the track. The approval of the whole file is the term of the first `exarchos prepare`. No Exarchos call saves the brief.
 
 ## Polish vs Overhaul Brief Depth
 

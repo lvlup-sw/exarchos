@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-11-26",
-  "trackedFiles": 3387,
-  "scannedFiles": 3265,
+  "capturedAt": "2026-11-28",
+  "trackedFiles": 3339,
+  "scannedFiles": 3218,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -12,29 +12,29 @@
     "docs/designs": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 34,
+      "externalReferrers": 29,
       "referrersByKind": {
         "code": 20,
         "config": 0,
         "snapshot": 1,
-        "markdownLive": 11,
+        "markdownLive": 6,
         "markdownArchival": 1,
         "other": 1
       },
-      "liveReferrers": 33,
+      "liveReferrers": 28,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
         "content/design/skills/discover/SKILL.md",
         "content/design/skills/plan/references/plan-document-template.md",
-        "content/governance/skills/invariants/SKILL.md",
-        "content/remediation/skills/dogfood/SKILL.md",
         "docs/README.md",
         "rendered/skills/standard/discover/SKILL.md",
-        "rendered/skills/standard/dogfood/SKILL.md",
-        "rendered/skills/standard/invariants/SKILL.md",
         "src/config/artifacts.ts",
-        "src/workflow/playbooks.ts"
+        "src/workflow/playbooks.ts",
+        "tests/architecture/artifact-dir-literals.test.ts",
+        "tests/migration/__snapshots__/snapshots.test.ts.snap",
+        "tests/scripts/lib/comment-classifier.test.ts",
+        "tests/scripts/validate-no-legacy.test.sh"
       ],
       "sampleLiveCodeReferrers": [
         "src/config/artifacts.ts",
@@ -50,29 +50,29 @@
     "docs/plans": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 27,
+      "externalReferrers": 19,
       "referrersByKind": {
         "code": 14,
         "config": 1,
         "snapshot": 0,
-        "markdownLive": 12,
+        "markdownLive": 4,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 27,
+      "liveReferrers": 19,
       "sampleReferrers": [
         ".claude-plugin/packaging-policy.json",
-        "content/delivery/skills/delegate/references/worked-example.md",
         "content/design/skills/plan/references/plan-document-template.md",
-        "content/remediation/skills/refactor/references/phases/overhaul-plan.md",
-        "rendered/skills/claude/delegate/references/worked-example.md",
-        "rendered/skills/codex/delegate/references/worked-example.md",
-        "rendered/skills/copilot/delegate/references/worked-example.md",
-        "rendered/skills/cursor/delegate/references/worked-example.md",
-        "rendered/skills/generic/delegate/references/worked-example.md",
-        "rendered/skills/opencode/delegate/references/worked-example.md",
         "src/architecture/vocabulary-lint.ts",
-        "src/config/vendor/package-manager-detector/README.md"
+        "src/config/vendor/package-manager-detector/README.md",
+        "src/verbs/fixtures/plans/agency-csl-auto-pr.md",
+        "src/workflow/playbooks.ts",
+        "tests/unit/architecture/doc-scanners-specs.test.ts",
+        "tests/unit/architecture/vocabulary-lint.test.ts",
+        "tests/unit/config/artifacts.test.ts",
+        "tests/unit/projections/rehydration/reducer.test.ts",
+        "tests/unit/projections/rehydration/schema.test.ts",
+        "tests/unit/projections/views/delegation-readiness-view.test.ts"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
@@ -143,19 +143,18 @@
     "docs/adrs": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 4,
+      "externalReferrers": 3,
       "referrersByKind": {
         "code": 0,
         "config": 1,
         "snapshot": 0,
-        "markdownLive": 3,
+        "markdownLive": 2,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 4,
+      "liveReferrers": 3,
       "sampleReferrers": [
         ".claude-plugin/packaging-policy.json",
-        "content/remediation/skills/refactor/references/phases/update-docs.md",
         "content/synthesis/skills/synthesize/references/pr-descriptions.md",
         "rendered/skills/standard/synthesize/references/pr-descriptions.md"
       ],
@@ -164,16 +163,16 @@
     "docs/rca": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 30,
+      "externalReferrers": 24,
       "referrersByKind": {
-        "code": 6,
+        "code": 4,
         "config": 4,
         "snapshot": 1,
-        "markdownLive": 16,
+        "markdownLive": 12,
         "markdownArchival": 0,
         "other": 3
       },
-      "liveReferrers": 30,
+      "liveReferrers": 24,
       "sampleReferrers": [
         ".claude/scripts/workflow-state.sh",
         ".github/workflows/benchmark-gate.yml",
@@ -181,18 +180,16 @@
         ".github/workflows/eval-gate.yml",
         ".github/workflows/release.yml",
         "CLAUDE.md",
-        "content/continuity/skills/checkpoint/SKILL.md",
-        "content/continuity/skills/rehydrate/SKILL.md",
+        "content/design/skills/plan/references/spec-template.md",
         "content/remediation/skills/debug/SKILL.md",
+        "content/remediation/skills/debug/references/investigation-checklist.md",
         "content/remediation/skills/debug/references/rca-template.md",
-        "content/remediation/skills/debug/references/state-schema.md",
-        "content/remediation/skills/debug/references/thorough-track.md"
+        "content/remediation/skills/debug/references/thorough-track.md",
+        "rendered/skills/standard/debug/SKILL.md"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
         "tests/unit/event-store/single-composition-root.test.ts",
-        "tests/unit/install/commands-checkpoint-validation.test.ts",
-        "tests/unit/install/commands-rehydrate-validation.test.ts",
         "tests/unit/workflow/guards.artifact.test.ts",
         "tools/audit/gates/check-event-store-composition-root.mjs"
       ]
@@ -200,21 +197,19 @@
     "docs/guides": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 16,
+      "externalReferrers": 14,
       "referrersByKind": {
         "code": 8,
         "config": 1,
         "snapshot": 0,
-        "markdownLive": 7,
+        "markdownLive": 5,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 16,
+      "liveReferrers": 14,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         ".github/workflows/ci.yml",
-        "content/continuity/commands/tag.md",
-        "rendered/commands/tag.md",
         "src/verbs/init/seed-exarchos-config.ts",
         "src/verbs/invariants/scaffold.ts",
         "tests/evals/Building_resilient_prompts_using_an_evaluation_flywheel.md",
@@ -222,7 +217,9 @@
         "tests/evals/receipt_inspection.md",
         "tests/scripts/ci-topology.test.ts",
         "tests/unit/architecture/invariants-loader.test.ts",
-        "tests/unit/architecture/vocabulary-lint.test.ts"
+        "tests/unit/architecture/vocabulary-lint.test.ts",
+        "tests/unit/verbs/invariants/exarchos-yml-writer.test.ts",
+        "tools/audit/gates/check-measured-premises.mjs"
       ],
       "sampleLiveCodeReferrers": [
         "src/verbs/init/seed-exarchos-config.ts",
@@ -439,22 +436,18 @@
     "docs/schemas": {
       "disposition": "re-home",
       "ownFiles": 0,
-      "externalReferrers": 6,
+      "externalReferrers": 2,
       "referrersByKind": {
         "code": 0,
         "config": 1,
-        "snapshot": 1,
-        "markdownLive": 4,
+        "snapshot": 0,
+        "markdownLive": 1,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 6,
+      "liveReferrers": 2,
       "sampleReferrers": [
         "CHANGELOG.md",
-        "content/continuity/skills/checkpoint/SKILL.md",
-        "rendered/skills/standard/checkpoint/SKILL.md",
-        "tests/migration/__fixtures__/batch-baselines/checkpoint.md",
-        "tests/migration/__snapshots__/snapshots.test.ts.snap",
         "tools/audit/test-inventory-baseline.json"
       ],
       "sampleLiveCodeReferrers": []
@@ -481,16 +474,16 @@
     "docs/architecture": {
       "disposition": "re-home",
       "ownFiles": 0,
-      "externalReferrers": 28,
+      "externalReferrers": 57,
       "referrersByKind": {
         "code": 19,
         "config": 6,
-        "snapshot": 0,
-        "markdownLive": 3,
+        "snapshot": 1,
+        "markdownLive": 31,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 28,
+      "liveReferrers": 57,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
@@ -500,10 +493,10 @@
         "content/harness/runtimes/cursor.yaml",
         "content/harness/runtimes/generic.yaml",
         "content/harness/runtimes/opencode.yaml",
-        "content/remediation/skills/refactor/references/phases/update-docs.md",
-        "src/architecture/invariant-schema.ts",
-        "src/verbs/invariants/scaffold.ts",
-        "tests/scripts/docs-check.test.ts"
+        "content/remediation/skills/refactor/SKILL.md",
+        "content/remediation/skills/refactor/references/doc-update-checklist.md",
+        "content/remediation/skills/refactor/references/overhaul-track.md",
+        "content/remediation/skills/refactor/references/polish-track.md"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/invariant-schema.ts",

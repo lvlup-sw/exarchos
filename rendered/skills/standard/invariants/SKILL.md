@@ -1,9 +1,9 @@
 ---
 name: invariants
-description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). Drives the invariants_scaffold, invariants_add and invariants_amend orchestrate verbs — the agent supplies judgment and natural-language elicitation; the verbs own schema validation, file writing, and event emission. Correcting an existing entry is invariants_amend (id-targeted, field-scoped), never a re-run of invariants_add. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state, running a review, or hand-writing YAML (the verbs write it — never emit catalog YAML yourself)."
+description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs exarchos doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
 metadata:
   author: exarchos
-  version: 1.0.0
+  version: 2.0.0
   mcp-server: exarchos
   category: authoring
 ---
@@ -12,113 +12,62 @@ metadata:
 
 ## Overview
 
-This skill turns an architectural rule in the author's head into a **registered,
-enforced catalog entry**. It is the on-ramp described in
-`docs/designs/archive/2026-05-25-invariants-authoring-wizard.md` — an LLM-driven
-authoring conversation, **not** a stdin question loop.
+This skill turns an architectural rule in the head of the author into a **registered, enforced catalog entry**. It is an authoring conversation, not a question loop.
 
-The division of labor is strict and load-bearing:
+A catalog is a local file: a Markdown file whose YAML front matter holds `schema-version: 3` and an `invariants:` list. The agent writes the entry into that file, and then validates it:
 
-- **The agent (you) supplies judgment + natural-language elicitation.** You
-  interview the author, draft prose, propose globs, and shape the entry.
-- **The verbs own validation + writing.** Every *mutation* goes through a
-  deterministic, schema-validated orchestrate action — `invariants_scaffold`,
-  `invariants_add`, and `invariants_amend`. **You never hand-write, append, or
-  edit catalog YAML yourself.** The verb renders it; you confirm it.
+```bash
+exarchos doctor
+```
 
-This shape is the only one consistent with the agent-first philosophy: inputs
-are constrained at the schema level (INV-5a), mutating verbs default to
-dry-run (INV-5c), and authoring is event-sourced (INV-1).
+The `invariants-catalog` check of doctor parses and merges every registered catalog. A malformed entry, a wrong field, a reused reserved id or an unreadable catalog gives a Warning that names the cause. The next `exarchos prepare` binds the catalog into the capsule, and the critic review audits the diff against it.
+
+The division of labor:
+
+- **The agent (you)** interviews the author, drafts the prose, proposes the globs and shapes the entry.
+- **doctor** is the validator. Never declare an entry valid on your own authority. An entry is done when doctor reports `invariants-catalog` as Pass.
 
 ## When to Use
 
-- The author wants a new architectural rule enforced on their own SDLC path
-  (surfaced at ideate, turned into acceptance criteria at planning, audited at
-  review by the `check_invariant_conformance` gate).
+- The author wants a new architectural rule enforced on their own SDLC path. The rule surfaces at ideate, becomes acceptance criteria at planning, and is audited at review.
 - An author says "add an invariant", "enforce that X", "make this a rule".
-- An author wants to **correct** an already-committed entry — a wrong summary, a
-  stale glob, a weak `audit-prompt`. That is `invariants_amend`, and it is the
-  only sanctioned way to change a shipped entry (see step 7).
+- An author wants to **correct** an entry that is already committed: a wrong summary, a stale glob, a weak `audit-prompt` (step 7).
 
 ## When NOT to Use
 
-- The author wants to *hand-write* YAML — point them at the verbs instead; the
-  skill exists so they don't have to.
-- The rule is a one-off lint, not an architectural invariant → a project linter
-  is the right home.
-- You are mid-workflow editing state, running a review, or planning — those are
-  other skills. This skill only authors catalog entries.
-
-## The verbs (what you drive — never bypass)
-
-| Action (MCP) | CLI facade | What it does |
-|---|---|---|
-| `invariants_scaffold` | `exarchos invariants scaffold` | Create a starter catalog file for a tier; idempotently register it in `.exarchos.yml`. Never overwrites an existing file. |
-| `invariants_add` | `exarchos invariants add` | Validate ONE **new** entry against the v3 schema (including the `.strict()` enforcement DSL — INV-4), then append it. **`dryRun` defaults to true**: returns the rendered entry + file diff, writes nothing. Append-only: a colliding `id` is rejected. |
-| `invariants_amend` | `exarchos invariants amend` | Correct ONE **existing** entry in place. `id` names the target (identity is not patchable); `patch` names the top-level fields to replace, and anything it omits survives verbatim. The merged entry is re-validated in full. **`dryRun` defaults to true**: returns the amended entry + a before/after diff, writes nothing. |
-| `doctor` | `exarchos doctor` | Reuse the existing `invariants-catalog` check — the validator. No new validate verb. |
-| `invariants_effective` | `exarchos view invariants_effective` | The merged, projected catalog the gate will enforce. Post-write confirmation. |
-
-The agent **never** declares an entry valid on its own authority — the verb is
-the validator. `invariants_add` returns the INV-5b carrier shape: success
-carries `next_actions` (`["doctor", "view invariants_effective"]`); validation
-errors carry `validTargets` / `expectedShape` / `suggestedFix` sourced from the
-Zod error, so you can self-correct and re-run rather than re-guess.
+- The rule is a one-off lint, not an architectural invariant. A project linter is the right home.
+- You are editing workflow state, running a review or planning. Those are other skills.
 
 ## The interview (6 steps)
 
-Walk the author through these in order. Elicit in prose, never make them think
-in YAML field names.
+Walk the author through these steps in order. Elicit in prose. Do not make the author think in YAML field names.
 
-### 1. Elicit — the rule → `summary`
+### 1. Elicit: the rule becomes `summary`
 
-Ask the author to state the rule in one sentence. Distill it into a precise
-`summary`. Probe for the *failure* it prevents ("what goes wrong if this is
-violated?") — that sharpens both the summary and the later enforcement.
+Ask the author to state the rule in one sentence. Distill it into a precise `summary`. Ask about the *failure* that it prevents ("what goes wrong if this is violated?"). The answer sharpens the summary and the enforcement.
 
-### 2. Locate — `dimension`, `applies-to`, affinities
+### 2. Locate: `dimension`, `applies-to`, affinities
 
-- `dimension`: a free-text grouping (e.g. `audit-completeness`, `error-handling`).
-- `applies-to`: the glob(s) the rule governs — ask the author to name the paths
-  (`src/handlers/**`, `**/*.ts`). These are **author-named globs**, never
-  framework-inferred (INV-6: the surface is workload-neutral).
-- `phase-affinity`: phases where it bites (`ideate | plan | delegate | review |
-  synthesize`). Absent ⇒ all phases.
-- `workflow-affinity`: workflow types (`feature | debug | refactor | discovery |
-  oneshot`). Absent ⇒ all.
+- `dimension`: a free-text grouping (for example `audit-completeness`, `error-handling`).
+- `axis` is `substrate` for runtime behavior or `authoring` for authoring artifacts.
+- `references` lists relevant paths or URLs. Use `[]` when the author has no references.
+- `applies-to`: the globs that the rule governs. Ask the author to name the paths (`src/handlers/**`, `**/*.ts`). These are **author-named globs**, never inferred from the framework (INV-6: the surface is workload-neutral).
+- `phase-affinity`: the phases where it applies (`ideate | plan | delegate | review | synthesize`). Absent means all phases.
+- `workflow-affinity`: the workflow types (`feature | debug | refactor | discovery | oneshot`). Absent means all.
 
-### 3. Weight — `severity`, `integrity-class`, and the `tier` you author into
+### 3. Weight: `severity`, `integrity-class`, and the catalog
 
+- `cost-of-load` is `always-load`, `reference-only`, or `archivable`. Ask when the rule should be loaded.
 - `severity.default`: `blocking` or `advisory`.
-- `severity.by-workflow` (optional): downgrade for cheap workflows
-  (e.g. `oneshot: advisory`).
-- `integrity-class` (entry field; enum `substrate | sdlc | authoring | user`):
-  the entry's **override authority**, not its namespace. For a consumer-authored
-  rule this is `user`. (`substrate`/`sdlc` are exarchos's own classes — you do
-  not author those.)
-- **`tier` (the verb arg) picks the catalog _namespace_, and the choice is
-  *exarchos-substrate vs project-authored*, NOT "which developers".** This is the
-  one that bites — get it wrong and you silently collide with exarchos's own ids:
-  - **`tier: user` → `U-N` ids — your project's own invariants. The default for
-    _everyone_ consuming exarchos.** If you are authoring a rule for your own
-    repo, this is always the answer (even if your project happens to name its
-    rules `INV-N` internally — they map to `U-N` here).
-  - **`tier: dev` → `INV-N` ids — exarchos's _own_ reserved substrate catalog.**
-    Exarchos ships its own `INV-1..6` inside the tool, and they merge into every
-    `invariants_effective` projection. Authoring into `dev` from a consumer repo
-    **collides your `INV-N` with exarchos's own** — a silent namespace clash the
-    `doctor` check can't catch (it only flags `INV-*` in a *user* catalog). Use
-    `dev` **only when working inside the exarchos repo itself**. The verbs
-    enforce this: `invariants_scaffold` / `invariants_add` reject `tier: dev`
-    outside the exarchos repo (heuristic: `package.json` name ≠
-    `@lvlup-sw/exarchos`) with a `RESERVED_TIER` error that redirects to `user`;
-    a genuine exarchos fork opts in with `allowReservedTier: true`.
+- `severity.by-workflow` (optional): a lower severity for cheap workflows (for example `oneshot: advisory`).
+- `integrity-class` (enum `substrate | sdlc | authoring | user`): the override authority of the entry, not its namespace. For a rule of the consumer project, this is `user`. `substrate` and `sdlc` are the classes of Exarchos itself.
+- **The catalog and its id namespace.** The choice is *Exarchos substrate or project rule*:
+  - **A user catalog, with `U-N` ids, holds the rules of your project.** It is the default for everyone who consumes Exarchos. Register it as `{ path: <file>, tier: user }`.
+  - **The dev catalog, with `INV-N` ids, is the reserved substrate catalog of Exarchos.** Use it **only inside the Exarchos repository**. An `INV-N` id in a consumer catalog collides with the ids that Exarchos ships, and doctor reports an `INV-*` id in a user catalog.
 
-### 4. Enforce — DEFAULT `mode: audit`, `mode: check` is opt-in
+### 4. Enforce: `mode: audit` by default, `mode: check` as an opt-in
 
-**Default to `mode: audit`.** You draft the `audit-prompt` from the elicited
-rule — a question the review subagent answers against the diff. Audit mode is
-pure judgment and always portable:
+**Use `mode: audit` by default.** Draft the `audit-prompt` from the elicited rule: a question that the reviewer answers against the diff. Audit mode is judgment, and it is always portable:
 
 ```yaml
 enforcement:
@@ -128,158 +77,71 @@ enforcement:
     Cite the offending file + line.
 ```
 
-Offer `mode: check` only as an **advanced opt-in** when the rule is mechanically
-checkable. If the author opts in, propose a declarative combinator tree over
-grep/structural/heuristic leaves and **validate it live via `invariants_add`
-with `dryRun: true`** before showing it. See `@references/check-mode.md` for the
-combinator vocabulary and the opt-in flow. The enforcement DSL is `.strict()`
-and declarative-only: there is no `script` / `exec` / `code` escape hatch
-(INV-4), so you cannot emit an executable check even if asked.
+Offer `mode: check` only as an **advanced opt-in** when the rule is mechanically checkable. Propose a declarative combinator tree over grep, structural or heuristic leaves, and show it for confirmation. Validate the registered catalog with doctor after writing the approved entry. See `@references/check-mode.md` for the vocabulary and the opt-in flow. The enforcement DSL is strict and declarative: there is no `script`, `exec` or `code` field (INV-4), so you cannot write an executable check even if asked.
 
-### 5. Number — auto-id in the target namespace
+### 5. Number: the next free id
 
-Do **not** pick an id. `invariants_add` auto-assigns the next free id in the
-target catalog's namespace (`U-N` for user, `INV-N` for dev). Mention the id the
-verb assigned when you show the dry-run.
+Read the target catalog and take the next free id in its namespace: one more than the highest `U-N` in a user catalog, or the highest `INV-N` in the dev catalog. Never reuse an id, also not the id of a removed entry.
 
-### 6. Commit — dry-run → confirm → write → verify
+### 6. Commit: draft, confirm, write, verify
 
-This step is a **gate, not a formality.** Always:
+This step is a **gate, not a formality**. Always:
 
-1. Call `invariants_add` with `dryRun: true` (the default). This renders the
-   entry + diff and writes nothing.
-2. Show the author the rendered entry and the file diff verbatim. Make the
-   confirmation explicit: ask "commit this entry?" — do not silently re-invoke.
-3. Only on explicit confirmation, re-invoke `invariants_add` with
-   `dryRun: false`. This appends the entry, wires `.exarchos.yml` if the catalog
-   is unregistered, and emits `invariant.authored` (+ `catalog.registered` on
-   first registration — INV-1).
-4. Run `doctor` (the `invariants-catalog` check) to validate the resolved catalog.
-5. Show the `invariants_effective` delta so the author sees exactly what the
-   gate will now enforce.
+1. Draft the full entry, with its id, and show it to the author as the YAML that you will add, with the catalog path.
+2. Ask explicitly: "Add this entry to `<catalog>`?" Do not write before the author confirms.
+3. After the confirmation, append the entry to the `invariants:` list of the front matter. Keep the indentation and the field order of the existing entries.
+4. If the catalog is new, create it from the starter below, and register it in `.exarchos.yml` under `invariants.catalogs`.
+5. Run `exarchos doctor`. If `invariants-catalog` is a Warning, fix the cause that it names and run doctor again.
+6. Commit the catalog (and `.exarchos.yml`) with git.
 
-If `invariants_add` returns a `CATALOG_NOT_FOUND` error, the target catalog does
-not exist yet — run `invariants_scaffold` first (the error's `suggestedFix`
-names the call), then resume at step 6.
+**Starter for a new user catalog** (for example `.exarchos/invariants.md`):
 
-### 7. Amend — correcting an entry that is already committed
+```markdown
+---
+title: Project Invariants
+description: >
+  Architectural invariants of this project.
+schema-version: 3
+invariants: []
+---
 
-Steps 1–6 author a NEW entry. Correcting one that already exists is a different
-verb, and `invariants_add` is not it: it only ever **appends**, and re-running it
-with an existing `id` is rejected (`DUPLICATE_INVARIANT_ID`) precisely because
-committing that duplicate would author a catalog the loader then refuses to read.
-
-Use `invariants_amend`. It is **id-targeted and field-scoped**:
-
-- `id` names the entry to correct. It is **not** patchable — an entry's identity
-  survives an amendment, because every `references:` pointer and audit record
-  naming the old id would otherwise go stale. Renaming is not an amendment.
-- `patch` names only the top-level fields that change. **Every field the patch
-  omits is carried through verbatim** — you do not restate the whole entry, and
-  an amendment cannot silently drop a `references` list or an affinity the
-  author never mentioned. A named field is replaced *wholesale* (patching
-  `enforcement` swaps the entire enforcement block).
-- The merged entry is re-validated against the full v3 schema, so an amendment
-  can never produce an entry that would have been rejected at authoring time —
-  including the `.strict()` enforcement DSL (INV-4).
-
-The gate is the same as step 6: `dryRun: true` first (the default) → show the
-author the before/after diff verbatim → explicit confirmation → re-invoke with
-`dryRun: false`, which emits `invariant.amended` naming the changed fields →
-`doctor` → show the `invariants_effective` delta.
-
-Two refusals worth recognizing:
-
-- `ENTRY_NOT_FOUND` — no entry carries that id. The error's `validTargets` lists
-  the ids actually resolved, so pick from those or author a new entry instead.
-- `CATALOG_EMPTY` / `CATALOG_UNREADABLE` — the catalog resolved zero entries, or
-  its `invariants:` list could not be read at all. Neither is reported as a
-  clean "not found": a moved or renamed catalog must not look like a catalog
-  that simply lacks your entry. Check you named the right catalog.
-
-## Tool invocations
-
-Scaffold a user catalog (idempotent; never overwrites):
-
-```ts
-exarchos:exarchos_orchestrate({
-  action: "invariants_scaffold",
-  tier: "user",
-  path: ".exarchos/invariants.md"
-})
+# Project Invariants
 ```
 
-Dry-run preview (DEFAULT — writes nothing):
-
-```ts
-exarchos:exarchos_orchestrate({
-  action: "invariants_add",
-  tier: "user",
-  catalog: ".exarchos/invariants.md",
-  entry: { /* the fields from steps 1-4; NO id — auto-assigned */ }
-})
+```yaml
+invariants:
+  catalogs:
+    - { path: .exarchos/invariants.md, tier: user }
 ```
 
-Commit after explicit confirmation:
+Never overwrite an existing catalog with the starter.
 
-```ts
-exarchos:exarchos_orchestrate({
-  action: "invariants_add",
-  tier: "user",
-  catalog: ".exarchos/invariants.md",
-  entry: { /* same entry */ },
-  dryRun: false
-})
-```
+### 7. Amend: correct an entry that is already committed
 
-Amend an EXISTING entry — dry-run first (note: only the fields that change;
-everything else is carried through):
+Steps 1 to 6 author a NEW entry. To correct an existing entry, edit that entry in place, found by its id:
 
-```ts
-exarchos:exarchos_orchestrate({
-  action: "invariants_amend",
-  tier: "user",
-  catalog: ".exarchos/invariants.md",
-  id: "U-3",
-  patch: { summary: "The corrected one-sentence rule." }
-})
-```
+- **The id does not change.** Every `references:` pointer and every audit record that names the old id goes stale if it changes. A rename is not an amendment.
+- **Change only the fields that the author named.** Keep every other field as it is. Do not restate the entry from memory, and do not drop a `references` list or an affinity that the author did not mention. A changed field is replaced whole (a new `enforcement` replaces the whole block).
+- **Never add a second entry with the same id.** The loader refuses a catalog with a duplicate id.
 
-Commit the amendment after explicit confirmation:
+The gate is the same as step 6: show the before and after of the entry, get explicit confirmation, write it, run `exarchos doctor`, and commit.
 
-```ts
-exarchos:exarchos_orchestrate({
-  action: "invariants_amend",
-  tier: "user",
-  catalog: ".exarchos/invariants.md",
-  id: "U-3",
-  patch: { summary: "The corrected one-sentence rule." },
-  dryRun: false
-})
-```
-
-Use `exarchos:exarchos_orchestrate({ action: "describe" })` (or the CLI
-`--help`) to discover the exact schema at runtime — flags auto-emit from each
-action's Zod schema (the CLI is schema-driven; do not assume hand-added flags).
+If no entry carries the id, list the ids of the catalog and ask the author which one to amend, or author a new entry. If the catalog reads no entries at all, check that you named the right catalog before you conclude that the entry is missing.
 
 ## Worked example
 
-For one `U-*` entry authored end-to-end through all 6 steps, see
-`@references/worked-example.md`.
+For one `U-*` entry authored through all 6 steps, see `@references/worked-example.md`.
 
 ## Anti-Patterns
 
-| Don't | Do Instead |
-|-------|------------|
-| Hand-write or `Edit` catalog YAML | Route mutations through a verb: `invariants_add` to append a NEW entry, `invariants_amend` to correct an EXISTING one |
-| Re-run `invariants_add` with an existing `id` to "update" an entry | `invariants_add` only appends — a colliding `id` is rejected. Use `invariants_amend` |
-| Re-author a whole entry to change one field | `invariants_amend` is field-scoped: `patch` names only what changes, everything else survives |
-| Rename an entry's `id` | `id` is the catalog's primary key and is not patchable — every reference to the old id would go stale |
-| Declare an entry valid yourself | The verb validates; you confirm |
-| Default to `mode: check` | Default to `mode: audit`; `check` is opt-in (`@references/check-mode.md`) |
-| Skip the dry-run | `dryRun: true` first, ALWAYS, then explicit confirm |
-| Silently re-invoke with `dryRun: false` | Make the confirmation step explicit |
-| Pick an id by hand | The verb auto-assigns the next free id in the namespace |
-| Author into `dev`/`INV-N` from a consumer repo | `dev` is exarchos's reserved substrate namespace — use `user`/`U-N` (the verb rejects consumer `tier: dev`) |
+| Do not | Do instead |
+|--------|------------|
+| Add a second entry to "update" one | Edit the existing entry by its id |
+| Re-author a whole entry to change one field | Change only the named fields, and keep the rest |
+| Rename the `id` of an entry | The id is the primary key of the catalog |
+| Declare an entry valid yourself | Run `exarchos doctor`, and fix each warning |
+| Use `mode: check` by default | Use `mode: audit`. `check` is an opt-in (`@references/check-mode.md`) |
+| Write before the author confirms | Show the entry, and ask explicitly |
+| Author an `INV-N` id in a consumer repo | Use a user catalog with `U-N` ids |
 | Infer globs from the framework | Ask the author to name the globs (INV-6) |
-| Skip `doctor` + `invariants_effective` after commit | Verify the resolved catalog and show the delta |
+| Skip doctor after the write | Validate the resolved catalog every time |

@@ -52,15 +52,12 @@ export const COMMAND_DESCRIPTIONS: Record<string, string> = {
   refactor: 'Start refactor workflow for code improvement',
   oneshot: 'Run a lightweight oneshot workflow — plan + TDD implement + optional PR',
   delegate: 'Dispatch tasks to Claude Code subagents',
-  rehydrate: 'Re-inject workflow state and behavioral guidance into current context',
-  checkpoint: 'Save workflow state and prepare for session handoff',
+  rehydrate: 'Read workflow state and restore the working context after a break',
   cleanup: 'Resolve merged workflow to completed state',
-  prune: 'Prune stale workflows from the pipeline',
   autocompact: 'Toggle autocompact on/off or set threshold percentage',
   dogfood: 'Review failed tool calls, diagnose root causes, and triage',
   discover: 'Start a discovery workflow for research and document deliverables',
   invariants: 'Author an architectural invariant catalog entry through a guided interview',
-  tag: 'Retroactively attribute the current session to a feature, project, or concern',
 };
 
 export const CANONICAL_COMMANDS: readonly CommandMapping[] = Object.entries(
@@ -154,7 +151,7 @@ function renderCommandTable(): string {
 
   for (const cmd of CANONICAL_COMMANDS) {
     lines.push(
-      `When the user types \`/${cmd.name}\`, invoke the ${cmd.skill} skill via exarchos_orchestrate MCP tool. ${cmd.description}.`,
+      `When the user types \`/${cmd.name}\`, invoke the ${cmd.skill} skill. ${cmd.description}.`,
     );
   }
 

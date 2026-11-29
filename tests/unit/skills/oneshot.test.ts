@@ -81,7 +81,7 @@ describe('oneshot skill — body content invariants', () => {
     expect(body).toMatch(/\bcompleted\b/i);
   });
 
-  /** The body names the three `synthesisPolicy` values, one of which the agent passes at init. */
+  /** The body names the three `synthesisPolicy` values: the plan takes `never` or `always`, and prepare refuses `on-request`. */
   it('oneshotSkill_bodyDocumentsSynthesisPolicy', () => {
     const raw = readSkill();
     const { body } = parseSkill(raw);
@@ -91,18 +91,23 @@ describe('oneshot skill — body content invariants', () => {
     expect(body).toMatch(/synthesisPolicy/);
   });
 
-  /** `request_synthesize` is the action that opts in to synthesis during `implementing`. */
-  it('oneshotSkill_bodyReferencesRequestSynthesizeAction', () => {
+  /** The workflow makes two Exarchos calls: prepare starts it from the typed plan, and settle judges the task. */
+  it('oneshotSkill_bodyCallsPrepareThenSettle', () => {
     const raw = readSkill();
     const { body } = parseSkill(raw);
-    expect(body).toContain('request_synthesize');
+    const prepare = body.indexOf('{{EXARCHOS_CLI}} prepare --input');
+    const settle = body.indexOf('{{EXARCHOS_CLI}} settle --input');
+    expect(prepare).toBeGreaterThan(-1);
+    expect(settle).toBeGreaterThan(prepare);
   });
 
-  /** `finalize_oneshot` is the action that resolves the choice state. */
-  it('oneshotSkill_bodyReferencesFinalizeOneshotAction', () => {
+  /** The synthesis policy is a term of the plan, so no action opts in later and prepare refuses `on-request`. */
+  it('oneshotSkill_bodyNamesNoLaterSynthesisRequest', () => {
     const raw = readSkill();
     const { body } = parseSkill(raw);
-    expect(body).toContain('finalize_oneshot');
+    expect(body).not.toContain('request_synthesize');
+    expect(body).not.toContain('finalize_oneshot');
+    expect(body).toMatch(/Prepare refuses `on-request`/);
   });
 
   it('oneshotSkill_bodyMentionsTddIronLaw', () => {

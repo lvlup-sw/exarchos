@@ -93,11 +93,11 @@ export interface ResolveOptions {
  */
 const SAFE_COMMAND_PATTERN = /^[a-zA-Z0-9_\- :.=\/+,@"'\\]+$/;
 
-/** The fix text when no project marker is found. It gives a minimal `.exarchos.yml` example and points to the checkpoint skill. */
+/** The fix text when no project marker is found. It gives a minimal `.exarchos.yml` example and points to the verification-toolchain check of `exarchos doctor`. */
 const UNRESOLVED_REMEDIATION =
   'No project markers detected. Add a .exarchos.yml at the repo root, ' +
   'for example: `test: pytest`, `typecheck: pyright`, `install: pip install -e .`. ' +
-  'See content/continuity/skills/checkpoint/SKILL.md for the full configuration reference, ' +
+  'Run `exarchos doctor` to check the verification toolchain, ' +
   'or pass an override (test/typecheck/install) to this resolver.';
 
 function assertSafe(label: string, value: string): void {

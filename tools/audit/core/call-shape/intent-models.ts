@@ -1,12 +1,13 @@
-// The recorded judgements: which located call belongs to which path for each
-// named intent, and why.
+// The recorded judgements: which located call belongs to which path of each
+// workflow, and why. The unit is the workflow, not the skill: one model reads
+// every skill that the path of its workflow passes through.
 //
 // Nothing here is a count. Each entry names a call and a piece of source text
 // that pins it. The census resolves both against the live file. The census
 // refuses when an anchor stops resolving or when no entry accounts for a located
 // call. Thus this table cannot drift from the skills it reads.
 
-import type { CensusModel, IntentModel, SiteRef } from './census.js';
+import type { CensusModel, ExceptionModel, SiteRef, WorkflowModel } from './census.js';
 
 const O = 'exarchos_orchestrate';
 const V = 'exarchos_view';
@@ -15,78 +16,44 @@ function at(source: string, call: string, needle: string): SiteRef {
   return { source, call, at: needle };
 }
 
-const PLAN: IntentModel = {
-  id: 'plan',
-  source: 'plan',
-  authoringOnly: true,
-  boundary: {
-    label: 'approved handoff to delegate',
-    cite: { source: 'plan', needle: '## Approved handoff to delegate' },
-  },
-  normal: [
-    {
-      kind: 'mention',
-      call: 'native:SPAWN_AGENT_CALL',
-      cite: { source: 'plan', needle: 'Dispatch fresh-context refuters with the harness subagent tool.' },
-      why: 'The harness dispatches independent refuters. The call count represents one dispatch and is a lower bound.',
-    },
-  ],
-  exceptions: [],
-  conditional: [],
-  excluded: [],
-};
-
-const SETTLE = at('delegate', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
 const PREPARE = at('delegate', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json');
+const SETTLE = at('delegate', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
 const LAND = at('delegate', 'native:Bash', 'git -C <integration checkout> merge --no-edit <task branch>');
 const REVIEW_CHAIN = at('delegate', 'native:CHAIN', '{{CHAIN next="review"');
 const FIXER = at('delegate', 'native:SPAWN_AGENT_CALL', 'agent="fixer"');
 
-const TASK_COMPLETION: IntentModel = {
-  id: 'task-completion',
-  source: 'delegate',
-  boundary: {
-    label: 'settle records each accepted task complete',
-    cite: { source: 'delegate', needle: '| "This task\'s behavior is covered and its tests can fail" | **Settlement** |' },
-  },
-  normal: [
-    {
-      kind: 'site',
-      ref: SETTLE,
-      why: 'settle runs the task-completion segment of each claimed task in process, in the worktree that the claim names. The coordinator runs no gate and makes no other call for a task',
-    },
-  ],
-  exceptions: [
-    {
-      id: 'gate-failure-fix',
-      label: 'a gate of a task halts, so a fixer is dispatched, the fix lands and the task is settled in a new batch',
-      trigger: { source: 'delegate', needle: '### Fix a failed task' },
-      through: `${O}.settle`,
-      extra: [
-        { kind: 'site', ref: FIXER, why: 'fresh fixer dispatch on the earlier branch of the task' },
-        { kind: 'site', ref: LAND, why: 'the harness lands the new head of the task on the integration ref' },
-        { kind: 'site', ref: SETTLE, why: 'the correction: a new batch id on the same capsule that claims the fixed task, whose segment runs again' },
-      ],
-      reentersNormalPath: false,
-      why: 'One halted task, fixed once. Settlement sets no limit on corrections, so the count is a lower bound.',
-    },
-  ],
-  conditional: [],
-  excluded: [],
-};
+/** A correction of a single-task workflow: the cause is fixed, and a new batch on the same capsule is settled. */
+function correction(source: string, settle: SiteRef, needle: string): ExceptionModel {
+  return {
+    id: 'corrective-capsule',
+    label: 'a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule',
+    trigger: { source, needle },
+    through: null,
+    extra: [{ kind: 'site', ref: settle, why: 'the correction: a new batch id on the same capsule' }],
+    reentersNormalPath: false,
+    why: 'One correction. Settlement sets no limit on corrections, so the count is a lower bound. Settlement compiles no capsule on this path, so no prepare follows.',
+  };
+}
 
-const DELEGATION: IntentModel = {
-  id: 'delegation',
-  source: 'delegate',
+const FEATURE: WorkflowModel = {
+  id: 'feature',
+  skills: ['ideate', 'plan', 'delegate', 'review', 'synthesize'],
   boundary: {
     label: 'the settle that judges the synthesis boundary walks the workflow to completed',
     cite: { source: 'delegate', needle: 'The settle walked to `completed`.' },
   },
   normal: [
+    { kind: 'site', ref: at('ideate', 'native:CHAIN', '{{CHAIN next="plan"'), why: 'ideation writes the design record and chains to planning. It makes no Exarchos call' },
+    {
+      kind: 'mention',
+      call: 'native:SPAWN_AGENT_CALL',
+      cite: { source: 'plan', needle: 'Dispatch fresh-context refuters with the harness subagent tool.' },
+      why: 'planning dispatches independent refuters with the harness. The count represents one dispatch and is a lower bound. The approval of the file is a term of the first prepare',
+    },
     {
       kind: 'site',
       ref: PREPARE,
-      why: 'compiles the capsule of the whole workflow that every packet is built from, and announces its tasks in the same commit',
+      why: 'starts the workflow from the approved typed plan and compiles the capsule of the whole workflow, and announces its tasks in the same commit',
     },
     {
       kind: 'site',
@@ -143,6 +110,7 @@ const DELEGATION: IntentModel = {
         { kind: 'site', ref: SETTLE, why: 'a critic-only batch on the same capsule. Settlement runs the integration gate over the accepted heads of every capsule task' },
       ],
       reentersNormalPath: false,
+      bound: { max: 5, cite: { source: 'review', needle: 'default **5**' } },
       why: 'The phase stays at review after the first settle. The critic-only batch walks review, synthesize and completed. Further rounds have the escalation bound of the review skill, so the count is a lower bound.',
     },
     {
@@ -162,6 +130,27 @@ const DELEGATION: IntentModel = {
       extra: [{ kind: 'site', ref: SETTLE, why: 'the same batch settled again with the decisions and no claims, through the same settle recipe' }],
       reentersNormalPath: false,
       why: 'An accepted decision verifies the held work on that call. A rejected one rejects the batch, which is the settlement-rejected path.',
+    },
+    {
+      id: 'critic-blocked-retry',
+      label: 'a BLOCKED verdict holds the critic batch without a pending deviation, so a new critic claim goes into a new batch',
+      trigger: { source: 'delegate', needle: '**`critic.verdict: "BLOCKED"`.**' },
+      through: `${O}.settle`,
+      extra: [
+        { kind: 'site', ref: REVIEW_CHAIN, why: 'review yields the new critic claim' },
+        { kind: 'site', ref: SETTLE, why: 'settle a new batch with the new critic claim' },
+      ],
+      reentersNormalPath: false,
+      why: 'The held critic batch takes no deviation decision. This branch reuses the current capsule.',
+    },
+    {
+      id: 'critic-blocked-reprepare',
+      label: 'a BLOCKED verdict holds the critic batch without a pending deviation, and the coordinator prepares again',
+      trigger: { source: 'delegate', needle: '**`critic.verdict: "BLOCKED"`.**' },
+      through: `${O}.settle`,
+      extra: [{ kind: 'site', ref: PREPARE, why: 'the alternative to settling a fresh critic batch is to prepare again' }],
+      reentersNormalPath: false,
+      why: 'Counted through the new prepare. Later work depends on the capsule it returns.',
     },
     {
       id: 'recompile-required',
@@ -195,14 +184,15 @@ const DELEGATION: IntentModel = {
       through: null,
       extra: [{ kind: 'site', ref: at('delegate', `${V}.inspect`, '1. Read the workflow with `{{EXARCHOS_CLI}} describe'), why: 'one read of the stored workflow' }],
       reentersNormalPath: false,
-      why: 'Counted as a recovery read added to a delegation that otherwise completes. Listing the worktrees is an unfenced shell step and is not counted.',
+      why: 'Counted as a recovery read added to a workflow that otherwise completes. Listing the worktrees is an unfenced shell step and is not counted.',
     },
   ],
   conditional: [
     {
       kind: 'site',
       ref: at('delegate', `${O}.read_prepared_capsule`, '{{EXARCHOS_CLI}} capsule --stream-id'),
-      why: 'a page read of a capsule whose prepare receipt was capped, once for each page',
+      per: 'perPage',
+      why: 'read each page of a capsule whose prepare receipt was capped',
     },
     {
       kind: 'site',
@@ -213,107 +203,220 @@ const DELEGATION: IntentModel = {
   excluded: [
     { ref: at('delegate', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` compiles one immutable'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
     { ref: at('delegate', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges one batch'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('delegate', 'native:CHAIN', '{{CHAIN next="synthesize"'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
-  ],
-};
-
-const REVIEW: IntentModel = {
-  id: 'review',
-  source: 'review',
-  boundary: {
-    label: 'the critic-only settle after a critic fix',
-    cite: { source: 'review', needle: '## Settle the claim' },
-  },
-  normal: [
+    { ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`'), kind: 'restatement', why: 'the overview of the review skill names the settle that the delegate batch carries' },
     {
-      kind: 'mention',
-      call: 'native:SPAWN_AGENT_CALL',
-      cite: { source: 'review', needle: '4. Dispatches one reviewer agent through the spawn primitive of the runtime.' },
-      why: 'the reviewer is dispatched as a subagent; no placeholder spells the call',
-    },
-    {
-      kind: 'site',
       ref: at('review', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input critic-request.json'),
-      why: 'the critic-only batch on the same capsule. From the delegate skill, the claim goes into the delegate batch instead, and the review makes no call',
+      kind: 'alternate-mode',
+      why: 'a critic-only batch when the review skill runs on its own. From the delegate skill, the claim goes into the delegate batch, and the review makes no call',
     },
-  ],
-  exceptions: [
+    { ref: at('delegate', 'native:CHAIN', '{{CHAIN next="synthesize"'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
     {
-      id: 'needs-fixes',
-      label: 'the verdict is NEEDS_FIXES, so the fixes land, the new tip is reviewed and a critic-only batch is settled again',
-      trigger: { source: 'review', needle: '**`NEEDS_FIXES`**: the outcome is `corrective-capsule`' },
-      through: `${O}.settle`,
-      extra: [
-        {
-          kind: 'mention',
-          call: 'native:SPAWN_AGENT_CALL',
-          cite: { source: 'review', needle: '4. Dispatches one reviewer agent through the spawn primitive of the runtime.' },
-          why: 'the review of the new tip',
-        },
-        { kind: 'site', ref: at('review', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input critic-request.json'), why: 'the next critic-only batch' },
-      ],
-      reentersNormalPath: false,
-      bound: { max: 5, cite: { source: 'review', needle: 'default **5**' } },
-      why: 'One fix round. The fixes are the delegate fix mode, beyond this boundary.',
-    },
-  ],
-  conditional: [],
-  excluded: [
-    { ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`'), kind: 'restatement', why: 'the overview names the settle that the section spells' },
-  ],
-};
-
-const SYNTHESIS: IntentModel = {
-  id: 'synthesis',
-  source: 'synthesize',
-  harnessOnly: true,
-  boundary: {
-    label: 'human checkpoint: merge the stack',
-    cite: { source: 'synthesize', needle: '**Human checkpoint:**' },
-  },
-  normal: [
-    { kind: 'site', ref: at('synthesize', 'native:Bash', 'cat > /tmp/pr-body.md'), per: 'perPr', why: 'a description is written for each PR in the stack' },
-    {
-      kind: 'mention',
-      call: 'native:Bash',
-      cite: { source: 'synthesize', needle: 'the coordinator creates the PR through its harness, outside governance.' },
-      per: 'perPr',
-      why: 'the harness creates each PR, outside governance',
-    },
-  ],
-  exceptions: [],
-  conditional: [
-    {
-      kind: 'site',
       ref: at('synthesize', `${V}.inspect`, '{{EXARCHOS_CLI}} describe -f <featureId> --json'),
-      why: 'a read of the workflow only when the coordinator does not hold the last settle receipt',
+      kind: 'beyond-boundary',
+      why: 'a read of the completed workflow when the coordinator does not hold the last settle receipt',
     },
     {
-      kind: 'site',
-      ref: at('synthesize', 'native:Bash', 'git push --force-with-lease=<ref>:<expected-sha>'),
-      why: 'direct edits to stack branches are optional, and the push applies only after one',
+      ref: at('synthesize', 'native:Bash', 'cat > /tmp/pr-body.md'),
+      kind: 'beyond-boundary',
+      why: 'the harness writes a description for each PR after the workflow is complete',
     },
-  ],
-  excluded: [
+    {
+      ref: at('synthesize', 'native:Bash', 'git push --force-with-lease=<ref>:<expected-sha>'),
+      kind: 'beyond-boundary',
+      why: 'an optional push after a direct edit of a stack branch, outside the settled workflow',
+    },
     {
       ref: at('synthesize', `${O}.prepare`, 'start a new workflow for it with `{{EXARCHOS_CLI}} prepare`'),
       kind: 'beyond-boundary',
-      why: 'a new workflow for work after the boundary tip, outside this synthesis',
+      why: 'a new workflow for work after the boundary tip',
     },
     {
       ref: at('synthesize', `${O}.prepare`, 'A change that needs governance is a new workflow with `{{EXARCHOS_CLI}} prepare`'),
       kind: 'beyond-boundary',
-      why: 'a new workflow for an edit after the boundary tip, outside this synthesis',
+      why: 'a new workflow for an edit after the boundary tip',
     },
+  ],
+};
+
+const DEBUG_PREPARE = at('debug', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json');
+const DEBUG_SETTLE = at('debug', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+
+const DEBUG: WorkflowModel = {
+  id: 'debug',
+  skills: ['debug', 'review'],
+  tracks: ['hotfix', 'thorough'],
+  boundary: {
+    label: 'the settle of the fix walks the stage path of the track to completed',
+    cite: { source: 'debug', needle: 'One settle walks the stage path to `completed`.' },
+  },
+  normal: [
+    {
+      kind: 'site',
+      ref: DEBUG_PREPARE,
+      why: 'starts the workflow from the approved typed plan. The bootstrap records the triage, investigation and design phases, which are harness work before this call',
+    },
+    { kind: 'site', ref: at('debug', 'native:Bash', 'git worktree add .worktrees/<taskId> -b debug/<issue-slug>'), why: 'the harness makes the worktree of the fix' },
+    { kind: 'site', ref: at('debug', 'native:Bash', 'git -C <integration checkout> merge --no-edit debug/<issue-slug>'), why: 'the harness lands the fix on the integration ref' },
+    {
+      kind: 'mention',
+      call: 'native:SPAWN_AGENT_CALL',
+      cite: { source: 'debug', needle: 'Run `@skills/review/SKILL.md` on the integration tip.' },
+      track: 'thorough',
+      why: 'on the thorough track, the review skill dispatches one reviewer and returns the critic claim with no Exarchos call',
+    },
+    {
+      kind: 'site',
+      ref: DEBUG_SETTLE,
+      why: 'one batch with the fix claim and, on the thorough track, the critic claim. Settlement walks the stage path of the track to completed in one commit',
+    },
+  ],
+  exceptions: [correction('debug', DEBUG_SETTLE, 'A receipt with `corrective-capsule`, `rejected`, a stayed `phaseMove`')],
+  conditional: [
+    {
+      kind: 'site',
+      ref: at('debug', `${V}.inspect`, 'and `{{EXARCHOS_CLI}} describe -f <featureId>` shows it'),
+      why: 'a read of an abandoned workflow, which gets no later settlement',
+    },
+    { kind: 'site', ref: at('debug', `${V}.inspect`, 'It reads the workflow with `{{EXARCHOS_CLI}} describe`'), why: 'a recovery read after a context break' },
+    {
+      kind: 'site',
+      ref: at('debug', `${O}.read_prepared_capsule`, 'the capsule with `{{EXARCHOS_CLI}} capsule`'),
+      why: 'a recovery read of the capsule after a context break',
+    },
+  ],
+  excluded: [
+    {
+      ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`'),
+      kind: 'restatement',
+      why: 'in thorough debug, the coordinator sends the critic claim in the debug batch',
+    },
+    {
+      ref: at('review', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input critic-request.json'),
+      kind: 'alternate-mode',
+      why: 'the standalone review recipe does not run when thorough debug calls the skill for a claim',
+    },
+    { ref: at('debug', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('debug', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges the fix claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('debug', `${O}.settle`, '- [ ] `{{EXARCHOS_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion of the hotfix track' },
+    { ref: at('debug', `${O}.settle`, '- [ ] `{{EXARCHOS_CLI}} settle` walked to `completed` at the synthesis boundary'), kind: 'restatement', why: 'a completion criterion of the thorough track' },
+  ],
+};
+
+const REFACTOR_SETTLE = at('refactor', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+
+const REFACTOR: WorkflowModel = {
+  id: 'refactor',
+  skills: ['refactor', 'delegate'],
+  boundary: {
+    label: 'the settle of the task and documentation claims walks the polish stage path to completed',
+    cite: { source: 'refactor', needle: 'the settle walks `polish-implement`, `polish-validate` and `polish-update-docs` to `completed`' },
+  },
+  normal: [
+    { kind: 'site', ref: at('refactor', 'native:Bash', 'git diff <task base commit> <integration tip> -- tests/'), why: 'the oracle check of the characterization tests before the settle' },
+    {
+      kind: 'site',
+      ref: at('refactor', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json'),
+      why: 'starts the polish workflow from the approved typed plan. The bootstrap records explore and brief, which are harness work before this call',
+    },
+    {
+      kind: 'site',
+      ref: REFACTOR_SETTLE,
+      why: 'one batch with the task claim and the documentation claim. Settlement walks polish-implement, polish-validate and polish-update-docs to completed',
+    },
+  ],
+  exceptions: [correction('refactor', REFACTOR_SETTLE, 'A polish receipt that is not `settled` takes a correction')],
+  conditional: [],
+  excluded: [
+    { ref: at('refactor', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('refactor', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges the task claims'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    {
+      ref: at('refactor', 'native:CHAIN', '{{CHAIN next="plan"'),
+      kind: 'alternate-mode',
+      why: 'the overhaul track decomposes its brief with the plan skill, which makes no Exarchos call',
+    },
+    {
+      ref: at('refactor', 'native:CHAIN', '{{CHAIN next="delegate"'),
+      kind: 'alternate-mode',
+      why: 'the overhaul track runs the delegate skill, whose prepare and settle are the 2 calls of the feature path',
+    },
+    { ref: at('refactor', 'native:CHAIN', '{{CHAIN next="synthesize"'), kind: 'beyond-boundary', why: 'the overhaul track opens the PR with harness tools after the settle that completes the workflow' },
+  ],
+};
+
+const ONESHOT_SETTLE = at('oneshot', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+
+const ONESHOT: WorkflowModel = {
+  id: 'oneshot',
+  skills: ['oneshot'],
+  boundary: {
+    label: 'the settle of the one task walks the workflow to completed',
+    cite: { source: 'oneshot', needle: '`phaseMove.to: "completed"`: the workflow is complete.' },
+  },
+  normal: [
+    {
+      kind: 'site',
+      ref: at('oneshot', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json'),
+      why: 'starts the workflow from the approved typed plan with its synthesis policy, and walks plan to implementing',
+    },
+    { kind: 'site', ref: at('oneshot', 'native:Bash', 'git worktree add .worktrees/<taskId> -b oneshot/<taskId>'), why: 'the harness makes the worktree of the task' },
+    { kind: 'site', ref: at('oneshot', 'native:Bash', 'git -C <integration checkout> merge --no-edit oneshot/<taskId>'), why: 'the harness lands the task on the integration ref' },
+    {
+      kind: 'site',
+      ref: ONESHOT_SETTLE,
+      why: 'one claim for the task. Settlement walks implementing to completed, through synthesize under the policy always',
+    },
+  ],
+  exceptions: [correction('oneshot', ONESHOT_SETTLE, '- `corrective-capsule`: the task is unresolved.')],
+  conditional: [],
+  excluded: [
+    { ref: at('oneshot', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('oneshot', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges the task claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('oneshot', `${O}.prepare`, 'and `{{EXARCHOS_CLI}} prepare` returned a capsule'), kind: 'restatement', why: 'a completion criterion' },
+    { ref: at('oneshot', `${O}.settle`, '- [ ] `{{EXARCHOS_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion' },
+  ],
+};
+
+const DISCOVERY_SETTLE = at('discover', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+
+const DISCOVERY: WorkflowModel = {
+  id: 'discovery',
+  skills: ['discover'],
+  boundary: {
+    label: 'the settle of the two document claims walks the workflow to completed',
+    cite: { source: 'discover', needle: 'The settle walks `gathering` to `synthesizing` to `completed`.' },
+  },
+  normal: [
+    {
+      kind: 'site',
+      ref: at('discover', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json'),
+      why: 'starts the workflow from the approved typed plan and compiles the two document stages',
+    },
+    {
+      kind: 'site',
+      ref: DISCOVERY_SETTLE,
+      why: 'one document claim for each stage. Settlement checks each path in the tree of its commit and walks gathering and synthesizing to completed',
+    },
+  ],
+  exceptions: [correction('discover', DISCOVERY_SETTLE, 'A path that is not in the tree of its commit leaves its stage unresolved.')],
+  conditional: [],
+  excluded: [
+    { ref: at('discover', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('discover', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges one document claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
   ],
 };
 
 export const CALL_SHAPE_MODEL: CensusModel = {
   sources: {
+    ideate: 'content/design/skills/ideate/SKILL.md',
     plan: 'content/design/skills/plan/SKILL.md',
     delegate: 'content/delivery/skills/delegate/SKILL.md',
     review: 'content/review/skills/review/SKILL.md',
     synthesize: 'content/synthesis/skills/synthesize/SKILL.md',
+    debug: 'content/remediation/skills/debug/SKILL.md',
+    refactor: 'content/remediation/skills/refactor/SKILL.md',
+    oneshot: 'content/delivery/skills/oneshot/SKILL.md',
+    discover: 'content/design/skills/discover/SKILL.md',
   },
-  intents: [PLAN, DELEGATION, TASK_COMPLETION, REVIEW, SYNTHESIS],
+  authoring: ['ideate', 'plan'],
+  workflows: [FEATURE, DEBUG, REFACTOR, ONESHOT, DISCOVERY],
 };

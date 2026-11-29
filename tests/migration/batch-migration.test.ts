@@ -48,7 +48,6 @@ const BATCH_SKILLS: ReadonlyArray<{ skill: string; skillClass: SkillClass }> = [
   { skill: 'shepherd', skillClass: 'procedural' },
   { skill: 'synthesize', skillClass: 'procedural' },
   { skill: 'rehydrate', skillClass: 'procedural' },
-  { skill: 'checkpoint', skillClass: 'procedural' },
 ];
 
 const RUNTIME_NAMES = [
@@ -208,7 +207,7 @@ describe('task 016 — batch migration of simple skills', () => {
 
   /**
    * The scan reads each rendered `SKILL.md` in the `standard` tree and in each runtime tree. The
-   * full tree is 15 procedural renders plus 3 orchestration skills for 6 runtimes, which is 33
+   * full tree is 13 procedural renders plus 3 orchestration skills for 6 runtimes, which is 31
    * files. The lower bound catches a renderer that stops emitting a tree.
    */
   it('BatchMigration_NoUnresolvedPlaceholders_InAnyVariant', () => {
@@ -220,7 +219,7 @@ describe('task 016 — batch migration of simple skills', () => {
       allFiles.push(...findAllSkillMdFiles(join(outDir, dir)));
     }
 
-    expect(allFiles.length).toBeGreaterThanOrEqual(33);
+    expect(allFiles.length).toBeGreaterThanOrEqual(31);
 
     const offenders: string[] = [];
     for (const file of allFiles) {

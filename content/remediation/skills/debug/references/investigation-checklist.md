@@ -90,9 +90,9 @@ For hotfix track, investigation is time-boxed:
 0:10  - Should have narrowed to general area
 0:15  - DECISION POINT
        │
-       ├─ Root cause found → Transition to `hotfix-implement` (set track = "hotfix")
+       ├─ Root cause found → write the hotfix plan (track "hotfix")
        │
-       └─ Root cause NOT found → Transition to `rca` (set track = "thorough")
+       └─ Root cause NOT found → continue on the thorough track (track "thorough")
 ```
 
 ### 15-Minute Checkpoint Questions
@@ -102,18 +102,11 @@ At 15 minutes, ask:
 2. Do I know exactly what code to change?
 3. Am I confident the fix won't break other things?
 
-If any answer is "no" → transition to `rca` (set `track = "thorough"`).
+If any answer is "no" → continue on the thorough track and write the RCA.
 
 ### Switching to Thorough Track
 
-**Switch track and record findings:**
-
-```
-action: "update", featureId: "debug-<issue-slug>", updates: {
-  "track": "thorough",
-  "investigation.findings": ["Investigated for 15 min, narrowed to auth module but root cause unclear"]
-}
-```
+No workflow exists before prepare, so the switch makes no Exarchos call. Tell the user, keep the findings, and use `"track": "thorough"` in the workflow block of the typed plan.
 
 ## Investigation Tools
 
@@ -169,29 +162,7 @@ git blame -L 50,60 src/auth/login.ts
 
 ## Recording Findings
 
-**Add finding:**
-
-```
-action: "update", featureId: "debug-<issue-slug>", updates: {
-  "investigation.findings": ["Error occurs in handleLogin when session is null"]
-}
-```
-
-**Record root cause:**
-
-```
-action: "update", featureId: "debug-<issue-slug>", updates: {
-  "investigation.rootCause": "Session cookie not being set due to SameSite attribute mismatch"
-}
-```
-
-**Mark investigation complete:**
-
-```
-action: "update", featureId: "debug-<issue-slug>", updates: {
-  "investigation.completedAt": "2026-01-27T10:30:00Z"
-}
-```
+Keep the findings in a local notes file, for example `docs/rca/YYYY-MM-DD-<issue-slug>-notes.md`. Record each finding, the root cause and the time that the investigation ended. The RCA document and the `symptom` of the workflow block come from these notes. No Exarchos call records a finding.
 
 ## Common Bug Patterns
 

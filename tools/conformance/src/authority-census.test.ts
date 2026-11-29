@@ -734,7 +734,6 @@ describe('authority census — the live topology', () => {
       'capability-posture | binding | missing | the INV-11 invariants-catalog text',
       'cli-surface | authority | ambiguous | cli-surface',
       'effect-event | binding | missing | the promotion record sink (`install/atomic-promotion.ts`)',
-      'event-catalog | binding | missing | skill prose naming events to emit',
       'event-catalog | binding | missing | the PHASE_EVENT_CONTRACTS rows (`workflow/topology/phase-events.ts`)',
       'event-catalog | binding | missing | the registry emission rows',
       'phase-sequencing | binding | missing | the PHASE_EVENT_CONTRACTS rows (`workflow/topology/phase-events.ts`)',
@@ -769,7 +768,7 @@ describe('authority census — the live topology', () => {
    */
   it('AuthorityCensus_LiveTopology_BlocksPerRowFromItsOwnEnforceFromWave', () => {
     const perWave = ENFORCEMENT_WAVES.map((wave) => runAuthorityCensus(undefined, { atWave: wave }));
-    expect(perWave.map((r) => r.blocking.length)).toEqual([4, 5, 8, 10, 13]);
+    expect(perWave.map((r) => r.blocking.length)).toEqual([4, 5, 8, 10, 12]);
     expect(perWave.map((r) => r.ok)).toEqual([false, false, false, false, false]);
 
     const wave1 = perWave[0];

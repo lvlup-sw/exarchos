@@ -254,6 +254,9 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/process/saga-merge-detour.test.ts', subject: 'src/projections/merge-orchestrator/index.ts' },
   { path: 'tests/unit/install/operations/version-check.test.ts', subject: 'src/install/operations/version-check.ts' },
   { path: 'tests/unit/verbs/vcs/push-with-lease.test.ts', subject: 'src/verbs/vcs/push-with-lease.ts' },
+  { path: 'tests/unit/skills/prune.test.ts', subject: 'content/remediation/skills/prune/SKILL.md' },
+  { path: 'tests/unit/install/commands-checkpoint-validation.test.ts', subject: 'content/continuity/skills/checkpoint/SKILL.md' },
+  { path: 'tests/unit/install/skill-content.test.ts', subject: 'content/continuity/skills/checkpoint/SKILL.md' },
 ];
 
 describe('test inventory', () => {

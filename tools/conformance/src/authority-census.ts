@@ -288,7 +288,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
           'content',
         ]),
       }),
-      why: 'each of the three non-authoritative representations is classified from its own source — including every declared row of `PHASE_EVENT_CONTRACTS`, whose event names are baked by design and validated at load, which is exactly the distinction a transcribed row rounds off.',
+      why: 'each non-authoritative representation is classified from its own source — including every declared row of `PHASE_EVENT_CONTRACTS`, whose event names are baked by design and validated at load, which is exactly the distinction a transcribed row rounds off. The skill prose under `content` is still scanned, so a model event name that comes back in a skill shows as drift.',
     }),
     enforcement: Object.freeze({
       boundary: 'event-catalog',

@@ -121,8 +121,7 @@ function parsePath(dotPath: string): Array<string | number> {
         `keyed array access is not supported in dot-paths (got "${part}" in "${dotPath}"). ` +
           `The parser only recognizes numeric brackets, e.g. "tasks[0].status". ` +
           `To edit one task, first read tasks (action: "get", query: "tasks"), ` +
-          `then write to its array index. To append, write to "tasks[<length>]". ` +
-          `See content/continuity/skills/checkpoint/SKILL.md for the supported patterns.`,
+          `then write to its array index. To append, write to "tasks[<length>]".`,
       );
     }
 

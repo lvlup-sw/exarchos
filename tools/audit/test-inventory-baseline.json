@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1411,
-    "parsedFiles": 1367,
+    "testFiles": 1408,
+    "parsedFiles": 1364,
     "shellFiles": 44,
-    "cases": 15785,
-    "dynamicTitles": 329,
+    "cases": 15764,
+    "dynamicTitles": 332,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -34414,134 +34414,28 @@
         }
       ]
     },
-    "tests/unit/install/commands-checkpoint-validation.test.ts": {
-      "file": "tests/unit/install/commands-checkpoint-validation.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "CheckpointSkill_HouseRulesBlock (T-31, P3; DR-3 fold-in)",
-          "name": "renders an `### House Rules` heading",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_HouseRulesBlock (T-31, P3; DR-3 fold-in)",
-          "name": "mentions the `task.progressed` event so agents know to emit task progress",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_HouseRulesBlock (T-31, P3; DR-3 fold-in)",
-          "name": "still references `exarchos_event` as the event-emission entry point",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_HouseRulesBlock (T-31, P3; DR-3 fold-in)",
-          "name": "renders the always-on missing-events fallback `(none — phase machinery satisfied)`",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_HouseRulesBlock (T-31, P3; DR-3 fold-in)",
-          "name": "renders a `(no playbook for this phase)` fallback for phases without a playbook",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_HouseRulesBlock (T-31, P3; DR-3 fold-in)",
-          "name": "renders the discipline reminder sentence verbatim per brief §5.4",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_HouseRulesBlock (T-31, P3; DR-3 fold-in)",
-          "name": "exposes the auto-emitted-events vs model-emitted-events distinction",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_HouseRulesBlock (T-31, P3; DR-3 fold-in)",
-          "name": "renders an `### Event Emission Hints` section",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_SummaryPreservation (T-31, P3; DR-3 fold-in)",
-          "name": "preserves the \"Checkpoint Saved\" summary heading",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_SummaryPreservation (T-31, P3; DR-3 fold-in)",
-          "name": "preserves the task-counts line in the Progress section",
-          "dynamic": false
-        },
-        {
-          "suite": "CheckpointSkill_SummaryPreservation (T-31, P3; DR-3 fold-in)",
-          "name": "preserves the Resume Instructions block pointing back at the rehydrate verb",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/install/commands-rehydrate-validation.test.ts": {
       "file": "tests/unit/install/commands-rehydrate-validation.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "RehydrateSkill_InvocationReturnsDocument (T043, DR-5; DR-3 fold-in)",
-          "name": "references the exarchos_workflow MCP tool",
+          "suite": "RehydrateSkill_ReadsOnly",
+          "name": "reads the workflow with exarchos describe and a featureId",
           "dynamic": false
         },
         {
-          "suite": "RehydrateSkill_InvocationReturnsDocument (T043, DR-5; DR-3 fold-in)",
-          "name": "references the \"rehydrate\" action on exarchos_workflow",
+          "suite": "RehydrateSkill_ReadsOnly",
+          "name": "reads the capsule with exarchos capsule and follows the continuation",
           "dynamic": false
         },
         {
-          "suite": "RehydrateSkill_InvocationReturnsDocument (T043, DR-5; DR-3 fold-in)",
-          "name": "passes featureId to the rehydrate action",
+          "suite": "RehydrateSkill_ReadsOnly",
+          "name": "reads existence from workflowExists and not from a state file",
           "dynamic": false
         },
         {
-          "suite": "RehydrateSkill_InvocationReturnsDocument (T043, DR-5; DR-3 fold-in)",
-          "name": "does NOT invoke the legacy `exarchos_workflow get` fields-array flow",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_InvocationReturnsDocument (T043, DR-5; DR-3 fold-in)",
-          "name": "does NOT rely on `exarchos_view pipeline` as the primary discovery step",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_HouseRulesBlock (T-30, P3; DR-3 fold-in)",
-          "name": "renders an `### House Rules` heading",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_HouseRulesBlock (T-30, P3; DR-3 fold-in)",
-          "name": "mentions the `task.progressed` event so agents know to emit task progress",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_HouseRulesBlock (T-30, P3; DR-3 fold-in)",
-          "name": "still references `exarchos_event` as the event-emission entry point",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_HouseRulesBlock (T-30, P3; DR-3 fold-in)",
-          "name": "renders the always-on missing-events fallback `(none — phase machinery satisfied)`",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_HouseRulesBlock (T-30, P3; DR-3 fold-in)",
-          "name": "renders a `(no playbook for this phase)` fallback for phases without a playbook",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_HouseRulesBlock (T-30, P3; DR-3 fold-in)",
-          "name": "renders the discipline reminder sentence verbatim per brief §5.4",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_HouseRulesBlock (T-30, P3; DR-3 fold-in)",
-          "name": "exposes the auto-emitted-events vs model-emitted-events distinction",
-          "dynamic": false
-        },
-        {
-          "suite": "RehydrateSkill_HouseRulesBlock (T-30, P3; DR-3 fold-in)",
-          "name": "renders an `### Event Emission Hints` section",
+          "suite": "RehydrateSkill_ReadsOnly",
+          "name": "names no workflow write of its own",
           "dynamic": false
         }
       ]
@@ -36996,17 +36890,6 @@
         {
           "suite": "DR-14 live tree — the inventory reflects the shipped renderers",
           "name": "ShimRatchet_RealRepo_IsGreen",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/install/skill-content.test.ts": {
-      "file": "tests/unit/install/skill-content.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "skill content lint (#1360)",
-          "name": "Skill_Checkpoint_ContainsReservedFieldsSection",
           "dynamic": false
         }
       ]
@@ -47327,18 +47210,18 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_DebugSkill_ReferencesTriageDecisionRunbook",
+          "suite": "Skill coverage — track rules in skill text",
+          "name": "SkillCoverage_DebugSkill_StatesTheTrackRule",
           "dynamic": false
         },
         {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_DebugSkill_ReferencesInvestigationDecisionRunbook",
+          "suite": "Skill coverage — track rules in skill text",
+          "name": "SkillCoverage_DebugSkill_StatesTheInvestigationTimeBox",
           "dynamic": false
         },
         {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_RefactorSkill_ReferencesScopeDecisionRunbook",
+          "suite": "Skill coverage — track rules in skill text",
+          "name": "SkillCoverage_RefactorSkill_StatesTheScopeRule",
           "dynamic": false
         }
       ]
@@ -49311,12 +49194,12 @@
         },
         {
           "suite": "oneshot skill — body content invariants",
-          "name": "oneshotSkill_bodyReferencesRequestSynthesizeAction",
+          "name": "oneshotSkill_bodyCallsPrepareThenSettle",
           "dynamic": false
         },
         {
           "suite": "oneshot skill — body content invariants",
-          "name": "oneshotSkill_bodyReferencesFinalizeOneshotAction",
+          "name": "oneshotSkill_bodyNamesNoLaterSynthesisRequest",
           "dynamic": false
         },
         {
@@ -49342,47 +49225,6 @@
         {
           "suite": "oneshot skill — slash command wrapper",
           "name": "oneshotCommand_referencesOneshotSkill",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/skills/prune.test.ts": {
-      "file": "tests/unit/skills/prune.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "prune skill",
-          "name": "pruneSkill_frontmatterHasKebabCaseName",
-          "dynamic": false
-        },
-        {
-          "suite": "prune skill",
-          "name": "pruneSkill_descriptionBelow1024Chars",
-          "dynamic": false
-        },
-        {
-          "suite": "prune skill",
-          "name": "pruneSkill_metadataHasMcpServerExarchos",
-          "dynamic": false
-        },
-        {
-          "suite": "prune skill",
-          "name": "pruneSkill_bodyReferencesPruneAction",
-          "dynamic": false
-        },
-        {
-          "suite": "prune skill",
-          "name": "pruneSkill_includesDryRunAndApplySteps",
-          "dynamic": false
-        },
-        {
-          "suite": "prune skill",
-          "name": "pruneSkill_documentsForceBypassOption",
-          "dynamic": false
-        },
-        {
-          "suite": "prune skill",
-          "name": "pruneSkill_documentsConfirmationPrompt",
           "dynamic": false
         }
       ]
@@ -84396,7 +84238,12 @@
         },
         {
           "suite": "call-shape census",
-          "name": "CallShapeCensus_UnexpandedRunbookFetch_ReportsCallsOnOnlyOneSide",
+          "name": "CallShapeCensus_RunbookFetch_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "call-shape census",
+          "name": "CallShapeCensus_ExarchosCallInAnAuthoringSkill_IsRefused",
           "dynamic": false
         },
         {
@@ -84422,12 +84269,32 @@
         },
         {
           "suite": "static call-shape census",
-          "name": "CallShapeCensus_DelegationNormalPath_IsPrepareThenSettle",
+          "name": "CallShapeCensus_Workflows_AreTheBuiltIns",
           "dynamic": false
         },
         {
           "suite": "static call-shape census",
-          "name": "CallShapeCensus_NormalPaths_MatchAuthoringAndDeliveryCounts",
+          "name": "CallShapeCensus_NormalPath_IsPrepareThenSettle (%s)",
+          "dynamic": false
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "CallShapeCensus_Correction_IsThreeCalls (%s)",
+          "dynamic": false
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "<dynamic-case-2>",
+          "dynamic": true
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "CallShapeCensus_FeatureDecisionAndMaterialPaths_AreThreeAndFive",
           "dynamic": false
         },
         {
@@ -88957,37 +88824,6 @@
         }
       ]
     },
-    "tests/architecture/settle-phase-move-skill-text.test.ts": {
-      "file": "tests/architecture/settle-phase-move-skill-text.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_ReadsPhaseMoveAndCallsNoPhaseVerb",
-          "dynamic": false
-        },
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_RecoversAStayedMoveWithAnotherSettle",
-          "dynamic": false
-        },
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_ReportsALevelWarning",
-          "dynamic": false
-        },
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_LandsBeforeTheReviewAndTheSettle",
-          "dynamic": false
-        },
-        {
-          "suite": "each skill text of an implementation-complete edge names the field",
-          "name": "SkillText_EachImplementationCompleteEdge_NamesTheField",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/integration/idempotent-transition-dispatch.test.ts": {
       "file": "tests/integration/idempotent-transition-dispatch.test.ts",
       "runner": "vitest:root",
@@ -90436,17 +90272,17 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "the delegation call shape",
+          "suite": "the feature call shape",
           "name": "CallShape_APhaseNotMoved_IsRecoveredWithAnotherSettle",
           "dynamic": false
         },
         {
-          "suite": "the delegation call shape",
+          "suite": "the feature call shape",
           "name": "CallShape_TheNormalPath_IsTwoCallsWithNoPerTaskCall",
           "dynamic": false
         },
         {
-          "suite": "the delegation call shape",
+          "suite": "the feature call shape",
           "name": "CallShape_TheLandingAndTheCorrection_AddNoPerTaskExarchosCall",
           "dynamic": false
         }
@@ -91892,6 +91728,72 @@
         {
           "suite": "",
           "name": "EnvelopeAdapter_BooleanOptions_ResolveActualHandlersAndRefuseUnsupportedShapes",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/architecture/skill-protocol-guard.test.ts": {
+      "file": "tests/architecture/skill-protocol-guard.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_ContentAndRendered_HoldNoRefusedRecipe",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_ExarchosCommands_NameOnlyTheEightVerbs",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_RefusedPattern_MatchesItsSample ($id)",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_PrefixedMcpToolName_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_WordsWithoutARecipe_Pass",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_ForeignCommand_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "the skill protocol guard",
+          "name": "SkillProtocolGuard_Scan_ReadsTheShippedSkills",
+          "dynamic": false
+        },
+        {
+          "suite": "the delegate skill reads the phase move of the settle receipt",
+          "name": "DelegateSkill_PhaseMove_IsReadFromTheReceipt",
+          "dynamic": false
+        },
+        {
+          "suite": "the delegate skill reads the phase move of the settle receipt",
+          "name": "DelegateSkill_StayedMove_IsRecoveredWithAnotherSettle",
+          "dynamic": false
+        },
+        {
+          "suite": "the delegate skill reads the phase move of the settle receipt",
+          "name": "DelegateSkill_LevelWarning_IsReportedToAPerson",
+          "dynamic": false
+        },
+        {
+          "suite": "the delegate skill reads the phase move of the settle receipt",
+          "name": "DelegateSkill_Heads_LandBeforeTheReviewAndTheSettle",
           "dynamic": false
         }
       ]

@@ -38,39 +38,17 @@
 - [ ] Test coverage gaps exist
 - [ ] Architectural documentation needs updating
 
-## Deterministic Scope Assessment
+## Scope Rule
 
-Run the scope assessment script for a deterministic track recommendation:
+Select the track from the file list:
 
-```typescript
-exarchos_orchestrate({
-  action: "assess_refactor_scope",
-  files: ["<file1>", "<file2>", "..."]
-})
-// or
-exarchos_orchestrate({
-  action: "assess_refactor_scope",
-  stateFile: "<path>"
-})
+- **Polish:** 5 files or fewer, in one top-level module.
+- **Overhaul:** more than 5 files, or more than one top-level module.
+
+The top-level module of a file is the first directory of its path. Write the result as one sentence, the scope assessment, and put it in the workflow block of the typed plan:
+
+```json
+{ "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 ```
 
-**On `passed: true`:** Polish recommended — scope is contained (<=5 files, single module).
-**On `passed: false`:** Overhaul recommended — scope exceeds polish limits (>5 files or cross-module).
-
-## Output
-
-**Save assessment, then advance to brief:**
-
-```
-action: "update", featureId: "refactor-<slug>", updates: {
-  "explore.scopeAssessment": {
-    "filesAffected": ["<list>"],
-    "modulesAffected": ["<list>"],
-    "testCoverage": "good | gaps | none",
-    "recommendedTrack": "polish | overhaul"
-  },
-  "track": "<selected-track>",
-  "explore.completedAt": "<ISO8601>"
-}
-action: "transition", featureId: "refactor-<slug>", target: "brief"
-```
+Keep the file list, the module list and the test coverage in the brief. No Exarchos call records them.

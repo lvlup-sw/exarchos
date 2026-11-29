@@ -46,7 +46,7 @@ describe('CommandShimEmitter', () => {
 
     expect(result.runtime).toBe('copilot');
     expect(result.status).toBe('written');
-    expect(result.commandCount).toBe(18);
+    expect(result.commandCount).toBe(15);
 
     const written = fs.files.get('/project/.github/copilot-instructions.md');
     expect(written).toBeDefined();
@@ -54,7 +54,8 @@ describe('CommandShimEmitter', () => {
     expect(written).toContain('## Exarchos Commands');
 
     expect(written).toContain('/ideate');
-    expect(written).toContain('exarchos_orchestrate');
+    expect(written).toContain('invoke the exarchos:ideate skill.');
+    expect(written).not.toContain('exarchos_orchestrate');
   });
 
   it('CommandShimEmitter_Cursor_GeneratesRulesFile', async () => {
@@ -62,14 +63,15 @@ describe('CommandShimEmitter', () => {
 
     expect(result.runtime).toBe('cursor');
     expect(result.status).toBe('written');
-    expect(result.commandCount).toBe(18);
+    expect(result.commandCount).toBe(15);
 
     const written = fs.files.get('/project/.cursor/rules/exarchos-commands.md');
     expect(written).toBeDefined();
 
     expect(written).toContain('## Exarchos Commands');
     expect(written).toContain('/plan');
-    expect(written).toContain('exarchos_orchestrate');
+    expect(written).toContain('invoke the exarchos:plan skill.');
+    expect(written).not.toContain('exarchos_orchestrate');
   });
 
   it('CommandShimEmitter_ClaudeCode_ReturnsSkipped', async () => {
@@ -91,15 +93,14 @@ describe('CommandShimEmitter', () => {
     const expectedCommands = [
       'ideate', 'plan', 'review', 'synthesize', 'shepherd',
       'debug', 'refactor', 'oneshot', 'delegate', 'rehydrate',
-      'checkpoint', 'cleanup', 'prune', 'autocompact', 'dogfood',
-      'discover', 'invariants', 'tag',
+      'cleanup', 'autocompact', 'dogfood', 'discover', 'invariants',
     ];
 
     for (const cmd of expectedCommands) {
       expect(written).toContain(`/${cmd}`);
     }
 
-    expect(CANONICAL_COMMANDS).toHaveLength(18);
+    expect(CANONICAL_COMMANDS).toHaveLength(15);
   });
 
   /**

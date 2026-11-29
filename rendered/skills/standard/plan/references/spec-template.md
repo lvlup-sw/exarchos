@@ -68,3 +68,27 @@ Buffered validation was excluded because the importer accepts inputs larger than
 ````
 
 Keep exactly one top-level `exarchos-plan-v1` fence in the actual document. Use valid JSON without comments or trailing commas. List the exact `DR-N` headings from Design & Rationale in `requirements`. The plan block defines the task membership and dependencies. Use surrounding prose for context and deferred scope.
+
+## The workflow block
+
+A plan for a workflow other than `feature` also holds a `workflow` object beside `requirements`. Prepare reads it when it starts the workflow. It selects the track and the synthesis policy, and it supplies the facts of the phases before the first stage. A feature plan omits the block.
+
+| Workflow | `workflow` block |
+| --- | --- |
+| `feature` | Omit it. |
+| `oneshot` | `{ "synthesisPolicy": "never" }` for a direct commit, or `"always"` for a PR. |
+| `debug`, hotfix track | `{ "track": "hotfix", "symptom": "<the observed symptom>", "synthesisPolicy": "never" }`, or `"always"` for a PR. |
+| `debug`, thorough track | `{ "track": "thorough", "symptom": "<the observed symptom>", "rcaPath": "docs/rca/<file>.md", "fixDesignPath": "<path of the fix design>" }` |
+| `refactor` | `{ "track": "polish", "scopeAssessment": "<the scope found in explore>" }`, or `"track": "overhaul"`. |
+| `discovery` | Omit it. |
+
+```json
+{
+  "version": 1,
+  "workflow": { "track": "polish", "scopeAssessment": "One module, three files, no public API change." },
+  "requirements": ["DR-1"],
+  "tasks": [ __TASK_OBJECTS__ ]
+}
+```
+
+Use only the keys of the table. Prepare refuses a track that the workflow does not route on, the synthesis policy `on-request`, and a thorough debug plan with no `rcaPath` or `fixDesignPath`.

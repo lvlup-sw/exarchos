@@ -8,13 +8,22 @@ import { z } from 'zod';
 
 import type { DispatchContext } from '../../../dispatch/core/dispatch.js';
 import type { ToolResult } from '../../../format.js';
-import type { WorkflowEvent } from '../../../events/schemas.js';
+import { ExecutionSettledData, WorkflowPreparedData, type WorkflowEvent } from '../../../events/schemas.js';
 import { resolveWorkflowState } from '../../../verbs/resolve-state.js';
 import type { WorkflowStateView } from '../workflow-state-projection.js';
 import { EnvelopeSchema } from '../../../contract/schemas/envelope.js';
 
 /** Size of the `recentEvents` tail when the caller omits `limit`. The handler reads the full stream, and only this tail has a bound. */
 const DEFAULT_RECENT_EVENTS = 20;
+
+const PreparedVersionSchema = WorkflowPreparedData.pick({ capsuleVersion: true }).strip();
+const LastSettlementSchema = ExecutionSettledData.pick({
+  batchId: true,
+  capsuleVersion: true,
+  outcome: true,
+  unresolvedTasks: true,
+  findingCounts: true,
+}).strip();
 
 function optionalString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
@@ -145,6 +154,8 @@ export async function handleViewInspect(
   const limit = optionalPosInt(args.limit) ?? DEFAULT_RECENT_EVENTS;
   const recentEvents = events.slice(-limit).map(summarizeEvent);
   const correlation = latestCorrelationTuple(events);
+  const prepared = PreparedVersionSchema.safeParse(events.filter((event) => event.type === 'workflow.prepared').at(-1)?.data);
+  const settled = LastSettlementSchema.safeParse(events.filter((event) => event.type === 'execution.settled').at(-1)?.data);
 
   return {
     success: true,
@@ -160,6 +171,8 @@ export async function handleViewInspect(
       artifacts: state.artifacts,
       taskProgress: projectTaskProgress(state),
       recentEvents,
+      ...(prepared.success ? { capsuleVersion: prepared.data.capsuleVersion } : {}),
+      ...(settled.success ? { lastSettlement: settled.data } : {}),
       ...(correlation !== undefined ? { correlation } : {}),
       eventCount: events.length,
     },
@@ -215,6 +228,8 @@ const InspectData = z
     artifacts: z.record(z.string(), z.unknown()).optional(),
     taskProgress: TaskProgressSchema.optional(),
     correlation: CorrelationTupleSchema.optional(),
+    capsuleVersion: PreparedVersionSchema.shape.capsuleVersion.optional(),
+    lastSettlement: LastSettlementSchema.optional(),
   })
   .passthrough();
 
