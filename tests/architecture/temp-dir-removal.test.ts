@@ -48,8 +48,13 @@ const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'runs']);
 /** The scan reads at least this many files outside `tests/`. The scope held 66 when this was written. */
 const MIN_FILES_OUTSIDE_TESTS = 60;
 
-/** The minimum collection count from the resolved projects after the phase machine retired. */
+/** The phase-machine collection floor, including the two suites retired with their subjects. */
 const MIN_FILES_COLLECTED = 1033;
+
+const RETIRED_COLLECTION = [
+  { test: 'tests/unit/ndjson/heartbeat.test.ts', subject: 'src/ndjson/heartbeat.ts' },
+  { test: 'tests/unit/workflow/circuit-breaker.test.ts', subject: 'src/workflow/circuit-breaker.ts' },
+] as const;
 
 /** The vitest projects declare at least this many include globs. They declared 23 when this was written. */
 const MIN_INCLUDE_GLOBS = 20;
@@ -288,9 +293,15 @@ describe('test-code temp-dir removal guard (#2027)', () => {
     );
     const scanned = new Set(result.scanned);
 
-    expect(collected.size, 'the vitest projects collected fewer files than the config holds').toBeGreaterThanOrEqual(
-      MIN_FILES_COLLECTED,
-    );
+    for (const retirement of RETIRED_COLLECTION) {
+      expect(collected.has(retirement.test), retirement.test).toBe(false);
+      expect(fs.existsSync(path.join(REPO_ROOT, retirement.test)), retirement.test).toBe(false);
+      expect(fs.existsSync(path.join(REPO_ROOT, retirement.subject)), retirement.subject).toBe(false);
+    }
+    expect(
+      collected.size + RETIRED_COLLECTION.length,
+      'the live collection and verified retirements must account for the phase-machine floor',
+    ).toBeGreaterThanOrEqual(MIN_FILES_COLLECTED);
     expect(
       [...collected].filter((file) => !scanned.has(file)),
       'files that a vitest project collects but the guard did not parse',

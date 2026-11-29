@@ -99,7 +99,12 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
   {
     name: 'export',
     description:
-      "Write a portable diagnostic zip bundle of ONE workflow to disk: events.jsonl (the domain event stream, one JSON event/line), state.json (fold(events.jsonl) via the canonical projection — replaying events.jsonl reconstructs it), metadata.json (featureId / eventCount / phase / workflowType / artifacts + missingArtifacts), artifacts/ (the available artifact files), and bundles/ (the original bytes of digest-verified settlement bundles). The manifest lists missing references. Default destination ./<featureId>-export.zip; override with output. Writes to a path OUTSIDE .exarchos/ (openWorld) and journals the INV-13 export.requested → export.executed pair around the write, so a crash between the two is completed WITHOUT duplicating the intent and a fresh invocation mints a new pair (INV-8). Cold-probe safe: an unknown featureId returns workflowExists:false, writes no zip and emits no events. Use for: capturing a self-contained, replayable snapshot of a workflow for diagnosis or handoff. Do NOT use for: a live status snapshot (use inspect); advancing the workflow (a settlement or a prepare advances it: use exarchos settle or exarchos prepare).",
+      'Write a replayable diagnostic zip for one workflow. It contains events.jsonl, the folded ' +
+      'state.json, metadata.json, available artifacts, and digest-verified settlement bundles. ' +
+      'The manifest lists missing references. The default path is ./<featureId>-export.zip. ' +
+      'Use output to choose another path outside .exarchos/. The export journal resumes an interrupted ' +
+      'write without duplicating its intent. An unknown featureId returns workflowExists:false ' +
+      'without files or events. Use inspect for live status or prepare and settle to advance a workflow.',
     schema: z.object({
       featureId: featureIdSchema,
       /** The destination file path, not a format enum. The shared field module supplies the base type. */

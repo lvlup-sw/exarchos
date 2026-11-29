@@ -116,11 +116,15 @@ describe('resolveWorkspace backend-first featureId derivation (#1504)', () => {
       await eventStore.initialize();
 
       await eventStore.append('a-unrelated', { type: 'workspace.resolved', data: { featureId: 'a-unrelated', path: root, source: 'cwd' } });
+      const resolver = createInMemoryResolver([]);
+      const legacyState = path.join(wfDir, 'a-unrelated.state.json');
+      await fs.writeFile(legacyState, JSON.stringify({ featureId: 'a-unrelated' }), 'utf8');
+      expect(await resolveWorkspace({ resolver, cwd: root, eventStore })).toBeUndefined();
+      await fs.unlink(legacyState);
+
       await eventStore.append('feat-from-ledger', {
         type: 'workflow.started', data: { featureId: 'feat-from-ledger', workflowType: 'feature' },
       });
-
-      const resolver = createInMemoryResolver([]);
       const result = await resolveWorkspace({
         resolver,
         cwd: root,
