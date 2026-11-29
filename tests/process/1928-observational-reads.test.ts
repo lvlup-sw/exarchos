@@ -108,16 +108,16 @@ it.runIf(process.platform === 'linux')('ObservationalReads_Startup_StartsNoGitWi
     const elsewhere = join(f.root, 'elsewhere');
     await mkdir(elsewhere);
     const path = [f.first, f.second, f.rest].join(delimiter);
-    const absent = await f.cli(['event', 'query', '--stream', 'startup-absent', '--json'], elsewhere, path);
+    const absent = await f.cli(['describe', '--feature-id', 'startup-absent', '--json'], elsewhere, path);
     expect(envelope(absent.stdout), absent.stderr).toMatchObject({ success: true });
-    const absentInRepo = await f.cli(['event', 'query', '--stream', 'startup-repo', '--json'], f.repo, path);
+    const absentInRepo = await f.cli(['describe', '--feature-id', 'startup-repo', '--json'], f.repo, path);
     expect(envelope(absentInRepo.stdout), absentInRepo.stderr).toMatchObject({ success: true });
     await f.provision();
-    const present = await f.cli(['event', 'query', '--stream', 'startup-present', '--json'], elsewhere, path);
+    const present = await f.cli(['describe', '--feature-id', 'startup-present', '--json'], elsewhere, path);
     expect(envelope(present.stdout), present.stderr).toMatchObject({ success: true });
     const client = await spawnMcpClient({ command: f.binary, args: ['mcp'], stateDir: f.stateDir, env: { HOME: f.home, PATH: path, EXARCHOS_TELEMETRY: 'false' } });
     try {
-      const status = extractEnvelope(await client.client.callTool({ name: 'exarchos_event', arguments: { action: 'query', stream: 'startup-mcp' } }, { timeout: 35_000 }));
+      const status = extractEnvelope(await client.client.callTool({ name: 'exarchos_view', arguments: { action: 'inspect', featureId: 'startup-mcp' } }, { timeout: 35_000 }));
       expect(status).toMatchObject({ success: true });
     } finally { await client.terminate(); }
 

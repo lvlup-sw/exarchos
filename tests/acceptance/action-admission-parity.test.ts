@@ -12,14 +12,9 @@ import {
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { POLICY_CAPABILITY } from '../../src/workflow/admission/policy-authority.js';
-import {
-  computeNextActions,
-  computeRegistryAdvertisements,
-} from '../../src/next-actions-computer.js';
-import { getHSMDefinition } from '../../src/workflow/state-machine.js';
-import { nextActionsFromResult } from '../../src/next-actions-from-result.js';
+import { computeRegistryAdvertisements } from '../../src/next-actions-computer.js';
 import { ADMISSION_EVENT_TYPES } from '../../src/workflow/admission/types.js';
-import { handleInit } from '../../src/workflow/handlers/init.js';
+import { seedWorkflowStart } from '../helpers/seed-workflow.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
@@ -74,7 +69,6 @@ function memoryEventStore(): EventStore {
   } as unknown as EventStore;
 }
 
-const GET_ACTION_ID = 'exarchos_workflow.get';
 const REQUIRES_ACTION_ID = 'exarchos_orchestrate.check_invariant_conformance';
 const SHA256 = 'a'.repeat(64);
 const AT = '2026-08-22T00:00:00.000Z';
@@ -153,25 +147,10 @@ describe('action admission dispatch parity', () => {
     };
   }
 
-  async function readState(featureId: string): Promise<Record<string, unknown>> {
-    const statePath = path.join(tmpDir, `${featureId}.state.json`);
-    return JSON.parse(await fs.readFile(statePath, 'utf8')) as Record<string, unknown>;
-  }
-
   async function initFeature(featureId: string): Promise<string | undefined> {
-    const result = await handleInit(
-      { featureId, workflowType: 'feature' },
-      tmpDir,
-      eventStore,
-    );
-    expect(result.success, result.error?.message).toBe(true);
-    const state = await readState(featureId);
-    delete state._esVersion;
-    await fs.writeFile(
-      path.join(tmpDir, `${featureId}.state.json`),
-      JSON.stringify(state, null, 2),
-    );
-    return typeof state.phaseAttemptId === 'string' ? state.phaseAttemptId : undefined;
+    const started = await seedWorkflowStart(eventStore, featureId, { workflowType: 'feature', stateDir: tmpDir });
+    const phaseAttemptId = started.data?.phaseAttemptId;
+    return typeof phaseAttemptId === 'string' ? phaseAttemptId : undefined;
   }
 
   async function appendGateEvidence(
@@ -187,32 +166,6 @@ describe('action admission dispatch parity', () => {
       },
     });
   }
-
-  it('Dispatch_UnchangedWorkflowSubject_IsNotAdmissionDenied', async () => {
-    const featureId = 'feat-unchanged';
-    await initFeature(featureId);
-
-    const advertised = computeRegistryAdvertisements({
-      phase: 'plan',
-      workflowType: 'feature',
-      actionAdmission: {
-        subject: { featureId, stream: featureId },
-        evidence: [],
-        authorization: advertiseAuth(allowingCapabilities()),
-        hsmFacts: { phase: 'plan' },
-        actionIds: [GET_ACTION_ID],
-      },
-    });
-    expect(advertised.map((item) => item.actionId)).toContain(GET_ACTION_ID);
-
-    const result = await dispatch(
-      'exarchos_workflow',
-      { action: 'get', featureId },
-      ctx(),
-    );
-    expect(result.error?.code).not.toBe('ADMISSION_DENIED');
-    expect(result.success, result.error?.message).toBe(true);
-  });
 
   it('Dispatch_ChangedEvidence_FailsBeforeHandler', async () => {
     const featureId = 'feat-changed-evidence';
@@ -305,59 +258,4 @@ describe('action admission dispatch parity', () => {
       restore();
     }
   });
-
-  it('Dispatch_Transition_StillUsesHsmGuard', async () => {
-    const featureId = 'feat-hsm-guard';
-    await initFeature(featureId);
-
-    const invalid = await dispatch(
-      'exarchos_workflow',
-      { action: 'transition', featureId, target: 'not-a-phase' },
-      ctx(),
-    );
-    expect(invalid.success).toBe(false);
-    expect(invalid.error?.code).not.toBe('ADMISSION_DENIED');
-    expect(invalid.error?.code).toBe('INVALID_TRANSITION');
-
-    const guarded = await dispatch(
-      'exarchos_workflow',
-      { action: 'transition', featureId, target: 'plan-review' },
-      ctx(),
-    );
-    expect(guarded.success).toBe(false);
-    expect(guarded.error?.code).not.toBe('ADMISSION_DENIED');
-    expect(guarded.error?.code).toBe('GUARD_FAILED');
-  });
-
-  it('Dispatch_PhaseVerbThenTransition_IsNotAdmissionDenied', async () => {
-    const featureId = 'feat-phase-verb';
-    await initFeature(featureId);
-    const status = await dispatch(
-      'exarchos_workflow',
-      { action: 'get', featureId },
-      ctx(),
-    );
-    expect(status.success, status.error?.message).toBe(true);
-    const control = [
-      ...(status.next_actions ?? []),
-      ...nextActionsFromResult(status),
-      ...computeNextActions(
-        { phase: 'plan', workflowType: 'feature' },
-        getHSMDefinition('feature'),
-      ),
-    ];
-    const phaseVerb = control.find((action) => action.verb === 'plan-review');
-    expect(phaseVerb).toBeDefined();
-    expect(phaseVerb).not.toHaveProperty('actionId');
-
-    const result = await dispatch(
-      'exarchos_workflow',
-      { action: 'transition', featureId, target: 'plan-review' },
-      ctx(),
-    );
-    expect(result.error?.code).not.toBe('ADMISSION_DENIED');
-    expect(result.success).toBe(false);
-    expect(result.error?.code).toBe('GUARD_FAILED');
-  });
-
 });

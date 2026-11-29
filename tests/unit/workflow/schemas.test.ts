@@ -687,7 +687,8 @@ describe('RESERVED_FIELDS_DESCRIPTOR (#1360)', () => {
       expect.arrayContaining(['_version', '_checkpoint.summary', '_eventHints']),
     );
 
-    expect(RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths.phase).toMatch(/transition/i);
+    expect(RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths.phase).toMatch(/exarchos settle/);
+    expect(JSON.stringify(RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths)).not.toMatch(/exarchos_workflow|exarchos_event/);
   });
 
   it('ReservedFieldsDescriptorSchema_AcceptsCanonicalShape', async () => {

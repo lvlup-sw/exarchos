@@ -43,7 +43,7 @@ describe('P03-09 oracle — (a) the live system passes the oracle', () => {
   /** The suite must observe the live surface: at least 73 actions. */
   it('EveryRealActionOutputContractAdmitsTheRuntimeErrorEnvelope', async () => {
     const subjects = liveOutputSubjects();
-    expect(subjects.length).toBeGreaterThanOrEqual(48);
+    expect(subjects.length).toBeGreaterThanOrEqual(36);
 
     const suite = await runOracleSuite(subjects);
     expect(suite.failures.map((f) => `${f.actionId}/${f.axis}: ${f.diagnostic}`)).toEqual([]);
@@ -59,7 +59,7 @@ describe('P03-09 oracle — (a) the live system passes the oracle', () => {
    */
   it('EveryDataAgnosticActionAdmitsTheRuntimeSuccessEnvelope', async () => {
     const { subjects, skipped } = liveSuccessOutputSubjects();
-    expect(subjects.length).toBeGreaterThanOrEqual(26);
+    expect(subjects.length).toBeGreaterThanOrEqual(25);
     expect(skipped.length).toBeLessThan(subjects.length);
 
     const suite = await runOracleSuite(subjects, { axes: ['malformed-output'] });

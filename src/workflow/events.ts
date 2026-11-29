@@ -176,27 +176,6 @@ export function mapExternalToInternalType(externalType: string): string {
   return reverseMap[externalType] ?? externalType;
 }
 
-/** Counts, from the event store, the fix-cycle events of a compound state after its last compound-entry event. */
-export async function getFixCycleCountFromStore(
-  eventStore: EventStore,
-  streamId: string,
-  compoundStateId: string,
-): Promise<number> {
-  const fixCycleEvents = await eventStore.query(streamId, { type: 'workflow.fix-cycle' });
-  const compoundEntries = await eventStore.query(streamId, { type: 'workflow.compound-entry' });
-
-  const lastEntry = compoundEntries
-    .filter(e => (e.data as Record<string, unknown>)?.compoundStateId === compoundStateId)
-    .pop();
-
-  if (!lastEntry) return 0;
-
-  return fixCycleEvents.filter(e =>
-    e.sequence > lastEntry.sequence &&
-    (e.data as Record<string, unknown>)?.compoundStateId === compoundStateId
-  ).length;
-}
-
 /** Returns the N most recent events from the event store. */
 export async function getRecentEventsFromStore(
   eventStore: EventStore,

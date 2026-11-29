@@ -47,6 +47,8 @@ import { initStateFile } from '../../src/workflow/state-store.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
+import { seedPatch, seedStateDocument } from '../helpers/seed-workflow.js';
+import { retiredActionOf } from '../../src/registry/retired-actions.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
   (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -141,8 +143,8 @@ const TASKS: readonly PlannedTask[] = [
  * The plan is the three tasks, unless a case names another plan. The events that the projection
  * folds and the document that the transition guards read hold the same facts.
  *
- * `document` adds fields to the document. A case that changes the plan through the `update` action
- * marks the document as event-sourced, as `init` does, so the action also appends the patch.
+ * `document` adds fields to the document. A case that changes the plan later appends a patch row.
+ * The seed helper folds that row into the document. The case marks the document as event-sourced, as the retired init did.
  */
 async function seedDelegatingFeature(
   tasks: readonly PlannedTask[] = TASKS,
@@ -174,6 +176,31 @@ async function completedClaims(taskIds: readonly string[] = TASKS.map((task) => 
   const claims: Record<string, unknown>[] = [];
   for (const taskId of taskIds) claims.push(claimOn(taskId, await repository.worktreeFor(taskId)));
   return claims;
+}
+
+/**
+ * A call of a retired generic writer fails, because the registry holds no such action. The CLI and MCP adapters refuse
+ * the same name first with ACTION_RETIRED, so no route appends a reserved row or writes a guard fact.
+ */
+function expectRetiredGenericWrite(result: { readonly success: boolean; readonly error?: { readonly code?: string } }): void {
+  expect(result.success).toBe(false);
+  expect(result.error?.code).toBe('INVALID_INPUT');
+  for (const [tool, action] of [['exarchos_event', 'append'], ['exarchos_event', 'batch_append'], ['exarchos_workflow', 'update']] as const) {
+    expect(retiredActionOf(tool, { action })?.code, `${tool} ${action}`).toBe('ACTION_RETIRED');
+  }
+}
+
+/** The task list of the stream, as exarchos describe reads it. */
+async function described(): Promise<{ success: boolean; data: { tasks: { id: string; status: string }[] } }> {
+  const result = await call('exarchos_view', { action: 'inspect', featureId: STREAM });
+  const progress = (result.data as { taskProgress?: { tasks?: { id: string; status: string }[] } } | undefined)?.taskProgress;
+  return { success: result.success, data: { tasks: progress?.tasks ?? [] } };
+}
+
+/** The phase of the stream, as exarchos describe reads it. Settle moves the phase, and no operator call moves it. */
+async function phaseOf(): Promise<string | undefined> {
+  const result = await call('exarchos_view', { action: 'inspect', featureId: STREAM });
+  return (result.data as { state?: { phase?: string } } | undefined)?.state?.phase;
 }
 
 async function rowsOf(type: string): Promise<unknown[]> {
@@ -654,13 +681,12 @@ describe('prepare then settle, through the dispatcher', () => {
     const decided = evidence.filter((e) => e.data.evidence.requirementId === 'verification-ladder:static-analysis');
     expect(decided.map((e) => e.data.evidence.verdict)).toEqual(['pass', 'pass', 'pass']);
 
-    const got = await call('exarchos_workflow', { action: 'get', featureId: STREAM });
+    const got = await described();
     expect(got.success, JSON.stringify(got)).toBe(true);
     const tasks = (got.data as { tasks: { id: string; status: string }[] }).tasks;
     expect(tasks.map((t) => t.status)).toEqual(['complete', 'complete', 'complete']);
 
-    const moved = await call('exarchos_workflow', { action: 'transition', featureId: STREAM, target: 'review' });
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
     const transitions = (await rowsOf('workflow.transition')) as { data: { to: string } }[];
     expect(transitions.at(-1)?.data.to).toBe('review');
   });
@@ -735,8 +761,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(decision, decided);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(heldBatch, held);
 
-    const moved = await call('exarchos_workflow', { action: 'transition', featureId: STREAM, target: 'review' });
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
   });
 
   /**
@@ -828,7 +853,7 @@ describe('prepare then settle, through the dispatcher', () => {
     const gates = (await rowsOf('gate.executed')) as { data: { gateName: string; passed: boolean } }[];
     expect(gates.filter((g) => g.data.gateName === 'static-analysis' && !g.data.passed)).toHaveLength(3);
     expect(await rowsOf('task.completed')).toEqual([]);
-    const got = await call('exarchos_workflow', { action: 'get', featureId: STREAM });
+    const got = await described();
     const tasks = (got.data as { tasks: { status: string }[] }).tasks;
     expect(tasks.map((t) => t.status)).toEqual(['pending', 'pending', 'pending']);
   });
@@ -848,7 +873,6 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_ACorrectiveBatch_CompletesWhatPassedAndSettlesTheUnresolvedTaskAlone', async () => {
     await seedDelegatingFeature();
     await repository.worktreeFor('task-b', RED_PROJECT);
-    const moveToReview = { action: 'transition', featureId: STREAM, target: 'review' };
     const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const capsuleVersion = await latestCapsuleVersion();
@@ -886,7 +910,7 @@ describe('prepare then settle, through the dispatcher', () => {
     const passed = await workRowsOf(['task-a', 'task-c']);
     expect(countsByType(passed)).toEqual({ 'task.assigned': 2, 'gate.executed': 8, 'task.completed': 2 });
     expect(countsByType(await workRowsOf(['task-b']))).toEqual({ 'task.assigned': 1, 'gate.executed': 4 });
-    const partial = await call('exarchos_workflow', { action: 'get', featureId: STREAM });
+    const partial = await described();
     expect(partial.data).toMatchObject({
       tasks: [
         { id: 'task-a', status: 'complete' },
@@ -896,10 +920,7 @@ describe('prepare then settle, through the dispatcher', () => {
     });
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
-    const early = await call('exarchos_workflow', moveToReview);
-    expect(early.success, JSON.stringify(early)).toBe(false);
-    expect(early.error?.code).toBe('GUARD_FAILED');
-    expect(early.error?.message).toContain('1 task(s) incomplete');
+    expect(await phaseOf()).toBe('delegate');
 
     await repository.commitIn('task-b', GREEN_PROJECT);
     const correction = {
@@ -938,8 +959,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(correction, corrected);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
-    const moved = await call('exarchos_workflow', moveToReview);
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
     const transitions = (await eventStore.query(STREAM)).filter((event) => event.type === 'workflow.transition');
     expect(transitions.at(-1)?.data).toMatchObject({ to: 'review' });
   });
@@ -959,7 +979,6 @@ describe('prepare then settle, through the dispatcher', () => {
     await seedDelegatingFeature([first, second].map((task): PlannedTask => ({ ...task, riskTier: 'medium' })));
     const worktrees = await mediumTierWorktrees();
     await execFileAsync(process.execPath, ['--test', 'test/a.test.js'], { cwd: worktrees.passing });
-    const moveToReview = { action: 'transition', featureId: STREAM, target: 'review' };
     const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: worktrees.checkout });
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const { capsuleVersion, capsule } = prepared.data as PreparedReceipt;
@@ -1013,7 +1032,7 @@ describe('prepare then settle, through the dispatcher', () => {
       ['static-analysis', 'fail'],
     ]);
     expect(((await rowsOf('task.completed')) as { data: { taskId: string } }[]).map((row) => row.data.taskId)).toEqual([first.id]);
-    const partial = await call('exarchos_workflow', { action: 'get', featureId: STREAM });
+    const partial = await described();
     expect(partial.data).toMatchObject({
       tasks: [
         { id: first.id, status: 'complete' },
@@ -1021,9 +1040,7 @@ describe('prepare then settle, through the dispatcher', () => {
       ],
     });
     expect(SETTLEMENT_OUTCOME_RULES[receipt.outcome].next).toContain('only the `unresolved` tasks');
-    const early = await call('exarchos_workflow', moveToReview);
-    expect(early.success, JSON.stringify(early)).toBe(false);
-    expect(early.error?.code).toBe('GUARD_FAILED');
+    expect(await phaseOf()).toBe('delegate');
     expect(await git(worktrees.passing, ['status', '--porcelain'])).toBe('');
     expect(await git(worktrees.linted, ['status', '--porcelain'])).toBe('');
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, halted);
@@ -1067,8 +1084,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(correction, corrected);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, halted);
 
-    const moved = await call('exarchos_workflow', moveToReview);
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
   });
 
   /**
@@ -1157,8 +1173,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(correction, corrected);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
-    const moved = await call('exarchos_workflow', { action: 'transition', featureId: STREAM, target: 'review' });
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
   });
 
   /**
@@ -1176,7 +1191,6 @@ describe('prepare then settle, through the dispatcher', () => {
     const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const capsuleVersion = await latestCapsuleVersion();
-    const moveToReview = { action: 'transition', featureId: STREAM, target: 'review' };
     const failed = { taskId: 'task-b', status: 'failed', reason: 'the parser does not accept a nested list' };
     const unresolved = [{ taskId: 'task-b', cause: 'task-failed' }];
 
@@ -1203,7 +1217,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(firstReceipt.findings[0]?.message).toContain(failed.reason);
     expect(await rowsOf('task.failed')).toEqual([]);
     expect(countsByType(await workRowsOf(['task-b']))).toEqual({ 'task.assigned': 1 });
-    const partial = await call('exarchos_workflow', { action: 'get', featureId: STREAM });
+    const partial = await described();
     expect(partial.data).toMatchObject({
       tasks: [
         { id: 'task-a', status: 'complete' },
@@ -1211,9 +1225,7 @@ describe('prepare then settle, through the dispatcher', () => {
         { id: 'task-c', status: 'complete' },
       ],
     });
-    const early = await call('exarchos_workflow', moveToReview);
-    expect(early.success, JSON.stringify(early)).toBe(false);
-    expect(early.error?.code).toBe('GUARD_FAILED');
+    expect(await phaseOf()).toBe('delegate');
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
     const stillFailed = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1-again', claims: [failed] };
@@ -1230,7 +1242,7 @@ describe('prepare then settle, through the dispatcher', () => {
     });
     expect((again.data as { unresolved?: unknown }).unresolved).toStrictEqual(unresolved);
     expect(await rowsOf('task.failed')).toEqual([]);
-    const afterAgain = await call('exarchos_workflow', { action: 'get', featureId: STREAM });
+    const afterAgain = await described();
     expect(afterAgain.data).toMatchObject({
       tasks: [
         { id: 'task-a', status: 'complete' },
@@ -1261,8 +1273,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(stillFailed, again);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
-    const moved = await call('exarchos_workflow', moveToReview);
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
   });
 
   /**
@@ -1340,7 +1351,7 @@ describe('prepare then settle, through the dispatcher', () => {
       'gate.executed': 12,
       'task.completed': 3,
     });
-    const got = await call('exarchos_workflow', { action: 'get', featureId: STREAM });
+    const got = await described();
     expect((got.data as { tasks: { status: string }[] }).tasks.map((task) => task.status)).toEqual([
       'complete',
       'complete',
@@ -1371,8 +1382,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(outside, refused);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(batch, accepted);
 
-    const moved = await call('exarchos_workflow', { action: 'transition', featureId: STREAM, target: 'review' });
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
   });
 
   /**
@@ -1458,12 +1468,8 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.identity.designVersion).toBe('design-v1');
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id]);
 
-    const planned = await call('exarchos_workflow', {
-      action: 'update',
-      featureId: STREAM,
-      updates: { tasks: TASKS },
-    });
-    expect(planned.success, JSON.stringify(planned)).toBe(true);
+    await seedPatch(eventStore, STREAM, { tasks: TASKS });
+    await seedStateDocument(stateDir, STREAM, eventStore);
 
     const batch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {
@@ -1597,12 +1603,8 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsuleVersion).toBe(1);
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id]);
 
-    const planned = await call('exarchos_workflow', {
-      action: 'update',
-      featureId: STREAM,
-      updates: { tasks: TASKS },
-    });
-    expect(planned.success, JSON.stringify(planned)).toBe(true);
+    await seedPatch(eventStore, STREAM, { tasks: TASKS });
+    await seedStateDocument(stateDir, STREAM, eventStore);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {
@@ -1755,7 +1757,6 @@ describe('prepare then settle, through the dispatcher', () => {
     if (first === undefined || second === undefined || third === undefined) throw new Error('the plan is three tasks');
     const finding = 'the endpoint reads a cache that the design did not name';
     const proposedChange = 'the third task reads the cache through the adapter';
-    const moveToReview = { action: 'transition', featureId: STREAM, target: 'review' };
     await seedDelegatingFeature([first, second], { _esVersion: CURRENT_ES_VERSION });
 
     const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
@@ -1763,12 +1764,8 @@ describe('prepare then settle, through the dispatcher', () => {
     const compiled = prepared.data as PreparedReceipt;
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id]);
 
-    const planned = await call('exarchos_workflow', {
-      action: 'update',
-      featureId: STREAM,
-      updates: { tasks: [first, second, { ...third, blockedBy: [first.id] }] },
-    });
-    expect(planned.success, JSON.stringify(planned)).toBe(true);
+    await seedPatch(eventStore, STREAM, { tasks: [first, second, { ...third, blockedBy: [first.id] }] });
+    await seedStateDocument(stateDir, STREAM, eventStore);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {
@@ -1806,10 +1803,7 @@ describe('prepare then settle, through the dispatcher', () => {
     const estimatedTokens = Math.ceil(Buffer.byteLength(JSON.stringify(recompiled.data), 'utf8') / 4);
     expect(estimatedTokens).toBeLessThan(PREPARE_ECONOMY_BUDGET_TOKENS);
 
-    const early = await call('exarchos_workflow', moveToReview);
-    expect(early.success, JSON.stringify(early)).toBe(false);
-    expect(early.error?.code).toBe('GUARD_FAILED');
-    expect(early.error?.message).toContain('1 task(s) incomplete');
+    expect(await phaseOf()).toBe('delegate');
     const transitionsBefore = (await rowsOf('workflow.transition')) as { data: { to: string } }[];
     expect(transitionsBefore.at(-1)?.data.to).toBe('delegate');
 
@@ -1871,8 +1865,7 @@ describe('prepare then settle, through the dispatcher', () => {
       'task.completed': 1,
     });
 
-    const moved = await call('exarchos_workflow', moveToReview);
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
     const transitions = (await rowsOf('workflow.transition')) as { data: { to: string } }[];
     expect(transitions.at(-1)?.data.to).toBe('review');
   });
@@ -1892,7 +1885,6 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_ABlockedTaskNamedByItsOwnDeviation_IsRevisedRecompiledAndSettled', async () => {
     const [done, named] = TASKS;
     if (done === undefined || named === undefined) throw new Error('the plan holds two tasks');
-    const moveToReview = { action: 'transition', featureId: STREAM, target: 'review' };
     await seedDelegatingFeature([done, named]);
 
     const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
@@ -1983,16 +1975,14 @@ describe('prepare then settle, through the dispatcher', () => {
       'task.completed': 1,
     });
     expect(countsByType(await workRowsOf([named.id]))).toEqual({ 'task.assigned': 1 });
-    const partial = await call('exarchos_workflow', { action: 'get', featureId: STREAM });
+    const partial = await described();
     expect(partial.data).toMatchObject({
       tasks: [
         { id: done.id, status: 'complete' },
         { id: named.id, status: 'pending' },
       ],
     });
-    const early = await call('exarchos_workflow', moveToReview);
-    expect(early.success, JSON.stringify(early)).toBe(false);
-    expect(early.error?.code).toBe('GUARD_FAILED');
+    expect(await phaseOf()).toBe('delegate');
 
     const staleBatch = {
       action: 'settle',
@@ -2085,8 +2075,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(await rowsOf('design.revised')).toHaveLength(1);
     expect(await rowsOf('orchestrate.intent_executed')).toHaveLength(2);
 
-    const moved = await call('exarchos_workflow', moveToReview);
-    expect(moved.success, JSON.stringify(moved)).toBe(true);
+    expect(await phaseOf()).toBe('review');
   });
 
   /**
@@ -2240,10 +2229,7 @@ describe('prepare then settle, through the dispatcher', () => {
       },
       callerContext(),
     );
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'workflow.prepared' },
-    });
+    expectRetiredGenericWrite(result);
     expect(await rowsOf('workflow.prepared')).toEqual([]);
   });
 
@@ -2273,10 +2259,7 @@ describe('prepare then settle, through the dispatcher', () => {
       },
       callerContext(),
     );
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'deviation.decided' },
-    });
+    expectRetiredGenericWrite(result);
     expect(await rowsOf('deviation.decided')).toEqual([]);
   });
 
@@ -2306,10 +2289,7 @@ describe('prepare then settle, through the dispatcher', () => {
       { action: 'append', stream: STREAM, event: { type: 'design.revised', data } },
       callerContext(),
     );
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'design.revised' },
-    });
+    expectRetiredGenericWrite(result);
     expect(await rowsOf('design.revised')).toEqual([]);
   });
 
@@ -2341,18 +2321,14 @@ describe('prepare then settle, through the dispatcher', () => {
       { action: 'append', stream: STREAM, event: { type: 'capsule.recompiled', data } },
       callerContext(),
     );
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'capsule.recompiled' },
-    });
+    expectRetiredGenericWrite(result);
     expect(await rowsOf('capsule.recompiled')).toEqual([]);
   });
 
   /**
    * Settlement takes a completion row as the result of a required task, and it runs no gate for
    * that task again. If a generic surface can write the row, a caller can complete a task that no
-   * gate checked. The append, the batch append and a write of `_events` through `update` refuse
-   * it and leave no row. The gated writer, the `task_complete` step of settle, still writes it after the gate
+   * gate checked. The retired append, batch append and `update` refuse it and leave no row. The gated writer, the `task_complete` step of settle, still writes it after the gate
    * passed, so the refusal names settle.
    */
   it('PrepareSettle_ACompletionRow_CannotBeAppendedByAnyoneButTaskComplete', async () => {
@@ -2361,29 +2337,21 @@ describe('prepare then settle, through the dispatcher', () => {
     const row = { type: 'task.completed', data: { taskId: 'task-a', worktreePath: worktree } };
 
     const appended = await call('exarchos_event', { action: 'append', stream: STREAM, event: row });
-    expect(appended).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'task.completed' },
-    });
-    expect(appended.error).not.toHaveProperty('registeredHandler');
-    expect(appended.error?.message).toContain('exarchos settle');
+    expectRetiredGenericWrite(appended);
 
     const batched = await call('exarchos_event', {
       action: 'batch_append',
       stream: STREAM,
       events: [{ type: 'task.progressed', data: { taskId: 'task-a', tddPhase: 'green' } }, row],
     });
-    expect(batched).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'task.completed', batchIndex: 1 },
-    });
+    expectRetiredGenericWrite(batched);
 
     const patched = await call('exarchos_workflow', {
       action: 'update',
       featureId: STREAM,
       updates: { _events: [row] },
     });
-    expect(patched).toMatchObject({ success: false, error: { code: 'RESERVED_FIELD' } });
+    expectRetiredGenericWrite(patched);
     expect(await rowsOf('task.completed')).toEqual([]);
     expect(await rowsOf('task.progressed')).toEqual([]);
 
@@ -2408,7 +2376,7 @@ describe('prepare then settle, through the dispatcher', () => {
   /**
    * `task_complete` takes the static-analysis runner row of a task as proof that the gate ran. If
    * the generic surface can append that row, one append and one call complete a task that no gate
-   * checked. The append refuses the runner-shaped row with the gate guidance. Then `task_complete`
+   * checked. The retired append refuses the runner-shaped row and appends nothing. Then `task_complete`
    * refuses the task and writes no completion row.
    */
   it('PrepareSettle_AGateRow_CannotBeAppendedToCompleteATask', async () => {
@@ -2426,11 +2394,7 @@ describe('prepare then settle, through the dispatcher', () => {
         },
       },
     });
-    expect(forged).toMatchObject({
-      success: false,
-      error: { code: 'RESERVED_EVENT_TYPE', eventType: 'gate.executed' },
-    });
-    expect(forged.error?.message).toContain('check_static_analysis with taskId');
+    expectRetiredGenericWrite(forged);
     expect(await rowsOf('gate.executed')).toEqual([]);
 
     const completed = await call('exarchos_orchestrate', {

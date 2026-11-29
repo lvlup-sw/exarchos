@@ -13,6 +13,7 @@ import { runCli } from '../helpers/cli-runner.js';
 import { spawnMcpClient } from '../helpers/mcp-client.js';
 import { extractEnvelope } from '../helpers/mcp-envelope.js';
 import { record } from '../helpers/capsule/s6-process-race.js';
+import { storedRows } from '../helpers/replay/stored-rows.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
 /** The refusal of a mutation-adequacy call. */
@@ -160,6 +161,15 @@ const HARNESS_REFUSAL = {
   },
 };
 
+/** The refusal of the generic event read. The stored events stay readable as data through export. */
+const EXPORT_READ_REFUSAL = {
+  success: false,
+  error: {
+    code: 'ACTION_RETIRED',
+    message: 'Exarchos retires this action as a command. Read the stored events of a workflow with exarchos export.',
+  },
+};
+
 /** The checks that settle runs as internal steps. */
 const SETTLE_STEPS: readonly string[] = [
   'check_contract_drift',
@@ -224,6 +234,22 @@ const CHECK_ROWS: readonly { readonly action: string; readonly refusal: typeof S
   ...PREPARE_CHECKS.map((action) => ({ action, refusal: PREPARE_CHECK_REFUSAL })),
   ...SKILL_TEXT_CHECKS.map((action) => ({ action, refusal: SKILL_TEXT_REFUSAL })),
   ...COORDINATION_ROWS,
+];
+
+/** The retired workflow and event rows: the composite tool, its CLI group alias, its full group name, the action and its refusal. */
+const WRITER_ROWS: readonly {
+  readonly tool: string;
+  readonly alias: string;
+  readonly group: string;
+  readonly action: string;
+  readonly refusal: typeof SETTLE_STEP_REFUSAL;
+}[] = [
+  ...['init', 'update'].map((action) => ({ tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action, refusal: PREPARE_COMPILED_REFUSAL })),
+  { tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action: 'transition', refusal: SETTLE_JUDGED_REFUSAL },
+  ...['get', 'rehydrate', 'reconcile'].map((action) => ({ tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action, refusal: DESCRIBE_READ_REFUSAL })),
+  ...['cancel', 'cleanup', 'checkpoint'].map((action) => ({ tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action, refusal: HARNESS_REFUSAL })),
+  ...['append', 'batch_append'].map((action) => ({ tool: 'exarchos_event', alias: 'ev', group: 'event', action, refusal: SETTLE_JUDGED_REFUSAL })),
+  { tool: 'exarchos_event', alias: 'ev', group: 'event', action: 'query', refusal: EXPORT_READ_REFUSAL },
 ];
 
 /** One row of each successor class. The full group name and the bare call run for these rows only, to bound the process count. */
@@ -360,6 +386,27 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
       expect(bare.stdout).toBe('');
       expect(bare.stderr).toContain(`Error [ACTION_RETIRED]: ${row?.refusal.error.message ?? ''}`);
     }
+    expect(WRITER_ROWS).toHaveLength(12);
+    for (const row of WRITER_ROWS) {
+      for (const group of [row.alias, row.group]) {
+        const refused = await f.cli([group, row.action, '--feature-id', 'retired-writer', '--json']);
+        expect(refused.exitCode, `${group} ${row.action} ${refused.stderr}`).toBe(2);
+        expect(JSON.parse(refused.stdout), `${group} ${row.action}`).toMatchObject(row.refusal);
+        expect(refused.stderr).not.toContain('executable-configuration-retired');
+      }
+    }
+    for (const action of ['init', 'append']) {
+      const row = WRITER_ROWS.find((candidate) => candidate.action === action);
+      const bare = await f.cli([row?.alias ?? '', action, '--unknown-flag']);
+      expect(bare.exitCode, action).toBe(2);
+      expect(bare.stdout).toBe('');
+      expect(bare.stderr).toContain(`Error [ACTION_RETIRED]: ${row?.refusal.error.message ?? ''}`);
+    }
+    for (const group of ['wf', 'workflow']) {
+      const status = await f.cli([group, 'status', '--feature-id', 'retired-writer', '--json']);
+      expect(status.exitCode, `${group} status ${status.stderr}`).toBe(2);
+      expect(JSON.parse(status.stdout), `${group} status`).toMatchObject(DESCRIBE_READ_REFUSAL);
+    }
     expect(await readdir(f.stateDir)).toEqual([]);
     expect(await f.gitCalls()).toEqual([]);
     expect(await exists(f.marker('config'))).toBe(false);
@@ -430,6 +477,15 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedMcp_RefusesBeforeS
         }, { timeout: 35_000 })));
         expect(mergeRefused).toMatchObject(MERGE_LANDING_REFUSAL);
       }
+      for (const row of WRITER_ROWS) {
+        const toolActions = JSON.stringify(listed.tools.find((tool) => tool.name === row.tool)?.inputSchema.properties?.['action']);
+        expect(toolActions, `${row.tool} ${row.action}`).not.toContain(`"${row.action}"`);
+        const writerRefused = record(extractEnvelope(await client.client.callTool({
+          name: row.tool,
+          arguments: { action: row.action, featureId: 'retired-mutation', stream: 'retired-mutation', notARegisteredField: true },
+        }, { timeout: 35_000 })));
+        expect(writerRefused, `${row.tool} ${row.action}`).toMatchObject(row.refusal);
+      }
       const refused = record(extractEnvelope(await client.client.callTool({
         name: 'exarchos_orchestrate',
         arguments: { action: 'mutation-adequacy', featureId: 'retired-mutation', base: 'main', notARegisteredField: true },
@@ -446,12 +502,9 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedMcp_RefusesBeforeS
     } finally {
       await client.terminate();
     }
-    const queried = await f.cli(['event', 'query', '--stream', 'retired-mutation', '--json']);
-    expect(record(JSON.parse(queried.stdout))).toMatchObject({ success: true, data: { events: [], page: { total: 0 } } });
-    const journal = await f.cli(['event', 'query', '--stream', 'vcs', '--json']);
-    expect(record(JSON.parse(journal.stdout))).toMatchObject({ success: true, data: { events: [], page: { total: 0 } } });
-    const worktrees = await f.cli(['event', 'query', '--stream', 'worktrees', '--json']);
-    expect(record(JSON.parse(worktrees.stdout))).toMatchObject({ success: true, data: { events: [], page: { total: 0 } } });
+    for (const stream of ['retired-mutation', 'vcs', 'worktrees']) {
+      expect(storedRows(f.stateDir, stream), stream).toEqual([]);
+    }
     expect(await f.gitCalls()).toEqual([]);
     expect(await exists(f.marker('mutation'))).toBe(false);
   } finally {

@@ -24,15 +24,6 @@ export class EmptySchemaRegistryError extends Error {
 }
 
 /**
- * One invalid event rejects the whole batch. A partial append returns acks that
- * do not match the submitted events, and the caller cannot learn which events dropped.
- *
- * This text does not name the appender class. An acceptance census greps
- * production files for that name to find its consumers, and this module is not one.
- */
-export const BATCH_VALIDATION_ATOMICITY = 'all-or-nothing';
-
-/**
  * Validate one event's `data` against the schema registered for its type.
  *
  * Throws `ZodError` on a schema violation and `EmptySchemaRegistryError` when the
@@ -80,62 +71,3 @@ export function validateEventRowData(row: EventRowData, registry: EventDataSchem
 }
 
 const GenericStartedData = WorkflowStartedData.extend({ workflowType: WorkflowTypeSchema });
-
-/** Inspect raw generic input before handlers discard caller versions. Trusted writers use row validation directly. */
-export function validateGenericEventAdmission(row: EventRowData): void {
-  if (row.type !== 'workflow.started') return;
-  if (row.schemaVersion === WORKFLOW_STARTED_SCHEMA_VERSION ||
-      (row.data !== null && typeof row.data === 'object' && Object.hasOwn(row.data, 'initialPhase'))) {
-    throw new z.ZodError([{ code: 'custom', path: ['data', 'initialPhase'], message: 'Generic starts cannot supply a recorded initial phase or its epoch' }]);
-  }
-  if (row.data !== undefined) GenericStartedData.parse(row.data);
-}
-
-/** One event of a batch, paired with its position in the caller's array. */
-export interface ResolvedBatchEvent {
-  readonly event: Record<string, unknown>;
-  /** Index in the caller's `events` array — survives dedup so errors can name the right position. */
-  readonly index: number;
-}
-
-/** The events a batch appends, or why it fails. A `malformed-element` failure names the position of a non-object element. */
-export type BatchResolution =
-  | { readonly ok: true; readonly events: readonly ResolvedBatchEvent[] }
-  | { readonly ok: false; readonly reason: 'empty-input' | 'empty-after-dedup' }
-  | { readonly ok: false; readonly reason: 'malformed-element'; readonly index: number };
-
-/**
- * Resolve the events that a batch appends. Drop duplicates of the same
- * `idempotencyKey`, keep the first occurrence, and carry each original index.
- *
- * A batch with zero events fails, because an empty success looks like a silent
- * drop at the ack layer. A `null` or non-object element fails the batch, because
- * this function runs on untrusted MCP input.
- */
-export function resolveBatchEvents(
-  events: ReadonlyArray<Record<string, unknown>> | undefined,
-): BatchResolution {
-  if (events === undefined || events.length === 0) {
-    return { ok: false, reason: 'empty-input' };
-  }
-
-  const seenKeys = new Set<string>();
-  const resolved: ResolvedBatchEvent[] = [];
-  for (let index = 0; index < events.length; index++) {
-    const event = events[index];
-    if (event === undefined || event === null || typeof event !== 'object') {
-      return { ok: false, reason: 'malformed-element', index };
-    }
-    const key = event.idempotencyKey;
-    if (typeof key === 'string') {
-      if (seenKeys.has(key)) continue;
-      seenKeys.add(key);
-    }
-    resolved.push({ event, index });
-  }
-
-  if (resolved.length === 0) {
-    return { ok: false, reason: 'empty-after-dedup' };
-  }
-  return { ok: true, events: resolved };
-}

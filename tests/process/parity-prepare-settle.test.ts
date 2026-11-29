@@ -15,7 +15,7 @@ import Database from 'better-sqlite3';
 import { createHash } from 'node:crypto';
 import { readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { vi, describe, expect, it } from 'vitest';
 
 import { ContentDigestV1Schema } from '../../src/workflow/admission/types.js';
 import { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';
@@ -33,6 +33,10 @@ import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 import { scopedRepository, type FixtureFiles } from '../helpers/scoped-repository.js';
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
+import { storedRows } from '../helpers/replay/stored-rows.js';
+
+vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 const TASK = 'task-1';
 const BATCH = 'batch-1';
@@ -140,28 +144,23 @@ function settleArgs(fixture: Fixture, capsuleVersion: number): string[] {
 }
 
 /**
- * Makes the repository and the worktree of the task. Then it takes a feature workflow to `delegate` over MCP,
- * with the task in the plan. The callback runs after the server stops. The cleanup deletes the repository.
+ * Makes the repository and the worktree of the task. Then it seeds a feature workflow in `delegate` with the task in the plan,
+ * with the rows that the retired workflow actions wrote. The cleanup deletes the repository.
  */
 async function withDelegatingWorkflow(work: (fixture: Fixture, checkout: string) => Promise<void>): Promise<void> {
   await withHermeticEnv(async (env) => {
     const repository = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: PROJECT });
     try {
       const fixture: Fixture = { env, featureId: `parity-prepare-settle-${env.testId.slice(0, 8)}`, worktree: await repository.worktreeFor(TASK) };
-      await withMcp(env, async (call) => {
-        const workflow = async (action: string, fields: Envelope): Promise<void> => {
-          dataOf(await call('exarchos_workflow', { action, featureId: fixture.featureId, ...fields }));
-        };
-        await workflow('init', { workflowType: 'feature' });
-        await workflow('update', { updates: { 'artifacts.plan': PLAN_PATH } });
-        await workflow('transition', { target: 'plan-review' });
-        await workflow('update', { updates: { planReview: { approved: true } } });
-        await workflow('transition', { target: 'delegate' });
-        await workflow('update', {
-          updates: {
-            'synthesis.integrationBranch': INTEGRATION_BRANCH,
-            tasks: [{ id: TASK, title: 'the task', status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }],
-          },
+      await withSeedStore(env.stateDir, async (store) => {
+        await seedWorkflowStart(store, fixture.featureId, { workflowType: 'feature' });
+        await seedPatch(store, fixture.featureId, { 'artifacts.plan': PLAN_PATH });
+        await seedTransition(store, fixture.featureId, 'plan', 'plan-review');
+        await seedPatch(store, fixture.featureId, { planReview: { approved: true } });
+        await seedTransition(store, fixture.featureId, 'plan-review', 'delegate');
+        await seedPatch(store, fixture.featureId, {
+          'synthesis.integrationBranch': INTEGRATION_BRANCH,
+          tasks: [{ id: TASK, title: 'the task', status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }],
         });
       });
       await work(fixture, repository.checkout);
@@ -179,12 +178,9 @@ async function prepareOverMcp(fixture: Fixture, checkout: string): Promise<{ env
   return { envelope, capsuleVersion };
 }
 
-/** The number of rows of one type on the stream of the workflow, read through the CLI. */
+/** The number of rows of one type on the stream of the workflow, read from the store. */
 async function rowCount(fixture: Fixture, type: string): Promise<number> {
-  const filter = JSON.stringify({ type });
-  const { page } = dataOf((await cli(fixture.env, ['event', 'query', '--stream', fixture.featureId, '--filter', filter, '--fields', 'type'])).envelope);
-  if (!isRecord(page) || typeof page.total !== 'number') throw new Error(`the event query returned no page: ${JSON.stringify(page)}`);
-  return page.total;
+  return storedRows(fixture.env.stateDir, fixture.featureId, type).length;
 }
 
 /** Starts each test with an empty stream and an approved typed file in a real checkout. */
@@ -254,7 +250,7 @@ describe('packaged bootstrap parity', () => {
       for (const type of ['workflow.started', 'task.assigned', 'workflow.prepared']) {
         expect(await rowCount(fixture, type), type).toBe(1);
       }
-      const { events } = dataOf((await cli(env, ['event', 'query', '--stream', featureId, '--filter', '{"type":"workflow.started"}'])).envelope);
+      const events = storedRows(env.stateDir, featureId, 'workflow.started');
       expect(events).toMatchObject([{ schemaVersion: '1.1', data: { initialPhase: 'plan' } }]);
     });
   }, CASE_TIMEOUT_MS);
@@ -281,6 +277,7 @@ describe('packaged bootstrap parity', () => {
       const args = bootstrapCalls(featureId, checkout, digest);
       const fixture = { env, featureId, worktree: checkout };
       expect(await rowCount(fixture, 'workflow.started')).toBe(0);
+      expect((await cli(env, ['describe', '--feature-id', featureId])).exitCode).toBe(0);
       const dbFile = path.join(env.stateDir, STORE_DB_FILENAME);
       const database = new Database(dbFile);
       try {
@@ -376,8 +373,8 @@ describe('packaged bootstrap parity', () => {
         expect(dataOf(status)).toMatchObject({ featureId, workflowType: 'release-check', phase: 'build' });
         const pipeline = await call('exarchos_view', { action: 'pipeline', scope: 'all', detail: true });
         expect(dataOf(pipeline)).toMatchObject({ workflows: [{ featureId, workflowType: 'release-check', phase: 'build' }] });
-        const rehydrated = await call('exarchos_workflow', { action: 'rehydrate', featureId });
-        expect(dataOf(rehydrated)).toMatchObject({ workflowState: { featureId, workflowType: 'release-check', phase: 'build' } });
+        const described = await call('exarchos_view', { action: 'inspect', featureId });
+        expect(dataOf(described)).toMatchObject({ featureId, state: { workflowType: 'release-check', phase: 'build' } });
       });
     });
   }, CASE_TIMEOUT_MS);
@@ -544,8 +541,10 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
     await withHermeticEnv(async (env) => {
       const fixture: Fixture = { env, featureId: `parity-refusal-${env.testId.slice(0, 8)}`, worktree: env.gitDir };
       const prepareCall = { action: 'prepare', featureId: fixture.featureId, repoRoot: env.gitDir };
+      await withSeedStore(env.stateDir, async (store) => {
+        await seedWorkflowStart(store, fixture.featureId, { workflowType: 'feature' });
+      });
       const [mcpPrepare, mcpSettle] = await withMcp(env, async (call) => {
-        dataOf(await call('exarchos_workflow', { action: 'init', featureId: fixture.featureId, workflowType: 'feature' }));
         return [await call('exarchos_orchestrate', prepareCall), await call('exarchos_orchestrate', settleCall(fixture, 1))];
       });
       expect(mcpPrepare.error).toMatchObject({ code: 'PHASE_NOT_PREPARABLE' });

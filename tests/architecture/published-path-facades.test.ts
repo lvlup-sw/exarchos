@@ -32,7 +32,7 @@ describe('published-path facades', () => {
     expect(registry).toMatch(/^export \* from '\.\/registry\/index\.js';$/m);
     expect(registry).not.toMatch(/\bexport (class|function|const)\b/);
 
-    for (const rel of ['src/workflow/tools.ts', 'src/projections/views/tools.ts'] as const) {
+    for (const rel of ['src/projections/views/tools.ts'] as const) {
       expect(isReexportBarrel(read(rel)), `${rel} is not a re-export barrel`).toBe(true);
     }
 

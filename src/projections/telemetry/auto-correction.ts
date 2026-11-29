@@ -1,7 +1,5 @@
 import {
   VIEW_TASKS_BYTES_THRESHOLD,
-  EVENT_QUERY_BYTES_THRESHOLD,
-  WORKFLOW_GET_BYTES_THRESHOLD,
   CONSISTENCY_WINDOW_SIZE,
 } from './constants.js';
 import type { ToolMetrics } from './telemetry-projection.js';
@@ -36,24 +34,6 @@ export const CORRECTION_RULES: readonly CorrectionRule[] = [
     thresholdField: 'p95Bytes',
     defaultValue: ['id', 'title', 'status', 'assignee'],
     check: (args) => args.fields === undefined,
-  },
-  {
-    toolName: 'exarchos_event',
-    action: 'query',
-    param: 'limit',
-    threshold: EVENT_QUERY_BYTES_THRESHOLD,
-    thresholdField: 'p95Bytes',
-    defaultValue: 50,
-    check: (args) => args.limit === undefined,
-  },
-  {
-    toolName: 'exarchos_workflow',
-    action: 'get',
-    param: 'fields',
-    threshold: WORKFLOW_GET_BYTES_THRESHOLD,
-    thresholdField: 'p95Bytes',
-    defaultValue: ['phase', 'tasks', 'artifacts'],
-    check: (args) => args.fields === undefined && args.query === undefined,
   },
 ];
 

@@ -5,7 +5,7 @@
 
 /** How to compare the CLI result and the MCP result of one action. */
 export type ParitySpec = {
-  /** A logical key for the action, such as `event.query`. One key covers both transports. */
+  /** A logical key for the action, such as `view.inspect`. One key covers both transports. */
   action: string;
   /** Dot-paths whose values must be equal across transports after `normalize`. */
   fieldsRequiringEquality: string[];
@@ -18,55 +18,19 @@ export type ParitySpec = {
 
 /**
  * The contract entries. Add an action when a parity test needs it.
- * `action` is a logical key, not always the action on the wire. `event.query` and
- * `workflow.rehydrate` name their own actions. The parity test for `workflow.describe`
- * calls `exarchos_workflow.get` (CLI `workflow status`), which returns the workflow state.
+ * `action` is a logical key, not always the action on the wire. The parity test for `view.inspect`
+ * calls `exarchos_view.inspect` through MCP and `exarchos describe` through the CLI.
  */
 export const PARITY_CONTRACT: ParitySpec[] = [
   {
-    action: 'workflow.describe',
+    action: 'view.inspect',
     /**
-     * The envelope holds the workflow document under `data`, and `resolveDotPath` takes
+     * The envelope holds the projection of one workflow under `data`, and `resolveDotPath` takes
      * literal paths. Thus each path starts with `data.`.
      */
-    fieldsRequiringEquality: ['data.phase', 'data.featureId', 'data.tasks'],
-    fieldsAllowedToDiffer: ['_transport.requestId'],
-  },
-  {
-    action: 'event.query',
-    /**
-     * `data` is `{ events, page }`. After `normalize`, the `sequence` and the `timestamp`
-     * of each event are placeholders, so `data` compares cleanly.
-     */
-    fieldsRequiringEquality: ['success', 'data', 'next_actions'],
+    fieldsRequiringEquality: ['success', 'data.featureId', 'data.workflowExists', 'data.state.phase', 'data.taskProgress', 'data.eventCount'],
     /** `_perf` values change between runs, and `_meta` can hold advisory keys of one transport. */
     fieldsAllowedToDiffer: ['_transport.requestId', '_meta', '_perf'],
-  },
-  {
-    action: 'workflow.rehydrate',
-    /**
-     * `data` is the rehydration document (see `src/workflow/rehydrate.ts`).
-     * `data.taskProgress` is the task list that the projection folds from the task events.
-     * `data.projectionSequence` counts the events that the projection handled. `normalize`
-     * does not replace it, so the comparison is on the real number. A difference after the
-     * same events shows a projection that is not deterministic.
-     */
-    fieldsRequiringEquality: [
-      'success',
-      'data.workflowState',
-      'data.taskProgress',
-      'data.projectionSequence',
-    ],
-    /**
-     * `_cacheHints` holds advisory cache metadata. The reconstruction invariant covers
-     * only the projection.
-     */
-    fieldsAllowedToDiffer: [
-      '_transport.requestId',
-      '_meta',
-      '_perf',
-      '_cacheHints',
-    ],
   },
   {
     action: 'orchestrate.prepare',

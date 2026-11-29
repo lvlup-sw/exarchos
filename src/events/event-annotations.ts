@@ -75,7 +75,8 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     tier: 'substrate',
     rationale: 'transition-record',
   },
-  'workflow.cancel': { lifecycle: 'active', tier: 'substrate', rationale: 'transition-record' },
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'workflow.cancel': { lifecycle: 'retired', tier: 'substrate', rationale: 'transition-record' },
   /** Retired with `request_synthesize`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'synthesize.requested': {
     lifecycle: 'retired',
@@ -113,14 +114,16 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'task.result': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
   'task.cancelled': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
 
-  'workflow.checkpoint': { lifecycle: 'active', tier: 'substrate', rationale: 'session-lifecycle' },
+  /** Retired with workflow checkpoint. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'workflow.checkpoint': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
   'workflow.checkpoint_requested': {
     lifecycle: 'active',
     tier: 'substrate',
     rationale: 'session-lifecycle',
   },
+  /** Retired with workflow checkpoint. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'workflow.checkpoint_written': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'session-lifecycle',
   },
@@ -129,7 +132,8 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     tier: 'substrate',
     rationale: 'session-lifecycle',
   },
-  'workflow.rehydrated': { lifecycle: 'active', tier: 'substrate', rationale: 'session-lifecycle' },
+  /** Retired with workflow rehydrate. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'workflow.rehydrated': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
   'workflow.snapshot_taken': {
     lifecycle: 'active',
     tier: 'substrate',
@@ -142,7 +146,8 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   },
   /** Retired with `prune_stale_workflows`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'workflow.pruned': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
-  'workflow.cleanup': { lifecycle: 'active', tier: 'substrate', rationale: 'session-lifecycle' },
+  /** Retired with workflow cleanup. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'workflow.cleanup': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
   'session.machinery_consumed': {
     lifecycle: 'active',
     tier: 'substrate',
@@ -184,8 +189,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     rationale: 'session-lifecycle',
   },
 
+  /** Retired with workflow update and transition. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'workflow.cas-failed': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'concurrency-outcome',
   },
@@ -195,47 +201,55 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     rationale: 'concurrency-outcome',
   },
   /**
-   * The fencing-token epoch. The process manager rejects writes from an instance with a stale
-   * epoch, and this event records the winner.
+   * The fencing-token epoch. The process manager rejected writes from an instance with a stale epoch, and this event recorded the winner.
+   * Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event.
    */
   'cancel.ownership-acquired': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'concurrency-outcome',
   },
 
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'workflow.compensation': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'compensation-record',
   },
-  'cancel.requested': { lifecycle: 'active', tier: 'substrate', rationale: 'compensation-record' },
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'cancel.requested': { lifecycle: 'retired', tier: 'substrate', rationale: 'compensation-record' },
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'cancel.compensation-requested': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'compensation-record',
   },
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'cancel.compensation-completed': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'compensation-record',
   },
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'cancel.compensation-failed': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'compensation-record',
   },
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'cancel.compensation-retry-scheduled': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'compensation-record',
   },
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'cancel.manual-intervention-required': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'compensation-record',
   },
-  'cancel.ready': { lifecycle: 'active', tier: 'substrate', rationale: 'compensation-record' },
+  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'cancel.ready': { lifecycle: 'retired', tier: 'substrate', rationale: 'compensation-record' },
 
   'stack.enqueued': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   'quality.regression': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
@@ -250,9 +264,11 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     rationale: 'operation-record',
   },
   'diagnostic.executed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'checkpoint.enforced': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with workflow update and transition. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  'checkpoint.enforced': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  /** Retired with workflow update and transition. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'checkpoint.state_missing': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'operation-record',
   },
@@ -500,8 +516,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
       'workflow-status',
     ],
   },
+  /** Retired with workflow transition. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'workflow.fix-cycle': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_workflow',
     consumedBy: ['team-performance'],
@@ -754,8 +771,9 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     provider: 'exarchos_workflow',
     consumedBy: ['workflow-state@v1'],
   },
+  /** Retired with the typed disposition writer. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'admission.disagreement-disposition': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_workflow',
     consumedBy: ['workflow-state@v1'],

@@ -15,10 +15,10 @@ const workflowActions = workflowTool.actions;
 
 describe('handleDescribe', () => {
   it('HandleDescribe_ValidAction_ReturnsSchemaAndMetadata', async () => {
-    const result = await handleDescribe({ actions: ['init'] }, workflowTool.actions);
+    const result = await handleDescribe({ actions: ['feedback'] }, workflowTool.actions);
     expect(result.success).toBe(true);
-    expect(result.data).toHaveProperty('init');
-    const desc = (result.data as Record<string, unknown>)['init'] as Record<string, unknown>;
+    expect(result.data).toHaveProperty('feedback');
+    const desc = (result.data as Record<string, unknown>)['feedback'] as Record<string, unknown>;
     expect(desc).toHaveProperty('description');
     expect(desc).toHaveProperty('schema');
     expect(desc).toHaveProperty('phases');
@@ -26,12 +26,12 @@ describe('handleDescribe', () => {
   });
 
   it('HandleDescribe_MultipleActions_ReturnsAll', async () => {
-    const result = await handleDescribe({ actions: ['init', 'get'] }, workflowTool.actions);
+    const result = await handleDescribe({ actions: ['feedback', 'describe'] }, workflowTool.actions);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
     expect(Object.keys(data)).toHaveLength(2);
-    expect(data).toHaveProperty('init');
-    expect(data).toHaveProperty('get');
+    expect(data).toHaveProperty('feedback');
+    expect(data).toHaveProperty('describe');
   });
 
   it('HandleDescribe_UnknownAction_ReturnsErrorWithValidActions', async () => {
@@ -44,20 +44,20 @@ describe('handleDescribe', () => {
 
   /** `describe` projects each declared emission verbatim, with its role and owner. */
   it('HandleDescribe_ActionWithAutoEmits_ReturnsEmissionMetadata', async () => {
-    const result = await handleDescribe({ actions: ['init'] }, workflowTool.actions);
+    const result = await handleDescribe({ actions: ['feedback'] }, workflowTool.actions);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, Record<string, unknown>>;
-    expect(data.init.autoEmits).toEqual([
-      { event: 'workflow.started', condition: 'always', role: 'primary', owner: 'workflow' },
+    expect(data.feedback.autoEmits).toEqual([
+      { event: 'feedback.recorded', condition: 'always', role: 'primary', owner: 'workflow' },
     ]);
   });
 
   it('HandleDescribe_ActionWithoutAutoEmits_OmitsField', async () => {
-    const result = await handleDescribe({ actions: ['get'] }, workflowTool.actions);
+    const result = await handleDescribe({ actions: ['describe'] }, workflowTool.actions);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, Record<string, unknown>>;
-    expect(data.get.autoEmits).toBeUndefined();
-    expect('autoEmits' in data.get).toBe(false);
+    expect(data.describe.autoEmits).toBeUndefined();
+    expect('autoEmits' in data.describe).toBe(false);
   });
 
   /** `describe` projects the `dispatch` hints unchanged when the action declares them. */
@@ -129,9 +129,9 @@ describe('handleDescribe', () => {
    * the success envelope and the error envelope.
    */
   it('DescribeHandler_PerActionResponse_IncludesOutputSchemaJson', async () => {
-    const result = await handleDescribe({ actions: ['get'] }, workflowActions);
+    const result = await handleDescribe({ actions: ['describe'] }, workflowActions);
     expect(result.success).toBe(true);
-    const desc = (result.data as Record<string, unknown>)['get'] as Record<string, unknown>;
+    const desc = (result.data as Record<string, unknown>)['describe'] as Record<string, unknown>;
 
     expect(desc).toHaveProperty('outputSchemaJson');
     const outputJson = desc.outputSchemaJson as Record<string, unknown>;
@@ -194,7 +194,7 @@ describe('handleEventTypeDescribe', () => {
 
 describe('handleEventDescribe', () => {
   it('EventDescribe_ActionsOnly_ReturnsActionSchemas', async () => {
-    const result = await handleEventDescribe({ actions: ['append'] }, eventTool.actions);
+    const result = await handleEventDescribe({ actions: ['describe'] }, eventTool.actions);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
     expect(data).toHaveProperty('actions');
@@ -211,7 +211,7 @@ describe('handleEventDescribe', () => {
 
   it('EventDescribe_BothActionsAndEventTypes_ReturnsBoth', async () => {
     const result = await handleEventDescribe(
-      { actions: ['append'], eventTypes: ['team.spawned'] },
+      { actions: ['describe'], eventTypes: ['team.spawned'] },
       eventTool.actions,
     );
     expect(result.success).toBe(true);
@@ -258,7 +258,7 @@ describe('handleEventDescribe emissionGuide', () => {
 
   it('HandleEventDescribe_EmissionGuideAndActions_ReturnsBoth', async () => {
     const result = await handleEventDescribe(
-      { emissionGuide: true, actions: ['append'] },
+      { emissionGuide: true, actions: ['describe'] },
       eventTool.actions,
     );
     expect(result.success).toBe(true);
@@ -268,7 +268,7 @@ describe('handleEventDescribe emissionGuide', () => {
   });
 
   it('HandleEventDescribe_ActionsOnly_BackwardCompatible', async () => {
-    const result = await handleEventDescribe({ actions: ['append'] }, eventTool.actions);
+    const result = await handleEventDescribe({ actions: ['describe'] }, eventTool.actions);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
     expect(data).toHaveProperty('actions');
@@ -293,12 +293,12 @@ function eventDescribeVerdict(result: ToolResult): string {
  */
 describe('handleEventDescribe output schema', () => {
   /**
-   * The requests are each event action, every event type, the emission guide, and the three
+   * The requests are the one event action, every event type, the emission guide, and the three
    * together. A bad action entry and a bare string fail the same parse.
    */
   it('EventDescribe_EverySuccessReply_ParsesAgainstTheDeclaredSchema', async () => {
     const actionNames = eventTool.actions.map((action) => action.name);
-    expect(actionNames.length).toBe(4);
+    expect(actionNames).toEqual(['describe']);
     const eventTypes = getValidEventTypes();
     expect(eventTypes.length).toBeGreaterThan(20);
 
@@ -375,7 +375,7 @@ describe('handleEventDescribe output schema', () => {
  */
 describe('handleEventDescribe economy budget', () => {
   /**
-   * The typical requests are the four event actions, the emission guide, and the most event types
+   * The typical requests are the one event action, the emission guide, and the most event types
    * that one request takes. The seam returns each reply unchanged.
    */
   it('EventDescribe_TypicalRequests_StayWithinTheEconomyBudget', async () => {
@@ -384,7 +384,7 @@ describe('handleEventDescribe economy budget', () => {
     expect(resolveEconomyBudget(action)).toBe(EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS);
 
     const actionNames = eventTool.actions.map((candidate) => candidate.name);
-    expect(actionNames.length).toBe(4);
+    expect(actionNames).toEqual(['describe']);
     const requests = [
       { actions: actionNames },
       { emissionGuide: true },
@@ -446,12 +446,12 @@ describe('handleDescribe playbook', () => {
 
   it('HandleDescribe_PlaybookAndActions_ReturnsBoth', async () => {
     const result = await handleDescribe(
-      { actions: ['init'], playbook: 'feature' },
+      { actions: ['feedback'], playbook: 'feature' },
       workflowActions,
     );
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
-    expect(data).toHaveProperty('init');
+    expect(data).toHaveProperty('feedback');
     expect(data).toHaveProperty('playbook');
   });
 
@@ -487,18 +487,18 @@ describe('handleDescribe playbook', () => {
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
     expect(data).toHaveProperty('playbook');
-    expect(data).not.toHaveProperty('init');
-    expect(data).not.toHaveProperty('get');
+    expect(data).not.toHaveProperty('feedback');
+    expect(data).not.toHaveProperty('describe');
   });
 });
 
 /** No action exposes a `stateSchema` slot. `options.includeStateSchema` has no effect. */
 describe('handleDescribe stateSchema (post DR-4)', () => {
   it('HandleDescribe_NonSetAction_NoStateSchema', async () => {
-    const result = await handleDescribe({ actions: ['get'] }, workflowActions, { includeStateSchema: true });
+    const result = await handleDescribe({ actions: ['describe'] }, workflowActions, { includeStateSchema: true });
     expect(result.success).toBe(true);
     const data = result.data as Record<string, Record<string, unknown>>;
-    expect(data.get).not.toHaveProperty('stateSchema');
+    expect(data.describe).not.toHaveProperty('stateSchema');
   });
 });
 
@@ -538,25 +538,25 @@ describe('handleDescribe topology', () => {
 
   it('HandleDescribe_TopologyAndActions_ReturnsBoth', async () => {
     const result = await handleDescribe(
-      { actions: ['init'], topology: 'feature' },
+      { actions: ['feedback'], topology: 'feature' },
       workflowActions,
     );
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
-    expect(data).toHaveProperty('init');
+    expect(data).toHaveProperty('feedback');
     expect(data).toHaveProperty('topology');
-    const initDesc = data.init as Record<string, unknown>;
-    expect(initDesc).toHaveProperty('description');
-    expect(initDesc).toHaveProperty('schema');
+    const feedbackDesc = data.feedback as Record<string, unknown>;
+    expect(feedbackDesc).toHaveProperty('description');
+    expect(feedbackDesc).toHaveProperty('schema');
     const topology = data.topology as Record<string, unknown>;
     expect(topology).toHaveProperty('workflowType');
   });
 
   it('HandleDescribe_ActionsOnly_BackwardCompatible', async () => {
-    const result = await handleDescribe({ actions: ['init'] }, workflowActions);
+    const result = await handleDescribe({ actions: ['feedback'] }, workflowActions);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
-    expect(data).toHaveProperty('init');
+    expect(data).toHaveProperty('feedback');
     expect(data).not.toHaveProperty('topology');
   });
 });

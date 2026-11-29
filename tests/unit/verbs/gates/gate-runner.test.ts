@@ -35,8 +35,10 @@ import {
 import { emitGateEvent, SKIPPED_BY_POLICY } from '../../../../src/verbs/gates/gate-utils.js';
 import { seedActivePhaseAttempt, withTrustedCaller } from '../../../../tools/test-helpers/trusted-context.js';
 import { dispatch, type DispatchContext as HandlerContext } from '../../../../src/dispatch/core/dispatch.js';
+import { deriveRepoKey } from '../../../../src/utils/paths.js';
 import { rmrf, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
+import { seedWorkflowStart } from '../../../helpers/seed-workflow.js';
 
 vi.mock('../../../../src/registry.js', async (importOriginal) =>
   (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -784,12 +786,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
       enableTelemetry: false,
       cwd: repoRoot,
     } as HandlerContext);
-    const init = await dispatch(
-      'exarchos_workflow',
-      { action: 'init', featureId, workflowType: 'feature' },
-      ctx,
-    );
-    expect(init.success).toBe(true);
+    await seedWorkflowStart(eventStore, featureId, { workflowType: 'feature', repoRoot: deriveRepoKey(repoRoot), stateDir });
     return ctx;
   }
 

@@ -558,7 +558,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
    * declares. An input with `limit` and no `offset` gets a reason that says it cannot page.
    * The registry holds actions of all three kinds, so no kind is empty.
    * Only a reason with no narrowing hint says that a second call returns the same summary.
-   * The registry holds a windowless action with a `--fields` hint, `exarchos_workflow get`.
+   * No kept windowless action has a narrowing hint since `exarchos_workflow get` retired, so every windowless reason says that.
    */
   it('cappedAffordance_EachRegisteredAction_NamesAWindowOnlyWhenItsInputDeclaresOne', () => {
     const seen = { paging: 0, limitOnly: 0, windowless: 0 };
@@ -589,7 +589,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     expect(seen.paging).toBeGreaterThan(0);
     expect(seen.limitOnly).toBeGreaterThan(0);
     expect(seen.windowless).toBeGreaterThan(0);
-    expect(hintedWindowless).toContain('exarchos_workflow.get');
+    expect(hintedWindowless).toEqual([]);
   });
 
   /**

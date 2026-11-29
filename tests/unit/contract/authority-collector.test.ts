@@ -24,8 +24,10 @@ describe('collector — live measurement', () => {
   it('Collect_FlattensNonEmptyActionIds', () => {
     const ids = flattenActionIds();
     expect(ids.length).toBeGreaterThan(0);
-    expect(ids).toContain('exarchos_workflow.init');
-    expect(ids).toContain('exarchos_event.append');
+    expect(ids).toContain('exarchos_workflow.feedback');
+    expect(ids).toContain('exarchos_event.describe');
+    expect(ids).not.toContain('exarchos_workflow.init');
+    expect(ids).not.toContain('exarchos_event.append');
   });
 
   it('Collect_ProducesAllSixAuthorities', () => {

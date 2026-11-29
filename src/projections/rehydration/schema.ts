@@ -62,7 +62,7 @@ export const RehydrationMergeOrchestratorSchema = z.object({
   taskId: z.string(),
   /**
    * `completed`, `rolled-back` and `aborted` are terminal.
-   * The schema accepts `executing`, so a `handleGet` during a merge does not fail closed.
+   * The schema accepts `executing`, so a read of a stored document from the middle of a merge does not fail closed.
    * It must match the `phase` enum of `MergeOrchestratorStateSchema` in `workflow/schemas.ts`. A test in `next-actions-from-result.test.ts` pins this.
    */
   phase: z.enum(['pending', 'executing', 'completed', 'rolled-back', 'aborted']),

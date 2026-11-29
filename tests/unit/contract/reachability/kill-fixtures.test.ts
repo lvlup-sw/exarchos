@@ -132,7 +132,7 @@ describe('the census baseline is a real number, not a definition', () => {
   it('the untouched live tree is fully closed', () => {
     expect(BASELINE.ok).toBe(true);
     expect(BASELINE.closedActions).toBe(BASELINE.totalActions);
-    expect(BASELINE.totalActions).toBeGreaterThan(40);
+    expect(BASELINE.totalActions).toBeGreaterThanOrEqual(36);
   });
 });
 
@@ -141,13 +141,13 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
     const file = mutatedSource(
       path.join(SOURCE_ROOT, 'workflow', 'composite.ts'),
       'workflow-composite-renamed.ts',
-      (text) => text.replace("case 'cancel':", "case 'cancel_RENAMED_BY_DRIFT':"),
+      (text) => text.replace("case 'feedback':", "case 'feedback_RENAMED_BY_DRIFT':"),
     );
     const report = censusFor({
       compiled: COMPILED,
       routerSources: routersWith('exarchos_workflow', file),
     });
-    expectKilled(report, BASELINE, 'route', 'exarchos_workflow.cancel');
+    expectKilled(report, BASELINE, 'route', 'exarchos_workflow.feedback');
     expect(report.closedActions).toBe(BASELINE.closedActions - 1);
   });
 
@@ -177,20 +177,20 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
   });
 
   /**
-   * The workflow router loses `cancel` and the views router gains it. The arm still exists in the
-   * tree, but it does not serve `exarchos_workflow.cancel`.
+   * The workflow router loses `feedback` and the views router gains it. The arm still exists in the
+   * tree, but it does not serve `exarchos_workflow.feedback`.
    * The moved arm must also close no action under the views tool.
    */
   it('an arm that MOVED to another composite router leaves its own ActionId unrouted', () => {
     const workflowFile = mutatedSource(
       path.join(SOURCE_ROOT, 'workflow', 'composite.ts'),
       'workflow-composite-moved.ts',
-      (text) => text.replace("case 'cancel':", "case 'cancel_moved_away':"),
+      (text) => text.replace("case 'feedback':", "case 'feedback_moved_away':"),
     );
     const viewsFile = mutatedSource(
       path.join(SOURCE_ROOT, 'projections', 'views', 'composite.ts'),
       'views-composite-moved.ts',
-      (text) => text.replace("case 'pipeline':", "case 'cancel':\n    case 'pipeline':"),
+      (text) => text.replace("case 'pipeline':", "case 'feedback':\n    case 'pipeline':"),
     );
     const routers = resolveRouterSources().map((s) => {
       if (s.tool === 'exarchos_workflow') return { tool: s.tool, file: workflowFile };
@@ -198,8 +198,8 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
       return s;
     });
     const report = censusFor({ compiled: COMPILED, routerSources: routers });
-    expectKilled(report, BASELINE, 'route', 'exarchos_workflow.cancel');
-    expect(report.actions.some((a) => a.actionId === 'exarchos_view.cancel')).toBe(false);
+    expectKilled(report, BASELINE, 'route', 'exarchos_workflow.feedback');
+    expect(report.actions.some((a) => a.actionId === 'exarchos_view.feedback')).toBe(false);
   });
 });
 
@@ -207,7 +207,7 @@ describe('KILL: handler — removing a real dispatch loader drops the census', (
   it('a tool whose composite-handler loader is gone unbinds every action on it', () => {
     const { exarchos_event: _dropped, ...survivors } = COMPOSITE_HANDLER_LOADERS;
     const report = censusFor({ compiled: COMPILED, bindings: buildBindingTable(survivors) });
-    expectKilled(report, BASELINE, 'handler', 'exarchos_event.append');
+    expectKilled(report, BASELINE, 'handler', 'exarchos_event.describe');
     const eventActions = BASELINE.actions.filter((a) => a.tool === 'exarchos_event');
     expect(eventActions.length).toBeGreaterThan(0);
     expect(report.closedActions).toBe(BASELINE.closedActions - eventActions.length);
@@ -256,7 +256,7 @@ describe('KILL: owner — removing a real effect provider drops the census', () 
 
 describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseline drops the census', () => {
   it('a shipped input-schema digest that disagrees with the live compile breaks the schema hop', () => {
-    const target = 'exarchos_workflow.get';
+    const target = 'exarchos_workflow.feedback';
     const fixturesFile = mutatedArtifact(PROOF_FIXTURES_FILE, 'fixtures-schema.json', 'actions', (entries) =>
       entries.map((e) =>
         e.actionId === target ? { ...e, inputSchemaDigest: `sha256:${'0'.repeat(64)}` } : e,
@@ -278,7 +278,7 @@ describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseli
   });
 
   it('a shipped error-family contract that drifts from the live compile breaks the output hop', () => {
-    const target = 'exarchos_event.query';
+    const target = 'exarchos_event.describe';
     const fixturesFile = mutatedArtifact(PROOF_FIXTURES_FILE, 'fixtures-errors.json', 'actions', (entries) =>
       entries.map((e) => (e.actionId === target ? { ...e, errorCodes: ['NOT_A_REAL_FAMILY'] } : e)),
     );

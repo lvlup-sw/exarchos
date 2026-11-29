@@ -78,7 +78,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
 
     const result = await dispatch(
       'exarchos_workflow',
-      { action: 'init', featureId: 'divergence-probe', workflowType: 'feature' },
+      { action: 'feedback', message: 'divergence-probe' },
       ctx(),
     );
 
@@ -101,7 +101,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
 
     const result = await dispatch(
       'exarchos_workflow',
-      { action: 'init', featureId: 'lone-cli', workflowType: 'feature' },
+      { action: 'feedback', message: 'lone-cli' },
       ctx(),
     );
     expect(result.error?.code).not.toBe('STORE_PATH_DIVERGENCE');
@@ -114,7 +114,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
 
     const result = await dispatch(
       'exarchos_workflow',
-      { action: 'init', featureId: 'deliberate-two-stores', workflowType: 'feature' },
+      { action: 'feedback', message: 'deliberate-two-stores' },
       ctx(),
     );
     expect(result.error?.code).not.toBe('STORE_PATH_DIVERGENCE');

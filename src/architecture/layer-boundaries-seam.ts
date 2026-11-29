@@ -402,8 +402,8 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   ),
   allowance(
     'lifecycle',
-    ['config', 'events', 'ndjson', 'projections', 'runtime', 'verbs'],
-    'Process lifecycle; no root-surface edge, and frames output as NDJSON like the CLI does.',
+    ['config', 'events', 'projections', 'runtime', 'verbs'],
+    'Process lifecycle; no root-surface edge.',
   ),
   allowance(
     'mcp',

@@ -95,11 +95,9 @@ export const ACKNOWLEDGED_UNRESOLVED_MODULES: ReadonlySet<string> = Object.freez
   new Set([
     'dispatch/core/onboarding/event-ctx.ts',
     'events/store.ts',
-    'events/tools.ts',
     'projections/task-store/event-sourced-task-store.ts',
     'storage/sidecar-merger.ts',
     'storage/sidecar-scheduler.ts',
-    'workflow/cancel.ts',
   ]),
 );
 

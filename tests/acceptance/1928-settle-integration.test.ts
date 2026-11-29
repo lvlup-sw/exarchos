@@ -28,7 +28,8 @@ import { handleSettle } from '../../src/verbs/settle/handler.js';
 import { IntegrationAttemptBindingV1Schema, IntegrationAttemptRequestV1Schema, integrationAttemptId } from '../../src/verbs/settle/integration-attempts.js';
 import { decodeSettlementBundle, encodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
 import { DECIDE_ONCE_CLAIM_STREAM, SEGMENT_INPUT_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
-import { handleRehydrate } from '../../src/workflow/rehydrate.js';
+import { handleViewInspect } from '../../src/projections/views/lifecycle/inspect.js';
+import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { settlementClaimKey } from '../../src/verbs/settle/settlement-reads.js';
 import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -36,7 +37,6 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { runAsTrustedCaller } from '../../tools/test-helpers/trusted-context.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 import { task, textOf } from '../helpers/capsule/prepared-authority.js';
-import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 
@@ -467,14 +467,14 @@ describe('compiler 8-vcs settlement', () => {
   /**
    * A settlement that the retired verifier host judged reads with its original result. Its bundle names the host attempt and the host evidence digest.
    * The replay returns the stored receipt and records nothing. It runs no suite, starts no claim and reads no evidence body.
-   * The stored task standing and the rehydrated document read the same as the local settlement at the same tip.
+   * The stored task standing and the described workflow read the same as the local settlement at the same tip.
    */
   it('SettleIntegration_HostEraReceipt_ReplaysUnchanged', async () => {
     const f = await fixture({ root: [] });
     const tip = await f.land('root');
     const local = await f.settle(['root'], 'host-era');
     expect(local.success, JSON.stringify(local)).toBe(true);
-    const localDocument = await handleRehydrate({ featureId: f.stream }, { eventStore: f.events(), stateDir: f.stateDir });
+    const localDocument = await handleViewInspect({ featureId: f.stream }, { eventStore: f.events(), stateDir: f.stateDir } as unknown as DispatchContext);
     const host = await toHostEra(f, local, 'host-era', tip);
     await f.commitOnIntegration('later.txt');
     const before = durableSnapshot(f.stateDir);
@@ -491,7 +491,7 @@ describe('compiler 8-vcs settlement', () => {
     expect(durableSnapshot(f.stateDir)).toEqual(before);
     expect(put).not.toHaveBeenCalled();
     expect(await f.suiteTips()).toEqual([tip]);
-    const hostDocument = await handleRehydrate({ featureId: f.stream }, { eventStore: f.events(), stateDir: f.stateDir });
+    const hostDocument = await handleViewInspect({ featureId: f.stream }, { eventStore: f.events(), stateDir: f.stateDir } as unknown as DispatchContext);
     expect(withoutReadClock(hostDocument)).toBe(withoutReadClock(localDocument));
   }, 120000);
 
@@ -516,7 +516,8 @@ describe('compiler 8-vcs settlement', () => {
     const before = await events.query(stream);
     const refused = await prepare();
     expect(refused, JSON.stringify(refused)).toMatchObject({ success: false, error: { code: 'BASE_UNRESOLVED' } });
-    expect(refused.error?.message).toContain('synthesis.integrationBranch');
+    expect(refused.error?.message).toContain('requires a recorded integration branch');
+    expect(refused.error?.message).toContain('intent.baseRef');
     expect(await events.query(stream)).toEqual(before);
     await events.append(stream, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': 'integration' } } });
     const accepted = await prepare();

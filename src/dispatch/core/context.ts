@@ -1,7 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { EventStore } from '../../events/store.js';
-import { SnapshotStore } from '../../projections/views/snapshot-store.js';
 import type { DispatchContext } from './dispatch.js';
 import type { StorageBackend } from '../../storage/backend.js';
 import {
@@ -9,7 +8,6 @@ import {
   type CapabilityResolver,
 } from '../../workflow/capabilities/resolver.js';
 import { configureCutoverAutoExport } from '../../workflow/admission/cutover-auto-export.js';
-import { configureCleanupSnapshotStore } from '../../workflow/cleanup.js';
 import { configureStateStoreBackend } from '../../workflow/state-store.js';
 import { loadTopology } from '../../workflow/topology/loader.js';
 import { assertRegistrationWeldsAtStartup } from '../../events/registration-validate.js';
@@ -76,8 +74,6 @@ export async function initializeContext(
 
   const eventStore = new EventStore(stateDir, backend !== undefined ? { backend } : {});
   await eventStore.initialize();
-
-  configureCleanupSnapshotStore(new SnapshotStore(stateDir));
 
   configureCutoverAutoExport({ store: eventStore, stateDir });
 

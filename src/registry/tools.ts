@@ -16,17 +16,17 @@ import type { BuiltinCompositeTool } from './types.js';
 export const TOOL_REGISTRY: readonly BuiltinCompositeTool[] = [
   {
     name: 'exarchos_workflow',
-    description: 'Workflow lifecycle management — init, read, update, cancel, cleanup, checkpoint, reconcile, and rehydrate workflows',
+    description: 'Workflow feedback — record an agent friction report on the local feedback stream',
     actions: workflowActions,
     cli: { alias: 'wf' },
-    slimDescription: 'Workflow lifecycle management. Use describe(actions) for schemas.\n\nActions: init, get, update, transition, cancel, cleanup, reconcile, checkpoint, rehydrate',
+    slimDescription: 'Workflow feedback. Use describe(actions) for schemas.\n\nActions: feedback',
   },
   {
     name: 'exarchos_event',
-    description: 'Event sourcing — append and query events in streams',
+    description: 'Event schemas — the data schema, the emission source and the built-in status of each event type',
     actions: eventActions,
     cli: { alias: 'ev' },
-    slimDescription: 'Event sourcing — append and query events. Use describe(actions) for action schemas, describe(eventTypes) for event data schemas.\n\nActions: append, query, batch_append',
+    slimDescription: 'Event schemas. Use describe(eventTypes) for event data schemas and describe(emissionGuide) for the emission guide.\n\nActions: describe',
   },
   {
     name: 'exarchos_orchestrate',

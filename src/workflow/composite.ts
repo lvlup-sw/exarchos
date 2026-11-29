@@ -1,41 +1,19 @@
 /**
- * The composite `exarchos_workflow` handler. It routes each `action` to its
- * workflow handler and wraps a success in the HATEOAS `Envelope<T>` through
- * `envelopeWrap`. An error passes through unchanged. Internal callers of the
- * handlers still get the raw `ToolResult`.
- *
- * `get` needs no degraded gate, because it folds `workflow-state` to the durable
- * tail through `projections/fold-at-tail.ts` before it answers. `toViewFailure`
- * reports a fold that cannot prove tail coverage. Only `rehydrate` applies
- * cache hints, because only it has a stable serialized prefix to cache.
+ * The composite `exarchos_workflow` handler. It routes the two kept actions, `feedback` and `describe`,
+ * and wraps a success in the `Envelope<T>` through `envelopeWrap`. An error passes through unchanged.
+ * The workflow writers and reads are retired, and the adapters refuse them first.
+ * An in-process caller that names another action gets `UNKNOWN_ACTION`.
  */
-import { handleInit, handleGet, handleTransition, handleReconcileState, handleCheckpoint, handleUpdate } from './tools.js';
-import { handleCancel } from './cancel.js';
-import { handleCleanup } from './cleanup.js';
-import { handleRehydrate } from './rehydrate.js';
 import { handleFeedback } from './feedback.js';
 import { handleDescribe } from '../describe/handler.js';
-import { TOOL_REGISTRY } from '../registry.js';
+import { ACTION_RETIRED, TOOL_REGISTRY } from '../registry.js';
 import { type ToolResult } from '../format.js';
 import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import { envelopeWrap } from '../envelope-wrap.js';
-import { deriveRepoKey } from '../utils/paths.js';
-import { workflowLogger } from '../logger.js';
-import { toViewFailure } from '../projections/degraded-result.js';
-import { transitionOptionsOf } from './decide/pinned.js';
 
 const workflowActions = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow')!.actions;
 
-/**
- * Route `action` to its workflow handler.
- *
- * `init` gets the memoized repo key of the serving directory, so
- * `workflow.started` records `repoRoot`. `transition` gets the project-config
- * options that `transitionOptionsOf` reads, and settle reads the same options.
- * `checkpoint` loads `.exarchos.yml` from
- * `process.cwd()`, because `stateDir` is the global state directory. A config
- * load failure logs a warning, and the checkpoint continues as soft-fail.
- */
+/** Routes `action` to its workflow handler. */
 export async function handleWorkflow(
   args: Record<string, unknown>,
   ctx: DispatchContext,
@@ -45,98 +23,23 @@ export async function handleWorkflow(
   const { action, ...rest } = args;
 
   switch (action) {
-    case 'init': {
-      const repoKey = deriveRepoKey(ctx.cwd ?? process.cwd());
-      return envelopeWrap(
-        await handleInit(rest as Parameters<typeof handleInit>[0], stateDir, eventStore, repoKey),
-        startedAt,
-      );
-    }
-    case 'get':
-      try {
-        return envelopeWrap(
-          await handleGet(rest as Parameters<typeof handleGet>[0], stateDir, eventStore),
-          startedAt,
-        );
-      } catch (err) {
-        const failure = toViewFailure(err, { tool: 'exarchos_workflow', action });
-        if (failure.error?.code !== 'VIEW_ERROR') return failure;
-        throw err;
-      }
-    case 'transition': {
-      return envelopeWrap(
-        await handleTransition(
-          rest as unknown as Parameters<typeof handleTransition>[0],
-          stateDir,
-          eventStore,
-          transitionOptionsOf(ctx.projectConfig),
-        ),
-        startedAt,
-      );
-    }
-    case 'update': {
-      return envelopeWrap(
-        await handleUpdate(
-          rest as unknown as Parameters<typeof handleUpdate>[0],
-          stateDir,
-          eventStore,
-        ),
-        startedAt,
-      );
-    }
-    case 'cancel':
-      return envelopeWrap(await handleCancel(rest as Parameters<typeof handleCancel>[0], stateDir, eventStore), startedAt);
-    case 'cleanup':
-      return envelopeWrap(await handleCleanup(rest as Parameters<typeof handleCleanup>[0], stateDir, eventStore), startedAt);
-    case 'reconcile':
-      return envelopeWrap(await handleReconcileState(rest as Parameters<typeof handleReconcileState>[0], stateDir, eventStore), startedAt);
     case 'feedback':
       return envelopeWrap(await handleFeedback(rest as Parameters<typeof handleFeedback>[0], stateDir, eventStore), startedAt);
-    case 'checkpoint': {
-      const { loadExarchosConfig } = await import('../config/load-exarchos-config.js');
-      const worktreePath = process.cwd();
-      let checkpointOptions: { handoffLint?: { hardFail: boolean } } | undefined;
-      try {
-        const result = loadExarchosConfig(worktreePath);
-        const hardFail = result?.config.handoffLint?.hardFail;
-        if (typeof hardFail === 'boolean') {
-          checkpointOptions = { handoffLint: { hardFail } };
-        }
-      } catch (err) {
-        workflowLogger.warn(
-          {
-            stateDir,
-            worktreePath,
-            error: err instanceof Error ? err.message : String(err),
+    case 'describe':
+      if (rest.playbook !== undefined) {
+        return {
+          success: false,
+          error: {
+            code: ACTION_RETIRED,
+            message: 'Phase playbooks describe retired actions. Use the workflow skill for prepare and settle guidance.',
           },
-          'Failed to load .exarchos.yml for checkpoint handoffLint; defaulting to soft-fail',
-        );
+        };
       }
       return envelopeWrap(
-        await handleCheckpoint(
-          rest as Parameters<typeof handleCheckpoint>[0],
-          stateDir,
-          eventStore,
-          checkpointOptions,
-        ),
-        startedAt,
-      );
-    }
-    case 'rehydrate':
-      return envelopeWrap(
-        await handleRehydrate(
-          rest as unknown as Parameters<typeof handleRehydrate>[0],
-          { stateDir, eventStore, artifactDirs: ctx.projectConfig?.artifacts },
-        ),
-        startedAt,
-        { cacheHintsResolver: ctx.capabilityResolver },
-      );
-    case 'describe':
-      return envelopeWrap(
         await handleDescribe(
-          rest as { actions?: string[]; topology?: string; playbook?: string; config?: boolean },
+          rest as { actions?: string[]; topology?: string; config?: boolean },
           workflowActions,
-          { includeStateSchema: true, projectConfig: ctx.projectConfig },
+          { includeStateSchema: true, projectConfig: ctx.projectConfig, tool: 'exarchos_workflow' },
         ),
         startedAt,
       );

@@ -187,7 +187,7 @@ const CARRIED: readonly CarriedRecovery[] = [
       kind: 'produced',
       test: 'tests/unit/verbs/settle/settle-in-commit.test.ts',
       testCase: 'Settle_ACompletionLeafThatCannotWriteTheDocumentUnderAStaleVerdict_RecordsNoVerdict',
-      phrases: ['exarchos_workflow reconcile'],
+      phrases: ['Ask a maintainer', 'retry the same batch with exarchos settle'],
     },
   },
   {

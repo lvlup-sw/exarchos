@@ -1,20 +1,20 @@
 {
   "totals": {
-    "emissionEdges": 45,
-    "edgesCarryingRole": 45,
-    "edgesCarryingOwner": 45,
-    "distinctEventsWithEdges": 28,
+    "emissionEdges": 36,
+    "edgesCarryingRole": 36,
+    "edgesCarryingOwner": 36,
+    "distinctEventsWithEdges": 22,
     "distinctOwners": 3,
     "registeredEvents": 186,
     "moduleEmitterRows": 22
   },
   "keys": {
     "per-event-type/primary-edges": {
-      "populationSize": 28,
-      "satisfyingCount": 21,
+      "populationSize": 22,
+      "satisfyingCount": 17,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
-      "multiPrimaryCount": 7,
+      "multiPrimaryCount": 5,
       "zeroPrimary": [],
       "unownedPrimary": [],
       "multiPrimary": [
@@ -78,43 +78,16 @@
           ]
         },
         {
-          "key": "state.patched",
-          "primaryEdges": 2,
-          "primaryOwners": [
-            "workflow"
-          ],
-          "unattributedPrimaryEdges": 0,
-          "declaringEdges": 2,
-          "declaredBy": [
-            "exarchos_orchestrate.prepare",
-            "exarchos_workflow.update"
-          ]
-        },
-        {
-          "key": "workflow.started",
-          "primaryEdges": 2,
-          "primaryOwners": [
-            "workflow"
-          ],
-          "unattributedPrimaryEdges": 0,
-          "declaringEdges": 2,
-          "declaredBy": [
-            "exarchos_orchestrate.prepare",
-            "exarchos_workflow.init"
-          ]
-        },
-        {
           "key": "workflow.transition",
-          "primaryEdges": 3,
+          "primaryEdges": 2,
           "primaryOwners": [
             "workflow"
           ],
           "unattributedPrimaryEdges": 0,
-          "declaringEdges": 3,
+          "declaringEdges": 2,
           "declaredBy": [
             "exarchos_orchestrate.prepare",
-            "exarchos_orchestrate.settle",
-            "exarchos_workflow.transition"
+            "exarchos_orchestrate.settle"
           ]
         }
       ],
@@ -130,16 +103,12 @@
         "feedback.recorded",
         "onboard.executed",
         "onboard.requested",
+        "state.patched",
         "task.assigned",
         "task.completed",
-        "workflow.cancel",
-        "workflow.checkpoint",
-        "workflow.cleanup",
-        "workflow.compensation",
         "workflow.compound-entry",
-        "workflow.fix-cycle",
         "workflow.prepared",
-        "workflow.rehydrated"
+        "workflow.started"
       ],
       "arms": {
         "multiArmReachable": true,
@@ -151,8 +120,8 @@
       }
     },
     "per-event-type/primary-owners": {
-      "populationSize": 28,
-      "satisfyingCount": 28,
+      "populationSize": 22,
+      "satisfyingCount": 22,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
@@ -178,14 +147,8 @@
         "state.patched",
         "task.assigned",
         "task.completed",
-        "workflow.cancel",
-        "workflow.checkpoint",
-        "workflow.cleanup",
-        "workflow.compensation",
         "workflow.compound-entry",
-        "workflow.fix-cycle",
         "workflow.prepared",
-        "workflow.rehydrated",
         "workflow.started",
         "workflow.transition"
       ],
@@ -199,8 +162,8 @@
       }
     },
     "per-emission-site/primary-edges": {
-      "populationSize": 45,
-      "satisfyingCount": 43,
+      "populationSize": 36,
+      "satisfyingCount": 34,
       "zeroPrimaryCount": 2,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
@@ -256,22 +219,13 @@
         "phase.exited@exarchos_orchestrate.prepare",
         "phase.exited@exarchos_orchestrate.settle",
         "state.patched@exarchos_orchestrate.prepare",
-        "state.patched@exarchos_workflow.update",
         "task.assigned@exarchos_orchestrate.prepare",
         "task.completed@exarchos_orchestrate.task_complete",
-        "workflow.cancel@exarchos_workflow.cancel",
-        "workflow.checkpoint@exarchos_workflow.checkpoint",
-        "workflow.cleanup@exarchos_workflow.cleanup",
-        "workflow.compensation@exarchos_workflow.cancel",
         "workflow.compound-entry@exarchos_orchestrate.prepare",
-        "workflow.fix-cycle@exarchos_workflow.transition",
         "workflow.prepared@exarchos_orchestrate.prepare",
-        "workflow.rehydrated@exarchos_workflow.rehydrate",
         "workflow.started@exarchos_orchestrate.prepare",
-        "workflow.started@exarchos_workflow.init",
         "workflow.transition@exarchos_orchestrate.prepare",
-        "workflow.transition@exarchos_orchestrate.settle",
-        "workflow.transition@exarchos_workflow.transition"
+        "workflow.transition@exarchos_orchestrate.settle"
       ],
       "arms": {
         "multiArmReachable": false,
@@ -283,8 +237,8 @@
       }
     },
     "per-event-and-tool/primary-owners": {
-      "populationSize": 31,
-      "satisfyingCount": 31,
+      "populationSize": 22,
+      "satisfyingCount": 22,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
@@ -308,21 +262,12 @@
         "phase.entered@exarchos_orchestrate",
         "phase.exited@exarchos_orchestrate",
         "state.patched@exarchos_orchestrate",
-        "state.patched@exarchos_workflow",
         "task.assigned@exarchos_orchestrate",
         "task.completed@exarchos_orchestrate",
-        "workflow.cancel@exarchos_workflow",
-        "workflow.checkpoint@exarchos_workflow",
-        "workflow.cleanup@exarchos_workflow",
-        "workflow.compensation@exarchos_workflow",
         "workflow.compound-entry@exarchos_orchestrate",
-        "workflow.fix-cycle@exarchos_workflow",
         "workflow.prepared@exarchos_orchestrate",
-        "workflow.rehydrated@exarchos_workflow",
         "workflow.started@exarchos_orchestrate",
-        "workflow.started@exarchos_workflow",
-        "workflow.transition@exarchos_orchestrate",
-        "workflow.transition@exarchos_workflow"
+        "workflow.transition@exarchos_orchestrate"
       ],
       "arms": {
         "multiArmReachable": false,
@@ -337,20 +282,19 @@
   "perTier": [
     {
       "tier": "capability",
-      "eventCount": 5,
+      "eventCount": 4,
       "events": [
         "admission.evidence-recorded",
         "gate.executed",
         "task.assigned",
-        "task.completed",
-        "workflow.fix-cycle"
+        "task.completed"
       ],
       "zeroPrimaryEvents": [],
       "multiPrimaryEventsByOwner": []
     },
     {
       "tier": "substrate",
-      "eventCount": 23,
+      "eventCount": 18,
       "events": [
         "capsule.recompiled",
         "design.revised",
@@ -366,13 +310,8 @@
         "phase.entered",
         "phase.exited",
         "state.patched",
-        "workflow.cancel",
-        "workflow.checkpoint",
-        "workflow.cleanup",
-        "workflow.compensation",
         "workflow.compound-entry",
         "workflow.prepared",
-        "workflow.rehydrated",
         "workflow.started",
         "workflow.transition"
       ],

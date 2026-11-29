@@ -21,7 +21,6 @@ import {
   runWithDispatchContext,
   type DispatchContext as CorrelationContext,
 } from '../../../../src/dispatch/dispatch-context.js';
-import { handleEventQuery } from '../../../../src/events/tools.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { declared, findActionInRegistry } from '../../../../src/registry.js';
 import type { ToolResult } from '../../../../src/format.js';
@@ -462,16 +461,7 @@ describe('retrieving the trace a receipt describes', () => {
 
     const seen: { type: string; sequence: number }[] = [];
     for (const [index, leaf] of receipt.leaves.entries()) {
-      const page = await handleEventQuery(
-        {
-          stream: STREAM,
-          filter: { operationId: derivedLeafOperationId(receipt.operationId, index, leaf.action) },
-        },
-        stateDir,
-        store,
-      );
-      expect(page.success).toBe(true);
-      const events = (page.data as { events: { type: string; sequence: number }[] }).events;
+      const events = await store.query(STREAM, { operationId: derivedLeafOperationId(receipt.operationId, index, leaf.action) });
       expect(events.map((event) => event.type)).toEqual(leaf.events.map((event) => event.type));
       seen.push(...events);
     }
@@ -479,12 +469,7 @@ describe('retrieving the trace a receipt describes', () => {
       receipt.leaves.flatMap((leaf) => leaf.events.map((event) => event.sequence)),
     );
 
-    const record = await handleEventQuery(
-      { stream: STREAM, filter: { operationId: outer.operationId } },
-      stateDir,
-      store,
-    );
-    const recorded = (record.data as { events: { type: string; data: unknown }[] }).events;
+    const recorded = await store.query(STREAM, { operationId: outer.operationId });
     expect(recorded.map((event) => event.type)).toEqual([INTENT_EXECUTED_EVENT]);
     expect((recorded[0]?.data as { operationId?: string }).operationId).toBe('op-trace');
   });

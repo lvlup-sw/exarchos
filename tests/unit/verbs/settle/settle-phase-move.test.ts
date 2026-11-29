@@ -48,9 +48,9 @@ import { createInMemoryResolver } from '../../../../src/workflow/capabilities/re
 import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { readPhaseAttemptId } from '../../../../src/workflow/phase-attempt-id.js';
 import { configureStateStoreBackend, levelPhaseInStateDocument, reconcileFromEvents } from '../../../../src/workflow/state-store.js';
-import { handleInit, handleSet } from '../../../../src/workflow/tools.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
+import { seedPatch, seedStateDocument, seedTransition, seedWorkflowStart } from '../../../helpers/seed-workflow.js';
 import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
 import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
 import type { ReviewContract } from '../../../../src/workflow/review-contract.js';
@@ -213,7 +213,7 @@ function recordAt(value: unknown, key: string): Record<string, unknown> {
 /**
  * Seeds a stream in a phase. The start row names the type and a phase attempt. One transition row sets the phase,
  * one patch row writes the plan and the risk claim, and each completed id gets a completion row.
- * With `document`, `init` starts the workflow, so the store also holds the state document of the stream.
+ * With `document`, the seed helper also writes the state document of the stream, as the retired init did.
  */
 async function seedStream(
   store: MoveStore,
@@ -231,8 +231,7 @@ async function seedStream(
   const featureId = options.featureId ?? STREAM;
   const workflowType = options.workflowType ?? 'feature';
   if (options.document === true) {
-    const init = await handleInit({ featureId, workflowType }, store.stateDir, store.eventStore);
-    if (!init.success) throw new Error(`init failed: ${JSON.stringify(init.error)}`);
+    await seedWorkflowStart(store.eventStore, featureId, { workflowType, stateDir: store.stateDir });
   } else {
     await store.eventStore.append(featureId, {
       type: 'workflow.started',
@@ -1036,7 +1035,8 @@ describe('settle levels the state document after a move', () => {
       const rows = await query(...args);
       if (!fired && args[0] === STREAM && rows.some((row) => row.type === RECORD_TYPE)) {
         fired = true;
-        expect((await handleSet({ featureId: STREAM, updates: { 'artifacts.plan': 'later-plan.md' } }, store.stateDir, store.eventStore)).success).toBe(true);
+        await seedPatch(store.eventStore, STREAM, { 'artifacts.plan': 'later-plan.md' });
+        await seedStateDocument(store.stateDir, STREAM, store.eventStore);
       }
       return rows;
     });
@@ -1101,9 +1101,9 @@ describe('settle levels the state document after a move', () => {
     const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
     const args = { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] };
     const first = receiptOf(await settle(store, args));
-    expect((await handleSet({ featureId: STREAM, updates: { reviews: { bugbot: { passed: false } } } }, store.stateDir, store.eventStore)).success).toBe(true);
-    const laterMove = await handleSet({ featureId: STREAM, phase: 'delegate' }, store.stateDir, store.eventStore);
-    expect(laterMove.success, JSON.stringify(laterMove.error)).toBe(true);
+    await seedPatch(store.eventStore, STREAM, { reviews: { bugbot: { passed: false } } });
+    await seedTransition(store.eventStore, STREAM, 'review', 'delegate');
+    await seedStateDocument(store.stateDir, STREAM, store.eventStore);
     const later = documentOf(store);
     const tail = await tailOf(store);
     const replayed = receiptOf(await settle(store, args));

@@ -359,10 +359,9 @@ async function readBoundChanges(
   return { ok: true, changes };
 }
 
-/** How a caller records the integration branch, quoted in the refusal that asks for it. */
-const SET_INTEGRATION_BRANCH =
-  'exarchos_workflow({ action: "update", featureId: "<featureId>", ' +
-  'updates: { "synthesis.integrationBranch": "<the branch the tasks fork from>" } })';
+/** The supported way to pin an integration branch when a stream has no usable recorded base. */
+const BOOTSTRAP_INTEGRATION_BRANCH =
+  'Start a new workflow with exarchos prepare in bootstrap mode and set intent.baseRef to the branch the tasks fork from.';
 
 /**
  * The branch that each task of the batch forks from: the recorded integration branch of the workflow.
@@ -380,7 +379,7 @@ function resolveBaseRef(
         code: 'BASE_UNRESOLVED',
         message:
           `'${streamId}' records no integration branch, so no task in the batch has a base to measure ` +
-          `its diff against. Record the branch the tasks fork from, then prepare again: ${SET_INTEGRATION_BRANCH}`,
+          `its diff against. ${BOOTSTRAP_INTEGRATION_BRANCH}`,
       },
     };
   }
@@ -391,8 +390,8 @@ function resolveBaseRef(
         code: 'BASE_UNRESOLVED',
         message:
           `'${streamId}' records the integration branch ${JSON.stringify(branch)}, which is not a safe ref ` +
-          'name (it must start with a letter, digit or underscore and hold no whitespace or ".."). Record ' +
-          `the branch the tasks fork from, then prepare again: ${SET_INTEGRATION_BRANCH}`,
+          'name (it must start with a letter, digit or underscore and hold no whitespace or ".."). ' +
+          BOOTSTRAP_INTEGRATION_BRANCH,
       },
     };
   }
@@ -805,7 +804,10 @@ export async function handlePrepare(
   return replayBootstrap(ctx, stateDir, bootstrap, current, original);
 }
 
-/** Compile from the first stream read. An empty stream supplies only checked bootstrap facts. */
+/**
+ * Compile from the first stream read. An empty stream supplies only checked bootstrap facts.
+ * An empty stream with no bootstrap request refuses, because the typed-plan bootstrap is the only start of a workflow.
+ */
 async function prepareFromSnapshot(
   intent: CompileIntent | undefined,
   streamId: string,
@@ -816,7 +818,10 @@ async function prepareFromSnapshot(
   bootstrap?: BootstrapRequest,
 ): Promise<ToolResult> {
   if (events.length === 0 && bootstrap === undefined) {
-    return refused({ code: 'WORKFLOW_NOT_FOUND', message: `no workflow is recorded for '${streamId}'` });
+    return refused({
+      code: 'WORKFLOW_NOT_FOUND',
+      message: `no workflow is recorded for '${streamId}'. A new workflow starts only through prepare with an approved typed plan`,
+    });
   }
   const tail = events[events.length - 1]?.sequence ?? 0;
   const capsuleVersion = events.filter((event) => event.type === 'workflow.prepared').length + 1;
@@ -954,7 +959,7 @@ async function prepareFromSnapshot(
   const integrationRef = compilerPolicy(compilerVersion).integration ? integrationRefOf(branchOf(state)) : undefined;
   const documentFirst = compilerPolicy(compilerVersion).workflowStages && stepKind === 'document';
   if (compilerPolicy(compilerVersion).integration && !documentFirst && integrationRef === undefined) {
-    return refused({ code: 'BASE_UNRESOLVED', message: 'Compiler 8-vcs and later require a recorded integration branch of the workflow (synthesis.integrationBranch), unless the capsule starts at a document stage.' });
+    return refused({ code: 'BASE_UNRESOLVED', message: 'This compiler requires a recorded integration branch unless the capsule starts at a document stage. ' + BOOTSTRAP_INTEGRATION_BRANCH });
   }
   if (compilerPolicy(compilerVersion).immutable && snapshot !== undefined) {
     snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };

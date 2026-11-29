@@ -1,12 +1,4 @@
-/**
- * Frozen v2.12 legacy transition-decision baseline.
- *
- * This corpus deliberately records what the legacy HSM/guard path does today,
- * including permissive behavior. It is migration input for a future shadow
- * evaluator, not a policy definition and not an enforcement surface.
- */
 
-export const LEGACY_TRANSITION_CORPUS_POSTURE = 'audit-shadow' as const;
 
 export type BuiltInWorkflowType =
   | 'feature'

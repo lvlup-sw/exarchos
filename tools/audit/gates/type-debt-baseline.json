@@ -2,7 +2,7 @@
   "version": 1,
   "instrument": "tools/audit/gates/check-type-debt.mjs",
   "censusHash": "82c0aa3167a214b89f747e2f70b16ba2a536577a322f16aa21ae8268ce1e6da1",
-  "generatedAt": "2026-11-26T07:30:33.323Z",
+  "generatedAt": "2026-11-28T14:31:06.645Z",
   "generatedVia": "node tools/audit/gates/check-type-debt.mjs --update",
   "files": {
     "src/adapters/cli/schema-to-flags.ts": 2,
@@ -13,7 +13,6 @@
     "src/dispatch/core/dispatch.ts": 1,
     "src/dispatch/tasks-augmented.ts": 3,
     "src/events/subscriptions.ts": 1,
-    "src/events/tools.ts": 1,
     "src/format.ts": 3,
     "src/projections/cursor.ts": 1,
     "src/projections/next-action/index.ts": 1,
@@ -38,11 +37,6 @@
     "src/workflow/admission/transition-command.ts": 5,
     "src/workflow/admission/workflow-builder.ts": 3,
     "src/workflow/capabilities/elicitation.ts": 1,
-    "src/workflow/composite.ts": 3,
-    "src/workflow/handlers/get.ts": 2,
-    "src/workflow/handlers/set.ts": 1,
-    "src/workflow/query.ts": 2,
-    "src/workflow/rehydrate.ts": 3,
     "src/workflow/state-machine.ts": 2,
     "src/workflow/state-store.ts": 5
   }

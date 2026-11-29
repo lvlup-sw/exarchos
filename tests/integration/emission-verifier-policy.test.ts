@@ -358,27 +358,25 @@ describe('emission verifier policy', () => {
 /**
  * These cases run the real `dispatch()` and assert on its return value, which is what a caller
  * sees. The enforcement mode must change the outcome, not only the log level.
- * `dispatchCleanup` writes the handler directly into `COMPOSITE_HANDLERS`, because the verifier
- * skips a handler that `stubCompositeHandler` installs. `cleanup` declares `workflow.cleanup` with
- * `condition: 'always'`. `silentHandler` succeeds and does not append it. `keepingHandler` appends
- * it, and `append` takes the operationId from the ambient dispatch scope.
+ * `dispatchFeedback` writes the handler directly into `COMPOSITE_HANDLERS`, because the verifier
+ * skips a handler that `stubCompositeHandler` installs. `feedback` declares `feedback.recorded` with
+ * `condition: 'always'` on the shared feedback stream. `silentHandler` succeeds and does not append it.
+ * `keepingHandler` appends it, and `append` takes the operationId from the ambient dispatch scope.
  *
  * `breakVerifierRead` fails only a stream query that filters by operationId and not by type, which
  * is the verifier read. The ensures observer also filters by type, so it still reaches the store.
  */
 describe('emission enforcement reaches the dispatch result', () => {
   const TOOL = 'exarchos_workflow';
+  const FEEDBACK_STREAM = 'meta/feedback';
   const silentHandler = async (): Promise<ToolResult> => ({
     success: true,
     data: { performed: 'the-side-effect' },
   });
 
   const keepingHandler = async (args: Record<string, unknown>): Promise<ToolResult> => {
-    const featureId = typeof args.featureId === 'string' ? args.featureId : '';
-    await store.append(featureId, {
-      type: 'workflow.cleanup',
-      data: { from: 'synthesizing', to: 'completed', trigger: 'test', featureId },
-    });
+    const message = typeof args.message === 'string' ? args.message : '';
+    await store.append(FEEDBACK_STREAM, { type: 'feedback.recorded', data: { message } });
     return { success: true, data: { performed: 'the-side-effect' } };
   };
 
@@ -392,8 +390,8 @@ describe('emission enforcement reaches the dispatch result', () => {
     });
   };
 
-  const dispatchCleanup = async (
-    featureId: string,
+  const dispatchFeedback = async (
+    message: string,
     projectConfig?: DispatchContext['projectConfig'],
     handler: (args: Record<string, unknown>) => Promise<ToolResult> = silentHandler,
   ): Promise<ToolResult> => {
@@ -403,7 +401,7 @@ describe('emission enforcement reaches the dispatch result', () => {
     try {
       return await dispatch(
         TOOL,
-        { action: 'cleanup', featureId, mergeVerified: true },
+        { action: 'feedback', message },
         {
           stateDir,
           eventStore: store,
@@ -423,11 +421,11 @@ describe('emission enforcement reaches the dispatch result', () => {
    * must tell the caller not to retry, and `data` must hold what the handler returned.
    */
   it('EmissionEnforcement_BlockMode_UndeliveredEmissionFailsTheDispatch', async () => {
-    const result = await dispatchCleanup('enforce-block');
+    const result = await dispatchFeedback('enforce-block');
 
     expect(result.success).toBe(false);
     expect((result.error as Record<string, unknown>).code).toBe('EMISSION_CONTRACT_VIOLATED');
-    expect((result.error as Record<string, unknown>).message).toContain('workflow.cleanup');
+    expect((result.error as Record<string, unknown>).message).toContain('feedback.recorded');
 
     expect((result.error as Record<string, unknown>).message).toMatch(/do NOT retry/i);
     expect(result.data).toEqual({ performed: 'the-side-effect' });
@@ -438,7 +436,7 @@ describe('emission enforcement reaches the dispatch result', () => {
    * violation in every mode satisfies the block case.
    */
   it('EmissionEnforcement_AdvisoryMode_SameViolationReturnsTheHandlerResult', async () => {
-    const result = await dispatchCleanup(
+    const result = await dispatchFeedback(
       'enforce-advisory',
       resolveConfig({ events: { 'emission-enforcement': 'advisory' } }),
     );
@@ -452,7 +450,7 @@ describe('emission enforcement reaches the dispatch result', () => {
    * on the stream.
    */
   it('EmissionVerifier_AdvisoryViolation_ReturnsPayloadAndPersistsEvidence', async () => {
-    const result = await dispatchCleanup(
+    const result = await dispatchFeedback(
       'advisory-violation-payload',
       resolveConfig({ events: { 'emission-enforcement': 'advisory' } }),
     );
@@ -460,11 +458,11 @@ describe('emission enforcement reaches the dispatch result', () => {
     expect(result.success).toBe(true);
     expect(result.data).toEqual({ performed: 'the-side-effect' });
 
-    const recorded = await store.query('advisory-violation-payload', {});
+    const recorded = await store.query(FEEDBACK_STREAM, {});
     const violation = recorded.find((event) => event.type === 'emission.violated');
     expect(violation).toBeDefined();
     const parsed = EmissionViolatedData.parse(violation?.data);
-    expect(parsed.missingEvents).toEqual(['workflow.cleanup']);
+    expect(parsed.missingEvents).toEqual(['feedback.recorded']);
   });
 
   /**
@@ -475,11 +473,11 @@ describe('emission enforcement reaches the dispatch result', () => {
    * The message tells the caller not to retry, because the effects are performed.
    */
   it('EmissionVerifier_StoreUnavailable_IsIndeterminateAndCannotPromote', async () => {
-    const kept = await dispatchCleanup('indeterminate-control', undefined, keepingHandler);
+    const kept = await dispatchFeedback('indeterminate-control', undefined, keepingHandler);
     expect(kept.success).toBe(true);
 
     breakVerifierRead();
-    const result = await dispatchCleanup('indeterminate-block', undefined, keepingHandler);
+    const result = await dispatchFeedback('indeterminate-block', undefined, keepingHandler);
 
     expect(result.success).toBe(false);
     const error = result.error as Record<string, unknown>;
@@ -496,7 +494,7 @@ describe('emission enforcement reaches the dispatch result', () => {
    */
   it('EmissionVerifier_StoreUnavailable_AdvisoryModeSurfacesWithoutBlocking', async () => {
     breakVerifierRead();
-    const result = await dispatchCleanup(
+    const result = await dispatchFeedback(
       'indeterminate-advisory',
       resolveConfig({ events: { 'emission-enforcement': 'advisory' } }),
       keepingHandler,
@@ -504,7 +502,7 @@ describe('emission enforcement reaches the dispatch result', () => {
 
     expect(result.success).toBe(true);
     expect((result.warnings ?? []).join(' ')).toContain('could not be verified');
-    expect((result.warnings ?? []).join(' ')).toContain('workflow.cleanup');
+    expect((result.warnings ?? []).join(' ')).toContain('feedback.recorded');
   });
 
   /**
@@ -561,7 +559,7 @@ describe('emission enforcement reaches the dispatch result', () => {
       success: false,
       error: { code: 'MERGE_NOT_VERIFIED', message: 'the handler refused the work' },
     });
-    const result = await dispatchCleanup('refusal-block', undefined, refusing);
+    const result = await dispatchFeedback('refusal-block', undefined, refusing);
     expect(result.success).toBe(false);
     expect((result.error as Record<string, unknown>).code).toBe('MERGE_NOT_VERIFIED');
   });

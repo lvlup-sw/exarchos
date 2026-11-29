@@ -15,10 +15,10 @@ import { SqliteBackend } from '../../src/storage/sqlite-backend.js';
 import { handleSettle } from '../../src/verbs/settle/handler.js';
 import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
 import { configureStateStoreBackend } from '../../src/workflow/state-store.js';
-import { handleInit } from '../../src/workflow/tools.js';
 import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow/capsule/prepared-custody.js';
 import { fixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { seedWorkflowStart } from '../helpers/seed-workflow.js';
 
 const STREAM = 'wf-capsule-corpus';
 const A = 'task-compile';
@@ -66,7 +66,7 @@ async function prepare(s: Store, b = bundle()) {
 }
 async function seed(s: Store, completed = [A], document = false) {
   if (document) {
-    expect((await handleInit({ featureId: STREAM, workflowType: 'feature' }, s.stateDir, s.events)).success).toBe(true);
+    await seedWorkflowStart(s.events, STREAM, { workflowType: 'feature', stateDir: s.stateDir });
   } else {
     await s.events.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature' } });
   }

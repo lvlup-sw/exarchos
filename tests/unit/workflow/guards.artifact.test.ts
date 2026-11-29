@@ -2,14 +2,13 @@
  * An artifact requirement must reject every value that is not a non-blank string. A bare boolean,
  * a number, an object or a blank string must not pass a phase gate.
  *
- * The tests drive the production path: `DefaultHSMTransitionGuard.attempt` calls
- * `executeTransition`, which calls the guard of the edge. No guard and no HSM is mocked.
- * `eventStore: null` is the pure-evaluation mode of `GuardContext`, so the tests do no I/O.
+ * The tests drive `executeTransition`, which calls the guard of the edge. No guard and no HSM is mocked.
+ * The evaluation is pure, so the tests do no I/O.
  */
 
 import { describe, expect, it } from 'vitest';
 
-import { DefaultHSMTransitionGuard } from '../../../src/workflow/hsm-transition-guard.js';
+import { executeTransition } from '../../../src/workflow/state-machine.js';
 import { guards } from '../../../src/workflow/guards.js';
 import { createFeatureHSM, createDebugHSM, createRefactorHSM, createDiscoveryHSM, createOneshotHSM } from '../../../src/workflow/hsm-definitions.js';
 import type { HSMDefinition } from '../../../src/workflow/types.js';
@@ -95,8 +94,6 @@ const HSM_BY_TRACK: Readonly<Record<string, () => HSMDefinition>> = {
   oneshot: createOneshotHSM,
 };
 
-const transitionGuard = new DefaultHSMTransitionGuard();
-
 function stateFor(edge: ArtifactEdge, value: unknown): Record<string, unknown> {
   return {
     featureId: 'dr5-artifact-guard',
@@ -106,16 +103,26 @@ function stateFor(edge: ArtifactEdge, value: unknown): Record<string, unknown> {
   };
 }
 
-/** Runs the production transition path and returns its outcome. `eventStore: null` only skips the emission. */
+/** The outcome of one evaluated edge: a pass, or a refusal with its reason, the guard of the edge and the error code. */
+type AttemptOutcome =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: 'guard-failed' | 'other'; readonly guardId?: string; readonly errorCode?: string };
+
+/** Evaluates the edge on the real HSM of its track and returns its outcome. */
 async function attempt(
   edge: ArtifactEdge,
   state: Record<string, unknown>,
-): Promise<Awaited<ReturnType<DefaultHSMTransitionGuard['attempt']>>> {
-  return transitionGuard.attempt(state.featureId as string, edge.from, edge.to, {
-    state,
-    workflowType: edge.workflowType,
-    eventStore: null,
-  });
+): Promise<AttemptOutcome> {
+  const hsm = HSM_BY_TRACK[edge.workflowType]!();
+  const result = executeTransition(hsm, state, edge.to);
+  if (result.success) return { ok: true };
+  const guardId = hsm.transitions.find((t) => t.from === edge.from && t.to === edge.to)?.guard?.id;
+  return {
+    ok: false,
+    reason: result.errorCode === 'GUARD_FAILED' ? 'guard-failed' : 'other',
+    ...(guardId !== undefined ? { guardId } : {}),
+    ...(result.errorCode !== undefined ? { errorCode: result.errorCode } : {}),
+  };
 }
 
 async function expectRejected(

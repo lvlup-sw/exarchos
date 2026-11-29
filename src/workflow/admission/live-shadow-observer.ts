@@ -321,7 +321,7 @@ function readString(
  *
  * A transition must behave the same with or without the observer. An append to
  * the feature stream breaks that in three ways. The fire-and-forget append can
- * race the CAS writes in `handleSet` and `appendTrailAtomically` and cause a
+ * race the CAS writes of the state document and `appendTrailAtomically` and cause a
  * false `ConcurrencyError`. It moves the stream tail away from `_eventSequence`,
  * which reconciliation reads as drift. It also changes `query(featureId)` for
  * every consumer. `validateStreamId` accepts the `<feature-id>/<segment>` form

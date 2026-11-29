@@ -106,24 +106,23 @@ describe('CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)', () => 
   });
 
   /**
-   * `READ_ONLY_ACTIONS.exarchos_workflow` omits `transition`, so the gate rejects it on both
+   * `READ_ONLY_ACTIONS.exarchos_workflow` omits `feedback`, so the gate rejects it on both
    * facades. The CLI maps the failed dispatch to `HANDLER_ERROR`. The whole normalized envelope
    * must match, so a field that only one facade adds fails the test.
    */
   it('Readonly_MutatingAction_RejectsIdentically_From_CLI_AndMCP', async () => {
     const args = {
-      featureId: 'parity-readonly-feature',
-      target: 'plan',
+      message: 'parity-readonly-feedback',
     };
 
     const mcpResult = await harnessCallMcp(fixture.ctx, 'exarchos_workflow', {
-      action: 'transition',
+      action: 'feedback',
       ...args,
     });
     const { result: cliResult, exitCode } = await harnessCallCli(
       fixture.ctx,
       'wf',
-      'transition',
+      'feedback',
       args,
     );
 
@@ -135,8 +134,8 @@ describe('CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)', () => 
     expect(cliResult.error?.code).toBe('CAPABILITY_DENIED');
     expect(mcpResult.error?.tool).toBe('exarchos_workflow');
     expect(cliResult.error?.tool).toBe('exarchos_workflow');
-    expect(mcpResult.error?.action).toBe('transition');
-    expect(cliResult.error?.action).toBe('transition');
+    expect(mcpResult.error?.action).toBe('feedback');
+    expect(cliResult.error?.action).toBe('feedback');
 
     expect(normalize(cliResult)).toEqual(normalize(mcpResult));
   });

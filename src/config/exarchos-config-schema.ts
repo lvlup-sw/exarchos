@@ -388,8 +388,8 @@ export const InvariantsConfigSchema =
   InvariantsConfigBaseSchema.transform(desugarDevCatalogAlias);
 
 /**
- * The handoff lint switch for `handleCheckpoint`. By default a lint finding is a warning, and the checkpoint event is still appended.
- * With `hardFail: true`, the call returns `INVALID_INPUT` before it appends an event.
+ * The handoff lint switch of the retired checkpoint action. No kept action reads it.
+ * A configuration that sets it still loads.
  */
 const HandoffLintConfigSchema = z
   .object({

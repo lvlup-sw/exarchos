@@ -389,9 +389,9 @@ function getStateVersion(state: WorkflowState): number {
 /**
  * The write-time schema check, exported for callers other than the write path.
  *
- * `handleSet` records a `state.patched` event before it writes. It calls this
- * check before the append, with the same schema and `_version` bump as the
- * write. Thus the log does not keep a patch that the write then rejects.
+ * The prepare bootstrap calls this check on the projected document before it
+ * appends its rows, with the same schema and `_version` bump as the write.
+ * Thus the log does not keep a batch that the write then rejects.
  */
 export function validateStateForWrite(state: WorkflowState): string | undefined {
   const stateWithVersion = {
@@ -616,7 +616,7 @@ export async function listStateFiles(
 /**
  * Queries all events of a feature and maps them with `toGuardEvents` to the `_events` entries of the guards.
  *
- * Callers handle a failure. `handleSet` keeps its existing `_events`, and `reconcileFromEvents` logs a warning.
+ * Callers handle a failure. `reconcileFromEvents` logs a warning and keeps the existing `_events`.
  */
 export async function hydrateEventsFromStore(
   featureId: string,

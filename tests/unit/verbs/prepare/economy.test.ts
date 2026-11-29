@@ -309,19 +309,19 @@ describe('the capped prepare receipt', () => {
   /**
    * `prepare` takes no `limit` and no `offset`, so a strict parse refuses both keys. The next action
    * of a capped response names no window. It names two reads of what the summary drops. The capsule
-   * in custody holds the verification terms of each task. The registered `exarchos_event` query
-   * returns the `workflow.prepared` record. The capped response parses against the declared output
+   * in custody holds the verification terms of each task. The registered `read_prepared_capsule`
+   * returns each page of the capsule. The capped response parses against the declared output
    * schema.
    */
   it('PrepareEconomy_ACappedResponse_NamesTheReadsOfTheDetailAndNoWindow', () => {
     const prepare = findActionInRegistry('exarchos_orchestrate', 'prepare');
-    const query = findActionInRegistry('exarchos_event', 'query');
+    const query = findActionInRegistry('exarchos_orchestrate', 'read_prepared_capsule');
     expect(Object.keys(prepare?.schema.shape ?? {})).not.toContain('limit');
     expect(Object.keys(prepare?.schema.shape ?? {})).not.toContain('offset');
-    expect(Object.keys(query?.schema.shape ?? {})).toEqual(expect.arrayContaining(['stream', 'filter']));
+    expect(Object.keys(query?.schema.shape ?? {})).toEqual(expect.arrayContaining(['streamId', 'capsuleVersion']));
     expect(Object.keys(WorkflowPreparedData.shape)).toContain(BUNDLE_REF_FIELD);
     expect(prepare?.economy?.detailRead).toBe(PREPARE_DETAIL_READ);
-    expect(PREPARE_DETAIL_READ).toContain('exarchos_event query with filter.type workflow.prepared');
+    expect(PREPARE_DETAIL_READ).toContain('read_prepared_capsule');
     expect(PREPARE_DETAIL_READ).toContain('bundleRefs');
 
     const receipt = receiptOf();

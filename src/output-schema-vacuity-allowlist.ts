@@ -68,8 +68,8 @@ export const VACUITY_ALLOWLIST = Object.freeze({
  */
 export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Object.freeze({
   /**
-   * The four event actions now declare `withCappedShape(...)`. The schemas of `append`, `batch_append` and `query` are in `registry/output-schemas.ts`.
    * The schema of `describe` is `EventDescribeOutputSchema` in `contract/schemas/describe.ts`.
+   * The `append`, `batch_append` and `query` actions are retired. The retired-action table refuses a call of each before dispatch.
    */
   'exarchos_event.append': {
     owner: 'event-store',
@@ -193,8 +193,8 @@ export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Ob
     retiredAt: '2026-08-17',
   },
   /**
-   * The workflow actions now declare `withCappedShape(...)`. The schemas are in `registry/output-schemas.ts`.
-   * `transition` and `update` share one schema. The schema of `describe` is `WorkflowDescribeOutputSchema` in `contract/schemas/describe.ts`.
+   * The cancel, checkpoint and cleanup actions are retired. The retired-action table refuses a call of each before dispatch.
+   * The schema of `describe` is `WorkflowDescribeOutputSchema` in `contract/schemas/describe.ts`.
    */
   'exarchos_workflow.cancel': {
     owner: 'workflow-platform',
@@ -216,15 +216,12 @@ export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Ob
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  /**
-   * The action now declares `withCappedShape(WorkflowGetOutputSchema)` from `registry/output-schemas.ts`.
-   * A query returns a one-key object, so the data is an object in each read mode.
-   */
+  /** The workflow get action is retired. The retired-action table refuses a call of it before dispatch. */
   'exarchos_workflow.get': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  /** These five workflow actions also declare `withCappedShape(...)` over the schemas in `registry/output-schemas.ts`. */
+  /** These five workflow actions are retired. The retired-action table refuses a call of each before dispatch. */
   'exarchos_workflow.init': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',

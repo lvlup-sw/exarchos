@@ -77,7 +77,7 @@ describe('Runtime addressing (packaged-binary environment)', () => {
     expect(unaddressable.success).toBe(false);
     expect(unaddressable.error?.code).toBe('UNKNOWN_ACTION');
 
-    const knownId = 'exarchos_workflow.get';
+    const knownId = 'exarchos_workflow.feedback';
     expect(known.has(knownId)).toBe(true);
     const invalid = await invokeContractAction(knownId, {}, ctx);
     expect(invalid.success).toBe(false);

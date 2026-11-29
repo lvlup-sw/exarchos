@@ -370,20 +370,8 @@ describe('identifier stability across decomposition', () => {
       TOOL_REGISTRY.map((tool) => [tool.name, tool.actions.map((a) => a.name)]),
     );
     expect(order).toEqual({
-      exarchos_workflow: [
-        'init',
-        'get',
-        'transition',
-        'update',
-        'cancel',
-        'cleanup',
-        'reconcile',
-        'rehydrate',
-        'checkpoint',
-        'feedback',
-        'describe',
-      ],
-      exarchos_event: ['append', 'query', 'batch_append', 'describe'],
+      exarchos_workflow: ['feedback', 'describe'],
+      exarchos_event: ['describe'],
       exarchos_orchestrate: [
         'doctor',
         'onboard',

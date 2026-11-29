@@ -2,13 +2,13 @@
   "note": "P05-02 packaged action/CLI proof coverage baseline. Regenerate with EXARCHOS_WRITE_PACKAGED_BASELINE=1 npx vitest run --project core tests/core/process/packaged-proof.test.ts from the repo root. 'missing' entries are accepted, documented gaps the ratchet holds the line at; the compiled-process test fails if any NEW denominator item goes unexercised through the shipped binary.",
   "dimensions": {
     "actions": {
-      "total": 48,
-      "covered": 48,
+      "total": 36,
+      "covered": 36,
       "missing": []
     },
     "presentationAliases": {
-      "total": 2,
-      "covered": 2,
+      "total": 1,
+      "covered": 1,
       "missing": []
     },
     "hostCommands": {
@@ -32,8 +32,8 @@
       "missing": []
     },
     "cancellationPaths": {
-      "total": 3,
-      "covered": 3,
+      "total": 1,
+      "covered": 1,
       "missing": []
     }
   }

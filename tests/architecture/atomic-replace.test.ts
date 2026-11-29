@@ -27,7 +27,7 @@ const RENAME_NAMES: ReadonlySet<string> = new Set(['rename', 'renameSync']);
 const SOURCE_FILE = /\.[cm]?[jt]s$/;
 
 /** Lower bound on the files under src/. A wrong root parses far fewer. */
-const MIN_SOURCE_FILES = 700;
+const MIN_SOURCE_FILES = 650;
 
 /** Lower bound on seam bindings in src/. A count of zero means that the binding matcher is dead. */
 const MIN_SEAM_BINDINGS = 9;

@@ -19,7 +19,7 @@ import {
   normalizeArtifactDir,
   resolveArtifactDirs,
 } from '../../../src/config/artifacts.js';
-import { classifyArtifactLayout } from '../../../src/workflow/rehydrate.js';
+import { classifyArtifactLayout } from '../../../src/config/artifacts.js';
 import { resolveConfig } from '../../../src/config/resolve.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

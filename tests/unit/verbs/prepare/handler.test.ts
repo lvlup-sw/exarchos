@@ -1215,8 +1215,11 @@ describe('prepare — the compilation endpoint', () => {
       expect(await bundleBlobCount()).toBe(0);
     }
 
+    /** A new workflow starts only through the typed-plan bootstrap, so the refusal names that route. */
     it('Prepare_NoWorkflow_IsRefused', async () => {
-      await expectRefused(await prepare({ featureId: STREAM }), 'WORKFLOW_NOT_FOUND');
+      const result = await prepare({ featureId: STREAM });
+      await expectRefused(result, 'WORKFLOW_NOT_FOUND');
+      expect(result.error?.message).toContain('approved typed plan');
     });
 
     it('Prepare_AWorkflowTypeWithoutADelegationBatch_IsRefused', async () => {
@@ -1256,7 +1259,7 @@ describe('prepare — the compilation endpoint', () => {
       await seedDelegatingFeature(PLAN, STREAM, null);
       const result = await prepare({ featureId: STREAM });
       await expectRefused(result, 'BASE_UNRESOLVED');
-      if (!result.success) expect(result.error.message).toContain('"synthesis.integrationBranch"');
+      if (!result.success) expect(result.error.message).toContain('set intent.baseRef');
       expect((await store.query(STREAM)).filter((e) => e.type === 'task.assigned')).toEqual([]);
     });
 

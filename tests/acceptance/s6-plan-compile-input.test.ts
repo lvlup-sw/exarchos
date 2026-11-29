@@ -55,8 +55,6 @@ it('Acceptance_TypedFeature_PrepareAndSettleUsesApprovedPlan', async () => {
   const context = { stateDir: dir, eventStore: events, callerIdentity: deriveLocalOperatorIdentity(dir), enableTelemetry: true };
   const orchestrate = (action: string, fields: Record<string, unknown>) =>
     dispatch('exarchos_orchestrate', { action, featureId: STREAM, ...fields }, context);
-  const workflow = (action: string, fields: Record<string, unknown>) =>
-    dispatch('exarchos_workflow', { action, featureId: STREAM, ...fields }, context);
   try {
     await events.initialize();
     const designDigest = createHash('sha256').update(text).digest('hex');
@@ -91,11 +89,6 @@ it('Acceptance_TypedFeature_PrepareAndSettleUsesApprovedPlan', async () => {
     if (custody.kind !== 'typed') throw new Error('Expected typed custody');
     expect(custody.snapshot.tasks.map(({ id }) => id)).toEqual(IDS);
     expect(custody.designRecord?.text).toBe(text);
-
-    const patch = await workflow('update', { updates: { tasks: [] } });
-    expect(patch.success, JSON.stringify(patch.error)).toBe(true);
-    const denied = await workflow('transition', { target: 'review' });
-    expect(denied).toMatchObject({ success: false, error: { code: 'GUARD_FAILED' } });
 
     const worktrees = await Promise.all(IDS.map(id => checkout.worktreeFor(id, { [`src/${id}.js`]: 'export const value = 2;\n' })));
     for (const id of IDS) await execFileAsync('git', ['merge', '-q', '--no-edit', `task/${id}`], { cwd: checkout.checkout });

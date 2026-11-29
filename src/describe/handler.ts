@@ -24,7 +24,6 @@ import {
 import { serializeTopology, listWorkflowTypes } from '../workflow/state-machine.js';
 import { serializePlaybooks, listPlaybookWorkflowTypes } from '../workflow/playbooks.js';
 import { buildConfigDescription } from '../workflow/describe-config.js';
-import { RESERVED_FIELDS_DESCRIPTOR } from '../workflow/schemas.js';
 
 type ContractDimension =
   | 'requires'
@@ -153,7 +152,7 @@ function describedActionContractFields(action: ToolAction): Record<string, unkno
  * it once, because each copy counts against the response budget of `describe`.
  *
  * It also returns the HSM topology, the phase playbooks, and the project config on request.
- * The `update` action also carries `reservedFields`. `options.includeStateSchema` has no effect.
+ * `options.includeStateSchema` has no effect.
  * With `options.tool`, a retired action name of that tool gets the refusal of its row in the retired-action table.
  */
 export async function handleDescribe(
@@ -254,9 +253,6 @@ export async function handleDescribe(
         economyBudgetTokens: resolveEconomyBudget(action),
         ...(action.outputSchema
           ? { outputSchemaJson: zodToJsonSchema(action.outputSchema) }
-          : {}),
-        ...(actionName === 'update'
-          ? { reservedFields: RESERVED_FIELDS_DESCRIPTOR }
           : {}),
         ...describedActionContractFields(action),
       };
@@ -397,7 +393,7 @@ export async function handleEventDescribe(
         code: 'INVALID_INPUT',
         message: 'At least one of actions, eventTypes, or emissionGuide must be provided',
         expectedShape: {
-          actions: ['append', 'query'],
+          actions: ['describe'],
           eventTypes: ['shepherd.iteration', 'team.spawned'],
           emissionGuide: true,
         },
@@ -408,7 +404,7 @@ export async function handleEventDescribe(
   const results: Record<string, unknown> = {};
 
   if (args.actions && args.actions.length > 0) {
-    const actionResult = await handleDescribe({ actions: args.actions }, toolActions);
+    const actionResult = await handleDescribe({ actions: args.actions }, toolActions, { tool: 'exarchos_event' });
     if (!actionResult.success) return actionResult;
     Object.assign(results, { actions: actionResult.data });
   }

@@ -83,14 +83,12 @@ describe('discoverProtectedFiles — generated from the LIVE tree, not hand-list
     expect(files).toContain(`${PRIMARY_ROOT}/parity-harness.ts`);
   });
 
-  it('finds the projections/views/parity and events/parity area files (literal name, not suffix-matched)', () => {
+  it('finds the projections/views/parity area file (literal name, not suffix-matched)', () => {
     expect(files).toContain(`${PRIMARY_ROOT}/projections/views/parity.test.ts`);
-    expect(files).toContain(`${PRIMARY_ROOT}/events/parity.test.ts`);
   });
 
   it('finds the named adjacent property/race keep-class files', () => {
     expect(files).toContain(`${PRIMARY_ROOT}/workflow/state-machine.property.test.ts`);
-    expect(files).toContain(`${PRIMARY_ROOT}/workflow/tools.update.race.test.ts`);
     expect(files).toContain(`${PRIMARY_ROOT}/projections/views/materializer.property.test.ts`);
   });
 

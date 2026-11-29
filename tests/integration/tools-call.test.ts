@@ -51,7 +51,7 @@ interface ReadOnlyProbe {
 const READ_ONLY_PROBES: readonly ReadOnlyProbe[] = [
   { tool: 'exarchos_view', action: 'pipeline' },
   { tool: 'exarchos_workflow', action: 'describe' },
-  { tool: 'exarchos_event', action: 'query', args: { stream: 'nonexistent' } },
+  { tool: 'exarchos_event', action: 'describe', args: { eventTypes: ['task.completed'] } },
   { tool: 'exarchos_orchestrate', action: 'describe' },
 ];
 

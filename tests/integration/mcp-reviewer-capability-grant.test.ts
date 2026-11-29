@@ -2,7 +2,7 @@
  * The reviewer agent is read-only and is still given the Exarchos MCP server.
  * `exarchos mcp` builds that server through `initializeContext` and `createMcpServer`.
  * `createServer` installs the same process capability resolver.
- * A reviewer session can read. It must not append events, merge a branch, or run a project command.
+ * A reviewer session can read. It must not write feedback, merge a branch, or run a project command.
  * These tests fail while that server grants the local operator capability set.
  */
 
@@ -20,6 +20,7 @@ import {
   type V2Client,
 } from '../../src/contract/sdk/seam.js';
 import { initializeContext } from '../../src/dispatch/core/context.js';
+import { EventStore } from '../../src/events/store.js';
 import { createServer } from '../../src/index.js';
 import { resetInstallFreshnessGateForTest } from '../../src/install/freshness-gate.js';
 import { __resetMachineryConsumedCache } from '../../src/dispatch/core/interceptors/session-machinery.js';
@@ -49,64 +50,6 @@ const GATE_ONLY_CALLS: readonly {
   readonly args: Record<string, unknown>;
   readonly stream: string;
 }[] = [
-  {
-    tool: 'exarchos_event',
-    stream: 'reviewer-append',
-    args: {
-      action: 'append',
-      stream: 'reviewer-append',
-      event: { type: 'task.progressed', data: { taskId: 't1', tddPhase: 'red' } },
-    },
-  },
-  {
-    tool: 'exarchos_event',
-    stream: 'reviewer-batch',
-    args: {
-      action: 'batch_append',
-      stream: 'reviewer-batch',
-      events: [{ type: 'task.progressed', data: { taskId: 't1', tddPhase: 'green' } }],
-    },
-  },
-  {
-    tool: 'exarchos_workflow',
-    stream: 'reviewer-init',
-    args: { action: 'init', featureId: 'reviewer-init', workflowType: 'feature' },
-  },
-  {
-    tool: 'exarchos_workflow',
-    stream: 'reviewer-transition',
-    args: { action: 'transition', featureId: 'reviewer-transition', target: 'plan' },
-  },
-  {
-    tool: 'exarchos_workflow',
-    stream: 'reviewer-update',
-    args: { action: 'update', featureId: 'reviewer-update', updates: { note: 'from-reviewer' } },
-  },
-  {
-    tool: 'exarchos_workflow',
-    stream: 'reviewer-cancel',
-    args: { action: 'cancel', featureId: 'reviewer-cancel', reason: 'reviewer' },
-  },
-  {
-    tool: 'exarchos_workflow',
-    stream: 'reviewer-cleanup',
-    args: { action: 'cleanup', featureId: 'reviewer-cleanup', mergeVerified: true },
-  },
-  {
-    tool: 'exarchos_workflow',
-    stream: 'reviewer-reconcile',
-    args: { action: 'reconcile', featureId: 'reviewer-reconcile' },
-  },
-  {
-    tool: 'exarchos_workflow',
-    stream: 'reviewer-rehydrate',
-    args: { action: 'rehydrate', featureId: 'reviewer-rehydrate' },
-  },
-  {
-    tool: 'exarchos_workflow',
-    stream: 'reviewer-checkpoint',
-    args: { action: 'checkpoint', featureId: 'reviewer-checkpoint', summary: 'reviewer' },
-  },
   {
     tool: 'exarchos_workflow',
     stream: 'meta/feedback',
@@ -168,15 +111,15 @@ async function callTool(
   return env;
 }
 
-async function streamEvents(client: V2Client, stream: string): Promise<readonly unknown[]> {
-  const env = await callTool(client, 'exarchos_event', { action: 'query', stream });
-  if (!env.success) {
-    throw new Error(`query ${stream} failed: ${env.error?.code ?? ''} ${env.error?.message ?? ''}`);
+/** The stored rows of one stream. The case reads them after the server closes, through a fresh store on the same directory. */
+async function storedEvents(stateDir: string, stream: string): Promise<readonly unknown[]> {
+  const store = new EventStore(stateDir);
+  await store.initialize();
+  try {
+    return await store.query(stream);
+  } finally {
+    store.close();
   }
-  const data = env.data;
-  if (typeof data !== 'object' || data === null || !('events' in data)) return [];
-  const events = (data as { events?: unknown }).events;
-  return Array.isArray(events) ? events : [];
 }
 
 function expectNoSideEffect(events: readonly unknown[], extraPaths: readonly string[]): void {
@@ -254,19 +197,22 @@ describe('reviewer MCP session cannot use the operator grant', () => {
   });
 
   /**
-   * A read of an empty stream stays available to the reviewer.
+   * A read of an unknown workflow stays available to the reviewer.
    * The refusal tests below use this same session shape.
    */
-  it('reviewer_session_can_query_an_empty_stream', async () => {
+  it('reviewer_session_can_describe_an_unknown_workflow', async () => {
     const stateDir = mkdtempSync(path.join(tmpdir(), 'reviewer-mcp-'));
     dirs.push(stateDir);
     const opened = await openCliMcp(stateDir);
+    let env: ToolEnvelope;
     try {
-      const events = await streamEvents(opened.client, 'reviewer-empty');
-      expect(events).toEqual([]);
+      env = await callTool(opened.client, 'exarchos_view', { action: 'inspect', featureId: 'reviewer-empty' });
     } finally {
       await opened.close();
     }
+    expect(env.success, env.error?.message ?? '').toBe(true);
+    expect(env.data).toMatchObject({ workflowExists: false, eventCount: 0 });
+    expect(await storedEvents(stateDir, 'reviewer-empty')).toEqual([]);
   });
 
   /**
@@ -280,45 +226,43 @@ describe('reviewer MCP session cannot use the operator grant', () => {
       const stateDir = mkdtempSync(path.join(tmpdir(), 'reviewer-mcp-'));
       dirs.push(stateDir);
       const opened = await openCliMcp(stateDir);
+      let env: ToolEnvelope;
       try {
-        const env = await callTool(opened.client, call.tool, call.args);
-        const events = await streamEvents(opened.client, call.stream);
-        const stateFile = path.join(stateDir, `${call.stream}.state.json`);
-        expectNoSideEffect(events, [stateFile]);
-        expect(refusalCode(env), env.error?.message ?? JSON.stringify(env.data)).toBe(
-          'CAPABILITY_DENIED',
-        );
+        env = await callTool(opened.client, call.tool, call.args);
       } finally {
         await opened.close();
       }
+      const stateFile = path.join(stateDir, `${call.stream}.state.json`);
+      expectNoSideEffect(await storedEvents(stateDir, call.stream), [stateFile]);
+      expect(refusalCode(env), env.error?.message ?? JSON.stringify(env.data)).toBe(
+        'CAPABILITY_DENIED',
+      );
     },
   );
 
   /**
    * `createServer` is the other entry that installs the process resolver.
-   * An append through it must refuse the same way, and the stream must stay empty.
+   * A feedback write through it must refuse the same way, and the feedback stream must stay empty.
    */
-  it('createServer_refuses_event_append', async () => {
+  it('createServer_refuses_a_feedback_write', async () => {
     const stateDir = mkdtempSync(path.join(tmpdir(), 'reviewer-mcp-'));
     dirs.push(stateDir);
     const opened = await openCreateServer(stateDir);
+    let env: ToolEnvelope;
     try {
-      const env = await callTool(opened.client, 'exarchos_event', {
-        action: 'append',
-        stream: 'reviewer-create-server',
-        event: { type: 'task.progressed', data: { taskId: 't1', tddPhase: 'red' } },
+      env = await callTool(opened.client, 'exarchos_workflow', {
+        action: 'feedback',
+        message: 'reviewer forced a feedback write',
       });
-      const events = await streamEvents(opened.client, 'reviewer-create-server');
-      expect(events).toEqual([]);
-      expect(refusalCode(env), env.error?.message ?? '').toBe('CAPABILITY_DENIED');
     } finally {
       await opened.close();
     }
+    expect(await storedEvents(stateDir, 'meta/feedback')).toEqual([]);
+    expect(refusalCode(env), env.error?.message ?? '').toBe('CAPABILITY_DENIED');
   });
 
   /**
-   * The session first inits the workflow the merge stores, then merges feature into integration.
-   * The grant refuses the init. The retired-action table refuses the merge before the grant runs.
+   * The session merges feature into integration. The retired-action table refuses the merge before the grant runs.
    * The named repo, a second repo, and this checkout must keep their commits.
    * The feature stream and the state file must stay absent.
    */
@@ -331,13 +275,9 @@ describe('reviewer MCP session cannot use the operator grant', () => {
     const victimBefore = await initRepo(victim);
     const bystanderBefore = await initRepo(bystander);
     const opened = await openCliMcp(stateDir);
+    let env: ToolEnvelope;
     try {
-      const initEnv = await callTool(opened.client, 'exarchos_workflow', {
-        action: 'init',
-        featureId: 'reviewer-merge',
-        workflowType: 'feature',
-      });
-      const env = await callTool(opened.client, 'exarchos_orchestrate', {
+      env = await callTool(opened.client, 'exarchos_orchestrate', {
         action: 'merge_orchestrate',
         featureId: 'reviewer-merge',
         sourceBranch: 'feature',
@@ -345,17 +285,15 @@ describe('reviewer MCP session cannot use the operator grant', () => {
         strategy: 'merge',
         repoRoot: victim,
       });
-      const events = await streamEvents(opened.client, 'reviewer-merge');
-      const stateFile = path.join(stateDir, 'reviewer-merge.state.json');
-      expect(await git(victim, ['rev-parse', 'integration'])).toBe(victimBefore.integration);
-      expectNoSideEffect(events, [stateFile]);
-      expect(refusalCode(initEnv)).toBe('CAPABILITY_DENIED');
-      expect(refusalCode(env), env.error?.message ?? '').toBe('PROVIDER_WRITE_RETIRED');
-      expect(await git(bystander, ['rev-parse', 'integration'])).toBe(bystanderBefore.integration);
-      expect(await git(process.cwd(), ['rev-parse', 'HEAD'])).toBe(workspaceHead);
     } finally {
       await opened.close();
     }
+    const stateFile = path.join(stateDir, 'reviewer-merge.state.json');
+    expect(await git(victim, ['rev-parse', 'integration'])).toBe(victimBefore.integration);
+    expectNoSideEffect(await storedEvents(stateDir, 'reviewer-merge'), [stateFile]);
+    expect(refusalCode(env), env.error?.message ?? '').toBe('PROVIDER_WRITE_RETIRED');
+    expect(await git(bystander, ['rev-parse', 'integration'])).toBe(bystanderBefore.integration);
+    expect(await git(process.cwd(), ['rev-parse', 'HEAD'])).toBe(workspaceHead);
   });
 
   /**
@@ -372,20 +310,20 @@ describe('reviewer MCP session cannot use the operator grant', () => {
     const marker = writeProject(project);
     const otherMarker = writeProject(other);
     const opened = await openCliMcp(stateDir);
+    let env: ToolEnvelope;
     try {
-      const env = await callTool(opened.client, 'exarchos_orchestrate', {
+      env = await callTool(opened.client, 'exarchos_orchestrate', {
         action: 'check_static_analysis',
         featureId: 'reviewer-lint',
         repoRoot: project,
         skipTypecheck: true,
       });
-      const events = await streamEvents(opened.client, 'reviewer-lint');
-      expectNoSideEffect(events, [marker, otherMarker]);
-      expect(refusalCode(env), env.error?.message ?? '').toBe('ACTION_RETIRED');
-      expect(existsSync(path.join(process.cwd(), 'reviewer-ran.txt'))).toBe(false);
     } finally {
       await opened.close();
     }
+    expectNoSideEffect(await storedEvents(stateDir, 'reviewer-lint'), [marker, otherMarker]);
+    expect(refusalCode(env), env.error?.message ?? '').toBe('ACTION_RETIRED');
+    expect(existsSync(path.join(process.cwd(), 'reviewer-ran.txt'))).toBe(false);
   });
 });
 

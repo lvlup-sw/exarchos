@@ -1150,20 +1150,6 @@ export function serializePhasePlaybookEntry(
 }
 
 /**
- * Resolves and serializes the playbook for one workflow type and phase.
- * `handleRehydrate` and `handleCheckpoint` attach the result to the rehydration envelope.
- * It returns `null` when no playbook exists for the pair.
- * The `phasePlaybook` field of the envelope is nullable and not optional, so callers can use the result directly.
- */
-export function composePhasePlaybook(
-  workflowType: string,
-  phase: string,
-): SerializedPhasePlaybook | null {
-  const playbook = getPlaybook(workflowType, phase);
-  return playbook !== null ? serializePhasePlaybookEntry(playbook) : null;
-}
-
-/**
  * Serializes all playbooks of a workflow type into an object keyed by phase.
  * @throws {Error} When the workflow type has no playbooks.
  */

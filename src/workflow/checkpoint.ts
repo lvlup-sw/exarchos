@@ -79,51 +79,10 @@ export function buildCheckpointMeta(checkpoint: CheckpointState): CheckpointMeta
   };
 }
 
-export interface CheckpointGateResult {
-  gated: boolean;
-  gate?: 'checkpoint_required';
-  operationsSince?: number;
-  threshold?: number;
-  warning?: string;
-}
-
 export interface CheckpointEnforcementConfig {
   operationThreshold: number;
   enforceOnPhaseTransition: boolean;
   enforceOnWaveDispatch: boolean;
-}
-
-/**
- * Tell if the checkpoint gate blocks the current action. The gate blocks when
- * `operationsSince` reaches `operationThreshold`. A missing checkpoint does not block
- * and gives a warning. The config can turn off the gate for each action type.
- */
-export function shouldEnforceCheckpoint(
-  checkpoint: CheckpointState | undefined | null,
-  config: CheckpointEnforcementConfig,
-  actionType: 'phase-transition' | 'wave-dispatch',
-): CheckpointGateResult {
-  if (checkpoint == null) {
-    return { gated: false, warning: 'checkpoint-state-missing' };
-  }
-
-  if (actionType === 'phase-transition' && !config.enforceOnPhaseTransition) {
-    return { gated: false };
-  }
-  if (actionType === 'wave-dispatch' && !config.enforceOnWaveDispatch) {
-    return { gated: false };
-  }
-
-  if (checkpoint.operationsSince >= config.operationThreshold) {
-    return {
-      gated: true,
-      gate: 'checkpoint_required',
-      operationsSince: checkpoint.operationsSince,
-      threshold: config.operationThreshold,
-    };
-  }
-
-  return { gated: false };
 }
 
 /** Create the initial checkpoint state for a new workflow. */

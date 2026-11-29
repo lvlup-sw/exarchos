@@ -138,20 +138,16 @@ export async function createServer(
 ): Promise<V2McpServer> {
   const backend = options?.backend;
 
-  const [{ configureStateStoreBackend }, { EventStore }, { configureCleanupSnapshotStore }, { SnapshotStore }, { buildDefaultProcessResolver }] =
+  const [{ configureStateStoreBackend }, { EventStore }, { buildDefaultProcessResolver }] =
     await Promise.all([
       import('./workflow/state-store.js'),
       import('./events/store.js'),
-      import('./workflow/cleanup.js'),
-      import('./projections/views/snapshot-store.js'),
       import('./workflow/capabilities/resolver.js'),
     ]);
 
   configureStateStoreBackend(backend);
 
   const eventStore = new EventStore(stateDir, { backend });
-
-  configureCleanupSnapshotStore(new SnapshotStore(stateDir));
 
   const enableTelemetry = process.env.EXARCHOS_TELEMETRY !== 'false';
 

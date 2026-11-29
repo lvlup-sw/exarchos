@@ -586,8 +586,8 @@ function missingTaskWarnings(sync: Exclude<TaskStatusSyncOutcome, { kind: 'faile
  * stored document fails each retry, so the last step ends the loop.
  */
 const DOCUMENT_REPAIR_STEPS =
-  'Run `exarchos_workflow reconcile`, then settle the same batch again. If the refusal comes back, ' +
-  'stop and report it to a person.';
+  'Ask a maintainer to repair access to the legacy state document or restore it from a valid backup. ' +
+  'After repair, retry the same batch with exarchos settle.';
 
 /**
  * The refusal when the state document cannot follow the facts. The facts stand. A recorded verdict
@@ -2111,7 +2111,8 @@ async function levelMovedPhase(stateDir: string, streamId: string, receipt: Sett
   orchestrateLogger.warn({ streamId, phase: move.to, level }, 'settle: the state document did not follow the phase move');
   return [
     `${PHASE_LEVEL_FAILED}: the stream moved the phase to '${move.to}', and the state document did not follow after ` +
-      `${level.attempts} attempt(s): ${level.error}. Call transition to '${move.to}' to level the document.`,
+      `${level.attempts} attempt(s): ${level.error}. The rows are authoritative, and exarchos describe reads the phase from them. ` +
+      'The next settlement that moves the phase levels the document again.',
   ];
 }
 

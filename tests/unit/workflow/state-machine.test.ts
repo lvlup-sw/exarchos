@@ -16,7 +16,6 @@ import type {
 } from '../../../src/workflow/state-machine.js';
 import { createFeatureHSM, createRefactorHSM } from '../../../src/workflow/hsm-definitions.js';
 import { EVENT_DATA_SCHEMAS, isBuiltInEventType } from '../../../src/events/schemas.js';
-import { buildHsmEventData } from '../../../src/workflow/hsm-transition-guard.js';
 import { mapInternalToExternalType } from '../../../src/workflow/events.js';
 import { resolveGateSet, KIND_OBLIGATIONS } from '../../../src/workflow/phase-kind.js';
 import type { PhaseKind, ResolvedGate } from '../../../src/workflow/phase-kind.js';
@@ -529,24 +528,6 @@ describe('Plan-revision counted event (DR-1)', () => {
     expect(
       countPlanRevisions([{ type: 'transition' }, { type: 'fix-cycle' }]),
     ).toBe(0);
-  });
-
-  /** The data that `buildHsmEventData` builds for a `plan-revision` event must parse against the registered `workflow.plan-revision` schema. */
-  it('PlanRevisionEvent_BuiltEmissionData_ParsesAgainstRegisteredSchema', () => {
-    const hsm = makeRevisionHsm();
-    const state = { phase: 'overhaul-plan-review', _events: [] };
-    const result = executeTransition(hsm, state, 'overhaul-plan');
-    const revisionEvent = result.events.find((e) => e.type === 'plan-revision');
-    expect(revisionEvent).toBeDefined();
-
-    const data = buildHsmEventData(revisionEvent!, 'feat-dr1', {
-      planRevisionOrdinal: 1,
-    });
-    const schema = EVENT_DATA_SCHEMAS['workflow.plan-revision'];
-    expect(schema).toBeDefined();
-    const parsed = schema!.safeParse(data);
-    expect(parsed.success).toBe(true);
-    expect(data).toMatchObject({ count: 1, featureId: 'feat-dr1' });
   });
 
   it('PlanRevisionType_MapsToRegisteredExternalEventType', () => {

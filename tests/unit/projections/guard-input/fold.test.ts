@@ -21,7 +21,6 @@ import {
 import { toGuardEvents } from '../../../../src/projections/guard-input/guard-events.js';
 import { tallyPlanRevisions } from '../../../../src/projections/shared/plan-revision-count.js';
 import { projectStateToFacts } from '../../../../src/workflow/admission/legacy-state-translation.js';
-import { collectCleanupEvidence } from '../../../../src/workflow/cleanup.js';
 import type { Guard } from '../../../../src/workflow/guards.js';
 import { GUARD_BINDINGS } from '../../../../src/workflow/hsm-definitions.js';
 import { resolveGateSet } from '../../../../src/workflow/phase-kind.js';
@@ -85,6 +84,18 @@ function guardOf(id: string): Guard {
   const guard = GUARD_BINDINGS.get(id);
   if (guard === undefined) throw new Error(`the binding table holds no guard '${id}'`);
   return guard;
+}
+
+
+/** True when each review entry with a `status` reads `approved`, as the merge evidence of the retired cleanup read it. */
+function reviewsApproved(state: GuardInput): boolean {
+  const reviews = (state as Record<string, unknown>).reviews;
+  if (typeof reviews !== 'object' || reviews === null) return true;
+  for (const value of Object.values(reviews)) {
+    if (typeof value === 'object' && value !== null && typeof (value as Record<string, unknown>).status === 'string'
+      && (value as Record<string, unknown>).status !== 'approved') return false;
+  }
+  return true;
 }
 
 describe('the guard fold and the document side', () => {
@@ -183,7 +194,7 @@ describe('the guard fold and the document side', () => {
     const options: GuardInputOptions = {
       cleanupEvidence: (state) => {
         seen.push(state);
-        return collectCleanupEvidence(state).verified;
+        return reviewsApproved(state);
       },
     };
 
@@ -300,7 +311,7 @@ describe('the guard fold and the document side', () => {
     const before = structuredClone(rows);
     const options: GuardInputOptions = {
       config: {},
-      cleanupEvidence: (state) => collectCleanupEvidence(state).verified,
+      cleanupEvidence: (state) => reviewsApproved(state),
     };
 
     const first = foldGuardInput(rows, options);

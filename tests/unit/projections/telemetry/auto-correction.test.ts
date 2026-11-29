@@ -21,30 +21,6 @@ describe('matchCorrection', () => {
     expect(result!.value).toEqual(['id', 'title', 'status', 'assignee']);
   });
 
-  it('MatchCorrectionRule_EventQueryExceedsThreshold_NoLimit_ReturnsLimitCorrection', () => {
-    const metrics = makeMetrics({ p95Bytes: 2500 });
-    const args: Record<string, unknown> = {};
-    const consecutiveBreaches = 5;
-
-    const result = matchCorrection('exarchos_event', 'query', args, metrics, consecutiveBreaches);
-
-    expect(result).not.toBeNull();
-    expect(result!.param).toBe('limit');
-    expect(result!.value).toBe(50);
-  });
-
-  it('MatchCorrectionRule_WorkflowGetExceedsThreshold_NoFieldsNoQuery_ReturnsFieldsCorrection', () => {
-    const metrics = makeMetrics({ p95Bytes: 800 });
-    const args: Record<string, unknown> = {};
-    const consecutiveBreaches = 5;
-
-    const result = matchCorrection('exarchos_workflow', 'get', args, metrics, consecutiveBreaches);
-
-    expect(result).not.toBeNull();
-    expect(result!.param).toBe('fields');
-    expect(result!.value).toEqual(['phase', 'tasks', 'artifacts']);
-  });
-
   /** The rule matches only when the caller did not set `fields`. */
   it('MatchCorrectionRule_ExplicitFieldsProvided_ReturnsNull', () => {
     const metrics = makeMetrics({ p95Bytes: 1500 });

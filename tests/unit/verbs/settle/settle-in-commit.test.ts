@@ -613,7 +613,8 @@ describe('settle — a revision that commits before the settle commit', () => {
     expect(halted.success).toBe(false);
     expect(halted.error?.code).toBe('STATE_SYNC_FAILED');
     expect(halted.error?.message).toContain(`the stream records "${VERIFY}" complete`);
-    expect(halted.error?.message).toContain('exarchos_workflow reconcile');
+    expect(halted.error?.message).toContain('Ask a maintainer');
+    expect(halted.error?.message).toContain('retry the same batch with exarchos settle');
     expect(halted).not.toHaveProperty('data');
     expect(gate.runs).toEqual([SECOND, VERIFY]);
     const segment = segmentOperationOf(settleOperationOf('batch-stale-unwritable'), VERIFY);

@@ -32,7 +32,6 @@ import {
   unextendWorkflowTypeEnum,
 } from '../../../src/workflow/schemas.js';
 import { EventTypes } from '../../../src/events/schemas.js';
-import { TOOL_REGISTRY } from '../../../src/registry.js';
 
 /** Builds a minimal valid checkpoint state. */
 function makeCheckpointState() {
@@ -938,33 +937,6 @@ describe('CleanupInputSchema', () => {
 describe('workflow.cleanup event type', () => {
   it('should be a valid event type', () => {
     expect(EventTypes).toContain('workflow.cleanup');
-  });
-});
-
-describe('cleanup action registration', () => {
-  it('should include cleanup in exarchos_workflow actions', () => {
-    const workflowTool = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow');
-    expect(workflowTool).toBeDefined();
-    const cleanupAction = workflowTool!.actions.find(a => a.name === 'cleanup');
-    expect(cleanupAction).toBeDefined();
-    expect(cleanupAction!.schema).toBeDefined();
-  });
-});
-
-describe('reconcile action registration', () => {
-  it('should include reconcile in exarchos_workflow actions', () => {
-    const workflowTool = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow');
-    expect(workflowTool).toBeDefined();
-    const reconcileAction = workflowTool!.actions.find(a => a.name === 'reconcile');
-    expect(reconcileAction).toBeDefined();
-    expect(reconcileAction!.schema).toBeDefined();
-  });
-
-  it('should require featureId parameter', () => {
-    const workflowTool = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow');
-    const reconcileAction = workflowTool!.actions.find(a => a.name === 'reconcile');
-    const shape = reconcileAction!.schema.shape;
-    expect(shape.featureId).toBeDefined();
   });
 });
 

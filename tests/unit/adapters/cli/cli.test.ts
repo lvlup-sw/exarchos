@@ -136,18 +136,17 @@ describe('buildCli', () => {
     expect(commandNames).toContain('sy');
   });
 
-  /** The `get` action has the CLI alias `status`. `transition` is the phase-mutation action, and no `set` action exists. */
+  /** The workflow tool keeps `feedback` and `describe`. The retired actions get no subcommand. */
   it('BuildCli_GeneratesActionSubcommands', () => {
     const program = buildCli(ctx);
     const workflowCmd = program.commands.find((c) => c.name() === 'wf');
     const actionNames = workflowCmd?.commands.map((c) => c.name()) ?? [];
 
-    expect(actionNames).toContain('init');
-    expect(actionNames).toContain('status');
-    expect(actionNames).toContain('transition');
-    expect(actionNames).toContain('cancel');
-    expect(actionNames).toContain('cleanup');
-    expect(actionNames).toContain('reconcile');
+    expect(actionNames).toContain('feedback');
+    expect(actionNames).toContain('describe');
+    for (const retired of ['init', 'status', 'transition', 'cancel', 'cleanup', 'reconcile']) {
+      expect(actionNames).not.toContain(retired);
+    }
     expect(actionNames).not.toContain('set');
   });
 
@@ -171,19 +170,16 @@ describe('buildCli', () => {
       'node',
       'exarchos',
       'wf',
-      'init',
-      '--feature-id',
+      'feedback',
+      '--message',
       'test-feature',
-      '--workflow-type',
-      'feature',
     ]);
 
     expect(dispatch).toHaveBeenCalledWith(
       'exarchos_workflow',
       expect.objectContaining({
-        action: 'init',
-        featureId: 'test-feature',
-        workflowType: 'feature',
+        action: 'feedback',
+        message: 'test-feature',
       }),
       expect.objectContaining({
         ...ctx,
@@ -224,11 +220,9 @@ describe('buildCli', () => {
       'node',
       'exarchos',
       'wf',
-      'init',
-      '--feature-id',
+      'feedback',
+      '--message',
       'test-feature',
-      '--workflow-type',
-      'feature',
       '--json',
     ]);
 
@@ -540,11 +534,9 @@ describe('CLI exit-code mapping (DR-3)', () => {
       'node',
       'exarchos',
       'wf',
-      'init',
-      '--feature-id',
+      'feedback',
+      '--message',
       'test-feature',
-      '--workflow-type',
-      'feature',
       '--json',
     ]);
 
@@ -569,12 +561,10 @@ describe('CLI exit-code mapping (DR-3)', () => {
     await program.parseAsync([
       'node',
       'exarchos',
-      'wf',
-      'init',
+      'vw',
+      'inspect',
       '--feature-id',
-      'valid-id',
-      '--workflow-type',
-      'BOGUS',
+      'BOGUS_UPPERCASE_ID',
       '--json',
     ]);
 
@@ -610,11 +600,9 @@ describe('CLI exit-code mapping (DR-3)', () => {
       'node',
       'exarchos',
       'wf',
-      'init',
-      '--feature-id',
+      'feedback',
+      '--message',
       'test-feature',
-      '--workflow-type',
-      'feature',
       '--json',
     ]);
 
@@ -645,11 +633,9 @@ describe('CLI exit-code mapping (DR-3)', () => {
       'node',
       'exarchos',
       'wf',
-      'init',
-      '--feature-id',
+      'feedback',
+      '--message',
       'test-feature',
-      '--workflow-type',
-      'feature',
       '--json',
     ]);
 
@@ -730,11 +716,9 @@ describe('commanderErrorToResult mapping table (F-024-CMDR)', () => {
       'node',
       'exarchos',
       'wf',
-      'init',
-      '--feature-id',
+      'feedback',
+      '--message',
       'test-feature',
-      '--workflow-type',
-      'feature',
       '--definitely-not-a-flag',
       '--json',
     ]);
@@ -1397,11 +1381,11 @@ describe('DR-25: generated client addresses only compiled contract actions', () 
   /** The tool and the action come from the verified id. The payload has the shape `{ action, ...args }` that the shared handler expects. */
   it('GeneratedClient_SplitsVerifiedActionId_AndDispatchesTheContractPayload', async () => {
     const ctx = createTestContext();
-    const result = await invokeContractAction('exarchos_workflow.get', { featureId: 'wcfix' }, ctx);
+    const result = await invokeContractAction('exarchos_view.inspect', { featureId: 'wcfix' }, ctx);
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_workflow',
-      { action: 'get', featureId: 'wcfix' },
+      'exarchos_view',
+      { action: 'inspect', featureId: 'wcfix' },
       ctx,
     );
     expect(result).toEqual({ success: true, data: { mocked: true } });
@@ -1422,11 +1406,12 @@ describe('DR-25: generated client addresses only compiled contract actions', () 
  */
 describe('DR-25: generated CLI client agrees with MCP through a real handler', () => {
   /**
-   * One compiled action, `exarchos_workflow.get`, drives both seams, so the two calls cannot
+   * One compiled action, `exarchos_view.inspect`, drives both seams, so the two calls cannot
    * address different actions. The test pins the required flags, so a new required input fails here.
    *
-   * Twin 1 is the success path. Twin 2 is the failure path, where two adapters drift most.
-   * Each comparison drops only `_perf`, a wall-clock value, on top of the `normalize` defaults.
+   * Twin 1 is the success path. Twin 2 is the failure path: an id that the schema refuses fails on both seams.
+   * The MCP seam refuses it at input validation with a text result, so only the success twin compares envelopes.
+   * The comparison drops only `_perf`, a wall-clock value, on top of the `normalize` defaults.
    * Anti-vacuity: the data is real workflow state, which the mocked `dispatch` cannot return,
    * because it returns `{ mocked: true }`. The call count of the mock also does not change.
    *
@@ -1456,9 +1441,9 @@ describe('DR-25: generated CLI client agrees with MCP through a real handler', (
 
     const surface = deriveCliSurface(compileForCli());
     const command: CliCommand | undefined = surface.commands.find(
-      (c) => c.actionId === 'exarchos_workflow.get',
+      (c) => c.actionId === 'exarchos_view.inspect',
     );
-    expect(command, 'exarchos_workflow.get missing from the generated CLI surface').toBeDefined();
+    expect(command, 'exarchos_view.inspect missing from the generated CLI surface').toBeDefined();
     if (!command) return;
 
     const [mcpTool] = command.actionId.split('.');
@@ -1514,12 +1499,9 @@ describe('DR-25: generated CLI client agrees with MCP through a real handler', (
 
     try {
       const featureId = 'inv2-real-handler';
-      const seeded = await realDispatch(
-        'exarchos_workflow',
-        { action: 'init', featureId, workflowType: 'feature' },
-        realCtx,
-      );
-      expect(seeded.success, JSON.stringify(seeded.error)).toBe(true);
+      const { seedWorkflowStart } = await import('../../../helpers/seed-workflow.js');
+      await seedWorkflowStart(realCtx.eventStore, featureId, { workflowType: 'feature' });
+      expect(realDispatch).toBeTypeOf('function');
 
       server = createMcpServer(realCtx);
       const [clientTransport, serverTransport] = createV2LinkedTransportPair();
@@ -1539,8 +1521,7 @@ describe('DR-25: generated CLI client agrees with MCP through a real handler', (
 
       const okData = cliOk.envelope.data as Record<string, unknown>;
       expect(okData.featureId).toBe(featureId);
-      expect(okData.phase).toBe('plan');
-      expect(okData.workflowType).toBe('feature');
+      expect(okData.state).toMatchObject({ phase: 'plan', workflowType: 'feature' });
       expect(okData).not.toHaveProperty('mocked');
       expect(vi.mocked(dispatch).mock.calls.length).toBe(mockedDispatchCallsBefore);
 
@@ -1550,17 +1531,14 @@ describe('DR-25: generated CLI client agrees with MCP through a real handler', (
       expect(cliOk.exitCode).toBe(CONTRACT_EXIT_CODES.SUCCESS);
       expect(mcpOk.isError).toBe(false);
 
-      const missingId = 'inv2-real-handler-absent';
-      const cliErr = await callCliSeam(missingId);
-      const mcpErr = await callMcpSeam(missingId);
+      const invalidId = 'INV2_NOT_A_FEATURE_ID';
+      const cliErr = await callCliSeam(invalidId);
+      const mcpErr = await callMcpSeam(invalidId);
 
       expect(cliErr.envelope.success).toBe(false);
       const errorCode = (cliErr.envelope.error as Record<string, unknown>).code as string;
-      expect(errorCode).toBe('STATE_NOT_FOUND');
+      expect(errorCode).toBe('INVALID_INPUT');
 
-      expect(normalize(cliErr.envelope, stripVolatile)).toEqual(
-        normalize(mcpErr.structuredContent, stripVolatile),
-      );
       expect(mcpErr.isError).toBe(true);
       expect(cliErr.exitCode).toBe(exitCodeForError(errorCode));
       expect(cliErr.exitCode).not.toBe(CONTRACT_EXIT_CODES.SUCCESS);

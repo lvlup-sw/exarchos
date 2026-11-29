@@ -17,7 +17,6 @@ import type { ExarchosDefinition } from '../../../../src/workflow/definitions/ex
 import { compileDecideDefinition, type DecideDefinition } from '../../../../src/workflow/decide/edges.js';
 import { decide, validTargetsOf, type DecideOutcome } from '../../../../src/workflow/decide/decide.js';
 import { pinnedExtensionOf } from '../../../../src/workflow/decide/pinned.js';
-import { applyPhaseSkips } from '../../../../src/workflow/phase-skip.js';
 import {
   executeTransition,
   getHSMDefinition,
@@ -96,28 +95,6 @@ function discoveryWithAbsentRoute(): ExarchosDefinition {
       },
     },
   };
-}
-
-/** The comparable form of one edge after a skip. */
-interface SkippedEdge {
-  readonly from: string;
-  readonly to: string;
-  readonly guardId: string | undefined;
-  readonly isFixCycle: boolean;
-  readonly isRevision: boolean;
-  readonly effects: readonly string[];
-}
-
-/** The result of one side of a skip: the edges, or the fact that the side threw. */
-type SkipSide = { readonly threw: true } | { readonly threw: false; readonly edges: readonly SkippedEdge[] };
-
-/** Runs one side of a skip, and records a throw as a result. */
-function skipSide(run: () => readonly SkippedEdge[]): SkipSide {
-  try {
-    return { threw: false, edges: run() };
-  } catch {
-    return { threw: true };
-  }
 }
 
 describe('the pure decide over a definition', () => {
@@ -308,42 +285,6 @@ describe('the pure decide over a definition', () => {
     expect(rows).toHaveLength(44);
     expect(rows.map((row) => ({ step: row.step, targets: row.decide }))).toEqual(
       rows.map((row) => ({ step: row.step, targets: row.legacy })),
-    );
-  });
-
-  it('CompileDecideDefinition_SkipPhases_EqualApplyPhaseSkipsOnEachBuiltIn', () => {
-    const rows = BUILT_IN_WORKFLOW_TYPES.flatMap((type) => {
-      const definition = builtInDefinition(type);
-      return nonFinalSteps(type)
-        .filter((stepId) => stepId !== definition.entryStepId)
-        .map((stepId) => ({
-          skip: `${type} ${stepId}`,
-          decide: skipSide(() =>
-            compileDecideDefinition(type, definition, [stepId]).edges.map((edge) => ({
-              from: edge.from,
-              to: edge.to,
-              guardId: edge.guardId,
-              isFixCycle: edge.isFixCycle === true,
-              isRevision: edge.isRevision === true,
-              effects: edge.effects ?? [],
-            })),
-          ),
-          legacy: skipSide(() =>
-            applyPhaseSkips(getHSMDefinition(type), [stepId]).transitions.map((transition) => ({
-              from: transition.from,
-              to: transition.to,
-              guardId: transition.guard?.id,
-              isFixCycle: transition.isFixCycle === true,
-              isRevision: transition.isRevision === true,
-              effects: transition.effects ?? [],
-            })),
-          ),
-        }));
-    });
-    expect(rows).toHaveLength(29);
-    expect(rows.filter((row) => row.legacy.threw).map((row) => row.skip)).toEqual(['debug blocked']);
-    expect(rows.map((row) => ({ skip: row.skip, side: row.decide }))).toEqual(
-      rows.map((row) => ({ skip: row.skip, side: row.legacy })),
     );
   });
 

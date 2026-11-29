@@ -208,6 +208,13 @@ describe('feedback dispatch seam — handleWorkflow envelope (INV-5b)', () => {
     expect(events[0].type).toBe('feedback.recorded');
   });
 
+  it('WorkflowDescribe_PlaybookRequest_RefusesWithSkillGuidance', async () => {
+    const result = await handleWorkflow({ action: 'describe', playbook: 'feature' }, makeCtx(stateDir));
+    expect(result.success).toBe(false);
+    expect(result.error?.code).toBe('ACTION_RETIRED');
+    expect(result.error?.message).toContain('workflow skill');
+  });
+
   /** The list of valid actions in the error must include `feedback`. */
   it('Feedback_UnknownAction_StillRejectsWithValidActions', async () => {
     const ctx = makeCtx(stateDir);

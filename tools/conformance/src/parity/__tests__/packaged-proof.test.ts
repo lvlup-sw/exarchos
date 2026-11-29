@@ -142,8 +142,7 @@ describe('packaged-proof denominators are derived from the live registry', () =>
     const plan = derivePackagedCliPlan();
     const byId = new Map(plan.map((p) => [p.actionId, p]));
 
-    expect(byId.get('exarchos_workflow.get')?.actionCliName).toBe('status');
-    expect(byId.get('exarchos_workflow.get')?.toolCliName).toBe('wf');
+    expect(byId.get('exarchos_workflow.feedback')?.toolCliName).toBe('wf');
     expect(byId.get('exarchos_view.pipeline')?.actionCliName).toBe('ls');
     expect(byId.get('exarchos_view.ps')?.topLevel).toBe('ps');
     expect(byId.get('exarchos_orchestrate.doctor')?.actionCliName).toBe('doctor');
@@ -367,7 +366,6 @@ describe('checked-in packaged-proof baseline', () => {
 
   /** It guards the alias-id contract that the compiled-process ledger keys on. */
   it('Baseline_PresentationAliasesUseTheCanonicalAliasId', () => {
-    expect(den.presentationAliases).toContain(aliasId('exarchos_workflow.get', 'status'));
     expect(den.presentationAliases).toContain(aliasId('exarchos_view.pipeline', 'ls'));
   });
 });

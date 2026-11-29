@@ -148,11 +148,6 @@ export function prettyPrint(result: ToolResult, format?: 'table' | 'json' | 'tre
     }
   }
 
-  const meta = result._meta as Record<string, unknown> | undefined;
-  if (meta && meta['checkpointAdvised'] === true) {
-    process.stderr.write(`  Checkpoint advised — run: exarchos wf checkpoint\n`);
-  }
-
   if (result._corrections && result._corrections.applied.length > 0) {
     process.stderr.write('\n  Auto-corrections applied:\n');
     for (const c of result._corrections.applied) {

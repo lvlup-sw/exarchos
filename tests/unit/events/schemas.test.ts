@@ -144,7 +144,6 @@ describe('EVENT_EMISSION_REGISTRY', () => {
     const autoSpotChecks: Array<typeof EventTypes[number]> = [
       'workflow.started',
       'workflow.transition',
-      'workflow.checkpoint',
       'task.completed',
       'gate.executed',
       'state.patched',
@@ -154,7 +153,7 @@ describe('EVENT_EMISSION_REGISTRY', () => {
     for (const eventType of autoSpotChecks) {
       expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('auto');
     }
-    for (const eventType of ['task.claimed', 'task.failed', 'review.routed'] as const) {
+    for (const eventType of ['task.claimed', 'task.failed', 'review.routed', 'workflow.checkpoint', 'workflow.cancel'] as const) {
       expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('retired');
     }
   });

@@ -17,12 +17,15 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { withHermeticEnv } from '../helpers/hermetic.js';
 import { spawnMcpClient } from '../helpers/mcp-client.js';
 import { driveSaga, type SagaCall, type SagaToolClient } from '../helpers/saga-driver.js';
+import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
+
+vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 const FEATURE = 'packaged-profile-chain';
 const TASK = 'task-1';
@@ -112,41 +115,33 @@ async function dataOf(mcp: SagaToolClient, call: SagaCall): Promise<Readonly<Rec
   return payload.data;
 }
 
-/** One action of the workflow tool. */
-function workflow(action: string, fields: Readonly<Record<string, unknown>>): SagaCall {
-  return { tool: 'exarchos_workflow', arguments: { action, featureId: FEATURE, ...fields } };
-}
-
 /** One action of the orchestrate tool. */
 function orchestrate(action: string, fields: Readonly<Record<string, unknown>>): SagaCall {
   return { tool: 'exarchos_orchestrate', arguments: { action, featureId: FEATURE, ...fields } };
 }
 
-/** Takes the workflow to the delegate phase, with the high-tier task and the base of the task. */
-async function seedDelegation(mcp: SagaToolClient): Promise<void> {
-  await dataOf(mcp, workflow('init', { workflowType: 'feature' }));
-  await dataOf(mcp, workflow('update', { updates: { 'artifacts.plan': PLAN_PATH } }));
-  await dataOf(mcp, workflow('transition', { target: 'plan-review' }));
-  await dataOf(mcp, workflow('update', { updates: { planReview: { approved: true } } }));
-  await dataOf(mcp, workflow('transition', { target: 'delegate' }));
-  await dataOf(
-    mcp,
-    workflow('update', {
-      updates: {
-        'synthesis.integrationBranch': INTEGRATION_BRANCH,
-        tasks: [{ id: TASK, title: 'the task', status: 'pending', blockedBy: [], riskTier: 'high', boundaryTouching: false }],
-      },
-    }),
-  );
+/** Seeds the workflow in the delegate phase, with the high-tier task and the base of the task, in the state directory. */
+async function seedDelegation(stateDir: string): Promise<void> {
+  await withSeedStore(stateDir, async (store) => {
+    await seedWorkflowStart(store, FEATURE, { workflowType: 'feature' });
+    await seedPatch(store, FEATURE, { 'artifacts.plan': PLAN_PATH });
+    await seedTransition(store, FEATURE, 'plan', 'plan-review');
+    await seedPatch(store, FEATURE, { planReview: { approved: true } });
+    await seedTransition(store, FEATURE, 'plan-review', 'delegate');
+    await seedPatch(store, FEATURE, {
+      'synthesis.integrationBranch': INTEGRATION_BRANCH,
+      tasks: [{ id: TASK, title: 'the task', status: 'pending', blockedBy: [], riskTier: 'high', boundaryTouching: false }],
+    });
+  });
 }
 
 describe('the packaged chain of prepare and settle', () => {
   it('PackagedChain_PrepareSevenThenSettle_RefusesAHighTierTaskThatBreaksAnotherTest', async () => {
     await withHermeticEnv(async (env) => {
       const worktree = await taskFixture(env.gitDir);
+      await seedDelegation(env.stateDir);
       const mcp = await spawnMcpClient({ stateDir: env.stateDir });
       try {
-        await seedDelegation(mcp);
 
         const prepared = await dataOf(mcp, orchestrate('prepare', { repoRoot: env.gitDir }));
         expect(prepared.capsule).toMatchObject({

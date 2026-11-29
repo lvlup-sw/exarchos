@@ -27,33 +27,20 @@ import {
  * another action name does not compile.
  */
 export const WORKFLOW_ACTIONS = [
-  'init',
-  'get',
-  'transition',
-  'cancel',
-  'cleanup',
-  'reconcile',
-  'checkpoint',
   'describe',
-  'rehydrate',
 ] as const;
 export type WorkflowAction = (typeof WORKFLOW_ACTIONS)[number];
 
 /** The parity call of one action. A spec is a plain record, so one loop drives every action. */
 export interface ActionSpec {
   readonly action: WorkflowAction;
-  /** The Commander command name. It equals the MCP action name, except that `get` is `status`. */
+  /** The Commander command name. It equals the MCP action name. */
   readonly cliActionFlag: string;
   /**
    * The arguments for both adapters. For the CLI arm, the harness turns an object value into a
    * JSON string. The MCP arm gets each value unchanged.
    */
   readonly args: Record<string, unknown>;
-  /**
-   * When true, an `init` call seeds each arm before the target action, because the action needs
-   * existing state. The seed goes through MCP dispatch on the state directory of each arm.
-   */
-  readonly requiresInitSeed: boolean;
 }
 
 /** The fixture that the test file passes to {@link assertActionParity}. */
@@ -109,86 +96,20 @@ function normalize(value: unknown): unknown {
 }
 
 /**
- * One spec with small valid arguments for each covered action.
- *
- * - `cancel` uses `dryRun: true`, so the compensation runs in dry-run mode and the phase does not
- *   change.
- * - `cleanup` uses `mergeVerified: true` and `dryRun: true`, so the call makes no terminal
- *   transition.
- * - `describe` takes no feature id and returns the schema of the named action.
+ * One spec with small valid arguments for each covered action. The workflow tool keeps `describe` and `feedback`.
+ * `describe` takes no feature id and returns the schema of the named action. `feedback` writes a row, so it has its own parity suite.
  */
 export const ACTION_TABLE: readonly ActionSpec[] = [
   {
-    action: 'init',
-    cliActionFlag: 'init',
-    args: { featureId: 'parity-all-init', workflowType: 'feature' },
-    requiresInitSeed: false,
-  },
-  {
-    action: 'get',
-    cliActionFlag: 'status',
-    args: { featureId: 'parity-all-get', query: 'phase' },
-    requiresInitSeed: true,
-  },
-  {
-    /**
-     * A feature workflow starts in `plan`, so this call targets the current phase. The gate
-     * compares the two envelopes and needs no phase change.
-     */
-    action: 'transition',
-    cliActionFlag: 'transition',
-    args: {
-      featureId: 'parity-all-transition',
-      target: 'plan',
-    },
-    requiresInitSeed: true,
-  },
-  {
-    action: 'cancel',
-    cliActionFlag: 'cancel',
-    args: { featureId: 'parity-all-cancel', dryRun: true },
-    requiresInitSeed: true,
-  },
-  {
-    action: 'cleanup',
-    cliActionFlag: 'cleanup',
-    args: {
-      featureId: 'parity-all-cleanup',
-      mergeVerified: true,
-      dryRun: true,
-    },
-    requiresInitSeed: true,
-  },
-  {
-    action: 'reconcile',
-    cliActionFlag: 'reconcile',
-    args: { featureId: 'parity-all-reconcile' },
-    requiresInitSeed: true,
-  },
-  {
-    action: 'checkpoint',
-    cliActionFlag: 'checkpoint',
-    args: { featureId: 'parity-all-checkpoint', summary: 'parity' },
-    requiresInitSeed: true,
-  },
-  {
     action: 'describe',
     cliActionFlag: 'describe',
-    args: { actions: ['init'] },
-    requiresInitSeed: false,
-  },
-  {
-    action: 'rehydrate',
-    cliActionFlag: 'rehydrate',
-    args: { featureId: 'parity-all-rehydrate' },
-    requiresInitSeed: true,
+    args: { actions: ['feedback'] },
   },
 ];
 
 /**
  * Runs the target action through both adapters and asserts that the normalized envelopes are
- * equal. When `requiresInitSeed` is true, an `init` call for a `feature` workflow seeds each arm
- * first.
+ * equal.
  *
  * The CLI exit code must agree with the MCP `success` flag. A successful MCP result needs
  * `CLI_EXIT_CODES.SUCCESS`, and a failed MCP result needs any other exit code. The check does not
@@ -201,28 +122,6 @@ export async function assertActionParity(
   fixture: ParityFixture,
   spec: ActionSpec,
 ): Promise<void> {
-  if (spec.requiresInitSeed) {
-    const featureId =
-      typeof spec.args.featureId === 'string'
-        ? spec.args.featureId
-        : undefined;
-    if (featureId === undefined) {
-      throw new Error(
-        `Spec for "${spec.action}" is marked requiresInitSeed but has no string featureId in args`,
-      );
-    }
-    await harnessCallMcp(fixture.mcpCtx, 'exarchos_workflow', {
-      action: 'init',
-      featureId,
-      workflowType: 'feature',
-    });
-    await harnessCallMcp(fixture.cliCtx, 'exarchos_workflow', {
-      action: 'init',
-      featureId,
-      workflowType: 'feature',
-    });
-  }
-
   const mcpResult = await harnessCallMcp(
     fixture.mcpCtx,
     'exarchos_workflow',

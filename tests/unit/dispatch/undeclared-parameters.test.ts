@@ -241,44 +241,4 @@ describe('Registry-wide parameter-acceptance census (DR-7 sweep, DR-8 denominato
     expect(pairsChecked).toBeGreaterThan(100);
     expect(survivors).toEqual([]);
   });
-
-  /**
-   * `transition` does not declare `dryRun` and `cancel` does, so this pair is in the swept set. If
-   * a refactor moves either one out of the set, this test fails.
-   */
-  it('ParameterCensus_TheOriginalInstance_IsInsideTheSweptPopulation', () => {
-    const workflow = registry.find((t) => t.name === 'exarchos_workflow');
-    expect(workflow).toBeDefined();
-    const transition = workflow!.actions.find((a) => a.name === 'transition');
-    expect(transition).toBeDefined();
-    expect(Object.hasOwn(transition!.schema.shape, 'dryRun')).toBe(false);
-
-    const declaresDryRun = workflow!.actions
-      .filter((a) => Object.hasOwn(a.schema.shape, 'dryRun'))
-      .map((a) => a.name);
-    expect(declaresDryRun).toContain('cancel');
-
-    const { forwarded, unshaped } = selectForwardedParameters(
-      { featureId: 'f', target: 'synthesize', dryRun: true },
-      transition!,
-      workflow!.actions,
-    );
-    const parsed = transition!.schema.parse(forwarded);
-    expect(findIgnoredParameters(unshaped, parsed)).toEqual(['dryRun']);
-  });
-
-  /**
-   * `handleCancel` reads `input.reason` and records it on the cancel event. The `cancel` action
-   * schema must declare `reason`. If it does not, dispatch refuses a parameter that the handler
-   * supports.
-   */
-  it('ParameterCensus_CancelReason_IsDeclaredNotMerelyConsumed', () => {
-    const workflow = registry.find((t) => t.name === 'exarchos_workflow');
-    const cancel = workflow!.actions.find((a) => a.name === 'cancel');
-    expect(cancel).toBeDefined();
-    expect(Object.hasOwn(cancel!.schema.shape, 'reason')).toBe(true);
-
-    const parsed = cancel!.schema.parse({ featureId: 'f', reason: 'why' });
-    expect(parsed.reason).toBe('why');
-  });
 });

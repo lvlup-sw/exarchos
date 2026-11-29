@@ -497,13 +497,10 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
  * The subcommand form and the top-level hoist both use it, so both parse the same way.
  * `invokeContractAction` checks the id `<tool>.<action>` against the compiled contract before anything runs.
  *
- * `event query --follow` streams NDJSON events, and the {@link VIEW_FOLLOW_ACTIONS} views poll a task with `--follow`.
- * These two options are outside the schema, so the MCP schema stays one-shot. The `follow` flag of `view inspect` is in its schema.
+ * The {@link VIEW_FOLLOW_ACTIONS} views poll a task with `--follow`.
+ * That option is outside the schema, so the MCP schema stays one-shot. The `follow` flag of `view inspect` is in its schema.
  * A follow handler does not call `process.exit`. It awaits the follow loop, so the loop finishes its cleanup first.
  * A SIGINT ends a view or inspect follow session with exit 0.
- *
- * On `wf checkpoint`, `--context`, `--next-steps` and `--suggestions` build `handoff`, and they conflict with `--handoff`.
- * Without them, `handoff` stays absent, so the digest `sha256(handoff ?? {})` does not change.
  */
 function registerActionCommand(
   parent: Command,
@@ -529,12 +526,6 @@ function registerActionCommand(
     );
   }
 
-  const isEventQuery =
-    tool.name === 'exarchos_event' && action.name === 'query';
-  if (isEventQuery) {
-    actionCmd.option('--follow', 'Stream events as NDJSON frames until the source closes');
-  }
-
   const isViewFollow =
     tool.name === 'exarchos_view' && VIEW_FOLLOW_ACTIONS.has(action.name);
   if (isViewFollow) {
@@ -546,23 +537,6 @@ function registerActionCommand(
 
   const isInspectFollow =
     tool.name === 'exarchos_view' && action.name === 'inspect';
-
-  const isWorkflowCheckpoint =
-    tool.name === 'exarchos_workflow' && action.name === 'checkpoint';
-  if (isWorkflowCheckpoint) {
-    actionCmd.option(
-      '--context <string>',
-      'Handoff context (single inline string, max 2KB). Maps to handoff.context.',
-    );
-    actionCmd.option(
-      '--next-steps <step...>',
-      'Repeatable handoff next-step entry; pass once per entry. Maps to handoff.nextSteps.',
-    );
-    actionCmd.option(
-      '--suggestions <suggestion...>',
-      'Repeatable handoff suggestion entry; pass once per entry. Maps to handoff.suggestions.',
-    );
-  }
 
   actionCmd.action(async (opts: Record<string, unknown>) => {
     const { json, follow, ...flagOpts } = opts;
@@ -583,41 +557,6 @@ function registerActionCommand(
         }
         fileRequest = read.value;
       }
-    }
-
-    if (isWorkflowCheckpoint) {
-      const ctxOpt = flagOpts.context;
-      const nextStepsOpt = flagOpts.nextSteps;
-      const suggestionsOpt = flagOpts.suggestions;
-      const hasContext = typeof ctxOpt === 'string';
-      const hasNextSteps = Array.isArray(nextStepsOpt) && nextStepsOpt.length > 0;
-      const hasSuggestions =
-        Array.isArray(suggestionsOpt) && suggestionsOpt.length > 0;
-
-      if (
-        flagOpts.handoff !== undefined &&
-        (hasContext || hasNextSteps || hasSuggestions)
-      ) {
-        const err = buildInvalidInput(
-          `${tool.name}/${action.name}: --handoff is mutually exclusive with --context/--next-steps/--suggestions; pass either the full --handoff JSON or the convenience flags, not both`,
-        );
-        emitResult({ success: false, error: err }, isJson, format);
-        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-        return;
-      }
-
-      if (hasContext || hasNextSteps || hasSuggestions) {
-        flagOpts.handoff = {
-          ...(hasContext ? { context: ctxOpt as string } : {}),
-          ...(hasNextSteps ? { nextSteps: nextStepsOpt as string[] } : {}),
-          ...(hasSuggestions
-            ? { suggestions: suggestionsOpt as string[] }
-            : {}),
-        };
-      }
-      delete flagOpts.context;
-      delete flagOpts.nextSteps;
-      delete flagOpts.suggestions;
     }
 
     if (isViewFollow && follow === true) {
@@ -707,38 +646,6 @@ function registerActionCommand(
         process.exitCode = CLI_EXIT_CODES.UNCAUGHT_EXCEPTION;
       } finally {
         process.off('SIGINT', onSigint);
-      }
-      return;
-    }
-
-    if (isEventQuery && follow === true) {
-      const streamFlag = typeof flagOpts.stream === 'string' ? flagOpts.stream : undefined;
-      if (!streamFlag) {
-        const err = buildInvalidInput(
-          `${tool.name}/${action.name}: required option(s) not specified: stream`,
-        );
-        emitResult({ success: false, error: err }, isJson, format);
-        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-        return;
-      }
-      try {
-        const { runEventQueryFollow, pollingEventSource } = await import(
-          '../../lifecycle/event-query.js'
-        );
-        const source = pollingEventSource({
-          store: ctx.eventStore,
-          streamId: streamFlag,
-        });
-        await runEventQueryFollow({ source, sink: process.stdout });
-        process.exitCode = CLI_EXIT_CODES.SUCCESS;
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        emitResult(
-          { success: false, error: { code: 'UNCAUGHT_EXCEPTION', message } },
-          isJson,
-          format,
-        );
-        process.exitCode = CLI_EXIT_CODES.UNCAUGHT_EXCEPTION;
       }
       return;
     }

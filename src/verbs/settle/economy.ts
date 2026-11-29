@@ -19,8 +19,8 @@ export const SETTLE_ECONOMY_BUDGET_TOKENS = 1000;
  * names them, because the action takes no `limit` and no `offset`.
  */
 export const SETTLE_DETAIL_READ =
-  'The settlement bundle that bundleRefs names holds each finding and outcome. exarchos_event query ' +
-  'with filter.type execution.settled returns the record of the batch. These reads do not recover omitted phase-move targets.';
+  'The settlement bundle that bundleRefs names holds each finding and outcome. exarchos export ' +
+  '(exarchos_view export) returns the stored record of the batch. These reads do not recover omitted phase-move targets.';
 
 /** The most verification outcomes that a summary lists. */
 const SUMMARY_VERIFICATION_OUTCOMES = 4;

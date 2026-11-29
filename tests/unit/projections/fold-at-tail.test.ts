@@ -25,12 +25,10 @@ import { handleView } from '../../../src/projections/views/composite.js';
 import { getOrCreateMaterializer, resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import {
   WORKFLOW_STATE_VIEW,
-  workflowStateProjection,
   type WorkflowStateView,
 } from '../../../src/projections/views/workflow-state-projection.js';
-import { ViewMaterializer } from '../../../src/projections/views/materializer.js';
-import { handleWorkflow } from '../../../src/workflow/composite.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { seedPatch, seedTransition, seedWorkflowStart } from '../../helpers/seed-workflow.js';
 
 /** Only the cursor matters for the pair test, so the shape is deliberately loose. */
 type WorkflowStatusLike = Record<string, unknown>;
@@ -95,12 +93,9 @@ afterEach(async () => {
   resetMaterializerCache();
 });
 
+/** Seeds the start row of the stream with the seed helper. */
 async function seedWorkflow(): Promise<void> {
-  const init = await handleWorkflow(
-    { action: 'init', featureId: STREAM, workflowType: 'feature' },
-    ctx,
-  );
-  expect(init.success, `seed init failed: ${JSON.stringify(init.error)}`).toBe(true);
+  await seedWorkflowStart(store, STREAM, { workflowType: 'feature', stateDir });
 }
 
 /** Folds `workflow-state` into the shared view materializer, then appends events so that fold lags the tail. */
@@ -136,11 +131,11 @@ describe('#1855 — the wedge', () => {
     }
   });
 
-  it('FoldAtTail_WorkflowGet_IsNotWedgedByASiblingFold', async () => {
+  it('FoldAtTail_WorkflowInspect_IsNotWedgedByASiblingFold', async () => {
     await seedWorkflow();
     await foldWorkflowStateThenAppend(1);
 
-    const result = await handleWorkflow({ action: 'get', featureId: STREAM }, ctx);
+    const result = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
 
     expect(result.error?.code, JSON.stringify(result.error)).not.toBe('PROJECTION_DEGRADED');
     expect(result.success).toBe(true);
@@ -166,8 +161,8 @@ describe('#1855 — the wedge', () => {
     });
     expect(await readProjectionDegradedState(store, STREAM)).toBeDefined();
 
-    const get = await handleWorkflow({ action: 'get', featureId: STREAM }, ctx);
-    expect(get.success, JSON.stringify(get.error)).toBe(true);
+    const inspected = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
+    expect(inspected.success, JSON.stringify(inspected.error)).toBe(true);
 
     const view = await handleView({ action: 'workflow_status', workflowId: STREAM }, ctx);
     expect(view.success).toBe(true);
@@ -189,20 +184,8 @@ describe('#1855 — a read never answers from a fold behind the tail', () => {
     expect(rewound, 'the fault needs a real materialized fold').toBeDefined();
     materializer.loadState(STREAM, WORKFLOW_STATE_VIEW, rewound!.view, 1);
 
-    const stamped = await handleWorkflow(
-      {
-        action: 'update',
-        featureId: STREAM,
-        updates: { artifacts: { plan: 'a plan the transition guard accepts' } },
-      },
-      ctx,
-    );
-    expect(stamped.success, JSON.stringify(stamped.error)).toBe(true);
-    const transition = await handleWorkflow(
-      { action: 'transition', featureId: STREAM, target: 'plan-review' },
-      ctx,
-    );
-    expect(transition.success, JSON.stringify(transition.error)).toBe(true);
+    await seedPatch(store, STREAM, { artifacts: { plan: 'a plan the transition guard accepts' } });
+    await seedTransition(store, STREAM, 'ideate', 'plan-review');
 
     const refolded = await foldToTail<WorkflowStateView>(store, materializer, STREAM, WORKFLOW_STATE_VIEW);
     expect(refolded.sequence).toBe(await store.tailSequence(STREAM));
@@ -320,39 +303,7 @@ describe('#1855 — a read never answers from a fold behind the tail', () => {
   });
 });
 
-describe('#1855 — a committed mutation is never reported as a failure', () => {
-  /**
-   * `update` must report a committed write as a success when the store claims a tail that the log cannot produce.
-   * A healthy read then sees the write.
-   * `handleSet` reads no tail and folds no view, and no handler gets the local `materializer`.
-   * So the unprovable tail does not reach the `update` path in this test.
-   */
-  it('WorkflowUpdate_CoverageUnprovable_StillReportsTheCommittedWrite', async () => {
-    const materializer = new ViewMaterializer();
-    materializer.register(WORKFLOW_STATE_VIEW, workflowStateProjection);
-
-    await seedWorkflow();
-
-    const lying = new UnprovableTailEventStore(stateDir);
-    await lying.initialize();
-    try {
-      const update = await handleWorkflow(
-        { action: 'update', featureId: STREAM, updates: { riskTier: 'low' } },
-        { stateDir, eventStore: lying, enableTelemetry: false },
-      );
-
-      expect(update.success, JSON.stringify(update.error)).toBe(true);
-      expect(update.error?.code).not.toBe('INTERNAL_ERROR');
-    } finally {
-      lying.close();
-    }
-
-    const get = await handleWorkflow({ action: 'get', featureId: STREAM }, ctx);
-    expect(get.success, JSON.stringify(get.error)).toBe(true);
-    const data = get.data as { riskTier?: string; data?: { riskTier?: string } } | undefined;
-    expect(data?.riskTier ?? data?.data?.riskTier).toBe('low');
-  });
-
+describe('#1855 — an unprovable tail is never answered', () => {
   /**
    * A read through a store whose tail outruns its log must throw and not answer.
    * `PROJECTION_DEGRADED` reports exactly this condition, so only the write path tolerates it.

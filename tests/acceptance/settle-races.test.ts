@@ -32,6 +32,7 @@ import { CURRENT_ES_VERSION } from '../../src/workflow/handlers/shared.js';
 import { initStateFile } from '../../src/workflow/state-store.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
+import { seedPatch, seedStateDocument } from '../helpers/seed-workflow.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
   (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -112,8 +113,8 @@ function call(tool: string, args: Record<string, unknown>): Promise<ToolResult> 
 
 /**
  * Seeds a feature workflow in `delegate` with its ready tasks. The events that the projection folds and the
- * document that the transition guards read hold the same facts. The document is event-sourced, so the `update`
- * action also appends the patch of a later plan.
+ * document that the transition guards read hold the same facts. The document is event-sourced, so a later plan
+ * is a patch row that the seed helper folds into the document.
  */
 async function seedDelegatingFeature(taskIds: readonly string[]): Promise<void> {
   const tasks = taskIds.map(plannedTask);
@@ -130,10 +131,10 @@ async function seedDelegatingFeature(taskIds: readonly string[]): Promise<void> 
   });
 }
 
-/** Plans the given tasks through the `update` action, after the first capsule. */
+/** Plans the given tasks after the first capsule: one patch row, folded into the document. */
 async function planTasks(taskIds: readonly string[]): Promise<void> {
-  const planned = await call('exarchos_workflow', { action: 'update', featureId: STREAM, updates: { tasks: taskIds.map(plannedTask) } });
-  expect(planned.success, JSON.stringify(planned)).toBe(true);
+  await seedPatch(eventStore, STREAM, { tasks: taskIds.map(plannedTask) });
+  await seedStateDocument(stateDir, STREAM, eventStore);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

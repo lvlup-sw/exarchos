@@ -84,16 +84,16 @@ describe('F.7 — CLI table/tree pretty-print regression (Wave 0 §7)', () => {
   });
 
   /**
-   * `wf describe --actions init` returns an object that holds the descriptor of `init`, with nested children such as `schema`.
+   * `wf describe --actions feedback` returns an object that holds the descriptor of `feedback`, with nested children such as `schema`.
    * `isTreeLike` is true, so `prettyPrint` renders a tree.
    * The snapshot holds stdout and the stderr with the perf footer replaced.
    */
-  it('CliRender_WfDescribeActionInit_TreeOrInferredPath_StableSnapshot', async () => {
+  it('CliRender_WfDescribeActionFeedback_TreeOrInferredPath_StableSnapshot', async () => {
     const { stdout, stderr } = await captureCli(ctx, [
       'wf',
       'describe',
       '--actions',
-      'init',
+      'feedback',
     ]);
     expect({ stdout, stderr: stripPerfFooter(stderr) }).toMatchSnapshot();
   });

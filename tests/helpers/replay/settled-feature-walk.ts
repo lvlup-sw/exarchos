@@ -1,8 +1,9 @@
 /**
  * A walk through the real dispatcher that leaves one settled feature stream with each ledger kind.
  *
- * The walk starts a feature workflow, plans two tasks and prepares. It holds the first batch on a material deviation
- * that names a third planned task, and it accepts the deviation. Then it prepares the continuation, settles the third task and moves to `review`.
+ * The walk seeds a feature workflow with the seed helper, plans two tasks and prepares. It holds the first batch on a material deviation
+ * that names a third planned task, and it accepts the deviation. Then it prepares the continuation and settles the third task.
+ * That settle moves the phase to `review`.
  * It keeps the shipped defaults: the SQLite backend of the composition root, telemetry on and the default capability grant.
  *
  * Telemetry appends an emissions gate row after a call returns. So the walk waits for that row and a stable tail after each call.
@@ -19,8 +20,10 @@ import type { EventStore } from '../../../src/events/store.js';
 import { initializeBackend } from '../../../src/index.js';
 import { PHASE_EXPECTED_EVENTS } from '../../../src/verbs/gates/check-event-emissions.js';
 import { resolveWorkflowState } from '../../../src/verbs/resolve-state.js';
+import { deriveRepoKey } from '../../../src/utils/paths.js';
 import { SETTLEMENT_OUTCOMES, type SettlementOutcome } from '../../../src/verbs/settle/adjudicate.js';
 import { scopedRepository, type ScopedRepository } from '../scoped-repository.js';
+import { seedPatch, seedStateDocument, seedTransition, seedWorkflowStart } from '../seed-workflow.js';
 
 /** The stream of the walk. The emissions check refuses a stream id outside `/^[a-z0-9-]+$/`. */
 const WALK_STREAM = 'feat-workflow-replay-walk';
@@ -220,9 +223,16 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
   };
 
   const transitions: string[] = [];
-  const workflow = async (action: string, fields: Readonly<Record<string, unknown>>): Promise<void> => {
-    await call(`workflow ${action}`, 'exarchos_workflow', { action, ...fields });
-    if (action === 'transition' && typeof fields.target === 'string') transitions.push(fields.target);
+  let phase = 'plan';
+  const update = async (updates: Readonly<Record<string, unknown>>): Promise<void> => {
+    await seedPatch(store, streamId, updates);
+    await seedStateDocument(stateDir, streamId, store);
+  };
+  const move = async (target: string): Promise<void> => {
+    await seedTransition(store, streamId, phase, target);
+    await seedStateDocument(stateDir, streamId, store);
+    phase = target;
+    transitions.push(target);
   };
 
   const preparations: WalkPreparation[] = [];
@@ -265,23 +275,19 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
     return claims;
   };
 
-  await workflow('init', { workflowType: 'feature' });
-  await workflow('update', { updates: { 'artifacts.plan': DESIGN_RECORD } });
-  await workflow('transition', { target: 'plan-review' });
-  await workflow('update', { updates: { planReview: { approved: true } } });
-  await workflow('transition', { target: 'delegate' });
-  await workflow('update', {
-    updates: {
-      'synthesis.integrationBranch': INTEGRATION_BRANCH,
-      tasks: [plannedTask(first, 'first', []), plannedTask(second, 'second', [])],
-    },
+  await seedWorkflowStart(store, streamId, { workflowType: 'feature', repoRoot: deriveRepoKey(process.cwd()), stateDir });
+  await update({ 'artifacts.plan': DESIGN_RECORD });
+  await move('plan-review');
+  await update({ planReview: { approved: true } });
+  await move('delegate');
+  await update({
+    'synthesis.integrationBranch': INTEGRATION_BRANCH,
+    tasks: [plannedTask(first, 'first', []), plannedTask(second, 'second', [])],
   });
 
   const compiled = await prepare();
-  await workflow('update', {
-    updates: {
-      tasks: [plannedTask(first, 'first', []), plannedTask(second, 'second', []), plannedTask(third, 'third', [first])],
-    },
+  await update({
+    tasks: [plannedTask(first, 'first', []), plannedTask(second, 'second', []), plannedTask(third, 'third', [first])],
   });
 
   const deviationTasks = [third];
@@ -307,7 +313,9 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
 
   const continuation = await prepare();
   await settle('batch-2', continuation.capsuleVersion, { claims: await claimsOf([third]) });
-  await workflow('transition', { target: 'review' });
+  const lastMove = (await store.query(streamId, { type: 'workflow.transition' })).at(-1);
+  if (lastMove?.data?.to !== 'review') throw new Error('the last settle of the walk did not move the phase to review');
+  transitions.push('review');
 
   const stateDocumentFiles = (await readdir(stateDir)).filter((name) => name.endsWith(STATE_DOCUMENT_SUFFIX)).sort();
   return {

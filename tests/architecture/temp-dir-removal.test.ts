@@ -49,8 +49,8 @@ const MIN_FILES_SCANNED = 1250;
 /** The scan reads at least this many files outside `tests/`. The scope held 66 when this was written. */
 const MIN_FILES_OUTSIDE_TESTS = 60;
 
-/** The vitest projects collect at least this many files. They collected 1,239 when this was written. */
-const MIN_FILES_COLLECTED = 1200;
+/** The vitest projects collect at least this many files. They collected 1,158 after the workflow and event writers retired. */
+const MIN_FILES_COLLECTED = 1100;
 
 /** The vitest projects declare at least this many include globs. They declared 23 when this was written. */
 const MIN_INCLUDE_GLOBS = 20;

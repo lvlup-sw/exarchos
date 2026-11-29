@@ -15,8 +15,9 @@ import { mkdtemp, mkdir, writeFile, symlink, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { EventStore } from '../../../src/events/store.js';
-import { handleRehydrate } from '../../../src/workflow/rehydrate.js';
-import { classifyArtifactLayout } from '../../../src/workflow/rehydrate.js';
+import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
+import { handleViewInspect } from '../../../src/projections/views/lifecycle/inspect.js';
+import { classifyArtifactLayout } from '../../../src/config/artifacts.js';
 import {
   DEFAULT_SPEC_DIR,
   resolveArtifactDirPath,
@@ -129,7 +130,7 @@ describe('ArtifactDir_MissingDirectory_DoesNotAffectWorkflowExistence', () => {
     );
 
     const result = await withCwd(repoRoot, () =>
-      handleRehydrate({ featureId }, { eventStore: store, stateDir }),
+      handleViewInspect({ featureId }, { eventStore: store, stateDir } as unknown as DispatchContext),
     );
 
     expect(result.success).toBe(true);
@@ -144,10 +145,7 @@ describe('ArtifactDir_MissingDirectory_DoesNotAffectWorkflowExistence', () => {
       'utf-8',
     );
 
-    const result = await handleRehydrate(
-      { featureId: 'never-initialized-feature' },
-      { eventStore: store, stateDir },
-    );
+    const result = await handleViewInspect({ featureId: 'never-initialized-feature' }, { eventStore: store, stateDir } as unknown as DispatchContext);
 
     expect(result.success).toBe(true);
     expect(metaOf(result)['workflowExists']).toBe(false);
@@ -162,71 +160,11 @@ describe('ArtifactDir_MissingDirectory_DoesNotAffectWorkflowExistence', () => {
     await mkdir(path.join(repoRoot, 'docs'), { recursive: true });
     await symlink(path.join(tempDir, 'gone'), path.join(repoRoot, 'docs', 'specs'), 'dir');
 
-    const result = await handleRehydrate({ featureId }, { eventStore: store, stateDir });
+    const result = await handleViewInspect({ featureId }, { eventStore: store, stateDir } as unknown as DispatchContext);
     expect(metaOf(result)['workflowExists']).toBe(true);
   });
 });
 
-describe('Rehydrate_WorkflowInitializedBeforeChange_StillResolves', () => {
-  it('a workflow recorded under the pre-DR-6 default rehydrates unchanged', async () => {
-    const featureId = 'pre-dr6-feature';
-    await store.append(featureId, {
-      type: 'workflow.started',
-      data: { featureId, workflowType: 'refactor' },
-    });
-    await store.append(featureId, {
-      type: 'state.patched',
-      data: { patch: { artifacts: { spec: 'docs/specs/2026-07-04-harness-conform-and-shrink.md' } } },
-    });
-
-    const result = await handleRehydrate({ featureId }, { eventStore: store, stateDir });
-
-    expect(result.success).toBe(true);
-    expect(metaOf(result)['workflowExists']).toBe(true);
-    expect(metaOf(result)['artifactLayout']).toBe('unified');
-  });
-
-  it('a pre-collapse two-artifact workflow still completes on the old path', async () => {
-    const featureId = 'pre-collapse-feature';
-    await store.append(featureId, {
-      type: 'workflow.started',
-      data: { featureId, workflowType: 'feature' },
-    });
-    await store.append(featureId, {
-      type: 'state.patched',
-      data: { patch: { artifacts: { design: 'docs/designs/2026-04-01-old-feature.md' } } },
-    });
-
-    const result = await handleRehydrate({ featureId }, { eventStore: store, stateDir });
-    expect(metaOf(result)['artifactLayout']).toBe('two-artifact');
-  });
-
-  /**
-   * The context moves the spec directory to `design-records`. Thus the recorded plan path
-   * is not a unified signal, and the legacy design doc decides the layout.
-   */
-  it('an explicitly configured directory reaches the classifier through the context', async () => {
-    const featureId = 'configured-dir-feature';
-    await store.append(featureId, {
-      type: 'workflow.started',
-      data: { featureId, workflowType: 'refactor' },
-    });
-    await store.append(featureId, {
-      type: 'state.patched',
-      data: { patch: { artifacts: { design: 'docs/designs/legacy.md', plan: 'docs/specs/x.md' } } },
-    });
-
-    const result = await handleRehydrate(
-      { featureId },
-      {
-        eventStore: store,
-        stateDir,
-        artifactDirs: resolveArtifactDirs({ 'spec-dir': 'design-records' }),
-      },
-    );
-    expect(metaOf(result)['artifactLayout']).toBe('two-artifact');
-  });
-});
 
 /**
  * Runs `fn` with the process rooted at `dir`. It uses a real `chdir`, not a `cwd()` stub,

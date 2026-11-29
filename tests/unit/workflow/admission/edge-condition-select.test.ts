@@ -42,8 +42,6 @@ import {
 } from '../../../../src/workflow/admission/live-shadow-observer.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { AdmissionShadowAttemptData } from '../../../../src/events/schemas.js';
-import { handleWorkflow } from '../../../../src/workflow/composite.js';
-import { handleGet, handleSet } from '../../../../src/workflow/tools.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 const declaration = {
@@ -156,129 +154,6 @@ const LIVE_CTX = defaultTranslationContext('2025-01-01T00:00:00.000Z');
 /** The shipped feature outbound set from `plan-review`, in priority order. */
 const PLAN_REVIEW_TARGETS = ['delegate', 'blocked', 'plan'] as const;
 
-/**
- * Drives the live path with a real event store, the composite workflow handler,
- * the HSM guard, and the state projection. A check of one edge condition alone
- * cannot see two true outbound routes, so the live path selects over all
- * candidates.
- */
-describe('DR-34 — multi-match detection on the live transition path', () => {
-  let stateDir: string;
-  let eventStore: EventStore;
-
-  const ctx = () => ({ stateDir, eventStore, enableTelemetry: false });
-
-  beforeEach(async () => {
-    stateDir = await mkdtemp(join(tmpdir(), 'route-selector-live-'));
-    eventStore = new EventStore(stateDir);
-    await eventStore.initialize();
-    liveShadowSink.clear();
-  });
-
-  afterEach(async () => {
-    await flushLiveShadowEvidence();
-    liveShadowSink.clear();
-    eventStore.close();
-    await rmrfAsync(stateDir);
-  });
-
-  /**
-   * The shipped feature topology out of `plan-review` can be ambiguous. The
-   * `delegate` edge has an approval obligation and no route condition, so its
-   * route is always legal. While `planReview.gapsFound` is false, only
-   * `delegate` is route-legal. When it is true, the `plan` route is also true.
-   * The transition goes through the HSM guard and `recordLiveTransition` to
-   * `adjudicateEdge`, which calls `selectEdge`. The decision names the matched
-   * edges in priority order, and its verdict stays `allow`.
-   *
-   * The event log decides the `blocked` route, so a get payload leaves that edge
-   * undecidable.
-   */
-  it('SelectEdge_TwoSimultaneouslyTrueConditions_ReportsMultiMatch', async () => {
-    const featureId = 'route-selector-multi-match';
-
-    const outbound = BUILT_IN_WORKFLOW_IR.filter(
-      (e) => e.workflowType === 'feature' && e.from === 'plan-review',
-    );
-    expect(outbound.map((e) => e.to)).toEqual([...PLAN_REVIEW_TARGETS]);
-
-    const init = await handleWorkflow(
-      { action: 'init', featureId, workflowType: 'feature' },
-      ctx(),
-    );
-    expect(init.success).toBe(true);
-    await handleSet(
-      { featureId, updates: { 'artifacts.plan': 'docs/specs/x.md' } },
-      stateDir,
-      eventStore,
-    );
-    const toReview = await handleWorkflow(
-      { action: 'transition', featureId, target: 'plan-review' },
-      ctx(),
-    );
-    expect(toReview.success).toBe(true);
-
-    const unambiguous = (
-      await handleGet({ featureId }, stateDir, eventStore)
-    ).data as Record<string, unknown>;
-    const before = adjudicateOutboundEdges(
-      'feature',
-      'plan-review',
-      unambiguous,
-      LIVE_CTX,
-    );
-    expect(before.get('delegate')?.multiMatch).toBe(false);
-    expect(before.get('plan')?.multiMatch).toBe(false);
-
-    await handleSet(
-      { featureId, updates: { 'planReview.gapsFound': true } },
-      stateDir,
-      eventStore,
-    );
-    const ambiguous = (
-      await handleGet({ featureId }, stateDir, eventStore)
-    ).data as Record<string, unknown>;
-    expect(ambiguous['planReview']).toMatchObject({ gapsFound: true });
-
-    const transition = await handleWorkflow(
-      { action: 'transition', featureId, target: 'plan' },
-      ctx(),
-    );
-    expect(transition.success).toBe(true);
-    await flushLiveShadowEvidence();
-
-    const persisted = await eventStore.query(
-      liveShadowEvidenceStreamId(featureId),
-      { type: 'admission.shadow-attempt' },
-    );
-    expect(persisted.length).toBeGreaterThan(0);
-    const durable = AdmissionShadowAttemptData.parse(
-      persisted[persisted.length - 1]!.data,
-    );
-    expect(durable.decision.outcome).toBe('allow');
-
-    const verdicts = adjudicateOutboundEdges(
-      'feature',
-      'plan-review',
-      ambiguous,
-      LIVE_CTX,
-    );
-    expect(verdicts.get('delegate')?.multiMatch).toBe(true);
-    expect(verdicts.get('plan')?.multiMatch).toBe(true);
-    expect(verdicts.get('blocked')?.undecidable).toBe(true);
-    expect(verdicts.get('blocked')?.multiMatch).toBe(false);
-
-    const planEdge = getEdgeIR('feature', 'plan-review', 'plan');
-    expect(planEdge).toBeDefined();
-    const decision = adjudicateEdgeDecision(planEdge!, ambiguous, LIVE_CTX);
-    expect(decision.multiMatch).toBe(true);
-    expect(decision.matchedEdgeIds).toEqual([
-      edgeKey('feature', 'plan-review', 'delegate'),
-      edgeKey('feature', 'plan-review', 'plan'),
-    ]);
-    expect(decision.verdict).toBe('allow');
-  });
-});
 
 /**
  * A two-edge topology. Before triage, `triage.symptom` is absent, so the

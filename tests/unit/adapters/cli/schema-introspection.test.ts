@@ -3,15 +3,15 @@ import { resolveSchemaRef, listSchemas, resolveTopologyRef, resolveEmissionCatal
 
 describe('resolveSchemaRef', () => {
   it('ResolveSchemaRef_ValidRef_ReturnsJsonSchema', () => {
-    const jsonSchema = resolveSchemaRef('workflow.init');
+    const jsonSchema = resolveSchemaRef('workflow.feedback');
 
     expect(jsonSchema).toBeDefined();
     expect(jsonSchema.type).toBe('object');
     expect(jsonSchema.properties).toBeDefined();
 
     const props = jsonSchema.properties as Record<string, unknown>;
-    expect(props.featureId).toBeDefined();
-    expect(props.workflowType).toBeDefined();
+    expect(props.message).toBeDefined();
+    expect(props.sessionContext).toBeDefined();
   });
 
   it('ResolveSchemaRef_InvalidRef_ThrowsError', () => {
@@ -32,20 +32,24 @@ describe('resolveSchemaRef', () => {
     );
   });
 
-  it('ResolveSchemaRef_EventAppend_ReturnsJsonSchema', () => {
-    const jsonSchema = resolveSchemaRef('event.append');
+  it('ResolveSchemaRef_EventDescribe_ReturnsJsonSchema', () => {
+    const jsonSchema = resolveSchemaRef('event.describe');
 
     expect(jsonSchema).toBeDefined();
     expect(jsonSchema.type).toBe('object');
 
     const props = jsonSchema.properties as Record<string, unknown>;
-    expect(props.stream).toBeDefined();
-    expect(props.event).toBeDefined();
+    expect(props.eventTypes).toBeDefined();
+    expect(props.emissionGuide).toBeDefined();
+  });
+
+  it('ResolveSchemaRef_RetiredEventAppend_ThrowsError', () => {
+    expect(() => resolveSchemaRef('event.append')).toThrow(/Action "append" not found/);
   });
 });
 
 describe('listSchemas', () => {
-  /** `transition` is the phase-mutation action of the workflow tool. The surface holds no `set` action. */
+  /** The workflow tool keeps `feedback` and `describe`. The surface holds no phase writer. */
   it('ListSchemas_ReturnsAllToolsAndActions', () => {
     const schemas = listSchemas();
 
@@ -60,13 +64,7 @@ describe('listSchemas', () => {
 
     const workflow = schemas.find((s) => s.tool === 'exarchos_workflow')!;
     const actionNames = workflow.actions.map((a) => a.name);
-    expect(actionNames).toContain('init');
-    expect(actionNames).toContain('get');
-    expect(actionNames).toContain('transition');
-    expect(actionNames).toContain('cancel');
-    expect(actionNames).toContain('cleanup');
-    expect(actionNames).toContain('reconcile');
-    expect(actionNames).not.toContain('set');
+    expect(actionNames).toEqual(['feedback', 'describe']);
 
     for (const tool of schemas) {
       for (const action of tool.actions) {

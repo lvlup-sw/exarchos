@@ -506,10 +506,8 @@ export const ErrorCode = {
   EVENT_MIGRATION_FAILED: 'EVENT_MIGRATION_FAILED',
   EVENT_STORE_NOT_CONFIGURED: 'EVENT_STORE_NOT_CONFIGURED',
   /**
-   * Snapshot sidecar write failed mid-checkpoint (atomic temp-file write,
-   * rename, or fsync). Retryable: the next checkpoint call repeats the
-   * fold and write. Surfaced by `handleCheckpoint` so the dispatch
-   * envelope reports a structured failure instead of an unhandled throw.
+   * The snapshot sidecar write of the retired checkpoint action failed.
+   * No kept action gives this code, and stored receipts keep it.
    */
   SNAPSHOT_WRITE_FAILED: 'SNAPSHOT_WRITE_FAILED',
   /**
@@ -546,12 +544,12 @@ export const RESERVED_FIELDS_DESCRIPTOR = {
     '_compensationCheckpoint',
   ],
   alternateWritePaths: {
-    phase: 'Use `exarchos_workflow` with `action: "transition"` and `target: "<phase>"` — phase changes are HSM-validated and emit transition events.',
-    workflowType: 'Immutable after init. Create a new workflow with `exarchos_workflow.init` if a different type is needed.',
-    featureId: 'Immutable identity field. The featureId is fixed at init.',
-    createdAt: 'Immutable timestamp. Set by `exarchos_workflow.init`.',
+    phase: 'A settlement or the prepare bootstrap moves the phase. Submit the claims with `exarchos settle`, or run `exarchos prepare`.',
+    workflowType: 'Immutable after the start. Run `exarchos prepare` with a new typed plan if a different type is needed.',
+    featureId: 'Immutable identity field. The featureId is fixed at the start.',
+    createdAt: 'Immutable timestamp. The prepare bootstrap sets it.',
     version: 'Schema version. Bumped only by the migration pipeline.',
-    '^_.*': 'Event-store/projection metadata. Emit a typed event via `exarchos_event.append` (e.g. `checkpoint`, `state.patched`) instead of writing the underscore field directly.',
+    '^_.*': 'Event-store/projection metadata. Settle, the prepare bootstrap and task_complete write it. Do not write the underscore field directly.',
   },
 } as const;
 
