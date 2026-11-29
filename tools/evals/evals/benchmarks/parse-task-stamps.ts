@@ -2,8 +2,36 @@
 
 import { readValidatedDesignRecord } from '../../../../src/workflow/design-record/read.js';
 import type { RiskTier } from '../../../../src/workflow/verification-policy.js';
-import { canonicaliseTaskId } from '../../../../src/utils/task-id.js';
-import { FILE_EXTENSION_ALLOWLIST } from '../../../../src/config/toolchains.js';
+const FILE_EXTENSION_ALLOWLIST: readonly string[] = [
+  'ts',
+  'tsx',
+  'js',
+  'jsx',
+  'mjs',
+  'cjs',
+  'json',
+  'md',
+  'yml',
+  'yaml',
+  'sh',
+  'ps1',
+  'sql',
+  'kql',
+  'bicep',
+  'cs',
+  'csproj',
+  'sln',
+  'go',
+  'rs',
+  'toml',
+  /** Extensions of other source languages, such as the `.py` path of a pytest task. */
+  'py',
+  'rb',
+  'java',
+  'kt',
+  'cpp',
+  'tf',
+];
 
 export type TestLayer = 'acceptance' | 'integration' | 'unit' | 'property';
 
@@ -91,13 +119,11 @@ export function extractFiles(block: string): string[] {
 }
 
 /**
- * Normalizes a task id for matching across forms. It removes a spelled-out `task` prefix with a
- * separator, and then calls `canonicaliseTaskId`, which collapses a `T` or `T-` prefix and leading zeros.
- * Without the first step, `canonicaliseTaskId` removes only the leading `t` of `task-<n>`.
- * The separator is required, so a word id such as `taskrunner` does not change.
+ * Normalizes the legacy benchmark forms by removing the task prefix and leading zeros.
+ * A spelled-out task prefix requires a separator.
  */
 export function normalizeTaskId(id: string): string {
-  return canonicaliseTaskId(id.replace(/^task[-_\s]+/i, ''));
+  return id.replace(/^task[-_\s]+/i, '').replace(/^T-?/i, '').replace(/^0+/, '') || '0';
 }
 
 /** A task's planner-authored verification-routing stamps, lifted from the plan. */
