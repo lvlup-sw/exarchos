@@ -47,14 +47,13 @@ export const KEEP_CLASS_SUFFIXES = Object.freeze([
 export const KEEP_CLASS_AREAS = Object.freeze(['projections/views/parity', 'events/parity']);
 
 /**
- * Files named one by one. The suffix rules also cover the two suites. Only this list
- * protects `parity-harness.ts`, which has no `.test.ts` suffix and sits at the root of
- * {@link PRIMARY_ROOT}.
+ * Named files include the shared harness and the read-only parity suite, whose names do not match the suffix rules.
  */
 export const KEEP_CLASS_EXPLICIT = Object.freeze([
   'workflow/state-machine.property.test.ts',
   'projections/views/materializer.property.test.ts',
   'parity-harness.ts',
+  'parity/readonly-cap-parity.test.ts',
 ]);
 
 function toPosix(p) {
