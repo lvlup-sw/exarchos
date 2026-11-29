@@ -479,20 +479,6 @@ export function toEventAck(event: { streamId: string; sequence: number; type: st
   return { streamId: event.streamId, sequence: event.sequence, type: event.type };
 }
 
-/**
- * Strip null, undefined, and empty-array values from a flat object.
- * Preserves false, 0, and other falsy-but-meaningful values.
- */
-export function stripNullish(obj: Record<string, unknown>): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    if (value === null || value === undefined) continue;
-    if (Array.isArray(value) && value.length === 0) continue;
-    result[key] = value;
-  }
-  return result;
-}
-
 /** Path segments that {@link pickFields} refuses, to block prototype pollution. */
 const PROTO_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 

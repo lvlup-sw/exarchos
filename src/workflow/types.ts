@@ -43,14 +43,3 @@ export type WorkflowType = z.infer<typeof WorkflowTypeSchema>;
 
 export type WorkflowState = z.infer<typeof WorkflowStateSchema>;
 
-export type InitInput = z.infer<typeof InitInputSchema>;
-export type ListInput = z.infer<typeof ListInputSchema>;
-export type GetInput = z.infer<typeof GetInputSchema>;
-export type SetInput = z.infer<typeof SetInputSchema>;
-export type SummaryInput = z.infer<typeof SummaryInputSchema>;
-export type ReconcileInput = z.infer<typeof ReconcileInputSchema>;
-export type TransitionsInput = z.infer<typeof TransitionsInputSchema>;
-export type CancelInput = z.infer<typeof CancelInputSchema>;
-export type CleanupInput = z.infer<typeof CleanupInputSchema>;
-export type CheckpointInput = z.infer<typeof CheckpointInputSchema>;
-
