@@ -190,6 +190,20 @@ describe('addFlagsFromSchema', () => {
     expect(negOpt).toBeDefined();
   });
 
+  it('AddFlags_NegativeNamedBoolean_PreservesSchemaFieldAndPolarity', () => {
+    const schema = z.object({ noHooks: z.boolean().optional() });
+    const parse = (...args: string[]) => {
+      const cmd = new Command();
+      addFlagsFromSchema(cmd, schema);
+      cmd.parse(args, { from: 'user' });
+      return schema.parse(coerceFlags(cmd.opts(), schema));
+    };
+
+    expect(parse()).toEqual({});
+    expect(parse('--no-hooks')).toEqual({ noHooks: true });
+    expect(parse('--no-no-hooks')).toEqual({ noHooks: false });
+  });
+
   /** The `[required]` mark also comes before a description from an override. */
   it('AddFlags_WithOverrides_UsesAliasAndDescription', () => {
     const cmd = new Command();

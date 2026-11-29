@@ -46,7 +46,7 @@ describe('CommandShimEmitter', () => {
 
     expect(result.runtime).toBe('copilot');
     expect(result.status).toBe('written');
-    expect(result.commandCount).toBe(15);
+    expect(result.commandCount).toBe(canonicalCommandSet().length);
 
     const written = fs.files.get('/project/.github/copilot-instructions.md');
     expect(written).toBeDefined();
@@ -63,7 +63,7 @@ describe('CommandShimEmitter', () => {
 
     expect(result.runtime).toBe('cursor');
     expect(result.status).toBe('written');
-    expect(result.commandCount).toBe(15);
+    expect(result.commandCount).toBe(canonicalCommandSet().length);
 
     const written = fs.files.get('/project/.cursor/rules/exarchos-commands.md');
     expect(written).toBeDefined();
@@ -90,17 +90,13 @@ describe('CommandShimEmitter', () => {
     const written = fs.files.get('/project/.github/copilot-instructions.md')!;
     expect(written).toBeDefined();
 
-    const expectedCommands = [
-      'ideate', 'plan', 'review', 'synthesize', 'shepherd',
-      'debug', 'refactor', 'oneshot', 'delegate', 'rehydrate',
-      'cleanup', 'autocompact', 'dogfood', 'discover', 'invariants',
-    ];
+    const expectedCommands = canonicalCommandSet();
 
     for (const cmd of expectedCommands) {
       expect(written).toContain(`/${cmd}`);
     }
 
-    expect(CANONICAL_COMMANDS).toHaveLength(15);
+    expect(written).toContain('invoke the exarchos:onboard skill.');
   });
 
   /**
