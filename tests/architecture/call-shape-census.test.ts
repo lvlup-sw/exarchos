@@ -64,6 +64,17 @@ describe('static call-shape census', () => {
   it('CallShapeCensus_FeatureDecisionAndMaterialPaths_AreThreeAndFive', () => {
     expect(countOf('feature', 'deviation-pending')).toBe(3);
     expect(countOf('feature', 'material-revision')).toBe(5);
+    expect(countOf('feature', 'critic-blocked-retry')).toBe(3);
+    expect(countOf('feature', 'critic-blocked-reprepare')).toBe(3);
+    const feature = live.census.workflows.find((entry) => entry.id === 'feature');
+    expect(feature?.conditional).toEqual(expect.arrayContaining([
+      expect.objectContaining({ call: 'exarchos_orchestrate.read_prepared_capsule', per: 'perPage' }),
+      expect.objectContaining({ call: 'exarchos_view.inspect', role: 'describe' }),
+    ]));
+    const debug = live.census.workflows.find((entry) => entry.id === 'debug');
+    expect(debug?.tracks?.hotfix?.counts.native.atUnit).toBe(2);
+    expect(debug?.tracks?.thorough?.counts.native.atUnit).toBe(3);
+    expect(debug?.tracks?.thorough?.counts.exarchos.atUnit).toBe(2);
   });
 
   it('CallShapeCensus_AuthorsHaveNoExarchosSitesAndOtherSourcesHaveCalls', () => {

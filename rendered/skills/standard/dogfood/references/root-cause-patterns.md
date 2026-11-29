@@ -18,9 +18,9 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 **Symptom:** settle leaves a task unresolved, or rejects a batch, although the gates pass in the worktree and the claim matches the capsule.
 
-**Diagnosis:** run the same check in the worktree of the task with the project tools. If it passes, and the receipt names no scope finding, the verdict is wrong.
+**Diagnosis:** compare the verdict with the original gate evidence and the checkout or commit that it tested. Check for scope findings in the receipt. A passing rerun in a changed worktree cannot disprove the original result.
 
-**Trace check:** write the bundle with `exarchos export` and read the `execution.settled` row of the batch. Compare its findings with the worktree.
+**Trace check:** read the detailed findings in the matching settlement receipt or custody bundle. Compare them with the recorded gate evidence for the tested tree. The `execution.settled` row contains finding counts.
 
 ### Race or Stale Read
 

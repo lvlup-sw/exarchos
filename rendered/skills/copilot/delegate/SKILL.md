@@ -299,7 +299,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 exarchos settle --input settle-request.json --json
 ```
 
-For the overhaul track of refactor, the batch also holds the `documents` claim of the `overhaul-update-docs` stage. Without it, the walk stays at `overhaul-update-docs`. See `@skills/refactor/references/overhaul-track.md`.
+For the overhaul track of refactor, the batch also holds the `documents` claim of the `overhaul-update-docs` stage. Without it, the walk stays at `overhaul-update-docs`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See `@skills/refactor/references/overhaul-track.md`.
 
 The `batchId` is the settlement key. A retry with the same `batchId` and the identical request returns the recorded verdict. A correction takes a new `batchId`. A submitted batch carries at least one claim or a critic claim. Settlement orders the claimed tasks by the pinned DAG, so you can submit any eligible subset of the graph.
 
@@ -332,7 +332,7 @@ There is no other phase verb. The coordinator never moves the phase by hand. Whe
 
 **The critic and the boundary.** The receipt carries `critic` (the verdict at the reviewed tip) and `boundary` (whether the synthesis boundary holds):
 
-- **`critic.verdict: "APPROVED"` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to `completed`. Go to the synthesize skill: `[Invoke the exarchos:synthesize skill with args: <featureId>]`. It opens the pull request with harness tools and makes no Exarchos call.
+- **`critic.verdict: "APPROVED"` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to `completed`. Go to the synthesize skill: `[Invoke the exarchos:synthesize skill with args: <featureId>]`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
 - **`critic.verdict: "NEEDS_FIXES"`.** The outcome is `corrective-capsule` with an unresolved entry for the critic stage (cause `critic-needs-fixes`). The phase stays at review. Fix the findings (Corrections, below).
 - **`critic.verdict: "BLOCKED"`.** The batch is held (`deviation-pending`) with no pending deviation. Report the blocked reason to a person. After the block is removed, settle a new batch with a new critic claim, or prepare again.
 - **A stale critic claim.** A claim for another tip than the observed integration tip gets no verdict. Review the current tip, and settle again.

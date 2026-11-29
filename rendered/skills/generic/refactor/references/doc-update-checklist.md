@@ -78,7 +78,7 @@ If the brief lists no documents to update, check that this is correct:
 1. Review the affected areas.
 2. Confirm that no public interface changed.
 3. Confirm that no architectural change was made.
-4. Claim the document that you checked (for example the architecture overview), so the claim lists at least one path.
+4. Write a documentation review record that lists the documents checked and why each can stay as it is. Commit the new record on the integration branch before critic review. Put its path in the documentation claim and use the commit that added it as the claim head.
 
 ## Common Mistakes
 

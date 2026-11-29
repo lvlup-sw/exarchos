@@ -22,7 +22,7 @@ import {
   type SiteStatus,
 } from './extract.js';
 
-export type Multiplicity = 'once' | 'perTask' | 'perPr';
+export type Multiplicity = 'once' | 'perTask' | 'perPr' | 'perPage';
 
 export interface Cite {
   readonly source: string;
@@ -37,6 +37,7 @@ export interface SiteRef {
 }
 
 interface StepNotes {
+  readonly track?: string;
   readonly why?: string;
   /** Set when the judgement records something the source gets wrong, not just a reading of it. */
   readonly flag?: string;
@@ -95,6 +96,7 @@ export interface WorkflowModel {
   readonly skills: readonly string[];
   readonly boundary: { readonly label: string; readonly cite: Cite };
   readonly normal: readonly Step[];
+  readonly tracks?: readonly string[];
   readonly exceptions: readonly ExceptionModel[];
   /** Calls prescribed only under a condition that is on neither path, such as a recovery read. */
   readonly conditional: readonly Step[];
@@ -133,6 +135,7 @@ export interface Tally {
   readonly fixed: number;
   readonly perTask: number;
   readonly perPr: number;
+  readonly perPage?: number;
   readonly formula: string;
   /** The count with every loop variable set to 1. */
   readonly atUnit: number;
@@ -171,6 +174,7 @@ export interface WorkflowView {
   readonly skills: readonly string[];
   readonly boundary: Location & { readonly label: string };
   readonly normal: { readonly calls: readonly CallEntry[]; readonly counts: PathTally };
+  readonly tracks?: Readonly<Record<string, WorkflowView['normal']>>;
   readonly exceptions: readonly ExceptionView[];
   readonly conditional: readonly CallEntry[];
   readonly excluded: readonly ExclusionView[];
@@ -205,6 +209,7 @@ export interface SummaryRow {
   readonly describe: string;
   readonly conditionalReads: number;
   readonly native: string;
+  readonly trackNative?: Readonly<Record<string, string>>;
 }
 
 export interface CallShapeCensus {
@@ -252,7 +257,7 @@ const METHOD: readonly string[] = [
   'Tool names and the action roster come from the registry snapshot. A counted call the roster does not serve is refused, not counted.',
   'The unit is the workflow. One workflow model reads every skill that its path passes through, and each step names a site of one of those skills.',
   'Which path a located site belongs to is a recorded judgement anchored to text in its source. Every located site must be placed on a path or excluded with a reason, so a new call cannot be silently ignored and a removed one cannot silently count as zero.',
-  'Where the prose names a loop, a call is counted per task or per pull request and reported as a formula. Where it names none, the call is counted once.',
+  'Where the prose names a loop, a call is counted per task, pull request, or capsule page and reported as a formula. Where it names none, the call is counted once.',
   'Exception paths count only the calls their branch names. Re-runs the prose does not name are not counted, so exception counts are lower bounds.',
   'describe calls are Exarchos calls, counted apart from work calls. Harness calls are counted apart and are in no Exarchos total. An authoring skill holds no Exarchos call, and no skill fetches a runbook.',
 ];
@@ -260,6 +265,7 @@ const METHOD: readonly string[] = [
 const LOOPS: Readonly<Record<string, string>> = {
   tasks: 'tasks dispatched in one workflow',
   prs: 'pull requests in one synthesized stack',
+  pages: 'pages read for a capped capsule receipt',
   atUnit: 'every loop variable set to 1',
 };
 
@@ -270,16 +276,17 @@ function sha256(text: string): string {
 /** The role of a call. The observed counter reads historical transcripts with the same roles, so the two totals agree on a role. */
 export function roleOf(call: string): CallRole {
   if (call.startsWith('native:')) return 'native';
-  if (call.endsWith('.describe')) return 'describe';
+  if (call.endsWith('.describe') || call === 'exarchos_view.inspect') return 'describe';
   if (call === 'exarchos_orchestrate.runbook') return 'runbook-fetch';
   return 'work';
 }
 
-function formulaOf(fixed: number, perTask: number, perPr: number): string {
+function formulaOf(fixed: number, perTask: number, perPr: number, perPage: number): string {
   const terms: string[] = [];
   if (fixed > 0) terms.push(String(fixed));
   if (perTask > 0) terms.push(`${perTask}*tasks`);
   if (perPr > 0) terms.push(`${perPr}*prs`);
+  if (perPage > 0) terms.push(`${perPage}*pages`);
   return terms.length === 0 ? '0' : terms.join(' + ');
 }
 
@@ -287,13 +294,20 @@ function tally(calls: readonly CallEntry[], role: CallRole): Tally {
   let fixed = 0;
   let perTask = 0;
   let perPr = 0;
+  let perPage = 0;
   for (const call of calls) {
     if (call.role !== role) continue;
     if (call.per === 'once') fixed += 1;
     else if (call.per === 'perTask') perTask += 1;
-    else perPr += 1;
+    else if (call.per === 'perPr') perPr += 1;
+    else perPage += 1;
   }
-  return { fixed, perTask, perPr, formula: formulaOf(fixed, perTask, perPr), atUnit: fixed + perTask + perPr };
+  return {
+    fixed, perTask, perPr,
+    ...(perPage > 0 ? { perPage } : {}),
+    formula: formulaOf(fixed, perTask, perPr, perPage),
+    atUnit: fixed + perTask + perPr + perPage,
+  };
 }
 
 function tallyPath(calls: readonly CallEntry[]): PathTally {
@@ -429,8 +443,18 @@ export function buildCallShapeCensus(
     for (const skill of workflow.skills) {
       if (model.sources[skill] === undefined) fail(`UNKNOWN_SOURCE ${workflow.id}: ${skill}`);
     }
-    const normalCalls = workflow.normal.flatMap((step) => expand(step, `${workflow.id}:normal`));
+    const normalParts = workflow.normal.map((step) => ({
+      track: step.track,
+      calls: expand(step, `${workflow.id}:normal${step.track === undefined ? '' : `:${step.track}`}`),
+    }));
+    const callsFor = (track?: string): CallEntry[] =>
+      normalParts.flatMap((part) => part.track === undefined || part.track === track ? part.calls : []);
+    const normalCalls = callsFor();
     const normalCounts = tallyPath(normalCalls);
+    const tracks = workflow.tracks === undefined ? undefined : Object.fromEntries(workflow.tracks.map((track) => {
+      const calls = callsFor(track);
+      return [track, { calls, counts: tallyPath(calls) }];
+    }));
     if (normalCounts.exarchos.atUnit === 0) {
       fail(
         `EMPTY_NORMAL_PATH ${workflow.id}: no Exarchos work call resolved on the normal path, and a census that counts nothing cannot tell zero calls from a broken extractor`,
@@ -453,7 +477,9 @@ export function buildCallShapeCensus(
       line: boundaryAt.line,
       flag: null,
     });
-    for (const step of workflow.normal) judgeStep(workflow.id, 'normal', step);
+    for (const step of workflow.normal) {
+      judgeStep(workflow.id, step.track === undefined ? 'normal' : `normal:${step.track}`, step);
+    }
 
     const exceptions: ExceptionView[] = workflow.exceptions.map((exception) => {
       const label = `${workflow.id}:exception:${exception.id}`;
@@ -527,6 +553,7 @@ export function buildCallShapeCensus(
       skills: workflow.skills.map(fileOf),
       boundary: { label: workflow.boundary.label, ...boundaryAt },
       normal: { calls: normalCalls, counts: normalCounts },
+      ...(tracks === undefined ? {} : { tracks }),
       exceptions,
       conditional,
       excluded,
@@ -557,6 +584,9 @@ export function buildCallShapeCensus(
     describe: workflow.normal.counts.describe.formula,
     conditionalReads: workflow.conditional.filter((call) => call.role !== 'native').length,
     native: workflow.normal.counts.native.formula,
+    ...(workflow.tracks === undefined ? {} : {
+      trackNative: Object.fromEntries(Object.entries(workflow.tracks).map(([track, path]) => [track, path.counts.native.formula])),
+    }),
   }));
 
   const census: CallShapeCensus = {
@@ -640,7 +670,7 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
     '',
     `> ${census.caveat}`,
     '',
-    'One row for each workflow. Counts read `fixed + k*tasks + m*prs`. The N=1 columns set every loop variable to 1. Describe calls are Exarchos calls, counted apart from the work calls. Harness calls are not Exarchos calls and are in no Exarchos total. Conditional reads count the Exarchos calls prescribed only under a condition, such as a recovery read.',
+    'One row for each workflow. Counts read `fixed + k*tasks + m*prs + p*pages`. The N=1 columns set every loop variable to 1. Describe calls are Exarchos calls, counted apart from the work calls. Harness calls are not Exarchos calls and are in no Exarchos total. Conditional reads count the Exarchos calls prescribed only under a condition, such as a recovery read.',
     '',
     '| Workflow | Ends at | Exarchos, normal | N=1 | Exception paths, Exarchos (N=1) | Describe | Conditional reads | Harness |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
@@ -650,8 +680,10 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
       row.exceptions.length === 0
         ? 'none'
         : row.exceptions.map((exception) => `${exception.id}: ${exception.exarchos} (${exception.atUnit})`).join('<br>');
+    const native = row.trackNative === undefined ? row.native
+      : Object.entries(row.trackNative).map(([track, count]) => `${track}: ${count}`).join('<br>');
     out.push(
-      `| ${row.workflow} | ${row.endsAt} | ${row.normalExarchos} | ${row.normalExarchosAtUnit} | ${exceptions} | ${row.describe} | ${row.conditionalReads} | ${row.native} |`,
+      `| ${row.workflow} | ${row.endsAt} | ${row.normalExarchos} | ${row.normalExarchosAtUnit} | ${exceptions} | ${row.describe} | ${row.conditionalReads} | ${native} |`,
     );
   }
 
@@ -670,11 +702,16 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
       const via = call.via === 'site' ? '' : `, via ${call.via}`;
       out.push(`${index + 1}. \`${call.call}\` (${call.role}${per}${via}) \`${where(call)}\``);
     });
+    const outside = workflow.excluded.filter((entry) =>
+      entry.kind === 'beyond-boundary' && roleOf(entry.call) !== 'native');
+    if (outside.length > 0) {
+      out.push('', 'Exarchos calls outside the completed workflow budget:');
+      for (const entry of outside) out.push(`- \`${entry.call}\` at \`${where(entry)}\` — ${entry.why}`);
+    }
     for (const exception of workflow.exceptions) {
       const runs =
         exception.through === null ? 'the whole normal path' : `the normal path through \`${exception.through}\``;
       const again = exception.reentersNormalPath ? ', then the whole normal path again' : '';
-      const bound = exception.bound === null ? '' : `, at most ${exception.bound.max} times (\`${where(exception.bound)}\`)`;
       const extra =
         exception.extraCalls.length === 0
           ? 'no named call'
@@ -684,9 +721,14 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
         '',
         `Exception \`${exception.id}\`: ${exception.label} (\`${where(exception.trigger)}\`)`,
         '',
-        `- Runs ${runs}, adds ${extra}${again}${bound}.`,
-        `- Exarchos ${counts.exarchos.formula}; describe ${counts.describe.formula}; harness ${counts.native.formula}.`,
+        `- Runs ${runs}, adds ${extra}${again}.`,
+        `- ${exception.bound === null ? '' : 'Through the first correction round: '}Exarchos ${counts.exarchos.formula}, describe ${counts.describe.formula}, harness ${counts.native.formula}.`,
       );
+      if (exception.bound !== null) {
+        const repeat = tallyPath(exception.extraCalls);
+        out.push(`- Each additional round adds Exarchos ${repeat.exarchos.formula}, describe ${repeat.describe.formula}, harness ${repeat.native.formula}.`);
+        out.push(`- At most ${exception.bound.max} correction rounds (\`${where(exception.bound)}\`).`);
+      }
     }
   }
 

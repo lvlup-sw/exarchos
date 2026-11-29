@@ -49,11 +49,7 @@ Read from the result:
 - the artifact map (design record, plan, RCA, report)
 - the recent events: their types show the last `workflow.prepared` and `execution.settled` records
 
-The event summaries hold no payload. For the `capsuleVersion` and the last settlement outcome, use the saved prepare and settle receipts. If they are lost, write the diagnostic bundle and read the last `workflow.prepared` and `execution.settled` rows of its `events.jsonl`:
-
-```bash
-exarchos export -f <featureId> -o ./<featureId>-export.zip
-```
+Use the saved prepare and settle receipts if available. If either receipt is missing, read `data.capsuleVersion` and `data.lastSettlement` from the describe result. The latest settlement can refer to an earlier capsule. Compare its `capsuleVersion` with the current one before acting on its outcome. If `lastSettlement.findingCounts` includes `critic-blocked`, follow the blocked-critic row below. For a held worker deviation, use the saved settlement receipt or ask for it before making decisions.
 
 ## Step 2: Read the capsule
 

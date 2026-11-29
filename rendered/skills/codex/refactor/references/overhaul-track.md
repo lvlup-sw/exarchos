@@ -43,7 +43,7 @@ Emphasize these review dimensions for a refactor:
 
 ## 5. Update the documentation
 
-Use `doc-update-checklist.md`. Commit the architecture and API documents on the integration branch before running the review skill. Review the resulting integration tip for the `overhaul-review` critic claim. If another commit moves the tip before settlement, review the new tip and replace the critic claim.
+Use `doc-update-checklist.md`. Commit the updated architecture and API documents on the integration branch before running the review skill. If no document needs an update, commit the documentation review record and claim that file. Review the resulting integration tip for the `overhaul-review` critic claim. If another commit moves the tip before settlement, review the new tip and replace the critic claim.
 
 ## 6. Settle
 

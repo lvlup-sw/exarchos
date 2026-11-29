@@ -132,6 +132,27 @@ const FEATURE: WorkflowModel = {
       why: 'An accepted decision verifies the held work on that call. A rejected one rejects the batch, which is the settlement-rejected path.',
     },
     {
+      id: 'critic-blocked-retry',
+      label: 'a BLOCKED verdict holds the critic batch without a pending deviation, so a new critic claim goes into a new batch',
+      trigger: { source: 'delegate', needle: '**`critic.verdict: "BLOCKED"`.**' },
+      through: `${O}.settle`,
+      extra: [
+        { kind: 'site', ref: REVIEW_CHAIN, why: 'review yields the new critic claim' },
+        { kind: 'site', ref: SETTLE, why: 'settle a new batch with the new critic claim' },
+      ],
+      reentersNormalPath: false,
+      why: 'The held critic batch takes no deviation decision. This branch reuses the current capsule.',
+    },
+    {
+      id: 'critic-blocked-reprepare',
+      label: 'a BLOCKED verdict holds the critic batch without a pending deviation, and the coordinator prepares again',
+      trigger: { source: 'delegate', needle: '**`critic.verdict: "BLOCKED"`.**' },
+      through: `${O}.settle`,
+      extra: [{ kind: 'site', ref: PREPARE, why: 'the alternative to settling a fresh critic batch is to prepare again' }],
+      reentersNormalPath: false,
+      why: 'Counted through the new prepare. Later work depends on the capsule it returns.',
+    },
+    {
       id: 'recompile-required',
       label: 'the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns',
       trigger: { source: 'delegate', needle: '**`recompile-required`.** The capsule was stale when the batch arrived' },
@@ -170,7 +191,8 @@ const FEATURE: WorkflowModel = {
     {
       kind: 'site',
       ref: at('delegate', `${O}.read_prepared_capsule`, '{{EXARCHOS_CLI}} capsule --stream-id'),
-      why: 'a page read of a capsule whose prepare receipt was capped, once for each page',
+      per: 'perPage',
+      why: 'read each page of a capsule whose prepare receipt was capped',
     },
     {
       kind: 'site',
@@ -221,7 +243,8 @@ const DEBUG_SETTLE = at('debug', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input
 
 const DEBUG: WorkflowModel = {
   id: 'debug',
-  skills: ['debug'],
+  skills: ['debug', 'review'],
+  tracks: ['hotfix', 'thorough'],
   boundary: {
     label: 'the settle of the fix walks the stage path of the track to completed',
     cite: { source: 'debug', needle: 'One settle walks the stage path to `completed`.' },
@@ -238,6 +261,7 @@ const DEBUG: WorkflowModel = {
       kind: 'mention',
       call: 'native:SPAWN_AGENT_CALL',
       cite: { source: 'debug', needle: 'Run `@skills/review/SKILL.md` on the integration tip.' },
+      track: 'thorough',
       why: 'on the thorough track, the review skill dispatches one reviewer and returns the critic claim with no Exarchos call',
     },
     {
@@ -261,6 +285,16 @@ const DEBUG: WorkflowModel = {
     },
   ],
   excluded: [
+    {
+      ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`'),
+      kind: 'restatement',
+      why: 'in thorough debug, the coordinator sends the critic claim in the debug batch',
+    },
+    {
+      ref: at('review', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input critic-request.json'),
+      kind: 'alternate-mode',
+      why: 'the standalone review recipe does not run when thorough debug calls the skill for a claim',
+    },
     { ref: at('debug', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
     { ref: at('debug', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges the fix claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
     { ref: at('debug', `${O}.settle`, '- [ ] `{{EXARCHOS_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion of the hotfix track' },
@@ -278,7 +312,7 @@ const REFACTOR: WorkflowModel = {
     cite: { source: 'refactor', needle: 'the settle walks `polish-implement`, `polish-validate` and `polish-update-docs` to `completed`' },
   },
   normal: [
-    { kind: 'site', ref: at('refactor', 'native:Bash', 'git diff -- tests/'), why: 'the oracle check of the characterization tests before the settle' },
+    { kind: 'site', ref: at('refactor', 'native:Bash', 'git diff <task base commit> <integration tip> -- tests/'), why: 'the oracle check of the characterization tests before the settle' },
     {
       kind: 'site',
       ref: at('refactor', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json'),

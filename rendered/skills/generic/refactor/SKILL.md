@@ -121,10 +121,10 @@ After prepare creates the capsule, create the linked task worktree at the task b
 
 ### Oracle integrity
 
-The characterization tests are the oracle. Before you settle, read the test diff:
+The characterization tests are the oracle. Before you settle, compare the pinned task base with the integration tip to include the committed test changes:
 
 ```bash
-git diff -- tests/
+git diff <task base commit> <integration tip> -- tests/
 ```
 
 A refactor can **add** tests. It must **never silently change** an existing characterization assertion: an edited oracle passes against the changed behavior and hides the regression that it was written to catch. If an assertion must change, that is a behavior change. State it and give the reason.

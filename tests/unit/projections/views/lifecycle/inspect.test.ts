@@ -14,6 +14,7 @@ import type { DispatchContext } from '../../../../../src/dispatch/core/dispatch.
 import { handleViewInspect, InspectOutputSchema } from '../../../../../src/projections/views/lifecycle/inspect.js';
 import { handleView } from '../../../../../src/projections/views/composite.js';
 import { TOOL_REGISTRY, buildToolDescription } from '../../../../../src/registry.js';
+import { prepared } from '../../../../helpers/capsule/prepared-authority.js';
 
 let tempDir: string;
 let eventStore: EventStore;
@@ -150,15 +151,45 @@ describe('inspect (DR-4 single-workflow projection)', () => {
   it('Inspect_KnownWorkflow_LimitBoundsRecentEventTail', async () => {
     const streamId = 'bounded-feature';
     await seedWorkflow(streamId);
+    const { data: preparedData } = prepared();
+    await eventStore.append(streamId, { type: 'workflow.prepared', data: preparedData });
+    await eventStore.append(streamId, {
+      type: 'execution.settled',
+      data: {
+        operationId: 'settle-batch',
+        workflowId: streamId,
+        capsuleVersion: 1,
+        definitionVersion: 'definition',
+        batchId: 'batch',
+        outcome: 'deviation-pending',
+        acceptedTasks: [],
+        findingCounts: [{ kind: 'critic-blocked', count: 1 }],
+        adjudicated: { claims: 1, requiredResults: 0, fields: 0, evidence: 0, deviations: 0, verification: 0 },
+        requestDigest: 'request',
+        bundleRefs: preparedData.bundleRefs,
+      },
+    });
+    await eventStore.append(streamId, { type: 'workflow.prepared', data: { ...preparedData, capsuleVersion: 2 } });
+    await eventStore.append(streamId, { type: 'task.assigned', data: { taskId: 't3', title: 'Verify' } });
+    const before = await eventStore.query(streamId);
 
-    const res = await handleViewInspect({ featureId: streamId, limit: 2 }, ctx);
+    const res = await handleView({ action: 'inspect', featureId: streamId, limit: 2 }, ctx);
     expect(res.success).toBe(true);
     const data = (res as { data: Record<string, unknown> }).data;
     const recentEvents = data.recentEvents as Array<{ sequence: number }>;
     expect(recentEvents.length).toBe(2);
-    expect(recentEvents.map((e) => e.sequence)).toEqual([5, 6]);
-    expect((data.taskProgress as { total: number }).total).toBe(2);
-    expect(data.eventCount).toBe(6);
+    expect(recentEvents.map((e) => e.sequence)).toEqual([9, 10]);
+    expect((data.taskProgress as { total: number }).total).toBe(3);
+    expect(data.eventCount).toBe(10);
+    expect(data.capsuleVersion).toBe(2);
+    expect(data.lastSettlement).toEqual({
+      batchId: 'batch',
+      capsuleVersion: 1,
+      outcome: 'deviation-pending',
+      findingCounts: [{ kind: 'critic-blocked', count: 1 }],
+    });
+    expect(InspectOutputSchema.safeParse(res).success).toBe(true);
+    expect(await eventStore.query(streamId)).toEqual(before);
   });
 
   it('Inspect_UnknownFeatureId_MissingFeatureId_ReturnsInvalidInput', async () => {
