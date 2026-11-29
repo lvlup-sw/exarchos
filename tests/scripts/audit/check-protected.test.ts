@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
@@ -16,6 +16,7 @@ import {
   EXIT_PROTECTED,
 } from '../../../tools/audit/check-protected.mjs';
 import { spawnAsync } from '../../../tools/test-helpers/spawn.js';
+import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '../../..');
@@ -83,8 +84,19 @@ describe('discoverProtectedFiles — generated from the LIVE tree, not hand-list
     expect(files).toContain(`${PRIMARY_ROOT}/parity-harness.ts`);
   });
 
-  it('does not discover the retired projections/views/parity suite', () => {
-    expect(files).not.toContain(`${PRIMARY_ROOT}/projections/views/parity.test.ts`);
+  it('finds the projections/views/parity and events/parity area files (literal name, not suffix-matched)', () => {
+    const root = makeTempDir('protected-area-files-');
+    const areaFiles = ['events/parity.test.ts', 'projections/views/parity.test.ts'];
+    try {
+      for (const relative of areaFiles) {
+        const file = path.join(root, relative);
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, '', 'utf8');
+      }
+      expect(discoverProtectedFiles(root)).toEqual(areaFiles.map((file) => `${PRIMARY_ROOT}/${file}`));
+    } finally {
+      rmrf(root);
+    }
   });
 
   it('finds the named adjacent property/race keep-class files', () => {
