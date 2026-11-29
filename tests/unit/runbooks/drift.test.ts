@@ -234,7 +234,7 @@ describe('Runbook autoEmits ⇄ step-derived emissions (bijection)', () => {
    * If a runbook does not declare an emission, the agent appends a second record.
    *
    * The `agent-teams-saga` runbook proves that the condition filter does the work. The registry
-   * declares `workflow.fix-cycle` as conditional for its transition step, and the runbook does not
+   * declares `deviation.proposed` as conditional for its settle step, and the runbook does not
    * declare that event. The `'every'` subject reports the event, and `'unconditional'` does not.
    */
   it('RunbookAutoEmits_StepEmitsButNotDeclared_FailsBijection', () => {
@@ -254,7 +254,7 @@ describe('Runbook autoEmits ⇄ step-derived emissions (bijection)', () => {
       const declared = new Set(conditionalUnderDeclarer.autoEmits);
       expect(
         stepDerivedAutoEmits(conditionalUnderDeclarer, 'every').filter((e) => !declared.has(e)),
-      ).toContain('workflow.fix-cycle');
+      ).toContain('deviation.proposed');
       expect(
         stepDerivedAutoEmits(conditionalUnderDeclarer, 'unconditional').filter(
           (e) => !declared.has(e),

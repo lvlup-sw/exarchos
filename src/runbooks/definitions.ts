@@ -64,7 +64,7 @@ export const TASK_COMPLETION = literalRunbook({
       note: '#1330: run against the agent worktree via repoRoot:auto + worktreePath template var. Run it per task with taskId: task_complete reads only the run for that task' },
     /**
      * Terminal step. All blocking per-task gates must pass before it. The
-     * cumulative integration suite also runs once per wave in `AGENT_TEAMS_SAGA`.
+     * wave-level integration verdict is handled by settle in `AGENT_TEAMS_SAGA`.
      */
     { tool: 'exarchos_orchestrate', action: 'task_complete', onFail: 'stop',
       note: 'WFQ-004: terminal step — no blocking per-task gate may follow it' },
@@ -137,26 +137,12 @@ export const AGENT_TEAMS_SAGA: RunbookDefinition = {
       note: 'Event-first: emit before SendMessage shutdown' },
     { tool: 'native:SendMessage', action: 'shutdown', onFail: 'continue',
       note: 'Shutdown N teammates, then TeamDelete' },
-    /**
-     * Cumulative full-suite gate. It runs once per wave, after all merges of the
-     * wave land. It finds load failures that per-task gates miss, such as a file
-     * that fails at import. The orchestrator must fill `<repoRoot>` with the
-     * absolute path of the integration worktree. The per-task resolver cannot
-     * derive that path.
-     */
-    { tool: 'exarchos_orchestrate', action: 'check_integration_suite', onFail: 'stop',
-      params: { repoRoot: '<repoRoot>' },
-      note: 'WFQ-004: cumulative post-merge backstop — exactly once per wave, folds file-LOAD failures into failCount. Fill <repoRoot> with the INTEGRATION worktree path (not a per-task worktree).' },
-    { tool: 'exarchos_workflow', action: 'transition', onFail: 'stop',
-      params: { target: 'review' },
-      note: 'Auto-emits workflow.transition (DR-4: replaces `set({phase})` rerouting in v2.11)' },
+    /** Settle verifies the wave at its integration tip and records any admitted transition. */
+    { tool: 'exarchos_orchestrate', action: 'settle', onFail: 'stop',
+      note: 'WFQ-004: after the wave lands, settle its prepared capsule with the capsuleVersion, batchId, and claims. Proceed only when the receipt confirms the integration checks passed and the workflow reached review.' },
   ],
-  templateVars: ['featureId', 'streamId', 'stream', 'event', 'events', 'teamId', 'stateFile', 'repoRoot'],
-  /**
-   * State patches go through `exarchos_event.append` with `params.type`, so they
-   * are not in `autoEmits`. The `transition` action emits `workflow.transition`.
-   */
-  autoEmits: ['admission.evidence-recorded', 'gate.executed', 'workflow.transition'],
+  templateVars: ['featureId', 'streamId', 'stream', 'event', 'events', 'teamId', 'stateFile', 'capsuleVersion', 'batchId', 'claims'],
+  autoEmits: ['execution.settled', 'workflow.transition'],
 };
 
 export const SYNTHESIS_FLOW: RunbookDefinition = {

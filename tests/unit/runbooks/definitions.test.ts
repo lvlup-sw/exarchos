@@ -86,14 +86,13 @@ describe('Runbook definitions', () => {
     expect(TASK_COMPLETION.phase).toBe('delegate');
   });
 
-  /** The saga emits `team.spawned` first, and its last step is the workflow transition. */
-  it('AgentTeamsSaga_HasTwelveSteps', () => {
-    expect(AGENT_TEAMS_SAGA.steps).toHaveLength(12);
+  /** The saga emits `team.spawned` first and settles the wave last. */
+  it('AgentTeamsSaga_HasElevenSteps', () => {
+    expect(AGENT_TEAMS_SAGA.steps).toHaveLength(11);
     expect(AGENT_TEAMS_SAGA.phase).toBe('delegate');
     expect(AGENT_TEAMS_SAGA.steps[0].tool).toBe('exarchos_event');
     expect(AGENT_TEAMS_SAGA.steps[0].params?.type).toBe('team.spawned');
-    expect(AGENT_TEAMS_SAGA.steps[11].tool).toBe('exarchos_workflow');
-    expect(AGENT_TEAMS_SAGA.steps[11].action).toBe('transition');
+    expect(AGENT_TEAMS_SAGA.steps.at(-1)).toMatchObject({ tool: 'exarchos_orchestrate', action: 'settle', onFail: 'stop' });
   });
 
   it('SynthesisFlow_HasThreeSteps', () => {
@@ -303,43 +302,14 @@ describe('Runbook definitions', () => {
     ).toEqual([]);
   });
 
-  /**
-   * Per-task gates can pass while the integration tip fails, as when a file fails at
-   * import. Thus the cumulative suite runs one time per wave in `AGENT_TEAMS_SAGA`,
-   * before the transition, and a failure stops the saga.
-   * It runs in the integration worktree. `repoRoot: 'auto'` cannot resolve that path
-   * from a task or an agent, so the step binds `<repoRoot>` for the orchestrator to fill.
-   */
+  /** Settle owns the cumulative check. The saga must submit the wave once and read the result. */
   it('DelegateRunbook_CumulativeIntegrationSuite_RunsOnceAtWaveBoundary', () => {
-    const waveActions = AGENT_TEAMS_SAGA.steps.map((s) => s.action);
-    const integrationIndices = waveActions
-      .map((action, index) => (action === 'check_integration_suite' ? index : -1))
-      .filter((index) => index >= 0);
-    expect(
-      integrationIndices,
-      'the cumulative suite runs exactly once per wave',
-    ).toHaveLength(1);
-
-    const [integrationIndex, ...extraIndices] = integrationIndices;
-    expect(extraIndices).toEqual([]);
-    expect(integrationIndex).toBeDefined();
-    if (integrationIndex === undefined) return;
-    const transitionIndex = waveActions.lastIndexOf('transition');
-    expect(integrationIndex).toBeLessThan(transitionIndex);
-
-    const integrationStep = AGENT_TEAMS_SAGA.steps[integrationIndex];
-    expect(integrationStep).toBeDefined();
-    if (integrationStep === undefined) return;
-    expect(integrationStep.tool).toBe('exarchos_orchestrate');
-    expect(integrationStep.onFail).toBe('stop');
-
-    const params = integrationStep.params as { repoRoot?: unknown } | undefined;
-    expect(params, 'check_integration_suite step must pre-fill params').toBeDefined();
-    expect(params?.repoRoot).toBe('<repoRoot>');
-    expect(
-      AGENT_TEAMS_SAGA.templateVars,
-      'the <repoRoot> placeholder must have a matching declared templateVar',
-    ).toContain('repoRoot');
+    const waveActions = AGENT_TEAMS_SAGA.steps.map((step) => step.action);
+    expect(waveActions.filter((action) => action === 'settle')).toHaveLength(1);
+    expect(waveActions).not.toContain('check_integration_suite');
+    expect(waveActions).not.toContain('transition');
+    expect(AGENT_TEAMS_SAGA.steps.at(-1)?.note).toContain('integration checks passed');
+    expect(AGENT_TEAMS_SAGA.templateVars).toEqual(expect.arrayContaining(['capsuleVersion', 'batchId', 'claims']));
   });
 });
 
