@@ -1117,19 +1117,6 @@ function selectEdgeRoute(
   };
 }
 
-/**
- * Evaluate ONLY the admission obligation for an edge (route legality ignored).
- * `none` obligations produce an unconditional `allow`.
- */
-export function evaluateEdgeAdmission(
-  edge: WorkflowEdgeIR,
-  state: Record<string, unknown>,
-  ctx: TranslationContext,
-): PolicyEvaluation {
-  const t = translateEdgeAdmission(edge, state, ctx);
-  return evaluateTranslation(t, ctx);
-}
-
 /** Fold one translated edge into a policy verdict, with its requirements, evidence, contradictions, and waivers. */
 function evaluateTranslation(
   t: EdgeAdmissionTranslation,

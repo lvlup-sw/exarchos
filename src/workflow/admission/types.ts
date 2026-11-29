@@ -63,7 +63,6 @@ export const PolicyIdSchema = StableIdValueSchema.brand<'AdmissionPolicyId'>();
 export type PolicyId = z.infer<typeof PolicyIdSchema>;
 
 export const OperationIdSchema = StableIdValueSchema.brand<'AdmissionOperationId'>();
-export type OperationId = z.infer<typeof OperationIdSchema>;
 
 export const InvocationIdSchema =
   StableIdValueSchema.brand<'AdmissionInvocationId'>();
@@ -396,7 +395,6 @@ export const RemediationActionV1Schema = z.discriminatedUnion('action', [
   RequestWaiverRemediationV1Schema,
   RetryTransitionRemediationV1Schema,
 ]);
-export type RemediationActionV1 = z.infer<typeof RemediationActionV1Schema>;
 
 export const UnsatisfiedRequirementReasonSchema = z.enum([
   'missing',

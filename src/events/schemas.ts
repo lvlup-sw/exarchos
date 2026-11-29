@@ -2981,16 +2981,6 @@ export type AdmissionEvidenceRecorded = z.infer<
 export type AdmissionContradictionRecorded = z.infer<
   typeof AdmissionContradictionRecordedData
 >;
-export type AdmissionShadowAttempt = z.infer<typeof AdmissionShadowAttemptData>;
-export type AdmissionDisagreementDisposition = z.infer<
-  typeof AdmissionDisagreementDispositionData
->;
-export type AdmissionRolloutDecision = z.infer<
-  typeof AdmissionRolloutDecisionData
->;
-export type AdmissionEnforcementEnabled = z.infer<
-  typeof AdmissionEnforcementEnabledData
->;
 
 /** One compiled leaf's outcome within an executed intent segment. */
 export const IntentExecutedLeafEntry = z

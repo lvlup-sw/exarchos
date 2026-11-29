@@ -10,14 +10,6 @@ import {
   type EvidenceSubjectV1,
 } from './types.js';
 
-/** Deterministic sha256 content digest of a UTF-8 string. */
-export function contentDigestOf(value: string): ContentDigestV1 {
-  return ContentDigestV1Schema.parse({
-    algorithm: 'sha256',
-    value: createHash('sha256').update(value, 'utf8').digest('hex'),
-  });
-}
-
 /**
  * The store slice a postcondition check needs: one stream, optionally narrowed
  * to an event type and the dispatch that wrote it. `EventStore.query` satisfies
