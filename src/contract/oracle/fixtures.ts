@@ -443,9 +443,18 @@ function bindingFor(
   return table.find((binding) => binding.tool === toolName);
 }
 
+/** Inputs for the live reads that need a subject. An unknown feature ID exercises the cold inspect. */
+const READ_PROBE_INPUTS: Readonly<Partial<Record<string, Readonly<Record<string, unknown>>>>> = {
+  'exarchos_event.describe': { eventTypes: ['workflow.started'] },
+  'exarchos_orchestrate.describe': { actions: ['prepare'] },
+  'exarchos_view.describe': { actions: ['inspect'] },
+  'exarchos_view.inspect': { featureId: 'oracle-cold-inspect' },
+  'exarchos_workflow.describe': { actions: ['feedback'] },
+};
+
 /**
  * Real-handler subjects over the live registry. The registry declaration decides admission.
- * The oracle probes an action only when it is `readOnly`, is not `openWorld`, has a binding, and accepts an empty input.
+ * The oracle probes an action only when it is `readOnly`, is not `openWorld`, has a binding, and accepts the probe input.
  * A handler that declines the probe goes into `notProbed`, because a refusal is not the behavior of the action.
  * The runtime-carrier mask applies only to the idempotency comparison. Schema validation sees the unmasked envelope.
  */
@@ -472,8 +481,9 @@ export async function realHandlerSubjects(
       notProbed.push({ actionId, reason: `no implementation binding for tool '${tool.name}'` });
       continue;
     }
-    if (!action.schema.safeParse({}).success) {
-      notProbed.push({ actionId, reason: 'declared input schema rejects the empty probe' });
+    const probeInput = READ_PROBE_INPUTS[actionId] ?? {};
+    if (!action.schema.safeParse(probeInput).success) {
+      notProbed.push({ actionId, reason: 'declared input schema rejects the probe' });
       continue;
     }
 
@@ -486,7 +496,7 @@ export async function realHandlerSubjects(
       makeContext,
     );
 
-    const served = await handler({}, {
+    const served = await handler(probeInput, {
       caller: { subjectId: 'oracle-admission', roles: [...declaration.requiredRoles] },
       effects: createEffectRecorder(),
     });
@@ -499,7 +509,7 @@ export async function realHandlerSubjects(
     subjects.push({
       declaration,
       handler,
-      probeInput: {},
+      probeInput,
       volatileCarriers: RUNTIME_CARRIERS,
     });
   }
