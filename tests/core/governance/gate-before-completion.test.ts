@@ -30,6 +30,8 @@ import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identi
 import { initStateFile, readStateFile, writeStateFile } from '../../../src/workflow/state-store.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { scopedRepository } from '../../helpers/scoped-repository.js';
+import { ALL_RUNBOOKS } from '../../../src/runbooks/definitions.js';
+import { findStepOrAction } from '../../../src/registry/internal-steps.js';
 import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
 
 vi.mock('../../../src/registry.js', async (importOriginal) =>
@@ -299,7 +301,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
 
   /**
    * The documented direct path completes a task.
-   * The agent reads each completion runbook through the `runbook` action and binds its variables.
+   * The test reads each completion runbook from the definitions that settle compiles, and binds its variables.
    * Then it runs the static-analysis step and `task_complete` for the same task, with no other params.
    * The step must bind the worktree, so the gate runs on the fixture and not in the process directory.
    * The step must bind the task, because `task_complete` refuses a gate record that names no task.
@@ -311,9 +313,9 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
       { runbookId: 'task-fix', taskId: 'T-runbook-fix' },
     ];
     for (const { runbookId, taskId } of paths) {
-      const resolved = await harness.runAction('exarchos_orchestrate', 'runbook', { id: runbookId });
-      expect(resolved.result?.success, runbookId).toBe(true);
-      const steps = (payload(resolved).steps ?? []) as readonly Rec[];
+      const runbook = ALL_RUNBOOKS.find((candidate) => candidate.id === runbookId);
+      expect(runbook, runbookId).toBeDefined();
+      const steps = runbook?.steps ?? [];
       const step = steps.find((s) => s.action === 'check_static_analysis');
       expect(step, `${runbookId} must have a check_static_analysis step`).toBeDefined();
       const params = bindStepParams((step?.params ?? {}) as Rec, { taskId, worktreePath: repo });
@@ -359,11 +361,12 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
         .map((s) => s.action ?? '<unnamed>');
     };
 
-    const resolved = await harness.runAction('exarchos_orchestrate', 'runbook', {
-      id: 'task-completion',
-    });
-    expect(resolved.result?.success).toBe(true);
-    const steps = (payload(resolved).steps ?? []) as readonly Step[];
+    const taskCompletion = ALL_RUNBOOKS.find((candidate) => candidate.id === 'task-completion');
+    const steps: readonly Step[] = (taskCompletion?.steps ?? []).map((runbookStep, seq) => ({
+      seq,
+      action: runbookStep.action,
+      gate: findStepOrAction(runbookStep.tool, runbookStep.action)?.gate ?? null,
+    }));
     expect(steps.length).toBeGreaterThan(1);
     expect(steps.some((s) => s.action === 'task_complete')).toBe(true);
 

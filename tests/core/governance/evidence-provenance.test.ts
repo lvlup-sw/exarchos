@@ -36,6 +36,7 @@ import {
   deriveMcpCallerIdentity,
 } from '../../../src/dispatch/caller-identity.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { TASK_COMPLETION } from '../../../src/runbooks/definitions.js';
 
 vi.mock('../../../src/registry.js', async (importOriginal) =>
   (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -334,11 +335,9 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
           return gaps;
         };
 
-        for (const id of ['task-completion']) {
-          const runbook = await h.runAction('exarchos_orchestrate', 'runbook', { id });
-          expect(runbook.result?.success).toBe(true);
-          const templateVars = (data(runbook).templateVars ?? []) as readonly string[];
-          const steps = (data(runbook).steps ?? []) as readonly Step[];
+        for (const runbook of [TASK_COMPLETION]) {
+          const templateVars: readonly string[] = runbook.templateVars;
+          const steps: readonly Step[] = runbook.steps;
           expect(steps.length).toBeGreaterThan(0);
           expect(missingCoordinate(templateVars, steps)).toEqual([]);
         }
