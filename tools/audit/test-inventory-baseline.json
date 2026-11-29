@@ -64695,7 +64695,7 @@
         },
         {
           "suite": "prepare compiles a user definition of the checkout",
-          "name": "PrepareUser_AConfigWorkflowsType_NamesTheRetirement",
+          "name": "PrepareUser_ATypeOnlyInRetiredConfig_IsUnregistered",
           "dynamic": false
         },
         {
@@ -64735,7 +64735,7 @@
         },
         {
           "suite": "prepare compiles a user definition of the checkout",
-          "name": "PrepareUser_AConfigTypeWithAFile_IsRefusedAsAConfigWorkflow",
+          "name": "PrepareUser_AFileDefinesTheTypeEvenWithRetiredConfig",
           "dynamic": false
         },
         {

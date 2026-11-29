@@ -3,7 +3,7 @@
  *
  * Each case seeds a stream of the fixture type `release-check` against a real event store, because no product call starts a user stream yet.
  * The checkout is a temp directory with real definition files. A counting seam answers the three git reads of the scope.
- * A type of the `workflows:` key of the server config refuses before git runs and before the registry reads a file.
+ * The server config cannot register a workflow type. The checkout definition supplies the type.
  * The expected steps, findings and paths are written by hand from the fixture and from the files that each case writes.
  *
  * @oracle-sources: ../../../../src/verbs/prepare/handler.ts, ../../../helpers/definitions/user-definition.ts
@@ -329,17 +329,16 @@ describe('prepare compiles a user definition of the checkout', () => {
     expect(refusal.message).toContain(path.join(checkout, '.exarchos', 'workflows'));
   });
 
-  it('PrepareUser_AConfigWorkflowsType_NamesTheRetirement', async () => {
+  it('PrepareUser_ATypeOnlyInRetiredConfig_IsUnregistered', async () => {
     await seed(BATCH_STEP, 'legacy-check');
     const counting = countingGit();
 
     const refusal = refusalOf(await prepare({ git: counting.git, config: configDeclaring('legacy-check') }));
 
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
-    expect(refusal.message).toContain('(finding: config-workflow)');
-    expect(refusal.message).toContain('workflows:');
-    expect(refusal.message).toContain('v3.0');
-    expect(refusal.message).toContain('.exarchos/workflows/');
+    expect(refusal.message).toContain('(finding: no-definition)');
+    expect(refusal.message).toContain('legacy-check');
+    expect(refusal.message).toContain(path.join(checkout, '.exarchos', 'workflows'));
     expect(counting.calls).toStrictEqual([]);
   });
 
@@ -429,20 +428,19 @@ describe('prepare compiles a user definition of the checkout', () => {
     expect(refusal.message).toContain('(finding: definition-invalid)');
   });
 
-  it('PrepareUser_AConfigTypeWithAFile_IsRefusedAsAConfigWorkflow', async () => {
+  it('PrepareUser_AFileDefinesTheTypeEvenWithRetiredConfig', async () => {
     await writeDefinition(FIXTURE_FILE, releaseCheckDefinition());
     await seed(BATCH_STEP);
     const rowsBefore = await rowCount();
     const counting = countingGit();
 
-    const refusal = refusalOf(await prepare({ git: counting.git, config: configDeclaring(USER_TYPE) }));
+    const receipt = receiptOf(await prepare({ git: counting.git, config: configDeclaring(USER_TYPE) }));
 
-    expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
-    expect(refusal.message).toContain('(finding: config-workflow)');
-    expect(refusal.message).toContain('.exarchos/workflows/');
-    expect(counting.calls).toStrictEqual([]);
-    expect(await rowCount()).toBe(rowsBefore);
-    expect(await bundleBlobCount()).toBe(0);
+    expect(taskStepsOf(receipt)).toStrictEqual([BATCH_STEP, BATCH_STEP]);
+    expect(counting.calls.filter((call) => call === 'observe')).toHaveLength(1);
+    expect(await rowCount()).toBeGreaterThan(rowsBefore);
+    expect(await bundleBlobCount()).toBeGreaterThan(0);
+    expect((await preparedRows()).map((row) => row.workflowType)).toStrictEqual([USER_TYPE]);
   });
 
   it('PrepareUser_AConfigOfAnotherType_MovesNoCapsuleByte', async () => {
