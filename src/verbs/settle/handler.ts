@@ -1407,12 +1407,14 @@ function changedConfig(call: SettlementCall, reading: Extract<CheckoutReading, {
 }
 
 /**
- * Reads the pinned checkout once for each call, and keeps the reading on the call. The digest of the config files decides.
+ * Caches the checkout read for task segments. Critic verification refreshes it after the integration suite.
  * A digest that matches gives the context of the segments, with the config of the checkout in place of the config of the server.
  * That context also holds the pinned profile. The profile stays out of the segment arguments, so the request digest of a segment does not cover it.
  */
-async function readCheckout(call: SettlementCall, scope: CapsuleScope, profile: VerificationProfile): Promise<CheckoutReading> {
-  if (call.checkout !== undefined) return call.checkout;
+async function readCheckout(
+  call: SettlementCall, scope: CapsuleScope, profile: VerificationProfile, refresh = false,
+): Promise<CheckoutReading> {
+  if (!refresh && call.checkout !== undefined) return call.checkout;
   const digest = await configDigestAt(scope.checkout);
   const reading: CheckoutReading =
     digest === scope.configDigest
@@ -1765,10 +1767,10 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
       const critic = call.inputs.critic;
       const stage = critic === undefined ? undefined : criticStageOf(capsule, critic.stageId);
       if (critic !== undefined && stage !== undefined && critic.reviewedTip === final.tip && critic.blockedReason === undefined) {
-        const reading = await readCheckout(call, scope, verificationProfile);
-        if (reading.kind === 'changed') return { kind: 'refused', result: changedConfig(call, reading) };
         const base = Object.values(capsule.settlementContract.taskVerification ?? {})[0]?.baseCommit;
         const diff = base === undefined ? undefined : await observeIntegrationDiff(gitPath, scope, ref, base, final.tip);
+        const reading = await readCheckout(call, scope, verificationProfile, true);
+        if (reading.kind === 'changed') return { kind: 'refused', result: changedConfig(call, reading) };
         call.inputs = { ...call.inputs, criticSegment: runCriticSegment({ claim: critic, tip: final.tip, diff, checkout: scope.checkout,
           workflowType: call.workflowType, phase: stage.stepId, invariantIds: stage.reviewContext.invariantIds }) };
       }

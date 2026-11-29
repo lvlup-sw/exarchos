@@ -109,14 +109,17 @@ export interface LocatedStage {
 
 /**
  * The target of the one plain exit edge of a step, or undefined when the step has no such edge or more than one.
- * A plain exit edge has an obligation, no route, no fix-cycle flag and no revision flag.
+ * A plain exit edge has an obligation, an unconditional route, and no fix-cycle or revision flag.
  */
 function plainExitTarget(definition: ExarchosDefinition, stepId: string): string | undefined {
   const { edges } = definition.exarchos;
   const targets = definition.transitions.filter((transition) => {
     if (transition.fromStepId !== stepId || !Object.hasOwn(edges, transition.transitionId)) return false;
     const edge = edges[transition.transitionId];
-    return edge !== undefined && edge.route === undefined && edge.isFixCycle !== true && edge.isRevision !== true
+    if (edge === undefined) return false;
+    const route = edge.route;
+    const unconditional = route === undefined || (route.kind === 'all' && route.operands.length === 0);
+    return unconditional && edge.isFixCycle !== true && edge.isRevision !== true
       && edge.obligation.kind !== 'none';
   });
   return targets.length === 1 ? targets[0]?.toStepId : undefined;

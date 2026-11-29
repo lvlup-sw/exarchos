@@ -489,7 +489,8 @@ function compileStateOf(rows: readonly WorkflowEvent[]) {
 /**
  * The compiler of a typed compilation. A fresh typed workflow gets compiler 9.
  * A workflow whose latest typed capsule is of compiler 8 or compiler 8-vcs keeps that compiler.
- * Thus its prepares replay with their original results.
+ * Its prepares replay with their original results. These compilers do not produce a staged synthesis verdict.
+ * On a checkout that still has the cleanup route, completion through cleanup needs verified merge evidence.
  */
 function typedCompilerOf(authority: PreparedAuthoritySelection | undefined): string {
   if (authority?.kind !== 'typed') return CRITIC_BOUNDARY_COMPILER_VERSION;

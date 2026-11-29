@@ -543,6 +543,14 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     };
   }
   const stages = policy.stages ? capsuleStagesOf(firstStep, input.stages, invariantIds) : undefined;
+  const stageIds = new Set(stages?.map((stage) => stage.stageId));
+  const collision = batch.tasks.find((task) => stageIds.has(task.taskId));
+  if (collision !== undefined) {
+    return { ok: false, refusal: {
+      code: 'CAPSULE_UNSOUND',
+      message: `Task id '${collision.taskId}' matches a workflow stage id. Rename the task in the design and approve the updated file.`,
+    } };
+  }
   const terminalSteps = new Set(lowered.definition.steps.filter((step) => step.isTerminal).map((step) => step.stepId));
   const batchSteps = new Set([...batch.tasks.map((task) => task.stepId), ...(stages ?? []).map((stage) => stage.stepId)]);
   const downstream = [

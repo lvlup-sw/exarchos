@@ -351,9 +351,21 @@ describe('the step locator', () => {
 
   /** The fixture batch `build` exits to the review step `verify`, and `verify` exits to a final step, so it has no boundary stage. */
   it('StepLocator_TheUserFixture_HasACriticOnly', () => {
-    expect(locateStages(checked(releaseCheckDefinition()), 'build')).toStrictEqual([
+    const definition = checked(releaseCheckDefinition());
+    const edge = definition.exarchos.edges['build->verify'];
+    if (edge === undefined) throw new Error('The fixture needs its build exit.');
+    const stages = [
       { kind: 'task-batch', stepId: 'build' },
       { kind: 'critic', stepId: 'verify' },
-    ]);
+    ];
+    expect(locateStages(definition, 'build')).toStrictEqual(stages);
+    const withRoute: ExarchosDefinition = {
+      ...definition,
+      exarchos: { ...definition.exarchos, edges: {
+        ...definition.exarchos.edges,
+        'build->verify': { ...edge, route: { kind: 'all', operands: [] } },
+      } },
+    };
+    expect(locateStages(withRoute, 'build')).toStrictEqual(stages);
   });
 });

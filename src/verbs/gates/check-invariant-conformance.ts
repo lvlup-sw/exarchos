@@ -327,7 +327,7 @@ export interface DiffConformance {
  *
  * A config that does not load and a catalog source that does not resolve each give a HIGH finding.
  * A pinned id that the effective catalog does not hold also gives a HIGH finding.
- * An advisory review enforcement gives APPROVED and keeps the real counts.
+ * Advisory enforcement keeps the findings. A missing pinned invariant or unavailable catalog still blocks.
  */
 export function conformanceOfDiff(input: {
   readonly repoRoot: string;
@@ -358,6 +358,7 @@ export function conformanceOfDiff(input: {
     findings.push({ source: `invariant:${id}`, severity: 'HIGH', dimension: id,
       message: `The capsule pins invariant '${id}', and the effective catalog of the checkout does not hold it, so the critic cannot check it.` });
   }
+  const unavailable = findings.some((finding) => finding.severity === 'HIGH');
   findings.push(...evaluateCheckEntries(applicable, input.diff, input.workflowType, input.phase));
   const counts = {
     high: findings.filter((finding) => finding.severity === 'HIGH').length,
@@ -365,7 +366,7 @@ export function conformanceOfDiff(input: {
     low: findings.filter((finding) => finding.severity === 'LOW').length,
   };
   const advisory = config?.invariants?.enforcement?.review === 'advisory';
-  return { verdict: computeVerdict(advisory ? { high: 0, medium: 0, low: 0 } : counts), ...counts, findings };
+  return { verdict: computeVerdict(advisory && !unavailable ? { high: 0, medium: 0, low: 0 } : counts), ...counts, findings };
 }
 
 /**

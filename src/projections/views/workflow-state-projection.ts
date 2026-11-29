@@ -292,7 +292,7 @@ function keepSettledBoundary(before: WorkflowStateView, after: WorkflowStateView
   const prior: unknown = before.synthesis;
   const reached = isPlainObject(prior) && prior.boundaryReached === true;
   const raw: unknown = after.synthesis;
-  if (!isPlainObject(raw)) return after;
+  if (!isPlainObject(raw)) return { ...after, synthesis: before.synthesis };
   if (reached === (raw.boundaryReached === true) && (reached || !Object.hasOwn(raw, 'boundaryReached'))) return after;
   const { boundaryReached: _patched, ...rest } = after.synthesis;
   return { ...after, synthesis: { ...rest, ...(reached ? { boundaryReached: true as const } : {}) } };
@@ -300,15 +300,13 @@ function keepSettledBoundary(before: WorkflowStateView, after: WorkflowStateView
 
 /**
  * Folds the critic and boundary fields of one settlement record. The critic sets `reviews.<stepId>` to passed on APPROVED and to failed otherwise.
- * Each review dimension that the critic claim names gets its own entry, so the required review dimensions of the guard config resolve.
- * The boundary sets `synthesis.boundaryReached`. A record with a critic field and no boundary field removes the fact, because a later critic judged another tip.
- * A record with neither field returns the same view.
+ * Each new critic record replaces the review entries that settle owns. Other review entries stay.
+ * Each settlement replaces the boundary fact with the result for that batch.
  */
 function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStateView {
   if (!isPlainObject(data)) return view;
   const critic = isPlainObject(data.critic) ? data.critic : undefined;
   const boundary = isPlainObject(data.boundary) ? data.boundary : undefined;
-  if (critic === undefined && boundary === undefined) return view;
   let next = view;
   if (critic !== undefined && typeof critic.stepId === 'string' && typeof critic.verdict === 'string') {
     const status = critic.verdict === 'APPROVED' ? 'passed' : 'failed';
@@ -318,7 +316,10 @@ function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStat
       if (typeof passed === 'boolean' && name !== critic.stepId) entries[name] = { status: passed ? 'passed' : 'failed', source: 'settle' };
     }
     entries[critic.stepId] = { status, verdict: critic.verdict, ...(typeof critic.tip === 'string' ? { tip: critic.tip } : {}), source: 'settle' };
-    next = { ...next, reviews: { ...next.reviews, ...entries } };
+    const otherReviews = Object.fromEntries(
+      Object.entries(next.reviews).filter(([, entry]) => !isPlainObject(entry) || entry.source !== 'settle'),
+    );
+    next = { ...next, reviews: { ...otherReviews, ...entries } };
   }
   if (boundary !== undefined) {
     next = { ...next, synthesis: { ...next.synthesis, boundaryReached: true } };
