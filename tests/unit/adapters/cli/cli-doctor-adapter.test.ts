@@ -1,3 +1,4 @@
+// @oracle-sources: ../../../../src/adapters/cli/cli.ts, the fixture installation on disk and expected command results from this test
 // End-to-end tests of the `exarchos doctor` CLI adapter: Commander routing, the exit code, the
 // `--json` envelope, and the shebang of the entry module.
 //

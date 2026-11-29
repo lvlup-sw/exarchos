@@ -1,3 +1,4 @@
+// @oracle-sources: ../../../src/utils/json-schema.ts, the pinned schema dialect URIs and seeded Zod inputs in this test
 /**
  * The suite checks the schema emission paths that call `zodToJsonSchema()`
  * from `src/utils/json-schema.ts`. A call site with no `target` emits the 2020-12 `$schema` URI.

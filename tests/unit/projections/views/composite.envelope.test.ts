@@ -1,3 +1,4 @@
+// @oracle-sources: ../../../../src/projections/views/composite.ts, seeded workflow streams and expected error envelopes in this test
 /**
  * Envelope conformance for the `exarchos_view` tool. For each tested action,
  * `handleView` must return the envelope: `success`, `data`,

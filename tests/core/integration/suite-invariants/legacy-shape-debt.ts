@@ -85,7 +85,6 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tools/conformance/src/ctk/custom-workflow-reference.test.ts',
   'tools/conformance/src/ctk/replay.test.ts',
   'tests/unit/dispatch/caller-identity.test.ts',
-  'tests/unit/envelope-wrap.test.ts',
   'tools/evals/evals/auto-triage.test.ts',
   'tools/evals/evals/benchmarks/exp1-binary-driver.test.ts',
   'tools/evals/evals/dataset-loader.test.ts',
