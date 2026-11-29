@@ -1259,7 +1259,7 @@ describe('prepare — the compilation endpoint', () => {
       await seedDelegatingFeature(PLAN, STREAM, null);
       const result = await prepare({ featureId: STREAM });
       await expectRefused(result, 'BASE_UNRESOLVED');
-      if (!result.success) expect(result.error.message).toContain('"synthesis.integrationBranch"');
+      if (!result.success) expect(result.error.message).toContain('set intent.baseRef');
       expect((await store.query(STREAM)).filter((e) => e.type === 'task.assigned')).toEqual([]);
     });
 

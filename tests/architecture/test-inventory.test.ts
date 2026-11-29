@@ -137,6 +137,10 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
  * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
+  { path: 'tests/unit/ndjson/heartbeat.test.ts', subject: 'src/ndjson/heartbeat.ts' },
+  { path: 'tests/unit/workflow/circuit-breaker.test.ts', subject: 'src/workflow/circuit-breaker.ts' },
+  { path: 'tests/unit/workflow/phase-skip.test.ts', subject: 'src/workflow/phase-skip.ts' },
+  { path: 'tests/unit/workflow/phase-skip-integration.test.ts', subject: 'src/workflow/phase-skip.ts' },
   { path: 'tests/scripts/audit/check-no-duplicate-suites.test.ts', subject: 'tools/audit/check-no-duplicate-suites.mjs' },
   { path: 'tests/scripts/audit/consolidate-suite.test.ts', subject: 'tools/audit/consolidate-suite.mjs' },
   { path: 'tests/scripts/audit/manifest-gate-ci.test.ts', subject: 'tools/audit/manifest-gate-ci.mjs' },

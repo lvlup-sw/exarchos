@@ -738,9 +738,8 @@ function completionResult(
         message:
           `task ${taskId} is recorded complete (task.completed at sequence ${event.sequence}), but ` +
           'the state document the transition guards read could not be updated after ' +
-          `${sync.attempts} attempt(s): ${sync.error}. Run \`exarchos_workflow reconcile\`, then retry ` +
-          'task_complete. The fact is not recorded twice. If the refusal comes back, stop and report it ' +
-          'to a person.',
+          `${sync.attempts} attempt(s): ${sync.error}. Ask a maintainer to repair the legacy state document. ` +
+          'After repair, retry the batch with exarchos settle to reuse the recorded task completion.',
       },
     };
   }

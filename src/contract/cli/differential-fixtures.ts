@@ -4,7 +4,7 @@
 // The real-handler proof is `Cli_GeneratedClient_AgreesWithMcpViaRealHandler` in `tests/unit/adapters/cli/cli.test.ts`.
 //
 // Each case has a valid CLI argv, so the mocked dispatch receives the call.
-// The exit-code mapping does not depend on the action, so error cases use `wf status`.
+// The exit-code mapping does not depend on the action, so the cases use `event describe`.
 // This is test-only data in the `test-fixtures` module-intent class.
 
 import type { ToolResult } from '../../format.js';
@@ -27,7 +27,7 @@ export interface DifferentialCase {
   readonly expectedExit: number;
 }
 
-const VEHICLE_STATUS_ARGV = ['wf', 'status', '--feature-id', 'diff-demo'] as const;
+const DESCRIBE_ARGV = ['event', 'describe', '--actions', 'describe'] as const;
 
 /**
  * The differential cases: the success path, each failure family, and the two bounded-wait codes.
@@ -35,71 +35,71 @@ const VEHICLE_STATUS_ARGV = ['wf', 'status', '--feature-id', 'diff-demo'] as con
  */
 export const DIFFERENTIAL_CASES: readonly DifferentialCase[] = Object.freeze([
   {
-    name: 'success · wf init',
+    name: 'success · event describe',
     family: 'success',
-    argv: ['wf', 'init', '--feature-id', 'diff-demo', '--workflow-type', 'feature'],
+    argv: [...DESCRIBE_ARGV],
     result: {
       success: true,
-      data: { featureId: 'diff-demo', workflowType: 'feature', phase: 'init' },
+      data: { actions: { describe: { name: 'describe' } } },
     },
     expectedExit: CONTRACT_EXIT_CODES.SUCCESS,
   },
   {
     name: 'protocol · INVALID_INPUT',
     family: 'protocol',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: { success: false, error: { code: 'INVALID_INPUT', message: 'bad field' } },
     expectedExit: CONTRACT_EXIT_CODES.INVALID_INPUT,
   },
   {
     name: 'authorization · CAPABILITY_DENIED',
     family: 'authorization',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: {
       success: false,
-      error: { code: 'CAPABILITY_DENIED', message: 'readonly caller', tool: 'exarchos_workflow', action: 'get' },
+      error: { code: 'CAPABILITY_DENIED', message: 'readonly caller', tool: 'exarchos_event', action: 'describe' },
     },
     expectedExit: CONTRACT_EXIT_CODES.HANDLER_ERROR,
   },
   {
     name: 'task · TASK_NOT_FOUND',
     family: 'task',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: { success: false, error: { code: 'TASK_NOT_FOUND', message: 'no such workflow' } },
     expectedExit: CONTRACT_EXIT_CODES.HANDLER_ERROR,
   },
   {
     name: 'task · WAIT_TIMEOUT',
     family: 'task',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: { success: false, error: { code: 'WAIT_TIMEOUT', message: 'predicate never held' } },
     expectedExit: CONTRACT_EXIT_CODES.WAIT_TIMEOUT,
   },
   {
     name: 'task · WAIT_FAILED',
     family: 'task',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: { success: false, error: { code: 'WAIT_FAILED', message: 'terminal cannot satisfy predicate' } },
     expectedExit: CONTRACT_EXIT_CODES.WAIT_FAILED,
   },
   {
     name: 'handler · HANDLER_ERROR',
     family: 'handler',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: { success: false, error: { code: 'HANDLER_ERROR', message: 'handler blew up' } },
     expectedExit: CONTRACT_EXIT_CODES.HANDLER_ERROR,
   },
   {
     name: 'output · OUTPUT_CONTRACT_VIOLATION',
     family: 'output',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: { success: false, error: { code: 'OUTPUT_CONTRACT_VIOLATION', message: 'shape drift' } },
     expectedExit: CONTRACT_EXIT_CODES.HANDLER_ERROR,
   },
   {
     name: 'presenter · PRESENTER_ERROR',
     family: 'presenter',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: { success: false, error: { code: 'PRESENTER_ERROR', message: 'render failed' } },
     expectedExit: CONTRACT_EXIT_CODES.UNCAUGHT_EXCEPTION,
   },
@@ -110,7 +110,7 @@ export const DIFFERENTIAL_CASES: readonly DifferentialCase[] = Object.freeze([
   {
     name: 'handler · failure envelope carrying no error',
     family: 'handler',
-    argv: [...VEHICLE_STATUS_ARGV],
+    argv: [...DESCRIBE_ARGV],
     result: { success: false },
     expectedExit: CONTRACT_EXIT_CODES.HANDLER_ERROR,
   },

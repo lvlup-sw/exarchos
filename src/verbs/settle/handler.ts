@@ -586,8 +586,8 @@ function missingTaskWarnings(sync: Exclude<TaskStatusSyncOutcome, { kind: 'faile
  * stored document fails each retry, so the last step ends the loop.
  */
 const DOCUMENT_REPAIR_STEPS =
-  'Run `exarchos_workflow reconcile`, then settle the same batch again. If the refusal comes back, ' +
-  'stop and report it to a person.';
+  'Ask a maintainer to repair access to the legacy state document or restore it from a valid backup. ' +
+  'After repair, retry the same batch with exarchos settle.';
 
 /**
  * The refusal when the state document cannot follow the facts. The facts stand. A recorded verdict

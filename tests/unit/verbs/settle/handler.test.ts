@@ -1467,7 +1467,7 @@ describe('settle — the verification a settled batch runs', () => {
     expect(refused.success).toBe(false);
     expect(refused.error?.code).toBe('STATE_SYNC_FAILED');
     expect(refused.error?.message).toContain('`error.settlementReceipt`');
-    expect(refused.error?.message).toContain('exarchos_workflow reconcile');
+    expect(refused.error?.message).toContain('retry the same batch with exarchos settle');
     expect(refused.error?.settlementReceipt).toStrictEqual(first);
     expect(refused).not.toHaveProperty('data');
     expect(await store.query(STREAM)).toHaveLength(tail);
@@ -1522,8 +1522,8 @@ describe('settle — the verification a settled batch runs', () => {
     expect(halted.success).toBe(false);
     expect(halted.error?.code).toBe('STATE_SYNC_FAILED');
     expect(halted.error?.message).toContain('"task-verify"');
-    expect(halted.error?.message).toContain('exarchos_workflow reconcile');
-    expect(halted.error?.message).toContain('stop and report it to a person');
+    expect(halted.error?.message).toContain('retry the same batch with exarchos settle');
+    expect(halted.error?.message).toContain('Ask a maintainer');
     expect(halted).not.toHaveProperty('data');
     const segments = (await rowsOf(INTENT_EXECUTED_EVENT)).map((row) => OrchestrateIntentExecutedData.parse(row.data));
     expect(segments.map((segment) => [segment.outcome, segment.failedLeaf])).toEqual([['failed', 'task_complete']]);
