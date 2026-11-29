@@ -1,3 +1,4 @@
+// @oracle-sources: ../../../../src/workflow/decide/emit.ts, ../__fixtures__/transition-admission-corpus.ts
 import { describe, expect, it } from 'vitest';
 import { builtInDefinition, type BuiltInWorkflowType } from '../../../../src/workflow/definitions/built-in.js';
 import { compileDecideDefinition } from '../../../../src/workflow/decide/edges.js';

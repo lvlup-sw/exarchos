@@ -76,7 +76,6 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/contract/reachability/graph.test.ts',
   'tests/unit/contract/reachability/kill-fixtures.test.ts',
   'tests/unit/contract/reachability/providers.test.ts',
-  'tests/unit/dispatch/core/context.test.ts',
   'tests/unit/dispatch/core/dispatch-context.acceptance.test.ts',
   'tests/unit/dispatch/core/economy-enforcement.test.ts',
   'tests/unit/dispatch/core/onboarding/reconcile.characterization.test.ts',

@@ -1,3 +1,4 @@
+// @oracle-sources: ../../../../src/workflow/definitions/phase-events.ts, hand-authored event payloads and expected state in this test
 // Tests for the phase event contract.
 // They cover its load-time refusals on seeded rows, its derivations, and the fold of each expected event through the projections.
 

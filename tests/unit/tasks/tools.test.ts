@@ -1,3 +1,4 @@
+// @oracle-sources: ../../../src/verbs/tasks/tools.ts, seeded event store history and gate records in this test
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';

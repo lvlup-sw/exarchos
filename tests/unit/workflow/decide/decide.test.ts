@@ -3,7 +3,7 @@
  * The corpus supplies recorded cases. Authored definitions supply the settlement edges.
  * The decide differs from it only on the six known legacy defects, and only toward deny.
  *
- * @oracle-sources: ../__fixtures__/transition-admission-corpus.ts
+ * @oracle-sources: ../__fixtures__/transition-admission-corpus.ts, ../../../../src/workflow/decide/decide.ts
  */
 import { describe, expect, it } from 'vitest';
 
