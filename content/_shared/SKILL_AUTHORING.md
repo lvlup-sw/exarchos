@@ -33,6 +33,8 @@ aggregated error if any runtime lacks any required token.
 | `SUBAGENT_COMPLETION_HOOK`  | `TeammateIdle hook`                 | `subagent completion signal (poll-based)` | `subagent completion signal (poll-based)` | `subagent completion signal (poll-based)` |
 | `SUBAGENT_RESULT_API`       | `TaskOutput({ task_id, block: true })` | `wait_agent({ task_id })`         | `[poll subagent result]`            | `` `task` output (inline) `` |
 
+`EXARCHOS_CLI` is the command of the exarchos binary. Every runtime map and the standard render declare the same value, `exarchos`. It is not in `RuntimeTokenKey`, so a procedural skill can use it. Write every Exarchos call as `{{EXARCHOS_CLI}} prepare` or `{{EXARCHOS_CLI}} settle` (or `capsule`, `describe`, `export`, `doctor`, `onboard`, `feedback`).
+
 Reference a token in source via `{{TOKEN_NAME}}`. Renderer details:
 - Multi-line values preserve the column of the opening `{{` on every
   subsequent line so visual indentation survives substitution.

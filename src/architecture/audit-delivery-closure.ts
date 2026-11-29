@@ -1,21 +1,22 @@
 /**
  * Audit-delivery closure audit. For each obligation in `audit-delivery-closure.data.ts`, it asks one question.
- * Does the payload field reach a reader that is told to act on it?
+ * Does the delivered field reach a reader that is told to act on it?
  * The presence of the field on the returned object proves nothing, because the field can exist while nothing reads it.
  * The audit checks two facts instead, and fails if either one is missing:
  *
- *   1. Contract: the registered `outputSchema` of the producing action declares the field and its enumerator
- *      as required, typed properties of the success-branch `data`. The audit reads the live Zod object.
+ *   1. Contract: the producer declares the field and its enumerator as required, typed properties.
+ *      The producer is the `outputSchema` of an action or one stage kind of the capsule schema.
+ *      A claim re-entry seam must also be a property of the parameter in the input schema of the consuming action.
  *   2. Instruction: one section of a declared reader document holds every required token.
- *      The tokens are the producing action, the field, the enumerator, and the re-entry action and parameter.
  *
- * The audit cannot prove that a reader obeyed the instruction. All policy is in the data file.
+ * The audit reads the live Zod objects. It cannot prove that a reader obeyed the instruction. All policy is in the data file.
  */
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { TOOL_REGISTRY } from '../registry.js';
+import { CapsuleStageSchema } from '../contract/capsule/exarchos-capsule.js';
 import { extractEnvelopeDataSchema } from '../verbs/worktree/schemas.js';
 import {
   AUDIT_DELIVERY_OBLIGATIONS,
@@ -27,6 +28,8 @@ import {
 export interface ClosureAction {
   readonly name: string;
   readonly outputSchema: z.ZodType;
+  /** The input schema. Only a claim re-entry seam reads it. */
+  readonly schema?: z.ZodType;
 }
 
 /** Minimal shape of a composite tool this audit needs. */
@@ -47,6 +50,8 @@ export type ReadReaderFn = (repoRelativePath: string) => string | undefined;
  *  - `DECLARATION_NOT_FOUND`: no registered action matches the `declarationId`.
  *  - `UNREADABLE_CONTRACT`, `VACUOUS_CONTRACT`: no success-branch `data`, or a `data` that accepts every value.
  *  - `FIELD_NOT_IN_CONTRACT`, `FIELD_OPTIONAL_IN_CONTRACT`: `data` does not declare the property, or declares it optional.
+ *  - `STAGE_NOT_FOUND`: the capsule stage schema has no stage of the declared kind.
+ *  - `REENTRY_NOT_FOUND`, `CLAIM_FIELD_NOT_IN_CONTRACT`: no consuming action, or its parameter does not declare the claim field.
  *  - `READER_MISSING`, `READER_EMPTY`: a declared reader document does not exist, or is empty.
  *  - `FIELD_NOT_MENTIONED`: the reader does not name the field.
  *  - `DIRECTIVE_NOT_COLOCATED`: the reader names the field, but no single section holds every token.
@@ -59,6 +64,9 @@ export type ClosureFindingCode =
   | 'VACUOUS_CONTRACT'
   | 'FIELD_NOT_IN_CONTRACT'
   | 'FIELD_OPTIONAL_IN_CONTRACT'
+  | 'STAGE_NOT_FOUND'
+  | 'REENTRY_NOT_FOUND'
+  | 'CLAIM_FIELD_NOT_IN_CONTRACT'
   | 'READER_MISSING'
   | 'READER_EMPTY'
   | 'FIELD_NOT_MENTIONED'
@@ -156,10 +164,169 @@ export function inspectContractField(
   return seen;
 }
 
+/**
+ * Inspects one stage kind of a capsule stage schema for a property path. The first segment is a property of the stage.
+ * Each later segment is a property of the object that the segment before it names. Every segment must be required.
+ * It gives `undefined` when the schema has no stage of that kind, so the caller reports a missing stage, not a missing field.
+ */
+export function inspectCapsuleStageField(
+  stageSchema: z.ZodType,
+  stageKind: string,
+  path: readonly string[],
+): ContractFieldState | undefined {
+  const stages = stageSchema instanceof z.ZodUnion ? stageSchema.options : [stageSchema];
+  const stage = stages.find(
+    (candidate): candidate is z.ZodObject =>
+      candidate instanceof z.ZodObject && isLiteralOf(candidate.shape['kind'], stageKind),
+  );
+  if (stage === undefined) return undefined;
+  let current: z.ZodType = stage;
+  for (const segment of path) {
+    if (!(current instanceof z.ZodObject)) return 'absent';
+    const shape: Record<string, unknown> = current.shape;
+    const next = shape[segment];
+    if (!(next instanceof z.ZodType)) return 'absent';
+    if (next instanceof z.ZodOptional) return 'optional';
+    current = next;
+  }
+  if (current instanceof z.ZodUnknown || current instanceof z.ZodAny) return 'vacuous';
+  return 'required';
+}
+
+/**
+ * True when the input schema of an action declares `claimField` on the object of `parameter`.
+ * The parameter and the claim field can be optional, because a claim is optional input. The property must exist.
+ */
+export function declaresClaimField(
+  inputSchema: z.ZodType | undefined,
+  parameter: string,
+  claimField: string,
+): boolean {
+  const parameterSchema = propertyOf(inputSchema, parameter);
+  return propertyOf(parameterSchema, claimField) !== undefined;
+}
+
+function propertyOf(schema: z.ZodType | undefined, property: string): z.ZodType | undefined {
+  const object = unwrapOptional(schema);
+  if (!(object instanceof z.ZodObject)) return undefined;
+  const shape: Record<string, unknown> = object.shape;
+  const field = shape[property];
+  return field instanceof z.ZodType ? field : undefined;
+}
+
+function unwrapOptional(schema: z.ZodType | undefined): z.ZodType | undefined {
+  let current = schema;
+  while (current instanceof z.ZodOptional || current instanceof z.ZodNullable || current instanceof z.ZodDefault) {
+    const inner: unknown = current.unwrap();
+    current = inner instanceof z.ZodType ? inner : undefined;
+  }
+  return current;
+}
+
+function isLiteralOf(schema: unknown, value: string): boolean {
+  return schema instanceof z.ZodLiteral && schema.values.has(value);
+}
+
 export interface ClosureAuditOptions {
   readonly obligations?: readonly AuditDeliveryObligation[];
   readonly tools?: readonly ClosureTool[];
+  /** The capsule stage schema that a capsule-stage obligation reads. The default is the live {@link CapsuleStageSchema}. */
+  readonly stageSchema?: z.ZodType;
   readonly readReader?: ReadReaderFn;
+}
+
+/** The producer as a reader document names it: the action name, or the stage kind of the capsule. */
+function producerName(obligation: AuditDeliveryObligation): string {
+  return obligation.delivery === 'capsule-stage'
+    ? `the ${obligation.stageKind} stage of the capsule`
+    : obligation.actionName;
+}
+
+/** The contract half for an action payload: the success-branch `data` declares the field and the enumerator. */
+function actionPayloadFindings(
+  obligation: Extract<AuditDeliveryObligation, { delivery: 'action-payload' }>,
+  tools: readonly ClosureTool[],
+): ClosureFinding[] {
+  const action = findAction(tools, obligation.declarationId);
+  if (action === undefined) {
+    return [{
+      code: 'DECLARATION_NOT_FOUND',
+      obligationId: obligation.id,
+      message:
+        `No registered action matches '${obligation.declarationId}'. The producer ` +
+        `moved or was renamed; the obligation is stranded.`,
+    }];
+  }
+  const findings: ClosureFinding[] = [];
+  for (const property of [obligation.field, obligation.enumerator]) {
+    const state = inspectContractField(action.outputSchema, property);
+    if (state === 'required') continue;
+    findings.push({
+      code: contractFindingCode(state),
+      obligationId: obligation.id,
+      message:
+        `'${obligation.declarationId}' does not declare '${property}' as a ` +
+        `required, typed property of its success-branch data (state: ${state}). ` +
+        `A reader instructed to act on it could not rely on its presence or ` +
+        `shape. Declare the action with withCappedShape(<typed envelope>).`,
+    });
+  }
+  return findings;
+}
+
+/**
+ * The contract half for a capsule stage: the stage declares the field and the enumerator.
+ * The consuming action must also declare the claim field on its parameter, so the answer has a typed place to land.
+ */
+function capsuleStageFindings(
+  obligation: Extract<AuditDeliveryObligation, { delivery: 'capsule-stage' }>,
+  tools: readonly ClosureTool[],
+  stageSchema: z.ZodType,
+): ClosureFinding[] {
+  const findings: ClosureFinding[] = [];
+  const paths = [[obligation.field], [obligation.field, obligation.enumerator]];
+  for (const path of paths) {
+    const state = inspectCapsuleStageField(stageSchema, obligation.stageKind, path);
+    if (state === undefined) {
+      findings.push({
+        code: 'STAGE_NOT_FOUND',
+        obligationId: obligation.id,
+        message:
+          `The capsule stage schema has no '${obligation.stageKind}' stage. The producer ` +
+          `moved or was renamed; the obligation is stranded.`,
+      });
+      break;
+    }
+    if (state === 'required') continue;
+    findings.push({
+      code: contractFindingCode(state),
+      obligationId: obligation.id,
+      message:
+        `The '${obligation.stageKind}' capsule stage does not declare '${path.join('.')}' as a ` +
+        `required, typed property (state: ${state}). A reader instructed to act on it ` +
+        `could not rely on its presence or shape.`,
+    });
+  }
+  const { reentry } = obligation;
+  const consumer = findAction(tools, reentry.declarationId);
+  if (consumer === undefined) {
+    findings.push({
+      code: 'REENTRY_NOT_FOUND',
+      obligationId: obligation.id,
+      message:
+        `No registered action matches the re-entry '${reentry.declarationId}'. The judgment ` +
+        `of the reader has no place to land.`,
+    });
+  } else if (!declaresClaimField(consumer.schema, reentry.parameter, reentry.claimField)) {
+    findings.push({
+      code: 'CLAIM_FIELD_NOT_IN_CONTRACT',
+      obligationId: obligation.id,
+      message:
+        `'${reentry.declarationId}' does not declare '${reentry.parameter}.${reentry.claimField}' ` +
+        `in its input schema. The judgment of the reader has no typed place to land.`,
+    });
+  }
+  return findings;
 }
 
 function findAction(
@@ -175,7 +342,7 @@ function findAction(
 }
 
 /**
- * Runs the closure audit. By default it uses the live obligations and the live {@link TOOL_REGISTRY}.
+ * Runs the closure audit. By default it uses the live obligations, the live {@link TOOL_REGISTRY} and the live capsule stage schema.
  * The test uses the options to pose a vacuous contract, or a reader that only calls the gate, without changes to the real data.
  * An empty obligation list is a finding, because an audit with no subject must not report clean.
  */
@@ -184,6 +351,7 @@ export function auditDeliveryClosure(
 ): AuditDeliveryClosureReport {
   const obligations = options.obligations ?? AUDIT_DELIVERY_OBLIGATIONS;
   const tools = options.tools ?? TOOL_REGISTRY;
+  const stageSchema = options.stageSchema ?? CapsuleStageSchema;
   const readReader = options.readReader ?? defaultReadReader;
 
   const findings: ClosureFinding[] = [];
@@ -203,31 +371,11 @@ export function auditDeliveryClosure(
 
   for (const obligation of obligations) {
     const before = findings.length;
-    const action = findAction(tools, obligation.declarationId);
-
-    if (action === undefined) {
-      findings.push({
-        code: 'DECLARATION_NOT_FOUND',
-        obligationId: obligation.id,
-        message:
-          `No registered action matches '${obligation.declarationId}'. The producer ` +
-          `moved or was renamed; the obligation is stranded.`,
-      });
-    } else {
-      for (const property of [obligation.field, obligation.enumerator]) {
-        const state = inspectContractField(action.outputSchema, property);
-        if (state === 'required') continue;
-        findings.push({
-          code: contractFindingCode(state),
-          obligationId: obligation.id,
-          message:
-            `'${obligation.declarationId}' does not declare '${property}' as a ` +
-            `required, typed property of its success-branch data (state: ${state}). ` +
-            `A reader instructed to act on it could not rely on its presence or ` +
-            `shape. Declare the action with withCappedShape(<typed envelope>).`,
-        });
-      }
-    }
+    findings.push(
+      ...(obligation.delivery === 'capsule-stage'
+        ? capsuleStageFindings(obligation, tools, stageSchema)
+        : actionPayloadFindings(obligation, tools)),
+    );
 
     if (obligation.readers.length === 0) {
       findings.push({
@@ -268,9 +416,9 @@ export function auditDeliveryClosure(
           obligationId: obligation.id,
           reader,
           message:
-            `'${reader}' never names '${obligation.field}'. Invoking ` +
-            `'${obligation.actionName}' is not the same as being told to act on what ` +
-            `it returns — expected: ${obligation.expectation}.`,
+            `'${reader}' never names '${obligation.field}'. Reading ` +
+            `${producerName(obligation)} is not the same as being told to act on what ` +
+            `it delivers — expected: ${obligation.expectation}.`,
         });
         continue;
       }

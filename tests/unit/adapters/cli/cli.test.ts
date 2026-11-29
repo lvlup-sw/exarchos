@@ -988,6 +988,163 @@ describe('CLI top-level promotion (DR-7)', () => {
   });
 });
 
+/**
+ * The two verbs and the capsule read are real `cli.topLevel` hoists of the registry.
+ * `exarchos prepare` and `exarchos settle` take `--input <path|->`, a JSON request object from a file or stdin.
+ * The `orch` subcommand forms keep their schema flags only.
+ */
+describe('CLI verbs prepare, settle and capsule', () => {
+  let ctx: DispatchContext;
+  let tmpDir: string;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    ctx = createTestContext();
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-cli-input-'));
+  });
+
+  afterEach(() => {
+    rmrf(tmpDir);
+  });
+
+  function writeRequest(name: string, body: unknown): string {
+    const file = path.join(tmpDir, name);
+    fs.writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body));
+    return file;
+  }
+
+  /** Each hoist registers a top-level command beside its `orch` subcommand. */
+  it('Verbs_TopLevelHoist_RegistersPrepareSettleAndCapsule', () => {
+    const program = buildCli(ctx);
+    const names = program.commands.map((c) => c.name());
+    expect(names).toEqual(expect.arrayContaining(['prepare', 'settle', 'capsule']));
+    const orch = program.commands.find((c) => c.name() === 'orch');
+    const orchNames = orch?.commands.map((c) => c.name()) ?? [];
+    expect(orchNames).toEqual(expect.arrayContaining(['prepare', 'settle', 'read_prepared_capsule']));
+  });
+
+  /** Only the hoisted prepare and settle take `--input`. The capsule read and the subcommand forms do not. */
+  it('Verbs_InputFlag_OnlyOnHoistedPrepareAndSettle', () => {
+    const program = buildCli(ctx);
+    const flagsOf = (cmd: { options: readonly { flags: string }[] } | undefined): string[] =>
+      (cmd?.options ?? []).map((o) => o.flags);
+    const top = (name: string) => program.commands.find((c) => c.name() === name);
+    const orch = program.commands.find((c) => c.name() === 'orch');
+    const sub = (name: string) => orch?.commands.find((c) => c.name() === name);
+
+    expect(flagsOf(top('prepare'))).toContain('--input <path|->');
+    expect(flagsOf(top('settle'))).toContain('--input <path|->');
+    expect(flagsOf(top('capsule'))).not.toContain('--input <path|->');
+    expect(flagsOf(sub('prepare'))).not.toContain('--input <path|->');
+    expect(flagsOf(sub('settle'))).not.toContain('--input <path|->');
+  });
+
+  /** A settle request file dispatches its keys, with object and array values intact. */
+  it('Verbs_SettleInputFile_DispatchesFileRequest', async () => {
+    const file = writeRequest('settle.json', {
+      featureId: 'feat-a',
+      capsuleVersion: 3,
+      batchId: 'batch-1',
+      claims: [{ taskId: 'T-01' }, { taskId: 'T-02', status: 'blocked', reason: 'waits on T-01' }],
+    });
+    const program = buildCli(ctx);
+    const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    await program.parseAsync(['node', 'exarchos', 'settle', '--input', file]);
+    stdoutSpy.mockRestore();
+
+    expect(dispatch).toHaveBeenCalledWith(
+      'exarchos_orchestrate',
+      expect.objectContaining({
+        action: 'settle',
+        featureId: 'feat-a',
+        capsuleVersion: 3,
+        batchId: 'batch-1',
+        claims: [{ taskId: 'T-01' }, { taskId: 'T-02', status: 'blocked', reason: 'waits on T-01' }],
+      }),
+      expect.anything(),
+    );
+    expect(dispatch).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ input: expect.anything() }),
+      expect.anything(),
+    );
+  });
+
+  /** An explicit flag wins over the same key of the file. */
+  it('Verbs_InputFile_ExplicitFlagWins', async () => {
+    const file = writeRequest('settle.json', { featureId: 'feat-a', capsuleVersion: 3, batchId: 'from-file' });
+    const program = buildCli(ctx);
+    const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    await program.parseAsync(['node', 'exarchos', 'settle', '--input', file, '--batch-id', 'from-flag']);
+    stdoutSpy.mockRestore();
+
+    expect(dispatch).toHaveBeenCalledWith(
+      'exarchos_orchestrate',
+      expect.objectContaining({ action: 'settle', batchId: 'from-flag', capsuleVersion: 3 }),
+      expect.anything(),
+    );
+  });
+
+  /** `--input -` reads the request from stdin. */
+  it('Verbs_PrepareInputStdin_DispatchesStdinRequest', async () => {
+    const { Readable } = await import('node:stream');
+    const original = Object.getOwnPropertyDescriptor(process, 'stdin');
+    Object.defineProperty(process, 'stdin', {
+      configurable: true,
+      value: Readable.from([Buffer.from(JSON.stringify({ featureId: 'feat-b', repoRoot: '/abs/repo' }))]),
+    });
+    try {
+      const program = buildCli(ctx);
+      const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+      await program.parseAsync(['node', 'exarchos', 'prepare', '--input', '-']);
+      stdoutSpy.mockRestore();
+    } finally {
+      if (original) Object.defineProperty(process, 'stdin', original);
+    }
+
+    expect(dispatch).toHaveBeenCalledWith(
+      'exarchos_orchestrate',
+      expect.objectContaining({ action: 'prepare', featureId: 'feat-b', repoRoot: '/abs/repo' }),
+      expect.anything(),
+    );
+  });
+
+  /** The schema of the action validates the file keys: an unknown key refuses before dispatch. */
+  it('Verbs_InputFile_UnknownKeyRefusesWithInvalidInput', async () => {
+    const file = writeRequest('settle.json', { featureId: 'feat-a', batchId: 'b', notAField: true });
+    const program = buildCli(ctx);
+    const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    process.exitCode = undefined;
+    await program.parseAsync(['node', 'exarchos', 'settle', '--input', file, '--json']);
+    stdoutSpy.mockRestore();
+
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(CLI_EXIT_CODES.INVALID_INPUT);
+    process.exitCode = undefined;
+  });
+
+  /** A missing file, invalid JSON and a JSON array each refuse with INVALID_INPUT before dispatch. */
+  it('Verbs_InputFile_UnreadableOrNotObjectRefuses', async () => {
+    const cases = [
+      path.join(tmpDir, 'missing.json'),
+      writeRequest('bad.json', '{ not json'),
+      writeRequest('array.json', [{ batchId: 'b' }]),
+    ];
+    for (const file of cases) {
+      const program = buildCli(ctx);
+      const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+      process.exitCode = undefined;
+      await program.parseAsync(['node', 'exarchos', 'settle', '--input', file, '--json']);
+      const written = stdoutSpy.mock.calls.map((c) => String(c[0])).join('');
+      stdoutSpy.mockRestore();
+      expect(process.exitCode, file).toBe(CLI_EXIT_CODES.INVALID_INPUT);
+      expect(written, file).toContain('--input');
+    }
+    expect(dispatch).not.toHaveBeenCalled();
+    process.exitCode = undefined;
+  });
+});
+
 /** A synthetic deviating module for the ledger kill arms (no live counterpart). */
 const FIXTURE_DEVIANT_MODULE = 'cli-commands/fixture-direct-dispatch.ts';
 

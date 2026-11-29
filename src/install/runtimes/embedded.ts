@@ -27,6 +27,7 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "",
+      "EXARCHOS_CLI": "exarchos",
       "TASK_TOOL": "[sequential execution]",
       "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Execute each task sequentially in the current session, one at a time, against the prepared worktrees.",
@@ -63,6 +64,7 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__plugin_exarchos_exarchos__",
       "COMMAND_PREFIX": "/exarchos:",
+      "EXARCHOS_CLI": "exarchos",
       "TASK_TOOL": "Task",
       "CHAIN": "Skill({ skill: \"exarchos:{{next}}\", args: \"{{args}}\" })",
       "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"exarchos-{{agent}}\",\n  run_in_background: true,\n  description: \"{{description}}\",\n  prompt: \"{{prompt}}\"\n})\n",
@@ -108,6 +110,7 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "",
+      "EXARCHOS_CLI": "exarchos",
       "TASK_TOOL": "spawn_agent",
       "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "spawn_agent({\n  agent_type: \"default\",\n  message: \"{{description}}\\n\\n{{prompt}}\"\n})\n",
@@ -152,6 +155,7 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "/",
+      "EXARCHOS_CLI": "exarchos",
       "TASK_TOOL": "Task",
       "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"{{agent}}\",\n  prompt: \"{{prompt}}\"\n})\n",
@@ -194,6 +198,7 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "/",
+      "EXARCHOS_CLI": "exarchos",
       "TASK_TOOL": "task",
       "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "task --agent {{agent}} '{{description}}: {{prompt}}'",
@@ -237,6 +242,7 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "",
+      "EXARCHOS_CLI": "exarchos",
       "TASK_TOOL": "Task",
       "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"{{agent}}\",\n  description: \"{{description}}\",\n  prompt: \"{{prompt}}\"\n})\n",

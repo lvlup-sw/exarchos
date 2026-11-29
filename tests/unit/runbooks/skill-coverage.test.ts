@@ -30,32 +30,11 @@ function assertRunbookReference(content: string, runbookId: string): void {
   ).toBe(true);
 }
 
+/**
+ * The delivery, review and synthesis skills speak prepare and settle and cite no runbook. The cases that bound
+ * their runbook citations are deleted with that text. The skills that still cite a runbook keep their case.
+ */
 describe('Skill coverage — runbook references', () => {
-  it('SkillCoverage_DelegationSkill_ReferencesTaskCompletionRunbook', () => {
-    const content = readSkillFile('delegate/SKILL.md');
-    assertRunbookReference(content, 'task-completion');
-  });
-
-  it('SkillCoverage_DelegationSkill_ReferencesAgentTeamsSagaRunbook', () => {
-    const content = readSkillFile('delegate/references/agent-teams-saga.md');
-    assertRunbookReference(content, 'agent-teams-saga');
-  });
-
-  it('SkillCoverage_ReviewSkill_ReferencesQualityEvaluationRunbook', () => {
-    const content = readSkillFile('review/SKILL.md');
-    assertRunbookReference(content, 'quality-evaluation');
-  });
-
-  it('SkillCoverage_SynthesisSkill_ReferencesSynthesisFlowRunbook', () => {
-    const content = readSkillFile('synthesize/SKILL.md');
-    assertRunbookReference(content, 'synthesis-flow');
-  });
-
-  it('SkillCoverage_ShepherdSkill_ReferencesShepherdIterationRunbook', () => {
-    const content = readSkillFile('shepherd/SKILL.md');
-    assertRunbookReference(content, 'shepherd-iteration');
-  });
-
   it('SkillCoverage_DebugSkill_ReferencesTriageDecisionRunbook', () => {
     const content = readSkillFile('debug/SKILL.md');
     assertRunbookReference(content, 'triage-decision');
@@ -69,30 +48,5 @@ describe('Skill coverage — runbook references', () => {
   it('SkillCoverage_RefactorSkill_ReferencesScopeDecisionRunbook', () => {
     const content = readSkillFile('refactor/SKILL.md');
     assertRunbookReference(content, 'scope-decision');
-  });
-
-  it('SkillCoverage_DelegationSkill_ReferencesDispatchDecisionRunbook', () => {
-    const content = readSkillFile('delegate/SKILL.md');
-    assertRunbookReference(content, 'dispatch-decision');
-  });
-
-  it('SkillCoverage_ReviewSkill_ReferencesReviewEscalationRunbook', () => {
-    const content = readSkillFile('review/SKILL.md');
-    assertRunbookReference(content, 'review-escalation');
-  });
-
-  it('SkillCoverage_ShepherdSkill_ReferencesShepherdEscalationRunbook', () => {
-    const content = readSkillFile('shepherd/SKILL.md');
-    assertRunbookReference(content, 'shepherd-escalation');
-  });
-
-  it('SkillCoverage_DelegationSkill_ReferencesTaskClassificationRunbook', () => {
-    const content = readSkillFile('delegate/SKILL.md');
-    assertRunbookReference(content, 'task-classification');
-  });
-
-  it('SkillCoverage_ReviewSkill_ReferencesReviewStrategyRunbook', () => {
-    const content = readSkillFile('review/SKILL.md');
-    assertRunbookReference(content, 'review-strategy');
   });
 });

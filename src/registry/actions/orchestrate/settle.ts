@@ -230,6 +230,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
      */
     phases: new Set<string>([...DELEGATE_PHASES, ...REVIEW_PHASES]),
     roles: ROLE_ANY,
+    cli: { topLevel: 'settle' },
     /**
      * It runs the compiled segment of each accepted task in-process, and those gates shell out to
      * the project toolchain.

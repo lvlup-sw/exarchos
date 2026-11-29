@@ -13,7 +13,7 @@ When to stop the shepherd loop and escalate to the user.
 | Access failure | GitHub MCP or `gh` CLI returns auth errors | Report — credentials may need refresh |
 | Read failure | A PR, CI or review read fails or stops early | Report — a partial read is never "no items" |
 
-On each automatic trigger, stop the loop and give the report below. Append no `shepherd.escalated` event: that type is retired as an emission. The `shepherd_status` view counts the `shepherd.iteration` events of the stream, and its `iteration` value is the count that you compare with the limit.
+On each automatic trigger, stop the loop and give the report below. Exarchos records nothing for an escalation. Compare your own iteration count with the limit.
 
 ## Escalation Report Format
 
@@ -39,12 +39,12 @@ When escalating, provide:
 
 ## User Override
 
-The user can override iteration limits: `/exarchos:shepherd --max-iterations 10`
+The user can override iteration limits: `shepherd --max-iterations 10`
 
 After escalation, the user may:
 1. Ask to continue with a higher limit
-2. Manually resolve the blocking issue, then re-run `/exarchos:shepherd`
-3. Accept the current state and proceed to `/exarchos:cleanup`
+2. Manually resolve the blocking issue, then run the shepherd skill again
+3. Accept the current state and continue to the cleanup skill
 
 ## Non-Escalation Cases
 

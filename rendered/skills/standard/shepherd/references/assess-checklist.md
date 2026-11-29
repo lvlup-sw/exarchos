@@ -6,14 +6,11 @@ Exarchos reads no PR, CI or review state. Each read below uses your own tools: t
 
 ## 1. Identify PRs
 
-Read PR URLs from workflow state:
-```
-mcp__plugin_exarchos_exarchos__exarchos_workflow({ action: "get", featureId: "<id>", fields: ["synthesis", "artifacts"] })
-```
+Take the PR URLs that the synthesize skill reported. Exarchos records no PR URL.
 
 Extract PR numbers from URLs (e.g., `https://github.com/owner/repo/pull/123` → `123`).
 
-If no PRs in state, list the PRs of the stack branches with your own tools:
+If you do not hold the URLs, list the PRs of the stack branches with your own tools:
 ```bash
 gh pr list --head <branch> --state all --json number,url,state,headRefName,baseRefName
 ```

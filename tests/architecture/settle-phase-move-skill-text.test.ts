@@ -1,7 +1,7 @@
 /**
- * The skill text tells the coordinator to read `phaseMove` of the settle receipt, and to call `transition` only on the fallback.
- * Settlement moves the phase in its commit when exactly one plain edge admits. The skill then calls no `transition`.
- * The skill calls `transition` when `phaseMove` is absent, `stayed` or `not-decided`, and on a `PHASE_LEVEL_FAILED` warning.
+ * The delegate skill tells the coordinator to read `phaseMove` of the settle receipt, and it names no phase verb.
+ * Settlement moves the phase in its commit. A stayed or not-decided move is recovered with another settle or another prepare.
+ * The coordinator lands each head on the integration ref before the review and the settle.
  * Each skill text of an implementation-complete edge tells the agent to write `implementation.complete` before the call.
  *
  * Each assertion binds the skill text to a literal pattern. The test reads only the content source.
@@ -62,81 +62,49 @@ function lineWith(text: string, phrase: string): string {
 }
 
 describe('the delegate skill reads phaseMove from the settle receipt', () => {
-  /** The skill reads `phaseMove` before any `transition` call, and the Transition section reads it before its call. */
-  it('SkillText_TheDelegateSkill_ReadsPhaseMoveBeforeAnyTransition', () => {
+  /** The skill reads `phaseMove` of the receipt, and neither the skill nor its worked example calls a phase verb. */
+  it('SkillText_TheDelegateSkill_ReadsPhaseMoveAndCallsNoPhaseVerb', () => {
     const skill = read(DELEGATE_SKILL);
-    expect(skill).toMatch(/Read `phaseMove` of the receipt before any `transition` call\./);
-    const transition = sectionOf(skill, 'Transition');
-    const readAt = transition.indexOf('Read `phaseMove` of the settle receipt');
-    const callAt = transition.indexOf('action: "transition"');
-    expect(readAt).toBeGreaterThanOrEqual(0);
-    expect(callAt).toBeGreaterThan(readAt);
     const example = read(WORKED_EXAMPLE);
-    const exampleReadAt = example.indexOf('Read `phaseMove` of the receipt first.');
-    expect(exampleReadAt).toBeGreaterThanOrEqual(0);
-    expect(example.indexOf('action: "transition"')).toBeGreaterThan(exampleReadAt);
+    expect(skill).toMatch(/Read `phaseMove` of the receipt:/);
+    expect(skill).toContain('There is no other phase verb.');
+    for (const text of [skill, example]) {
+      expect(text).not.toMatch(/action: "transition"/);
+      expect(text).not.toMatch(/exarchos_workflow/);
+    }
   });
 
-  /** The fallback sentence names the absent, `stayed` and `not-decided` cases, and a `moved` receipt takes no call. */
-  it('SkillText_TheDelegateSkill_CallsTransitionWhenPhaseMoveIsAbsent', () => {
-    const sentences = sentencesOf(read(DELEGATE_SKILL));
-    const fallback = sentences.filter(
-      (sentence) =>
-        sentence.startsWith('Call `transition` when `phaseMove` is') &&
-        /\babsent\b/.test(sentence) &&
-        sentence.includes('`stayed`') &&
-        sentence.includes('`not-decided`'),
-    );
-    expect(fallback).toHaveLength(1);
-    expect(sentences).toContain('Do not call `transition` when `phaseMove` is `moved`.');
+  /** On `stayed` and on `not-decided`, the next step is another settle or another prepare, never a phase move by hand. */
+  it('SkillText_TheDelegateSkill_RecoversAStayedMoveWithAnotherSettle', () => {
+    const skill = read(DELEGATE_SKILL);
+    const stayed = lineWith(skill, '| `stayed` |');
+    expect(stayed).toContain('`phaseMove.edges`');
+    expect(stayed).toContain('Correct the false facts, then settle a new batch on the same capsule');
+    const notDecided = lineWith(skill, '| `not-decided` |');
+    expect(notDecided).toContain('settle again or prepare again');
   });
 
-  /** A sentence names a `moved` receipt with a `PHASE_LEVEL_FAILED` warning and a `transition` call. */
-  it('SkillText_TheDelegateSkill_CallsTransitionOnALevelWarning', () => {
+  /** A `PHASE_LEVEL_FAILED` warning is reported to a person, and the skill calls nothing for it. */
+  it('SkillText_TheDelegateSkill_ReportsALevelWarning', () => {
     const sentences = sentencesOf(read(DELEGATE_SKILL));
-    const level = sentences.filter(
-      (sentence) =>
-        sentence.includes('`moved`') && sentence.includes('`PHASE_LEVEL_FAILED`') && sentence.includes('call `transition`'),
-    );
+    const level = sentences.filter((sentence) => sentence.includes('`PHASE_LEVEL_FAILED`'));
     expect(level).toHaveLength(1);
+    expect(sentences).toContain('Report the warning to a person.');
   });
 
-  /** On `stayed`, the skill fixes the false facts of `phaseMove.edges` first, and checks the tasks before the call. */
-  it('SkillText_TheDelegateSkill_OnStayedFixesTheFalseFactsFirst', () => {
+  /** The coordinator lands each head on the integration ref before the review and the settle. */
+  it('SkillText_TheDelegateSkill_LandsBeforeTheReviewAndTheSettle', () => {
     const skill = read(DELEGATE_SKILL);
-    const stayed = sentencesOf(skill).filter(
-      (sentence) => sentence.startsWith('On `stayed`') && sentence.includes('`phaseMove.edges`') && sentence.includes('false facts'),
-    );
-    expect(stayed).toHaveLength(1);
-    const paragraph = lineWith(skill, stayed[0] ?? '');
-    const factsAt = paragraph.indexOf('false facts');
-    const tasksAt = paragraph.indexOf('check that each task is complete');
-    const callAt = paragraph.indexOf('call `transition`');
-    expect(tasksAt).toBeGreaterThan(factsAt);
-    expect(callAt).toBeGreaterThan(tasksAt);
-    const transition = sectionOf(skill, 'Transition');
-    const stayedStepAt = transition.indexOf('On `stayed`, fix each false fact of `phaseMove.edges`');
-    const checkStepAt = transition.indexOf('Verify all `tasks[].status === "complete"`');
-    const callStepAt = transition.indexOf('action: "transition"');
-    expect(stayedStepAt).toBeGreaterThanOrEqual(0);
-    expect(checkStepAt).toBeGreaterThan(stayedStepAt);
-    expect(callStepAt).toBeGreaterThan(checkStepAt);
-  });
-
-  /** The coordinator lands each worktree and runs the integration suite after the move, before the review. */
-  it('SkillText_TheDelegateSkill_LandsAfterTheMoveAndBeforeTheReview', () => {
-    const skill = read(DELEGATE_SKILL);
-    const example = read(WORKED_EXAMPLE);
-    const rule = /Land each worktree and run the integration suite after the move, before the review/;
-    expect(skill).toMatch(rule);
-    expect(example).toMatch(rule);
-    expect(skill).not.toMatch(/auto-transitions through `feature\/merge-pending`/);
-    expect(example).not.toMatch(/the merge-pending detour/);
-    const step4 = sectionOf(skill, 'Step 4: Land and Transition');
-    const landAt = step4.indexOf('**Land each worktree.**');
-    const suiteAt = step4.indexOf('action: "check_integration_suite"');
+    const landAt = skill.indexOf('### Land each head on the integration ref');
+    const reviewAt = skill.indexOf('## Step 4: Review');
+    const settleAt = skill.indexOf('## Step 5: Settle');
     expect(landAt).toBeGreaterThanOrEqual(0);
-    expect(suiteAt).toBeGreaterThan(landAt);
+    expect(reviewAt).toBeGreaterThan(landAt);
+    expect(settleAt).toBeGreaterThan(reviewAt);
+    expect(skill).not.toMatch(/auto-transitions through `feature\/merge-pending`/);
+    const example = read(WORKED_EXAMPLE);
+    expect(example.indexOf('## 3. Collect and land')).toBeLessThan(example.indexOf('## 5. Settle'));
+    expect(example).not.toMatch(/the merge-pending detour/);
   });
 });
 

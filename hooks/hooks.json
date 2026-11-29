@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exarchos session-start --directive 'This project uses **Exarchos** for SDLC / process management. Route workflow operations — ideation, planning, delegation, review, synthesis — through the `exarchos:exarchos_*` MCP tools (or the equivalent Exarchos workflow commands where the harness exposes them). The Exarchos event store is the source of truth for workflow state; do not improvise process state via ad-hoc files. Core tools: `exarchos_workflow`, `exarchos_event`, `exarchos_orchestrate`, `exarchos_view`.'",
+            "command": "exarchos session-start --directive 'This project uses **Exarchos** for SDLC workflow governance. Exarchos is a local CLI with two workflow verbs. `exarchos prepare` compiles one capsule for the workflow, and `exarchos settle` judges the evidence of the work against that capsule. Between the two calls, do the work with the tools of this harness. Read a page of the capsule with `exarchos capsule`, and read a stored workflow with `exarchos describe <featureId>`. The Exarchos event store is the record of workflow state. Do not keep process state in other files.'",
             "timeout": 10
           }
         ]

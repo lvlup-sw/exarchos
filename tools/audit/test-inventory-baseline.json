@@ -7,7 +7,7 @@
     "testFiles": 1411,
     "parsedFiles": 1367,
     "shellFiles": 44,
-    "cases": 15790,
+    "cases": 15785,
     "dynamicTitles": 329,
     "unparseableFiles": 0
   },
@@ -7351,48 +7351,13 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
-          "name": "SkillProse_EverySite_HasAnExpectationRowAndAContentFile",
-          "dynamic": false
-        },
-        {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
-          "name": "SkillProse_CheckedLine_NamesExactlyTheGateRow",
-          "dynamic": false
-        },
-        {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
-          "name": "SkillProse_SeededDisagreement_IsNamedInBothDirectionsAndOnAMissingLine",
-          "dynamic": false
-        },
-        {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
-          "name": "SkillProse_SeededTableDisagreement_NamesTheRowAndTheEmitter",
-          "dynamic": false
-        },
-        {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
+          "suite": "SkillProse — the outcome table and the retired kill probe",
           "name": "SkillProse_SeededOutcomeTableDisagreement_NamesTheOutcome",
           "dynamic": false
         },
         {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
-          "name": "SkillProse_SeededBindingDisagreement_NamesTheUnboundVariable",
-          "dynamic": false
-        },
-        {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
+          "suite": "SkillProse — the outcome table and the retired kill probe",
           "name": "SkillProse_NoContentPassage_CallsTheRetiredKillProbe",
-          "dynamic": false
-        },
-        {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
-          "name": "SkillProse_CarrierMembers_ComeFromTheProductionMapping",
-          "dynamic": false
-        },
-        {
-          "suite": "SkillProse — the checked-by sentence names the gate row",
-          "name": "SkillProse_SeededCarrierReadingDisagreement_NamesTheMissingReading",
           "dynamic": false
         }
       ]
@@ -17300,6 +17265,41 @@
           "dynamic": false
         },
         {
+          "suite": "CLI verbs prepare, settle and capsule",
+          "name": "Verbs_TopLevelHoist_RegistersPrepareSettleAndCapsule",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI verbs prepare, settle and capsule",
+          "name": "Verbs_InputFlag_OnlyOnHoistedPrepareAndSettle",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI verbs prepare, settle and capsule",
+          "name": "Verbs_SettleInputFile_DispatchesFileRequest",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI verbs prepare, settle and capsule",
+          "name": "Verbs_InputFile_ExplicitFlagWins",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI verbs prepare, settle and capsule",
+          "name": "Verbs_PrepareInputStdin_DispatchesStdinRequest",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI verbs prepare, settle and capsule",
+          "name": "Verbs_InputFile_UnknownKeyRefusesWithInvalidInput",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI verbs prepare, settle and capsule",
+          "name": "Verbs_InputFile_UnreadableOrNotObjectRefuses",
+          "dynamic": false
+        },
+        {
           "suite": "DR-25: CLI api-action dispatch path is generated, and the deviation is retired",
           "name": "Cli_ApiAction_HasNoDirectDispatchPath",
           "dynamic": false
@@ -17909,7 +17909,7 @@
         },
         {
           "suite": "audit-delivery closure — live proof (DR-4/DR-24, task 069)",
-          "name": "AuditDeliveryClosure_LiveObligation_GovernsTheConformanceGate",
+          "name": "AuditDeliveryClosure_LiveObligation_GovernsTheCriticStage",
           "dynamic": false
         },
         {
@@ -17965,6 +17965,31 @@
         {
           "suite": "audit-delivery closure — non-empty denominator",
           "name": "HasColocatedDirective_EmptyTokenList_IsNotSatisfied",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_WiredCapsuleStage_IsClosed",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_CapsuleStageEnumeratorMissingOrOptional_IsRed",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_CapsuleStageKindRenamed_IsRedNotSkipped",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_ClaimFieldNotInTheConsumer_IsRed",
+          "dynamic": false
+        },
+        {
+          "suite": "audit-delivery closure — capsule-stage delivery",
+          "name": "AuditDeliveryClosure_StageReaderWithoutTheClaimField_IsRed",
           "dynamic": false
         },
         {
@@ -19836,22 +19861,27 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "delegate skill canonical event + transition discipline (#1370 PR-2; DR-3 fold-in)",
-          "name": "DelegateCommand_DispatchBlock_InstructsTaskAssignedEventEmission",
+          "suite": "delegate skill canonical event and CLI discipline",
+          "name": "DelegateSkill_AnnouncesNoTaskItself_TheRuntimeLeavesTheAssignment",
           "dynamic": false
         },
         {
-          "suite": "delegate skill canonical event + transition discipline (#1370 PR-2; DR-3 fold-in)",
+          "suite": "delegate skill canonical event and CLI discipline",
+          "name": "DelegateSkill_CallsExarchosThroughTheCliOnly",
+          "dynamic": false
+        },
+        {
+          "suite": "delegate skill canonical event and CLI discipline",
           "name": "DelegateCommand_AutoChain_UsesTransitionActionNotImplicitUpdate",
           "dynamic": false
         },
         {
-          "suite": "delegate skill canonical event + transition discipline (#1370 PR-2; DR-3 fold-in)",
+          "suite": "delegate skill canonical event and CLI discipline",
           "name": "DelegateCommand_AutoChain_DocumentsTransitionTargets",
           "dynamic": false
         },
         {
-          "suite": "delegate skill canonical event + transition discipline (#1370 PR-2; DR-3 fold-in)",
+          "suite": "delegate skill canonical event and CLI discipline",
           "name": "DelegateCommand_NoLegacy_UpdatesPhasePattern",
           "dynamic": false
         }
@@ -37032,11 +37062,6 @@
         },
         {
           "suite": "skill-migration — harness-owned VCS writes and agent-owned VCS reads",
-          "name": "ValidatePrBody_ExamplesCheckBodyTextOnly",
-          "dynamic": false
-        },
-        {
-          "suite": "skill-migration — harness-owned VCS writes and agent-owned VCS reads",
           "name": "VcsPreamble_PresentInAffectedSkills",
           "dynamic": false
         },
@@ -37067,7 +37092,7 @@
         },
         {
           "suite": "skill-migration — harness-owned VCS writes and agent-owned VCS reads",
-          "name": "AgentReads_Shepherd_AppendsOnlyShepherdIteration",
+          "name": "AgentReads_Shepherd_AppendsNoShepherdEvent",
           "dynamic": false
         },
         {
@@ -47303,31 +47328,6 @@
       "cases": [
         {
           "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_DelegationSkill_ReferencesTaskCompletionRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_DelegationSkill_ReferencesAgentTeamsSagaRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_ReviewSkill_ReferencesQualityEvaluationRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_SynthesisSkill_ReferencesSynthesisFlowRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_ShepherdSkill_ReferencesShepherdIterationRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
           "name": "SkillCoverage_DebugSkill_ReferencesTriageDecisionRunbook",
           "dynamic": false
         },
@@ -47339,31 +47339,6 @@
         {
           "suite": "Skill coverage — runbook references",
           "name": "SkillCoverage_RefactorSkill_ReferencesScopeDecisionRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_DelegationSkill_ReferencesDispatchDecisionRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_ReviewSkill_ReferencesReviewEscalationRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_ShepherdSkill_ReferencesShepherdEscalationRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_DelegationSkill_ReferencesTaskClassificationRunbook",
-          "dynamic": false
-        },
-        {
-          "suite": "Skill coverage — runbook references",
-          "name": "SkillCoverage_ReviewSkill_ReferencesReviewStrategyRunbook",
           "dynamic": false
         }
       ]
@@ -80197,7 +80172,7 @@
         },
         {
           "suite": "authority census — the phase-events row, live",
-          "name": "AuthorityCensus_PhaseEventsRow_DerivedSurfacesAreBoundAndProseIsNot",
+          "name": "AuthorityCensus_PhaseEventsRow_DerivedSurfacesAreBoundAndNoProseRepresentationIsMeasured",
           "dynamic": false
         },
         {
@@ -84443,6 +84418,11 @@
         {
           "suite": "static call-shape census",
           "name": "CallShapeCensus_LiveTree_BuildsWithoutRefusal",
+          "dynamic": false
+        },
+        {
+          "suite": "static call-shape census",
+          "name": "CallShapeCensus_DelegationNormalPath_IsPrepareThenSettle",
           "dynamic": false
         },
         {
@@ -88983,27 +88963,22 @@
       "cases": [
         {
           "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_ReadsPhaseMoveBeforeAnyTransition",
+          "name": "SkillText_TheDelegateSkill_ReadsPhaseMoveAndCallsNoPhaseVerb",
           "dynamic": false
         },
         {
           "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_CallsTransitionWhenPhaseMoveIsAbsent",
+          "name": "SkillText_TheDelegateSkill_RecoversAStayedMoveWithAnotherSettle",
           "dynamic": false
         },
         {
           "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_CallsTransitionOnALevelWarning",
+          "name": "SkillText_TheDelegateSkill_ReportsALevelWarning",
           "dynamic": false
         },
         {
           "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_OnStayedFixesTheFalseFactsFirst",
-          "dynamic": false
-        },
-        {
-          "suite": "the delegate skill reads phaseMove from the settle receipt",
-          "name": "SkillText_TheDelegateSkill_LandsAfterTheMoveAndBeforeTheReview",
+          "name": "SkillText_TheDelegateSkill_LandsBeforeTheReviewAndTheSettle",
           "dynamic": false
         },
         {
@@ -90461,18 +90436,18 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "the complete delegation fallback",
-          "name": "CallShape_ThePhaseFallback_IncludesBothBackstopsAndNoLandingCall",
+          "suite": "the delegation call shape",
+          "name": "CallShape_APhaseNotMoved_IsRecoveredWithAnotherSettle",
           "dynamic": false
         },
         {
-          "suite": "the complete delegation fallback",
-          "name": "CallShape_TheNormalPath_HasNoPerTaskCall",
+          "suite": "the delegation call shape",
+          "name": "CallShape_TheNormalPath_IsTwoCallsWithNoPerTaskCall",
           "dynamic": false
         },
         {
-          "suite": "the complete delegation fallback",
-          "name": "CallShape_TheRollback_AppendsNoEvent",
+          "suite": "the delegation call shape",
+          "name": "CallShape_TheLandingAndTheCorrection_AddNoPerTaskExarchosCall",
           "dynamic": false
         }
       ]

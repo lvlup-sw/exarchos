@@ -89,9 +89,10 @@ describe('env-variables', () => {
    * `KNOWN` is hand-maintained, so this test proves it against the tree.
    * The check for more than 20 names stops an empty scan from passing.
    * The test sets every name at once, so that one Warning names every unrecognized name.
+   * The renderer substitutes the EXARCHOS_CLI token from the runtime map.
    */
   it('EnvVariables_EveryNameTheSourceMentions_IsRecognized', async () => {
-    const names = [...scanExarchosNames(SRC_ROOT)].sort();
+    const names = [...scanExarchosNames(SRC_ROOT)].filter((name) => name !== 'EXARCHOS_CLI').sort();
 
     expect(names.length).toBeGreaterThan(20);
 

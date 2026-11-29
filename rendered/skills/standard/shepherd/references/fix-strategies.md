@@ -16,48 +16,6 @@ group:
 Test changes still warrant inline handling regardless of recommendation —
 keep the TDD cycle tight rather than delegating test edits.
 
-## Remediation Event Emission
-
-When fixing CI failures or addressing review comments that require code changes, emit remediation events to track self-correction metrics in CodeQualityView.
-
-**When a fix attempt is made** (after applying a code change for a CI failure or review finding):
-```
-mcp__plugin_exarchos_exarchos__exarchos_event({
-  action: "append",
-  stream: "<featureId>",
-  event: {
-    type: "remediation.attempted",
-    data: {
-      taskId: "<taskId>",
-      skill: "shepherd",
-      gateName: "<failing-check-name-or-review-source>",
-      attemptNumber: <N>,
-      strategy: "direct-fix"
-    }
-  }
-})
-```
-
-**When the next iteration confirms the fix resolved the issue:**
-```
-mcp__plugin_exarchos_exarchos__exarchos_event({
-  action: "append",
-  stream: "<featureId>",
-  event: {
-    type: "remediation.succeeded",
-    data: {
-      taskId: "<taskId>",
-      skill: "shepherd",
-      gateName: "<check-name-or-review-source>",
-      totalAttempts: <N>,
-      finalStrategy: "direct-fix"
-    }
-  }
-})
-```
-
-These events feed `selfCorrectionRate` and `avgRemediationAttempts` metrics in CodeQualityView. Emit `remediation.attempted` each time you push a fix, and `remediation.succeeded` when the subsequent assess cycle confirms the issue is resolved.
-
 ## CI Failures
 
 ### Lint / Format

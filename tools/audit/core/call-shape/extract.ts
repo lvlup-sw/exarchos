@@ -29,7 +29,8 @@ export type SitePattern =
   | 'tool-with-action-key'
   | 'bare-action-key'
   | 'harness-placeholder'
-  | 'shell-fence';
+  | 'shell-fence'
+  | 'cli-verb';
 
 /**
  * `registered` and `unregistered` apply to Exarchos calls. `ambiguous` is a bare
@@ -75,6 +76,24 @@ const HARNESS_CALL_PLACEHOLDERS: ReadonlySet<string> = new Set([
   'SUBAGENT_RESULT_API',
   'CHAIN',
 ]);
+
+/**
+ * The top-level verbs of the exarchos CLI, each with the registry action that the verb hoists.
+ * A skill names a verb through the `EXARCHOS_CLI` placeholder, so `{{EXARCHOS_CLI}} settle` is a call of `exarchos_orchestrate.settle`.
+ */
+const CLI_VERBS: Readonly<Record<string, string>> = {
+  prepare: 'exarchos_orchestrate.prepare',
+  settle: 'exarchos_orchestrate.settle',
+  capsule: 'exarchos_orchestrate.read_prepared_capsule',
+  describe: 'exarchos_view.inspect',
+  export: 'exarchos_view.export',
+  doctor: 'exarchos_orchestrate.doctor',
+  onboard: 'exarchos_orchestrate.onboard',
+  feedback: 'exarchos_workflow.feedback',
+};
+
+/** A CLI call in skill source: the `EXARCHOS_CLI` placeholder and the verb after it. */
+const CLI_VERB = /\{\{EXARCHOS_CLI\}\}[ \t]+([a-z][\w-]*)/g;
 
 const ACTION_KEY = /\baction\s*:\s*["']([\w-]+)["']/g;
 const RUNBOOK_ID_KEY = /\bid\s*:\s*["']([\w-]+)["']/;
@@ -161,6 +180,7 @@ interface RawSite {
  * - A backtick span that names a tool: `tool verb`, `tool` `verb`, or `tool` and a later `action:` key on the line.
  * - An `action:` key with no tool beside it. It resolves only when exactly one tool serves the action.
  * - A placeholder in `HARNESS_CALL_PLACEHOLDERS`.
+ * - A CLI verb after the `EXARCHOS_CLI` placeholder, also inside a shell fence. A shell fence that holds a CLI verb is that call, not a harness call.
  */
 export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
   if (registry.tools.length === 0) {
@@ -300,7 +320,24 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
     });
   }
 
+  const cliOffsets: number[] = [];
+  for (const m of execAll(CLI_VERB, text)) {
+    const verb = m[1] ?? '';
+    const id = CLI_VERBS[verb];
+    const [tool = '', action = ''] = id === undefined ? [] : id.split('.');
+    cliOffsets.push(m.index);
+    raw.push({
+      offset: m.index,
+      endOffset: m.index + m[0].length - 1,
+      call: id ?? `cli.${verb}`,
+      pattern: 'cli-verb',
+      status: id === undefined ? 'unregistered' : statusOf(registry, tool, action),
+      runbookId: null,
+    });
+  }
+
   for (const fence of shellFences) {
+    if (cliOffsets.some((offset) => offset >= fence.start && offset <= fence.end)) continue;
     raw.push({
       offset: fence.start,
       endOffset: fence.end,

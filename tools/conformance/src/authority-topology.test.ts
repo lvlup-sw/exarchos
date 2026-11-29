@@ -279,7 +279,7 @@ describe('authority topology — the rows', () => {
   });
 
   /**
-   * Pins the measured state. `action-contract` is the one closed row.
+   * Pins the measured state. `action-contract` and `phase-events` are the closed rows.
    * Each other row has no single authority or has an unbound representation.
    */
   it('AuthorityTopology_ContestedAndUnboundRows_AreTheOpenOnes', () => {
@@ -288,13 +288,12 @@ describe('authority topology — the rows', () => {
     );
     const closed = topologyRows().filter((row) => !open.includes(row));
 
-    expect(closed.map((r) => r.boundary)).toEqual(['action-contract']);
+    expect(closed.map((r) => r.boundary)).toEqual(['action-contract', 'phase-events']);
     expect(open.map((r) => r.boundary).sort()).toEqual([
       'capability-posture',
       'cli-surface',
       'effect-event',
       'event-catalog',
-      'phase-events',
       'phase-sequencing',
       'response-shape',
       'sdk-generation',
@@ -319,7 +318,7 @@ describe('authority topology — the rows', () => {
       { boundary: 'cli-surface', authoritative: 2, bound: 1, unbound: 0 },
       { boundary: 'effect-event', authoritative: 1, bound: 0, unbound: 1 },
       { boundary: 'event-catalog', authoritative: 1, bound: 0, unbound: 3 },
-      { boundary: 'phase-events', authoritative: 1, bound: 2, unbound: 1 },
+      { boundary: 'phase-events', authoritative: 1, bound: 2, unbound: 0 },
       { boundary: 'phase-sequencing', authoritative: 1, bound: 0, unbound: 2 },
       { boundary: 'response-shape', authoritative: 1, bound: 0, unbound: 2 },
       { boundary: 'sdk-generation', authoritative: 2, bound: 0, unbound: 0 },

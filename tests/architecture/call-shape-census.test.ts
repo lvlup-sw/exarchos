@@ -5,7 +5,7 @@
  * recorded before the change. The live tree must reproduce the checked-in
  * census byte for byte. Thus a skill or runbook edit that moves the shape
  * fails here until someone regenerates the census and reads its diff. The
- * census requires calls on delivery paths and zero on the plan authoring path.
+ * census requires calls on delivery paths, and zero on the plan authoring path and the harness-only synthesis path.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -29,11 +29,17 @@ describe('static call-shape census', () => {
     expect(live.errors, 'the census refused the live tree').toEqual([]);
   });
 
+  /** The normal delegation path is the two calls of the plane: prepare, then settle. */
+  it('CallShapeCensus_DelegationNormalPath_IsPrepareThenSettle', () => {
+    const delegation = live.census.intents.find((intent) => intent.id === 'delegation');
+    expect(delegation?.normal.counts.exarchos.atUnit).toBe(2);
+  });
+
   it('CallShapeCensus_NormalPaths_MatchAuthoringAndDeliveryCounts', () => {
     expect(live.census.intents.map((intent) => intent.id)).toEqual(NAMED_INTENTS);
     for (const intent of live.census.intents) {
       const calls = expect(intent.normal.counts.exarchos.atUnit, intent.id);
-      if (intent.id === 'plan') calls.toBe(0);
+      if (intent.id === 'plan' || intent.id === 'synthesis') calls.toBe(0);
       else calls.toBeGreaterThan(0);
       expect(intent.boundary.line, `${intent.id} boundary did not resolve`).not.toBeNull();
     }

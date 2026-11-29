@@ -172,16 +172,11 @@ else
   else
     record_pass "delegation/SKILL.md present at $SKILL_ROOT"
 
-    # #1181 — runtime parity in installed prose
-    if [ "$RUNTIME" = "claude" ]; then
-      expect "claude: TeammateIdle hook token expanded" zero \
-        grep -q "TeammateIdle" "$DELEG"
-    else
-      expect "$RUNTIME: no Claude-only TeammateIdle prose" nonzero \
-        grep -q "TeammateIdle" "$DELEG"
-      expect "$RUNTIME: no Claude-only agent-team prose" nonzero \
-        grep -qE "agent-team mode|TaskOutput\(\{" "$DELEG"
-    fi
+    # Agent-teams mode is excluded, so no runtime carries its prose
+    expect "$RUNTIME: no agent-team TeammateIdle prose" nonzero \
+      grep -q "TeammateIdle" "$DELEG"
+    expect "$RUNTIME: no agent-team prose" nonzero \
+      grep -qE "agent-team mode|TaskOutput\(\{" "$DELEG"
     if [ "$RUNTIME" = "opencode" ]; then
       expect "opencode: subagent_type uses canonical 'implementer' (not exarchos-implementer)" nonzero \
         grep -E "subagent_type:[[:space:]]*['\"]?exarchos-implementer" "$DELEG"
@@ -191,13 +186,9 @@ else
     expect "$RUNTIME: task.assigned pre-emit documented (#1191)" zero \
       grep -q "task\\.assigned" "$DELEG"
 
-    # #1181 — link pruning: agent-teams-saga.md only on Claude
+    # The agent-teams-saga reference is deleted on every runtime
     SAGA="$SKILL_ROOT/delegation/references/agent-teams-saga.md"
-    if [ "$RUNTIME" = "claude" ]; then
-      expect "claude: agent-teams-saga.md present" zero test -f "$SAGA"
-    else
-      expect "$RUNTIME: agent-teams-saga.md pruned" nonzero test -f "$SAGA"
-    fi
+    expect "$RUNTIME: agent-teams-saga.md absent" nonzero test -f "$SAGA"
   fi
 
 fi

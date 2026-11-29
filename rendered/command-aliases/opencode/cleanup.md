@@ -1,5 +1,5 @@
 ---
-description: Resolve merged workflow to completed state
+description: Remove the worktrees and branches of a merged workflow
 ---
 
 # /cleanup

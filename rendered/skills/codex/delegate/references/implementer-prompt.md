@@ -1,12 +1,8 @@
 # Implementer Prompt Template
 
-**Note:** On runtimes with native agent definitions (e.g. Claude Code), this template is compiled into `servers/exarchos-mcp/src/agents/definitions.ts` (IMPLEMENTER spec) and the rendered agent file (e.g. `agents/exarchos-implementer.md`) is generated from the registry at build time. This reference document is the canonical prompt evolution record and is used directly by runtime clients without native agent support (Cursor, Copilot CLI, etc.).
+**Note:** On runtimes with native agent definitions (e.g. Claude Code), this template is compiled into `src/runtime/agents/definitions.ts` (IMPLEMENTER spec) and the rendered agent file (e.g. `agents/exarchos-implementer.md`) is generated from the registry at build time. This reference document is the canonical prompt evolution record and is used directly by runtime clients without native agent support (Cursor, Copilot CLI, etc.).
 
 Use this template when dispatching tasks via the runtime's spawn primitive.
-
-## Quality Hints Integration
-
-Before dispatch, query `exarchos_view` with `action: 'quality_hints'` and `skill: '<skill-name>'` to retrieve quality signals for the target skill. If the returned `hints` array is non-empty, include the **Quality Signals** section in the prompt. If empty, omit it entirely.
 
 ## Template
 
@@ -65,12 +61,12 @@ git merge-base --is-ancestor "[baseCommit]" HEAD \
 
 For a compiler-8 dependent, the orchestrator replaces this root base step with `git switch -c <own branch> <forkCommit>`. Keep the supplied clean starting commit containing the pinned base and direct blocker heads; do not reset to the root base. The following `[baseCommit]` step applies to roots and historical compilers.
 
-`[baseCommit]` is the `baseCommit` of the task in the capsule (`settlementContract.taskVerification[taskId].baseCommit`), supplied by the orchestrator at dispatch. On the primitive path it is the tip commit of the integration branch at dispatch. `[own-branch]` is a new branch for this task, never the integration branch; report it as `branch`. It is a name that no branch holds yet. It is not the branch of a worktree that `git worktree add -b` made, because git refuses `git switch -c` for a branch that exists. The switch gives the base on every runtime, also when native isolation made the worktree from another commit.
+`[baseCommit]` is the `baseCommit` of the task in the capsule (`settlementContract.taskVerification[taskId].baseCommit`), supplied by the orchestrator at dispatch. `[own-branch]` is a new branch for this task, never the integration branch; report it as `branch`. It is a name that no branch holds yet. It is not the branch of a worktree that `git worktree add -b` made, because git refuses `git switch -c` for a branch that exists. The switch gives the base on every runtime, also when native isolation made the worktree from another commit.
 
 If the switch fails, or the check fails after it, STOP and report it. Settlement refuses a worktree whose HEAD does not hold `[baseCommit]` (`base-not-held`). It also refuses a worktree on the integration branch, and the checkout or the primary worktree of the repository: each task runs in a linked worktree of its own.
 
 ## Task Description
-[Compiler 8: exact pinned taskContext instructions, acceptance, files and testFiles, plus the referenced result contract. Compiler 7 or primitive path: full description from the matching approved plan. Include the content inline; never send a mutable plan reference in its place.]
+[Compiler 8: exact pinned taskContext instructions, acceptance, files and testFiles, plus the referenced result contract. Compiler 7: full description from the matching approved plan. Include the content inline; never send a mutable plan reference in its place.]
 
 ## Files to Modify
 
@@ -101,7 +97,7 @@ This applies to test files exactly as it does to production.
 
 <!--
   This section is ASSEMBLED FROM THE DELEGATION-RECORD STAMP, not pasted whole.
-  `renderImplementerPrompt` (servers/exarchos-mcp/src/agents/definitions.ts) reads
+  `renderImplementerPrompt` (src/runtime/agents/definitions.ts) reads
   the task's `riskTier` / `boundaryTouching` — pure DATA, never a `workflow.type`
   branch (INV-6) — and selects exactly ONE of the tier blocks below, then appends
   the BOUNDARY block when `boundaryTouching` is true. Dispatch the SELECTED block
@@ -126,7 +122,7 @@ Cover the new/changed behavior with focused tests, judged by OUTCOME not by comm
 
 Check that a test can actually fail: a test that still passes against a stubbed-out implementation asserts nothing about the change. The review reads your tests for this. (Granular per-behavior red-green is available as an opt-in if it helps, never a requirement.)
 
-(For **high** tier, exercise real collaborators across the seam in your own scoped tests, not just unit isolation. Do **not** run the `check_integration_suite` gate — `settle` runs the pinned suite for a high-tier task, and it is also a wave-boundary backstop the lead runs once after the wave's merges land.)
+(For **high** tier, exercise real collaborators across the seam in your own scoped tests, not just unit isolation. Do **not** run the integration suite gate yourself. `settle` runs the pinned integration suite at the integration tip.)
 
 ### [BOUNDARY: append when boundaryTouching] — mock steer
 
@@ -194,19 +190,6 @@ describe('[ComponentName]', () => {
 - [ ] No extra code beyond requirements
 - [ ] All tests in worktree pass
 
-
-## Quality Signals
-<!-- Populated at dispatch time by orchestrator when quality hints are available. -->
-<!-- Query: exarchos_view with action: 'quality_hints' and skill: '<skill-name>' -->
-<!-- If hints array is non-empty, include this section. If empty, omit entirely. -->
-
-Based on historical quality data for this skill:
-
-{{#each hints}}
-- **{{category}}** ({{severity}}): {{hint}}
-{{/each}}
-
-Use these signals to guide your implementation. Address warnings proactively.
 
 ## Code Exploration Tools
 
@@ -288,7 +271,7 @@ Report provenance as a JSON object in your completion report:
 
 ### How Provenance Reaches the Completion Event
 
-The orchestrator submits your report as one claim of the batch to `settle`. Settlement runs the task's gates against `worktreePath` and, when they pass, records the completion carrying these fields — the same `task.completed` the primitive path's `task_complete` records — so the ProvenanceView traces requirements through to implementation. Do not call `task_complete` yourself; on the capsule path there is no per-task governance call for you to make.
+The orchestrator submits your report as one claim of the batch to `settle`. Settlement runs the task's gates against `worktreePath` and, when they pass, records the completion carrying these fields, so the ProvenanceView traces requirements through to implementation. Do not call `task_complete` yourself. There is no per-task governance call for you to make.
 
 If a capsule assumption turned out wrong while you worked, report a **deviation** rather than working around it silently: the `deviationKind` from the envelope you were given, a statement of what did not hold, and the change you propose (`proposedChange`). Report one deviation per failed assumption. Do not name the other tasks the change affects — the orchestrator holds the plan and fills those in. Name your own task only when the assumption is wrong for it (see If Your Own Task Rests on a Wrong Assumption). Your part ends with the report. Do not call `settle`, and do not decide the deviation. A person decides it.
 
@@ -510,3 +493,4 @@ describe('validateEmail', () => {
 4. **Verification scaled to risk** - Include the tier-appropriate verification block (the ladder), not blanket TDD
 5. **Git-First** - Standard git commit + push. PR creation handled by synthesis phase.
 6. **Clear Success Criteria** - Checkboxes for completion
+

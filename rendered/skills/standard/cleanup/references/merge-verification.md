@@ -2,7 +2,7 @@
 
 ## Why Verify?
 
-The cleanup action trusts the `mergeVerified` flag — it does not query GitHub itself. The orchestrator (skill) is responsible for verification, with its own tools. Exarchos reads no PR, so it has no GitHub API dependency.
+Exarchos reads no PR and records no merge. The coordinator verifies the merge with its own tools before it removes a worktree, because a worktree can still hold work for a correction.
 
 ## Verification Methods
 
@@ -27,8 +27,8 @@ gh pr list --head <branch> --state all --json number,url,state,mergedAt,headRefN
 
 Collect from each merged PR:
 - `number` — for logging
-- `headRefName` — for `mergedBranches` array
-- PR URL — for `prUrl` (use array if multiple)
+- `headRefName` — for the `mergedBranches` list
+- PR URL — for the report
 
 A read that fails is never "merged": abort cleanup and report.
 

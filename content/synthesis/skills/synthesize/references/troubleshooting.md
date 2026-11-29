@@ -29,10 +29,7 @@ If the merge queue rejects a PR:
 
 If the user receives PR review comments:
 
-1. Route to the shepherd skill:
-   ```typescript
-   Skill({ skill: "exarchos:shepherd", args: "[PR_URL]" })
-   ```
+1. Run the shepherd skill on the PR URL.
 
 2. Shepherd reads PR comments and CI with its own tools, and applies fixes directly
 3. After fixes, return to merge confirmation
@@ -66,18 +63,17 @@ If the user receives PR review comments:
 - Spec: docs/specs/YYYY-MM-DD-feature.md
 ```
 
-## MCP Tool Call Failed
-If an Exarchos MCP tool returns an error:
-1. Check the error message -- it usually contains specific guidance
-2. Verify the workflow state exists: call `mcp__plugin_exarchos_exarchos__exarchos_workflow` with `action: "get"` and the featureId
-3. If "version mismatch": another process updated state -- retry the operation
-4. If state is corrupted: call `mcp__plugin_exarchos_exarchos__exarchos_workflow` with `action: "cancel"` and `dryRun: true`
+## The Workflow Is Not Completed
+If `{{EXARCHOS_CLI}} describe -f <featureId>` does not show the phase `completed`:
+1. The synthesis boundary is open. Read the last settle receipt: `boundary` and `critic` say which leg failed.
+2. Go back to the delegate skill or the review skill, fix the cause and settle again.
+3. Do not open a PR for an open boundary.
 
-## State Desync
-If workflow state doesn't match git reality:
-1. Run `rehydrate <featureId>` — the rehydration projection folds events newer than the last snapshot
-2. If manual check still needed: compare the rehydration document's `workflowState` / `artifacts` with `git log` and branch state
-3. Update state via `mcp__plugin_exarchos_exarchos__exarchos_workflow` with `action: "update"` to match git truth
+## The Branch Moved After the Boundary
+If the branch to submit holds commits after the boundary tip:
+1. Those commits are work that no settle judged, and the workflow is already `completed`.
+2. Leave them out of the PR, or test and review them yourself.
+3. A change that needs governance is a new workflow with `{{EXARCHOS_CLI}} prepare`.
 
 ## PR Creation Failed
 If the harness PR creation fails:
@@ -87,21 +83,13 @@ If the harness PR creation fails:
 4. If authentication issue: check VCS provider token permissions
 5. Before a new create, run the Idempotency procedure of the synthesize skill again. A create with a lost reply can leave an open PR.
 
-If the harness cannot create the PR, stop and report. Do not fall back to an Exarchos action.
+If your tools cannot create the PR, stop and report. There is no Exarchos fallback.
 
 ## Stack Rebase Conflict
 If `git rebase` encounters conflicts:
 1. Resolve conflicts manually in each affected file
 2. Run `git add <resolved-files>` then `git rebase --continue`
 3. After resolution, push with `git push --force-with-lease`
-
-## Exarchos Integration
-
-When Exarchos MCP tools are available:
-
-1. **After stack submission:** Call `mcp__plugin_exarchos_exarchos__exarchos_event` with `action: "append"` with event type `stack.enqueued` including the PR numbers that the harness returned
-2. **Monitor merge status:** Read the stack and PR status with your own tools (`gh pr list --state all --head <branch> --json url,state`)
-3. **On successful merge:** Call `mcp__plugin_exarchos_exarchos__exarchos_event` with `action: "append"` with event type `phase.transitioned` to mark workflow complete
 
 ## Performance Notes
 

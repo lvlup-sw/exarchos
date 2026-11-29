@@ -1,4 +1,4 @@
-/** The live measurement includes all normal work before the fallback transition. */
+/** The live measurement of the delegation intent: two Exarchos calls on the normal path, and a recovery that is another settle. */
 import { describe, expect, it } from 'vitest';
 import { measureLiveCallShape } from '../../tools/audit/core/call-shape/measure.js';
 
@@ -11,29 +11,33 @@ function delegation() {
   return intent;
 }
 
-describe('the complete delegation fallback', () => {
-  it('CallShape_ThePhaseFallback_IncludesBothBackstopsAndNoLandingCall', () => {
+describe('the delegation call shape', () => {
+  /** A stayed phase move is recovered with one more settle on the same capsule, and with no phase verb. */
+  it('CallShape_APhaseNotMoved_IsRecoveredWithAnotherSettle', () => {
     const intent = delegation();
     const fallback = intent.exceptions.find((entry) => entry.id === 'phase-not-moved');
-    expect(fallback?.counts.exarchos).toEqual({ fixed: 5, perTask: 0, perPr: 0, formula: '5', atUnit: 5 });
+    expect(fallback?.counts.exarchos).toEqual({ fixed: 3, perTask: 0, perPr: 0, formula: '3', atUnit: 3 });
     expect(fallback?.through).toBeNull();
     expect(intent.normal.calls.filter((entry) => entry.role === 'work').map((entry) => entry.call)).toEqual([
       'exarchos_orchestrate.prepare',
       'exarchos_orchestrate.settle',
-      'exarchos_orchestrate.check_integration_suite',
-      'exarchos_orchestrate.check_operational_resilience',
     ]);
-    expect(fallback?.extraCalls.map((entry) => entry.call)).toEqual(['exarchos_workflow.transition']);
+    expect(fallback?.extraCalls.map((entry) => entry.call)).toEqual(['exarchos_orchestrate.settle']);
   });
 
-  it('CallShape_TheNormalPath_HasNoPerTaskCall', () => {
-    expect(delegation().normal.counts.exarchos).toEqual({ fixed: 4, perTask: 0, perPr: 0, formula: '4', atUnit: 4 });
+  /** The normal path is prepare then settle at any task count. */
+  it('CallShape_TheNormalPath_IsTwoCallsWithNoPerTaskCall', () => {
+    expect(delegation().normal.counts.exarchos).toEqual({ fixed: 2, perTask: 0, perPr: 0, formula: '2', atUnit: 2 });
   });
 
-  it('CallShape_TheRollback_AppendsNoEvent', () => {
-    const rollback = delegation().exceptions.find((entry) => entry.id === 'integration-advanced-rollback');
-    expect(rollback?.counts.exarchos).toEqual({ fixed: 4, perTask: 0, perPr: 0, formula: '4', atUnit: 4 });
-    expect(rollback?.extraCalls.map((entry) => entry.call)).toEqual(['native:Bash', 'native:Bash', 'native:Bash', 'native:Bash']);
-    expect(rollback?.extraCalls.some((entry) => entry.call === 'exarchos_event.append')).toBe(false);
+  /** The landing of each head is a harness call, and a correction adds one settle and no Exarchos call for each task. */
+  it('CallShape_TheLandingAndTheCorrection_AddNoPerTaskExarchosCall', () => {
+    const intent = delegation();
+    expect(intent.normal.calls.filter((entry) => entry.call === 'native:Bash').map((entry) => entry.per)).toEqual(['perTask']);
+    const corrective = intent.exceptions.find((entry) => entry.id === 'corrective-capsule');
+    expect(corrective?.counts.exarchos).toEqual({ fixed: 3, perTask: 0, perPr: 0, formula: '3', atUnit: 3 });
+    expect(corrective?.extraCalls.filter((entry) => entry.call.startsWith('exarchos_')).map((entry) => entry.call)).toEqual([
+      'exarchos_orchestrate.settle',
+    ]);
   });
 });

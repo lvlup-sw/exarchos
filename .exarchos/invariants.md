@@ -143,10 +143,13 @@ invariants:
       - hsm-definitions
       - phase-transitions
     summary: >
-      Every workflow type ships a hierarchical state machine declared in
-      topology.yaml. Transitions are guarded; only workflow.transition is a
-      phase mutator (workflow.set-phase is deprecated). The HSM is the sole
-      authority for valid phase sequencing; next_actions is derived from it.
+      The authored workflow definitions are the authority for phase
+      sequencing. The phase is an internal projection of settlement rows and
+      prepare bootstrap rows. No tool is a phase mutator: settle moves the
+      phase in its commit when the edge conditions of the definition admit,
+      and prepare writes the bootstrap prefix. Amended 2026-11-27 (D10a,
+      pending review): the HSM and workflow.transition are no longer the
+      authority.
     citations:
       - "Harel, *Statecharts: A Visual Formalism for Complex Systems* (Science
         of Computer Programming 1987):
@@ -260,13 +263,13 @@ invariants:
       - next-actions-computer
       - agent-cooperation
     summary: >
-      The next_actions field on ToolResult publishes runtime affordances — valid
-      transitions perceivable to consuming agents. Agents read next_actions and
-      dispatch the listed verbs; they do not poll. Autonomy is a property of
-      state + topology (which determines next_actions), not of any handler's
-      internal logic. Removing a verb from next_actions removes the agent's path
-      to invoking it, but does not remove the underlying affordance — the
-      topology still permits it.
+      The next_actions affordance is withdrawn. The settlement receipt or the
+      prepare receipt names the one next Exarchos call (a settlement outcome
+      gives its next call, and a capped receipt names its detail read).
+      Agents do not read next_actions, and they do not poll. Autonomy is a
+      property of the capsule and the receipt, not of any handler's internal
+      logic. Amended 2026-11-27 (D10a, pending review): the field stays on
+      stored results as history until it is removed.
     citations:
       - "Donald Norman, *Affordance, Conventions, and Design* (ACM Interactions
         1999):
@@ -759,7 +762,7 @@ invariants:
         Does any skill body encode workflow-typed branching or assume one
         workflow type without declaring metadata.workflow-type? Substrate
         guarantees must hold for every workflow type; workflow-specifics belong
-        in topology and playbooks.
+        in the authored definitions and in skill text, never in handlers.
     axis: substrate
     cost-of-load: always-load
     applies-to:
@@ -770,8 +773,10 @@ invariants:
     summary: >
       The runtime makes no assumption about which workload is executing.
       Substrate guarantees (RT-1..RT-6) hold identically for every workflow
-      type. Workflow-type-specific concerns belong in topology.yaml, not the
-      catalog. Skills describe behaviors; playbooks/commands describe workflows.
+      type. Workflow specifics live in the authored definitions and in skill
+      text, not in handlers and not in the catalog. Amended 2026-11-27 (D10a,
+      pending review): the clause that next_actions publishes the affordances
+      of the handlers is dropped.
       Operational projection: tools/audit/gates/lint-inv6.mjs grep for workflow-typed
       literals in content/.
     citations:

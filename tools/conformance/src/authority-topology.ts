@@ -425,32 +425,27 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
           'every playbook row is `phaseEventInstructions(phase)` or `phaseRuntimeEmissions(phase)` ' +
             'over the contract; the per-phase arrays and the delegate metadata maps are gone',
         ),
-        unbound(
-          'the skill passages that say what the gate checks',
-          'Markdown; the checked-by line and the delegate table are compared to the contract by ' +
-            '`tests/architecture/skill-prose-gate-row-agreement.test.ts`, so drift fails, but nothing ' +
-            'computes them — the renderer may not import `workflow/`',
-        ),
       ]),
       enforceFrom: Object.freeze({
         kind: 'wave',
         wave: 'wave-5',
         driver:
-          'the prose representation is authored and only compared (the renderer may not import ' +
-          '`workflow/`), so the row cannot claim `already-enforced`; it enforces with the ' +
-          'event-catalog disposition. The derived surfaces are live-measured by `measurePhaseEvents` today',
+          'no shipped instrument is named for the row, so it makes no `already-enforced` claim; ' +
+          'it enforces with the event-catalog disposition. The derived surfaces are live-measured ' +
+          'by `measurePhaseEvents` today',
       }),
       provenance: Object.freeze({
         kind: 'declared',
         whyNotDerivable:
-          'the representations are two derived tables, per-playbook rows and Markdown; no module ' +
+          'the representations are two derived tables and per-playbook rows; no module ' +
           'enumerates them as a domain to be total over.',
       }),
       measured:
         'Measured 2026-09-07 at the slice that introduced the contract, replacing four copies that ' +
         'disagreed (the review playbook instructed `review.completed`, which nothing emitted; four ' +
         'playbooks instructed runtime-owned events). Gate tables 2/2 initializers computed, every ' +
-        'playbook row computed, prose authored and comparator-pinned. Open on prose only.',
+        'playbook row computed. Re-measured 2026-11-27: the delivery skills speak prepare and ' +
+        'settle and name no phase event, so the skill-prose representation is gone and the row closes.',
     }),
 
     'effect-event': Object.freeze({

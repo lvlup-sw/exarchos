@@ -62,6 +62,7 @@ import {
   type MeasuredRepresentation,
   type MeasuredSite,
   GATE_TABLES,
+  PHASE_EVENTS_PROSE_REPRESENTATION_ID,
   PHASE_EVENTS_REPRESENTATION_IDS,
   PHASE_EVENTS_SOURCES,
   measurePhaseEvents,
@@ -521,7 +522,7 @@ describe('authority census — the live proof fails closed', () => {
     expect(liveReport.findings.map(tupleOf)).toEqual(committedReport.findings.map(tupleOf));
     expect(liveReport.representationCount).toBe(committedReport.representationCount);
     expect(liveReport.bindingSubjectCount).toBe(committedReport.bindingSubjectCount);
-    expect(liveReport.closedBoundaries).toEqual(['action-contract']);
+    expect(liveReport.closedBoundaries).toEqual(['action-contract', 'phase-events']);
     expect(
       liveReport.findings.some(
         (f) =>
@@ -611,12 +612,13 @@ describe('authority census — the live proof fails closed', () => {
 describe('authority census — the phase-events row, live', () => {
   /**
    * Every declared row names its event as a literal. The gate tables and the playbook rows are
-   * computed from the contract, so they bind. The prose is authored and unbound. The row starts to
-   * block at a later `atWave`, so at the default the prose finding does not block.
+   * computed from the contract, so they bind. The live scan finds no phase event in the prepare and
+   * settle skills. So the row has no prose representation and no finding at any wave.
    */
-  it('AuthorityCensus_PhaseEventsRow_DerivedSurfacesAreBoundAndProseIsNot', () => {
+  it('AuthorityCensus_PhaseEventsRow_DerivedSurfacesAreBoundAndNoProseRepresentationIsMeasured', () => {
     const sources = readPhaseEventsSources();
     const measured = measurePhaseEvents(sources);
+    expect(sources.docs.length).toBeGreaterThan(10);
 
     const authority = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.authority);
     expect(authority.sites.length).toBeGreaterThan(10);
@@ -632,26 +634,28 @@ describe('authority census — the phase-events row, live', () => {
     expect(literalSites(playbooks)).toHaveLength(0);
     expect(playbooks.binding.kind).toBe('bound');
 
-    const prose = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.prose);
-    expect(prose.sites.length).toBeGreaterThan(0);
-    expect(prose.binding.kind).toBe('unbound');
+    expect(measured.representations.map((r) => r.id).sort()).toEqual(
+      Object.values(PHASE_EVENTS_REPRESENTATION_IDS).sort(),
+    );
+    expect(measured.representations.every((r) => !r.sites.some((s) => s.file.startsWith('content/')))).toBe(
+      true,
+    );
 
     const live = runAuthorityCensus(liveTopology([measured]));
     expect(live.totality.ok).toBe(true);
-    expect(tuplesFor(live, 'phase-events')).toEqual([
-      `phase-events | binding | missing | ${PHASE_EVENTS_REPRESENTATION_IDS.prose}`,
-    ]);
-    expect(live.blocking.filter((f) => f.boundary === 'phase-events')).toHaveLength(0);
+    expect(tuplesFor(live, 'phase-events')).toEqual([]);
+    expect(live.closedBoundaries).toContain('phase-events');
     const atWave5 = runAuthorityCensus(liveTopology([measured]), { atWave: 'wave-5' });
-    expect(atWave5.blocking.filter((f) => f.boundary === 'phase-events')).toHaveLength(1);
+    expect(atWave5.blocking.filter((f) => f.boundary === 'phase-events')).toHaveLength(0);
     expect(
       live.findings.filter((f) => f.boundary === 'phase-events' && f.hop === 'enforcement'),
     ).toEqual([]);
   });
 
   /**
-   * A playbook row or a gate table written back as a literal reopens the binding. A renamed gate
-   * table fails closed. It does not give an empty measurement.
+   * A playbook row or a gate table written back as a literal reopens the binding. A phase event name
+   * written back into a prepare and settle skill reopens the row too. A renamed gate table fails
+   * closed. It does not give an empty measurement.
    */
   it('AuthorityCensus_PhaseEventsRow_ASeededBakedRowIsNamed', () => {
     const sources = readPhaseEventsSources();
@@ -674,6 +678,13 @@ describe('authority census — the phase-events row, live', () => {
     expect(tuplesFor(runAuthorityCensus(liveTopology([seeded])), 'phase-events')).toContain(
       `phase-events | binding | missing | ${PHASE_EVENTS_REPRESENTATION_IDS.playbooks}`,
     );
+
+    const prosed = measurePhaseEvents({
+      ...sources,
+      docs: [...sources.docs, { file: 'content/review/seeded.md', text: 'Append `gate.executed` here.' }],
+    });
+    expect(representation(prosed, PHASE_EVENTS_PROSE_REPRESENTATION_ID).sites).toHaveLength(1);
+    expect(runAuthorityCensus(liveTopology([prosed])).closedBoundaries).not.toContain('phase-events');
 
     const [gateSite] = gate.sites;
     expect(gateSite).toBeDefined();

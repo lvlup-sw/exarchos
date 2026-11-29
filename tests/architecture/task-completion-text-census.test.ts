@@ -34,8 +34,8 @@ const GUARD_MODULES: readonly string[] = ['src/workflow/guards.ts', 'src/workflo
 /** The fields of a guard reply that tell a caller what to write. */
 const REPLY_FIELDS: ReadonlySet<string> = new Set(['suggestedFix', 'expectedShape']);
 
-/** The census reads at least this many Markdown files. The content tree held 127 when this was written. */
-const MIN_CONTENT_FILES = 120;
+/** The census reads at least this many Markdown files. The content tree held 117 after the delivery skills spoke prepare and settle. */
+const MIN_CONTENT_FILES = 110;
 
 /** The census reads at least this many guard reply fields. The guard modules held 48 when this was written. */
 const MIN_GUARD_REPLIES = 40;
@@ -75,15 +75,9 @@ interface CensusException {
 /**
  * The exceptions. This list is a deliberate subset of the findings, because each other text must name a gated writer.
  * Each row excuses one site, with a reason and an owner.
- * The agent-teams texts name `exarchos_workflow set`, and no workflow composite case serves `set`.
  * The guard shape is the state that the guard reads, and the guard reason names `task_complete`.
  */
 const EXCEPTIONS: readonly CensusException[] = [
-  {
-    path: 'content/delivery/skills/delegate/references/agent-teams-saga.md',
-    reason: 'agent-teams mode is off-plane until re-designed',
-    owner: '#1918',
-  },
   {
     path: 'src/workflow/guards.ts#expectedShape',
     reason:
@@ -423,8 +417,9 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     const findings = findingsIn(markdownUnits(site, seeded));
     expect(unexcused(findings, EXCEPTIONS)).toEqual([`${site}:${markdown.split('\n').length + 1} index-path`]);
 
-    const excusedSite = 'content/delivery/skills/delegate/references/agent-teams-saga.md';
-    expect(unexcused(findingsIn(markdownUnits(excusedSite, seeded)), EXCEPTIONS)).toEqual([]);
+    const excusedSite = 'content/seeded/excused.md';
+    const excused: readonly CensusException[] = [...EXCEPTIONS, { path: excusedSite, reason: 'a seeded exception', owner: 'this test' }];
+    expect(unexcused(findingsIn(markdownUnits(excusedSite, seeded)), excused)).toEqual([]);
   });
 
   /** A description that lists task results and names no gated writer gives both problems. */
