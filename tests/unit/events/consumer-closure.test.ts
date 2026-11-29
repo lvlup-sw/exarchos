@@ -1,4 +1,4 @@
-// @oracle-sources: ../../../src/events/consumer-closure-audit.ts
+// @oracle-sources: ../../../src/events/consumer-closure-audit.ts, live reducer IDs and the seeded consumer population declared in this test
 // The audit reads the annotation table. This file builds the live consumer population
 // from the reducers, because the events layer cannot import the projections. This file
 // is the one place where the two sides meet.
