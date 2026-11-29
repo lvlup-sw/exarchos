@@ -56782,7 +56782,7 @@
         },
         {
           "suite": "feedback dispatch seam — handleWorkflow envelope (INV-5b)",
-          "name": "Feedback_ThroughComposite_ReturnsEnvelopeWithNextActions",
+          "name": "Feedback_ThroughComposite_ReturnsEnvelopeWithoutNextActions",
           "dynamic": false
         },
         {
