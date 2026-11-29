@@ -11741,7 +11741,7 @@
         },
         {
           "suite": "discoverProtectedFiles — generated from the LIVE tree, not hand-listed",
-          "name": "finds the projections/views/parity and events/parity area files (literal name, not suffix-matched)",
+          "name": "does not discover the retired projections/views/parity suite",
           "dynamic": false
         },
         {
