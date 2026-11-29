@@ -1,6 +1,7 @@
 /** Reads verification stamps from typed and legacy plans for local benchmark inputs. */
 
-import { readValidatedDesignRecord } from '../../../../src/workflow/design-record/read.js';
+import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
+import { validateDesignRecord } from '../../../../src/workflow/design-record/validate.js';
 import type { RiskTier } from '../../../../src/workflow/verification-policy.js';
 const FILE_EXTENSION_ALLOWLIST: readonly string[] = [
   'ts',
@@ -214,15 +215,22 @@ function parseLegacyTaskStamps(planMarkdown: string): TaskStamp[] {
 }
 
 type StampReadResult =
-  | Extract<ReturnType<typeof readValidatedDesignRecord>, { kind: 'invalid' }>
+  | (Extract<ReturnType<typeof readDesignRecord>, { kind: 'invalid' }> & {
+      readonly findings?: ReturnType<typeof validateDesignRecord>['findings'];
+    })
   | { readonly kind: 'typed' | 'legacy'; readonly stamps: TaskStamp[] };
 
 /** Read stamps from a single capture of the plan bytes. */
 export function readTaskStamps(bytes: Buffer, reference: string): StampReadResult {
-  const record = readValidatedDesignRecord(bytes, reference);
+  const record = readDesignRecord(bytes, reference);
   if (record.kind === 'invalid') return record;
   if (record.kind === 'legacy') {
     return { kind: 'legacy', stamps: parseLegacyTaskStamps(bytes.toString('utf8')) };
+  }
+  const { findings } = validateDesignRecord(record.snapshot);
+  if (findings.length > 0) {
+    const message = findings.map((finding) => `${finding.code}: ${finding.message}`).join('\n');
+    return { kind: 'invalid', reference, message, findings };
   }
   return {
     kind: 'typed',
