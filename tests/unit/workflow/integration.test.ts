@@ -187,14 +187,16 @@ describe('Integration', () => {
       expect(toSynthesize.success).toBe(true);
       expect((toSynthesize.data as Record<string, unknown>).phase).toBe('synthesize');
 
-      await handleSet(
-        {
-          featureId: 'full-saga',
-          updates: { 'synthesis.prUrl': 'https://github.com/org/repo/pull/42' },
+      await eventStore.append('full-saga', {
+        type: 'execution.settled',
+        data: {
+          operationId: 'settle:full-saga', workflowId: 'full-saga', capsuleVersion: 1, batchId: 'b1', definitionVersion: 'd'.repeat(64),
+          outcome: 'settled', acceptedTasks: ['t1'], findingCounts: [],
+          adjudicated: { claims: 1, requiredResults: 1, fields: 0, evidence: 0, deviations: 0 }, requestDigest: 'r'.repeat(64),
+          bundleRefs: [{ artifactId: 'run-bundle:settlement-adjudication:b1:1', digest: { algorithm: 'sha256', value: 'e'.repeat(64) } }],
+          boundary: { ref: 'refs/heads/integration', tip: 'a'.repeat(40), suiteEvidenceDigest: 'c'.repeat(64) },
         },
-        stateDir,
-        eventStore,
-      );
+      });
       const toCompleted = await transitionFeature('full-saga', 'completed', eventStore);
       expect(toCompleted.success).toBe(true);
       expect((toCompleted.data as Record<string, unknown>).phase).toBe('completed');

@@ -192,10 +192,10 @@ const featureCases: readonly LegacyTransitionFixture[] = [
     workflowType: 'feature',
     from: 'synthesize',
     to: 'completed',
-    guardId: 'pr-url-exists',
-    pass: { synthesis: { prUrl: 'https://example.test/pr/1' } },
+    guardId: 'synthesis-boundary',
+    pass: { synthesis: { boundaryReached: true } },
     fail: {},
-    failReason: 'pr-url-exists not satisfied: synthesis.prUrl or artifacts.pr must be set',
+    failReason: 'synthesis-boundary not satisfied: only a settle that judges the critic and the synthesis boundary sets synthesis.boundaryReached, so no state patch satisfies it',
   }),
   ...edgeCases({
     workflowType: 'feature',

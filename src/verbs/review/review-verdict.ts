@@ -10,12 +10,15 @@ import type { ResolvedProjectConfig } from '../../config/resolve.js';
 import { emitGateEvent, sameOperationGateKey } from '../gates/gate-utils.js';
 import { createEvidenceSubject } from '../../workflow/admission/evidence-subject.js';
 import { runPhaseGateWithEvidence } from '../gates/gate-runner.js';
+import { computeVerdict } from './verdict-rule.js';
 import {
   resolveEscalationPolicy,
   decideEscalation,
   classifyFinding,
   type FindingClass,
 } from './escalation-policy.js';
+
+export { computeVerdict } from './verdict-rule.js';
 
 interface ReviewVerdictArgs {
   readonly featureId: string;
@@ -60,29 +63,6 @@ interface ReviewVerdictResult {
   readonly escalate?: boolean;
   /** Human-readable reason for {@link escalate}, surfaced to the user. */
   readonly escalationReason?: string;
-}
-
-/**
- * Compute the review verdict from finding counts.
- * Priority: BLOCKED > NEEDS_FIXES > APPROVED.
- *
- * - BLOCKED: blockedReason is provided
- * - NEEDS_FIXES: high > 0
- * - APPROVED: no HIGH-severity findings
- */
-export function computeVerdict(args: {
-  high: number;
-  medium: number;
-  low: number;
-  blockedReason?: string | undefined;
-}): 'APPROVED' | 'NEEDS_FIXES' | 'BLOCKED' {
-  if (args.blockedReason) {
-    return 'BLOCKED';
-  }
-  if (args.high > 0) {
-    return 'NEEDS_FIXES';
-  }
-  return 'APPROVED';
 }
 
 /**

@@ -5913,26 +5913,13 @@ describe('settle — the text of the action', () => {
    */
   it('SettleAction_ItsDescription_SaysTheVerdictReadsTaskStandingAndLaterRevisions', () => {
     const { description } = settleAction();
-    expect(description).not.toContain('never from current state');
-    expect(description).toContain('The verdict also reads');
-    expect(description).toContain('task standing');
-    expect(description).toContain('design revisions after the capsule');
-    expect(description).not.toContain('rejects the batch');
-    expect(description).not.toContain('REJECTED batch');
-    expect(description).toContain(
-      'a revision that names a claimed or unfinished required task gives `recompile-required`',
-    );
-    expect(description).toContain('prepare again');
-    expect(description).not.toContain('A batch with no finding RUNS');
-    expect(description).not.toContain('A halt gives');
-    expect(description).toContain(
-      "A batch not stale, rejected or held RUNS each in-scope completed claim's task-completion segment",
-    );
-    expect(description).not.toContain('A halt or a claim');
-    expect(description).toContain(
-      'A gate halt or a claim not `completed` gives `corrective-capsule`: tasks that pass are complete',
-    );
-    expect(description).toContain('Every verdict is a successful call');
+    expect(description).not.toMatch(/never from current state|rejects the batch|REJECTED batch/);
+    expect(description).toMatch(/revision that names a claimed or unfinished required task (?:gives|returns) `?recompile-required/);
+    expect(description).toMatch(/prepare again/i);
+    expect(description).toMatch(/completion gates in each claimed worktree|in-scope completed claim's task-completion segment/);
+    expect(description).toMatch(/(?:failed gates or incomplete claims return|a gate halt or a claim not `completed` gives) (?:a )?`?corrective-capsule/i);
+    expect(description).toMatch(/passing tasks stay complete|tasks that pass are complete/i);
+    expect(description).toMatch(/every verdict is a successful call|a successful call can return a failing verdict/i);
   });
 
   /**

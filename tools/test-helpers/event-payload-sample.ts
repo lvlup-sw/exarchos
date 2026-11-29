@@ -54,9 +54,12 @@ function resolveRef(ref: string, root: Readonly<Record<string, unknown>>): Schem
   return resolved;
 }
 
+/** The pattern of a full Git object name: 40 hex digits for SHA-1, or 64 for SHA-256. A sample is 40 zeros. */
+const FULL_COMMIT_PATTERN = '^[0-9a-f]{40}(?:[0-9a-f]{24})?$';
+
 /**
  * A string that the constraints of the node admit. The JSON Schema `format` keyword gives the
- * format, and a hex `pattern` gives the digest shape. JSON Schema cannot express an absolute-path
+ * format, and a hex `pattern` gives the digest or commit shape. JSON Schema cannot express an absolute-path
  * refinement, so the property name decides it.
  */
 function sampleString(node: Readonly<Record<string, unknown>>, propertyName: string): string {
@@ -82,6 +85,7 @@ function sampleString(node: Readonly<Record<string, unknown>>, propertyName: str
   if (typeof pattern === 'string') {
     const hexRun = /^\^\[a-f0-9\]\{(\d+)\}\$$/.exec(pattern);
     if (hexRun?.[1] !== undefined) return '0'.repeat(Number(hexRun[1]));
+    if (pattern === FULL_COMMIT_PATTERN) return '0'.repeat(40);
   }
   if (/(^|[a-z])(path|dir|directory|cwd|root)$/i.test(propertyName)) {
     return `/sample/${propertyName}`;

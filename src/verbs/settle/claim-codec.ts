@@ -9,6 +9,7 @@
  *
  * A completed claim holds no status, and a claim that records no delegated choice holds no rationale.
  * A claim that an earlier build recorded thus keeps its bytes and its request digest.
+ * The critic claim of a batch has its own normal form, its own request reader and its own stored trace here.
  */
 
 import { z } from 'zod';
@@ -20,6 +21,7 @@ import {
   type SettlementClaim,
   type SettlementEvidence,
 } from './adjudicate.js';
+import type { CriticClaim } from './critic.js';
 
 /** The most characters that the reason of a submitted claim holds. The bound is on the request only. */
 export const MAX_CLAIM_REASON_LENGTH = 280;
@@ -195,4 +197,121 @@ export function claimOfRequest(entry: unknown, at: string): SettlementClaim | st
     );
   }
   return { taskId, status, reason, fields, evidence };
+}
+
+/** The most review dimensions that one submitted critic claim names. The bound is on the request only. */
+export const MAX_CRITIC_DIMENSIONS = 32;
+
+/** The most plugin findings that one submitted critic claim carries. The bound is on the request only. */
+export const MAX_CRITIC_PLUGIN_FINDINGS = 64;
+
+/** The most findings of one severity that a submitted critic claim counts. The bound is on the request only. */
+export const MAX_CRITIC_FINDING_COUNT = 100000;
+
+/** A full Git object name: 40 hex digits for SHA-1, or 64 for SHA-256. */
+const FULL_COMMIT = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
+
+/** A review dimension name: a bounded name of letters, digits, dot, underscore, colon or hyphen. */
+const DIMENSION_NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+
+/**
+ * The critic claim as a settlement bundle stores it, which is the normal form that the request digest hashes.
+ * An absent optional field stays absent, so two spellings of one claim are one request.
+ */
+export const CriticClaimTraceSchema = z
+  .object({
+    stageId: z.string().min(1),
+    reviewedTip: z.string().regex(FULL_COMMIT),
+    high: z.number().int().nonnegative(),
+    medium: z.number().int().nonnegative(),
+    low: z.number().int().nonnegative(),
+    blockedReason: z.string().min(1).optional(),
+    dimensionResults: z.record(z.string(), z.object({ passed: z.boolean(), findingCount: z.number().int().nonnegative() }).strict()).optional(),
+    pluginFindings: z.array(z.record(z.string(), z.unknown())).min(1).optional(),
+  })
+  .strict();
+
+/** The stored trace of a critic claim. The strict schema parses the claim, so the trace holds each field of the claim. */
+export function criticTraceOf(claim: CriticClaim): z.infer<typeof CriticClaimTraceSchema> {
+  return CriticClaimTraceSchema.parse(claim);
+}
+
+/** A count of one severity, or the error text. */
+function countOf(raw: Record<string, unknown>, key: 'high' | 'medium' | 'low', at: string): number | string {
+  const value = raw[key];
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > MAX_CRITIC_FINDING_COUNT) {
+    return `${at}.${key} must be an integer from 0 to ${MAX_CRITIC_FINDING_COUNT}`;
+  }
+  return value;
+}
+
+/** The dimension results of a critic request, or the error text. An empty record is absent. */
+function dimensionsOfRequest(raw: unknown, at: string): Record<string, { passed: boolean; findingCount: number }> | undefined | string {
+  if (raw === undefined) return undefined;
+  if (!isRecord(raw)) return `${at} must be an object of review dimensions`;
+  const entries = Object.entries(raw);
+  if (entries.length > MAX_CRITIC_DIMENSIONS) return `${at} names at most ${MAX_CRITIC_DIMENSIONS} dimensions`;
+  const results: Record<string, { passed: boolean; findingCount: number }> = {};
+  for (const [name, value] of entries) {
+    if (!DIMENSION_NAME.test(name)) return `${at} has a dimension name that is not a bounded name: ${JSON.stringify(name)}`;
+    if (!isRecord(value) || typeof value.passed !== 'boolean' || typeof value.findingCount !== 'number'
+      || !Number.isInteger(value.findingCount) || value.findingCount < 0 || Object.keys(value).some(key => key !== 'passed' && key !== 'findingCount')) {
+      return `${at}.${name} must be { passed: boolean, findingCount: integer }`;
+    }
+    results[name] = { passed: value.passed, findingCount: value.findingCount };
+  }
+  return entries.length === 0 ? undefined : results;
+}
+
+/**
+ * Reads the critic claim of a settle request into the normal form, or gives the error text.
+ * The claim names the critic stage, the integration tip that the critic reviewed, and the counts of its HIGH, MEDIUM and LOW findings.
+ * A blocked reason, the dimension results and the plugin findings are optional.
+ */
+export function criticClaimOfRequest(raw: unknown, at = 'critic'): CriticClaim | string {
+  if (!isRecord(raw)) return `${at} must be an object`;
+  const allowed = new Set(['stageId', 'reviewedTip', 'high', 'medium', 'low', 'blockedReason', 'dimensionResults', 'pluginFindings']);
+  const unknown = Object.keys(raw).filter(key => !allowed.has(key));
+  if (unknown.length > 0) return `${at} has fields that a critic claim does not declare: ${unknown.join(', ')}`;
+  const stageId = textOf(raw, 'stageId');
+  if (stageId === undefined || stageId.length > 256) return `${at}.stageId is required: the id of the critic stage`;
+  const reviewedTip = raw.reviewedTip;
+  if (typeof reviewedTip !== 'string' || !FULL_COMMIT.test(reviewedTip)) {
+    return `${at}.reviewedTip must be the full commit of the integration tip that the critic reviewed`;
+  }
+  const high = countOf(raw, 'high', at);
+  if (typeof high === 'string') return high;
+  const medium = countOf(raw, 'medium', at);
+  if (typeof medium === 'string') return medium;
+  const low = countOf(raw, 'low', at);
+  if (typeof low === 'string') return low;
+  const blockedReason = raw.blockedReason;
+  if (blockedReason !== undefined
+    && (typeof blockedReason !== 'string' || blockedReason.length === 0 || blockedReason.length > MAX_CLAIM_REASON_LENGTH)) {
+    return `${at}.blockedReason must be text of 1 to ${MAX_CLAIM_REASON_LENGTH} characters`;
+  }
+  const dimensionResults = dimensionsOfRequest(raw.dimensionResults, `${at}.dimensionResults`);
+  if (typeof dimensionResults === 'string') return dimensionResults;
+  const plugin = raw.pluginFindings;
+  if (plugin !== undefined && (!Array.isArray(plugin) || plugin.length > MAX_CRITIC_PLUGIN_FINDINGS || !plugin.every(isRecord))) {
+    return `${at}.pluginFindings must be a list of at most ${MAX_CRITIC_PLUGIN_FINDINGS} finding objects`;
+  }
+  const pluginFindings: Record<string, unknown>[] = Array.isArray(plugin) ? plugin.filter(isRecord) : [];
+  return {
+    stageId, reviewedTip, high, medium, low,
+    ...(blockedReason === undefined ? {} : { blockedReason }),
+    ...(dimensionResults === undefined ? {} : { dimensionResults }),
+    ...(pluginFindings.length > 0 ? { pluginFindings } : {}),
+  };
+}
+
+/** The critic claim of one stored trace. An absent optional field stays absent. */
+export function criticOfTrace(trace: z.infer<typeof CriticClaimTraceSchema>): CriticClaim {
+  const { stageId, reviewedTip, high, medium, low, blockedReason, dimensionResults, pluginFindings } = trace;
+  return {
+    stageId, reviewedTip, high, medium, low,
+    ...(blockedReason === undefined ? {} : { blockedReason }),
+    ...(dimensionResults === undefined ? {} : { dimensionResults }),
+    ...(pluginFindings === undefined ? {} : { pluginFindings }),
+  };
 }

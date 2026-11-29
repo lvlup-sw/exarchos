@@ -7,6 +7,7 @@ import {
   oneshotPlaybook,
   workflowPlaybooks,
   PR_RECORDED_PREREQUISITE,
+  SYNTHESIS_BOUNDARY_PREREQUISITE,
 } from '../../../src/workflow/playbooks.js';
 import type { SerializedPlaybooks, SerializedPhasePlaybook } from '../../../src/workflow/playbooks.js';
 import { phaseRuntimeEmissions } from '../../../src/workflow/topology/phase-events.js';
@@ -899,8 +900,8 @@ describe('the recorded pull request is a caller-asserted prerequisite', () => {
       .flat()
       .filter((playbook) => playbook.guardPrerequisites.includes('artifacts.pr'));
     const names = naming.map((playbook) => `${playbook.workflowType}:${playbook.phase}`);
-    expect(names).toHaveLength(4);
-    for (const expected of ['debug:synthesize', 'feature:synthesize', 'oneshot:synthesize', 'refactor:synthesize']) {
+    expect(names).toHaveLength(3);
+    for (const expected of ['debug:synthesize', 'oneshot:synthesize', 'refactor:synthesize']) {
       expect(names).toContain(expected);
     }
     for (const playbook of naming) {
@@ -908,5 +909,15 @@ describe('the recorded pull request is a caller-asserted prerequisite', () => {
     }
     expect(PR_RECORDED_PREREQUISITE).toContain('caller-asserted');
     expect(PR_RECORDED_PREREQUISITE).toContain('does not observe');
+  });
+});
+
+/** The feature synthesize playbook names the local synthesis boundary that settle judges, and no recorded pull request. */
+describe('the feature synthesis boundary is a settle fact', () => {
+  it('FeatureSynthesizePlaybook_Prerequisite_IsTheSynthesisBoundary', () => {
+    const playbook = getPlaybook('feature', 'synthesize')!;
+    expect(playbook.guardPrerequisites).toBe(SYNTHESIS_BOUNDARY_PREREQUISITE);
+    expect(playbook.guardPrerequisites).not.toContain('artifacts.pr');
+    expect(SYNTHESIS_BOUNDARY_PREREQUISITE).toContain('synthesis.boundaryReached');
   });
 });

@@ -512,6 +512,7 @@ export function projectStateToFacts(
   );
   fields['unblocked'] = isTrue(readPath(state, 'unblocked'));
   fields['synthesis.requested'] = isTrue(readPath(state, 'synthesis.requested'));
+  fields['synthesis.boundaryReached'] = isTrue(readPath(state, 'synthesis.boundaryReached'));
   fields['investigation.escalate'] = isTrue(
     readPath(state, 'investigation.escalate'),
   );

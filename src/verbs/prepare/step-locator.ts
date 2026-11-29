@@ -2,6 +2,9 @@
 export {
   classifyStep,
   compilableSteps,
+  locateStages,
   locateStep,
+  type LocatedStage,
+  type StageKind,
   type StepFindingRule,
 } from '../../workflow/definitions/step-locator.js';

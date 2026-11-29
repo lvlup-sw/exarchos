@@ -49,7 +49,7 @@ function changedFiles(id: string) {
 }
 
 /**
- * Bootstraps through the actual binary, which compiles a fresh typed plan with compiler 8-vcs.
+ * Bootstraps through the actual binary, which compiles a fresh typed plan and pins the integration branch.
  * Each task commits in its own worktree. Then the fixture lands each task branch on the integration branch, as a harness does.
  */
 export async function withS7Repository(work: (f: S7Fixture) => Promise<void>, ids: readonly string[], risk: 'low' | 'high') {
@@ -59,7 +59,7 @@ export async function withS7Repository(work: (f: S7Fixture) => Promise<void>, id
     const env = { S7_JOURNAL: journal };
     const request = await prepareRequest(fixture, { workflowType: 'release-check' });
     const prepared = data((await fixture.cli(request.cli, env)).envelope);
-    expect(record(prepared.capsule).provenance).toMatchObject({ compilerVersion: 'exarchos-prepare-8-vcs' });
+    expect(prepared.capsule).toMatchObject({ settlementContract: { integration: { ref: 'refs/heads/integration' } } });
     const trees = new Map<string, string>();
     for (const id of ids) trees.set(id, await fixture.repository.worktreeFor(id, changedFiles(id)));
     for (const id of ids) await fixture.repository.land(id);

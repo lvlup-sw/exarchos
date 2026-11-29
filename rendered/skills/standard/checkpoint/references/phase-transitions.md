@@ -49,7 +49,7 @@ plan → plan-review → delegate ⇄ review → synthesize → completed
 | `review` | `synthesize` | `all-reviews-passed` | All `reviews.{name}.status` in `["pass", "passed", "approved"]` |
 | `review` | `delegate` | `any-review-failed` | Any `reviews.{name}.status` in `["fail", "failed", "needs_fixes"]` (fix cycle) |
 | `synthesize` | `delegate` | `synthesize-retryable` | Synthesis is retryable (e.g. a transient failure) |
-| `synthesize` | `completed` | `pr-url-exists` | Set `synthesis.prUrl` or `artifacts.pr` |
+| `synthesize` | `completed` | `synthesis-boundary` | Only settle sets `synthesis.boundaryReached`, when one settlement judges the boundary |
 | `blocked` | `delegate` | `human-unblocked` | Set `unblocked = true` |
 
 **Compound state:** `implementation` contains `delegate` and `review`. Max 3 fix cycles on the delegate↔review loop before the circuit breaker opens. The harness lands each accepted task head, and settle observes the landing by ancestry, so the machine has no merge phase. A persisted `merge-pending` phase of an older workflow reads as `delegate`.

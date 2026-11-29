@@ -418,7 +418,8 @@ async function resolveSelected(request: StandingRequest, session: ResolutionSess
         && same(bundle.capsule, receipt.capsule) && bundle.outcome === receipt.outcome && same(bundle.acceptedTasks, receipt.acceptedTasks)
         && (bundle.round ?? 0) === (receipt.round ?? 0), 'Settlement custody differs from its actual claim');
       const recoveredDigest = bundle.round === undefined
-        ? canonicalRequestDigest({ streamId: request.streamId, identity: bundle.capsule, claims: bundle.claims, deviations: bundle.deviations })
+        ? canonicalRequestDigest({ streamId: request.streamId, identity: bundle.capsule, claims: bundle.claims, deviations: bundle.deviations,
+          ...(bundle.criticClaim === undefined ? {} : { critic: bundle.criticClaim }) })
         : canonicalRequestDigest({ streamId: request.streamId, identity: bundle.capsule, round: bundle.round, decisions: bundle.decisions });
       requireFact(recoveredDigest === held.claim.requestDigest, 'Settlement custody does not reproduce its request digest');
       const traces = bundle.verification?.filter(trace => trace.taskId === request.taskId) ?? [];

@@ -17,9 +17,12 @@ import { preparedDetailDeliverable } from './economy.js';
 import { collectConditionRefs, resolveCapsuleReferences } from '../../contract/capsule/capsule-references.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import {
+  CRITIC_RESULT_CONTRACT_REF,
   ExarchosCapsuleAuthorityV1Schema,
   ExarchosCapsuleV1Schema,
   type CapsuleScope,
+  type CapsuleStage,
+  type ExarchosCapsuleAuthorityV1,
   type ExarchosCapsuleV1,
 } from '../../contract/capsule/exarchos-capsule.js';
 import { EdgeConditionNodeSchema } from '../../contract/ir/admission-ir.js';
@@ -36,6 +39,7 @@ import { bindCatalogInvariants, type CatalogInvariant } from './bind-authority.j
 import { designVersionId } from './design-version.js';
 import type { LoweredDefinition } from './lower-definition.js';
 import type { BatchTaskVerification, DelegationBatch } from './partition-tasks.js';
+import type { LocatedStage } from './step-locator.js';
 import type { PrepareRefusal } from './types.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 
@@ -245,6 +249,16 @@ export interface CompileCapsuleInput {
   readonly disabledGates?: readonly string[];
   readonly skipPhases?: readonly string[];
   readonly compiledAt: string;
+  /**
+   * The stages of the batch step in definition order, from the step locator. Only compiler 9 writes them into the capsule.
+   * A compiler 9 compilation with no stages gets the task-batch stage alone.
+   */
+  readonly stages?: readonly LocatedStage[];
+  /**
+   * The effective catalog at the step of the critic stage. The authority binds these invariants too, and the critic stage pins their ids.
+   * The catalog of the batch step does not hold an invariant whose phase affinity names only the critic step.
+   */
+  readonly criticCatalogInvariants?: readonly CatalogInvariant[];
 }
 
 export type CompileOutcome =
@@ -428,6 +442,48 @@ function designChangeStatements(
   return { ok: true, statements };
 }
 
+/** The most invariant ids that the review context of a critic stage pins. The capsule schema has the same bound. */
+const REVIEW_INVARIANT_ID_LIMIT = 64;
+
+/** The ids of the critic catalog that the authority binds, once each and sorted. An entry that the binder skips is not pinned. */
+function reviewInvariantIdsOf(authority: ExarchosCapsuleAuthorityV1, catalog: readonly CatalogInvariant[]): string[] {
+  const bound = new Set(authority.invariants.flatMap((invariant) => invariant.id === undefined ? [] : [invariant.id]));
+  return [...new Set(catalog.map((entry) => entry.id))].filter((id) => bound.has(id)).sort();
+}
+
+/**
+ * The stage list of a compiler 9 capsule. The task-batch stage names the step of the batch.
+ * The critic stage pins the review context: the computeVerdict rule, the ids of the critic catalog and the critic result contract.
+ * The caller refuses the compilation when the critic catalog holds more ids than the limit, so no id is left out.
+ */
+function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | undefined, invariantIds: readonly string[]): CapsuleStage[] {
+  const stages = located ?? [{ kind: 'task-batch', stepId }];
+  return stages.map((stage): CapsuleStage => {
+    if (stage.kind === 'critic') {
+      return {
+        kind: 'critic', stageId: stage.stepId, stepId: stage.stepId,
+        reviewContext: {
+          acceptance: { rule: 'compute-verdict-v1', maxHigh: 0, blockOnReason: true },
+          invariantIds: [...invariantIds],
+          resultContractRef: CRITIC_RESULT_CONTRACT_REF,
+        },
+      };
+    }
+    return { kind: stage.kind, stageId: stage.stepId, stepId: stage.stepId };
+  });
+}
+
+/** The success criterion that a critic or a boundary stage adds to a compiler 9 capsule. */
+function stageCriterion(stage: CapsuleStage): string | undefined {
+  if (stage.kind === 'critic') {
+    return `The critic stage '${stage.stageId}' returns an APPROVED verdict for the observed integration tip.`;
+  }
+  if (stage.kind === 'boundary') {
+    return `The integration ref contains each accepted task head, and the integration suite passes at its tip ('${stage.stageId}').`;
+  }
+  return undefined;
+}
+
 /**
  * Compiles one delegation batch, or refuses it.
  * The completion predicate is the task-completion condition, parsed through the capsule condition schema, so the declares block matches the node the capsule carries.
@@ -459,7 +515,8 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
       },
     };
   }
-  const authority = bindCatalogInvariants(definitionAuthority.data, input.catalogInvariants);
+  const criticCatalog = input.criticCatalogInvariants ?? [];
+  const authority = bindCatalogInvariants(bindCatalogInvariants(definitionAuthority.data, input.catalogInvariants), criticCatalog);
 
   const condition = EdgeConditionNodeSchema.parse(TASKS_COMPLETE_CONDITION.node);
   const facts: { ref: string; at: string }[] = [];
@@ -471,16 +528,40 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     if (type !== undefined) declaredFields[fact.ref] = type;
   }
 
-  const batchSteps = new Set(batch.tasks.map((task) => task.stepId));
+  const policy = compilerPolicy(input.compilerVersion);
+  const firstStep = batch.tasks[0]?.stepId ?? '';
+  const invariantIds = reviewInvariantIdsOf(authority, criticCatalog);
+  if (policy.stages && invariantIds.length > REVIEW_INVARIANT_ID_LIMIT) {
+    return {
+      ok: false,
+      refusal: {
+        code: 'CAPSULE_UNSOUND',
+        message:
+          `the critic stage pins at most ${REVIEW_INVARIANT_ID_LIMIT} invariant ids, and the catalog of the critic step holds ${invariantIds.length}. ` +
+          'Remove invariants from the catalog, or split the catalog, so that the critic checks each bound invariant',
+      },
+    };
+  }
+  const stages = policy.stages ? capsuleStagesOf(firstStep, input.stages, invariantIds) : undefined;
+  const stageIds = new Set(stages?.map((stage) => stage.stageId));
+  const collision = batch.tasks.find((task) => stageIds.has(task.taskId));
+  if (collision !== undefined) {
+    return { ok: false, refusal: {
+      code: 'CAPSULE_UNSOUND',
+      message: `Task id '${collision.taskId}' matches a workflow stage id. Rename the task in the design and approve the updated file.`,
+    } };
+  }
+  const terminalSteps = new Set(lowered.definition.steps.filter((step) => step.isTerminal).map((step) => step.stepId));
+  const batchSteps = new Set([...batch.tasks.map((task) => task.stepId), ...(stages ?? []).map((stage) => stage.stepId)]);
   const downstream = [
     ...new Set(
       lowered.definition.transitions
         .filter((t) => batchSteps.has(t.fromStepId) && !batchSteps.has(t.toStepId))
+        .filter((t) => stages === undefined || !terminalSteps.has(t.toStepId))
         .map((t) => t.toStepId),
     ),
   ];
 
-  const policy = compilerPolicy(input.compilerVersion);
   const fullGraph = policy.immutable;
   const resultFields = delegatedTaskResultFields();
   const dependentTaskIds = new Set(batch.dependencies.map(edge => edge.to));
@@ -520,9 +601,15 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
       nonGoals: downstream.map((step) =>
         statement(`The work of the '${step}' step, which follows this batch.`),
       ),
-      successCriteria: batchTaskIds.map((taskId) =>
-        statement(`Task '${taskId}' returns a result this capsule's settlement contract accepts.`),
-      ),
+      successCriteria: [
+        ...batchTaskIds.map((taskId) =>
+          statement(`Task '${taskId}' returns a result this capsule's settlement contract accepts.`),
+        ),
+        ...(stages ?? []).flatMap((stage) => {
+          const criterion = stageCriterion(stage);
+          return criterion === undefined ? [] : [statement(criterion)];
+        }),
+      ],
     },
     authority,
     graph: {
@@ -539,6 +626,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
         condition,
         declares: { fields: declaredFields, events: [...new Set(events.map((event) => event.ref))] },
       },
+      ...(stages === undefined ? {} : { stages }),
     },
     contracts: {
       taskInputs: {},

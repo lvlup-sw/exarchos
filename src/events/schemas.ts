@@ -3179,6 +3179,28 @@ export const SettlementRecordedRationale = z
   .strict();
 
 /**
+ * The critic verdict on a settlement record: the critic step, the verdict and the integration tip that it judged.
+ * It also holds the pass state of each review dimension that the critic claim names.
+ */
+export const SettlementCriticVerdict = z
+  .object({
+    stepId: z.string().min(1).describe('The critic stage step, whose review entry the fold sets'),
+    verdict: z.enum(['APPROVED', 'NEEDS_FIXES', 'BLOCKED']).describe('The computeVerdict result of the critic claim'),
+    tip: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/).describe('The integration tip that the critic reviewed'),
+    dimensions: z.record(z.string(), z.boolean()).optional().describe('The pass state of each named review dimension'),
+  })
+  .strict();
+
+/** The synthesis boundary on a settlement record: the integration ref, its tip and the digest of the suite evidence there. */
+export const SettlementBoundaryReached = z
+  .object({
+    ref: z.string().min(1).describe('The full integration ref that contains every accepted task head'),
+    tip: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/).describe('The integration tip where the suite passed'),
+    suiteEvidenceDigest: z.string().regex(/^[a-f0-9]{64}$/).describe('The digest of the stored local suite observation'),
+  })
+  .strict();
+
+/**
  * The record of one adjudicated batch. The payload is a summary: the capsule, the outcome, the
  * accepted tasks, the unresolved tasks, and the finding count of each kind. It also names the
  * delegated choices that the accepted tasks record. The findings and the claims are in the
@@ -3242,6 +3264,12 @@ export const ExecutionSettledData = z
     findingCounts: z
       .array(SettlementFindingCount)
       .describe('Findings by kind; the findings themselves are in the referenced bundle'),
+    critic: SettlementCriticVerdict.optional().describe(
+      'The critic verdict of a compiler 9 batch at the observed integration tip; the workflow-state fold sets reviews.<stepId> from it',
+    ),
+    boundary: SettlementBoundaryReached.optional().describe(
+      'The synthesis boundary that a compiler 9 batch reached; the workflow-state fold sets synthesis.boundaryReached from it',
+    ),
     adjudicated: SettlementCensusData.describe('The denominator this verdict was reached over'),
     requestDigest: z
       .string()

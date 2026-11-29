@@ -88,6 +88,19 @@ describe('the settlement bundle', () => {
     expect(decodeSettlementBundle(encodeSettlementBundle(bundle()))).toEqual(bundle());
   });
 
+  /** A compiler 9 bundle keeps the critic claim, the critic verdict and the boundary. A malformed boundary tip is refused. */
+  it('SettlementBundle_TheCriticAndBoundaryFields_RoundTrip', () => {
+    const tip = 'a'.repeat(40);
+    const staged = bundle({
+      criticClaim: { stageId: 'review', reviewedTip: tip, high: 0, medium: 1, low: 0 },
+      critic: { stepId: 'review', verdict: 'APPROVED', tip, dimensions: { spec: true } },
+      boundary: { ref: 'refs/heads/integration', tip, suiteEvidenceDigest: 'b'.repeat(64) },
+    });
+    expect(decodeSettlementBundle(encodeSettlementBundle(staged))).toEqual(staged);
+    expect(() => encodeSettlementBundle(bundle({ boundary: { ref: 'refs/heads/integration', tip: 'short', suiteEvidenceDigest: 'b'.repeat(64) } })))
+      .toThrow();
+  });
+
   /** Nothing can follow a digest of an unreadable document, so the refusal must occur at encode time. */
   it('SettlementBundle_ADocumentTheSchemaRejects_NeverReachesCustody', () => {
     expect(() =>

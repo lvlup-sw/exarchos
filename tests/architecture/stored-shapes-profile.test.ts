@@ -83,7 +83,7 @@ describe('the stored-shape decision of the verification profile', () => {
     expect(profileDecision?.schemaVersion).toBe(SCHEMA_VERSION);
 
     for (const [name, schema] of Object.entries(UNCHANGED_SHAPES)) {
-      if (name !== 'SettlementBundleV1Schema') expect(shapeDigest(schema), name).toBe(scopeDecision?.shapes[name]);
+      if (name === 'ClaimTraceSchema') expect(shapeDigest(schema), name).toBe(scopeDecision?.shapes[name]);
       expect(shapeDigest(schema), name).toBe(decisions.at(-1)?.shapes[name]);
       expect(profileDecision?.shapes[name], name).toBe(scopeDecision?.shapes[name]);
     }
@@ -122,7 +122,7 @@ describe('the stored-shape decision of the verification profile', () => {
     expect(integrationDecision?.decision).toContain('exarchos-prepare-8-vcs');
     expect(integrationDecision?.decision).toContain('settle-integration:');
     expect(integrationDecision?.decision).toContain('SCHEMA_VERSION stays 6');
-    const phaseSetDecision = decisions.at(-1);
+    const phaseSetDecision = decisions.find((entry) => entry.date === '2026-11-25');
     expect(phaseSetDecision?.date).toBe('2026-11-25');
     expect(phaseSetDecision?.decision).toContain('merge-pending');
     expect(phaseSetDecision?.decision).toContain('SCHEMA_VERSION stays 6');

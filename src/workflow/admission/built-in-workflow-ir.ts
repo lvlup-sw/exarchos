@@ -95,6 +95,8 @@ export const FACT_DECLARATION: EdgeConditionDeclaration = {
     'reviews.allPassed': 'boolean',
     'reviews.anyFailed': 'boolean',
     'synthesis.requested': 'boolean',
+    /** Only settle produces this fact, through the boundary field of `execution.settled`. No caller patch writes it. */
+    'synthesis.boundaryReached': 'boolean',
     'investigation.escalate': 'boolean',
     'resolution.directPush': 'boolean',
     'cleanup.mergeVerified': 'boolean',

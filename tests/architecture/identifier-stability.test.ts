@@ -242,6 +242,33 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
     "IntegrationAttemptBindingV1Schema": "sha256:99cd0ebd1448888093ba17662237c3a832a980417d473c003330b3813538fbaf"
   }
 },
+  {
+    date: '2026-11-27',
+    schemaVersion: 6,
+    shapes: {
+      ClaimTraceSchema: 'sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1',
+      ExecutionSettledData: 'sha256:03a868a692680e8087531a1b6dacb5ad678ac5feb739f6d2408cbe9c4ba83b4c',
+      PreparedBundleV1Schema: 'sha256:4357175bb5de2659523c1c74397c99186b842caad310d3598693571adacb0c26',
+      SettlementBundleV1Schema: 'sha256:71597ed17a5a8e78f13d5bbf331f635a0922be573236f55002f18f0c077e50b8',
+      WorkflowStartedData: 'sha256:fd2a08020c3475cefa6fd924d05684e70ace3c480af0a8f205967cd68372b41c',
+      WorkflowStartedV11Data: 'sha256:ef52bb4bbd2b169ab574426f472357826a69627881c538fbc1f6e0c0a3493278',
+      WorkflowPreparedData: 'sha256:62ff8cc651d0e796ad3e0667402a9d368221311437b9ddc5de3d2c99015f5e64',
+      WorkflowStateSchema: 'sha256:648101496b6af667406904a226e7643b956001c1bbf91d4f35dc2803efc9d7c7',
+      CustomWorkflowStateSchema: 'sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d',
+      DurableWorkflowTypeSchema: 'sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a',
+      CapsuleSettlementContractSchema: 'sha256:5518238e019f40f48655fa71b6ef18751df6b00101e9ebffbb365a8f72525ba8',
+      ExarchosCapsuleV1Schema: 'sha256:82f039326c9ae24529ce5f20b6ebf34bed7b1f2041447545ed32f84acb1bd230',
+      SettlementReceiptData: 'sha256:2093902a64ae07b68816a37276fdf89ce1ea89ea8d97257fba62191ef18df5af',
+      ExecuteIntentRunBundleV1Schema: 'sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e',
+      ExecuteIntentInputSchema: 'sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be',
+      SegmentInputBindingV1Schema: 'sha256:9715620d94db0405f042db23d0967f91c10d424c8854bc3bd0b5da9ecd4f69fe',
+      TaskVerificationCoordinateSchema: 'sha256:78b8638faa070a827ae879eca7f7091497e6b2f910eae596fb699176169f0de4',
+      CapsuleTaskContextSchema: 'sha256:a8d95bb4eda13b08d430540f8757ddf5df30179b62e4033c519700f30c434fe2',
+      CapsuleKnowledgeSliceSchema: 'sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741',
+      DesignTaskSchema: 'sha256:2e96faec8fb9c904c7d6c46a3b8e666132e107375da8e724132199c34b7f02e5',
+      IntegrationAttemptBindingV1Schema: 'sha256:99cd0ebd1448888093ba17662237c3a832a980417d473c003330b3813538fbaf',
+    },
+  },
 ];
 
 /** A copy of a JSON Schema with each description removed. A description is text for a reader and not part of the stored shape. */

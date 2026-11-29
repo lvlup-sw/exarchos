@@ -74,6 +74,7 @@ const DERIVED_FACT_NAMES: readonly string[] = [
   'artifacts.planNonEmpty',
   'mergePending.entryReady',
   'mergePending.exitReady',
+  'synthesis.boundaryReached',
 ];
 
 /** The declared facts that the projection derives. A false leaf of one of them adds nothing to `expectedShape`. */

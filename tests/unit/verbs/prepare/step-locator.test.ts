@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { classifyStep, compilableSteps, locateStep } from '../../../../src/verbs/prepare/step-locator.js';
+import { classifyStep, compilableSteps, locateStages, locateStep } from '../../../../src/verbs/prepare/step-locator.js';
 import {
   BUILT_IN_WORKFLOW_TYPES,
   builtInDefinition,
@@ -330,5 +330,42 @@ describe('the step locator', () => {
       ['completed', 'terminal-step'],
       ['cancelled', 'terminal-step'],
     ]);
+  });
+
+  /** The feature task batch reaches the critic `review` by its plain exit, and the critic reaches the boundary `synthesize`. */
+  it('StepLocator_FeatureDelegate_HasCriticAndBoundaryStages', () => {
+    expect(locateStages(builtInDefinition('feature'), 'delegate')).toStrictEqual([
+      { kind: 'task-batch', stepId: 'delegate' },
+      { kind: 'critic', stepId: 'review' },
+      { kind: 'boundary', stepId: 'synthesize' },
+    ]);
+  });
+
+  /** The refactor critic `overhaul-review` exits to a document step, so the overhaul batch has no boundary stage. */
+  it('StepLocator_RefactorOverhaulDelegate_HasACriticOnly', () => {
+    expect(locateStages(builtInDefinition('refactor'), 'overhaul-delegate')).toStrictEqual([
+      { kind: 'task-batch', stepId: 'overhaul-delegate' },
+      { kind: 'critic', stepId: 'overhaul-review' },
+    ]);
+  });
+
+  /** The fixture batch `build` exits to the review step `verify`, and `verify` exits to a final step, so it has no boundary stage. */
+  it('StepLocator_TheUserFixture_HasACriticOnly', () => {
+    const definition = checked(releaseCheckDefinition());
+    const edge = definition.exarchos.edges['build->verify'];
+    if (edge === undefined) throw new Error('The fixture needs its build exit.');
+    const stages = [
+      { kind: 'task-batch', stepId: 'build' },
+      { kind: 'critic', stepId: 'verify' },
+    ];
+    expect(locateStages(definition, 'build')).toStrictEqual(stages);
+    const withRoute: ExarchosDefinition = {
+      ...definition,
+      exarchos: { ...definition.exarchos, edges: {
+        ...definition.exarchos.edges,
+        'build->verify': { ...edge, route: { kind: 'all', operands: [] } },
+      } },
+    };
+    expect(locateStages(withRoute, 'build')).toStrictEqual(stages);
   });
 });

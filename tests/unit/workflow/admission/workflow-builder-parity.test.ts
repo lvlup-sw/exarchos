@@ -65,6 +65,7 @@ const MAX_SYNTHESIZE_RETRIES = 3;
 /** The shared presence probes start here, authored through the builder combinators. */
 const PLAN_ARTIFACT_PRESENT = any(present('artifacts.plan'), present('plan'));
 const PR_URL_PRESENT = any(present('synthesis.prUrl'), present('artifacts.pr'));
+const BOUNDARY_REACHED = equals('synthesis.boundaryReached', true);
 const TASKS_COMPLETE = all(
   compare('tasks.count', 'gte', 1),
   equals('tasks.allComplete', true),
@@ -101,7 +102,7 @@ const FEATURE_SPECS: readonly WorkflowEdgeSpec[] = [
   { workflowType: 'feature', from: 'review', to: 'synthesize', toPhaseKind: 'SYNTHESIZE', category: 'approval', legacyGuardId: 'all-reviews-passed', obligation: approval('reviews', REQUIRED_REVIEWS_SATISFIED) },
   { workflowType: 'feature', from: 'review', to: 'delegate', toPhaseKind: 'IMPLEMENT', category: 'route-condition', legacyGuardId: 'any-review-failed', route: equals('reviews.anyFailed', true), obligation: noObligation },
   { workflowType: 'feature', from: 'synthesize', to: 'delegate', toPhaseKind: 'IMPLEMENT', category: 'bounded-loop-rule', legacyGuardId: 'synthesize-retryable', route: RETRYABLE, obligation: noObligation },
-  { workflowType: 'feature', from: 'synthesize', to: 'completed', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'pr-url-exists', obligation: gate('pr-url', PR_URL_PRESENT) },
+  { workflowType: 'feature', from: 'synthesize', to: 'completed', toPhaseKind: 'SYNTHESIZE', category: 'admission-requirement', legacyGuardId: 'synthesis-boundary', obligation: gate('synthesis-boundary', BOUNDARY_REACHED) },
   { workflowType: 'feature', from: 'blocked', to: 'delegate', toPhaseKind: 'IMPLEMENT', category: 'approval', legacyGuardId: 'human-unblocked', obligation: approval('unblock', equals('unblocked', true)) },
 ];
 

@@ -14,6 +14,8 @@
 
 import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
+import { criticShapeFindings, judgeCritic, type CriticClaim, type CriticJudgement } from './critic.js';
+import type { CriticSegmentOutcome } from './critic.js';
 
 /** Every kind of finding adjudication can report. */
 export const SETTLEMENT_FINDING_KINDS = [
@@ -38,6 +40,11 @@ export const SETTLEMENT_FINDING_KINDS = [
   'task-blocked',
   'task-skipped',
   'worktree-out-of-scope',
+  'unknown-stage',
+  'critic-blocked',
+  'critic-stale-tip',
+  'critic-needs-fixes',
+  'critic-integration-failed',
 ] as const;
 
 /** What adjudication found wrong with one claim, one task, or one deviation. */
@@ -60,6 +67,8 @@ export type SettlementFindingClass = 'stale' | 'refuse' | 'hold' | 'unresolved';
  * A failed verification leaves its task unresolved, and it does not refuse the tasks that passed.
  * A claim that reports its task as not completed also leaves the task unresolved.
  * So does a claimed worktree outside the scope that the capsule pins, because its recovery is a correction of that task.
+ * A critic claim for a stage that the capsule does not name refuses the batch, and a blocked critic holds it.
+ * A stale critic tip, a NEEDS_FIXES verdict and a failed integration tip leave the critic stage unresolved, with the stage id as the subject.
  */
 export const SETTLEMENT_FINDING_CLASSES = Object.freeze({
   'unknown-task': 'refuse',
@@ -83,6 +92,11 @@ export const SETTLEMENT_FINDING_CLASSES = Object.freeze({
   'task-blocked': 'unresolved',
   'task-skipped': 'unresolved',
   'worktree-out-of-scope': 'unresolved',
+  'unknown-stage': 'refuse',
+  'critic-blocked': 'hold',
+  'critic-stale-tip': 'unresolved',
+  'critic-needs-fixes': 'unresolved',
+  'critic-integration-failed': 'unresolved',
 } satisfies Record<SettlementFindingKind, SettlementFindingClass>);
 
 /** The finding kinds that the class table puts in one of the given classes. */
@@ -488,8 +502,15 @@ export interface AdjudicationContext {
    * The failure of the integration tip. Only the final pass reads it, with `verification`.
    * Each claim that passes its other checks then gets a `verification-failed` finding, so the batch accepts no task.
    * The subject of the finding stays the task id, and the message names the integration ref.
+   * A critic claim then gets a `critic-integration-failed` finding and no judgement.
    */
   readonly integrationFailure?: IntegrationFailure;
+  /** The critic claim of the batch. Each pass judges its shape, and the final pass judges its verdict at `criticTip`. */
+  readonly critic?: CriticClaim;
+  /** The integration tip that the integration gate observed. Only the final pass reads it, for the critic claim. */
+  readonly criticTip?: string;
+  /** The critic segment that settle ran at the observed tip. Only the final pass reads it. */
+  readonly criticSegment?: CriticSegmentOutcome;
 }
 
 /** The batch verdict: the outcome, every finding, and what was adjudicated. */
@@ -514,6 +535,8 @@ export interface SettlementVerdict {
    * An empty pass and a full clean pass both report zero findings, and only these counts tell them apart.
    */
   readonly adjudicated: SettlementCensus;
+  /** The critic verdict that the final pass judged at the observed tip. It is absent with no critic claim and for a stale tip. */
+  readonly critic?: CriticJudgement;
 }
 
 /** What the pass actually looked at. */
@@ -979,6 +1002,16 @@ export function adjudicateSettlement(
     findings.push(deviationAwaitingApproval(deviation, at));
   });
 
+  let critic: CriticJudgement | undefined;
+  if (context.critic !== undefined) {
+    findings.push(...criticShapeFindings(capsule, context.critic));
+    if (context.verification !== undefined) {
+      const judged = judgeCritic(capsule, context.critic, context.criticTip, context.criticSegment, context.integrationFailure);
+      findings.push(...judged.findings);
+      critic = judged.judgement;
+    }
+  }
+
   const outcome = outcomeOf(findings, recorded.length > 0);
   return {
     outcome,
@@ -988,6 +1021,7 @@ export function adjudicateSettlement(
     unresolved: outcome === FINDING_CLASS_EFFECTS.unresolved.outcome ? unresolvedTasksOf(findings) : [],
     rationales: outcomeVerifies(outcome) ? sortedOnce(recorded) : [],
     adjudicated: census,
+    ...(critic === undefined ? {} : { critic }),
   };
 }
 

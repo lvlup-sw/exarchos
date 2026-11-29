@@ -1,5 +1,5 @@
 /** Packaged standing races use original claims and stopped owned processes.
- * The fixture compiles compiler 8-vcs and lands each task branch before the settle, so each accepting settle also binds one integration attempt at the tip.
+ * The fixture prepares a typed capsule and lands each task branch before settle, so each accepting settle also binds one integration attempt at the tip.
  * @oracle-sources: SQLite original claim arrays, immutable bundle bytes, real Node assertion probes and Git argv.
  */
 import Database from 'better-sqlite3';

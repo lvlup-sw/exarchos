@@ -13,6 +13,9 @@ import { withCappedShape } from '../../../output-schema-declaration.js';
 import { CLAIM_STATUSES } from '../../../verbs/settle/adjudicate.js';
 import {
   MAX_CLAIM_REASON_LENGTH,
+  MAX_CRITIC_DIMENSIONS,
+  MAX_CRITIC_FINDING_COUNT,
+  MAX_CRITIC_PLUGIN_FINDINGS,
   MAX_DELEGATED_DECISION_ID_LENGTH,
   MAX_RATIONALE_ENTRIES_PER_CLAIM,
   MAX_RATIONALE_STATEMENT_LENGTH,
@@ -71,19 +74,14 @@ export const settleActions: readonly BuiltinToolAction[] = [
      * response budget of `describe`, which returns the output schema once.
      */
     description:
-      'Adjudicate ONE batch of claims against a prepared capsule, verify each accepted task, ' +
-      'commit one execution.settled record. The capsule prepare recorded as `capsuleVersion` ' +
-      'gives the terms. The verdict also reads the plan\'s task standing and design revisions ' +
-      'after the capsule: a revision that names a claimed or unfinished required task gives ' +
-      '`recompile-required` (prepare again). Claims are judged by each task\'s result shape, ' +
-      'evidence by recorded rows of admitted kinds, deviations by the envelope. A batch not ' +
-      'stale, rejected or held RUNS each in-scope completed claim\'s task-completion segment ' +
-      '(ladder gates, then task_complete) in its `worktreePath`. A gate halt or a claim not ' +
-      '`completed` gives `corrective-capsule`: tasks that pass are complete. Every verdict is a ' +
-      'successful call; findings say what to fix. A HELD batch names `pendingDeviations`; settle ' +
-      'the SAME batch with `decisions`. Errors (nothing adjudicated): CAPSULE_INVALID, ' +
-      'CAPSULE_NOT_PREPARED, CAPSULE_DIGEST_MISMATCH, CAPSULE_UNRESOLVED, BATCH_NOT_HELD, ' +
-      'DECISION_INCOMPLETE. Keyed by (capsuleVersion, `batchId`): a retry returns its verdict.',
+      'Judge one batch against the prepared capsule. Supply its capsuleVersion and a batchId. ' +
+      'Settle checks the result shape, recorded evidence and deviations. A newer revision that ' +
+      'names a claimed or unfinished required task returns recompile-required. Run prepare again. ' +
+      'For an eligible batch, settle runs the completion gates in each claimed worktree. ' +
+      'Failed gates or incomplete claims return a corrective-capsule. Passing tasks stay complete. ' +
+      'For a held deviation, submit decisions with the same batchId. If a critic holds the batch, ' +
+      'retry with a new batchId. An identical request replays the stored verdict. A successful call ' +
+      'can return a failing verdict. Read the findings and the settlement output schema for recovery.',
     schema: z
       .object({
         capsuleVersion: z
@@ -149,6 +147,24 @@ export const settleActions: readonly BuiltinToolAction[] = [
           .describe(
             'The batch: one entry per task that it reports, and at least one. A required task ' +
               'that the stream shows complete needs no claim',
+          ),
+        critic: z
+          .object({
+            stageId: z.string().min(1).max(256),
+            reviewedTip: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/),
+            high: z.number().int().min(0).max(MAX_CRITIC_FINDING_COUNT),
+            medium: z.number().int().min(0).max(MAX_CRITIC_FINDING_COUNT),
+            low: z.number().int().min(0).max(MAX_CRITIC_FINDING_COUNT),
+            blockedReason: z.string().min(1).max(MAX_CLAIM_REASON_LENGTH).optional(),
+            dimensionResults: z
+              .record(z.string(), z.object({ passed: z.boolean(), findingCount: z.number().int().min(0) }).strict())
+              .optional(),
+            pluginFindings: z.array(z.record(z.string(), z.unknown())).max(MAX_CRITIC_PLUGIN_FINDINGS).optional(),
+          })
+          .strict()
+          .optional()
+          .describe(
+            `Compiler 9 only: the critic stage verdict at the integration tip it reviewed (at most ${MAX_CRITIC_DIMENSIONS} dimensions)`,
           ),
         deviations: z
           .array(

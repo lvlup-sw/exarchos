@@ -187,9 +187,50 @@ function findDependencyCycles(
   return cycles;
 }
 
+/** The order of the stage kinds in a stage list. */
+const STAGE_ORDER: Readonly<Record<'task-batch' | 'critic' | 'boundary', number>> = { 'task-batch': 0, critic: 1, boundary: 2 };
+
+/**
+ * The rules of a stage list. The list has exactly one task-batch stage, and it is first.
+ * At most one critic stage follows it, and at most one boundary stage follows the critic stage.
+ *
+ * Each stage id equals its step id and names no task. The task-batch stage names the stage of each task.
+ * Each invariant of a review context names an invariant of the authority.
+ */
+function stageSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[] {
+  const stages = capsule.graph.stages;
+  if (stages === undefined) return [];
+  const violations: CapsuleReferenceViolation[] = [];
+  const fail = (ref: string, at: string, message: string): void => {
+    violations.push({ kind: 'compiler-semantics', ref, at, message });
+  };
+  const kinds = stages.map(stage => stage.kind);
+  const ordered = kinds.every((kind, index) => index === 0 || STAGE_ORDER[kind] > STAGE_ORDER[kinds[index - 1] ?? 'task-batch']);
+  if (kinds[0] !== 'task-batch' || !ordered || (kinds.includes('boundary') && !kinds.includes('critic'))) {
+    fail(kinds.join(','), 'graph.stages', 'The stages are one task-batch stage, then at most one critic stage, then at most one boundary stage.');
+  }
+  const taskIds = new Set(capsule.graph.tasks.map(task => task.taskId));
+  const invariantIds = new Set(capsule.authority.invariants.flatMap(statement => statement.id === undefined ? [] : [statement.id]));
+  stages.forEach((stage, index) => {
+    const at = `graph.stages[${index}]`;
+    if (stage.stageId !== stage.stepId || taskIds.has(stage.stageId)) {
+      fail(stage.stageId, at, 'A stage id equals its step id and names no task.');
+    }
+    if (stage.kind === 'task-batch' && capsule.graph.tasks.some(task => task.stage?.stepId !== stage.stepId)) {
+      fail(stage.stepId, at, 'The task-batch stage names the stage of each task.');
+    }
+    if (stage.kind === 'critic') {
+      for (const invariantId of stage.reviewContext.invariantIds) {
+        if (!invariantIds.has(invariantId)) fail(invariantId, `${at}.reviewContext.invariantIds`, 'A review invariant names an invariant of the authority.');
+      }
+    }
+  });
+  return violations;
+}
+
 /**
  * Compiler-specific completeness does not change the historical structural decoder.
- * Only compiler 8-vcs pins an integration term. Each other compiler refuses one, before the early return of a compiler that is not immutable.
+ * Only compiler 8-vcs and compiler 9 pin an integration term, and only compiler 9 lists stages. Each other compiler refuses them, before the early return of a compiler that is not immutable.
  */
 function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[] {
   const policy = compilerPolicy(capsule.provenance.compilerVersion);
@@ -200,8 +241,13 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
   const terms = capsule.settlementContract;
   if (policy.integration !== (terms.integration !== undefined)) {
     fail(capsule.provenance.compilerVersion, 'settlementContract.integration',
-      policy.integration ? 'Compiler 8-vcs requires the integration ref.' : 'Only compiler 8-vcs pins an integration ref.');
+      policy.integration ? 'Compiler 8-vcs and compiler 9 require the integration ref.' : 'Only compiler 8-vcs and compiler 9 pin an integration ref.');
   }
+  if (policy.stages !== (capsule.graph.stages !== undefined)) {
+    fail(capsule.provenance.compilerVersion, 'graph.stages',
+      policy.stages ? 'Compiler 9 requires the stage list.' : 'Only compiler 9 lists the stages.');
+  }
+  violations.push(...stageSemantics(capsule));
   if (!policy.immutable) return violations;
   const sources = capsule.provenance.sources.filter(source => source.sourceId === 'design-record');
   if (terms.verificationMode !== 'immutable-task-diff-v1' || terms.scope === undefined
@@ -416,6 +462,15 @@ export function resolveCapsuleReferences(
           ref: task.stepId,
           at: `graph.tasks[${i}].stepId`,
           message: `step reference ${JSON.stringify(task.stepId)} names no step of the pinned definition`,
+        });
+      });
+      (capsule.graph.stages ?? []).forEach((stage, i) => {
+        if (stepIds.has(stage.stepId)) return;
+        violations.push({
+          kind: 'dangling-step-ref',
+          ref: stage.stepId,
+          at: `graph.stages[${i}].stepId`,
+          message: `step reference ${JSON.stringify(stage.stepId)} names no step of the pinned definition`,
         });
       });
     }

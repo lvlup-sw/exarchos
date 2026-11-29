@@ -104,6 +104,34 @@ export const QUALITY_EVALUATION: RunbookDefinition = {
   autoEmits: ['admission.evidence-recorded', 'gate.executed'],
 };
 
+/**
+ * The critic segment that settle runs for the critic claim of a compiler 9 batch, at the integration tip that its gate observed.
+ * The three leaves carry over the local leaves of the quality-evaluation runbook. Settle computes the diff from the capsule base to the tip.
+ * No caller supplies the diff. The segment fails on any review verdict other than APPROVED.
+ * Settle runs the leaves in process and appends no row, so the runbook is internal and is not in {@link ALL_RUNBOOKS}.
+ */
+export const CRITIC_STAGE = literalRunbook({
+  id: 'critic-stage',
+  phase: 'review',
+  description: 'Judge the critic claim of a batch at the observed integration tip.',
+  steps: [
+    /** Advisory security scan of the added lines of the diff. Its findings do not stop the segment. */
+    { tool: 'exarchos_orchestrate', action: 'check_security_scan', onFail: 'continue',
+      note: 'advisory: scans the added lines of the capsule-base-to-tip diff' },
+    /**
+     * Invariant-conformance leaf. It evaluates the check-mode trees of the pinned review invariants on the diff from the capsule base to the tip.
+     * A blocking violation gives a HIGH finding, so the leaf fails.
+     */
+    { tool: 'exarchos_orchestrate', action: 'check_invariant_conformance', onFail: 'stop',
+      note: 'check-mode trees of the pinned invariants on the settle-computed diff; audit-mode entries stay with the reviewer' },
+    /** The review verdict of the critic claim counts. Each verdict other than APPROVED fails the leaf. */
+    { tool: 'exarchos_orchestrate', action: 'check_review_verdict', onFail: 'stop',
+      note: 'computeVerdict on the critic claim counts' },
+  ],
+  templateVars: ['featureId', 'stageId', 'reviewedTip', 'high', 'medium', 'low'],
+  autoEmits: [],
+});
+
 export const AGENT_TEAMS_SAGA: RunbookDefinition = {
   id: 'agent-teams-saga',
   phase: 'delegate',
