@@ -77,8 +77,7 @@
       {
         "id": "semicolon",
         "steRule": "8.1",
-        "pattern": ";(?=\\s|$)",
-        "flags": "g",
+        "builtinPattern": "semicolon",
         "enabled": true,
         "remedy": "Write two sentences."
       },
@@ -117,8 +116,7 @@
       {
         "id": "latin-abbreviation",
         "steRule": "GR-6",
-        "pattern": "(?<![\\w.])(?:[Ee]\\.g\\.|[Ii]\\.e\\.|etc\\b\\.?|vs\\b\\.?|cf\\.|viz\\.)",
-        "flags": "g",
+        "builtinPattern": "latin-abbreviation",
         "enabled": true,
         "remedy": "Write \"for example\" or \"that is\", or name the items. Write \"against\" or \"compared with\" for \"vs\"."
       },
@@ -170,8 +168,7 @@
           },
           {
             "term": "robust",
-            "pattern": "(?<![\\w-])robust\\b(?!\\s+(?:to|against|across)\\b)|\\b(?:powerful|comprehensive|performant)\\b",
-            "flags": "gi",
+            "builtinPattern": "robust",
             "use": "delete it, or give the property that it means"
           },
           {

@@ -68,7 +68,7 @@ describe('runContractDrift', () => {
     );
     const mergeBaseCall = gitCalls.find((c) => c[0] === 'merge-base');
     expect(mergeBaseCall).toBeDefined();
-    expect(mergeBaseCall).toEqual(['merge-base', 'main', 'HEAD']);
+    expect(mergeBaseCall).toEqual(['merge-base', '--end-of-options', 'main', 'HEAD']);
   });
 
   /** A codegen failure is a failed leg, not a breaking finding. */

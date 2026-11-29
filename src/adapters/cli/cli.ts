@@ -142,7 +142,7 @@ export interface BuildCliOptions {
  *
  * The hand-written verbs `doctor`, `feedback` and `onboard` dispatch the same registry action as their subcommand form.
  * `doctor` exits 2 when its summary has a failed check. Warnings alone exit 0.
- * `onboard` adds `surface: 'cli'`, because the CLI runs the full install step.
+ * `onboard` adds `surface: 'cli'`. The CLI runs the full install step because its context carries the local operator identity.
  *
  * `init` and `install-skills` are rename stubs. They accept any arguments, print the new name `onboard`, and exit 2.
  *
