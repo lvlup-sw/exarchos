@@ -877,29 +877,6 @@ const EMISSION_PROBES: readonly EmissionProbe[] = [
     setup: [initWorkflow('feature')],
     input: FEATURE_INPUT,
   },
-  {
-    actionId: 'exarchos_orchestrate.task_claim',
-    setup: [],
-    input: { ...FEATURE_INPUT, taskId: 'emission-probe-task', agentId: 'emission-probe-agent' },
-  },
-  {
-    actionId: 'exarchos_orchestrate.task_fail',
-    setup: [],
-    input: { ...FEATURE_INPUT, taskId: 'emission-probe-task', error: 'emission probe failure' },
-  },
-  {
-    actionId: 'exarchos_orchestrate.stack_place',
-    setup: [],
-    input: { streamId: 'emission-probe-stream', position: 1, taskId: 'emission-probe-task' },
-  },
-  /** Only a oneshot workflow admits this verb, so the setup creates one. */
-  {
-    actionId: 'exarchos_orchestrate.request_synthesize',
-    setup: [initWorkflow('oneshot')],
-    input: FEATURE_INPUT,
-  },
-  { actionId: 'exarchos_orchestrate.prune_stale_workflows', setup: [], input: {} },
-  { actionId: 'exarchos_orchestrate.cutover_decide', setup: [], input: {} },
 ];
 
 /**
@@ -918,14 +895,6 @@ const HAND_AUTHORED_EXCLUSIONS: readonly ExcludedEmitter[] = [
     reason: 'removes worktrees and branches through git — the probe would mutate the host checkout',
   },
   {
-    actionId: 'exarchos_orchestrate.review_triage',
-    reason: 'requires pull-request identifiers only a live remote can supply',
-  },
-  {
-    actionId: 'exarchos_orchestrate.prepare_delegation',
-    reason: 'requires an on-disk plan and a task roster the probe does not author',
-  },
-  {
     actionId: 'exarchos_orchestrate.prepare',
     reason:
       'compiles only a feature workflow standing in delegate, which the probe could reach only ' +
@@ -938,39 +907,12 @@ const HAND_AUTHORED_EXCLUSIONS: readonly ExcludedEmitter[] = [
       'of the refusal alone would append nothing and prove nothing about the emission',
   },
   {
-    actionId: 'exarchos_orchestrate.prepare_synthesis',
-    reason: 'resolves and inspects the host repository through its declared repo root',
-  },
-  {
-    actionId: 'exarchos_orchestrate.discover_bridge',
-    reason: 'requires an on-disk discovery artifact',
-  },
-  {
-    actionId: 'exarchos_orchestrate.prepare_review',
-    reason: 'reads the spec artifact under review out of the host repository',
-  },
-  {
     actionId: 'exarchos_orchestrate.doctor',
     reason: 'probes the host toolchain through subprocesses',
   },
   {
     actionId: 'exarchos_orchestrate.onboard',
     reason: 'installs harness content into the host and shells out to do it',
-  },
-  {
-    actionId: 'exarchos_orchestrate.invariants_add',
-    reason: "writes the repository's invariant catalog outside the isolated state dir",
-  },
-  {
-    actionId: 'exarchos_orchestrate.invariants_amend',
-    reason: "writes the repository's invariant catalog outside the isolated state dir",
-  },
-  {
-    actionId: 'exarchos_orchestrate.execute_intent',
-    reason:
-      'runs a compiled segment of OTHER registered actions, and the one shipped intent is the ' +
-      'per-task gate chain excluded just above — probing it would run the project toolchain in ' +
-      'a subprocess against the host repository, transitively and for every leaf',
   },
 ];
 
@@ -1020,7 +962,7 @@ export function emissionProbeCorpus(): EmissionProbeCorpus {
  * The minimum number of probes that declare an unconditional edge, so `checkDeclaredEmission` gives `pass` or `fail`.
  * The set can grow, but it must not shrink below this floor.
  */
-export const EMISSION_PROBE_DETERMINATE_FLOOR = 9;
+export const EMISSION_PROBE_DETERMINATE_FLOOR = 4;
 
 export interface EmissionProbeFloorVerdict {
   readonly ok: boolean;

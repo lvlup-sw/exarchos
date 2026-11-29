@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
   ActionContractError,
@@ -6,9 +6,8 @@ import {
   normalizeActionContract,
   type ActionContract,
 } from '../../src/registry/action-contract.js';
+import { admitActionContract } from '../../src/registry/annotations.js';
 import {
-  clearCustomTools,
-  registerCustomTool,
   validateAction,
   type ActionAnnotations,
   type CompositeTool,
@@ -56,27 +55,28 @@ function customTool(contract: unknown): CompositeTool {
   };
 }
 
-afterEach(() => {
-  clearCustomTools();
-});
+/** Admits each action of `tool` through the extension admission that the internal steps and the oracle probe use. */
+function admitExtensionTool(tool: CompositeTool): void {
+  for (const action of tool.actions) admitActionContract(action, tool.name);
+}
 
 describe('action-contract registration boundary', () => {
   it('RegisterCustomTool_InvalidContract_IsRejected', () => {
-    expect(() => registerCustomTool(customTool(completeContract({
+    expect(() => admitExtensionTool(customTool(completeContract({
       needs: { kind: 'none', because: '' },
     })))).toThrow(ActionContractError);
     try {
-      registerCustomTool(customTool({
+      admitExtensionTool(customTool({
         ...completeContract(),
         needs: { kind: 'declared', values: ['host:browser'] },
       }));
-      expect.fail('expected unknown capability to fail custom-tool admission');
+      expect.fail('expected unknown capability to fail extension admission');
     } catch (error) {
       expect(error).toBeInstanceOf(ActionContractError);
       expect((error as ActionContractError).code).toBe('UNKNOWN_CAPABILITY');
       expect((error as Error).message).toMatch(/exarchos_contract_probe\.run/);
     }
-    expect(() => registerCustomTool(customTool(undefined))).toThrow(ActionContractError);
+    expect(() => admitExtensionTool(customTool(undefined))).toThrow(ActionContractError);
   });
 
   it('built-in and extension admission accept the same contract language', () => {
@@ -93,8 +93,7 @@ describe('action-contract registration boundary', () => {
         'registration',
       ),
     ).not.toThrow();
-    expect(() => registerCustomTool(customTool(accepted))).not.toThrow();
-    clearCustomTools();
+    expect(() => admitExtensionTool(customTool(accepted))).not.toThrow();
 
     const invalid = completeContract({
       touches: {
@@ -120,7 +119,7 @@ describe('action-contract registration boundary', () => {
       builtinCode = (error as ActionContractError).code;
     }
     try {
-      registerCustomTool(customTool(invalid));
+      admitExtensionTool(customTool(invalid));
     } catch (error) {
       expect(error).toBeInstanceOf(ActionContractError);
       extensionCode = (error as ActionContractError).code;

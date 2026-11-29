@@ -76,9 +76,6 @@ export const DESCRIBE_ECONOMY_BUDGET_TOKENS = 8000;
  */
 export const EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS = 16000;
 
-/** The budget for `runbook`, which returns a resolved runbook with step schemas. */
-export const RUNBOOK_ECONOMY_BUDGET_TOKENS = 4000;
-
 /**
  * Resolves an action's response budget: the declared `economy.budgetTokens`, or else
  * {@link DEFAULT_ECONOMY_BUDGET_TOKENS}. The dispatch seam fails open on a budget that is not a

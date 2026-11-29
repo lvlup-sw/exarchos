@@ -66,10 +66,10 @@ export interface UnverifiableActionEmission {
  * Declared action emissions whose append site the census cannot resolve.
  *
  * Most of these events use an append with a runtime `type:` value, so the site is in
- * `unresolved` without an event name. The settlement records `orchestrate.intent_executed`
- * and `execution.settled` commit through `decideOnce`, which is not an `.append(...)`
- * call. The phase rows of a settle move, `phase.entered` and `phase.exited`, commit the same way.
- * Bootstrap group entries also commit through the atomic prepared batch.
+ * `unresolved` without an event name. The settlement record `execution.settled` commits
+ * through `decideOnce`, which is not an `.append(...)` call. The phase rows of a settle move,
+ * `phase.entered` and `phase.exited`, commit the same way. Bootstrap group entries and the
+ * `task.assigned` announcements of prepare also commit through the atomic prepared batch.
  * The scan does not see them.
  *
  * SHRINK-ONLY. A row is stale when its append resolves, or when no edge declares the
@@ -83,10 +83,10 @@ export const UNRESOLVED_ACTION_EVENT_ALLOWANCE: readonly string[] = Object.freez
   'execution.settled',
   'onboard.executed',
   'onboard.requested',
-  'orchestrate.intent_executed',
   'phase.entered',
   'phase.exited',
   'state.patched',
+  'task.assigned',
   'workflow.cancel',
   'workflow.checkpoint',
   'workflow.cleanup',
@@ -394,38 +394,7 @@ export function reasonedAbstentions(
  * this list declares it. A one-hop import walk invents ownership. Rows are event-scoped,
  * so an action does not get every append in its module.
  */
-export const ACTION_APPEND_OWNERSHIP: readonly ActionAppendOwnership[] = Object.freeze([
-  {
-    action: 'prune_stale_workflows',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/team/prune-stale-workflows.ts',
-    event: 'prune.diagnostics',
-    wiring: 'the prune evaluation writes its own audit line, fire-and-forget',
-  },
-  {
-    action: 'prepare_review',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/team/prepare-review.ts',
-    event: 'workflow.plan-review-dispatched',
-    wiring: 'the plan scope counts each dispatch at the provisioning seam',
-  },
-  {
-    action: 'prepare_delegation',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/team/dispatch-guard.ts',
-    event: 'stash.detected',
-    wiring: 'the delegation handler calls the stash probe',
-  },
-  {
-    action: 'prepare_delegation',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/team/prepare-delegation.ts',
-    event: 'task.assigned',
-    wiring:
-      'the delegation handler announces each planned task the stream has not yet heard of, ' +
-      'ahead of the readiness fold that counts them',
-  },
-]);
+export const ACTION_APPEND_OWNERSHIP: readonly ActionAppendOwnership[] = Object.freeze([]);
 
 /**
  * Reconciles the owned appends against the tree, the registry, and the abstentions of

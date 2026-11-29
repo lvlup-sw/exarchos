@@ -26,6 +26,11 @@ const IDEMPOTENT_FIXTURE_CONTRACT: ActionContract = {
   emissions: none('mcp fixture emits no events'),
 };
 
+vi.mock('../../../../src/registry.js', async (importOriginal) => {
+  const { withProbeTools } = await import('../../../helpers/probe-tools/state.js');
+  return withProbeTools(await importOriginal());
+});
+
 vi.mock('../../../../src/workflow/state-store.js', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../../../src/workflow/state-store.js')>();
   return {
@@ -86,16 +91,16 @@ describe('createMcpServer', () => {
   it('MCPHandler_ThreadsResolverAuthoritativeCallerSnapshot', async () => {
     const { V2_MCP_SERVER_CLASS: McpServer } = await import('../../../../src/contract/sdk/seam.js');
     const {
-      clearCustomTools,
-      registerCustomTool,
-      setCustomToolActionHandler,
-    } = await import('../../../../src/registry.js');
+      clearProbeTools,
+      registerProbeTool,
+      setProbeActionHandler,
+    } = await import('../../../helpers/probe-tools/index.js');
     const { getDispatchContext } = await import('../../../../src/dispatch/dispatch-context.js');
     const spy = vi.spyOn(McpServer.prototype, 'registerTool');
     let observed = getDispatchContext()?.authorization;
 
     try {
-      registerCustomTool({
+      registerProbeTool({
         name: 'custom_identity_probe',
         description: 'Test-only MCP caller context probe',
         actions: [{
@@ -115,7 +120,7 @@ describe('createMcpServer', () => {
           actionContract: IDEMPOTENT_FIXTURE_CONTRACT,
         }],
       });
-      setCustomToolActionHandler('custom_identity_probe', 'probe', async () => {
+      setProbeActionHandler('custom_identity_probe', 'probe', async () => {
         observed = getDispatchContext()?.authorization;
         return { captured: observed !== undefined };
       });
@@ -152,7 +157,7 @@ describe('createMcpServer', () => {
       expect(JSON.stringify(observed)).not.toContain('administrator');
       expect(JSON.stringify(observed)).not.toContain('1900-01-01');
     } finally {
-      clearCustomTools();
+      clearProbeTools();
       spy.mockRestore();
     }
   });
@@ -250,7 +255,7 @@ describe('createMcpServer', () => {
     expect(result.error?.action).toBe('append');
   });
 
-  it('MCPDispatch_RejectsTaskFail_UnderReadonly', async () => {
+  it('MCPDispatch_RejectsSettle_UnderReadonly', async () => {
     const readonlyCtx: DispatchContext = {
       ...ctx,
       capabilityResolver: createInMemoryResolver(['mcp:exarchos:readonly']),
@@ -258,19 +263,14 @@ describe('createMcpServer', () => {
 
     const result = await dispatch(
       'exarchos_orchestrate',
-      {
-        action: 'task_fail',
-        taskId: 't1',
-        error: 'a seeded failure',
-        streamId: 'foo',
-      },
+      { action: 'settle', featureId: 'foo' },
       readonlyCtx,
     );
 
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('CAPABILITY_DENIED');
     expect(result.error?.tool).toBe('exarchos_orchestrate');
-    expect(result.error?.action).toBe('task_fail');
+    expect(result.error?.action).toBe('settle');
   });
 
   /** `exarchos_view` has the `'*'` allowlist, so the readonly gate admits each view action. */
@@ -333,8 +333,7 @@ describe('createMcpServer', () => {
     expect(orch).toEqual(
       expect.arrayContaining([
         'describe',
-        'runbook',
-        'agent_spec',
+        'read_prepared_capsule',
       ]),
     );
     expect(orch).not.toContain('task_complete');
@@ -469,13 +468,13 @@ describe('createMcpServer', () => {
   });
 
   /**
-   * A custom tool declares a strict output schema, and its handler returns a success result whose
+   * A probe tool declares a strict output schema, and its handler returns a success result whose
    * `data` has no `mustExist` field. The MCP handler must return an `INTERNAL_ERROR` envelope whose
    * `_meta.outputSchemaViolation` lists each issue with a path and a message.
    */
   it('MCPHandler_DispatchResultViolatesPerActionSchema_ReturnsInternalErrorEnvelopeWithIssuePath', async () => {
-    const { registerCustomTool, setCustomToolActionHandler, clearCustomTools } =
-      await import('../../../../src/registry.js');
+    const { registerProbeTool, setProbeActionHandler, clearProbeTools } =
+      await import('../../../helpers/probe-tools/index.js');
 
     const strictDataSchema = z.object({ mustExist: z.string() });
     const strictAction = {
@@ -495,12 +494,12 @@ describe('createMcpServer', () => {
       actionContract: IDEMPOTENT_FIXTURE_CONTRACT,
     };
     try {
-      registerCustomTool({
+      registerProbeTool({
         name: 'custom_probe_tool',
         description: 'test tool with strict per-action schema',
         actions: [strictAction],
       });
-      setCustomToolActionHandler('custom_probe_tool', 'probe', async () => ({
+      setProbeActionHandler('custom_probe_tool', 'probe', async () => ({
         success: true,
         data: { wrongField: 'oops' },
       }));
@@ -538,7 +537,7 @@ describe('createMcpServer', () => {
 
       spy.mockRestore();
     } finally {
-      clearCustomTools();
+      clearProbeTools();
     }
   });
 
@@ -609,7 +608,7 @@ describe('createMcpServer', () => {
    * Each visible tool advertises annotations that aggregate the annotations of its actions.
    * `readOnlyHint` and `idempotentHint` are true only when every action has that flag.
    * `destructiveHint` and `openWorldHint` are true when one or more actions have that flag.
-   * The loop skips a registered tool that `TOOL_REGISTRY` does not hold, such as a custom tool.
+   * The loop skips a registered tool that `TOOL_REGISTRY` does not hold, such as a probe tool.
    */
   it('MCPServer_ToolsListAnnotations_AggregatesActionAnnotationsPerTool', async () => {
     const { V2_MCP_SERVER_CLASS: McpServer } = await import('../../../../src/contract/sdk/seam.js');

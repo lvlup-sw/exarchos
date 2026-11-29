@@ -191,10 +191,8 @@ describe('handleView', () => {
 
   describe('stack_place', () => {
     /**
-     * `stack_place` appends `stack.position-filled`, so it is an `exarchos_orchestrate`
-     * action and not a view action. The view router must not reach the writer.
-     * `tests/unit/registry.test.ts` proves the orchestrate route: it requires a
-     * handler entry for each registered orchestrate action.
+     * `stack_place` was the writer of `stack.position-filled`, and it is a retired action now.
+     * The view router must not reach the writer.
      */
     it('ViewComposite_StackPlace_NoLongerRouted', async () => {
       const args = {

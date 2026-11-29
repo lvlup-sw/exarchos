@@ -620,6 +620,7 @@ describe('observed call count', () => {
     ]);
   });
 
+  /** Each registered action counts by its census role, and the retired runbook action keeps its runbook-fetch role. */
   it('ObservedCallCount_EachRole_IsTheRoleThatTheCallShapeCensusGives', () => {
     const registry = readRegistry(readFileSync(path.join(REPO_ROOT, 'tools/audit/registered-actions-snapshot.json'), 'utf8'));
     const expected = { work: 0, describe: 0, runbookFetch: 0 };
@@ -637,8 +638,11 @@ describe('observed call count', () => {
     }
 
     expect(index).toBe(registry.counts.actions);
+    index += 1;
+    lines.push(...exchange(`toolu_role${index}`, 'mcp__exarchos__exarchos_orchestrate', { action: 'runbook', featureId: 'roles' }, index));
+    expected.runbookFetch += 1;
     expect(expected.describe).toBeGreaterThan(0);
-    expect(expected.runbookFetch).toBeGreaterThan(0);
+    expect(expected.runbookFetch).toBe(1);
     const session = writeTree({ 'session.jsonl': jsonl(lines) });
     expect(workflowOf(countObservedCalls(session), 'roles').counts).toEqual({
       ...expected,

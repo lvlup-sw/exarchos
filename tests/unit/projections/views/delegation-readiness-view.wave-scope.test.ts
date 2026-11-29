@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../../src/events/store.js';
-import { computeScopedWorktrees } from '../../../../src/verbs/team/prepare-delegation.js';
+import { computeScopedWorktrees } from '../../../../src/projections/views/delegation-readiness-view.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { handleView } from '../../../../src/projections/views/composite.js';
 import {

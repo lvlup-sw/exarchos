@@ -23,7 +23,7 @@ import {
   createV2StdioClientTransport,
   connectV2Client,
 } from '../../../../src/contract/sdk/seam.js';
-import { parseTaskStamps } from '../../../../src/verbs/tasks/parse-task-stamps.js';
+import { parseTaskStamps } from './parse-task-stamps.js';
 import { DEFAULT_SPEC_DIR } from '../../../../src/config/artifacts.js';
 import { stampProvenance, type ProvenanceStamped } from '../provenance.js';
 
@@ -132,13 +132,13 @@ export interface CorpusSpecTasks {
   readonly specId: string;
   /** Absolute path — used as `planPath` for the after-arm. */
   readonly specPath: string;
-  /** `{id,title}` for every task header the production stamp parser found. */
+  /** `{id,title}` for every task header the benchmark stamp parser found. */
   readonly tasks: ReadonlyArray<{ readonly id: string; readonly title: string }>;
 }
 
 /**
  * Loads every spec under `specsDir` that has at least one stamped task, as its `{id,title}` task
- * list. The production stamp parser (`parseTaskStamps`) reads the tasks. So the ids that the arms
+ * list. The benchmark stamp parser (`parseTaskStamps`) reads the tasks. So the ids that the arms
  * send match the ids that the after-arm binary lifts stamps against.
  */
 export function loadCorpusTasks(specsDir: string): CorpusSpecTasks[] {

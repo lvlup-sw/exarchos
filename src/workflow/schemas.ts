@@ -247,8 +247,9 @@ export const SynthesisSchema = z.object({
 }).passthrough();
 
 /**
- * The intent that `extract-intent.ts` derives from the diff and the transcript on the code-review path.
- * A `state.patched` event persists it to `artifacts.intent`. `.passthrough()` accepts later enrichment fields.
+ * The intent of a change, from the diff and the transcript, that the retired code-review path derived.
+ * Old `state.patched` events hold it at `artifacts.intent`, so the schema stays to read them.
+ * `.passthrough()` accepts later enrichment fields.
  */
 export const WorkflowIntentSchema = z.object({
   source: z.enum(['diff', 'diff+transcript']),
@@ -257,8 +258,6 @@ export const WorkflowIntentSchema = z.object({
   summary: z.string(),
   transcriptSummary: z.string().optional(),
 }).passthrough();
-
-export type WorkflowIntent = z.infer<typeof WorkflowIntentSchema>;
 
 export const ArtifactsSchema = z.object({
   design: z.string().nullable(),

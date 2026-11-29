@@ -30,10 +30,10 @@ export const TOOL_REGISTRY: readonly BuiltinCompositeTool[] = [
   },
   {
     name: 'exarchos_orchestrate',
-    description: 'Task coordination — claim, complete, and fail tasks',
+    description: 'Workflow capsule — prepare and settle a workflow, read the prepared capsule, and diagnose the environment',
     actions: orchestrateActions,
     cli: { alias: 'orch' },
-    slimDescription: 'Tasks, delegation, prepare and settle. describe(actions).\n\nActions: task_claim, task_fail, review_triage, prepare_delegation, prepare_synthesis, extract_task, select_debug_track, investigation_timer, assess_refactor_scope, extract_fix_tasks, reconcile_state, runbook, agent_spec, onboard, doctor, stack_place, execute_intent, prepare, settle',
+    slimDescription: 'Prepare and settle. describe(actions).\n\nActions: doctor, onboard, prepare, read_prepared_capsule, settle',
   },
   {
     name: 'exarchos_view',

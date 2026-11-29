@@ -7,27 +7,15 @@
 
 import { makeDescribeAction } from '../../describe-actions.js';
 import type { BuiltinToolAction } from '../../types.js';
-import { coordinationActions } from './coordination.js';
-import { verificationActions } from './verification.js';
-import { reviewOpsActions } from './review-ops.js';
-import { lifecycleOpsActions } from './lifecycle-ops.js';
+import { doctorActions } from './doctor.js';
 import { onboardingActions } from './onboarding.js';
-import { invariantActions } from './invariants.js';
-import { cutoverActions } from './cutover.js';
-import { executeActions } from './execute.js';
 import { prepareActions } from './prepare.js';
 import { readPreparedCapsuleActions } from './read-prepared-capsule.js';
 import { settleActions } from './settle.js';
 
 export const orchestrateActions: readonly BuiltinToolAction[] = [
-  ...coordinationActions,
-  ...verificationActions,
-  ...reviewOpsActions,
-  ...lifecycleOpsActions,
+  ...doctorActions,
   ...onboardingActions,
-  ...invariantActions,
-  ...cutoverActions,
-  ...executeActions,
   ...prepareActions,
   ...readPreparedCapsuleActions,
   ...settleActions,

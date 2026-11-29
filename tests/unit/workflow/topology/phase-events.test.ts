@@ -28,8 +28,6 @@ import {
   createRefactorHSM,
 } from '../../../../src/workflow/hsm-definitions.js';
 import { sampleEventData } from '../../../../tools/test-helpers/event-payload-sample.js';
-import { guards } from '../../../../src/workflow/guards.js';
-import { oneshotPlaybook } from '../../../../src/workflow/playbooks.js';
 
 const LIVE_REGISTRY: ReadonlyMap<string, string> = new Map(Object.entries(EVENT_EMISSION_REGISTRY));
 
@@ -76,39 +74,15 @@ describe('PHASE_EVENT_CONTRACTS — the live table', () => {
 });
 
 /**
- * `synthesize.requested` is the one disclosure whose firing the model chooses.
- * The contract row, the oneshot playbook, and the guard remediation must name the same producer action.
+ * `synthesize.requested` had one producer, `request_synthesize`, and that action retired.
+ * The typed plan carries the synthesis policy now, so no phase discloses the event, and its source is `retired`.
  */
-describe('the disclosed producer is the door the model is sent through', () => {
-  const OPT_IN_ACTION = 'request_synthesize';
-
-  /**
-   * The catalog sources the event as `auto`, so the contract discloses it and the load-time check refuses an `expects` row for it.
-   * The playbook offers no `exarchos_event` tool, because a raw append is a second producer.
-   */
-  it('PhaseEventContracts_SynthesizeRequested_ContractPlaybookAndGuardNameOneProducer', () => {
-    expect(LIVE_REGISTRY.get('synthesize.requested')).toBe('auto');
-
-    const disclosed = PHASE_EVENT_CONTRACTS.implementing?.runtimeEmits.find(
-      (row) => row.type === 'synthesize.requested',
-    );
-    expect(disclosed?.emittedBy).toContain(OPT_IN_ACTION);
-
-    const implementing = oneshotPlaybook.find((playbook) => playbook.phase === 'implementing');
-    expect(implementing).toBeDefined();
-    const door = implementing?.tools.find((entry) => entry.action === OPT_IN_ACTION);
-    expect(door?.tool).toBe('exarchos_orchestrate');
-    expect(implementing?.compactGuidance).toContain(OPT_IN_ACTION);
-    expect(implementing?.tools.filter((entry) => entry.tool === 'exarchos_event')).toEqual([]);
-
-    const blocked = guards.synthesisOptedIn.evaluate({
-      oneshot: { synthesisPolicy: 'on-request' },
-      _events: [],
-    });
-    expect(blocked).not.toBe(true);
-    if (blocked === true) return;
-    expect(blocked.suggestedFix?.tool).toBe('exarchos_orchestrate');
-    expect(blocked.suggestedFix?.params.action).toBe(OPT_IN_ACTION);
+describe('the retired synthesis opt-in', () => {
+  it('PhaseEventContracts_SynthesizeRequested_HasNoProducerAfterTheOptInRetired', () => {
+    expect(LIVE_REGISTRY.get('synthesize.requested')).toBe('retired');
+    const disclosures = Object.values(PHASE_EVENT_CONTRACTS).flatMap((contract) => contract.runtimeEmits);
+    expect(disclosures.filter((row) => row.type === 'synthesize.requested')).toEqual([]);
+    expect(PHASE_EVENT_CONTRACTS.implementing).toBeUndefined();
   });
 });
 

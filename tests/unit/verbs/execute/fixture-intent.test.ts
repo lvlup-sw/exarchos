@@ -105,7 +105,7 @@ function announcing(name: string, event: string) {
 
 describe('a three-leaf fixture chain', () => {
   const CHAIN: readonly (readonly [string, string])[] = [
-    ['fixture_claim', 'task.claimed'],
+    ['fixture_claim', 'task.assigned'],
     ['fixture_gate', 'gate.executed'],
     ['fixture_finish', 'task.completed'],
   ];
@@ -318,7 +318,7 @@ describe('a terminal leaf whose requirement an earlier leaf satisfies', () => {
 });
 
 describe('retry after a crash mid-segment', () => {
-  const first = announcing('fixture_first', 'task.claimed');
+  const first = announcing('fixture_first', 'task.assigned');
   const second = announcing('fixture_second', 'gate.executed');
   const third = fixtureAction({ name: 'fixture_third' });
   const fourth = fixtureAction({ name: 'fixture_fourth' });
@@ -337,7 +337,7 @@ describe('retry after a crash mid-segment', () => {
    * As a result, the second write collapses onto the first.
    */
   it('SameOperationId_AppendsNoDuplicateRowsForTheLeavesThatAlreadyRan', async () => {
-    const firstCalls = countingHandler(keyedAppendingHandler('task.claimed', 'fixture.first'));
+    const firstCalls = countingHandler(keyedAppendingHandler('task.assigned', 'fixture.first'));
     const secondCalls = countingHandler(
       keyedAppendingHandler('gate.executed', 'fixture.second'),
     );
@@ -361,7 +361,7 @@ describe('retry after a crash mid-segment', () => {
 
     await expect(execute(request, deps)).rejects.toThrow('fixture crash at the third leaf');
     const afterCrash = await store.query(STREAM);
-    expect(afterCrash.map((event) => event.type)).toEqual(['task.claimed', 'gate.executed']);
+    expect(afterCrash.map((event) => event.type)).toEqual(['task.assigned', 'gate.executed']);
     expect(await store.query(STREAM, { type: INTENT_EXECUTED_EVENT })).toHaveLength(0);
 
     crash = false;
@@ -370,7 +370,7 @@ describe('retry after a crash mid-segment', () => {
 
     const retried = receiptOf(result);
     expect(retried.leaves.map((leaf) => leaf.events)).toEqual([
-      [{ type: 'task.claimed', streamId: STREAM, sequence: afterCrash[0]?.sequence }],
+      [{ type: 'task.assigned', streamId: STREAM, sequence: afterCrash[0]?.sequence }],
       [{ type: 'gate.executed', streamId: STREAM, sequence: afterCrash[1]?.sequence }],
       [],
       [],
@@ -383,7 +383,7 @@ describe('retry after a crash mid-segment', () => {
     const leafEvents = (await store.query(STREAM)).filter(
       (event) => event.type !== INTENT_EXECUTED_EVENT,
     );
-    expect(leafEvents.map((event) => event.type)).toEqual(['task.claimed', 'gate.executed']);
+    expect(leafEvents.map((event) => event.type)).toEqual(['task.assigned', 'gate.executed']);
     expect(leafEvents.map((event) => event.sequence)).toEqual(
       afterCrash.map((event) => event.sequence),
     );
@@ -403,7 +403,7 @@ describe('retry after a crash mid-segment', () => {
    * The test counts only the rows of the first leaf.
    */
   it('AnUnkeyedLeafDuplicatesInstead_TheKeyIsWhatDedupes', async () => {
-    const unkeyed = countingHandler(appendingHandler('task.claimed'));
+    const unkeyed = countingHandler(appendingHandler('task.assigned'));
     let crash = true;
     const handlers: LeafHandlerTable = {
       fixture_first: unkeyed.handler,
@@ -428,109 +428,13 @@ describe('retry after a crash mid-segment', () => {
     await execute(request, deps);
 
     expect(unkeyed.calls()).toBe(2);
-    expect(await store.query(STREAM, { type: 'task.claimed' })).toHaveLength(2);
-  });
-});
-
-/**
- * The tests check the receipt size. The worker declares no emission,
- * so that the many worker leaves do not turn the run into a test of the emission check.
- */
-describe('an oversized receipt through the registered economy path', () => {
-  const LEAF_COUNT = 120;
-  const worker = fixtureAction({ name: 'fixture_worker' });
-  const refuser = fixtureAction({ name: 'fixture_refuser' });
-
-  function longDeps(terminal: 'passes' | 'refuses'): ExecuteIntentDeps {
-    const steps = [
-      ...Array.from({ length: LEAF_COUNT }, () => fixtureStep('fixture_worker', 'stop')),
-      fixtureStep('fixture_refuser', 'stop'),
-    ];
-    return depsFor(
-      steps,
-      {
-        fixture_worker: appendingHandler('task.progressed'),
-        fixture_refuser:
-          terminal === 'refuses' ? failingHandler('the terminal leaf refused') : silentHandler(),
-      },
-      [worker, refuser],
-    );
-  }
-
-  /**
-   * The cap drops the per-leaf detail. The capped payload stays under the declared budget.
-   * The receipt comes from the executor, not from a hand-built object.
-   */
-  it('CommittedAndOverBudget_KeepsOperationIdOutcomeAndTailSequence', async () => {
-    const receipt = receiptOf(
-      await execute(
-        { intent: INTENT, streamId: STREAM, args: { taskId: 't1' }, operationId: 'op-economy' },
-        longDeps('passes'),
-      ),
-    );
-    expect(receipt.outcome).toBe('committed');
-    expect(receipt.leaves).toHaveLength(LEAF_COUNT + 1);
-
-    const capped = enforceResponseEconomy(
-      { success: true, data: receipt as unknown as Record<string, unknown> },
-      'exarchos_orchestrate',
-      'execute_intent',
-    );
-    expect(capped._meta).toMatchObject({ truncated: true });
-
-    const data = capped.data as Record<string, unknown>;
-    expect(data.operationId).toBe('op-economy');
-    expect(data.outcome).toBe('committed');
-    expect(data.tailSequence).toBe(receipt.tailSequence);
-    expect(data.tailSequence).toBeGreaterThan(0);
-    expect(data.leaves).toBeUndefined();
-    expect(data.counts).toMatchObject({ leaves: LEAF_COUNT + 1, total: LEAF_COUNT + 1 });
-
-    const budget = findActionInRegistry('exarchos_orchestrate', 'execute_intent')?.economy
-      ?.budgetTokens;
-    expect(budget).toBeGreaterThan(0);
-    expect(estimateOutputTokens(data)).toBeLessThanOrEqual(budget ?? 0);
-    expect((data.firstPage as unknown[]).length).toBeLessThan(LEAF_COUNT + 1);
-    expect(data.counts).toMatchObject({ shown: (data.firstPage as unknown[]).length });
-  });
-
-  /**
-   * `enforceResponseEconomy` returns a failure envelope whole, with no measure and no cap, so that a refusal survives.
-   * The dispatch path cannot reach the `failedLeaf` pin. The test checks it on the registered reducer.
-   */
-  it('FailedAndOverBudget_IsReturnedVerbatimAndTheReducerStillPinsFailedLeaf', async () => {
-    const result = await execute(
-      { intent: INTENT, streamId: STREAM, args: { taskId: 't1' }, operationId: 'op-economy-fail' },
-      longDeps('refuses'),
-    );
-    const receipt = receiptOf(result);
-    expect(result.success).toBe(false);
-    expect(receipt.outcome).toBe('failed');
-    expect(receipt.failedLeaf).toBe('fixture_refuser');
-
-    const passthrough = enforceResponseEconomy(
-      result,
-      'exarchos_orchestrate',
-      'execute_intent',
-    );
-    expect(passthrough).toBe(result);
-
-    const summarize = findActionInRegistry(
-      'exarchos_orchestrate',
-      'execute_intent',
-    )?.economy?.summarize;
-    expect(summarize).toBeTypeOf('function');
-    const summarized = summarize?.(receipt) as Record<string, unknown>;
-    expect(summarized.operationId).toBe('op-economy-fail');
-    expect(summarized.outcome).toBe('failed');
-    expect(summarized.failedLeaf).toBe('fixture_refuser');
-    expect(summarized.tailSequence).toBe(receipt.tailSequence);
+    expect(await store.query(STREAM, { type: 'task.assigned' })).toHaveLength(2);
   });
 });
 
 describe('retrieving the trace a receipt describes', () => {
   const CHAIN: readonly (readonly [string, string])[] = [
-    ['fixture_claim', 'task.claimed'],
+    ['fixture_claim', 'task.assigned'],
     ['fixture_gate', 'gate.executed'],
   ];
 

@@ -52,13 +52,6 @@
       "why": "Data-only startup removes the only production caller, because startup no longer evaluates executable configuration. The v3.0 migration deletes the registry.",
       "owner": "@rsalus",
       "expiry": "2027-02-28"
-    },
-    {
-      "symbol": "registerCustomTool",
-      "file": "src/registry/custom-tools.ts",
-      "why": "Data-only startup removes the only production caller, because startup no longer imports custom tool modules. The v3.0 migration deletes the registry.",
-      "owner": "@rsalus",
-      "expiry": "2027-02-28"
     }
   ],
   "allowlistSchema": {

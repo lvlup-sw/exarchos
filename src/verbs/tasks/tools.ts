@@ -1,19 +1,15 @@
-/** Handlers for the task verbs: claim, complete, and fail. */
+/** The task completion handler that settle runs as the internal task_complete step. */
 
-import { foldToTail } from '../../projections/fold-at-tail.js';
 import * as path from 'node:path';
 import { EventStore, SequenceConflictError } from '../../events/store.js';
 import {
   GateExecutedData,
-  validateAgentEvent,
   type AdmissionEvidenceRecorded,
   type WorkflowEvent,
   type WorkflowPrepared,
 } from '../../events/schemas.js';
 import { toEventAck, type ToolResult } from '../../format.js';
-import { getOrCreateMaterializer, resetMaterializerCache } from '../../projections/views/tools.js';
-import { TASK_DETAIL_VIEW } from '../../projections/views/task-detail-view.js';
-import type { TaskDetailViewState } from '../../projections/views/task-detail-view.js';
+import { resetMaterializerCache } from '../../projections/views/tools.js';
 import { markTasksCompleteInStateDocument, type TaskStatusSyncOutcome } from '../../workflow/state-store.js';
 import type { WorkflowState } from '../../workflow/types.js';
 import { logger } from '../../logger.js';
@@ -55,20 +51,8 @@ import { STATIC_ANALYSIS_STEP_PARAMS } from '../../runbooks/definitions.js';
 import { assertNever } from '../../contract/error-families.js';
 import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 
-const CLAIM_BASE_DELAY_MS = 50;
-
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-function alreadyClaimedResult(taskId: string): ToolResult {
-  return {
-    success: false,
-    error: {
-      code: 'ALREADY_CLAIMED',
-      message: `Task '${taskId}' is already claimed`,
-    },
-  };
 }
 
 /**
@@ -124,125 +108,6 @@ export function isBlockingGate(gateName: string): boolean {
  */
 export function resetModuleEventStore(): void {
   resetMaterializerCache();
-}
-
-const MAX_CLAIM_RETRIES = 3;
-
-/** Claims a task. It makes up to `MAX_CLAIM_RETRIES` attempts in total, with exponential backoff and jitter after each sequence conflict. */
-export async function handleTaskClaim(
-  args: {
-    taskId: string;
-    agentId: string;
-    streamId?: string;
-    featureId?: string;
-  },
-  stateDir: string,
-  eventStore: EventStore,
-): Promise<ToolResult> {
-  if (!args.taskId) {
-    return {
-      success: false,
-      error: { code: 'INVALID_INPUT', message: 'taskId is required' },
-    };
-  }
-
-  if (!args.agentId) {
-    return {
-      success: false,
-      error: { code: 'INVALID_INPUT', message: 'agentId is required' },
-    };
-  }
-
-  const identity = resolveStreamIdentity(args);
-  if (!identity.ok) return identity.error;
-  const streamId = identity.streamId;
-
-  for (let attempt = 0; attempt < MAX_CLAIM_RETRIES; attempt++) {
-    try {
-      return await attemptTaskClaim({ ...args, streamId }, stateDir, eventStore);
-    } catch (err) {
-      if (err instanceof SequenceConflictError) {
-        const delay = CLAIM_BASE_DELAY_MS * Math.pow(2, attempt) + Math.random() * CLAIM_BASE_DELAY_MS;
-        await sleep(delay);
-        continue;
-      }
-      return {
-        success: false,
-        error: {
-          code: 'CLAIM_FAILED',
-          message: err instanceof Error ? err.message : String(err),
-        },
-      };
-    }
-  }
-
-  return {
-    success: false,
-    error: {
-      code: 'CLAIM_FAILED',
-      message: `Task claim failed after ${MAX_CLAIM_RETRIES} retries due to concurrent modifications`,
-    },
-  };
-}
-
-/**
- * Attempts one claim, with `expectedSequence` as the optimistic-concurrency pin.
- * The pin is the tail sequence of the fold, not an event count, because the two differ on a stream with gaps.
- * With no view entry for the task, the function also reads the raw events. The view ignores a claim for an unassigned task.
- */
-async function attemptTaskClaim(
-  args: { taskId: string; agentId: string; streamId: string },
-  stateDir: string,
-  eventStore: EventStore,
-): Promise<ToolResult> {
-  const { streamId } = args;
-  const materializer = getOrCreateMaterializer(stateDir);
-  const store = eventStore;
-
-  const { view, sequence: currentSequence } = await foldToTail<TaskDetailViewState>(
-    store,
-    materializer,
-    streamId,
-    TASK_DETAIL_VIEW,
-  );
-
-  const task = view.tasks[args.taskId];
-  if (task && (task.status === 'claimed' || task.status === 'completed' || task.status === 'failed')) {
-    return alreadyClaimedResult(args.taskId);
-  }
-
-  if (!task) {
-    const events = await store.query(streamId);
-    const isTerminal = events.some(
-      (e) =>
-        (e.type === 'task.claimed' || e.type === 'task.completed' || e.type === 'task.failed') &&
-        (e.data as Record<string, unknown>)?.taskId === args.taskId,
-    );
-    if (isTerminal) {
-      return alreadyClaimedResult(args.taskId);
-    }
-  }
-
-  const claimEvent = {
-    type: 'task.claimed' as const,
-    data: {
-      taskId: args.taskId,
-      agentId: args.agentId,
-      claimedAt: new Date().toISOString(),
-    },
-    agentId: args.agentId,
-    source: 'exarchos-mcp',
-  };
-
-  validateAgentEvent(claimEvent);
-
-  const event = await store.append(
-    streamId,
-    claimEvent,
-    { expectedSequence: currentSequence },
-  );
-
-  return { success: true, data: toEventAck(event) };
 }
 
 /** The log text for each reason that the sync skips the state document. A missing document logs at debug level, because a tracked workflow can have none. */
@@ -1484,62 +1349,3 @@ export async function handleTaskComplete(
     },
   };
 }
-
-export async function handleTaskFail(
-  args: {
-    taskId: string;
-    error: string;
-    diagnostics?: Record<string, unknown>;
-    streamId?: string;
-    featureId?: string;
-  },
-  _stateDir: string,
-  eventStore: EventStore,
-): Promise<ToolResult> {
-  if (!args.taskId) {
-    return {
-      success: false,
-      error: { code: 'INVALID_INPUT', message: 'taskId is required' },
-    };
-  }
-
-  if (!args.error) {
-    return {
-      success: false,
-      error: { code: 'INVALID_INPUT', message: 'error is required' },
-    };
-  }
-
-  const identity = resolveStreamIdentity(args);
-  if (!identity.ok) return identity.error;
-  const streamId = identity.streamId;
-
-  const store = eventStore;
-
-  const data: Record<string, unknown> = {
-    taskId: args.taskId,
-    error: args.error,
-  };
-
-  if (args.diagnostics) {
-    data.diagnostics = args.diagnostics;
-  }
-
-  try {
-    const event = await store.append(streamId, {
-      type: 'task.failed',
-      data,
-    }, { idempotencyKey: `${streamId}:task.failed:${args.taskId}` });
-
-    return { success: true, data: toEventAck(event) };
-  } catch (err) {
-    return {
-      success: false,
-      error: {
-        code: 'FAIL_FAILED',
-        message: err instanceof Error ? err.message : String(err),
-      },
-    };
-  }
-}
-

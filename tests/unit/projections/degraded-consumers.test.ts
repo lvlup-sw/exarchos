@@ -19,7 +19,6 @@ import type { ToolResult } from '../../../src/format.js';
 import { EventStore } from '../../../src/events/store.js';
 import { handleView } from '../../../src/projections/views/composite.js';
 import { handleWorkflow } from '../../../src/workflow/composite.js';
-import { handleOrchestrate } from '../../../src/verbs/composite.js';
 import { getOrCreateMaterializer, resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import {
@@ -131,22 +130,6 @@ describe('#1855 — every readiness/workflow/reliability consumer answers', () =
     {
       label: 'exarchos_workflow get',
       run: () => handleWorkflow({ action: 'get', featureId: STREAM }, ctx),
-    },
-    {
-      label: 'exarchos_orchestrate check_convergence (reliability)',
-      run: () => handleOrchestrate({ action: 'check_convergence', featureId: STREAM }, ctx),
-    },
-    {
-      label: 'exarchos_orchestrate check_event_emissions (reliability)',
-      run: () => handleOrchestrate({ action: 'check_event_emissions', featureId: STREAM }, ctx),
-    },
-    {
-      label: 'exarchos_orchestrate prepare_delegation (readiness)',
-      run: () => handleOrchestrate({ action: 'prepare_delegation', featureId: STREAM }, ctx),
-    },
-    {
-      label: 'exarchos_orchestrate prepare_synthesis (readiness)',
-      run: () => handleOrchestrate({ action: 'prepare_synthesis', featureId: STREAM, repoRoot: stateDir }, ctx),
     },
   ];
 

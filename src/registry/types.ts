@@ -98,7 +98,7 @@ export interface BuiltinCompositeTool extends CompositeTool {
 }
 
 /**
- * An action declared outside the built-in registry: a `.exarchos.yml` custom tool or the oracle registration probe.
+ * An action declared outside the built-in registry: an internal step of settle or the oracle registration probe.
  * Its name is a runtime string, so it has no allowlist id to waive.
  * It is assignable to {@link ToolAction}, but not to {@link BuiltinToolAction}.
  */

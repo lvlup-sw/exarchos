@@ -17,7 +17,6 @@ import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import { EventStore } from '../../../src/events/store.js';
 import type { ToolResult } from '../../../src/format.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
-import { handleRequestSynthesize } from '../../../src/verbs/team/request-synthesize.js';
 import { flushLiveShadowEvidence } from '../../../src/workflow/admission/live-shadow-observer.js';
 import { handleCleanup } from '../../../src/workflow/cleanup.js';
 import { hsmTransitionGuard } from '../../../src/workflow/hsm-transition-guard.js';
@@ -354,10 +353,7 @@ describe('the cleanup handler decides on the ledger fold', () => {
   it('HandleCleanup_AMergeArtifactOnlyInTheDocument_GivesNoCleanupMove', async () => {
     const store = await openStore();
     await oneshotAtImplementing(store);
-    requireSuccess(
-      'request synthesize',
-      await handleRequestSynthesize({ featureId: FEATURE_ID, stateDir: store.stateDir, eventStore: store.eventStore }),
-    );
+    await store.eventStore.append(FEATURE_ID, { type: 'synthesize.requested', data: { featureId: FEATURE_ID, timestamp: new Date().toISOString() } });
     await transition(store, 'synthesize');
     await forgeDocument(store, (document) => ({ ...document, synthesis: { ...recordOf(document.synthesis), prUrl: PR_URL } }));
 

@@ -19,12 +19,6 @@ import {
 } from '../../../../src/dispatch/core/interceptors/emission-verifier.js';
 import type { AutoEmission } from '../../../../src/registry.js';
 import type { ToolResult } from '../../../../src/format.js';
-import {
-  registerCustomTool,
-  clearCustomTools,
-  setCustomToolActionHandler,
-} from '../../../../src/registry.js';
-import type { CompositeTool } from '../../../../src/registry.js';
 import { none, type ActionContract } from '../../../../src/registry/action-contract.js';
 
 const FIXTURE_CONTRACT: ActionContract = {
@@ -184,132 +178,7 @@ describe('dispatch', () => {
     expect(result._perf!.ms).toBeGreaterThanOrEqual(0);
   });
 
-  describe('Custom tool dispatch', () => {
-    afterEach(() => {
-      clearCustomTools();
-    });
-
-    it('Dispatch_CustomTool_ReturnsSuccess', async () => {
-      const customTool: CompositeTool = {
-        name: 'exarchos_deploy',
-        description: 'Custom deployment tool',
-        actions: [
-          {
-            name: 'trigger',
-            description: 'Trigger a deployment',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-          {
-            name: 'status',
-            description: 'Get deployment status',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-        ],
-      };
-      registerCustomTool(customTool);
-      setCustomToolActionHandler('exarchos_deploy', 'trigger', async (args) => {
-        return { deployed: true, target: args.target };
-      });
-      setCustomToolActionHandler('exarchos_deploy', 'status', async () => {
-        return { status: 'running' };
-      });
-
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_deploy',
-        { action: 'trigger', target: 'production' },
-        ctx(),
-      );
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual({ deployed: true, target: 'production' });
-    });
-
-    it('Dispatch_CustomTool_MissingAction_ReturnsError', async () => {
-      const customTool: CompositeTool = {
-        name: 'exarchos_ci',
-        description: 'CI tool',
-        actions: [
-          {
-            name: 'run',
-            description: 'Run CI',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-          {
-            name: 'cancel',
-            description: 'Cancel CI',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-        ],
-      };
-      registerCustomTool(customTool);
-      setCustomToolActionHandler('exarchos_ci', 'run', async () => ({ ok: true }));
-      setCustomToolActionHandler('exarchos_ci', 'cancel', async () => ({ ok: true }));
-
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_ci',
-        {},
-        ctx(),
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.error!.code).toBe('MISSING_ACTION');
-    });
-
-    it('Dispatch_CustomTool_UnknownAction_ReturnsError', async () => {
-      const customTool: CompositeTool = {
-        name: 'exarchos_notify',
-        description: 'Notification tool',
-        actions: [
-          {
-            name: 'send',
-            description: 'Send notification',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-          {
-            name: 'list',
-            description: 'List notifications',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-        ],
-      };
-      registerCustomTool(customTool);
-      setCustomToolActionHandler('exarchos_notify', 'send', async () => ({ sent: true }));
-      setCustomToolActionHandler('exarchos_notify', 'list', async () => ({ items: [] }));
-
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_notify',
-        { action: 'delete' },
-        ctx(),
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.error!.code).toBe('UNKNOWN_ACTION');
-    });
-
+  describe('Composite handler dispatch', () => {
     /**
      * Dispatch validates the action name and the action schema before it routes. Thus the test
      * uses the `describe` action, whose schema accepts empty args. The handler must receive the
@@ -338,121 +207,9 @@ describe('dispatch', () => {
         restore();
       }
     });
-
-    /** A handler for a tool that is not in the registry must not be executable. */
-    it('Dispatch_LeakedHandler_WithoutRegistration_ReturnsUnknownTool', async () => {
-      setCustomToolActionHandler('exarchos_leaked', 'run', async () => ({ leaked: true }));
-
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_leaked',
-        { action: 'run' },
-        ctx(),
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.error!.code).toBe('UNKNOWN_TOOL');
-    });
-
-    /**
-     * A handler result that is already a `ToolResult` passes through. Dispatch does not wrap a
-     * warnings-only result as `data`.
-     */
-    it('Dispatch_CustomTool_HandlerReturnsToolResult_PassesThrough', async () => {
-      const customTool: CompositeTool = {
-        name: 'exarchos_passthrough',
-        description: 'Passthrough tool',
-        actions: [
-          {
-            name: 'check',
-            description: 'Check',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-          {
-            name: 'warnings',
-            description: 'Return warnings-only result',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-          {
-            name: 'noop',
-            description: 'Noop',
-            schema: z.object({}).passthrough(),
-            phases: new Set<string>(),
-            roles: new Set<string>(['any']),
-            actionContract: FIXTURE_CONTRACT,
-          },
-        ],
-      };
-      registerCustomTool(customTool);
-      setCustomToolActionHandler('exarchos_passthrough', 'check', async () => {
-        return { success: false, error: { code: 'CUSTOM_ERROR', message: 'Custom check failed' } };
-      });
-      setCustomToolActionHandler('exarchos_passthrough', 'warnings', async () => {
-        return { success: true, warnings: ['Deprecated API usage'] };
-      });
-      setCustomToolActionHandler('exarchos_passthrough', 'noop', async () => ({ success: true }));
-
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_passthrough',
-        { action: 'check' },
-        ctx(),
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.error!.code).toBe('CUSTOM_ERROR');
-
-      const warningsResult = await dispatch(
-        'exarchos_passthrough',
-        { action: 'warnings' },
-        ctx(),
-      );
-
-      expect(warningsResult.success).toBe(true);
-      expect(warningsResult.warnings).toEqual(['Deprecated API usage']);
-      expect(warningsResult.data).toBeUndefined();
-    });
   });
 
   describe('parent-tool default-key leak (#1188)', () => {
-    /**
-     * The MCP SDK applies the defaults of the flattened parent schema to each payload. Thus the
-     * sibling defaults `nativeIsolation` and `outputFormat` arrive on a `check_integration_suite` call,
-     * whose schema is `.strict()`. Dispatch must remove the sibling defaults that the action does
-     * not declare. The handler can still fail for another reason, but not on those keys.
-     */
-    it('Dispatch_LeakedSiblingDefaults_DoesNotRejectStrictPerActionSchema', async () => {
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_orchestrate',
-        {
-          action: 'check_integration_suite',
-          featureId: 'leak-test',
-          taskId: 'T1',
-          branch: 'feat/leak-test',
-          nativeIsolation: false,
-          outputFormat: 'full',
-        },
-        ctx(),
-      );
-
-      if (!result.success) {
-        const message = result.error?.message ?? '';
-        expect(message).not.toMatch(/Unrecognized key\(s\)/);
-        expect(message).not.toMatch(/nativeIsolation/);
-        expect(message).not.toMatch(/outputFormat/);
-      }
-    });
-
     /**
      * A key that no action of the tool declares is a caller error. Dispatch must still reject it.
      */
@@ -462,9 +219,7 @@ describe('dispatch', () => {
       const result = await dispatch(
         'exarchos_orchestrate',
         {
-          action: 'prepare_synthesis',
-          featureId: 'typo-test',
-          repoRoot: '/tmp/typo-test',
+          action: 'doctor',
           totallyMadeUpKey: 'this is a typo',
         },
         ctx(),
@@ -473,75 +228,6 @@ describe('dispatch', () => {
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('INVALID_INPUT');
       expect(result.error?.message).toMatch(/totallyMadeUpKey/);
-    });
-  });
-
-  /**
-   * These tests go through `dispatch()`, the path of a real MCP or CLI caller, and not through a
-   * direct handler call. The prune schema is `.passthrough().superRefine(...)`, so the removed
-   * `thresholdMinutes` knob gets an actionable error before the handler runs. A plain `z.object`
-   * strips the key and accepts the call.
-   */
-  describe('DR-9 prune removed-knob rejection (real dispatch seam)', () => {
-    /** The message must name the removed knob and `topology.yaml`, where the setting now lives. */
-    it('Dispatch_PruneLegacyThresholdMinutes_ActionableRemovalError', async () => {
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_orchestrate',
-        {
-          action: 'prune_stale_workflows',
-          dryRun: true,
-          thresholdMinutes: 60,
-        },
-        ctx(),
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('INVALID_INPUT');
-      const message = result.error?.message ?? '';
-      expect(message).toContain('thresholdMinutes');
-      expect(message).toContain('#1334');
-      expect(message).toContain('DR-9');
-      expect(message).toContain('topology.yaml');
-    });
-
-    /**
-     * The remaining prune options still parse. The handler can fail on missing fixtures, but not
-     * with the removed-knob message.
-     */
-    it('Dispatch_PruneValidArgs_NotRejectedByRemovedKnobGuard', async () => {
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_orchestrate',
-        { action: 'prune_stale_workflows', dryRun: true, includeOneShot: false },
-        ctx(),
-      );
-
-      if (!result.success) {
-        expect(result.error?.message ?? '').not.toContain('was removed (DR-9)');
-      }
-    });
-
-    /**
-     * `now` is a test-only clock override. It is a known key that is not in the schema shape, so
-     * the refinement must let it reach the handler. The ISO-validation error of the handler proves
-     * that it did.
-     */
-    it('Dispatch_PruneNowOverride_ReachesHandlerClockValidation', async () => {
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-
-      const result = await dispatch(
-        'exarchos_orchestrate',
-        { action: 'prune_stale_workflows', dryRun: true, now: 'not-a-date' },
-        ctx(),
-      );
-
-      expect(result.success).toBe(false);
-      const message = result.error?.message ?? '';
-      expect(message).toContain('now must be a valid ISO datetime string');
-      expect(message).not.toContain('unrecognized');
     });
   });
 
@@ -600,26 +286,6 @@ describe('dispatch', () => {
       );
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('ADMISSION_DENIED');
-    });
-  });
-
-  describe('execute_intent action wiring', () => {
-    /**
-     * `execute_intent` declares `requires: none(...)`. A cold dispatch from a trusted local
-     * operator must pass admission and reach the refusal of the handler. An unregistered intent
-     * name gives that refusal and runs no real segment.
-     */
-    it('Dispatch_ExecuteIntent_ColdDispatch_ClearsAdmissionAndReachesTheHandler', async () => {
-      const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const result = await dispatch(
-        'exarchos_orchestrate',
-        { action: 'execute_intent', intent: 'not-a-real-runbook', featureId: 'feat-execute-sanity' },
-        ctx(),
-      );
-      expect(result.success).toBe(false);
-      expect(result.error?.code).not.toBe('ADMISSION_DENIED');
-      expect(result.error?.code).not.toBe('TRUSTED_CALLER_REQUIRED');
-      expect(result.error?.code).toBe('INTENT_UNKNOWN');
     });
   });
 

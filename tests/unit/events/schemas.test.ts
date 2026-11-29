@@ -136,35 +136,38 @@ describe('EVENT_EMISSION_REGISTRY', () => {
     expect(EVENT_EMISSION_REGISTRY['task.assigned']).toBe('auto');
   });
 
-  /** Action handlers emit `review.routed`, `ci.status` and `quality.regression`, so each source is `auto`. */
+  /**
+   * Action handlers emit these events, so each source is `auto`.
+   * The writers of `task.claimed`, `task.failed` and `review.routed` retired, so their source is `retired`.
+   */
   it('EventEmissionRegistry_AutoEvents_IncludesWorkflowAndTask', () => {
     const autoSpotChecks: Array<typeof EventTypes[number]> = [
       'workflow.started',
       'workflow.transition',
       'workflow.checkpoint',
-      'task.claimed',
       'task.completed',
-      'task.failed',
       'gate.executed',
       'state.patched',
       'tool.invoked',
-      'review.routed',
       'quality.regression',
     ];
     for (const eventType of autoSpotChecks) {
       expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('auto');
     }
+    for (const eventType of ['task.claimed', 'task.failed', 'review.routed'] as const) {
+      expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('retired');
+    }
   });
 
   /**
-   * `prepare_delegation` emits both preflight types, and the event store rejects an unregistered type.
-   * The emitter only logs a failed append, so a lost registration drops each preflight event without an error.
+   * The retired `prepare_synthesis` and `prepare_delegation` emitted both preflight types. The types stay registered, so old rows replay.
+   * No code writes them now, so their source is `retired`.
    */
   it('EventTypes_PreflightEventsRegistered_BothNamesPresent', () => {
     expect(EventTypes).toContain('preflight.executed');
     expect(EventTypes).toContain('preflight.blocked');
-    expect(EVENT_EMISSION_REGISTRY['preflight.executed']).toBe('auto');
-    expect(EVENT_EMISSION_REGISTRY['preflight.blocked']).toBe('auto');
+    expect(EVENT_EMISSION_REGISTRY['preflight.executed']).toBe('retired');
+    expect(EVENT_EMISSION_REGISTRY['preflight.blocked']).toBe('retired');
   });
 });
 

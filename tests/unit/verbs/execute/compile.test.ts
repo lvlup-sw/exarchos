@@ -445,7 +445,7 @@ describe('compileIntent over the live registry', () => {
         return { id: runbook.id, notCompilable: !outcome.ok && outcome.refusal.code === 'INTENT_NOT_COMPILABLE' };
       })
       .filter((entry) => !entry.notCompilable);
-    expect(PRODUCTION_COMPILE_DEPS.runbookTable.length).toBeGreaterThan(3);
+    expect(PRODUCTION_COMPILE_DEPS.runbookTable.length).toBeGreaterThan(1);
     expect(executable.map((entry) => entry.id)).toEqual(['task-completion']);
     for (const intent of ['synthesis-closeout', 'quality-evaluation', 'plan-closeout']) {
       const retired = compileIntent(intent, { streamId: 'wf-live' }, {}, PRODUCTION_COMPILE_DEPS);

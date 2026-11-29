@@ -26,7 +26,6 @@ export {
   DEFAULT_ECONOMY_BUDGET_TOKENS,
   DESCRIBE_ECONOMY_BUDGET_TOKENS,
   EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS,
-  RUNBOOK_ECONOMY_BUDGET_TOKENS,
   resolveEconomyBudget,
 } from './hints.js';
 
@@ -93,7 +92,10 @@ export {
   TelemetryViewOutputSchema,
 } from './output-schemas.js';
 
-export { TOOL_REGISTRY } from './tools.js';
+import { TOOL_REGISTRY } from './tools.js';
+import type { CompositeTool, ToolAction } from './types.js';
+
+export { TOOL_REGISTRY };
 
 export type { RetiredAction, RetiredActionSuccessor } from './retired-actions.js';
 export { ACTION_RETIRED, RETIRED_ACTIONS, retiredActionOf, retiredActionResult } from './retired-actions.js';
@@ -107,17 +109,16 @@ export {
   withInternalSteps,
 } from './internal-steps.js';
 
-export type { CustomToolActionHandler } from './custom-tools.js';
-export {
-  registerCustomTool,
-  setCustomToolActionHandler,
-  getCustomToolActionHandler,
-  hasCustomToolHandlers,
-  unregisterCustomTool,
-  getFullRegistry,
-  clearCustomTools,
-  findActionInRegistry,
-} from './custom-tools.js';
+/** The closed tool registry. No tool registers at run time, so this is the built-in `TOOL_REGISTRY`. */
+export function getFullRegistry(): readonly CompositeTool[] {
+  return TOOL_REGISTRY;
+}
+
+/** The registered action `actionName` of the tool `toolName`, or undefined when the registry does not hold it. */
+export function findActionInRegistry(toolName: string, actionName: string): ToolAction | undefined {
+  const tool = TOOL_REGISTRY.find((t) => t.name === toolName);
+  return tool?.actions.find((a) => a.name === actionName);
+}
 
 export type {
   _OutputSchemaNewActionDeclaringVacuousFailsCompile,

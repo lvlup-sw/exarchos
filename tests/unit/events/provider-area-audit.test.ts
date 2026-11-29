@@ -35,12 +35,11 @@ const MEASURED_CONTRADICTIONS: readonly string[] = Object.freeze([]);
  * The structural gap. Each append is in an area that no provider owns, so no annotation over the
  * current vocabulary is correct.
  *
- * The list must only shrink. The entries are the dispatch wrapper (`projections/telemetry/`), the
- * process hooks (`lifecycle/`) and one handler tree (`review/`). To remove an
+ * The list must only shrink. The entries are the dispatch wrapper (`projections/telemetry/`) and the
+ * process hooks (`lifecycle/`). The review triage handler left the list when it retired. To remove an
  * entry, move the append into an area that a provider owns. Do not widen the vocabulary.
  */
 const MEASURED_UNGOVERNED: readonly string[] = Object.freeze([
-  'review.routed -> review/tools.ts',
   'subagent.tokens_used -> lifecycle/subagent-stop.ts',
   'tool.action_errored -> projections/telemetry/middleware.ts',
   'tool.budget_exceeded -> projections/telemetry/middleware.ts',
@@ -76,11 +75,11 @@ describe('provider-area audit', () => {
     );
 
     expect(census.scannedModuleCount, 'the scan read no modules').toBeGreaterThan(500);
-    expect(census.modulesByEvent.size, 'the scan resolved no append sites').toBeGreaterThan(43);
+    expect(census.modulesByEvent.size, 'the scan resolved no append sites').toBeGreaterThan(28);
 
     const audit = auditProviderAreas(census);
     expect(audit.subjectCount, 'no capability registration was assessed').toBeGreaterThan(40);
-    expect(audit.measuredCount, 'no subject had a measured append site').toBeGreaterThan(17);
+    expect(audit.measuredCount, 'no subject had a measured append site').toBeGreaterThan(10);
 
     expect(
       audit.contradictions

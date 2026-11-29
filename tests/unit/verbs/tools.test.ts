@@ -13,17 +13,9 @@ import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../src/events/store.js';
 
 vi.mock('../../../src/verbs/tasks/tools.js', () => ({
-  handleTaskClaim: vi.fn().mockResolvedValue({
-    success: true,
-    data: { streamId: 's1', sequence: 1, type: 'task.claimed' },
-  }),
   handleTaskComplete: vi.fn().mockResolvedValue({
     success: true,
     data: { streamId: 's1', sequence: 2, type: 'task.completed' },
-  }),
-  handleTaskFail: vi.fn().mockResolvedValue({
-    success: true,
-    data: { streamId: 's1', sequence: 3, type: 'task.failed' },
   }),
 }));
 
@@ -31,13 +23,6 @@ vi.mock('../../../src/verbs/gates/static-analysis.js', () => ({
   handleStaticAnalysis: vi.fn().mockResolvedValue({
     success: true,
     data: { passed: true, findings: [] },
-  }),
-}));
-
-vi.mock('../../../src/runbooks/handler.js', () => ({
-  handleRunbook: vi.fn().mockResolvedValue({
-    success: true,
-    data: [{ id: 'task-completion', phase: 'delegate', description: 'x', stepCount: 3 }],
   }),
 }));
 
@@ -78,25 +63,9 @@ describe('OrchestrateToolResponses_AllActions_ReturnEnvelope (T038, DR-7)', () =
     ctx = makeCtx(stateDir);
   });
 
-  it('task_claim action returns Envelope', async () => {
-    const result = await handleOrchestrate(
-      { action: 'task_claim', taskId: 't1', agentId: 'agent-1', streamId: 's1' },
-      ctx,
-    );
-    assertEnvelopeShape(result);
-  });
-
   it('task_complete action returns Envelope', async () => {
     const result = await handleOrchestrate(
       { action: 'task_complete', taskId: 't1', streamId: 's1', result: {} },
-      ctx,
-    );
-    assertEnvelopeShape(result);
-  });
-
-  it('task_fail action returns Envelope', async () => {
-    const result = await handleOrchestrate(
-      { action: 'task_fail', taskId: 't1', streamId: 's1', error: 'broke' },
       ctx,
     );
     assertEnvelopeShape(result);
@@ -110,18 +79,10 @@ describe('OrchestrateToolResponses_AllActions_ReturnEnvelope (T038, DR-7)', () =
     assertEnvelopeShape(result);
   });
 
-  it('runbook action returns Envelope', async () => {
-    const result = await handleOrchestrate(
-      { action: 'runbook', phase: 'delegate' },
-      ctx,
-    );
-    assertEnvelopeShape(result);
-  });
-
   /** `describe` is not mocked and reads schemas from the live registry. The call asks for one action so that it stays fast. */
   it('describe action returns Envelope', async () => {
     const result = await handleOrchestrate(
-      { action: 'describe', actions: ['task_claim'] },
+      { action: 'describe', actions: ['settle'] },
       ctx,
     );
     assertEnvelopeShape(result);

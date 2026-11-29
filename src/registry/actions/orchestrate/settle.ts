@@ -3,9 +3,9 @@
  * of returned claims against the capsule that was pinned at compile time. The judge and the custody
  * write are in `verbs/settle/`.
  *
- * Unlike `execute_intent`, it takes no intent name from the caller. It judges returned work, then
- * compiles and runs the task-completion segment of each accepted task. The two share
- * content-addressed custody, canonical encoding, and the operation claim.
+ * It takes no intent name from the caller. It judges returned work, then compiles the
+ * task-completion segment of each accepted task and runs it through the executor. Settle and the
+ * executor share content-addressed custody, canonical encoding, and the operation claim.
  */
 
 import { z } from 'zod';
@@ -222,7 +222,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
               'in pendingDeviations, and no claims',
           ),
         /**
-         * An alias, as in `execute_intent`, because `streamId` is the bare featureId. The call needs
+         * An alias, because `streamId` is the bare featureId. The call needs
          * at least one of the two. When it passes both, the values must match.
          */
         streamId: z.string().min(1).optional(),

@@ -285,11 +285,6 @@ export async function observeHead(located: ObservationalCheckout): Promise<{ rea
   return { head: record.head, ...(record.branch === undefined ? {} : { branch: record.branch }) };
 }
 
-/** Resolve a base name in the located checkout in the base-name order: a full object ID, then `refs/heads/<name>`, then `refs/remotes/<name>`. */
-export function resolveObservedBase(located: ObservationalCheckout, name: string): Promise<string> {
-  return resolveBase(located.reads, located, name);
-}
-
 /**
  * True when a negative answer over the walked commits is decided. A checkout with no shallow boundary decides it.
  * Otherwise each boundary commit must not be an ancestor of each walked commit. A reachable boundary, a failed check or too many boundary commits leaves it undecided.

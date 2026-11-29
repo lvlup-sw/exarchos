@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { ALL_RUNBOOKS, SYNTHESIS_FLOW, TASK_COMPLETION, TASK_FIX } from '../../../src/runbooks/definitions.js';
-import { TOOL_REGISTRY } from '../../../src/registry.js';
+import { ALL_RUNBOOKS, TASK_COMPLETION, TASK_FIX } from '../../../src/runbooks/definitions.js';
+import { TOOL_REGISTRY, withInternalSteps } from '../../../src/registry.js';
 import type { RunbookDefinition, RunbookStep } from '../../../src/runbooks/types.js';
 
 /**
@@ -73,18 +73,6 @@ describe('Runbook parameter shape (DR-3 / T-05): delegation stamp threading', ()
   });
 
   /**
-   * The `prepare_synthesis` schema requires `repoRoot`, because its checks run
-   * commands in that directory. A runbook step that gives the caller no slot for
-   * `repoRoot` cannot run.
-   */
-  it('SynthesisFlow_PrepareSynthesisStep_BindsRepoRoot', () => {
-    const step = SYNTHESIS_FLOW.steps.find((s) => s.action === 'prepare_synthesis');
-    expect(step, 'synthesis-flow must have a prepare_synthesis step').toBeDefined();
-    expect((step?.params as Record<string, unknown> | undefined)?.repoRoot).toBe('<repoRoot>');
-    expect(SYNTHESIS_FLOW.templateVars).toContain('repoRoot');
-  });
-
-  /**
    * The `check_static_analysis` schema does not declare the stamp fields, and dispatch
    * refuses an undeclared field. A runbook that binds them there fails at that step.
    */
@@ -111,8 +99,8 @@ describe('Runbook parameter shape (DR-3 / T-05): delegation stamp threading', ()
  */
 describe('Runbook executability (DR-8 / #1756): required fields are reachable', () => {
   /**
-   * The loop skips a step that the registry does not hold, such as a `native:*`
-   * step for the host harness. `checked` must exceed 20, so a derivation that
+   * The loop reads the registry with the internal steps of settle added. It skips a step that neither holds, such as a `native:*`
+   * step for the host harness. `checked` must exceed 8, so a derivation that
    * resolves few or no required fields fails.
    */
   it('EveryRunbookStep_RequiredSchemaFields_AreBoundOrDeclared', () => {
@@ -121,7 +109,7 @@ describe('Runbook executability (DR-8 / #1756): required fields are reachable', 
 
     for (const runbook of ALL_RUNBOOKS) {
       for (const step of runbook.steps) {
-        const tool = TOOL_REGISTRY.find((t) => t.name === step.tool);
+        const tool = withInternalSteps(TOOL_REGISTRY).find((t) => t.name === step.tool);
         const action = tool?.actions.find((a) => a.name === step.action);
         if (action === undefined) continue;
 
@@ -143,7 +131,7 @@ describe('Runbook executability (DR-8 / #1756): required fields are reachable', 
     }
 
     expect(checked, 'no required fields resolved — the derivation is vacuous')
-      .toBeGreaterThan(20);
+      .toBeGreaterThan(8);
     expect(
       unbound,
       'each entry is a runbook step whose required field the caller has no way to supply; ' +

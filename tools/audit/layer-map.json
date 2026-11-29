@@ -4,8 +4,8 @@
   "source": "src",
   "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   "counts": {
-    "directories": 24,
-    "mapped": 22,
+    "directories": 23,
+    "mapped": 21,
     "exceptions": 2,
     "targets": 12,
     "publishedLayers": 9
@@ -150,12 +150,6 @@
       "layer": "L3",
       "reason": "Pure reducers, cursors, snapshot/rebuild \u2014 L3 itself. Task 012 folded views/, telemetry/, quality/, session/ and task-store/ in as subdirectories; each remains a read model that derives and never decides."
     },
-    "pruner": {
-      "disposition": "mapped",
-      "target": "verbs",
-      "layer": "L6",
-      "reason": "Prune coordinator and scoring are a composite-tool action."
-    },
     "registry": {
       "disposition": "mapped",
       "target": "contract",
@@ -166,7 +160,7 @@
       "disposition": "mapped",
       "target": "verbs",
       "layer": "L6",
-      "reason": "Review dispatch, classifier and check catalog are composite-tool actions."
+      "reason": "The check catalog of the critic segment is part of a composite-tool action."
     },
     "runbooks": {
       "disposition": "mapped",

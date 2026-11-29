@@ -82,31 +82,13 @@ export const viewDefinitionSchema = z.object({
 }).strict();
 
 /**
- * @deprecated since v2.10.0. The `tools:` block in `exarchos.config.ts` goes
- * away in v3.0.0. Move custom tools to the Workflow Builder SDK. Startup
- * does not evaluate executable configuration, so no custom tool registers.
- */
-export const toolActionDefinitionSchema = z.object({
-  name: z.string().min(1, 'Action name must not be empty'),
-  description: z.string().min(1, 'Action description must not be empty'),
-  handler: z.string().min(1, 'Action handler path must not be empty'),
-}).strict();
-
-/**
- * @deprecated since v2.10.0 — see {@link toolActionDefinitionSchema}.
- */
-export const toolDefinitionSchema = z.object({
-  description: z.string().min(1, 'Tool description must not be empty'),
-  actions: z.array(toolActionDefinitionSchema).min(1, 'Tool must have at least one action'),
-}).strict();
-
-/**
  * Schema for `exarchos.config.ts`. A custom workflow cannot use a built-in
  * name, and its `extends` chain must name known workflows without a cycle.
+ * The retired `tools:` key takes any value, because the registry is a closed command set and no code reads the key.
  */
 export const exarchosConfigSchema = z.object({
   views: z.record(z.string(), viewDefinitionSchema).optional(),
-  tools: z.record(z.string(), toolDefinitionSchema).optional(),
+  tools: z.unknown().optional(),
   workflows: z.record(z.string(), workflowDefinitionSchema)
     .optional()
     .superRefine((workflows, ctx) => {
@@ -172,12 +154,14 @@ export interface ValidationResult {
 /**
  * Validates an ExarchosConfig object against the schema.
  * Returns a result with either validated data or error messages.
+ * The validated data holds no retired key.
  */
 export function validateConfig(config: unknown): ValidationResult {
   const result = exarchosConfigSchema.safeParse(config);
 
   if (result.success) {
-    return { success: true, data: result.data };
+    const { tools, ...data } = result.data;
+    return { success: true, data };
   }
 
   const errors = result.error.issues.map((issue) => {

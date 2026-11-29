@@ -50,7 +50,7 @@ describe('action contract process grant', () => {
     const held = new Set(defaultProcessCapabilityIds());
     const rows = actionsDeclaringNeeds();
 
-    expect(rows.length).toBeGreaterThanOrEqual(31);
+    expect(rows.length).toBeGreaterThanOrEqual(13);
 
     const unreachable = rows
       .filter((row) => !row.needs.every((need) => capabilityNeedSatisfied(held, need)))

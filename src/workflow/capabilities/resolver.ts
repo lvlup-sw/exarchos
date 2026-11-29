@@ -118,7 +118,7 @@ export const LOCAL_OPERATOR_POSTURE: AgentPosture = 'shared-mutating';
  * The capabilities that the local process holds beyond its posture tier.
  * The process is the Exarchos tool surface, and it is the host that spawns agents for the `agent-spawn` obligation.
  * The posture table is for agents, so a wider `shared-mutating` tier widens every agent. Thus these grants are listed here.
- * Many contracts need them, such as gate checks, the task lifecycle and `prepare_delegation`.
+ * Many contracts need them, such as the gate checks and the task lifecycle.
  */
 const PROCESS_HELD_CAPABILITIES: readonly Capability[] = ['mcp:exarchos', 'subagent:spawn'];
 

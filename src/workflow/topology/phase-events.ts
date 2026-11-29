@@ -71,9 +71,8 @@ const TASK_ASSIGNED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
   type: 'task.assigned',
   when:
     'When the batch is compiled — one per planned task the stream has not yet heard of, in the ' +
-    'same commit as the prepared record; on the primitive path, when prepare_delegation reads ' +
-    'readiness',
-  emittedBy: 'exarchos_orchestrate prepare (the capsule path) and prepare_delegation (the primitive path)',
+    'same commit as the prepared record',
+  emittedBy: 'exarchos prepare',
   fields: ['taskId', 'title'],
 };
 const TASK_COMPLETED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
@@ -81,12 +80,6 @@ const TASK_COMPLETED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
   when: 'After the task_complete step succeeds, as the terminal leaf of the task-completion segment settle runs per accepted task',
   emittedBy: 'exarchos settle (its task_complete step)',
   fields: ['taskId', 'evidence', 'verified', 'files', 'implements'],
-};
-const TASK_FAILED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
-  type: 'task.failed',
-  when: 'After task_fail orchestrate action',
-  emittedBy: 'exarchos_orchestrate task_fail',
-  fields: ['taskId', 'error', 'diagnostics'],
 };
 const REVIEW_GATE_EXECUTED: PhaseRuntimeEmissionRow = {
   type: 'gate.executed',
@@ -105,7 +98,6 @@ const DELEGATE_EXPECTS: readonly PhaseEventRow[] = [
 
 /**
  * The contract, keyed by phase name. A phase absent here expects nothing and discloses nothing.
- * A phase that only the runtime drives (`implementing`) can have an empty `expects`.
  * A row that declares nothing fails at load, because it reads as a decision that nobody made.
  */
 export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>> = Object.freeze({
@@ -118,12 +110,12 @@ export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>>
         emitter: 'subagent',
       },
     ],
-    runtimeEmits: [TASK_ASSIGNED_BY_RUNTIME, TASK_COMPLETED_BY_RUNTIME, TASK_FAILED_BY_RUNTIME],
+    runtimeEmits: [TASK_ASSIGNED_BY_RUNTIME, TASK_COMPLETED_BY_RUNTIME],
   },
   /** The delegation of the refactor track does not run TDD, so it has no progression events. */
   'overhaul-delegate': {
     expects: DELEGATE_EXPECTS,
-    runtimeEmits: [TASK_ASSIGNED_BY_RUNTIME, TASK_COMPLETED_BY_RUNTIME, TASK_FAILED_BY_RUNTIME],
+    runtimeEmits: [TASK_ASSIGNED_BY_RUNTIME, TASK_COMPLETED_BY_RUNTIME],
   },
   review: {
     expects: [TEAM_SPAWNED, TEAM_TASK_PLANNED, TEAM_TEAMMATE_DISPATCHED, TEAM_DISBANDED],
@@ -156,16 +148,6 @@ export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>>
   'overhaul-update-docs': {
     expects: [TEAM_SPAWNED, TEAM_DISBANDED],
     runtimeEmits: [],
-  },
-  implementing: {
-    expects: [],
-    runtimeEmits: [
-      {
-        type: 'synthesize.requested',
-        when: 'When the model opts into the synthesize path by calling request_synthesize',
-        emittedBy: 'exarchos_orchestrate request_synthesize',
-      },
-    ],
   },
 });
 

@@ -32,9 +32,11 @@ export type SettlementTraceQualifier =
  * How settlement read the completion of one task. A task has a trace when the shape pass accepts
  * its claim, or when the capsule requires it and the stream already shows it complete.
  *
- * `operationId` names the task-completion segment, so a caller can read its receipt through
- * `execute_intent`. It is absent under `already-complete`, because the stream holds the completion
- * of the task. `bundleRefs` is the run bundle of a segment that committed a record.
+ * `operationId` names the task-completion segment. Its `orchestrate.intent_executed` row holds the
+ * receipt, and `exarchos export` reads it. It is absent under `already-complete`, because the stream
+ * holds the completion of the task.
+ *
+ * `bundleRefs` is the run bundle of a segment that committed a record.
  * `qualifiers` comes from the gate rows of the segment, and it is absent when no row carries a mark.
  * The receipt holds it. The settlement bundle does not, because its trace schema is strict.
  */

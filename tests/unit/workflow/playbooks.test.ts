@@ -51,13 +51,13 @@ describe('renderPlaybook', () => {
     expect(rendered.length).toBeLessThan(300);
   });
 
-  /** The render must list `task.completed` and `task.failed` apart from `events:`, so the model does not emit them itself. */
+  /** The render must list `task.completed` apart from `events:`, so the model does not emit it itself. `task.failed` retired with `task_fail`. */
   it('renderPlaybook_DelegatePhase_IncludesAutoEmittedEvents', () => {
     const playbook = getPlaybook('feature', 'delegate')!;
     const rendered = renderPlaybook(playbook);
     expect(rendered).toMatch(/Auto-?emitted|auto[- ]emit/i);
     expect(rendered).toContain('task.completed');
-    expect(rendered).toContain('task.failed');
+    expect(rendered).not.toContain('task.failed');
     expect(rendered).toContain('exarchos settle (its task_complete step)');
     expect(rendered).not.toContain('exarchos_orchestrate task_complete');
   });
@@ -384,7 +384,7 @@ describe('serializePlaybooks', () => {
     const auto = delegate.autoEmittedEvents!;
     const types = auto.map((e) => e.type);
     expect(types).toContain('task.completed');
-    expect(types).toContain('task.failed');
+    expect(types).not.toContain('task.failed');
     const completed = auto.find((e) => e.type === 'task.completed')!;
     expect(completed.source).toBe('auto');
     expect(completed.emittedBy).toBe('exarchos settle (its task_complete step)');
@@ -433,9 +433,8 @@ describe('EventInstruction fields property', () => {
   });
 
   /**
-   * `prepare` and `prepare_delegation` append `task.assigned`, so no phase instructs it.
+   * `prepare` appends `task.assigned`, so no phase instructs it.
    * The delegation phases disclose it with the fields that the projections key on.
-   * The test checks each route by its full name, because `prepare` is a prefix of `prepare_delegation`.
    */
   it('EventInstruction_TaskAssigned_IsDisclosedAsTheRuntimesNotInstructed', () => {
     const playbooks = serializePlaybooks('feature');
@@ -447,8 +446,7 @@ describe('EventInstruction fields property', () => {
       const disclosed = phaseRuntimeEmissions(phase)?.find((e) => e.type === 'task.assigned');
       expect(disclosed, phase).toBeDefined();
       expect(disclosed?.fields).toEqual(expect.arrayContaining(['taskId', 'title']));
-      expect(disclosed?.emittedBy).toContain('prepare (the capsule path)');
-      expect(disclosed?.emittedBy).toContain('prepare_delegation (the primitive path)');
+      expect(disclosed?.emittedBy).toBe('exarchos prepare');
     }
   });
 });
@@ -707,9 +705,9 @@ describe('Oneshot workflow playbooks', () => {
 });
 
 /**
- * The `task_complete` step of settle and the `task_fail` handler emit `task.completed` and `task.failed`.
- * The model must not emit them, so the `events` array omits them.
- * `autoEmittedEvents` lists them for telemetry, docs and agent context.
+ * The `task_complete` step of settle emits `task.completed`. The `task_fail` handler that emitted `task.failed` retired.
+ * The model must not emit `task.completed`, so the `events` array omits it.
+ * `autoEmittedEvents` lists it for telemetry, docs and agent context.
  * `tests/unit/workflow/topology/phase-events.test.ts` tests the refusal of a wrongly sourced event.
  */
 describe('T6: autoEmittedEvents sibling field (#1227)', () => {
@@ -722,7 +720,7 @@ describe('T6: autoEmittedEvents sibling field (#1227)', () => {
     expect(Array.isArray(auto)).toBe(true);
     const types = new Set((auto ?? []).map((e) => e.type));
     expect(types.has('task.completed')).toBe(true);
-    expect(types.has('task.failed')).toBe(true);
+    expect(types.has('task.failed')).toBe(false);
   });
 
   it('AutoEmittedEvents_TaskCompleted_HasEmittedByMetadata', () => {
@@ -750,29 +748,6 @@ describe('T6: autoEmittedEvents sibling field (#1227)', () => {
     expect(fields).toContain('implements');
   });
 
-  it('AutoEmittedEvents_TaskFailed_HasEmittedByMetadata', () => {
-    const playbook = getPlaybook('feature', 'delegate')!;
-    const auto = (playbook as {
-      autoEmittedEvents?: readonly {
-        type: string;
-        source: string;
-        emittedBy?: string;
-        when?: string;
-        fields?: readonly string[];
-      }[];
-    }).autoEmittedEvents;
-    expect(auto).toBeDefined();
-    const failed = (auto ?? []).find((e) => e.type === 'task.failed');
-    expect(failed).toBeDefined();
-    expect(failed!.source).toBe('auto');
-    expect(failed!.emittedBy).toBe('exarchos_orchestrate task_fail');
-    expect(failed!.when).toBeTruthy();
-    const fields = failed!.fields ?? [];
-    expect(fields).toContain('taskId');
-    expect(fields).toContain('error');
-    expect(fields).toContain('diagnostics');
-  });
-
   it('PhaseEvents_NoOverlapWithAutoEmitted_DelegatePhase', () => {
     const playbook = getPlaybook('feature', 'delegate')!;
     const eventTypes = new Set(playbook.events.map((e) => e.type));
@@ -796,7 +771,7 @@ describe('T6: autoEmittedEvents sibling field (#1227)', () => {
     expect(Array.isArray(auto)).toBe(true);
     const types = new Set((auto ?? []).map((e) => e.type));
     expect(types.has('task.completed')).toBe(true);
-    expect(types.has('task.failed')).toBe(true);
+    expect(types.has('task.failed')).toBe(false);
   });
 });
 

@@ -458,42 +458,6 @@ export function testGlobsForToolchain(toolchainId: string): readonly string[] | 
 }
 
 /**
- * The file extensions that `extractFiles` and `validateTaskStructure` accept as file paths. A token
- * with another suffix, such as the field reference `imageProvenance.isFirstParty` in prose, is not a
- * file. This prevents false parallel-safety conflicts. Both regexes use this one list.
- */
-export const FILE_EXTENSION_ALLOWLIST: readonly string[] = [
-  'ts',
-  'tsx',
-  'js',
-  'jsx',
-  'mjs',
-  'cjs',
-  'json',
-  'md',
-  'yml',
-  'yaml',
-  'sh',
-  'ps1',
-  'sql',
-  'kql',
-  'bicep',
-  'cs',
-  'csproj',
-  'sln',
-  'go',
-  'rs',
-  'toml',
-  /** Extensions of other source languages, such as the `.py` path of a pytest task. */
-  'py',
-  'rb',
-  'java',
-  'kt',
-  'cpp',
-  'tf',
-];
-
-/**
  * The class of an unowned dependency, for hermetic-double resolution.
  * The double depends on the class of the dependency, not on the language toolchain. Thus it is a separate resolver and not a `ToolchainCommands` field.
  */

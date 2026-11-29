@@ -12,23 +12,10 @@ export interface ViewDefinition {
   readonly handler: string;
 }
 
-export interface ToolActionDefinition {
-  readonly name: string;
-  readonly description: string;
-  /** The path to the handler module, relative to the project root. */
-  readonly handler: string;
-}
-
-export interface ToolDefinition {
-  readonly description: string;
-  readonly actions: readonly ToolActionDefinition[];
-}
-
 export interface ExarchosConfig {
   readonly workflows?: Record<string, WorkflowDefinition>;
   readonly events?: Record<string, EventDefinition>;
   readonly views?: Record<string, ViewDefinition>;
-  readonly tools?: Record<string, ToolDefinition>;
 }
 
 export interface WorkflowDefinition {

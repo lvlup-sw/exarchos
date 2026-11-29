@@ -53,7 +53,7 @@ describe('PHASE_EXPECTED_EVENTS', () => {
     expect(delegateEvents).toContain('team.teammate.dispatched');
   });
 
-  /** The runtime emits `review.routed` from `review/tools.ts`, so the model-emitted review set must not list it. */
+  /** The retired review triage handler emitted `review.routed`, and no model emits it, so the model-emitted review set must not list it. */
   it('PhaseExpectedEvents_ReviewPhase_ExpectsReviewEvents', () => {
     const reviewEvents = PHASE_EXPECTED_EVENTS['review'];
     expect(reviewEvents).toBeDefined();
@@ -124,21 +124,21 @@ describe('PHASE_EXPECTED_EVENTS', () => {
 
   /**
    * A phase that expects an `auto` event must throw at contract load.
-   * The test calls the real `assertPhaseEventContracts` on a seeded row that expects `review.routed`.
+   * The test calls the real `assertPhaseEventContracts` on a seeded row that expects `gate.executed`.
    */
   it('PhaseExpectedEvents_AutoEventListed_IsRefusedWhereTheContractLoads', () => {
-    expect(EVENT_EMISSION_REGISTRY['review.routed']).toBe('auto');
+    expect(EVENT_EMISSION_REGISTRY['gate.executed']).toBe('auto');
     expect(() =>
       assertPhaseEventContracts({
         review: {
           expects: [
             { type: 'team.spawned', when: 'seeded' },
-            { type: 'review.routed', when: 'seeded' },
+            { type: 'gate.executed', when: 'seeded' },
           ],
           runtimeEmits: [],
         },
       }),
-    ).toThrow(/expects 'review\.routed', whose emission source is 'auto'/);
+    ).toThrow(/expects 'gate\.executed', whose emission source is 'auto'/);
     expect(() => assertPhaseEventContracts(PHASE_EVENT_CONTRACTS)).not.toThrow();
   });
 
@@ -160,11 +160,11 @@ describe('PHASE_EXPECTED_EVENTS', () => {
   });
 
   /**
-   * Runs a local copy of a model-only check on a phase set that lists `review.routed`, an `auto` event.
+   * Runs a local copy of a model-only check on a phase set that lists `gate.executed`, an `auto` event.
    * The copy must throw for that set and must pass for `PHASE_EXPECTED_EVENTS`.
    */
   it('PhaseExpectedEvents_AutoEventListed_ThrowsAtModuleLoad', () => {
-    expect(EVENT_EMISSION_REGISTRY['review.routed']).toBe('auto');
+    expect(EVENT_EMISSION_REGISTRY['gate.executed']).toBe('auto');
 
     const assertModelOnly = (
       phaseSets: Readonly<Record<string, readonly EventType[]>>,
@@ -182,11 +182,11 @@ describe('PHASE_EXPECTED_EVENTS', () => {
     };
 
     const offendingPhaseSets: Readonly<Record<string, readonly EventType[]>> = {
-      review: ['team.spawned', 'review.routed'],
+      review: ['team.spawned', 'gate.executed'],
     };
 
     expect(() => assertModelOnly(offendingPhaseSets)).toThrow(
-      /non-model event 'review\.routed'.*source: auto/,
+      /non-model event 'gate\.executed'.*source: auto/,
     );
 
     expect(() => assertModelOnly(PHASE_EXPECTED_EVENTS)).not.toThrow();

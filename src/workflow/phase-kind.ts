@@ -166,27 +166,3 @@ export function resolveGateSet(kind: PhaseKind, ctx: ResolveGateSetCtx): readonl
   }
   return resolver(ctx);
 }
-
-/** The plan-review adversarial rungs, ordered light ⊂ standard ⊂ panel. */
-export type PlanReviewRungName = 'light' | 'standard' | 'panel';
-
-/** A resolved plan-review rung: its name and the number of independent adversarial voters. */
-export interface PlanReviewRung {
-  readonly name: PlanReviewRungName;
-  readonly voters: number;
-}
-
-/** The plan-review rung for each design depth. The voter count grows with the depth. */
-const PLAN_REVIEW_RUNG_BY_DEPTH: Readonly<Record<DesignDepth, PlanReviewRung>> = Object.freeze({
-  thin: Object.freeze({ name: 'light', voters: 1 }),
-  standard: Object.freeze({ name: 'standard', voters: 2 }),
-  deep: Object.freeze({ name: 'panel', voters: 3 }),
-});
-
-/**
- * Maps the frozen `designDepth` to its plan-review rung. `prepare-review.ts` builds the dispatch payload from it.
- * An absent or unknown depth gives the `'standard'` rung. Plan-review provisioning is advisory, so it never throws.
- */
-export function resolvePlanReviewDepth(designDepth: DesignDepth | undefined): PlanReviewRung {
-  return PLAN_REVIEW_RUNG_BY_DEPTH[designDepth ?? 'standard'] ?? PLAN_REVIEW_RUNG_BY_DEPTH.standard;
-}

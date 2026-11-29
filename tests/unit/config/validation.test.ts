@@ -9,6 +9,20 @@ describe('validateConfig', () => {
     expect(result.data).toEqual({});
   });
 
+  it('ValidateConfig_RetiredToolsKey_LoadsWithoutTheKey', () => {
+    const result = validateConfig({
+      tools: { deploy: { description: 'Deploy', actions: [{ name: 'run', description: 'Run', handler: './run.js' }] } },
+    });
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual({});
+  });
+
+  it('ValidateConfig_RetiredToolsKeyOfAnyShape_Loads', () => {
+    const result = validateConfig({ tools: 'not a record' });
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual({});
+  });
+
   it('ValidateConfig_ValidWorkflow_Succeeds', () => {
     const result = validateConfig({
       workflows: {

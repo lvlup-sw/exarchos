@@ -34,7 +34,7 @@ interface SummaryFinding {
 
 /**
  * One verification outcome in a summary. A failure also names its operation and the leaf that halted it.
- * A caller reads the receipt of the halted segment through `execute_intent` with that operation id.
+ * The `orchestrate.intent_executed` row of that operation id holds the receipt of the halted segment, and `exarchos export` reads it.
  */
 interface SummaryVerificationOutcome {
   readonly taskId: unknown;

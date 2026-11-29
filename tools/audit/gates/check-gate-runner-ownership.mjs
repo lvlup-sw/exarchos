@@ -70,7 +70,6 @@ const DISPOSITIONS = Object.freeze([
    * dispatch reads after the handler returns.
    */
   ...[
-    ['src/verbs/team/prepare-synthesis.ts', 'orchestrate/gate-runner'],
     ['src/verbs/review/review-verdict.ts', 'orchestrate/gate-runner'],
     ['src/verbs/gates/check-invariant-conformance.ts', 'orchestrate/gate-runner'],
     ['src/verbs/gates/security-scan.ts', 'orchestrate/gate-runner'],
@@ -112,8 +111,6 @@ const DISPOSITIONS = Object.freeze([
    */
   ...[
     ['src/verbs/gates/gate-utils.ts', 2, 'orchestrate/gate-utils'],
-    ['src/verbs/team/prepare-delegation.ts', 1, 'orchestrate/prepare-delegation'],
-    ['src/verbs/team/prepare-synthesis.ts', 3, 'orchestrate/prepare-synthesis'],
     ['src/verbs/review/review-verdict.ts', 3, 'orchestrate/review-verdict'],
   ].map(([file, count, owner]) => ({
     file,

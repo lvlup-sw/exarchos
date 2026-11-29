@@ -20,11 +20,11 @@ import {
   type TaskClassification,
   type RiskTier,
 } from '../../../../src/verbs/team/prepare-delegation.js';
-import { parseTaskStamps, type TaskStamp } from '../../../../src/verbs/tasks/parse-task-stamps.js';
+import { parseTaskStamps, type TaskStamp } from './parse-task-stamps.js';
 import { DEFAULT_SPEC_DIR } from '../../../../src/config/artifacts.js';
 
 /**
- * A plan stamp plus the name of its spec. The production parser `parseTaskStamps` reads it,
+ * A plan stamp plus the name of its spec. The benchmark parser `parseTaskStamps` reads it,
  * and `prepare_delegation` uses the same parser, so the benchmark and the dispatch path agree.
  */
 type CorpusTask = TaskStamp & { readonly spec: string };
@@ -82,7 +82,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 const SPECS_DIR = path.join(REPO_ROOT, DEFAULT_SPEC_DIR);
 
-/** Load every spec, parse via the production parser, keep those with a stamp. */
+/** Load every spec, parse via the benchmark parser, keep those with a stamp. */
 function loadCorpus(): { specPaths: string[]; tasks: CorpusTask[] } {
   const all = fs
     .readdirSync(SPECS_DIR)

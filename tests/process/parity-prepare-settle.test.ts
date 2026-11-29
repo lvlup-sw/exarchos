@@ -392,10 +392,10 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
       const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', designDigest } };
       const subject = { featureId: fixture.featureId, repoRoot: checkout };
       const prepared = await withMcp(fixture.env, async (call) => {
-        const legacyIntent = await call('exarchos_orchestrate', { action: 'prepare', ...subject, intent: 'task-completion' });
-        expect(legacyIntent).toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
+        await expect(call('exarchos_orchestrate', { action: 'prepare', ...subject, intent: 'task-completion' }))
+          .rejects.toThrow(/Input vali/);
         const typedRunbook = await call('exarchos_orchestrate', { action: 'execute_intent', intent, args: {} });
-        expect(typedRunbook).toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
+        expect(typedRunbook).toMatchObject({ success: false, error: { code: 'ACTION_RETIRED' } });
         return call('exarchos_orchestrate', { action: 'prepare', ...subject, intent });
       });
       expect(dataOf(prepared)).toMatchObject({
@@ -523,17 +523,8 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
           baseRef: INTEGRATION_BRANCH, result: { worktreePath: fixture.worktree, files: [`src/${TASK}.ts`] }, capsuleVersion,
         },
       }));
-      expect(dataOf(replayedSegment)).toMatchObject({ operationId: run.operationId, outcome: 'committed', requestDigest: run.requestDigest });
+      expect(replayedSegment).toMatchObject({ success: false, error: { code: 'ACTION_RETIRED' } });
       expect(await bundleStore.resolve(runRef.digest)).toEqual(runBytes);
-      const changedSegment = await withMcp(fixture.env, call => call('exarchos_orchestrate', {
-        action: 'execute_intent', intent: 'task-completion', featureId: fixture.featureId,
-        operationId: run.operationId,
-        args: {
-          taskId: TASK, worktreePath: fixture.worktree, riskTier: 'low', boundaryTouching: false,
-          baseRef: INTEGRATION_BRANCH, result: { worktreePath: fixture.worktree, files: ['src/changed.ts'] }, capsuleVersion,
-        },
-      }));
-      expect(changedSegment).toMatchObject({ success: false, error: { code: 'INTENT_REPLAY_DIGEST_MISMATCH' } });
 
       const cliDuplicate = await cli(fixture.env, settleArgs(fixture, capsuleVersion));
       expect(cliDuplicate.exitCode).toBe(0);

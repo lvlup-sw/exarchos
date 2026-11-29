@@ -1,9 +1,38 @@
-/** Reads the verification stamps of typed and legacy plans. */
+/** Reads verification stamps from typed and legacy plans for local benchmark inputs. */
 
-import { readValidatedDesignRecord } from '../../workflow/design-record/read.js';
-import type { RiskTier } from '../../workflow/verification-policy.js';
-import { canonicaliseTaskId } from '../../utils/task-id.js';
-import { FILE_EXTENSION_ALLOWLIST } from '../../config/toolchains.js';
+import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
+import { validateDesignRecord } from '../../../../src/workflow/design-record/validate.js';
+import type { RiskTier } from '../../../../src/workflow/verification-policy.js';
+const FILE_EXTENSION_ALLOWLIST: readonly string[] = [
+  'ts',
+  'tsx',
+  'js',
+  'jsx',
+  'mjs',
+  'cjs',
+  'json',
+  'md',
+  'yml',
+  'yaml',
+  'sh',
+  'ps1',
+  'sql',
+  'kql',
+  'bicep',
+  'cs',
+  'csproj',
+  'sln',
+  'go',
+  'rs',
+  'toml',
+  /** Extensions of other source languages, such as the `.py` path of a pytest task. */
+  'py',
+  'rb',
+  'java',
+  'kt',
+  'cpp',
+  'tf',
+];
 
 export type TestLayer = 'acceptance' | 'integration' | 'unit' | 'property';
 
@@ -91,13 +120,11 @@ export function extractFiles(block: string): string[] {
 }
 
 /**
- * Normalizes a task id for matching across forms. It removes a spelled-out `task` prefix with a
- * separator, and then calls `canonicaliseTaskId`, which collapses a `T` or `T-` prefix and leading zeros.
- * Without the first step, `canonicaliseTaskId` removes only the leading `t` of `task-<n>`.
- * The separator is required, so a word id such as `taskrunner` does not change.
+ * Normalizes the legacy benchmark forms by removing the task prefix and leading zeros.
+ * A spelled-out task prefix requires a separator.
  */
 export function normalizeTaskId(id: string): string {
-  return canonicaliseTaskId(id.replace(/^task[-_\s]+/i, ''));
+  return id.replace(/^task[-_\s]+/i, '').replace(/^T-?/i, '').replace(/^0+/, '') || '0';
 }
 
 /** A task's planner-authored verification-routing stamps, lifted from the plan. */
@@ -188,15 +215,22 @@ function parseLegacyTaskStamps(planMarkdown: string): TaskStamp[] {
 }
 
 type StampReadResult =
-  | Extract<ReturnType<typeof readValidatedDesignRecord>, { kind: 'invalid' }>
+  | (Extract<ReturnType<typeof readDesignRecord>, { kind: 'invalid' }> & {
+      readonly findings?: ReturnType<typeof validateDesignRecord>['findings'];
+    })
   | { readonly kind: 'typed' | 'legacy'; readonly stamps: TaskStamp[] };
 
 /** Read stamps from a single capture of the plan bytes. */
 export function readTaskStamps(bytes: Buffer, reference: string): StampReadResult {
-  const record = readValidatedDesignRecord(bytes, reference);
+  const record = readDesignRecord(bytes, reference);
   if (record.kind === 'invalid') return record;
   if (record.kind === 'legacy') {
     return { kind: 'legacy', stamps: parseLegacyTaskStamps(bytes.toString('utf8')) };
+  }
+  const { findings } = validateDesignRecord(record.snapshot);
+  if (findings.length > 0) {
+    const message = findings.map((finding) => `${finding.code}: ${finding.message}`).join('\n');
+    return { kind: 'invalid', reference, message, findings };
   }
   return {
     kind: 'typed',

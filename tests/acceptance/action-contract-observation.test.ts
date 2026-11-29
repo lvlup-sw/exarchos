@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { z } from 'zod';
@@ -10,10 +10,15 @@ import { getDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import type { EventStore } from '../../src/events/store.js';
 import type { WorkflowEvent } from '../../src/events/schemas.js';
 import {
-  clearCustomTools,
-  registerCustomTool,
-  setCustomToolActionHandler,
-} from '../../src/registry.js';
+  clearProbeTools,
+  registerProbeTool,
+  setProbeActionHandler,
+} from '../helpers/probe-tools/index.js';
+
+vi.mock('../../src/registry.js', async (importOriginal) => {
+  const { withProbeTools } = await import('../helpers/probe-tools/state.js');
+  return withProbeTools(await importOriginal());
+});
 import { unregisteredActionOutputSchema } from '../../src/output-schema-declaration.js';
 import {
   declared,
@@ -48,7 +53,7 @@ function registerProbe(input: {
   readonly contract: ActionContract;
   readonly handler: (args: Record<string, unknown>) => Promise<unknown>;
 }): void {
-  registerCustomTool({
+  registerProbeTool({
     name: PROBE_TOOL,
     description: 'Nested-emission observation probe',
     actions: [
@@ -66,7 +71,7 @@ function registerProbe(input: {
       ),
     ],
   });
-  setCustomToolActionHandler(PROBE_TOOL, input.action, input.handler);
+  setProbeActionHandler(PROBE_TOOL, input.action, input.handler);
 }
 
 interface MemoryRow {
@@ -128,7 +133,7 @@ describe('action-contract emission observation', () => {
   let eventStore: EventStore;
 
   afterEach(() => {
-    clearCustomTools();
+    clearProbeTools();
   });
 
   function ctx(): DispatchContext {

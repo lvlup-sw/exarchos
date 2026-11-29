@@ -39,7 +39,15 @@ const SUCCESSOR_MESSAGES: Readonly<Partial<Record<RetiredActionSuccessor, string
   'prepare plan check':
     'Exarchos retires this plan check as a command. Prepare runs the typed plan check when it compiles the typed plan. Run exarchos prepare.',
   'skill text':
-    'Exarchos retires this check as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
+    'Exarchos retires this action as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
+  'exarchos prepare':
+    'Exarchos retires this action as a command. Prepare compiles the tasks, their steps and the workflow block of the typed plan into one capsule. Run exarchos prepare.',
+  'exarchos settle':
+    'Exarchos retires this action as a command. Settle judges the claims of a batch, runs their steps and records each outcome. Submit the claims with exarchos settle.',
+  'exarchos describe':
+    'Exarchos retires this action as a command. Read the stored state of a workflow with exarchos describe.',
+  harness:
+    'Exarchos retires this action as a command. The harness owns this work and does it with its own tools.',
 });
 
 /** The frozen rows of `actions`, each with the code ACTION_RETIRED, the successor and the message of that successor. */
@@ -95,6 +103,45 @@ const SKILL_TEXT_CHECKS: readonly string[] = [
   'verify_doc_links',
   'verify_review_triage',
 ];
+
+/** The coordination and helper actions whose work prepare compiles into the capsule. */
+const PREPARE_COMPILED: readonly string[] = [
+  'prepare_delegation',
+  'prepare_review',
+  'extract_task',
+  'task_claim',
+  'runbook',
+  'discover_bridge',
+  'request_synthesize',
+  'cutover_readiness',
+  'cutover_decide',
+];
+
+/** The coordination actions whose work settle judges: the segments of a batch, a corrective batch and the boundary. */
+const SETTLE_JUDGED: readonly string[] = [
+  'execute_intent',
+  'task_fail',
+  'extract_fix_tasks',
+  'prepare_synthesis',
+  'finalize_oneshot',
+];
+
+/** The helper actions that only read the stored workflow. */
+const DESCRIBE_READS: readonly string[] = ['reconcile_state'];
+
+/** The helper actions whose judgement the skills hold as text. The invariants skill edits the catalog file and runs exarchos doctor. */
+const SKILL_TEXT_HELPERS: readonly string[] = [
+  'review_triage',
+  'select_debug_track',
+  'investigation_timer',
+  'assess_refactor_scope',
+  'invariants_add',
+  'invariants_amend',
+  'invariants_scaffold',
+];
+
+/** The actions whose work the harness owns: its agent definitions, pull request stacks and the removal of abandoned workflows. */
+const HARNESS_OWNED: readonly string[] = ['agent_spec', 'stack_place', 'prune_stale_workflows'];
 
 /** The one closed code of a retired write that the harness now owns. Provider writes, worktree provisioning and local merges share it. */
 const PROVIDER_WRITE_RETIRED = 'PROVIDER_WRITE_RETIRED';
@@ -175,6 +222,11 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
   ...retiredTo('settle internal step', SETTLE_INTERNAL_STEPS),
   ...retiredTo('prepare plan check', PREPARE_PLAN_CHECKS),
   ...retiredTo('skill text', SKILL_TEXT_CHECKS),
+  ...retiredTo('exarchos prepare', PREPARE_COMPILED),
+  ...retiredTo('exarchos settle', SETTLE_JUDGED),
+  ...retiredTo('exarchos describe', DESCRIBE_READS),
+  ...retiredTo('skill text', SKILL_TEXT_HELPERS),
+  ...retiredTo('harness', HARNESS_OWNED),
 ]);
 
 /** The row that a call of `tool` with `args` names, or undefined when `args` names no retired action. */

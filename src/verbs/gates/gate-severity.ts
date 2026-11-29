@@ -86,10 +86,6 @@ export interface GateSeverityRegisterRow {
   readonly owner: string;
 }
 
-/** The reason of each gate action whose next step reads its data. */
-const DATA_READ_BY_NEXT_STEP =
-  'The next step reads the data of this action, and a skip carrier cannot stand in for that data.';
-
 /** The reason of each gate action with a verdict-shaped result. */
 const VERDICT_SHAPED =
   'The result is verdict-shaped, and a verdict-shaped result has no skip form.';
@@ -101,9 +97,6 @@ const VERDICT_SHAPED =
 export const GATE_SEVERITY_REGISTER: readonly GateSeverityRegisterRow[] = Object.freeze([
   { action: 'check_review_verdict', meaning: 'no-severity', reason: VERDICT_SHAPED, owner: 'settle critic segment (#1927)' },
   { action: 'check_invariant_conformance', meaning: 'no-severity', reason: VERDICT_SHAPED, owner: 'settle critic segment (#1927)' },
-  { action: 'prepare_synthesis', meaning: 'no-severity', reason: DATA_READ_BY_NEXT_STEP, owner: '#2147' },
-  { action: 'prepare_review', meaning: 'no-severity', reason: DATA_READ_BY_NEXT_STEP, owner: '#2147' },
-  { action: 'discover_bridge', meaning: 'no-severity', reason: DATA_READ_BY_NEXT_STEP, owner: '#2147' },
   {
     action: 'check_mock_boundary',
     meaning: 'second-resolution',

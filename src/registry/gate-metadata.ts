@@ -117,9 +117,9 @@ const GATE_SIGNAL_APPEND_GUIDANCE =
 
 const GATE_SIGNAL_TYPES: ReadonlySet<string> = new Set(INTERNAL_GATE_SIGNAL_EVENT_TYPES);
 
-/** The refusal guidance of a prune record. Only a prune run writes the record, so the caller runs prune instead. */
+/** The refusal guidance of a prune record. Exarchos no longer prunes, so no action writes the record, and a stored record is history. */
 const PRUNE_RECORD_APPEND_GUIDANCE =
-  'Run exarchos_orchestrate prune_stale_workflows with dryRun true. The prune handler records this row.';
+  'Exarchos no longer prunes workflows, so no action writes this row. A stored prune record stays readable as history.';
 
 const PRUNE_RECORD_TYPES: ReadonlySet<string> = new Set(INTERNAL_PRUNE_EVENT_TYPES);
 

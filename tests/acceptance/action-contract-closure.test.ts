@@ -28,10 +28,11 @@ import {
   computeRegistryAdvertisements,
 } from '../../src/next-actions-computer.js';
 import {
-  clearCustomTools,
-  registerCustomTool,
-  setCustomToolActionHandler,
-} from '../../src/registry.js';
+  clearProbeTools,
+  registerProbeTool,
+  setProbeActionHandler,
+} from '../helpers/probe-tools/index.js';
+
 import {
   declared,
   none,
@@ -46,8 +47,11 @@ import { ADMISSION_EVENT_TYPES } from '../../src/workflow/admission/types.js';
 import { handleInit } from '../../src/workflow/handlers/init.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
-vi.mock('../../src/registry.js', async (importOriginal) =>
-  (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+vi.mock('../../src/registry.js', async (importOriginal) => {
+  const { withProbeTools } = await import('../helpers/probe-tools/state.js');
+  const { withInternalStepRegistry } = await import('../helpers/internal-step-registry.js');
+  return withProbeTools(withInternalStepRegistry(await importOriginal()));
+});
 
 interface MemoryRow {
   readonly type: string;
@@ -192,7 +196,7 @@ function registerEnsureProbe(input: {
   readonly contract: ActionContract;
   readonly handler: (args: Record<string, unknown>) => Promise<unknown>;
 }): void {
-  registerCustomTool({
+  registerProbeTool({
     name: PROBE_TOOL,
     description: 'Ensure-closure dispatch probe',
     actions: [
@@ -210,7 +214,7 @@ function registerEnsureProbe(input: {
       ),
     ],
   });
-  setCustomToolActionHandler(PROBE_TOOL, input.action, input.handler);
+  setProbeActionHandler(PROBE_TOOL, input.action, input.handler);
 }
 
 describe('action-contract advertise / execute / ensure / HSM closure', () => {
@@ -223,7 +227,7 @@ describe('action-contract advertise / execute / ensure / HSM closure', () => {
   });
 
   afterEach(async () => {
-    clearCustomTools();
+    clearProbeTools();
     await rmrfAsync(tmpDir);
   });
 

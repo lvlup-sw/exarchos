@@ -78,7 +78,7 @@ const workspaceLogger = logger.child({ subsystem: 'workspace-discovery' });
 const FEATURE_ID_INFERENCE: InferrableField = {
   field: 'featureId',
   /** Pure introspection over the registry and catalogs. These actions have no workspace scope. */
-  skipActions: new Set(['describe', 'runbook', 'agent_spec']),
+  skipActions: new Set(['describe']),
   isAvailable: (ctx) => ctx.capabilityResolver !== undefined && ctx.rootsClient !== undefined,
   /**
    * Checks its preconditions again and does not rely on `isAvailable`. `storage` lets discovery list

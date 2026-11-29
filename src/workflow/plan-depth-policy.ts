@@ -6,9 +6,8 @@
 // The table is pure and frozen. The module does no I/O and reads no configuration file.
 // A future override layer composes on top of this table and does not replace it.
 //
-// The `'standard'` rung must equal the static `'plan-structure'` binding: the registry
-// `PLAN_PHASES` set, in plan-validation order. This equality keeps the default depth
-// behavior-neutral. `thin` is a strict prefix of `standard`, and `deep` adds an exploration obligation.
+// The `'standard'` rung must equal the static `'plan-structure'` binding, in plan-validation
+// order. This equality keeps the default depth behavior-neutral. `thin` is a strict prefix of `standard`, and `deep` adds an exploration obligation.
 
 import type { ResolvedProjectConfig } from '../config/resolve.js';
 

@@ -31,7 +31,6 @@ import {
 } from '../../../src/dispatch/dispatch-context.js';
 import type { EventStore } from '../../../src/events/store.js';
 import type { ToolResult } from '../../../src/format.js';
-import { handlePrepareSynthesis } from '../../../src/verbs/team/prepare-synthesis.js';
 import { handleReviewVerdict } from '../../../src/verbs/review/review-verdict.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
@@ -123,26 +122,6 @@ describe('migrated phase gate durable evidence', () => {
     await rmrfAsync(root);
   });
 
-  /**
-   * `prepare_synthesis` is the blocking gate, so a refusal here stops the
-   * synthesize phase. It needs an explicit `repoRoot`. The fixture passes `root`,
-   * because the file mocks `node:child_process`. The lifecycle check of the local executor is a stub, so the legs are green.
-   */
-  it('PrepareSynthesis_WorkflowPredatingThePhaseAttemptStamp_IsNotWedged', async () => {
-    const result = await runWithDispatchContext(dispatchContext(), () =>
-      handlePrepareSynthesis(
-        { featureId: 'feature-009', repoRoot: root },
-        root,
-        fakeStore('review', { legacyNoPhaseAttempt: true }),
-      ),
-    );
-
-    expect(result.success).toBe(true);
-    expect(
-      (result as { error?: { code?: string } }).error?.code,
-    ).not.toBe('EVIDENCE_SCOPE_UNAVAILABLE');
-  });
-
   it('ReviewVerdict_CompatibleCarrier_AddsPhaseAttemptEvidence', async () => {
     const result = await runWithDispatchContext(dispatchContext(), () =>
       handleReviewVerdict(
@@ -162,39 +141,12 @@ describe('migrated phase gate durable evidence', () => {
     });
   });
 
-  it('PrepareSynthesis_CompatibleBlockedCarrier_AddsPhaseAttemptEvidence', async () => {
-    const result = await runWithDispatchContext(dispatchContext(), () =>
-      handlePrepareSynthesis(
-        { featureId: 'feature-009' },
-        root,
-        fakeStore('synthesize', { incompleteTask: true }),
-      ),
-    );
-
-    expect(result).toMatchObject({
-      success: true,
-      data: { ready: false, readiness: { tasksComplete: false } },
-    });
-    expect(evidenceReference(result).subject).toMatchObject({
-      kind: 'phase-attempt',
-      phaseAttemptId: PHASE_ATTEMPT_ID,
-    });
-  });
-
   it('PhaseGate_EvidenceAppendFailure_BlocksSuccess', async () => {
     const invocations = [
       () => handleReviewVerdict(
         { featureId: 'feature-009', high: 0, medium: 0, low: 0 },
         root,
         fakeStore('review', { failEvidence: true }),
-      ),
-      () => handlePrepareSynthesis(
-        { featureId: 'feature-009' },
-        root,
-        fakeStore('synthesize', {
-          failEvidence: true,
-          incompleteTask: true,
-        }),
       ),
     ];
 

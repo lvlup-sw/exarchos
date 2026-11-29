@@ -309,13 +309,11 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
     ['events', 'storage', 'utils', 'verbs', 'workflow', ROOT_LAYER],
     'L9 cooperative agents — reads worktrees and reconciles historical launches through the verb surface, the workflow primitives and the event store.',
   ),
-  allowance('pruner', ['workflow'], 'Pruner safeguards read the topology contract, which task 013 folded into workflow/.'),
   allowance(
     'runbooks',
-    ['utils', ROOT_LAYER],
-    'Runbooks render through a schema utility and the shared root surface. The edge to the adapters ' +
-      'IO facade is gone — it existed only to reach a pure Zod-to-JSON-Schema converter that was ' +
-      'filed under `adapters/` and is now a foundation leaf.',
+    [],
+    'The three kept runbook definitions and their types import no first-party directory. The runbook ' +
+      'handler that rendered step schemas through a utility retired with the runbook action.',
   ),
   allowance(
     'projections',
@@ -347,7 +345,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
       'census structurally cannot see. `task-store` carries `isTaskTerminal` because ' +
       'v2 deleted the SDK predicate; it is generation-neutral and imports nothing.',
   ),
-  allowance('review', [ROOT_LAYER, 'events'], 'Review reads event state.'),
+  allowance('review', [], 'The check catalog of the critic segment imports no first-party directory. The review triage handlers that read event state retired.'),
   allowance(
     'architecture',
     [ROOT_LAYER, 'config', 'contract', 'review', 'verbs'],
@@ -427,7 +425,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   allowance(
     'registry',
     [
-      'config', 'contract', 'events', 'projections', 'runtime', 'verbs', 'workflow', ROOT_LAYER,
+      'contract', 'events', 'projections', 'runtime', 'verbs', 'workflow', ROOT_LAYER,
     ],
     'The tool-declaration authority, split out of the root surface. It is WIDE and cannot honestly ' +
       'be narrow: an action declares the schema of what it accepts, so the declarations reference ' +
@@ -503,13 +501,13 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
     'verbs',
     [
       ROOT_LAYER, 'architecture', 'config', 'contract', 'describe',
-      'dispatch', 'events', 'install', 'lifecycle', 'projections', 'pruner',
+      'dispatch', 'events', 'install', 'lifecycle', 'projections',
       'review', 'runbooks', 'runtime', 'storage', 'utils',
       'workflow',
     ],
-    'The WIDEST row in the table at 17 targets, and the honest reading is that `verbs/` is coupled to ' +
+    'The WIDEST row in the table at 16 targets, and the honest reading is that `verbs/` is coupled to ' +
       'nearly the whole tree. It is recorded rather than narrowed for the same reason `projections` ' +
-      'is: Phase 1 moves code without changing meaning. The row buys the ratchet — target 18 has to ' +
+      'is: Phase 1 moves code without changing meaning. The row buys the ratchet — target 17 has to ' +
       'be argued for — and it makes the number quotable, which is the first step to reducing it.',
   ),
 ]);

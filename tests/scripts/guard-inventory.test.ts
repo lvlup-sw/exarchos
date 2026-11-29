@@ -176,7 +176,6 @@ describe('Wave-1 guard inventory — CI reachability proof (DR-24, task 063)', (
 
     const artifacts = new Set(liveInventory.guards.map((g) => g.artifact));
     for (const named of [
-      'src/runtime/agents/dispatch-shape.ts',
       'tools/conformance/src/output-schema-census.ts',
       'tools/audit/core/cli-derivation-guard.ts',
       'tools/conformance/src/authority-topology.ts',
@@ -1306,8 +1305,8 @@ describe('Historical spec paths resolve against the current tree', () => {
    * If it does not, a moved subtree can resolve to a wrong path.
    */
   it('GuardInventory_HistoricalPathRewrites_AreOrderedSpecificBeforeCatchAll', () => {
-    expect(resolveHistoricalPath('servers/exarchos-mcp/src/agents/dispatch-shape.ts', onDisk)).toBe(
-      'src/runtime/agents/dispatch-shape.ts',
+    expect(resolveHistoricalPath('servers/exarchos-mcp/src/agents/definitions.ts', onDisk)).toBe(
+      'src/runtime/agents/definitions.ts',
     );
     expect(resolveHistoricalPath('servers/exarchos-mcp/scripts/cli-vocab-guard.ts', onDisk)).toBe(
       'tools/audit/core/cli-vocab-guard.ts',

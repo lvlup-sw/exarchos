@@ -5,7 +5,7 @@
  * Two brands control construction. {@link DeclaredOutputSchema} comes only from
  * {@link withCappedShape} and {@link vacuityWaiver}, and `BuiltinToolAction` accepts only that
  * brand. {@link ExtensionOutputSchema} comes only from {@link unregisteredActionOutputSchema}, for
- * `.exarchos.yml` custom tools, the internal steps of settle and the oracle probe. Neither brand is assignable to the other.
+ * the internal steps of settle and the oracle probe. Neither brand is assignable to the other.
  *
  * The brand is a `unique symbol` property that `Object.assign` attaches. This needs no type
  * assertion, keeps object identity, and lets tests observe the brand at run time. The run-time
@@ -39,7 +39,7 @@ export type DeclaredOutputSchema = z.ZodType & {
 };
 
 /**
- * An `outputSchema` for an action outside the built-in registry: a `.exarchos.yml` custom tool or
+ * An `outputSchema` for an action outside the built-in registry: an internal step of settle or
  * the oracle registration probe. Only {@link unregisteredActionOutputSchema} makes one. Its brand
  * value differs, so it cannot satisfy `BuiltinToolAction.outputSchema`.
  */
@@ -149,10 +149,9 @@ export function vacuityWaiver(
 }
 
 /**
- * The escape for actions outside the built-in registry, which have no census id. Three kinds use
- * it: `.exarchos.yml` custom tools (`registry/custom-tools.ts`), the internal steps of settle
- * (`registry/internal-steps.ts`) and the oracle registration probe (`contract/oracle/fixtures.ts`).
- * No client reads the output of an internal step, and the other names come from config or a fixture.
+ * The escape for actions outside the built-in registry, which have no census id. Two kinds use
+ * it: the internal steps of settle (`registry/internal-steps.ts`) and the oracle registration probe
+ * (`contract/oracle/fixtures.ts`). No client reads the output of an internal step, and the probe name comes from a fixture.
  *
  * It returns an {@link ExtensionOutputSchema}, so a registry action that uses it fails
  * `npm run typecheck`. `auditVacuityAllowlist` still reports vacuity that reaches the registry by

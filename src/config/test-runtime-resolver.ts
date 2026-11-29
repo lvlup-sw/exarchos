@@ -5,7 +5,6 @@
  * The result is a {@link ResolvedRuntime} with the commands and the highest layer that supplied one.
  *
  * {@link resolveScopedTestCommand} resolves the scoped test command of the probe term. It is not a field of that result.
- * {@link packageManagerProjectType} gives the project-type label of the test command of a Node package manager.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -211,10 +210,9 @@ interface ScopedTestProfile {
   scopedTest: string;
 }
 
-/** The test command of a Node package manager, and its project-type label. The worktree baseline reports the label for that command. */
+/** The test command of a Node package manager. */
 interface TestCommandLabel {
   readonly test: string;
-  readonly projectType: string;
 }
 
 /**
@@ -233,7 +231,6 @@ const NODE_SCRIPT_PROFILES: Record<
   pnpm: {
     testScript: 'test',
     test: 'pnpm test',
-    projectType: 'Node.js (pnpm)',
     scopedTestScript: 'test:files',
     scopedTest: 'pnpm run test:files',
     typecheck: 'pnpm run typecheck',
@@ -242,7 +239,6 @@ const NODE_SCRIPT_PROFILES: Record<
   yarn: {
     testScript: 'test',
     test: 'yarn test',
-    projectType: 'Node.js (yarn)',
     scopedTestScript: 'test:files',
     scopedTest: 'yarn run test:files',
     typecheck: 'yarn run typecheck',
@@ -252,7 +248,6 @@ const NODE_SCRIPT_PROFILES: Record<
   npm: {
     testScript: 'test:run',
     test: 'npm run test:run',
-    projectType: 'Node.js',
     scopedTestScript: 'test:files',
     scopedTest: 'npm run test:files',
     typecheck: 'npm run typecheck',
@@ -261,14 +256,13 @@ const NODE_SCRIPT_PROFILES: Record<
 };
 
 /**
- * The scripts and the label of bun. `detect` handles bun outside the profile table, so bun has its own entry.
+ * The scripts of bun. `detect` handles bun outside the profile table, so bun has its own entry.
  * `test` is the Bun runner, which `detect` gives when the root has no `test:run` script.
  */
 const BUN_PROFILE: ScopedTestProfile & TestCommandLabel = {
   scopedTestScript: 'test:files',
   scopedTest: 'bun run test:files',
   test: 'bun test',
-  projectType: 'Node.js (bun)',
 };
 
 /**

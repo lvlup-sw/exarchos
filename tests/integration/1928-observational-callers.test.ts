@@ -24,11 +24,9 @@ import { handleOrchestrate } from '../../src/verbs/composite.js';
 import { handleWorkflow } from '../../src/workflow/composite.js';
 import { handleView } from '../../src/projections/views/composite.js';
 import { resetMaterializerCache } from '../../src/projections/views/tools.js';
-import { handlePrepareSynthesis } from '../../src/verbs/team/prepare-synthesis.js';
 import { standaloneTestHost } from '../../src/verbs/verification/lifecycle-check.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
 import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
-import { resolveConfig } from '../../src/config/resolve.js';
 import { deriveRepoKey, resetRepoKeyMemo } from '../../src/utils/paths.js';
 import { handleVerifyWorktreeBoundary } from '../../src/lifecycle/verify-worktree-boundary.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
@@ -39,7 +37,6 @@ import { runAsTrustedCaller, seedActivePhaseAttempt } from '../../tools/test-hel
 import { runCli } from '../helpers/cli-runner.js';
 import { spawnMcpClient } from '../helpers/mcp-client.js';
 import { observationalReader, primeObservationalGitPath } from '../../src/utils/git-tree.js';
-import { defaultSafeguards, pruneObservation } from '../../src/verbs/team/prune-safeguards.js';
 
 /** The absolute real path of the Git executable on the test process PATH, read before any shim. */
 function gitExecutable(): string {
@@ -203,48 +200,6 @@ async function markerRuns(marker: string): Promise<number> {
   try { return (await readFile(marker, 'utf8')).split('\n').filter(Boolean).length; } catch { return 0; }
 }
 
-describe('lifecycle and team routes in the local executor', () => {
-  /**
-   * The prepare-synthesis route runs its approved legs in the local executor.
-   * The marker program lies outside the checkout, so it runs. No plain Git starts.
-   */
-  it('LocalRoutes_ApprovedLegs_RunWithNoPlainGitStart', async () => {
-    const root = await tempRoot('observational-local-');
-    const { program, marker } = await markerProgram(root);
-    const { main } = await repository(root, { '.exarchos.yml': `test: '${program} test'\ntypecheck: '${program} typecheck'\n` });
-    const { stateDir, store } = await storeWith(FEATURE, 'synthesize', main);
-    primeObservationalGitPath(GIT);
-    const shimCalls = await pathShim(root);
-
-    const calls: Record<string, unknown>[] = [
-      { action: 'prepare_synthesis', featureId: FEATURE, repoRoot: main },
-    ];
-    for (const args of calls) {
-      const result = await orchestrate(stateDir, store, args);
-      expect(result.success, `${JSON.stringify(args)} ${JSON.stringify(result.error)}`).toBe(true);
-    }
-
-    expect(await markerRuns(marker)).toBe(2);
-    expect(await shimCalls()).toHaveLength(0);
-    expect(await git(main, 'status', '--porcelain')).toBe('');
-  });
-
-  /** A caller copy of a retired verifier term is ignored. The test leg runs in the local executor. */
-  it('LocalRoutes_ARetiredVerifierTerm_IsIgnored', async () => {
-    const root = await tempRoot('observational-unusable-');
-    const { program, marker } = await markerProgram(root);
-    const { main } = await repository(root, { '.exarchos.yml': `test: '${program} test'\n` });
-    const { stateDir, store } = await storeWith(FEATURE, 'synthesize', main);
-    primeObservationalGitPath(GIT);
-
-    const result = await orchestrate(stateDir, store,
-      { action: 'prepare_synthesis', featureId: FEATURE, repoRoot: main, verificationHost: { gitPath: '' } });
-
-    expect(result.success, JSON.stringify(result.error)).toBe(true);
-    expect(await markerRuns(marker)).toBe(1);
-  });
-});
-
 describe('converted reads of the lifecycle and team routes', () => {
   /**
    * The standalone test host stores no record, so it reads no clean-tree listing and runs the test leg in a clean or a dirty tree.
@@ -280,14 +235,11 @@ describe('converted reads of the lifecycle and team routes', () => {
   });
 });
 
-/** A blocking document leg on `src/**` with docs under `docs/**`. */
-const blockingDocs = resolveConfig({ synthesis: { documentLeg: { severity: 'blocking', surfaceGlobs: ['src/**'], docGlobs: ['docs/**'] } } });
-
-describe('the mock-boundary diff and the prepare-synthesis changed files', () => {
+describe('the mock-boundary diff', () => {
 
   /**
    * After the fork, the base gains a docs change and deletes a test file that holds a mock.
-   * The three-dot reads see only the task: mock-boundary reports only the task mock, and the blocking document leg stays uncovered.
+   * The three-dot read sees only the task: mock-boundary reports only the task mock.
    * The diff read starts no PATH Git.
    */
   it('ThreeDotReads_AdvancedBase_SeeOnlyTheTaskChanges', async () => {
@@ -302,18 +254,13 @@ describe('the mock-boundary diff and the prepare-synthesis changed files', () =>
     const shimCalls = await pathShim(root);
 
     const mocks = await orchestrate(stateDir, store, { action: 'check_mock_boundary', featureId: FEATURE, taskId: 'task', repoRoot: task, baseBranch: 'main' });
-    const synthesis = await runAsTrustedCaller(stateDir, () => handlePrepareSynthesis({ featureId: FEATURE, repoRoot: task, projectConfig: blockingDocs }, stateDir, store));
 
     expect(mocks.success, JSON.stringify(mocks.error)).toBe(true);
     expect(mockTargets(mocks)).toEqual(['lodash']);
-    const document = (synthesis.data as { document: { covered: boolean; surfaceFiles: string[] }; readiness: { documentReady: boolean } });
-    expect(document.document.surfaceFiles).toEqual(['src/new.test.ts']);
-    expect(document.document.covered).toBe(false);
-    expect(document.readiness.documentReady).toBe(false);
     expect((await shimCalls()).filter((call) => /\bdiff\b|merge-base/.test(call))).toHaveLength(0);
   });
 
-  /** A task with no merge base fails closed: mock-boundary gives DIFF_ERROR, and the document leg is uncovered. Neither falls back to a two-dot diff. */
+  /** A task with no merge base fails closed: mock-boundary gives DIFF_ERROR, and it does not fall back to a two-dot diff. */
   it('ThreeDotReads_UnrelatedHistory_FailClosed', async () => {
     const root = await tempRoot('observational-orphan-');
     const { main } = await repository(root, { 'package.json': '{}', 'src/a.ts': 'export {};\n' });
@@ -325,12 +272,8 @@ describe('the mock-boundary diff and the prepare-synthesis changed files', () =>
     primeObservationalGitPath(GIT);
 
     const mocks = await orchestrate(stateDir, store, { action: 'check_mock_boundary', featureId: FEATURE, taskId: 'task', repoRoot: task, baseBranch: 'main' });
-    const synthesis = await runAsTrustedCaller(stateDir, () => handlePrepareSynthesis({ featureId: FEATURE, repoRoot: task, projectConfig: blockingDocs }, stateDir, store));
 
     expect(mocks.error?.code).toBe('DIFF_ERROR');
-    const data = synthesis.data as { document: { message?: string }; readiness: { documentReady: boolean } };
-    expect(data.readiness.documentReady).toBe(false);
-    expect(data.document.message).toContain('Changed-file detection failed');
   });
 
   /** A diff above 1 MiB still gives its findings, because the full diff allows 256 MiB. A renamed test file with an existing mock gives no new finding. */
@@ -791,56 +734,3 @@ describe('constrained observational reads: Git path selection', () => {
   });
 });
 
-describe('constrained observational reads: the outcome of each site', () => {
-  /**
-   * The recent-commits safeguard reads the commit time of the origin tip through one argument vector.
-   * A recent tip keeps the candidate, an old tip and a missing ref do not, and an unreadable checkout or an unsafe name keeps it.
-   */
-  it('PruneRecentCommits_TipTimeAndUnreadableOutcomes_BranchNameIsOneArgument', async () => {
-    const root = await tempRoot('observational-prune-');
-    const { program, marker } = await markerProgram(root);
-    const { main } = await repository(root, { 'README.md': '# fixture\n' });
-    const head = await git(main, 'rev-parse', 'HEAD');
-    await git(main, 'update-ref', 'refs/remotes/origin/fresh', head);
-    const old = (await execFileAsync(GIT, ['-C', main, 'commit-tree', `${head}^{tree}`, '-m', 'old'], {
-      env: { ...GIT_ENV, GIT_COMMITTER_DATE: '2001-01-01T00:00:00Z', GIT_AUTHOR_DATE: '2001-01-01T00:00:00Z' }, timeout: 30_000,
-    })).trim();
-    await git(main, 'update-ref', 'refs/remotes/origin/stale', old);
-    primeObservationalGitPath(GIT);
-    const shimCalls = await pathShim(root);
-    const readable = defaultSafeguards(pruneObservation(GIT));
-
-    await inDirectory(main, async () => {
-      expect(await readable.hasRecentCommits('fresh', 24)).toBe(true);
-      expect(await readable.hasRecentCommits('stale', 24)).toBe(false);
-      expect(await readable.hasRecentCommits('missing', 24)).toBe(false);
-      expect(await readable.hasRecentCommits(undefined, 24)).toBe(false);
-      expect(await readable.hasRecentCommits(`x;'${program}'`, 24)).toBe(true);
-      expect(await readable.hasRecentCommits('$(touch-marker)', 24)).toBe(true);
-      const unusable = defaultSafeguards(pruneObservation(join(root, 'no-git')));
-      expect(await unusable.hasRecentCommits('stale', 24)).toBe(true);
-      await git(main, 'config', 'includeIf.gitdir:/.path', '/untrusted');
-      const refused = defaultSafeguards(pruneObservation(GIT));
-      expect(await refused.hasRecentCommits('stale', 24)).toBe(true);
-    });
-
-    expect(await markerRan(marker)).toBe(false);
-    expect(await shimCalls()).toHaveLength(0);
-  });
-
-  /** In a shallow checkout whose boundary the walk reaches, an undecided ancestry answer blocks prepare_delegation with git-error, never passes. */
-  it('ShallowUndecidedAncestry_BlocksPrepareDelegationWithGitError', async () => {
-    const root = await tempRoot('observational-shallow-ancestry-');
-    const { clone } = await shallowClone(root);
-    await git(clone, 'checkout', '-q', 'onboundary');
-    const { stateDir, store } = await storeWith(FEATURE, 'delegate');
-    primeObservationalGitPath(GIT);
-
-    const result = await orchestrate(stateDir, store, { action: 'prepare_delegation', featureId: FEATURE, repoRoot: clone });
-
-    expect(result.data).toMatchObject({ blocked: true, reason: 'git-error' });
-    const blocked = await store.query(FEATURE, { type: 'preflight.blocked' });
-    expect(blocked.map((event) => (event.data as { reason?: string }).reason)).toEqual(['git-error']);
-  });
-
-});

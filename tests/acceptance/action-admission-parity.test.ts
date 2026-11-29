@@ -360,31 +360,4 @@ describe('action admission dispatch parity', () => {
     expect(result.error?.code).toBe('GUARD_FAILED');
   });
 
-  it('Dispatch_HostOwned_ReturnsObligationWithoutExecuting', async () => {
-    let handlerCalls = 0;
-    const restore = stubCompositeHandler('exarchos_orchestrate', async () => {
-      handlerCalls += 1;
-      return { success: true, data: { ran: true } };
-    });
-    try {
-      const result = await dispatch(
-        'exarchos_orchestrate',
-        {
-          action: 'discover_bridge',
-          featureId: 'feat-host-obligation',
-          artifact: 'docs/specs/example.md',
-        },
-        ctx(),
-      );
-      expect(result.success, result.error?.message).toBe(true);
-      expect(result.data).toEqual({ obligation: 'human-approval' });
-      expect(handlerCalls).toBe(0);
-      expect(result).not.toHaveProperty('actionId');
-      expect(
-        (result.data as { capabilityIds?: unknown }).capabilityIds,
-      ).toBeUndefined();
-    } finally {
-      restore();
-    }
-  });
 });

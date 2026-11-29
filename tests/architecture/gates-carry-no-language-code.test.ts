@@ -56,15 +56,11 @@ const REGISTRY_MODULES: ReadonlySet<string> = new Set([
 /** The vendored lockfile table is part of the registry. */
 const REGISTRY_DIRECTORY = 'src/config/vendor/';
 
-/** The phase gates that run repository commands. Each one must be a registered action. */
-const COMMAND_PHASE_GATES: readonly string[] = [
-  'prepare_synthesis',
-];
+/** The phase gates that run repository commands. Each one must be a registered action. The last one, prepare_synthesis, retired. */
+const COMMAND_PHASE_GATES: readonly string[] = [];
 
-/** The files that the earlier phase-gate guard scanned. This guard replaces it, so each file stays in the denominator. */
-const EARLIER_GUARD_FILES: readonly string[] = [
-  'src/verbs/team/prepare-synthesis.ts',
-];
+/** The files that the earlier phase-gate guard scanned. This guard replaces it, so each file stays in the denominator. The last one left with prepare_synthesis. */
+const EARLIER_GUARD_FILES: readonly string[] = [];
 
 /** The content scanners. They read source text and run no verification command, so their rows wait for #2142. */
 const CONTENT_SCANNERS: ReadonlySet<string> = new Set([
@@ -818,7 +814,7 @@ describe('gates carry no language code', () => {
     const { denominator } = measured();
     const unresolved = [...denominator.actions].filter(([, entry]) => entry === undefined).map(([action]) => action);
 
-    expect(registryGateActions().length).toBeGreaterThanOrEqual(10);
+    expect(registryGateActions().length).toBeGreaterThanOrEqual(7);
     expect(unresolved).toEqual([]);
     for (const [action, entry] of denominator.actions) {
       expect(entry?.module, action).toMatch(/^src\/.+\.ts$/);
@@ -849,11 +845,11 @@ describe('gates carry no language code', () => {
     const gates = readdirSync(path.join(REPO_ROOT, 'src/verbs/gates')).filter((name) => name.endsWith('.ts') && !isTestFile(name));
     const pure = readdirSync(path.join(REPO_ROOT, 'src/verbs/pure')).filter((name) => name.endsWith('.ts') && !isTestFile(name));
 
-    expect(gates.length).toBeGreaterThanOrEqual(19);
+    expect(gates.length).toBeGreaterThanOrEqual(16);
     expect(pure.length).toBeGreaterThanOrEqual(4);
     for (const name of gates) expect(denominator.files).toContain(`src/verbs/gates/${name}`);
     for (const name of pure) expect(denominator.files).toContain(`src/verbs/pure/${name}`);
-    expect(denominator.files.length).toBeGreaterThanOrEqual(33);
+    expect(denominator.files.length).toBeGreaterThanOrEqual(26);
   });
 
   /** A gate imports a registry module too, so the exclusion of the registry is live and not vacuous. */
@@ -862,7 +858,7 @@ describe('gates carry no language code', () => {
     const importsOfGates = denominator.files.filter((file) => !file.startsWith(CONFIG_ROOT)).flatMap(relativeImports);
 
     expect(denominator.configModules).toContain('src/config/load-exarchos-config.ts');
-    expect(denominator.configModules.length).toBeGreaterThanOrEqual(5);
+    expect(denominator.configModules.length).toBeGreaterThanOrEqual(4);
     expect(importsOfGates).toContain('src/config/toolchains.ts');
     for (const module of denominator.configModules) {
       expect(module.startsWith(CONFIG_ROOT), module).toBe(true);

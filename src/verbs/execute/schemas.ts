@@ -1,12 +1,11 @@
 /**
- * The output schema for `execute_intent`. The action returns the
- * `IntentReceipt` shape from `types.ts` on both the committed and the failed
- * path. This module mirrors that shape as a Zod schema.
+ * The output schema of a segment run. The executor returns the `IntentReceipt`
+ * shape from `types.ts` on both the committed and the failed path. This module
+ * mirrors that shape as a Zod schema.
  *
- * The MCP adapter parses the real handler output against this schema. On a
- * mismatch it replaces the result with an INTERNAL_ERROR. Every object is
- * `.passthrough()`, not `.strict()`, so a new handler field does not break a
- * working response.
+ * The executor and the task standing of settle parse a stored receipt against
+ * this schema. Every object is `.passthrough()`, not `.strict()`, so a receipt
+ * from a later build with a new field stays readable.
  */
 
 import { z } from 'zod';

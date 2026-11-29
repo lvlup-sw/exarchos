@@ -56,25 +56,5 @@ export const REVIEW_PHASES: ReadonlySet<string> = new Set([
   'overhaul-review',
   'debug-review',
 ]);
-export const SYNTHESIS_REVIEW_PHASES: ReadonlySet<string> = new Set([
-  'synthesize',
-  'review',
-  'overhaul-review',
-  'debug-review',
-]);
-export const PLAN_PHASES: ReadonlySet<string> = new Set([
-  'plan',
-  'plan-review',
-  'overhaul-plan',
-]);
-/**
- * The phases of `prepare_review`: the review phases and `plan-review`. This set must not equal
- * `PLAN_PHASES`, because an action with exactly that phase set counts as a plan gate.
- * `prepare_review` is a non-blocking provisioning surface, not a gate.
- */
-export const PREPARE_REVIEW_PHASES: ReadonlySet<string> = new Set([
-  ...REVIEW_PHASES,
-  'plan-review',
-]);
 
 export const featureIdSchema = z.string().min(1).regex(/^[a-z0-9-]+$/);

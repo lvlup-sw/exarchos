@@ -14,7 +14,7 @@ import {
   deriveBoundaryTouching,
   deriveRiskTier,
   type TaskInput,
-} from '../team/prepare-delegation.js';
+} from './task-risk.js';
 import type { PrepareRefusal } from './types.js';
 
 /** The join the batch's sinks rejoin at, when there is more than one. */

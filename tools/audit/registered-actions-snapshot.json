@@ -4,7 +4,7 @@
   "counts": {
     "tools": 5,
     "visibleTools": 4,
-    "actions": 73,
+    "actions": 48,
     "eventTypes": 186
   },
   "tools": [
@@ -22,37 +22,12 @@
       "name": "exarchos_orchestrate",
       "hidden": false,
       "actions": [
-        "agent_spec",
-        "assess_refactor_scope",
-        "cutover_decide",
-        "cutover_readiness",
         "describe",
-        "discover_bridge",
         "doctor",
-        "execute_intent",
-        "extract_fix_tasks",
-        "extract_task",
-        "finalize_oneshot",
-        "invariants_add",
-        "invariants_amend",
-        "invariants_scaffold",
-        "investigation_timer",
         "onboard",
         "prepare",
-        "prepare_delegation",
-        "prepare_review",
-        "prepare_synthesis",
-        "prune_stale_workflows",
         "read_prepared_capsule",
-        "reconcile_state",
-        "request_synthesize",
-        "review_triage",
-        "runbook",
-        "select_debug_track",
-        "settle",
-        "stack_place",
-        "task_claim",
-        "task_fail"
+        "settle"
       ]
     },
     {
@@ -130,7 +105,7 @@
     },
     {
       "type": "admission.enforcement-enabled",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -155,7 +130,7 @@
     },
     {
       "type": "admission.rollout-decision",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -246,7 +221,7 @@
     },
     {
       "type": "catalog.registered",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -320,7 +295,7 @@
     },
     {
       "type": "dispatch.preflight",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -406,13 +381,13 @@
     },
     {
       "type": "invariant.amended",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "invariant.authored",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -615,13 +590,13 @@
     },
     {
       "type": "preflight.blocked",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "preflight.executed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -657,7 +632,7 @@
     },
     {
       "type": "prune.diagnostics",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -716,7 +691,7 @@
     },
     {
       "type": "review.routed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -769,7 +744,7 @@
     },
     {
       "type": "stack.position-filled",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -784,7 +759,7 @@
     },
     {
       "type": "stash.detected",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -801,7 +776,7 @@
     },
     {
       "type": "synthesize.requested",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "transition-record"
     },
@@ -818,7 +793,7 @@
     },
     {
       "type": "task.claimed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -834,7 +809,7 @@
     },
     {
       "type": "task.failed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -1032,7 +1007,7 @@
     },
     {
       "type": "workflow.plan-review-dispatched",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "transition-record"
     },
@@ -1056,7 +1031,7 @@
     },
     {
       "type": "workflow.pruned",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "session-lifecycle"
     },

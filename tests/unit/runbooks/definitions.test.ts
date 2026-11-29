@@ -1,20 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { classifyTasksFailClosed } from '../../../src/verbs/team/prepare-delegation.js';
-import type { TaskInput, TaskClassification } from '../../../src/verbs/team/prepare-delegation.js';
+import { deriveBoundaryTouching, deriveRiskTier, type TaskInput } from '../../../src/verbs/prepare/task-risk.js';
 import { resolvePolicySkip } from '../../../src/verbs/gates/gate-utils.js';
 import type { RunbookDefinition, RunbookStep } from '../../../src/runbooks/types.js';
 import { findActionInRegistry } from '../../../src/registry.js';
 import {
   TASK_COMPLETION,
-  AGENT_TEAMS_SAGA,
-  SYNTHESIS_FLOW,
-  SHEPHERD_ITERATION,
   TASK_FIX,
-  TASK_CLASSIFICATION,
-  REVIEW_STRATEGY,
-  DESIGN_REFINEMENT,
-  PLAN_COVERAGE_CHECK,
-  PHASE_COMPRESSION,
   ALL_RUNBOOKS,
 } from '../../../src/runbooks/definitions.js';
 
@@ -86,32 +77,6 @@ describe('Runbook definitions', () => {
     expect(TASK_COMPLETION.phase).toBe('delegate');
   });
 
-  /** The saga emits `team.spawned` first and settles the wave last. */
-  it('AgentTeamsSaga_HasElevenSteps', () => {
-    expect(AGENT_TEAMS_SAGA.steps).toHaveLength(11);
-    expect(AGENT_TEAMS_SAGA.phase).toBe('delegate');
-    expect(AGENT_TEAMS_SAGA.steps[0].tool).toBe('exarchos_event');
-    expect(AGENT_TEAMS_SAGA.steps[0].params?.type).toBe('team.spawned');
-    expect(AGENT_TEAMS_SAGA.steps.at(-1)).toMatchObject({ tool: 'exarchos_orchestrate', action: 'settle', onFail: 'stop' });
-  });
-
-  it('SynthesisFlow_HasThreeSteps', () => {
-    expect(SYNTHESIS_FLOW.steps.map((step) => step.action)).toEqual([
-      'prepare_synthesis',
-      'gh_pr_create',
-      'append',
-    ]);
-    expect(SYNTHESIS_FLOW.phase).toBe('synthesize');
-  });
-
-  it('ShepherdIteration_HasSixSteps', () => {
-    expect(SHEPHERD_ITERATION.steps).toHaveLength(6);
-    expect(SHEPHERD_ITERATION.steps[0].tool).toBe('native:bash');
-    expect(SHEPHERD_ITERATION.steps.map((step) => step.action)).not.toContain('assess_stack');
-    expect(SHEPHERD_ITERATION.autoEmits).toEqual([]);
-    expect(SHEPHERD_ITERATION.phase).toBe('synthesize');
-  });
-
   it('TaskFixRunbook_HasCorrectPhase_Delegate', () => {
     expect(TASK_FIX.phase).toBe('delegate');
   });
@@ -140,7 +105,7 @@ describe('Runbook definitions', () => {
   });
 
   it('AllRunbooks_Count', () => {
-    expect(ALL_RUNBOOKS).toHaveLength(16);
+    expect(ALL_RUNBOOKS).toHaveLength(2);
   });
 
   /** The harness opens the pull request, so no runbook compiles synthesis closeout or names a provider writer. */
@@ -150,60 +115,6 @@ describe('Runbook definitions', () => {
     for (const writer of ['create_pr', 'merge_pr', 'add_pr_comment', 'create_issue']) {
       expect(actions).not.toContain(writer);
     }
-  });
-
-  it('TaskClassification_HasCorrectPhase_Delegate', () => {
-    expect(TASK_CLASSIFICATION.phase).toBe('delegate');
-  });
-
-  it('TaskClassification_HasThreeSteps_ScaffoldingThenComplexityThenContext', () => {
-    expect(TASK_CLASSIFICATION.steps).toHaveLength(3);
-    expect(TASK_CLASSIFICATION.steps[0].decide?.question).toMatch(/scaffolding/i);
-    expect(TASK_CLASSIFICATION.steps[1].decide?.question).toMatch(/edge case|algorithm|multi-dependenc|complex/i);
-    expect(TASK_CLASSIFICATION.steps[2].decide?.question).toMatch(/context|token|size/i);
-  });
-
-  it('ReviewStrategy_HasCorrectPhase_Review', () => {
-    expect(REVIEW_STRATEGY.phase).toBe('review');
-  });
-
-  it('ReviewStrategy_HasTwoSteps_SizeThenFailures', () => {
-    expect(REVIEW_STRATEGY.steps).toHaveLength(2);
-    expect(REVIEW_STRATEGY.steps[0].decide?.question).toMatch(/file|module|diff|size/i);
-    expect(REVIEW_STRATEGY.steps[1].decide?.question).toMatch(/fail|fix cycle|prior/i);
-  });
-
-  /** Design authoring is part of the `plan` phase. */
-  it('DesignRefinement_HasCorrectPhase_Plan', () => {
-    expect(DESIGN_REFINEMENT.phase).toBe('plan');
-  });
-
-  it('DesignRefinement_HasTwoSteps_ComplexityThenCompression', () => {
-    expect(DESIGN_REFINEMENT.steps).toHaveLength(2);
-    expect(DESIGN_REFINEMENT.steps[0].decide?.question).toMatch(/requirement|trade-off|complex/i);
-    expect(DESIGN_REFINEMENT.steps[1].decide?.question).toMatch(/compress|summary/i);
-  });
-
-  it('PlanCoverageCheck_HasCorrectPhase_PlanReview', () => {
-    expect(PLAN_COVERAGE_CHECK.phase).toBe('plan-review');
-  });
-
-  it('PlanCoverageCheck_HasFourSteps_ThreeFramingsPlusConvergence', () => {
-    expect(PLAN_COVERAGE_CHECK.steps).toHaveLength(4);
-    expect(PLAN_COVERAGE_CHECK.steps[0].decide?.question).toMatch(/DR-N.*NO corresponding|gap/i);
-    expect(PLAN_COVERAGE_CHECK.steps[1].decide?.question).toMatch(/FULLY address/i);
-    expect(PLAN_COVERAGE_CHECK.steps[2].decide?.question).toMatch(/orphan|trace back/i);
-    expect(PLAN_COVERAGE_CHECK.steps[3].decide?.question).toMatch(/agree|convergence/i);
-  });
-
-  it('PhaseCompression_HasCorrectPhase_Delegate', () => {
-    expect(PHASE_COMPRESSION.phase).toBe('delegate');
-  });
-
-  it('PhaseCompression_HasTwoSteps_ArtifactTypeThenVerification', () => {
-    expect(PHASE_COMPRESSION.steps).toHaveLength(2);
-    expect(PHASE_COMPRESSION.steps[0].decide?.question).toMatch(/source artifact|compress/i);
-    expect(PHASE_COMPRESSION.steps[1].decide?.question).toMatch(/load-bearing|preserve/i);
   });
 
   /**
@@ -302,15 +213,6 @@ describe('Runbook definitions', () => {
     ).toEqual([]);
   });
 
-  /** Settle owns the cumulative check. The saga must submit the wave once and read the result. */
-  it('DelegateRunbook_CumulativeIntegrationSuite_RunsOnceAtWaveBoundary', () => {
-    const waveActions = AGENT_TEAMS_SAGA.steps.map((step) => step.action);
-    expect(waveActions.filter((action) => action === 'settle')).toHaveLength(1);
-    expect(waveActions).not.toContain('check_integration_suite');
-    expect(waveActions).not.toContain('transition');
-    expect(AGENT_TEAMS_SAGA.steps.at(-1)?.note).toContain('integration checks passed');
-    expect(AGENT_TEAMS_SAGA.templateVars).toEqual(expect.arrayContaining(['capsuleVersion', 'batchId', 'claims']));
-  });
 });
 
 /** A task fixture with no tier field. The production heuristic derives the tier, as it does for `LOW_TASK`. */
@@ -327,17 +229,20 @@ const LOW_TASK: TaskInput = {
   files: ['docs/onboarding.md'],
 };
 
-/** Classifies one task through `classifyTasksFailClosed`, as `handlePrepareDelegation` does, and returns its stamp. */
-function freezeDelegationStamp(task: TaskInput): TaskClassification {
-  const classified = classifyTasksFailClosed([task]);
-  if (!classified.ok) throw new Error(classified.blocked.reason);
-  const stamp = classified.classifications[0];
-  if (!stamp) throw new Error('prepare_delegation produced no classification');
-  return stamp;
+/** The verification terms that prepare freezes for one task: its id, its risk tier and its boundary flag. */
+interface TaskStamp {
+  readonly taskId: string;
+  readonly riskTier: 'low' | 'medium' | 'high';
+  readonly boundaryTouching: boolean;
+}
+
+/** Derives the stamp of one task as prepare does when it freezes the verification terms. */
+function freezeDelegationStamp(task: TaskInput): TaskStamp {
+  return { taskId: task.id, riskTier: deriveRiskTier(task), boundaryTouching: deriveBoundaryTouching(task) };
 }
 
 /** The dispatch variables for a task: the task id and the two stamp fields from the classification, and sample task coordinates. */
-function dispatchVarsFrom(stamp: TaskClassification): Readonly<Record<string, unknown>> {
+function dispatchVarsFrom(stamp: TaskStamp): Readonly<Record<string, unknown>> {
   return {
     taskId: stamp.taskId,
     featureId: 'wc-t04',
@@ -385,7 +290,7 @@ function fillStepParams(
 /** Returns the params that the gate gets from the integration-suite step of a runbook. */
 function dispatchSuiteParams(
   runbook: RunbookDefinition,
-  stamp: TaskClassification,
+  stamp: TaskStamp,
 ): Readonly<Record<string, unknown>> {
   const step = runbook.steps.find((s) => s.action === 'check_integration_suite');
   if (!step) throw new Error(`runbook '${runbook.id}' has no check_integration_suite step`);
@@ -393,12 +298,12 @@ function dispatchSuiteParams(
 }
 
 /**
- * `prepare_delegation` freezes `riskTier` and `boundaryTouching` for each task. In
- * these tests the production classifier makes the stamp, the runbook `templateVars`
+ * Prepare freezes `riskTier` and `boundaryTouching` for each task. In
+ * these tests the production derivation makes the stamp, the runbook `templateVars`
  * and step `params` carry it, and the production policy reads it. No test gives a
  * tier to the gate by hand: each tier that reaches the gate comes from the stamp.
  */
-describe('DR-3 — delegation stamp threading (prepare_delegation → runbook → gate)', () => {
+describe('DR-3 — delegation stamp threading (prepare → runbook → gate)', () => {
   /**
    * Without `boundaryTouching`, `resolvePolicySkip` returns null for any tier. The gate then runs and does not skip by policy.
    * The integration-suite step binds both stamp fields, so a dispatched step never reaches this case.

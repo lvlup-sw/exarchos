@@ -221,6 +221,7 @@ export const RETIRED_GATE_CLASSES: ReadonlySet<SupportedGateClass> = new Set<Sup
   'post-merge',
   'pre-synthesis',
   'workflow-determinism',
+  'prepare-synthesis',
 ]);
 
 /**

@@ -111,7 +111,7 @@ export function validateAnnotations(a: unknown, actionName: string): asserts a i
 
 /**
  * The admission path that calls `validateAction`. `load` is the built-in module-load loop and
- * `registration` is custom and extension tools. Both require a complete `actionContract` block.
+ * `registration` is the extension actions. Both require a complete `actionContract` block.
  */
 export type ActionRegistrationMode = 'load' | 'registration';
 
