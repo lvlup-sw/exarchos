@@ -18,6 +18,7 @@ import { collectConditionRefs, resolveCapsuleReferences } from '../../contract/c
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import {
   CRITIC_RESULT_CONTRACT_REF,
+  MAX_CRITIC_AUDIT_INVARIANTS,
   ExarchosCapsuleAuthorityV1Schema,
   ExarchosCapsuleV1Schema,
   type CapsuleScope,
@@ -457,7 +458,13 @@ function reviewInvariantIdsOf(authority: ExarchosCapsuleAuthorityV1, catalog: re
  * The critic stage pins the review context: the computeVerdict rule, the ids of the critic catalog and the critic result contract.
  * The caller refuses the compilation when the critic catalog holds more ids than the limit, so no id is left out.
  */
-function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | undefined, invariantIds: readonly string[]): CapsuleStage[] {
+function capsuleStagesOf(
+  stepId: string,
+  located: readonly LocatedStage[] | undefined,
+  invariantIds: readonly string[],
+  auditIds: ReadonlySet<string>,
+): CapsuleStage[] {
+  const auditInvariantIds = invariantIds.filter((id) => auditIds.has(id));
   const stages = located ?? [{ kind: 'task-batch', stepId }];
   return stages.map((stage): CapsuleStage => {
     if (stage.kind === 'document') {
@@ -469,6 +476,7 @@ function capsuleStagesOf(stepId: string, located: readonly LocatedStage[] | unde
         reviewContext: {
           acceptance: { rule: 'compute-verdict-v1', maxHigh: 0, blockOnReason: true },
           invariantIds: [...invariantIds],
+          ...(auditInvariantIds.length === 0 ? {} : { auditInvariantIds }),
           resultContractRef: CRITIC_RESULT_CONTRACT_REF,
         },
       };
@@ -553,7 +561,15 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
       },
     };
   }
-  const stages = policy.stages ? capsuleStagesOf(firstStep, input.stages, invariantIds) : undefined;
+  const auditIds = new Set(criticCatalog.filter((entry) => entry.audit).map((entry) => entry.id));
+  const stages = policy.stages ? capsuleStagesOf(firstStep, input.stages, invariantIds, auditIds) : undefined;
+  const criticStage = stages?.find((stage) => stage.kind === 'critic');
+  if ((criticStage?.reviewContext.auditInvariantIds?.length ?? 0) > MAX_CRITIC_AUDIT_INVARIANTS) {
+    return { ok: false, refusal: {
+      code: 'CAPSULE_UNSOUND',
+      message: `the critic stage can pin at most ${MAX_CRITIC_AUDIT_INVARIANTS} audit invariants alongside the review checklist`,
+    } };
+  }
   const stageIds = new Set(stages?.map((stage) => stage.stageId));
   const collision = batch.tasks.find((task) => stageIds.has(task.taskId));
   if (collision !== undefined) {

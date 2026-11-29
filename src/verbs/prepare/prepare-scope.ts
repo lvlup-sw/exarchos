@@ -231,7 +231,9 @@ export function resolveCheckoutCatalog(
       },
     };
   }
-  return { ok: true, invariants: resolved.entries.map((entry) => ({ id: entry.id, summary: entry.summary })) };
+  return { ok: true, invariants: resolved.entries.map((entry) => ({
+    id: entry.id, summary: entry.summary, ...(entry.enforcement?.mode === 'audit' ? { audit: true } : {}),
+  })) };
 }
 
 /**

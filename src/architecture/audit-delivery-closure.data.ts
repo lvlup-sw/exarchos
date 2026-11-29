@@ -70,6 +70,8 @@ export interface CapsuleStageObligation extends AuditDeliveryObligationBase {
   readonly delivery: 'capsule-stage';
   /** The `kind` of the capsule stage that carries the field (`critic`). */
   readonly stageKind: string;
+  /** The decoder accepts an absent enumerator as an empty list. */
+  readonly absentEnumeratorMeansEmpty?: true;
   /** Where the judgment lands, bound to the input schema of the consuming action. */
   readonly reentry: ClaimReentrySeam;
 }
@@ -91,7 +93,8 @@ export const AUDIT_DELIVERY_OBLIGATIONS: readonly AuditDeliveryObligation[] =
       delivery: 'capsule-stage',
       stageKind: 'critic',
       field: 'reviewContext',
-      enumerator: 'invariantIds',
+      enumerator: 'auditInvariantIds',
+      absentEnumeratorMeansEmpty: true,
       reentry: {
         action: 'settle',
         parameter: 'critic',
@@ -100,7 +103,7 @@ export const AUDIT_DELIVERY_OBLIGATIONS: readonly AuditDeliveryObligation[] =
       },
       readers: ['content/review/skills/review/SKILL.md'],
       expectation:
-        'judge every audit-mode id in reviewContext.invariantIds against the diff and answer ' +
+        'judge every id in reviewContext.auditInvariantIds against the diff and answer ' +
         'each one under its id in the dimensionResults of the critic claim that settle judges',
     },
   ]) satisfies readonly AuditDeliveryObligation[];

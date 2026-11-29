@@ -1001,7 +1001,7 @@
     "inputs": [
       {
         "file": "content/delivery/skills/delegate/SKILL.md",
-        "sha256": "4a83781557cfe995ada57b78b57e4bcb5afc30cf1856fc08030aa87b32315462"
+        "sha256": "50f91328a800436d5efa28e9edd22f96397c56ad8972c7420a68d380c9381b6c"
       },
       {
         "file": "content/delivery/skills/oneshot/SKILL.md",
@@ -1029,7 +1029,7 @@
       },
       {
         "file": "content/review/skills/review/SKILL.md",
-        "sha256": "2aed22e7390f3e86a61393b6dc833cb182d34f99ac5f23b08d67330d08f09cef"
+        "sha256": "194be2cc358bace65ffa6cb791378be160a09526dc4f921c8448cb5940b1025b"
       },
       {
         "file": "content/synthesis/skills/synthesize/SKILL.md",

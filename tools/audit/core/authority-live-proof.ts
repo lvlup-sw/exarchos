@@ -290,11 +290,19 @@ export function measureObjectLiteralEntries(
   return requireSites(sites, `\`${constName}\` in ${file}`);
 }
 
+/** Recognizes authored text, including strings joined to fit the source line limit. */
+function isAuthoredWhen(expression: ts.Expression): boolean {
+  if (ts.isStringLiteralLike(expression)) return true;
+  if (ts.isParenthesizedExpression(expression)) return isAuthoredWhen(expression.expression);
+  return ts.isBinaryExpression(expression)
+    && expression.operatorToken.kind === ts.SyntaxKind.PlusToken
+    && isAuthoredWhen(expression.left)
+    && isAuthoredWhen(expression.right);
+}
+
 /**
- * Each declared event row in a source file: an object literal with a `type` and
- * a `when` property. Each row is one site, classified by how its `type` is
- * written. Zero rows throws. An object whose `when` is not a string literal is a
- * copy of a row, such as `when: row.when`, and does not count.
+ * Each declared event row in a source file has a type and authored text for when.
+ * The scan counts each row once and classifies its type. It skips copied rows and throws when it finds no rows.
  */
 export function measureDeclaredEventRows(source: string, file: string): readonly MeasuredSite[] {
   const sourceFile = parseOrThrow(source, file, LABEL);
@@ -306,7 +314,7 @@ export function measureDeclaredEventRows(source: string, file: string): readonly
       );
       const type = assignments.find((p) => propertyName(p.name) === 'type');
       const when = assignments.find((p) => propertyName(p.name) === 'when');
-      if (type !== undefined && when !== undefined && ts.isStringLiteralLike(when.initializer)) {
+      if (type !== undefined && when !== undefined && isAuthoredWhen(when.initializer)) {
         const init = type.initializer;
         sites.push({
           file,

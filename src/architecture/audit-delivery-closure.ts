@@ -297,7 +297,8 @@ function capsuleStageFindings(
       });
       break;
     }
-    if (state === 'required') continue;
+    const emptyWhenAbsent = path.length === 2 && obligation.absentEnumeratorMeansEmpty;
+    if (state === 'required' || (state === 'optional' && emptyWhenAbsent)) continue;
     findings.push({
       code: contractFindingCode(state),
       obligationId: obligation.id,

@@ -190,12 +190,14 @@ describe('complete approved graph compilation', () => {
     const receipt = await s.prepare({ compilerVersion: undefined, catalogInvariants: (_type, phase) => {
       phases.push(phase);
       return phase === 'review'
-        ? [{ id: 'REVIEW-2', summary: 'a review statement' }, { id: 'REVIEW-1', summary: 'another review statement' }]
+        ? [{ id: 'REVIEW-2', summary: 'a review statement', audit: true }, { id: 'REVIEW-1', summary: 'another review statement' }]
         : [{ id: 'BATCH-1', summary: 'a batch statement' }];
     } });
     expect(phases).toContain('review');
     const critic = receipt.capsule.graph.stages?.find(stage => stage.kind === 'critic');
-    expect(critic?.kind === 'critic' ? critic.reviewContext.invariantIds : undefined).toEqual(['REVIEW-1', 'REVIEW-2']);
+    expect(critic?.kind === 'critic' ? critic.reviewContext : undefined).toMatchObject({
+      invariantIds: ['REVIEW-1', 'REVIEW-2'], auditInvariantIds: ['REVIEW-2'],
+    });
     expect(receipt.capsule.authority.invariants.map(invariant => invariant.id)).toEqual(expect.arrayContaining(['BATCH-1', 'REVIEW-1', 'REVIEW-2']));
   });
 

@@ -27,7 +27,7 @@ The coordinator:
 1. Reads the capsule: the `critic` stage of `graph.stages` (its `stageId` and `reviewContext`), `authority.invariants[]` and the pinned base commit of the root tasks.
 2. Reads the integration tip after the last landing: `git -C <integration checkout> rev-parse HEAD`.
 3. Makes the integrated diff once with git: `git -C <integration checkout> diff <baseCommit>...<tip>`.
-4. Dispatches one reviewer agent through the spawn primitive of the runtime. The prompt holds the diff, the tip, the design record path, `reviewContext.acceptance` and the statements of the invariants that `reviewContext.invariantIds` names.
+4. Dispatches one reviewer agent through the spawn primitive of the runtime. The prompt holds the diff, the tip, the design record path, and `reviewContext.acceptance`. Include the statements for the IDs in `reviewContext.auditInvariantIds`.
 
 The reviewer is `read-only`. Dispatch it anonymous, with no worktree (see the delegate reference `parallel-strategy.md`).
 
@@ -54,16 +54,16 @@ Settlement runs the static analysis of each task, the integration suite at the t
 
 ### Invariants: audit-mode judgment is YOURS
 
-`reviewContext.invariantIds` names the invariants that the critic stage pins. Settlement decides the `mode: check` invariants mechanically. It **cannot decide `mode: audit` invariants**. Those need the judgment of a reviewer, which is you.
+`reviewContext.invariantIds` lists all pinned invariants. `reviewContext.auditInvariantIds` lists the subset that requires your judgment. Settlement evaluates the check-mode invariants. If the capsule omits `auditInvariantIds`, treat the list as empty.
 
-**Answer every audit-mode id in `reviewContext.invariantIds`.** For each one, read its statement, judge the diff against it, and:
+**Answer every ID in `reviewContext.auditInvariantIds`.** For each one, read its statement, judge the diff against it, and:
 
 - **Violated**: report a finding with `category` set to the invariant id, and `severity` from the severity of the invariant (`blocking` gives `HIGH`, `advisory` gives `MEDIUM`). For a `blocking` invariant, record `{ "passed": false, "findingCount": <n> }` under the invariant id in `dimensionResults`. For an `advisory` invariant, record `{ "passed": true, "findingCount": <n> }`, so the MEDIUM finding is counted but does not block.
 - **Satisfied**: record `{ "passed": true, "findingCount": 0 }` under the invariant id, so the id is visibly accounted for.
 
 These answers go in the `dimensionResults` of the `critic` claim that you give to `settle`. Settlement gives `NEEDS_FIXES` for a claim that marks a dimension as failed, whatever its counts.
 
-An audit-mode invariant that you did not answer is **not** a passing invariant. It is a check that did not run.
+Settlement gives `NEEDS_FIXES` if the claim omits a pinned audit invariant result.
 
 ## Required output format
 
@@ -150,7 +150,7 @@ Settlement sets no limit on critic rounds. Use the escalation bound of the confi
 |-------|-----------|
 | Confirm what is right | Hunt for what is wrong (adversarial posture) |
 | Approve tests you did not read | Read the tests of each medium or high task, and confirm each one can fail |
-| Treat an unanswered audit-mode invariant as a pass | Answer every audit-mode id in `reviewContext.invariantIds` |
+| Omit an audit invariant result | Answer every ID in `reviewContext.auditInvariantIds` |
 | Review another tip than the claim names | Review the tip that you put in `reviewedTip` |
 | Rubber-stamp on a rationalization | Read `references/rationalization-refutation.md` |
 | Let scope creep pass | Report intended-vs-delivered drift as a `spec` issue |
