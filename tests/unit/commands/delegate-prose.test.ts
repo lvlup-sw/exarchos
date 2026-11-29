@@ -9,20 +9,11 @@ const REPO_ROOT = path.resolve(__dirname, '../../..');
 const DELEGATE_SKILL = path.join(REPO_ROOT, 'content/delivery/skills/delegate/SKILL.md');
 
 describe('delegate skill canonical event and CLI discipline', () => {
-  /**
-   * The runtime appends `task.assigned`. The skill must name `prepare` as the announcer, and must
-   * not instruct an append of that event.
-   */
+  /** The skill attributes task assignment to prepare and leaves event names in the runtime contract. */
   it('DelegateSkill_AnnouncesNoTaskItself_TheRuntimeLeavesTheAssignment', () => {
     const body = fs.readFileSync(DELEGATE_SKILL, 'utf8');
-    expect(body, 'delegate skill must name the announcement').toMatch(/task\.assigned/);
-    expect(body, 'delegate skill must name prepare as an announcer').toMatch(
-      /`prepare`[^\n]*announces[^\n]*`task\.assigned`|announces[^\n]*`task\.assigned`[^\n]*`prepare`/,
-    );
-    expect(
-      body,
-      'delegate skill must not instruct a task.assigned append',
-    ).not.toMatch(/type:\s*["']task\.assigned["']/);
+    expect(body).toMatch(/`prepare` records each new task[^\n]*prepared record/);
+    expect(body).not.toContain('task.assigned');
   });
 
   /** Every Exarchos call of the skill goes through the CLI placeholder: no MCP tool call and no MCP prefix. */
