@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1211,
-    "parsedFiles": 1167,
+    "testFiles": 1207,
+    "parsedFiles": 1163,
     "shellFiles": 44,
-    "cases": 13336,
+    "cases": 13301,
     "dynamicTitles": 268,
     "unparseableFiles": 0
   },
@@ -36779,22 +36779,6 @@
         }
       ]
     },
-    "tests/unit/ndjson/heartbeat.test.ts": {
-      "file": "tests/unit/ndjson/heartbeat.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "NDJSON heartbeat (DR-9, T028)",
-          "name": "NdjsonHeartbeat_IdleStream_EmitsEvery30s",
-          "dynamic": false
-        },
-        {
-          "suite": "NDJSON heartbeat (DR-9, T028)",
-          "name": "NdjsonHeartbeat_Cancel_StopsEmission",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/next-action.test.ts": {
       "file": "tests/unit/next-action.test.ts",
       "runner": "vitest:root",
@@ -61858,57 +61842,6 @@
         }
       ]
     },
-    "tests/unit/workflow/circuit-breaker.test.ts": {
-      "file": "tests/unit/workflow/circuit-breaker.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Circuit Breaker > checkCircuitBreaker",
-          "name": "CheckCircuitBreaker_UnderLimit_ReturnsClosed — Under limit, open=false",
-          "dynamic": false
-        },
-        {
-          "suite": "Circuit Breaker > checkCircuitBreaker",
-          "name": "CheckCircuitBreaker_AtLimit_ReturnsOpen — At limit, open=true",
-          "dynamic": false
-        },
-        {
-          "suite": "Circuit Breaker > checkCircuitBreaker",
-          "name": "CheckCircuitBreaker_DerivedFromEventLog_CorrectCount — Count matches event log",
-          "dynamic": false
-        },
-        {
-          "suite": "Circuit Breaker > checkCircuitBreaker",
-          "name": "CheckCircuitBreaker_CompoundReEntry_ResetsCount — New compound-entry resets count",
-          "dynamic": false
-        },
-        {
-          "suite": "Circuit Breaker > checkCircuitBreaker",
-          "name": "CheckCircuitBreaker_EnvOverride_UsesMaxFixCycles — MAX_FIX_CYCLES env respected",
-          "dynamic": false
-        },
-        {
-          "suite": "Circuit Breaker > checkCircuitBreaker",
-          "name": "should ignore non-parseable MAX_FIX_CYCLES env and use provided value",
-          "dynamic": false
-        },
-        {
-          "suite": "Circuit Breaker > checkCircuitBreaker",
-          "name": "should return open=false when no events exist",
-          "dynamic": false
-        },
-        {
-          "suite": "Circuit Breaker > getCircuitBreakerState",
-          "name": "should return the same state as checkCircuitBreaker",
-          "dynamic": false
-        },
-        {
-          "suite": "Circuit Breaker > getCircuitBreakerState",
-          "name": "should derive lastTrippedAt from the last fix-cycle event timestamp",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/workflow/depth-proposal.test.ts": {
       "file": "tests/unit/workflow/depth-proposal.test.ts",
       "runner": "vitest:root",
@@ -62451,6 +62384,11 @@
         {
           "suite": "feedback dispatch seam — handleWorkflow envelope (INV-5b)",
           "name": "Feedback_ThroughComposite_ReturnsEnvelopeWithNextActions",
+          "dynamic": false
+        },
+        {
+          "suite": "feedback dispatch seam \u2014 handleWorkflow envelope (INV-5b)",
+          "name": "WorkflowDescribe_PlaybookRequest_RefusesWithSkillGuidance",
           "dynamic": false
         },
         {
@@ -63973,138 +63911,6 @@
         {
           "suite": "the census of the decide primitive",
           "name": "PhaseMutationOwnership_TheDecidePrimitive_AReferenceOutsideTheOwners_IsUnauthorized",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/workflow/phase-skip-integration.test.ts": {
-      "file": "tests/unit/workflow/phase-skip-integration.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowInit_WithSkipPhases_PlanReviewSkipped",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowInit_SkipPlanReview_RemovesAllPlanReviewTransitions",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowStartedEvent_IncludesOriginalPhases",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowInit_NoSkipPhases_NoChange",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowInit_SkipPlan_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowInit_SkipCompleted_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowInit_SkipCancelled_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowInit_SkipImplementationCompound_RejectedAsNoDirectIncoming",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Feature workflow",
-          "name": "WorkflowInit_SkipSynthesize_ReroutesIncomingTransitions",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Debug workflow",
-          "name": "WorkflowInit_SkipTriage_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Debug workflow",
-          "name": "WorkflowInit_NoSkipPhases_DebugUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Refactor workflow",
-          "name": "WorkflowInit_SkipExplore_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "Phase Skip Integration > Refactor workflow",
-          "name": "WorkflowInit_NoSkipPhases_RefactorUnchanged",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/workflow/phase-skip.test.ts": {
-      "file": "tests/unit/workflow/phase-skip.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_EmptyList_ReturnsUnmodifiedHSM",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_SkipMiddlePhase_ReroutesTransitions",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_SkipMultiplePhases_ReroutesAll",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_SkippedPhaseGuard_InheritedByPredecessor",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_InitialPhase_RejectedWithError",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_FinalPhase_RejectedWithError",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_NonexistentPhase_IgnoredSilently",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_CompoundState_ChildrenSkipped",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_PredecessorGuardPreserved_WhenSkippedHasNoGuard",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_DoesNotMutateOriginalHSM",
-          "dynamic": false
-        },
-        {
-          "suite": "applyPhaseSkips",
-          "name": "applyPhaseSkips_MultiBranch_AllOutgoingTransitionsPreserved",
           "dynamic": false
         }
       ]
@@ -76925,11 +76731,6 @@
         {
           "suite": "the pure decide over a definition",
           "name": "ValidTargetsOf_EachStepOfEachBuiltIn_EqualsGetValidTransitions",
-          "dynamic": false
-        },
-        {
-          "suite": "the pure decide over a definition",
-          "name": "CompileDecideDefinition_SkipPhases_EqualApplyPhaseSkipsOnEachBuiltIn",
           "dynamic": false
         },
         {
