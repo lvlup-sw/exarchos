@@ -159,11 +159,11 @@ describe('task 025 — per-runtime snapshot baselines', () => {
   }
 
   /**
-   * Guards the total count. 13 procedural skills render one time to `standard`, and 3
-   * orchestration skills render for each of 6 runtimes: 13 + 18 = 31.
+   * Guards the total count. 14 procedural skills render one time to `standard`, and 3
+   * orchestration skills render for each of 6 runtimes: 14 + 18 = 32.
    */
   it('Snapshots_AllSkillsAllRuntimes_SetCardinality', () => {
-    expect(allFiles.length).toBe(31);
+    expect(allFiles.length).toBe(32);
   });
 
   for (const runtime of RENDER_DIRS) {
