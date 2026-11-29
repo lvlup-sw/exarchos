@@ -528,14 +528,14 @@ type StageSelection =
  */
 function workflowStagesOf(
   definition: Parameters<typeof locateWorkflowStages>[0], workflowType: string, phase: string | undefined,
-  facts: Parameters<typeof locateWorkflowStages>[2],
+  facts: Parameters<typeof locateWorkflowStages>[2], taskCount: number,
 ): StageSelection {
   const first = phase === undefined ? undefined : stageKindOf(definition, phase);
   if (phase === undefined || first === undefined || !FIRST_STAGE_KINDS.has(first.kind)) {
     return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE',
       message: `Phase '${phase ?? 'unknown'}' is not the first stage of a '${workflowType}' capsule. A capsule starts at a task batch, a single-agent stage or a document stage.` } };
   }
-  const path = locateWorkflowStages(definition, phase, facts);
+  const path = locateWorkflowStages(definition, phase, facts, taskCount);
   if (!path.ok) return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE', message: path.message } };
   if (first.kind === 'document' && path.stages.some(stage => stage.kind !== 'document')) {
     return { ok: false, refusal: { code: 'PHASE_NOT_PREPARABLE',
@@ -934,7 +934,7 @@ async function prepareFromSnapshot(
       const streamRefusal = compileStageFactsRefusal(events, workflowType, registered.definition, snapshot?.workflow, approvedIntent?.refactor);
       if (streamRefusal !== undefined) return refused(streamRefusal);
     }
-    const selection = workflowStagesOf(registered.definition, workflowType, phase, workflowPlanFactsOf(workflowType, snapshot?.workflow));
+    const selection = workflowStagesOf(registered.definition, workflowType, phase, workflowPlanFactsOf(workflowType, snapshot?.workflow), snapshot?.tasks.length ?? 0);
     if (!selection.ok) return refused(selection.refusal);
     stepId = selection.first.stepId;
     stepKind = selection.first.kind;

@@ -357,11 +357,17 @@ describe('the two-call built-in workflows', () => {
     const verify = exarchos.edges['verify->completed'];
     if (verify === undefined) throw new Error('The fixture lacks the verify exit');
     verify.obligation.presence = { kind: 'factEquals', field: 'planReview.approved', value: true };
-    const prepared = await preparedCase('release-check', ['alpha'], undefined, undefined,
+    const build = exarchos.edges['build->verify'];
+    if (build === undefined) throw new Error('The fixture lacks the build exit');
+    build.obligation.presence = { kind: 'all', operands: [
+      { kind: 'factEquals', field: 'tasks.allComplete', value: true },
+      { kind: 'counterCompare', field: 'tasks.count', op: 'gte', value: 2 },
+    ] };
+    const prepared = await preparedCase('release-check', ['alpha', 'beta'], undefined, undefined,
       { '.exarchos/workflows/release-check.json': `${JSON.stringify(definition, null, 2)}\n` });
     const capsule = await preparedCapsuleOf(prepared);
     expect(capsule.graph.stages?.map(stage => `${stage.kind}:${stage.stepId}`)).toEqual(['task-batch:build']);
-    const result = await settleEveryClaim(prepared, capsule, { name: 'release-check', workflowType: 'release-check', tasks: ['alpha'],
+    const result = await settleEveryClaim(prepared, capsule, { name: 'release-check', workflowType: 'release-check', tasks: ['alpha', 'beta'],
       entry: 'build', stages: ['task-batch:build'], path: ['build->verify'], facts: {} });
     expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'moved', from: 'build', to: 'verify' } });

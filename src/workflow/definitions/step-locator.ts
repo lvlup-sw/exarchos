@@ -5,7 +5,7 @@
  * approval whose presence requires every planned task to be complete. The capsule pins that condition as its
  * completion predicate. So a capsule never claims a completion that the exit of its step does not need.
  *
- * A presence requires the condition when its conjuncts hold every conjunct of the condition. The conjuncts of a node are
+ * The presence must require all tasks to be complete and require a positive task count. The conjuncts of a node are
  * the node itself, or for an `all` node the conjuncts of each operand. An `any` node or a `not` node adds only itself, so
  * a clause under it never counts. A route never makes a task batch.
  *
@@ -16,10 +16,7 @@
  * The kind of each step comes from its step type and from the facts that its exits read, never from its id.
  */
 
-import {
-  FACT_DECLARATION,
-  TASKS_COMPLETE_CONDITION,
-} from '../admission/built-in-workflow-ir.js';
+import { FACT_DECLARATION } from '../admission/built-in-workflow-ir.js';
 import { type EdgeConditionNode, type FactScalar, tryCompileEdgeCondition } from '../admission/edge-condition.js';
 import { evaluateEdgeCondition, type EdgeConditionFacts } from '../admission/edge-condition-evaluate.js';
 import type { ExarchosDefinition } from './extension.js';
@@ -29,9 +26,6 @@ const SKILL_KIND = 'skill';
 
 /** The step type of a step that implements the tasks of a plan. */
 const IMPLEMENT_STEP_TYPE = 'IMPLEMENT';
-
-/** The canonical JSON of each conjunct of the condition that every planned task is complete. */
-const TASKS_COMPLETE_CONJUNCTS: readonly string[] = conjunctsOf(TASKS_COMPLETE_CONDITION.node);
 
 /** The kind of a step that prepare compiles. */
 type StepKind = 'task-batch';
@@ -54,23 +48,23 @@ type StepLocation =
   | { readonly ok: false; readonly rule: StepFindingRule; readonly compilable: readonly string[] };
 
 /**
- * The canonical JSON of each conjunct of a compiled node. An `all` node gives the conjuncts of each operand. Every other
- * node, `any` and `not` included, gives its own JSON. The JSON is the text that `serializeEdgeCondition` writes for a node.
+ * An `all` node gives the conjuncts of each operand. Other nodes, including `any` and `not`, remain intact.
  */
-function conjunctsOf(node: EdgeConditionNode): string[] {
-  return node.kind === 'all' ? node.operands.flatMap(conjunctsOf) : [JSON.stringify(node)];
+function conjunctsOf(node: EdgeConditionNode): EdgeConditionNode[] {
+  return node.kind === 'all' ? node.operands.flatMap(conjunctsOf) : [node];
 }
 
 /**
  * True when the condition requires every planned task to be complete. The condition compiles against the shared fact
- * vocabulary, and its conjuncts hold every conjunct of the task condition. The clauses can sit in one flat `all` node
+ * vocabulary, and its conjuncts require completion and a positive task count. The clauses can sit in one flat `all` node
  * beside other clauses, or in nested `all` nodes. A condition that does not compile never requires it.
  */
 function requiresTasksComplete(node: unknown): boolean {
   const compiled = tryCompileEdgeCondition(node, FACT_DECLARATION);
   if (!compiled.ok) return false;
-  const conjuncts = new Set(conjunctsOf(compiled.condition.node));
-  return TASKS_COMPLETE_CONJUNCTS.every((conjunct) => conjuncts.has(conjunct));
+  const conjuncts = conjunctsOf(compiled.condition.node);
+  return conjuncts.some((leaf) => leaf.kind === 'factEquals' && leaf.field === 'tasks.allComplete' && leaf.value === true)
+    && conjuncts.some((leaf) => leaf.kind === 'counterCompare' && leaf.field === 'tasks.count' && leaf.op === 'gte' && leaf.value > 0);
 }
 
 /** True when an exit of the step has a gate or an approval whose presence requires every planned task to be complete. */
@@ -235,10 +229,10 @@ export function stageKindOf(definition: ExarchosDefinition, stepId: string): Loc
  * The facts that an accepted stage sets, as the walk of the locator assumes them. A task batch and a single-agent stage complete the tasks.
  * The guards of the definitions read exactly these facts, so the walk admits only the exits that a settlement can open.
  */
-function stageFacts(stage: LocatedStage): Readonly<Record<string, FactScalar>> {
+function stageFacts(stage: LocatedStage, taskCount: number): Readonly<Record<string, FactScalar>> {
   switch (stage.kind) {
     case 'task-batch':
-      return { 'tasks.count': 1, 'tasks.allComplete': true, 'team.disbandedOk': true };
+      return { 'tasks.count': taskCount, 'tasks.allComplete': true, 'team.disbandedOk': true };
     case 'single-agent':
       return { 'implementation.complete': true };
     case 'verify':
@@ -276,6 +270,7 @@ export function locateWorkflowStages(
   definition: ExarchosDefinition,
   firstStepId: string,
   planFacts: Readonly<Record<string, FactScalar>>,
+  taskCount: number,
 ): WorkflowStageLocation {
   const { edges, universal } = definition.exarchos;
   const cancelTarget = universal.find((move) => move.edgeKind === 'cancel')?.to;
@@ -288,7 +283,7 @@ export function locateWorkflowStages(
     if (stage === undefined && stages.length > 0) return { ok: true, stages };
     if (stage === undefined) return { ok: false, message: `Step '${stepId}' is no stage of the '${definition.name}' definition.` };
     stages.push(stage);
-    Object.assign(fields, stageFacts(stage));
+    Object.assign(fields, stageFacts(stage, taskCount));
     const facts: EdgeConditionFacts = { fields, events: [] };
     const admitted = definition.transitions.flatMap((transition) => {
       if (transition.fromStepId !== stepId || transition.toStepId === cancelTarget || !Object.hasOwn(edges, transition.transitionId)) return [];

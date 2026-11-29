@@ -98,5 +98,8 @@ describe('the document stage', () => {
     const tip = (await execFileAsync(gitPath, ['-C', repo.checkout, 'rev-parse', 'HEAD'])).trim();
     const landed = await observeDocumentTrees(gitPath, scope, [{ stageId: 'notes', head: tip, paths: ['docs/notes.md', 'README.md'] }], terms);
     expect(landed.get('notes')).toEqual({ kind: 'observed', head: tip, missing: [], unchanged: ['README.md'] });
+    const pinned = await observeDocumentTrees(gitPath, scope, [{ stageId: 'notes', head: offHead, paths: ['docs/notes.md'] }],
+      { ...terms, integrationTip: repo.baseCommit });
+    expect(pinned.get('notes')).toEqual({ kind: 'observed', head: offHead, missing: [], unchanged: [], unmergedFrom: repo.baseCommit });
   }, 60000);
 });

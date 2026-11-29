@@ -1708,6 +1708,17 @@ type IntegrationGate =
   | { readonly kind: 'refused'; readonly result: ToolResult }
   | { readonly kind: 'judged'; readonly judgement: SettlementJudgement };
 
+async function observeBatchDocuments(
+  capsule: ExarchosCapsuleV1, documents: readonly DocumentClaim[], gitPath: string | undefined, integrationTip?: string,
+): Promise<ReadonlyMap<string, DocumentObservation>> {
+  const { scope, integration, taskVerification } = capsule.settlementContract;
+  return observeDocumentTrees(gitPath, scope, documents, {
+    ...(integration === undefined ? {} : { integrationRef: integration.ref }),
+    ...(integrationTip === undefined ? {} : { integrationTip }),
+    baseCommits: Object.values(taskVerification ?? {}).flatMap(({ baseCommit }) => baseCommit === undefined ? [] : [baseCommit]),
+  });
+}
+
 /**
  * Judge the integration tip of a compiler 8-vcs or compiler 9 adjudication that accepts at least one task or carries a critic claim.
  * More than 64 heads refuse before any read. Then the gate observes the tip of the pinned ref and the ancestry of each accepted head.
@@ -1779,6 +1790,11 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
     if (staged) {
       call.inputs = { ...call.inputs, integrationObserved: { ref, tip: final.tip,
         ...(bound === undefined || failure !== undefined ? {} : { suiteEvidenceDigest: bound.evidenceDigest }) } };
+      const documents = call.inputs.documents;
+      if (documents !== undefined) {
+        const documentObservations = await observeBatchDocuments(capsule, documents, gitPath, final.tip);
+        call.inputs = { ...call.inputs, documentObservations };
+      }
       const critic = call.inputs.critic;
       const stage = critic === undefined ? undefined : criticStageOf(capsule, critic.stageId);
       if (critic !== undefined && stage !== undefined && critic.reviewedTip === final.tip && critic.blockedReason === undefined) {
@@ -2710,9 +2726,7 @@ export async function handleSettle(
     const observations = compilerPolicy(capsule.provenance.compilerVersion).immutable ? new Map<string, ClaimedTree>()
       : await observeClaimedTrees(ctx, capsule, claims);
     const documentObservations: ReadonlyMap<string, DocumentObservation> | undefined = documents === undefined ? undefined
-      : await observeDocumentTrees(processObservationalGitPath(), capsule.settlementContract.scope, documents, {
-        ...(capsule.settlementContract.integration === undefined ? {} : { integrationRef: capsule.settlementContract.integration.ref }),
-        baseCommits: Object.values(capsule.settlementContract.taskVerification ?? {}).flatMap(terms => terms.baseCommit === undefined ? [] : [terms.baseCommit]) });
+      : await observeBatchDocuments(capsule, documents, processObservationalGitPath());
     let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations,
       ...(critic === undefined ? {} : { critic }),
       ...(documents === undefined || documentObservations === undefined ? {} : { documents, documentObservations }) };

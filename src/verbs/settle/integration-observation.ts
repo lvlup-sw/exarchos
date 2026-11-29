@@ -51,6 +51,7 @@ export async function observeIntegrationDiff(gitPath: string, scope: CapsuleScop
 /** The capsule terms that tie a document claim to the workflow: the pinned integration ref and the base commits of the tasks. */
 export interface DocumentTerms {
   readonly integrationRef?: string;
+  readonly integrationTip?: string;
   readonly baseCommits: readonly string[];
 }
 
@@ -76,7 +77,7 @@ export async function observeDocumentTrees(
     catch (error) { failure = error instanceof Error ? error.message : String(error); }
   }
   const bases = new Map<string, ReadonlyMap<string, string>>();
-  let tip: string | undefined;
+  let tip = terms.integrationTip;
   if (observer !== undefined && scope !== undefined) {
     for (const base of new Set(terms.baseCommits)) {
       const read = await observer.treePaths({ checkout: scope.checkout, repository: scope.repository }, base);
@@ -84,7 +85,7 @@ export async function observeDocumentTrees(
       bases.set(base, read.value);
     }
   }
-  if (observer !== undefined && scope !== undefined && terms.integrationRef !== undefined) {
+  if (observer !== undefined && scope !== undefined && terms.integrationRef !== undefined && tip === undefined) {
     const selected = await observer.checkout({ checkout: scope.checkout, repository: scope.repository, branch: terms.integrationRef });
     if (selected.kind === 'observed') tip = selected.value.head;
     else { failure = selected.reason; observer = undefined; }

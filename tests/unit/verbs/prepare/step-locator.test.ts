@@ -410,14 +410,14 @@ describe('the compiler 10 stage path', () => {
     ['oneshot', 'implementing', { 'oneshot.synthesisPolicy': 'always' }, ['single-agent:implementing', 'boundary:synthesize']],
     ['discovery', 'gathering', {}, ['document:gathering', 'document:synthesizing']],
   ])('LocateWorkflowStages_%s_From_%s_FollowsThePlanFacts', (type, first, facts, expected) => {
-    const path = locateWorkflowStages(builtInDefinition(type), first, facts);
+    const path = locateWorkflowStages(builtInDefinition(type), first, facts, 1);
     expect(path.ok ? path.stages.map((stage) => `${stage.kind}:${stage.stepId}`) : path.message).toStrictEqual(expected);
   });
 
   /** A first step that is no stage gives no path, and so does a oneshot with no synthesis policy, because no route admits. */
   it('LocateWorkflowStages_NoStageOrNoAdmittedExit_GivesNoPath', () => {
-    expect(locateWorkflowStages(builtInDefinition('debug'), 'triage', {})).toMatchObject({ ok: false });
-    expect(locateWorkflowStages(builtInDefinition('oneshot'), 'implementing', {})).toMatchObject({ ok: false });
+    expect(locateWorkflowStages(builtInDefinition('debug'), 'triage', {}, 0)).toMatchObject({ ok: false });
+    expect(locateWorkflowStages(builtInDefinition('oneshot'), 'implementing', {}, 1)).toMatchObject({ ok: false });
   });
 
   /** A later step that is no stage ends the path before it, as the compiler 9 locator ends, so a user definition still compiles. */
@@ -427,8 +427,15 @@ describe('the compiler 10 stage path', () => {
     const verify = edges['verify->completed'];
     if (verify === undefined) throw new Error('The fixture lacks the verify exit');
     verify.obligation.presence = { kind: 'factEquals', field: 'planReview.approved', value: true };
+    const build = edges['build->verify'];
+    if (build === undefined) throw new Error('The fixture lacks the build exit');
+    build.obligation.presence = { kind: 'all', operands: [
+      { kind: 'factEquals', field: 'tasks.allComplete', value: true },
+      { kind: 'counterCompare', field: 'tasks.count', op: 'gte', value: 2 },
+    ] };
     const definition = checked(document);
     expect(stageKindOf(definition, 'verify')).toBeUndefined();
-    expect(locateWorkflowStages(definition, 'build', {})).toStrictEqual({ ok: true, stages: [{ kind: 'task-batch', stepId: 'build' }] });
+    expect(locateWorkflowStages(definition, 'build', {}, 1)).toMatchObject({ ok: false });
+    expect(locateWorkflowStages(definition, 'build', {}, 2)).toStrictEqual({ ok: true, stages: [{ kind: 'task-batch', stepId: 'build' }] });
   });
 });

@@ -65,7 +65,7 @@ function requireCompilerCustody(bundle: PreparedBundleV1): void {
     const name = definition.definition.name;
     const workflowType = name.startsWith(BUILT_IN_NAME_PREFIX) ? name.slice(BUILT_IN_NAME_PREFIX.length) : name;
     const path = policy.workflowStages
-      ? locateWorkflowStages(definition.definition, pinned[0]?.stepId ?? '', workflowPlanFactsOf(workflowType, read.snapshot.workflow))
+      ? locateWorkflowStages(definition.definition, pinned[0]?.stepId ?? '', workflowPlanFactsOf(workflowType, read.snapshot.workflow), read.snapshot.tasks.length)
       : { ok: true as const, stages: locateStages(definition.definition, bundle.capsule.graph.tasks[0]?.stepId ?? '') };
     const located = path.ok ? path.stages.map(stage => ({ kind: stage.kind, stepId: stage.stepId,
       ...(stage.fact === undefined ? {} : { fact: stage.fact }) })) : [];

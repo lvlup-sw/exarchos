@@ -251,7 +251,7 @@ export interface SettlementInputs {
   readonly criticSegment?: CriticSegmentOutcome;
   /** The document claims of the batch. The adjudication judges them on each pass. */
   readonly documents?: readonly DocumentClaim[];
-  /** The tree observation of each claimed document head, by stage id. Settle observes them once per call, before the first attempt. */
+  /** The tree observation of each claimed document head, by stage id. The integration gate refreshes them against the tip it judged. */
   readonly documentObservations?: ReadonlyMap<string, DocumentObservation>;
 }
 

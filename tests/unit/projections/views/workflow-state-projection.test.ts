@@ -1501,6 +1501,10 @@ describe('the judged stage fold', () => {
       { kind: 'document', stepId: 'polish-update-docs', fact: 'validation.docsUpdated', head: TIP, paths: ['docs/notes.md'] },
     ] })]);
     expect(view).toMatchObject({ implementation: { complete: true }, validation: { testsPass: true, docsUpdated: true } });
+    const unrelated = workflowStateProjection.apply(view, makeEvent('task.failed', { taskId: 'other' }));
+    expect(unrelated.implementation).toEqual({ complete: true });
+    const failed = workflowStateProjection.apply(unrelated, makeEvent('task.failed', { taskId: 'tidy' }));
+    expect(failed.implementation).toEqual({ complete: false });
   });
 
   /** A sources document sets the path list, and a report document sets its first path. A malformed entry changes nothing. */

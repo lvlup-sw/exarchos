@@ -73,6 +73,8 @@ export interface WorkflowStateView {
   /** Records of the `team.spawned`, `team.disbanded`, `synthesize.requested`, and `workflow.pruned` events. */
   _events: Array<{type: string; timestamp: string; data?: unknown}>;
   _version: number;
+  /** Tasks that still back the settlement-derived implementation fact. */
+  _settledImplementationTasks?: readonly string[];
   _history: Record<string, string>;
   _checkpoint: CheckpointEntry;
   /**
@@ -313,7 +315,11 @@ function withFact(view: WorkflowStateView, key: string, field: string, value: un
 function foldJudgedStages(view: WorkflowStateView, judged: readonly Record<string, unknown>[]): WorkflowStateView {
   let next = view;
   for (const stage of judged) {
-    if (stage.kind === 'single-agent') next = withFact(next, 'implementation', 'complete', true);
+    if (stage.kind === 'single-agent' && typeof stage.taskId === 'string') {
+      const tasks = new Set(next._settledImplementationTasks);
+      tasks.add(stage.taskId);
+      next = withFact({ ...next, _settledImplementationTasks: [...tasks] }, 'implementation', 'complete', true);
+    }
     if (stage.kind === 'verify') next = withFact(next, 'validation', 'testsPass', true);
     if (stage.kind !== 'document' || !Array.isArray(stage.paths)) continue;
     const paths = stage.paths.filter((path): path is string => typeof path === 'string');
@@ -590,7 +596,11 @@ export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
       case 'task.failed': {
         const data = event.data as { taskId?: string } | undefined;
         if (!data?.taskId) return view;
-        return updateTask(view, data.taskId, (t) => ({ ...t, status: 'failed' }));
+        const updated = updateTask(view, data.taskId, (t) => ({ ...t, status: 'failed' }));
+        const tasks = view._settledImplementationTasks;
+        if (tasks === undefined || !tasks.includes(data.taskId)) return updated;
+        const remaining = tasks.filter((taskId) => taskId !== data.taskId);
+        return withFact({ ...updated, _settledImplementationTasks: remaining }, 'implementation', 'complete', remaining.length > 0);
       }
 
       case 'stack.position-filled': {
