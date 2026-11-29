@@ -29,8 +29,10 @@ import {
 
 /**
  * The default placeholder tokens that `content/` sources can use. These are
- * the `placeholders` keys of each `content/harness/runtimes/*.yaml`, and the
- * entries of `RuntimeTokenKey` in `src/install/runtimes/types.ts`.
+ * the `placeholders` keys of each `content/harness/runtimes/*.yaml`: the
+ * entries of `RuntimeTokenKey` in `src/install/runtimes/types.ts`, and
+ * `EXARCHOS_CLI`, the command of the binary. `EXARCHOS_CLI` is not in
+ * `RuntimeTokenKey`, so a procedural skill can use it.
  */
 export const DEFAULT_PLACEHOLDER_VOCABULARY: readonly string[] = [
   'MCP_PREFIX',
@@ -40,6 +42,7 @@ export const DEFAULT_PLACEHOLDER_VOCABULARY: readonly string[] = [
   'SPAWN_AGENT_CALL',
   'SUBAGENT_COMPLETION_HOOK',
   'SUBAGENT_RESULT_API',
+  'EXARCHOS_CLI',
 ];
 
 /**
