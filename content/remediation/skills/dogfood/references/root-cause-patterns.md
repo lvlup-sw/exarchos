@@ -34,7 +34,7 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 **Symptom:** the receipt says `moved` but `exarchos describe` shows the old phase, or the receipt names a task as complete and the roster does not.
 
-**Diagnosis:** the receipt and the stored rows come from one commit. A disagreement is a bug. A `PHASE_LEVEL_FAILED` warning means the stream holds the move and the state document did not follow it.
+**Diagnosis:** the receipt and the stored rows come from one commit. A disagreement is a bug. Compare the receipt with the recorded phase rows.
 
 **Trace check:** compare the receipt with the `workflow.transition` rows of the export.
 

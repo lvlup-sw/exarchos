@@ -1,8 +1,8 @@
-// @oracle-sources: ../../../../src/verbs/execute/executor.ts, the by-hand primitive baseline this file drives — the same compiled task-completion leaves invoked one at a time through the orchestrate handler table, once per task, against a SECOND event store seeded identically, whose rows and state document are compared verbatim with what one settle call leaves
+// @oracle-sources: ../../../../src/verbs/execute/executor.ts, the by-hand primitive baseline this file drives — the same compiled task-completion leaves invoked one at a time through the internal action handler table, once per task, against a SECOND event store seeded identically, whose rows and folded projection are compared with what one settle call leaves
 //
 // Composition parity for `settle`: a settled batch leaves the same durable facts and state as completing each task by hand with the task-completion runbook.
 // Settlement has no verification of its own. It runs the executor segment, and the executor runs the registered leaves.
-// Each path runs on its own seeded store. The test compares the leaf rows, the folded workflow projection, and the task statuses on the state document.
+// Each path runs on its own seeded store. The test compares the leaf rows and the folded workflow projection.
 //
 // The comparison excludes the operation id, because settlement derives one per task from the batch.
 // It also excludes the ids and digests derived from it, and wall-clock, store-allocated, and correlation values.
@@ -57,7 +57,6 @@ import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { handleSettle } from '../../../../src/verbs/settle/handler.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
-import { initStateFile, readStateFile } from '../../../../src/workflow/state-store.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
 import { inScopeObserver } from '../../../helpers/scoped-capsule.js';
@@ -188,7 +187,6 @@ let settleStore: EventStore;
 
 async function seed(dir: string, store: EventStore): Promise<void> {
   const tasks = TASK_IDS.map((id) => ({ id, title: id, status: 'in_progress', blockedBy: [], ...STAMP }));
-  await initStateFile(dir, STREAM, 'feature', { phase: 'delegate', tasks });
   const phaseAttemptId = await seedActivePhaseAttempt(store, STREAM);
   await store.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await store.append(STREAM, {
@@ -318,11 +316,6 @@ async function settleTheBatch(): Promise<void> {
   expect((settled.data as { outcome: string }).outcome).toBe('settled');
 }
 
-async function taskStatuses(dir: string): Promise<[string, string][]> {
-  const state = await readStateFile(path.join(dir, `${STREAM}.state.json`));
-  return (state.tasks as { id: string; status: string }[]).map((t) => [t.id, t.status]);
-}
-
 describe('settlement composition — parity with completing each task by hand', () => {
   /**
    * After the seeded prelude, both paths leave the gate evidence, the gate signal, and the completion, once per task, in that order.
@@ -378,17 +371,5 @@ describe('settlement composition — parity with completing each task by hand', 
     expect(project(withoutTheSettleMove(settledRows))).toEqual(project(baselineRows));
     expect(fold(settledRows).phase).toBe('review');
     expect(fold(baselineRows).phase).toBe('delegate');
-  });
-
-  it('SettlementParity_ASettledBatch_LeavesTheSameStateDocument', async () => {
-    await completeByHand();
-    await settleTheBatch();
-
-    const baseline = await taskStatuses(baselineDir);
-    expect(baseline).toEqual([
-      ['task-one', 'complete'],
-      ['task-two', 'complete'],
-    ]);
-    expect(await taskStatuses(settleDir)).toEqual(baseline);
   });
 });

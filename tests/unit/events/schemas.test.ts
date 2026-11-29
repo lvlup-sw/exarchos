@@ -61,8 +61,6 @@ import {
   EVENT_EMISSION_REGISTRY,
   EVENT_DATA_SCHEMAS,
   type EventEmissionSource,
-  registerEventType,
-  unregisterEventType,
   getValidEventTypes,
   isBuiltInEventType,
   serializeEventCatalog,
@@ -100,6 +98,7 @@ import {
   ExecutionSettledData,
   type WorkflowEvent,
 } from '../../../src/events/schemas.js';
+import { registerEventType, unregisterEventType } from '../../../tools/test-helpers/events/registry-fixture.js';
 import { SETTLEMENT_OUTCOMES } from '../../../src/verbs/settle/adjudicate.js';
 import { promoteTree, promotionPlan, defaultPromotionIo } from '../../../src/install/atomic-promotion.js';
 import { digestTree } from '../../../src/install/install-identity.js';

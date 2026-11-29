@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../tools/audit/gates" && pwd)"
 SCRIPT_UNDER_TEST="$SCRIPT_DIR/validate-phase-names.sh"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 PASS=0
 FAIL=0
 
@@ -28,10 +28,11 @@ if [[ $EXIT_CODE -eq 0 ]]; then pass "ActualSkillDocs_ExitsZero"; else fail "Act
 
 # Test 2: Bad phase-affinity value exits 1
 setup
-# Create minimal repo structure with skills/ and symlink to real dist/
-mkdir -p "$TMPDIR_ROOT/skills/bad-skill"
-ln -s "$REPO_ROOT/dist" "$TMPDIR_ROOT/dist"
-cat > "$TMPDIR_ROOT/skills/bad-skill/SKILL.md" << 'EOF'
+# Create a minimal content tree and link the authored definitions.
+mkdir -p "$TMPDIR_ROOT/content/bad-skill"
+mkdir -p "$TMPDIR_ROOT/src/workflow"
+ln -s "$REPO_ROOT/src/workflow/definitions" "$TMPDIR_ROOT/src/workflow/definitions"
+cat > "$TMPDIR_ROOT/content/bad-skill/SKILL.md" << 'EOF'
 ---
 name: bad-skill
 description: "Test skill with bad phase-affinity"
@@ -50,9 +51,10 @@ teardown
 
 # Test 3: Single-value phase-affinity with bad value exits 1
 setup
-mkdir -p "$TMPDIR_ROOT/skills/bad-single"
-ln -s "$REPO_ROOT/dist" "$TMPDIR_ROOT/dist"
-cat > "$TMPDIR_ROOT/skills/bad-single/SKILL.md" << 'EOF'
+mkdir -p "$TMPDIR_ROOT/content/bad-single"
+mkdir -p "$TMPDIR_ROOT/src/workflow"
+ln -s "$REPO_ROOT/src/workflow/definitions" "$TMPDIR_ROOT/src/workflow/definitions"
+cat > "$TMPDIR_ROOT/content/bad-single/SKILL.md" << 'EOF'
 ---
 name: bad-single
 description: "Test"
@@ -68,9 +70,10 @@ teardown
 
 # Test 4: Good phase-affinity values pass
 setup
-mkdir -p "$TMPDIR_ROOT/skills/good-skill"
-ln -s "$REPO_ROOT/dist" "$TMPDIR_ROOT/dist"
-cat > "$TMPDIR_ROOT/skills/good-skill/SKILL.md" << 'EOF'
+mkdir -p "$TMPDIR_ROOT/content/good-skill"
+mkdir -p "$TMPDIR_ROOT/src/workflow"
+ln -s "$REPO_ROOT/src/workflow/definitions" "$TMPDIR_ROOT/src/workflow/definitions"
+cat > "$TMPDIR_ROOT/content/good-skill/SKILL.md" << 'EOF'
 ---
 name: good-skill
 description: "Test"
@@ -93,9 +96,10 @@ if [[ $EXIT_CODE -eq 2 ]]; then pass "UsageError_ExitsTwo"; else fail "UsageErro
 
 # Test 6: Test fixtures are skipped
 setup
-mkdir -p "$TMPDIR_ROOT/skills/test-fixtures/bad-fixture"
-ln -s "$REPO_ROOT/dist" "$TMPDIR_ROOT/dist"
-cat > "$TMPDIR_ROOT/skills/test-fixtures/bad-fixture/SKILL.md" << 'EOF'
+mkdir -p "$TMPDIR_ROOT/content/test-fixtures/bad-fixture"
+mkdir -p "$TMPDIR_ROOT/src/workflow"
+ln -s "$REPO_ROOT/src/workflow/definitions" "$TMPDIR_ROOT/src/workflow/definitions"
+cat > "$TMPDIR_ROOT/content/test-fixtures/bad-fixture/SKILL.md" << 'EOF'
 ---
 name: bad-fixture
 description: "Test"

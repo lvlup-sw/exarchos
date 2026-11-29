@@ -678,7 +678,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     consumedBy: ['workflow-state@v1'],
   },
   'admission.shadow-attempt': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_workflow',
     consumedBy: ['workflow-state@v1'],
@@ -705,7 +705,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     consumedBy: ['workflow-state@v1'],
   },
   'admission.cutover-ready': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'capability',
     provider: 'exarchos_workflow',
     consumedBy: ['workflow-state@v1'],

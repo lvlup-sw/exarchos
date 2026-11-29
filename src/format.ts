@@ -1,6 +1,6 @@
 /** Shared formatting for tool results and their response envelopes. */
 
-import type { ValidTransitionTarget } from './workflow/state-machine.js';
+import type { ValidTransitionTarget } from './workflow/decide/emit.js';
 import type { Correction } from './projections/telemetry/auto-correction.js';
 import type { ProjectionDegradedDetail } from './projections/degraded-result.js';
 import { UNSPECIFIED_FAILURE_CODE } from './contract/error-families.js';

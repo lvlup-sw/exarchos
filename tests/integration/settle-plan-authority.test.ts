@@ -14,7 +14,6 @@ import { EventStore } from '../../src/events/store.js';
 import { SqliteBackend } from '../../src/storage/sqlite-backend.js';
 import { handleSettle } from '../../src/verbs/settle/handler.js';
 import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
-import { configureStateStoreBackend } from '../../src/workflow/state-store.js';
 import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow/capsule/prepared-custody.js';
 import { fixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -26,7 +25,6 @@ const B = 'task-verify';
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
-  configureStateStoreBackend(undefined);
   for (const close of cleanup.splice(0).reverse()) await close();
 });
 
@@ -39,7 +37,6 @@ async function store() {
   const events = new EventStore(stateDir, { backend });
   await events.initialize();
   cleanup.push(() => events.close());
-  configureStateStoreBackend(backend);
   const ctx: DispatchContext = { stateDir, eventStore: events, enableTelemetry: false };
   return { stateDir, backend, events, ctx };
 }
@@ -220,13 +217,15 @@ describe('settle whole-plan authority', () => {
 describe('settle actual receipt replay', () => {
   it('Settle_UnavailableCustody_ReplaysReceiptAndRejectsChangedPayload', async () => {
     const s = await store(); await seed(s, [A, B]); await prepare(s);
+    const resolve = vi.spyOn(s.events.bundleStore, 'resolve');
     const first = await receipt(s);
+    expect(resolve).toHaveBeenCalled();
     await s.events.append(STREAM, { type: 'task.failed', data: { taskId: B } });
-    const resolve = vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('unavailable'));
+    resolve.mockClear().mockRejectedValue(new Error('unavailable'));
     expect(await receipt(s)).toEqual(first);
-    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(resolve).not.toHaveBeenCalled();
     expect((await settle(s, { claims: [{ taskId: A, fields: { changed: true }, evidence: [] }] })).error?.code).toBe('OPERATION_DIGEST_MISMATCH');
-    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(resolve).not.toHaveBeenCalled();
     expect(await settledRows(s)).toHaveLength(1);
   });
   it('Settle_SubmittedCapsuleDigest_IsStillCheckedOnReplay', async () => {
@@ -286,64 +285,6 @@ function pendingDocument(s: Store, ids = [A, B]) {
     _version: (current._version ?? 1) + 1 });
 }
 function documentStatuses(s: Store) { return s.backend.getState(STREAM)?.tasks?.map(entry => entry.status); }
-
-describe('settle bounded legacy task repair', () => {
-  it.each([true, false])('Settle_RequiredOnlyCompletion_RepairDependsOnVerifiedCustody: %s', async available => {
-    const s = await store(); await seed(s, [A, B], true); pendingDocument(s);
-    await prepare(s, bundle(7, [A, B, 'later'], [A, B]));
-    const accepted = await receipt(s);
-    expect(accepted.acceptedTasks).toEqual([A]);
-    expect(accepted.phaseMove).toMatchObject({ kind: 'stayed' });
-    pendingDocument(s);
-    await s.events.append(STREAM, { type: 'task.failed', data: { taskId: B } });
-    if (!available) vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('missing'));
-    const result = await settle(s);
-    expect(SettlementReceiptData.parse(result.data)).toEqual(accepted);
-    expect(documentStatuses(s)).toEqual(available ? ['complete', 'complete'] : ['complete', 'pending']);
-    expect(result.warnings?.some(w => w.startsWith('SUPPLEMENTAL_REPAIR_UNAVAILABLE')) ?? false).toBe(!available);
-    expect(s.backend.getState(STREAM)?.phase).toBe('delegate');
-  });
-  it.each([true, false])('Settle_MandatoryRepairFailure_KeepsReceipt: custody=%s', async available => {
-    const s = await store(); await seed(s, [A, B], true); pendingDocument(s);
-    await prepare(s, bundle(7, [A, B, 'later'], [A, B]));
-    const accepted = await receipt(s);
-    pendingDocument(s, available ? [B] : [A]);
-    if (!available) vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('missing'));
-    vi.spyOn(s.backend, 'setState').mockImplementation(() => { throw new Error('publication failed'); });
-    const failed = await settle(s);
-    expect(failed.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(failed.error).toHaveProperty('settlementReceipt', accepted);
-    expect(await settledRows(s)).toHaveLength(1);
-  });
-  it('Settle_OwnedCommitTaskPublicationFailure_RetriesFromActualClaim', async () => {
-    const s = await store(); await seed(s, [A, B], true); pendingDocument(s);
-    await prepare(s, bundle(7, [A, B, 'later'], [A, B]));
-    const appender = s.events.getAppender();
-    const original = appender.decideOnce.bind(appender);
-    let held: unknown;
-    vi.spyOn(appender, 'decideOnce').mockImplementation(async (id, digest, closure) => {
-      const result = await original(id, digest, closure);
-      if (id.startsWith('settle:')) {
-        held = result;
-        pendingDocument(s);
-        vi.spyOn(s.backend, 'setState').mockImplementation(() => { throw new Error('persistent publication failure'); });
-      }
-      return result;
-    });
-    const first = await settle(s);
-    expect(first.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(first.error).toHaveProperty('settlementReceipt', held);
-    await s.events.append(STREAM, { type: 'task.failed', data: { taskId: B } });
-    vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('missing'));
-    const again = await settle(s);
-    expect(again.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(again.error).toHaveProperty('settlementReceipt', held);
-    expect((await settle(s, { claims: [{ taskId: A, fields: { changed: true }, evidence: [] }] })).error?.code).toBe('OPERATION_DIGEST_MISMATCH');
-    vi.restoreAllMocks();
-    expect(await receipt(s)).toEqual(held);
-    expect(await settledRows(s)).toHaveLength(1);
-  });
-});
 
 
 describe('settle receipt integrity', () => {

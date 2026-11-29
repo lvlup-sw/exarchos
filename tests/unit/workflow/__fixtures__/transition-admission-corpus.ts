@@ -7,14 +7,6 @@ export type BuiltInWorkflowType =
   | 'oneshot'
   | 'discovery';
 
-export const BUILT_IN_WORKFLOW_TYPES: readonly BuiltInWorkflowType[] = Object.freeze([
-  'feature',
-  'debug',
-  'refactor',
-  'oneshot',
-  'discovery',
-]);
-
 export interface LegacyTransitionDecision {
   readonly verdict: 'allow' | 'deny';
   readonly explanation: string;

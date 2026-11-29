@@ -449,30 +449,6 @@ export function phaseMoveEvents(
 }
 
 /**
- * Returns the `GUARD_FAILED` result of one denied explicit edge, with its one `guard-failed` event. The event
- * names the guard of the edge, or the transition id when the edge names no guard.
- */
-export function denialEvents(from: string, edge: DecideEdge): TransitionResult {
-  const guard = edge.guardId ?? edge.transitionId;
-  return {
-    success: false,
-    idempotent: false,
-    effects: [],
-    events: [
-      {
-        type: 'guard-failed',
-        from,
-        to: edge.to,
-        trigger: 'execute-transition',
-        metadata: { guard },
-      },
-    ],
-    errorCode: 'GUARD_FAILED',
-    errorMessage: `Guard '${guard}' failed on the edge '${edge.transitionId}'`,
-  };
-}
-
-/**
  * Returns the obligation that the last `phase.entered` row of the target froze, or `null`. A row with no
  * coordinate gives only its gates. An unreadable gate list gives no gates.
  */

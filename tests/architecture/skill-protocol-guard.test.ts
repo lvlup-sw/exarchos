@@ -70,15 +70,6 @@ function read(file: string): string {
   return readFileSync(join(REPO_ROOT, file), 'utf8');
 }
 
-/** The sentences of a text. A sentence ends at a period that a space or a line end follows. */
-function sentencesOf(text: string): string[] {
-  return text
-    .split('\n')
-    .flatMap((line) => line.split(/(?<=\.)\s+/))
-    .map((sentence) => sentence.trim())
-    .filter((sentence) => sentence.length > 0);
-}
-
 /** The one line of a text that holds a phrase. A missing or a repeated phrase throws. */
 function lineWith(text: string, phrase: string): string {
   const lines = text.split('\n').filter((line) => line.includes(phrase));
@@ -161,11 +152,11 @@ describe('the skill protocol guard', () => {
 });
 
 describe('the delegate skill reads the phase move of the settle receipt', () => {
-  /** The skill reads `phaseMove` of the receipt and names no other phase verb. */
+  /** The skill reads the phase move from the receipt of the same commit. */
   it('DelegateSkill_PhaseMove_IsReadFromTheReceipt', () => {
     const skill = read(DELEGATE_SKILL);
     expect(skill).toMatch(/Read `phaseMove` of the receipt:/);
-    expect(skill).toContain('There is no other phase verb.');
+    expect(lineWith(skill, 'Settle records the phase move')).toContain('same commit as the receipt');
   });
 
   /** On `stayed` and on `not-decided`, the next step is another settle or another prepare. */
@@ -177,11 +168,14 @@ describe('the delegate skill reads the phase move of the settle receipt', () => 
     expect(lineWith(skill, '| `not-decided` |')).toContain('settle again or prepare again');
   });
 
-  /** A `PHASE_LEVEL_FAILED` warning goes to a person, and the skill calls nothing for it. */
-  it('DelegateSkill_LevelWarning_IsReportedToAPerson', () => {
-    const sentences = sentencesOf(read(DELEGATE_SKILL));
-    expect(sentences.filter((sentence) => sentence.includes('`PHASE_LEVEL_FAILED`'))).toHaveLength(1);
-    expect(sentences).toContain('Report the warning to a person.');
+  /** The receipt gives the new phase. The recovery section tells the coordinator how to read it after compaction. */
+  it('DelegateSkill_MovedPhaseNamesTheReceiptAndDescribeForRecovery', () => {
+    const skill = read(DELEGATE_SKILL);
+    expect(lineWith(skill, '| `moved` |')).toContain('phaseMove.to');
+    expect(lineWith(skill, 'Settle records the phase move')).toContain('Read `phaseMove.to` for the new phase.');
+    const recovery = skill.split('## Context Compaction Recovery\n')[1]?.split('\n## ')[0];
+    expect(recovery).toContain('`{{EXARCHOS_CLI}} describe -f <featureId> --json`');
+    expect(skill).not.toContain('PHASE_LEVEL_FAILED');
   });
 
   /** The coordinator lands each head on the integration ref before the review and the settle. */

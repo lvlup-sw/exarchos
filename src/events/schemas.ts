@@ -32,7 +32,6 @@ import {
 } from '../workflow/admission/types.js';
 import { ANNOTATED_EVENTS } from './event-annotations.js';
 import { BUNDLE_REF_FIELD, BundleRefV1Schema } from './bundle/digest-references.js';
-import { assertWellFormedEventName } from './event-name.js';
 import { deriveEmissionRegistry } from './event-registration.js';
 import {
   RemediationAttemptedDataSchema,
@@ -549,54 +548,12 @@ export const EventTypes = [
 export type EventType = typeof EventTypes[number];
 
 const BUILT_IN_EVENT_TYPES = new Set<string>(EventTypes);
-const customEventTypes = new Set<string>();
 
 export { EVENT_NAME_PATTERN } from './event-name.js';
 
-/**
- * Register a custom event type at runtime.
- *
- * A built-in name or a duplicate custom name throws. The grammar in `event-name.ts` decides
- * well-formedness and throws a {@link MalformedEventNameError} for a malformed name.
- */
-export function registerEventType(
-  name: string,
-  options: { source: 'auto' | 'model' | 'hook'; schema?: z.ZodSchema },
-): void {
-  assertWellFormedEventName(name);
-  if (BUILT_IN_EVENT_TYPES.has(name)) {
-    throw new Error(
-      `Cannot register '${name}': collides with built-in event type`,
-    );
-  }
-  if (customEventTypes.has(name)) {
-    throw new Error(
-      `Cannot register '${name}': custom event type already registered`,
-    );
-  }
-
-  customEventTypes.add(name);
-
-  (EVENT_EMISSION_REGISTRY as Record<string, EventEmissionSource>)[name] = options.source;
-
-  if (options.schema) {
-    (EVENT_DATA_SCHEMAS as Record<string, z.ZodSchema>)[name] = options.schema;
-  }
-}
-
-/** Remove a custom event type, for test cleanup. A built-in type throws. */
-export function unregisterEventType(name: string): void {
-  if (BUILT_IN_EVENT_TYPES.has(name)) {
-    throw new Error(`Cannot unregister built-in event type: '${name}'`);
-  }
-  customEventTypes.delete(name);
-  delete (EVENT_EMISSION_REGISTRY as Record<string, EventEmissionSource>)[name];
-  delete (EVENT_DATA_SCHEMAS as Record<string, z.ZodSchema>)[name];
-}
-
-/** Returns all valid event types: built-in and custom. */
+/** Returns each declared event type in registry order. */
 export function getValidEventTypes(): string[] {
-  return [...EventTypes, ...customEventTypes];
+  return Object.keys(EVENT_EMISSION_REGISTRY);
 }
 
 /** Whether a name is a built-in event type. */
@@ -617,8 +574,6 @@ export type EventEmissionSource = 'auto' | 'model' | 'hook' | 'planned' | 'retir
  * `resolveEmissionSource` in `event-registration.ts`. No source is authored here, so a source cannot
  * disagree with its tier. The registry is built from `EventTypes`, so its keys match the catalog.
  * {@link deriveEmissionRegistry} fails closed at load on an empty population or an unannotated type.
- * Only {@link registerEventType} supplies a source directly, for a custom type from
- * `ExarchosConfig.events`.
  */
 export const EVENT_EMISSION_REGISTRY: Record<EventType, EventEmissionSource> =
   deriveEmissionRegistry(EventTypes, ANNOTATED_EVENTS.registrationOf);
@@ -3025,16 +2980,6 @@ export type AdmissionEvidenceRecorded = z.infer<
 >;
 export type AdmissionContradictionRecorded = z.infer<
   typeof AdmissionContradictionRecordedData
->;
-export type AdmissionShadowAttempt = z.infer<typeof AdmissionShadowAttemptData>;
-export type AdmissionDisagreementDisposition = z.infer<
-  typeof AdmissionDisagreementDispositionData
->;
-export type AdmissionRolloutDecision = z.infer<
-  typeof AdmissionRolloutDecisionData
->;
-export type AdmissionEnforcementEnabled = z.infer<
-  typeof AdmissionEnforcementEnabledData
 >;
 
 /** One compiled leaf's outcome within an executed intent segment. */

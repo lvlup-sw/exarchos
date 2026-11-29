@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import os from 'node:os';
 
-import { resolveStateDir } from '../../../src/workflow/state-store.js';
+import { resolveStateDir } from '../../../src/utils/paths.js';
 
 describe('resolveStateDir fallback', () => {
   beforeEach(() => {

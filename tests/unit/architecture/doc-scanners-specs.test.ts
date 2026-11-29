@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 import { datedRecordTrees } from '../../../src/architecture/vocabulary-lint.js';
 import { ARTIFACT_DIRS } from '../../../tools/conformance/src/bindings/index.js';
-import { getPlaybook } from '../../../src/workflow/playbooks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../../..');
@@ -31,7 +30,6 @@ describe('doc scanners include docs/specs/ (DR-9, task 019)', () => {
    * Thus the live surface is the shim and its skill.
    * The shim must name no designs or plans path, and the skill must cite the specs tree.
    * The stale-path assertion reads only the shim, because a skill can name those trees in legacy-migration prose.
-   * The `plan` and `plan-review` playbooks of the feature workflow must also cite the specs tree.
    */
   it('LiveSurfaces_NoStalePlanPathRefs', () => {
     const liveSurfaces: ReadonlyArray<{ command: string; skill: string }> = [
@@ -49,13 +47,5 @@ describe('doc scanners include docs/specs/ (DR-9, task 019)', () => {
       expect(skillBody, `${skill} must reference docs/specs/`).toContain('docs/specs/');
     }
 
-    for (const phase of ['plan', 'plan-review']) {
-      const playbook = getPlaybook('feature', phase);
-      expect(playbook, `feature/${phase} playbook missing`).toBeTruthy();
-      expect(
-        playbook!.compactGuidance,
-        `feature/${phase} guidance must cite docs/specs/`,
-      ).toContain('docs/specs/');
-    }
   });
 });

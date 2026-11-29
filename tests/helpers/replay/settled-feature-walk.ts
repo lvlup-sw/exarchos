@@ -22,8 +22,9 @@ import { PHASE_EXPECTED_EVENTS } from '../../../src/verbs/gates/check-event-emis
 import { resolveWorkflowState } from '../../../src/verbs/resolve-state.js';
 import { deriveRepoKey } from '../../../src/utils/paths.js';
 import { SETTLEMENT_OUTCOMES, type SettlementOutcome } from '../../../src/verbs/settle/adjudicate.js';
+import { SettlementReceiptData } from '../../../src/verbs/settle/schemas.js';
 import { scopedRepository, type ScopedRepository } from '../scoped-repository.js';
-import { seedPatch, seedStateDocument, seedTransition, seedWorkflowStart } from '../seed-workflow.js';
+import { seedPatch, seedTransition, seedWorkflowStart } from '../seed-workflow.js';
 
 /** The stream of the walk. The emissions check refuses a stream id outside `/^[a-z0-9-]+$/`. */
 const WALK_STREAM = 'feat-workflow-replay-walk';
@@ -65,7 +66,7 @@ const PreparedReceiptSchema = z.object({
   capsuleVersion: z.number().int(),
   capsule: z.object({
     identity: z.object({ designVersion: z.string() }),
-    graph: z.object({ tasks: z.array(z.object({ taskId: z.string() })) }),
+    graph: z.object({ tasks: z.array(z.object({ taskId: z.string(), stepId: z.string() })) }),
   }),
 });
 
@@ -78,6 +79,7 @@ const SettleReceiptSchema = z.object({
   capsule: z.object({ capsuleVersion: z.number().int(), batchId: z.string() }),
   designRevision: z.object({ priorDesignVersion: z.number().int(), nextDesignVersion: z.number().int() }).optional(),
   pendingDeviations: z.array(z.object({ deviationId: z.string() })).optional(),
+  phaseMove: SettlementReceiptData.shape.phaseMove,
 });
 
 /** The design revision of a settle receipt. */
@@ -95,12 +97,14 @@ export interface WalkSettlement {
   readonly tailSequence: number;
   readonly capsuleVersion: number;
   readonly designRevision?: WalkDesignRevision;
+  readonly phaseMove?: z.infer<typeof SettleReceiptSchema>['phaseMove'];
 }
 
 /** What the walk keeps of one prepare receipt. */
 export interface WalkPreparation {
   readonly capsuleVersion: number;
   readonly designVersion: string;
+  readonly phase: string;
   readonly tasks: readonly string[];
 }
 
@@ -226,11 +230,9 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
   let phase = 'plan';
   const update = async (updates: Readonly<Record<string, unknown>>): Promise<void> => {
     await seedPatch(store, streamId, updates);
-    await seedStateDocument(stateDir, streamId, store);
   };
   const move = async (target: string): Promise<void> => {
     await seedTransition(store, streamId, phase, target);
-    await seedStateDocument(stateDir, streamId, store);
     phase = target;
     transitions.push(target);
   };
@@ -238,7 +240,10 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
   const preparations: WalkPreparation[] = [];
   const prepare = async (): Promise<WalkPreparation> => {
     const receipt = PreparedReceiptSchema.parse(await call('prepare', 'exarchos_orchestrate', { action: 'prepare', repoRoot: repository.checkout }));
+    const phase = receipt.capsule.graph.tasks[0]?.stepId;
+    if (phase === undefined) throw new Error('The prepared replay fixture has no task step.');
     const preparation = {
+      phase,
       capsuleVersion: receipt.capsuleVersion,
       designVersion: receipt.capsule.identity.designVersion,
       tasks: receipt.capsule.graph.tasks.map((task) => task.taskId),
@@ -260,6 +265,7 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
       tailSequence: receipt.tailSequence,
       capsuleVersion: receipt.capsule.capsuleVersion,
       ...(receipt.designRevision !== undefined ? { designRevision: receipt.designRevision } : {}),
+      ...(receipt.phaseMove !== undefined ? { phaseMove: receipt.phaseMove } : {}),
     });
     return receipt;
   };
@@ -275,7 +281,7 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
     return claims;
   };
 
-  await seedWorkflowStart(store, streamId, { workflowType: 'feature', repoRoot: deriveRepoKey(process.cwd()), stateDir });
+  await seedWorkflowStart(store, streamId, { workflowType: 'feature', repoRoot: deriveRepoKey(process.cwd()) });
   await update({ 'artifacts.plan': DESIGN_RECORD });
   await move('plan-review');
   await update({ planReview: { approved: true } });

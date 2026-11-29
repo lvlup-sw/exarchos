@@ -1,16 +1,14 @@
 /**
- * A skill text or a guard reply that tells a caller how to complete a task names a gated writer.
- * The gated writers are `task_complete` after the gates of the task, the task-completion runbook, and `settle`.
- * No skill text and no guard reply prescribes a write of `tasks[...].status` with the value `complete`.
+ * Skill text and action replies route task completion through settle. The task-completion segment
+ * runs its gates before it records completion. No reply or skill prescribes a raw task status write.
  *
- * @oracle-sources: ../../content, ../../src/workflow/guards.ts, ../../src/workflow/hsm-definitions.ts, ../../src/registry/actions/workflow.ts
+ * @oracle-sources: ../../content, ../../src/dispatch/core, ../../src/describe, ../../src/projections/views/lifecycle/export.ts, ../../src/registry/actions/orchestrate/settle.ts
  *
  * The census reads three payload shapes: an index path, a list element in an `updates` payload, and a spread element.
  * A list element can be in a flow list or in a YAML block sequence, and the value can be quoted or not.
  * A finding outside the exception list fails, and an exception that excuses no finding fails.
  *
- * The census also reads the description of the workflow `update` action and the `update` purposes of the playbooks.
- * Prose that names the write in words, with no payload, is outside the census.
+ * The census also checks the live settle description for the order of its task-completion steps.
  * The test reads only the content source. `render:guard` pins `rendered/` to `content/`.
  */
 
@@ -20,15 +18,20 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { workflowPlaybooks } from '../../src/workflow/playbooks.js';
+import { retiredActionOf, TOOL_REGISTRY } from '../../src/registry.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** The root of the skill, command and rule sources. */
 const CONTENT_ROOT = 'content';
 
-/** The modules that hold the guard replies. */
-const GUARD_MODULES: readonly string[] = ['src/workflow/guards.ts', 'src/workflow/hsm-definitions.ts'];
+/** The live dispatch, introspection and export modules that supply reply payloads. */
+const REPLY_MODULES: readonly string[] = [
+  'src/dispatch/core/dispatch.ts',
+  'src/dispatch/core/dispatch-admission.ts',
+  'src/describe/handler.ts',
+  'src/projections/views/lifecycle/export.ts',
+];
 
 /** The fields of a guard reply that tell a caller what to write. */
 const REPLY_FIELDS: ReadonlySet<string> = new Set(['suggestedFix', 'expectedShape']);
@@ -36,8 +39,8 @@ const REPLY_FIELDS: ReadonlySet<string> = new Set(['suggestedFix', 'expectedShap
 /** The census reads at least this many Markdown files. The content tree held 98 after every workflow skill spoke prepare and settle. */
 const MIN_CONTENT_FILES = 92;
 
-/** The census reads at least this many guard reply fields. The guard modules held 48 when this was written. */
-const MIN_GUARD_REPLIES = 40;
+/** The census reads at least one reply from each named live module. */
+const MIN_REPLIES_PER_MODULE = 1;
 
 /** A shape of a payload that writes the value `complete` to the status of a task. */
 type PayloadShape = 'index-path' | 'list-element' | 'spread-element';
@@ -71,19 +74,8 @@ interface CensusException {
   readonly owner: string;
 }
 
-/**
- * The exceptions. This list is a deliberate subset of the findings, because each other text must name a gated writer.
- * Each row excuses one site, with a reason and an owner.
- * The guard shape is the state that the guard reads, and the guard reason names `task_complete`.
- */
-const EXCEPTIONS: readonly CensusException[] = [
-  {
-    path: 'src/workflow/guards.ts#expectedShape',
-    reason:
-      'a descriptive shape of the state that the guard reads. The transition reply carries it as requiredState, and the guard reason names task_complete',
-    owner: '#1929',
-  },
-];
+/** Each exception names the site and the issue that owns it. */
+const EXCEPTIONS: readonly CensusException[] = [];
 
 /** A Markdown fence line, with or without indentation. */
 const FENCE = /^\s*(```|~~~)/;
@@ -250,42 +242,35 @@ function staleExceptions(findings: readonly Finding[], exceptions: readonly Cens
   return exceptions.filter((exception) => !sites.has(exception.path)).map((exception) => exception.path);
 }
 
-/** A task field that the `update` description lists among the fields that it mutates. */
-const TASK_FIELD_IN_DESCRIPTION = /\btask (?:results?|status(?:es)?)\b/i;
+/** A promise to write task results or statuses through a raw update. */
+const RAW_TASK_WRITE = /\b(?:mutate|update|write)\b[^.]*\btask (?:results?|status(?:es)?)\b/i;
 
-/** How the description of the workflow `update` action disagrees with the completion rule. */
-function updateDescriptionProblems(description: string): readonly string[] {
+/** Checks the live settle description for the task-completion route. */
+function completionDescriptionProblems(description: string): readonly string[] {
   const problems: string[] = [];
-  if (description.length === 0) problems.push('the workflow tool declares no update action with a description');
-  if (TASK_FIELD_IN_DESCRIPTION.test(description)) {
-    problems.push('the update description lists a task field among the fields that it mutates');
-  }
-  if (!description.includes('task_complete')) {
-    problems.push('the update description does not name task_complete for task completion');
-  }
-  return problems;
-}
-
-/** The `update` purposes of the playbooks that state a task field, as `workflowType:phase` strings. */
-function playbookUpdateProblems(): readonly string[] {
-  const problems: string[] = [];
-  for (const [workflowType, playbooks] of workflowPlaybooks) {
-    for (const playbook of playbooks) {
-      const updates = playbook.tools.filter((tool) => tool.tool === 'exarchos_workflow' && tool.action === 'update');
-      for (const update of updates) {
-        if (TASK_FIELD_IN_DESCRIPTION.test(update.purpose)) problems.push(`${workflowType}:${playbook.phase}`);
-      }
-    }
+  if (description.length === 0) problems.push('settle has no description');
+  if (RAW_TASK_WRITE.test(description)) problems.push('the description prescribes a raw task write');
+  if (!description.includes('ladder gates, then task_complete')) {
+    problems.push('the description does not put the ladder gates before task_complete');
   }
   return problems;
 }
 
 /** The units of the live tree, with the counts of what the census read. */
-function liveCensus(): { readonly files: number; readonly replies: number; readonly units: readonly PayloadUnit[] } {
+function liveCensus(): {
+  readonly files: number;
+  readonly repliesByModule: ReadonlyMap<string, number>;
+  readonly units: readonly PayloadUnit[];
+} {
   const files = contentMarkdownFiles();
   const markdown = files.flatMap((file) => markdownUnits(file, readFileSync(join(REPO_ROOT, file), 'utf8')));
-  const replies = GUARD_MODULES.flatMap((path) => guardReplyUnits(path, readFileSync(join(REPO_ROOT, path), 'utf8')));
-  return { files: files.length, replies: replies.length, units: [...markdown, ...replies] };
+  const repliesByModule = new Map<string, number>();
+  const replies = REPLY_MODULES.flatMap((path) => {
+    const replies = guardReplyUnits(path, readFileSync(join(REPO_ROOT, path), 'utf8'));
+    repliesByModule.set(path, replies.length);
+    return replies;
+  });
+  return { files: files.length, repliesByModule, units: [...markdown, ...replies] };
 }
 
 describe('TaskCompletionTextCensus — completion texts name a gated writer', () => {
@@ -293,7 +278,10 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
   it('TaskCompletionTextCensus_LiveTree_ReadsTheFloor', () => {
     const census = liveCensus();
     expect(census.files).toBeGreaterThanOrEqual(MIN_CONTENT_FILES);
-    expect(census.replies).toBeGreaterThanOrEqual(MIN_GUARD_REPLIES);
+    expect(census.repliesByModule.size).toBe(REPLY_MODULES.length);
+    for (const [file, count] of census.repliesByModule) {
+      expect(count, file).toBeGreaterThanOrEqual(MIN_REPLIES_PER_MODULE);
+    }
     expect(census.units.filter((unit) => unit.site.startsWith(`${CONTENT_ROOT}/`)).length).toBeGreaterThan(census.files);
   });
 
@@ -310,22 +298,15 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     }
   });
 
-  /**
-   * No playbook gives `exarchos_workflow update` the purpose of a task status write.
-   * No playbook lists the retired `task_complete`. Each delegate playbook lists `settle` and says that settle records a
-   * completion, in its `update` purpose.
-   */
-  it('TaskCompletionTextCensus_PlaybookUpdatePurposes_LeaveTheCompletionToTaskComplete', () => {
-    expect(playbookUpdateProblems()).toEqual([]);
-    const playbooks = [...workflowPlaybooks.values()].flat();
-    expect(playbooks.filter((playbook) => playbook.tools.some((tool) => tool.action === 'task_complete'))).toEqual([]);
-    const completing = playbooks.filter((playbook) => playbook.phase.endsWith('delegate'));
-    expect(completing.length).toBeGreaterThanOrEqual(2);
-    for (const playbook of completing) {
-      expect(playbook.tools.some((tool) => tool.action === 'settle'), playbook.phase).toBe(true);
-      const update = playbook.tools.find((tool) => tool.tool === 'exarchos_workflow' && tool.action === 'update');
-      expect(update?.purpose ?? '', playbook.phase).toContain('settle records it');
-    }
+  it('TaskCompletionTextCensus_LiveGuidance_RoutesCompletionThroughSettle', () => {
+    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'exarchos_orchestrate');
+    const settle = orchestrate?.actions.find((action) => action.name === 'settle');
+    expect(completionDescriptionProblems(settle?.description ?? '')).toEqual([]);
+    expect(retiredActionOf('exarchos_orchestrate', { action: 'task_complete' })?.successor).toBe('settle internal step');
+    expect(retiredActionOf('exarchos_workflow', { action: 'update' })?.code).toBe('ACTION_RETIRED');
+
+    const delegation = readFileSync(join(REPO_ROOT, CONTENT_ROOT, 'delivery/skills/delegate/SKILL.md'), 'utf8');
+    expect(delegation).toContain('{{EXARCHOS_CLI}} settle --input settle-request.json');
   });
 
   /** Each payload shape has one seeded violation and one clean twin. */
@@ -381,7 +362,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     expect(findingsIn(twin)).toEqual([]);
   });
 
-  /** A guard reply that names the state write is found at its field. A reply that names `task_complete` is clean. */
+  /** A reply that names the raw state write is found at its field. A reply that points to settle is clean. */
   it('TaskCompletionTextCensus_SeededGuardReply_IsFoundAtItsField', () => {
     const seeded = [
       'const reply = {',
@@ -397,7 +378,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
 
     const twin = seeded.replace(
       "tool: 'exarchos_workflow',\n    params: { action: 'update', updates: { tasks: open.map((t) => ({ id: t.id, status: 'complete' })) } },",
-      "tool: 'exarchos_orchestrate',\n    params: { action: 'task_complete', taskId: 't1' },",
+      "tool: 'exarchos_orchestrate',\n    params: { action: 'settle' },",
     );
     expect(twin).not.toBe(seeded);
     expect(findingsIn(guardReplyUnits('guard.ts', twin))).toEqual([]);
@@ -418,14 +399,14 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     expect(unexcused(findingsIn(markdownUnits(excusedSite, seeded)), excused)).toEqual([]);
   });
 
-  /** A description that lists task results and names no gated writer gives both problems. */
-  it('TaskCompletionTextCensus_SeededUpdateDescription_NamesBothProblems', () => {
+  /** A description that promises a raw task write and omits the ladder reports both problems. */
+  it('TaskCompletionTextCensus_SeededCompletionDescription_NamesBothProblems', () => {
     expect(
-      updateDescriptionProblems('Mutate non-phase workflow state fields (artifacts, planReview, task results, etc.).'),
+      completionDescriptionProblems('Mutate non-phase workflow state fields (artifacts, planReview, task results, etc.).'),
     ).toEqual([
-      'the update description lists a task field among the fields that it mutates',
-      'the update description does not name task_complete for task completion',
+      'the description prescribes a raw task write',
+      'the description does not put the ladder gates before task_complete',
     ]);
-    expect(updateDescriptionProblems('')).toContain('the workflow tool declares no update action with a description');
+    expect(completionDescriptionProblems('')).toContain('settle has no description');
   });
 });

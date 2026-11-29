@@ -2949,6 +2949,7 @@ describe('the closed retired-action table', () => {
       'exarchos_view.ps',
       'exarchos_view.wait',
       'exarchos_view.worktrees',
+      'exarchos_workflow.topology',
       'exarchos_sync.now',
     ]);
     expect(new Set(RETIRED_ACTIONS.filter((entry) => entry.action !== 'mutation-adequacy' && entry.action !== 'check_test_adequacy').map((entry) => entry.code))).toEqual(new Set(['PROVIDER_WRITE_RETIRED', 'PROVIDER_READ_RETIRED', 'ACTION_RETIRED']));
@@ -2957,7 +2958,7 @@ describe('the closed retired-action table', () => {
       'Exarchos retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
       'Exarchos retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
     ]);
-    expect(RETIRED_ACTIONS.filter((entry) => entry.topLevel !== undefined).map((entry) => [entry.action, entry.topLevel])).toEqual([['merge_orchestrate', 'merge-orchestrate'], ['ps', 'ps'], ['wait', 'wait']]);
+    expect(RETIRED_ACTIONS.filter((entry) => entry.topLevel !== undefined).map((entry) => [entry.action, entry.topLevel])).toEqual([['merge_orchestrate', 'merge-orchestrate'], ['ps', 'ps'], ['wait', 'wait'], ['topology', 'topology']]);
     expect(RETIRED_ACTIONS.filter((entry) => ['setup_worktree', 'prune_worktrees', 'acquire_worktree', 'release_worktree', 'reconcile_worktrees'].includes(entry.action)).map((entry) => entry.message)).toEqual(
       Array.from({ length: 5 }, () => 'Exarchos retires worktree provisioning. The harness creates task worktrees and removes them from disk with its own tools.'),
     );
@@ -2983,14 +2984,14 @@ describe('the closed retired-action table', () => {
    */
   it('RetiredActions_TwoVerbCutRows_CarryOneCodeAndOneMessagePerSuccessor', () => {
     const cut = RETIRED_ACTIONS.filter((entry) => entry.code === ACTION_RETIRED);
-    expect(cut).toHaveLength(96);
+    expect(cut).toHaveLength(97);
     const bySuccessor = (successor: string) => cut.filter((entry) => entry.successor === successor);
     expect(bySuccessor('settle internal step').map((entry) => entry.action).sort()).toEqual(INTERNAL_STEPS.map((step) => step.name).sort());
     expect(bySuccessor('prepare plan check').map((entry) => entry.action)).toEqual(['check_task_decomposition', 'check_plan_coverage', 'spec_coverage_check', 'check_provenance_chain', 'generate_traceability', 'check_exploration_depth']);
     expect(bySuccessor('skill text')).toHaveLength(28);
     expect(bySuccessor('exarchos prepare').map((entry) => entry.action)).toEqual(['prepare_delegation', 'prepare_review', 'extract_task', 'task_claim', 'runbook', 'discover_bridge', 'request_synthesize', 'cutover_readiness', 'cutover_decide', 'init', 'update']);
     expect(bySuccessor('exarchos settle').map((entry) => entry.action)).toEqual(['execute_intent', 'task_fail', 'extract_fix_tasks', 'prepare_synthesis', 'finalize_oneshot', 'transition', 'append', 'batch_append']);
-    expect(bySuccessor('exarchos describe').map((entry) => entry.action)).toEqual(['reconcile_state', 'get', 'rehydrate', 'reconcile', 'delegation_readiness', 'delegation_timeline', 'invariants_effective', 'shepherd_status', 'stack_status', 'synthesis_readiness', 'tasks', 'workflow_status']);
+    expect(bySuccessor('exarchos describe').map((entry) => entry.action)).toEqual(['reconcile_state', 'get', 'rehydrate', 'reconcile', 'delegation_readiness', 'delegation_timeline', 'invariants_effective', 'shepherd_status', 'stack_status', 'synthesis_readiness', 'tasks', 'workflow_status', 'topology']);
     expect(bySuccessor('exarchos export').map((entry) => `${entry.tool}.${entry.action}`)).toEqual(['exarchos_event.query', 'exarchos_view.code_quality', 'exarchos_view.convergence', 'exarchos_view.eval_results', 'exarchos_view.gate_reliability', 'exarchos_view.provenance', 'exarchos_view.quality_attribution', 'exarchos_view.quality_correlation', 'exarchos_view.quality_hints', 'exarchos_view.session_provenance', 'exarchos_view.team_performance', 'exarchos_view.telemetry', 'exarchos_view.pipeline', 'exarchos_view.ps', 'exarchos_view.wait', 'exarchos_view.worktrees']);
     expect(bySuccessor('harness').map((entry) => `${entry.tool}.${entry.action}`)).toEqual(['exarchos_orchestrate.agent_spec', 'exarchos_orchestrate.stack_place', 'exarchos_orchestrate.prune_stale_workflows', 'exarchos_workflow.cancel', 'exarchos_workflow.cleanup', 'exarchos_workflow.checkpoint', 'exarchos_sync.now']);
     for (const successor of ['settle internal step', 'prepare plan check', 'skill text', 'exarchos prepare', 'exarchos settle', 'exarchos describe', 'exarchos export', 'harness']) {

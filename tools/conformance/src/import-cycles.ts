@@ -431,10 +431,7 @@ export function runForbiddenEdgeCensus(
 export const FORBIDDEN_RUNTIME_EDGES: readonly ForbiddenEdgeRule[] = Object.freeze([
   {
     from: 'src/projections/views/workflow-state-projection.ts',
-    to: 'src/workflow/state-store.ts',
-    reason:
-      'The store value-imports the projection (folds events through its apply), so a ' +
-      'projection→store runtime edge re-forms the mutual cycle; import the shared helpers ' +
-      'from workflow/state-mutation.ts instead (DR-4).',
+    to: 'src/projections/guard-input/fold.ts',
+    reason: 'The event fold imports the workflow-state projection. A projection-to-fold import would make a cycle.',
   },
 ]);

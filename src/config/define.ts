@@ -13,7 +13,6 @@ export interface ViewDefinition {
 }
 
 export interface ExarchosConfig {
-  readonly workflows?: Record<string, WorkflowDefinition>;
   readonly events?: Record<string, EventDefinition>;
   readonly views?: Record<string, ViewDefinition>;
 }
@@ -45,7 +44,7 @@ export interface GuardDefinition {
  * Use in `exarchos.config.ts`:
  *
  * ```ts
- * export default defineConfig({ workflows: { ... } });
+ * export default defineConfig({ events: { ... } });
  * ```
  */
 export function defineConfig(config: ExarchosConfig): ExarchosConfig {

@@ -306,7 +306,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
    */
   allowance(
     'runtime',
-    ['events', 'storage', 'utils', 'verbs', 'workflow', ROOT_LAYER],
+    ['events', 'utils', 'verbs', 'workflow', ROOT_LAYER],
     'L9 cooperative agents — reads worktrees and reconciles historical launches through the verb surface, the workflow primitives and the event store.',
   ),
   allowance(
@@ -362,7 +362,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   ),
   allowance(
     'config',
-    [ROOT_LAYER, 'events', 'utils', 'verbs', 'workflow'],
+    [ROOT_LAYER, 'utils', 'verbs', 'workflow'],
     'Config resolution reaches the verb surface — the narrowest row that is arguably inverted, and now visible. ' +
       'Data-only startup removed the view and tool registrars, so config no longer reaches the projections or ' +
       'the action-contract declaration.',
@@ -442,7 +442,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
     'adapters/cli',
     [
       ROOT_LAYER, 'adapters/mcp', 'cli', 'contract', 'dispatch',
-      'events', 'lifecycle', 'ndjson', 'utils', 'workflow',
+      'events', 'lifecycle', 'ndjson', 'utils',
     ],
     'The CLI presentation client. The one nested-sibling edge the tree actually carries — ' +
       '`adapters/cli/cli.ts -> adapters/mcp/mcp.ts` — lives here, so the census can reject the ' +

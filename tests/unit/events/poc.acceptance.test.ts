@@ -27,8 +27,6 @@ const EXPECTED_CONSUMERS = [
   'src/storage/sqlite/schema.ts',
   'src/storage/sqlite/statements.ts',
   'src/storage/sqlite/wire-types.ts',
-  /** The admission chokepoint appends its decision and the lifecycle event in one transaction. */
-  'src/workflow/admission/transition-command.ts',
 ] as const;
 
 /** Resolve the `src` directory of the repository from the URL of this file. */

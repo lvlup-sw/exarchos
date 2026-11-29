@@ -59,9 +59,7 @@ export const EVENT_LIFECYCLES: readonly ['active', 'planned', 'retired'] = [
 export type EventLifecycle = (typeof EVENT_LIFECYCLES)[number];
 
 /**
- * The sources that an event can register with: `EventEmissionSource` minus the lifecycle values.
- * `_EventRegistration_EmissionAxis_IsTheRegistrableSet` pins it to the set that
- * `registerEventType` accepts, so a new `EventEmissionSource` member cannot widen it silently.
+ * The sources of emitted events. The proof below pins them to auto, model and hook.
  */
 export type EmissionSource = Exclude<EventEmissionSource, EventLifecycle>;
 
@@ -306,7 +304,7 @@ export const EMISSION_SOURCE_BY_TIER: Readonly<Record<EventTier, EmissionSource>
     judgment: 'model',
     /**
      * A model-walked runbook step of a workflow phase composes these events.
-     * `PHASE_EVENT_CONTRACTS` in `workflow/topology/phase-events.ts` maps each event to the phase
+     * `PHASE_EVENT_CONTRACTS` in `workflow/definitions/phase-events.ts` maps each event to the phase
      * that owns it.
      */
     'workflow-local': 'model',
@@ -523,8 +521,7 @@ export type _EventRegistration_DeclaredTiers_MatchTheVariantArms = Expect<
 >;
 
 /**
- * The derived emission axis is exactly the set that `registerEventType` accepts. A new
- * `EventEmissionSource` member cannot widen {@link EmissionSource} unnoticed.
+ * The derived emission axis has exactly the three declared sources.
  * @proof
  */
 export type _EventRegistration_EmissionAxis_IsTheRegistrableSet = Expect<

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { requestDigest } from '../../src/contract/request-context.js';
 import * as eventFactory from '../../src/events/event-factory.js';
 import * as designReader from '../../src/workflow/design-record/read.js';
-import { readStateFile } from '../../src/workflow/state-store.js';
+import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { bootstrapFixture, BASE, planText, receipt, REF, STREAM } from '../helpers/capsule/bootstrap-store.js';
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 
@@ -41,8 +41,8 @@ describe('bootstrap receipt identity', () => {
     expect(first.tailSequence).toBe(rows.length);
     const group = rows.find(({ type }) => type === 'workflow.compound-entry');
     expect(group?.data).toMatchObject({ featureId: STREAM, compoundStateId: 'implementation' });
-    expect(await readStateFile(s.stateFile)).toMatchObject({
-      featureId: STREAM, workflowType: 'feature', phase: 'delegate', _eventSequence: rows.length,
+    expect(foldWorkflowState(await s.events.query(STREAM))).toMatchObject({
+      featureId: STREAM, workflowType: 'feature', phase: 'delegate',
       artifacts: { plan: REF, design: REF }, planReview: { approved: true },
       tasks: [{ id: 'task-0', status: 'pending' }], synthesis: { integrationBranch: BASE },
     });
@@ -61,7 +61,7 @@ describe('bootstrap receipt identity', () => {
     expect(rows.filter(({ type }) => type === 'phase.exited').map(({ data }) => data?.phase)).toEqual([
       'explore', 'brief', 'overhaul-plan', 'overhaul-plan-review',
     ]);
-    expect(await readStateFile(s.stateFile)).toMatchObject({ workflowType: 'refactor', track: 'overhaul',
+    expect(foldWorkflowState(await s.events.query(STREAM))).toMatchObject({ workflowType: 'refactor', track: 'overhaul',
       explore: { scopeAssessment: refactor.scopeAssessment } });
     expect(receipt(await s.call(intent))).toEqual(first);
   });
@@ -165,7 +165,7 @@ describe('bootstrap receipt identity', () => {
     expect(start).toHaveBeenCalledWith(STREAM, 1, expect.objectContaining({ type: 'workflow.started', schemaVersion: '1.1' }));
     expect(await s.events.query(STREAM)).toEqual([]);
     expect(put).not.toHaveBeenCalled();
-    await expect(readStateFile(s.stateFile)).rejects.toMatchObject({ code: 'STATE_NOT_FOUND' });
+    expect(s.backend.hasState(STREAM)).toBe(false);
   });
 
   it('Bootstrap_UserEntryAndDefinitionLoss_ReplayWithoutRegistration', async () => {
@@ -176,7 +176,7 @@ describe('bootstrap receipt identity', () => {
     const intent = s.intent(undefined, { workflowType: 'release-check' });
     const first = receipt(await s.call(intent));
     expect((await s.events.query(STREAM))[0]?.data?.initialPhase).toBe('scope');
-    expect(await readStateFile(s.stateFile)).toMatchObject({ workflowType: 'release-check', phase: 'build' });
+    expect(foldWorkflowState(await s.events.query(STREAM))).toMatchObject({ workflowType: 'release-check', phase: 'build' });
     await unlink(path.join(s.checkout, ref));
     s.observe.mockClear();
     expect(receipt(await s.call(intent))).toEqual(first);

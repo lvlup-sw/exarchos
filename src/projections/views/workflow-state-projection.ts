@@ -1,11 +1,4 @@
-/**
- * The `workflow-state` view: a fold of the event log into the workflow state.
- *
- * The state-mutation helpers come from the leaf module `workflow/state-mutation.ts`, not
- * from `state-store.ts`. `state-store.ts` imports this projection for
- * `reconcileFromEvents`, so the leaf import keeps that edge one-way and prevents a
- * runtime import cycle.
- */
+/** Folds stored event rows into workflow state. */
 
 import { recordedInitialPhaseOf } from '../../events/event-validation.js';
 
@@ -17,7 +10,7 @@ import type {
   EventType,
 } from '../../events/schemas.js';
 import { isBuiltInEventType } from '../../events/schemas.js';
-import { getInitialPhase, isBuiltInWorkflowType } from '../../workflow/state-machine.js';
+import { builtInDefinition, isBuiltInDefinitionType } from '../../workflow/definitions/built-in.js';
 import {
   selectEvidence,
   type EvidenceContradiction,
@@ -366,7 +359,7 @@ function foldSettledStages(view: WorkflowStateView, data: unknown): WorkflowStat
 
 /**
  * The projection of the `workflow-state` view. For a built-in workflow type,
- * `workflow.started` takes the initial phase from `getInitialPhase`. A custom type keeps
+ * A recorded starting phase takes precedence over the authored entry step.
  * the seed phase, because `getInitialPhase` throws for an unknown type.
  */
 export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
@@ -430,8 +423,8 @@ export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
         if (!data) return view;
 
         const workflowType = data.workflowType ?? view.workflowType;
-        const phase = recordedPhase ?? (isBuiltInWorkflowType(workflowType)
-          ? getInitialPhase(workflowType)
+        const phase = recordedPhase ?? (isBuiltInDefinitionType(workflowType)
+          ? builtInDefinition(workflowType).entryStepId ?? view.phase
           : view.phase);
 
         const nextOneshot =

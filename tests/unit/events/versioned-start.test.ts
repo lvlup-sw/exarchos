@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { fc } from '@fast-check/vitest';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -15,9 +15,9 @@ import { migrateEvents } from '../../../src/events/event-migration.js';
 import { buildValidatedEvent } from '../../../src/events/event-factory.js';
 import { workflowStateProjection } from '../../../src/projections/views/workflow-state-projection.js';
 import { EventStore } from '../../../src/events/store.js';
-import { unextendWorkflowTypeEnum, InitInputSchema } from '../../../src/workflow/schemas.js';
-import { unregisterWorkflowType } from '../../../src/workflow/state-machine.js';
-import { initStateFile, reconcileFromEvents } from '../../../src/workflow/state-store.js';
+import { InitInputSchema } from '../../../src/workflow/schemas.js';
+import { resolveWorkflowState } from '../../../src/verbs/resolve-state.js';
+import { seedLegacyStateFile } from '../../helpers/seed-workflow.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 const startData = { featureId: 'cold-user', workflowType: 'historical-user' };
@@ -32,7 +32,7 @@ function foldedPhase(event: ReturnType<typeof row>) {
 let dir: string;
 let store: EventStore;
 beforeEach(async () => { dir = await mkdtemp(path.join(tmpdir(), 'versioned-start-')); store = new EventStore(dir); });
-afterEach(async () => { unextendWorkflowTypeEnum('constructor'); unregisterWorkflowType('constructor'); await rmrfAsync(dir); });
+afterEach(async () => { store.close(); await rmrfAsync(dir); });
 
 describe('versioned start contract', () => {
   it('Decode_ColdUserType_AndLegacyConstructor_AcceptsWithoutRegistration', async () => {
@@ -86,25 +86,21 @@ describe('versioned start contract', () => {
     expect(() => validateEventRowData(row('1.0',startData),registry)).toThrow();
   });
 
-  it('ColdRecovery_RecordedEntry_AndCheckpointAgree', async () => {
+  it('ColdReplay_RecordedEntry_SurvivesStoreRead', async () => {
     const event = buildValidatedEvent('cold-user',1,row('1.1',{...startData,initialPhase:'entry'}));
     await store.appendValidated('cold-user',event);
-    expect((await reconcileFromEvents(dir,'cold-user',store)).reconciled).toBe(true);
-    const state = JSON.parse(await readFile(path.join(dir,'cold-user.state.json'),'utf8'));
-    expect(state.phase).toBe('entry');
-    expect(state._checkpoint.phase).toBe('entry');
+    await expect(resolveWorkflowState({ featureId: 'cold-user', eventStore: store })).resolves.toMatchObject({ state: { phase: 'entry' } });
   });
 
-  it.each([undefined, {}, {...startData}, {...startData,initialPhase:''}, {...startData,initialPhase:null}])('ColdRecovery_MalformedEpochRefusesBeforeMissingDataReturn %j', async (data) => {
+  it.each([undefined, {}, {...startData}, {...startData,initialPhase:''}, {...startData,initialPhase:null}])('ColdReplay_MalformedEpochRefusesBeforeMissingDataReturn %j', async (data) => {
     await store.appendValidated('cold-user',row('1.1',data));
-    await expect(reconcileFromEvents(dir,'cold-user',store)).rejects.toThrow();
+    await expect(resolveWorkflowState({ featureId: 'cold-user', eventStore: store })).resolves.toMatchObject({ error: { error: { code: 'EVENT_STORE_ERROR' } } });
   });
 
-  it.each([undefined,'1.0','1.2'])('Recovery_LegacyExtraUsesOriginalBuiltinEntry %s', async (version) => {
+  it.each([undefined,'1.0','1.2'])('Replay_LegacyExtraUsesOriginalBuiltinEntry %s', async (version) => {
     const event = row(version,{...startData,workflowType:'debug',initialPhase:{ignored:true}});
     await store.appendValidated('cold-user',event);
-    expect((await reconcileFromEvents(dir,'cold-user',store)).reconciled).toBe(true);
-    expect(JSON.parse(await readFile(path.join(dir,'cold-user.state.json'),'utf8')).phase).toBe('triage');
+    await expect(resolveWorkflowState({ featureId: 'cold-user', eventStore: store })).resolves.toMatchObject({ state: { phase: 'triage' } });
   });
 
   it('Migration_OldStartsNeverUpcast_AndLegacyMissingDataKeepsFallback', () => {
@@ -114,10 +110,11 @@ describe('versioned start contract', () => {
     expect(foldedPhase(missing)).toBe('plan');
   });
 
-  it('ExplicitEntry_RefusesConflictingDocumentOrCheckpoint', async () => {
-    await expect(initStateFile(dir,'conflict-one','historical-user',{phase:'other'},'entry')).rejects.toThrow('must match');
-    await expect(initStateFile(dir,'conflict-two','historical-user',{_checkpoint:{phase:'other'}},'entry')).rejects.toThrow('must match');
-    const built = await initStateFile(dir,'explicit-user','historical-user',undefined,'entry');
-    expect(built.state._checkpoint.phase).toBe(built.state.phase);
+  it('ExplicitEntry_IgnoresAConflictingLegacyDocument', async () => {
+    const { stateFile } = await seedLegacyStateFile(dir, 'cold-user', 'historical-user', { phase: 'other' });
+    const event = buildValidatedEvent('cold-user', 1, row('1.1', { ...startData, initialPhase: 'entry' }));
+    await store.appendValidated('cold-user', event);
+    await expect(resolveWorkflowState({ stateFile, featureId: 'cold-user', eventStore: store })).resolves.toMatchObject({ state: { phase: 'entry' } });
+    await expect(resolveWorkflowState({ stateFile })).resolves.toMatchObject({ state: { phase: 'other' } });
   });
 });

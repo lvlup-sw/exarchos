@@ -36,7 +36,7 @@ import {
 } from '../../../../src/verbs/prepare/compile-capsule.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../../../src/verbs/prepare/economy.js';
 import { handlePrepare } from '../../../../src/verbs/prepare/handler.js';
-import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/lower-definition.js';
+import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { partitionDelegationBatch } from '../../../../src/verbs/prepare/partition-tasks.js';
 import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';

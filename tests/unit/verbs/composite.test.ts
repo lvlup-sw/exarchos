@@ -34,11 +34,11 @@ function successResult(data: unknown): ToolResult {
 
 /**
  * Asserts that the composite wraps a success in the envelope.
- * The result keeps the handler `data` and carries `_meta`, `_perf.ms` and an empty `next_actions` array.
+ * The result keeps the handler `data` and carries `_meta`, `_perf.ms` and the elapsed time.
  * `wrap()` builds a new object, so a reference-equality check does not apply.
  */
 function expectEnvelopedSuccess(result: ToolResult, expected: ToolResult): void {
-  expect(result.success).toBe(true);
+  expect(result.success, JSON.stringify(result)).toBe(true);
   expect(result.data).toEqual(expected.data);
   const env = result as unknown as Record<string, unknown>;
   expect(env).not.toHaveProperty('next_actions');

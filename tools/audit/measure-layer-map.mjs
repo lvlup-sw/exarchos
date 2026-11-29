@@ -47,7 +47,7 @@ const MAP = {
   testgen:       M("testgen", "Standalone test generation with an independent dispatch path and no workflow or store imports."),
   utils:         X("(unresolved — task 020)", "atomic-write, paths, process, task-id: genuinely cross-cutting with consumers in five layers. Splitting it is a task 020 decision, not a naming one; recorded unresolved rather than forced."),
   verbs:         M("verbs", "The action bodies behind the composite tools belong to L6."),
-  workflow:      M("workflow", "State machines, phase contracts, guards, checkpoint — L4 itself. Task 013 folded topology/ in: the phase-contract loader and staleness signal are workflow-primitive data, not a layer of their own."),
+  workflow:      M("workflow", "Authored workflow definitions, admission conditions, and phase effects for the ledger."),
 };
 
 const dirs = readdirSync(SRC).filter((d) => statSync(path.join(SRC, d)).isDirectory()).sort();

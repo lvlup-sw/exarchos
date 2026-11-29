@@ -66,7 +66,7 @@ import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
-import { initStateFile } from '../../../../src/workflow/state-store.js';
+import { seedLegacyStateFile } from '../../../helpers/seed-workflow.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { inScopeObserver } from '../../../helpers/scoped-capsule.js';
 
@@ -1480,7 +1480,7 @@ describe('prepare — the continuation after a design revision', () => {
     await seedDelegatingFeature(CONTINUATION_PLAN);
     const first = receiptOf(await prepare({ featureId: STREAM }));
     await revise(first, 'batch-revising', ['task-named']);
-    const { stateFile } = await initStateFile(stateDir, STREAM, 'feature', {
+    const { stateFile } = await seedLegacyStateFile(stateDir, STREAM, 'feature', {
       phase: 'delegate',
       tasks: CONTINUATION_PLAN.map((task) => ({ id: task.id, title: `title of ${task.id}`, status: task.status })),
     });

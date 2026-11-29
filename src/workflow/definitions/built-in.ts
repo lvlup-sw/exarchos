@@ -347,6 +347,11 @@ export function builtInDefinition(type: BuiltInWorkflowType): BuiltInDefinition 
   return definition;
 }
 
+/** Returns the step IDs declared by the built-in workflow definitions. */
+export function builtInWorkflowStepIds(): ReadonlySet<string> {
+  return new Set(BUILT_IN_WORKFLOW_TYPES.flatMap((type) => builtInDefinition(type).steps.map((step) => step.stepId)));
+}
+
 /** Returns a deep copy of a definition without its `exarchos` key: the kernel part only. */
 export function kernelOf(definition: ExarchosDefinition): WorkflowDefinitionV1 {
   const { exarchos: _extension, ...kernel } = definition;

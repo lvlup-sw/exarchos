@@ -266,7 +266,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
           /** `EVENT_EMISSION_REGISTRY` derives from the tier, so the oracle reads the tier facts where they are declared. */
           'src/events/event-annotations.ts',
           'src/registry/actions',
-          'src/workflow/topology/phase-events.ts',
+          'src/workflow/definitions/phase-events.ts',
           'content',
         ]),
       }),
@@ -284,7 +284,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
           /** `EVENT_EMISSION_REGISTRY` derives from the tier, so the oracle reads the tier facts where they are declared. */
           'src/events/event-annotations.ts',
           'src/registry/actions',
-          'src/workflow/topology/phase-events.ts',
+          'src/workflow/definitions/phase-events.ts',
           'content',
         ]),
       }),
@@ -307,9 +307,9 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
         module: 'tools/audit/core/authority-live-proof.ts',
         entrypoint: 'measurePhaseEvents',
         subjects: Object.freeze([
-          'src/workflow/topology/phase-events.ts',
+          'src/workflow/definitions/phase-events.ts',
           'src/verbs/gates/check-event-emissions.ts',
-          'src/workflow/playbooks.ts',
+          'src/workflow/definitions/built-in.ts',
         ]),
       }),
       why: 'the contract is read from its own declaration — every row carrying a `type` and a `when` — so the single authority is measured off the tree, not asserted.',
@@ -322,9 +322,9 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
         module: 'tools/audit/core/authority-live-proof.ts',
         entrypoint: 'measurePhaseEvents',
         subjects: Object.freeze([
-          'src/workflow/topology/phase-events.ts',
+          'src/workflow/definitions/phase-events.ts',
           'src/verbs/gates/check-event-emissions.ts',
-          'src/workflow/playbooks.ts',
+          'src/workflow/definitions/built-in.ts',
           'content/delivery/skills/delegate',
           'content/delivery/skills/git-worktrees',
           'content/review',

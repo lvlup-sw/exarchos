@@ -6,7 +6,7 @@
  * with the capsule digest. The harness runs the batch with no governance calls, and `settle` judges
  * the results against this capsule.
  *
- * A bootstrap atomically starts a workflow and compiles its first batch before document synchronization.
+ * A bootstrap atomically starts a workflow and records its first compiled batch.
  * The caller names the repository with an absolute `repoRoot`, and the capsule pins it with the commit of the base.
  * The config, the catalogs, the design record and each user workflow definition come from the checkout of that repository.
  *
@@ -57,7 +57,7 @@ import { resolveWorkflowState } from '../resolve-state.js';
 import { deviationIdOf } from '../settle/handler.js';
 import { decodeSettlementBundle, type SettlementBundleV1 } from '../settle/settlement-bundle.js';
 import type { CatalogInvariant } from './bind-authority.js';
-import { bootstrapCollision, bootstrapRequestOf, bootstrapSyncFailure, buildBootstrapPlan, replayBootstrap, type BootstrapRequest } from './bootstrap.js';
+import { bootstrapRequestOf, bootstrapSyncFailure, buildBootstrapPlan, replayBootstrap, type BootstrapRequest } from './bootstrap.js';
 import {
   compileDelegationCapsule,
   ladderCells,
@@ -713,14 +713,6 @@ function catalogOf(deps: PrepareDeps, input: CheckoutCatalogInput): CatalogOutco
 }
 
 /**
- * The custom types of the `workflows:` key of the server config. The registry refuses each of them before it reads a file or runs git.
- * This in-memory read is the one read of server state in prepare. It can only refuse, and no input of the claim key comes from it.
- */
-function configWorkflowTypesOf(ctx: DispatchContext): readonly string[] {
-  return Object.keys(ctx.config?.workflows ?? {});
-}
-
-/**
  * The refusal for a phase that is not a task-batch step of the definition. The message names the phase and the finding.
  * It names the compilable steps, or it says that the definition has none. A single-agent step also names the primitive path.
  */
@@ -757,7 +749,7 @@ function stepRefusal(
  */
 export async function handlePrepare(
   raw: Record<string, unknown>,
-  stateDir: string,
+  _stateDir: string,
   ctx: DispatchContext,
   deps: PrepareDeps = {},
 ): Promise<ToolResult> {
@@ -777,12 +769,11 @@ export async function handlePrepare(
 
   const bootstrap = bootstrapRequestOf(streamId, repoRoot, intent);
   const rows = await ctx.eventStore.query(streamId);
-  if (rows.length > 0) return replayBootstrap(ctx, stateDir, bootstrap, rows);
+  if (rows.length > 0) return replayBootstrap(ctx, bootstrap, rows);
 
   let result: ToolResult;
   try {
-    result = await bootstrapCollision(stateDir, streamId)
-      ?? await prepareFromSnapshot(undefined, streamId, repoRoot, rows, ctx, deps, bootstrap);
+    result = await prepareFromSnapshot(undefined, streamId, repoRoot, rows, ctx, deps, bootstrap);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     result = refused({ code: 'INTERNAL_ERROR', message: `Cannot commit bootstrap. ${message}` });
@@ -792,7 +783,7 @@ export async function handlePrepare(
     try {
       const current = await ctx.eventStore.query(streamId);
       return await replayBootstrap(
-        ctx, stateDir, bootstrap, current, bootstrapSyncFailure(receipt, 'The accepted marker is unavailable.'), receipt,
+        ctx, bootstrap, current, bootstrapSyncFailure(receipt, 'The accepted marker is unavailable.'), receipt,
       );
     } catch (error) {
       return bootstrapSyncFailure(receipt, error);
@@ -801,7 +792,7 @@ export async function handlePrepare(
   const current = await ctx.eventStore.query(streamId).catch(() => rows);
   if (current.length === 0) return result;
   const original = result.error?.code === 'CONCURRENCY_CONFLICT' ? undefined : result;
-  return replayBootstrap(ctx, stateDir, bootstrap, current, original);
+  return replayBootstrap(ctx, bootstrap, current, original);
 }
 
 /**
@@ -874,7 +865,6 @@ async function prepareFromSnapshot(
     streamId,
     workflowType: recordedType,
     locateCheckout: () => locateCheckout(repoRoot, git),
-    configWorkflowTypes: configWorkflowTypesOf(ctx),
   });
   if (!resolution.ok) return refused(resolution.refusal);
   const { registered, located } = resolution;

@@ -24,7 +24,6 @@ import { EventStore } from '../../src/events/store.js';
 import { createServer } from '../../src/index.js';
 import { resetInstallFreshnessGateForTest } from '../../src/install/freshness-gate.js';
 import { __resetMachineryConsumedCache } from '../../src/dispatch/core/interceptors/session-machinery.js';
-import { configureStateStoreBackend } from '../../src/workflow/state-store.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrf } from '../../tools/test-helpers/temp-dir.js';
 
@@ -184,7 +183,6 @@ describe('reviewer MCP session cannot use the operator grant', () => {
   afterEach(async () => {
     resetInstallFreshnessGateForTest();
     __resetMachineryConsumedCache();
-    configureStateStoreBackend(undefined);
     for (const dir of dirs.splice(0)) {
       rmrf(dir);
     }

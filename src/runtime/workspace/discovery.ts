@@ -22,7 +22,6 @@ import { fileURLToPath } from 'node:url';
 
 import type { CapabilityResolver } from '../../workflow/capabilities/resolver.js';
 import type { EventStore } from '../../events/store.js';
-import type { StorageBackend } from '../../storage/backend.js';
 
 /**
  * Minimal `roots/list` surface for {@link resolveWorkspace}. It reads only `uri`,
@@ -65,12 +64,6 @@ export interface ResolveWorkspaceOpts {
   readonly cwd: string;
   /** Event store used to emit `workspace.resolved` on single-match. */
   readonly eventStore: EventStore;
-  /**
-   * Storage backend with the projected `workflow_state` table. When the probed
-   * workspace is the one this backend serves, `deriveFeatureId` reads `listStates()`,
-   * not `.state.json` files. A caller that omits it gets the file scan.
-   */
-  readonly storage?: StorageBackend | undefined;
 }
 
 /** Event-store SQLite filenames that signal a tracked workspace. */
@@ -113,27 +106,33 @@ function uriToPath(uri: string): string | undefined {
   }
 }
 
+/** Compares the state directories, including a workspace root reached through a symlink. */
+async function isSameStateDirectory(workspaceDir: string, ledgerDir: string): Promise<boolean> {
+  if (path.resolve(workspaceDir) === path.resolve(ledgerDir)) return true;
+  try {
+    const [workspacePath, ledgerPath] = await Promise.all([fs.realpath(workspaceDir), fs.realpath(ledgerDir)]);
+    return workspacePath === ledgerPath;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Find a `featureId` in a workspace directory. Pick the lexically first tracked
- * workflow, so the result is deterministic. Return `undefined` when there is no tracked workflow.
- *
- * If `storage` is given and the workspace is the one that the event store serves,
- * read the `workflow_state` projection with `listStates()`.
- * Other roots fall back to the `.state.json` file scan, because the backend has no data for them.
+ * Select the first workflow by stream ID from the local ledger. Tool task and telemetry
+ * streams have no start row. For a root outside this ledger, retain the old file-name lookup.
  */
 async function deriveFeatureId(
   workspace: string,
   eventStore: EventStore,
-  storage?: StorageBackend,
 ): Promise<string | undefined> {
   const wfDir = path.join(workspace, 'docs', 'workflow-state');
 
-  if (storage && path.resolve(wfDir) === path.resolve(eventStore.dir)) {
-    const featureIds = storage
-      .listStates()
-      .map((s) => s.featureId)
-      .sort();
-    return featureIds.length > 0 ? featureIds[0] : undefined;
+  if (await isSameStateDirectory(wfDir, eventStore.dir)) {
+    for (const streamId of eventStore.listStreams().sort()) {
+      const [start] = await eventStore.query(streamId, { type: 'workflow.started', limit: 1 });
+      if (start?.data?.featureId === streamId) return streamId;
+    }
+    return undefined;
   }
 
   let entries: string[];
@@ -220,7 +219,7 @@ async function emitResolved(
 export async function resolveWorkspace(
   opts: ResolveWorkspaceOpts,
 ): Promise<WorkspaceResolution | undefined> {
-  const { resolver, rootsClient, cwd, eventStore, storage } = opts;
+  const { resolver, rootsClient, cwd, eventStore } = opts;
 
   if (opts.featureId !== undefined && opts.featureId.length > 0) {
     return undefined;
@@ -234,7 +233,7 @@ export async function resolveWorkspace(
       const rootPath = uriToPath(root.uri);
       if (rootPath === undefined) continue;
       if (!isExarchosWorkspace(rootPath)) continue;
-      const featureId = await deriveFeatureId(rootPath, eventStore, storage);
+      const featureId = await deriveFeatureId(rootPath, eventStore);
       if (featureId === undefined) continue;
       matches.push({ featureId, path: rootPath });
     }
@@ -265,7 +264,7 @@ export async function resolveWorkspace(
 
   const cwdHit = cwdWalk(cwd);
   if (cwdHit === undefined) return undefined;
-  const featureId = await deriveFeatureId(cwdHit, eventStore, storage);
+  const featureId = await deriveFeatureId(cwdHit, eventStore);
   if (featureId === undefined) return undefined;
 
   await emitResolved(eventStore, {

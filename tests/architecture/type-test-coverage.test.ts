@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
+import { listTrackedFiles } from '../../tools/test-helpers/tracked-population.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../../');
@@ -19,8 +20,12 @@ const REPO_ROOT = resolve(__dirname, '../../');
 /** The directories that hold type tests today. A new home for type tests must join this list. */
 const TYPE_TEST_ROOTS = ['src', 'tests', 'tools'] as const;
 
-/** The number of type tests that exist today. A smaller count means the file walk broke. */
-const MIN_TYPE_TESTS = 5;
+/** The surviving type tests that must remain tracked and compiled. */
+const REQUIRED_TYPE_TESTS = [
+  'tests/core/types/boundary-lint-result.type-test.ts',
+  'tests/unit/contract/bindings/binding-table.type-test.ts',
+  'tests/unit/contract/error-families.type-test.ts',
+] as const;
 
 /** Three `tsc` programs read the tree: the root, the conformance tool and the tests. */
 const MIN_PROGRAMS = 3;
@@ -88,7 +93,13 @@ describe('type-test coverage', () => {
       );
 
       const typeTests = TYPE_TEST_ROOTS.flatMap((root) => findTypeTests(join(REPO_ROOT, root)));
-      expect(typeTests.length, 'the walk found too few type tests').toBeGreaterThanOrEqual(MIN_TYPE_TESTS);
+      const tracked = await listTrackedFiles(REPO_ROOT, {
+        extensions: ['.type-test.ts'],
+        exclude: (file) => !TYPE_TEST_ROOTS.some((root) => file.startsWith(`${root}/`)),
+      });
+      expect(tracked).toEqual(expect.arrayContaining([...REQUIRED_TYPE_TESTS]));
+      const trackedAbsolute = new Set(tracked.map((file) => resolve(REPO_ROOT, file)));
+      expect(typeTests.filter((file) => trackedAbsolute.has(file)).sort()).toEqual([...trackedAbsolute].sort());
 
       const listed = new Set((await Promise.all(programs.map(listProgramFiles))).flat());
       expect(unlistedTypeTests(typeTests, listed)).toEqual([]);

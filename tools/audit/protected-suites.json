@@ -13,9 +13,9 @@
     "events/parity"
   ],
   "explicit": [
-    "workflow/state-machine.property.test.ts",
     "projections/views/materializer.property.test.ts",
     "parity-harness.ts",
+    "parity.test.ts",
     "parity/readonly-cap-parity.test.ts"
   ],
   "files": [
@@ -33,6 +33,7 @@
     "tests/unit/install/build-skills.acceptance.test.ts",
     "tests/unit/install/install-skills.characterization.test.ts",
     "tests/unit/parity-harness.ts",
+    "tests/unit/parity.test.ts",
     "tests/unit/projections/views/materializer.property.test.ts",
     "tests/unit/verbs/doctor.parity.test.ts",
     "tests/unit/verbs/doctor/doctor-roster.characterization.test.ts",
@@ -43,9 +44,6 @@
     "tests/unit/verbs/review/review-verdict.parity.test.ts",
     "tests/unit/workflow/capabilities/resolver.acceptance.test.ts",
     "tests/unit/workflow/feedback.parity.test.ts",
-    "tests/unit/workflow/playbooks.property.test.ts",
-    "tests/unit/workflow/state-machine.property.test.ts",
-    "tests/unit/workflow/topology/phase-contract.acceptance.test.ts",
     "tools/conformance/src/parity/readonly-cap-parity.test.ts"
   ]
 }

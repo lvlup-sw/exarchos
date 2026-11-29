@@ -45,13 +45,6 @@
       "why": "Not an enabler. It is a PREDICATE over an install manifest — `installManifest` + `VouchesForDir`, returning a boolean — and matches `^install[A-Z]` by prefix coincidence alone. Nothing is gated on calling it, so there is no dark path behind it. Encoding 'is a predicate' into the name rule is harder than recording the one case, and a rule that tried would start producing false negatives.",
       "owner": "@rsalus",
       "expiry": "2027-02-23"
-    },
-    {
-      "symbol": "registerCustomWorkflows",
-      "file": "src/config/register.ts",
-      "why": "Data-only startup removes the only production caller, because startup no longer evaluates executable configuration. The v3.0 migration deletes the registry.",
-      "owner": "@rsalus",
-      "expiry": "2027-02-28"
     }
   ],
   "allowlistSchema": {
@@ -109,14 +102,16 @@
   },
   "shippedDefaultTwins": {
     "class": "a test context that turns a shipped default off, so its cases prove a composition that the product does not ship while no case proves the shipped one",
-    "history": "The replay cases of settle said that a replay leaves the tail of the stream where it was. Every case ran with telemetry off. Under the shipped default the dispatcher appends a telemetry gate row for each call, so the statement was false in the shipped composition, and no case showed it. The levelling cases of settle also kept the state document in a JSON file, and the shipped store keeps it in the `workflow_state` row.",
+    "history": "The replay cases of settle said that a replay leaves the tail of the stream where it was. Every case ran with telemetry off. Under the shipped default the dispatcher appends a telemetry gate row for each call, so the statement was false in the shipped composition, and no case showed it.",
     "rule": "Each acceptance or settle test file that turns a shipped default off has a twin case that keeps the default, or a reason recorded here with an owner. A twin names its file, its case and a literal that the body of the case holds to keep the default. A record for a file that no longer turns the default off is stale and fails the guard.",
     "scannedRoots": [
       "tests/acceptance",
-      "tests/unit/verbs/settle"
+      "tests/unit/verbs/settle",
+      "tests/unit/verbs/prepare"
     ],
     "scannedHelperRoots": [
-      "tests/helpers/replay"
+      "tests/helpers/replay",
+      "tests/helpers/capsule"
     ],
     "helperRootsWhy": "A helper builds the composition that the tests which call it run. So the scan reads each tracked `.ts` file under a helper root, and not only the `.test.ts` files of a scanned root.",
     "defaults": [
@@ -124,11 +119,6 @@
         "id": "telemetry",
         "shipped": "`initializeContext` sets `enableTelemetry` unless EXARCHOS_TELEMETRY is `false`, so the dispatcher wraps each call in the telemetry wrapper",
         "offPattern": "\\benableTelemetry\\s*:[^,}\\n]*\\bfalse\\b"
-      },
-      {
-        "id": "state-document-file",
-        "shipped": "the composition root configures the SQLite backend, so the state document is the `workflow_state` row and not a `.state.json` file",
-        "offPattern": "\\binitStateFile\\s*\\(|\\.state\\.json\\b"
       },
       {
         "id": "prepare-scope-git",
@@ -185,43 +175,16 @@
         }
       },
       {
-        "file": "tests/acceptance/prepare-settle.test.ts",
-        "default": "state-document-file",
-        "twin": {
-          "file": "tests/core/governance/gate-before-completion.test.ts",
-          "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
-          "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
-        }
-      },
-      {
         "file": "tests/acceptance/settle-races.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The cases race a write against the settle commit, through a spy on `decideOnce` and a wrapper of the live gate leaf. The cases read only rows of the settle vocabulary. No twin runs the races with the default, and the wrapper then appends an emissions gate row after each dispatched call, also after a call inside a race. The twin is owed, and this record keeps the gap visible."
       },
       {
-        "file": "tests/acceptance/settle-races.test.ts",
-        "default": "state-document-file",
-        "twin": {
-          "file": "tests/core/governance/gate-before-completion.test.ts",
-          "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
-          "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
-        }
-      },
-      {
         "file": "tests/acceptance/correction-branch.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The cases read the receipts of settle, the settlement and completion rows, and the static-analysis runner rows of the task. With the default the wrapper also appends an emissions gate row after each dispatched call. That row names the gate `event-emissions` and no task, so no case reads it. No twin runs the corrections with the default. The twin is owed, and this record keeps the gap visible."
-      },
-      {
-        "file": "tests/acceptance/correction-branch.test.ts",
-        "default": "state-document-file",
-        "twin": {
-          "file": "tests/core/governance/gate-before-completion.test.ts",
-          "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
-          "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
-        }
       },
       {
         "file": "tests/unit/verbs/settle/blocking-gate.test.ts",
@@ -246,15 +209,6 @@
       },
       {
         "file": "tests/unit/verbs/settle/handler.test.ts",
-        "default": "state-document-file",
-        "twin": {
-          "file": "tests/core/governance/gate-before-completion.test.ts",
-          "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
-          "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
-        }
-      },
-      {
-        "file": "tests/unit/verbs/settle/handler.test.ts",
         "default": "git-tree-observer",
         "twin": {
           "file": "tests/acceptance/settle-scope.test.ts",
@@ -267,21 +221,6 @@
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The cases call `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
-        "default": "state-document-file",
-        "owner": "@rsalus",
-        "reason": "The parity compares the documents of two stores that both use the JSON file form, so the form is the same on both sides. No case compares the two paths in the row form. The row form of settle levelling has its twin in the governance tier."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
-        "default": "prepare-scope-git",
-        "twin": {
-          "file": "tests/acceptance/prepare-scope.test.ts",
-          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
-          "keeps": "repoRoot: repository.checkout"
-        }
       },
       {
         "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
@@ -327,15 +266,6 @@
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "Each case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-in-commit.test.ts",
-        "default": "state-document-file",
-        "twin": {
-          "file": "tests/core/governance/gate-before-completion.test.ts",
-          "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
-          "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
-        }
       },
       {
         "file": "tests/unit/verbs/settle/settle-in-commit.test.ts",
@@ -461,10 +391,163 @@
         }
       },
       {
-        "file": "tests/helpers/replay/settled-feature-walk.ts",
-        "default": "state-document-file",
+        "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/helpers/capsule/bootstrap-store.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/handler.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-config.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-disabled-gates.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-golden.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-profile.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-scope.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-steps.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-user-definitions.test.ts",
+        "default": "prepare-scope-git",
+        "twin": {
+          "file": "tests/acceptance/prepare-scope.test.ts",
+          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
+          "keeps": "repoRoot: repository.checkout"
+        }
+      },
+      {
+        "file": "tests/helpers/capsule/bootstrap-store.ts",
+        "default": "telemetry",
         "owner": "@rsalus",
-        "reason": "The walk holds the `.state.json` suffix only to list the state directory, and so to prove that no file form of the state document exists. The walk keeps the SQLite backend of the composition root, so the state document stays in the `workflow_state` row."
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/design-version.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/handler.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-config.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-disabled-gates.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-golden.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-profile.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-scope.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-steps.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepare-user-definitions.test.ts",
+        "default": "telemetry",
+        "owner": "@rsalus",
+        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
+      },
+      {
+        "file": "tests/unit/verbs/prepare/handler.test.ts",
+        "default": "git-tree-observer",
+        "twin": {
+          "file": "tests/acceptance/settle-scope.test.ts",
+          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
+          "keeps": "withShippedTreeObserver("
+        }
       }
     ],
     "contextSchema": {
@@ -487,8 +570,8 @@
           "default": "telemetry"
         },
         {
-          "file": "tests/helpers/replay/settled-feature-walk.ts",
-          "default": "state-document-file"
+          "file": "tests/helpers/capsule/bootstrap-store.ts",
+          "default": "prepare-scope-git"
         }
       ],
       "why": "The first record names a twin and the second records a reason. The third is the record of a helper file, so the self-test proves that the scan reaches a helper root. A policy without either record must leave its context unaccounted for. A checker that passes it has gone blind to the defect this rule exists for."

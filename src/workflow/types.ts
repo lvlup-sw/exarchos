@@ -39,7 +39,5 @@ export type Event = z.infer<typeof EventSchema>;
 export type CheckpointState = z.infer<typeof CheckpointStateSchema>;
 export type CheckpointMeta = z.infer<typeof CheckpointMetaSchema>;
 
-export type WorkflowType = z.infer<typeof WorkflowTypeSchema>;
-
 export type WorkflowState = z.infer<typeof WorkflowStateSchema>;
 

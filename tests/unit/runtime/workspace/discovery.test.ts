@@ -11,11 +11,9 @@ import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { EventStore } from '../../../../src/events/store.js';
-import { InMemoryBackend } from '../../../../src/storage/memory-backend.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import type { RootsClient } from '../../../../src/runtime/workspace/discovery.js';
 import { resolveWorkspace, isExarchosWorkspace } from '../../../../src/runtime/workspace/discovery.js';
-import type { WorkflowState } from '../../../../src/workflow/types.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 async function mktemp(prefix: string): Promise<string> {
@@ -103,10 +101,10 @@ describe('resolveWorkspace backend-first featureId derivation (#1504)', () => {
   /**
    * The workspace has the `.exarchos.yml` signature and no `.state.json` file.
    * The event store uses the `docs/workflow-state` directory of this workspace.
-   * Thus `deriveFeatureId` reads `listStates()` from the storage backend, not the file scan.
+   * Discovery uses the start row from the current workspace ledger.
    * The test passes no `rootsClient`, so discovery uses the cwd walk.
    */
-  it('WorkspaceDiscovery_NoStateFileButBackendRow_ResolvesFromListStates', async () => {
+  it('WorkspaceDiscovery_NoStateFile_ResolvesFromStartedStream', async () => {
     const tmp = await mktemp('backend-cwd');
     try {
       const root = path.join(tmp, 'project');
@@ -117,24 +115,26 @@ describe('resolveWorkspace backend-first featureId derivation (#1504)', () => {
       const eventStore = new EventStore(wfDir);
       await eventStore.initialize();
 
-      const storage = new InMemoryBackend();
-      storage.setState('feat-from-backend', {
-        featureId: 'feat-from-backend',
-        workflowType: 'feature',
-      } as unknown as WorkflowState);
-
+      await eventStore.append('a-unrelated', { type: 'workspace.resolved', data: { featureId: 'a-unrelated', path: root, source: 'cwd' } });
       const resolver = createInMemoryResolver([]);
+      const legacyState = path.join(wfDir, 'a-unrelated.state.json');
+      await fs.writeFile(legacyState, JSON.stringify({ featureId: 'a-unrelated' }), 'utf8');
+      expect(await resolveWorkspace({ resolver, cwd: root, eventStore })).toBeUndefined();
+      await fs.unlink(legacyState);
+
+      await eventStore.append('feat-from-ledger', {
+        type: 'workflow.started', data: { featureId: 'feat-from-ledger', workflowType: 'feature' },
+      });
       const result = await resolveWorkspace({
         resolver,
         cwd: root,
         eventStore,
-        storage,
       });
 
       expect(result).toBeDefined();
       expect(result!.success).toBe(true);
       expect(result!.source).toBe('cwd');
-      expect(result!.featureId).toBe('feat-from-backend');
+      expect(result!.featureId).toBe('feat-from-ledger');
     } finally {
       await rmrfAsync(tmp);
     }
@@ -142,6 +142,40 @@ describe('resolveWorkspace backend-first featureId derivation (#1504)', () => {
 });
 
 describe('resolveWorkspace roots branch (#1290)', () => {
+  it('WorkspaceDiscovery_SymlinkRoot_ResolvesAnEventOnlyWorkflow', async () => {
+    const tmp = await mktemp('symlink-root');
+    const root = path.join(tmp, 'project');
+    const alias = path.join(tmp, 'project-alias');
+    const workflowDir = path.join(root, 'docs', 'workflow-state');
+    const eventStore = new EventStore(workflowDir);
+
+    try {
+      await fs.mkdir(workflowDir, { recursive: true });
+      await fs.writeFile(path.join(root, '.exarchos.yml'), '', 'utf8');
+      await fs.symlink(root, alias, process.platform === 'win32' ? 'junction' : 'dir');
+      await eventStore.initialize();
+      await eventStore.append('feat-from-ledger', {
+        type: 'workflow.started', data: { featureId: 'feat-from-ledger', workflowType: 'feature' },
+      });
+
+      const resolver = createInMemoryResolver([]);
+      resolver.snapshot({ capabilities: { roots: { listChanged: true } } });
+      const result = await resolveWorkspace({
+        resolver,
+        rootsClient: { list: async () => [{ uri: fileUriFor(alias) }] },
+        cwd: tmp,
+        eventStore,
+      });
+
+      expect(result).toMatchObject({
+        success: true, source: 'roots', featureId: 'feat-from-ledger', path: alias,
+      });
+    } finally {
+      eventStore.close();
+      await rmrfAsync(tmp);
+    }
+  });
+
   /** The `workspace.resolved` event goes to the stream of the resolved `featureId`. */
   it('WorkspaceDiscovery_OneRootsMatch_ResolvesAndEmitsEvent', async () => {
     const tmp = await mktemp('one-root');

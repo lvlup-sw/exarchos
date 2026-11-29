@@ -71,8 +71,9 @@
     "mcp": { "owner": "cli-surface", "expires": "2027-02-28" },
     "onboard": { "owner": "orchestration", "expires": "2027-02-28" },
     "schema": { "owner": "cli-surface", "expires": "2027-02-28" },
-    "topology": { "owner": "cli-surface", "expires": "2027-02-28" },
     "version": { "owner": "cli-surface", "expires": "2027-02-28" }
   },
-  "retired": {}
+  "retired": {
+    "topology": { "owner": "cli-surface", "retiredAt": "2026-11-28" }
+  }
 }

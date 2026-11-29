@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveSchemaRef, listSchemas, resolveTopologyRef, resolveEmissionCatalog, resolvePlaybookRef } from '../../../../src/adapters/cli/schema-introspection.js';
+import { resolveSchemaRef, listSchemas, resolveEmissionCatalog } from '../../../../src/adapters/cli/schema-introspection.js';
 
 describe('resolveSchemaRef', () => {
   it('ResolveSchemaRef_ValidRef_ReturnsJsonSchema', () => {
@@ -93,50 +93,6 @@ describe('listSchemas', () => {
       expect(tool, `${visibleName} must be present in CLI listSchemas()`).toBeDefined();
       expect(tool!.hidden).toBe(false);
     }
-  });
-});
-
-describe('resolveTopologyRef', () => {
-  it('ResolveTopologyRef_ValidType_ReturnsTopology', () => {
-    const result = resolveTopologyRef('feature');
-    expect(result).toHaveProperty('workflowType', 'feature');
-    expect(result).toHaveProperty('states');
-    expect(result).toHaveProperty('transitions');
-    expect(result).toHaveProperty('tracks');
-    expect(result.initialPhase).toBe('plan');
-  });
-
-  it('ResolveTopologyRef_NoType_ReturnsAllTypes', () => {
-    const result = resolveTopologyRef();
-    expect(result).toHaveProperty('workflowTypes');
-    expect(result.workflowTypes.length).toBeGreaterThanOrEqual(3);
-    const names = result.workflowTypes.map((t: { name: string }) => t.name);
-    expect(names).toContain('feature');
-    expect(names).toContain('debug');
-    expect(names).toContain('refactor');
-  });
-
-  it('ResolveTopologyRef_InvalidType_ThrowsError', () => {
-    expect(() => resolveTopologyRef('nonexistent')).toThrow(/Unknown workflow type/);
-  });
-});
-
-describe('resolvePlaybookRef', () => {
-  it('ResolvePlaybookRef_Feature_ReturnsSerializedPlaybooks', () => {
-    const result = resolvePlaybookRef('feature');
-    expect(result).toHaveProperty('workflowType', 'feature');
-    expect(result).toHaveProperty('phases');
-    expect(result).toHaveProperty('phaseCount');
-    expect((result as { phaseCount: number }).phaseCount).toBeGreaterThan(0);
-  });
-
-  it('ResolvePlaybookRef_NoArg_ReturnsWorkflowTypeList', () => {
-    const result = resolvePlaybookRef();
-    expect(Array.isArray(result)).toBe(true);
-    const types = result as string[];
-    expect(types).toContain('feature');
-    expect(types).toContain('debug');
-    expect(types).toContain('refactor');
   });
 });
 

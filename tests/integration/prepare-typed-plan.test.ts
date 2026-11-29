@@ -422,16 +422,18 @@ describe('typed prepare', () => {
     await refuse(s, undefined, 'PREPARED_AUTHORITY_INVALID');
   });
 
-  it('Prepare_ConfigWorkflowCollision_RefusesBeforeCheckout', async () => {
+  it('Prepare_RetiredConfigWorkflow_DoesNotSupplyADefinition', async () => {
     const s = await fixture({ workflowType: 'custom-flow', config: { workflows: { 'custom-flow': {} } } as ExarchosConfig });
     const text = textOf([task(A)]);
+    const initial = await s.events.query(STREAM);
     const scopeGit = s.deps.scopeGit;
     if (scopeGit === undefined) throw new Error('Missing scope fixture');
     const observe = vi.fn(scopeGit.observe);
     const read = vi.spyOn(designReader, 'readDesignRecordAt');
     await refuse(s, compile(text), 'WORKFLOW_TYPE_UNSUPPORTED', { scopeGit: { ...scopeGit, observe } });
-    expect(observe).not.toHaveBeenCalled();
+    expect(observe).toHaveBeenCalledTimes(1);
     expect(read).not.toHaveBeenCalled();
+    expect(await s.events.query(STREAM)).toEqual(initial);
   });
 
   it('Prepare_ChangedLedgerTail_LeavesOnlyWinnerRows', async () => {

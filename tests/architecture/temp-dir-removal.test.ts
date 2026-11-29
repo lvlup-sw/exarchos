@@ -20,6 +20,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
+import { listTrackedFiles, trackedFilesMissedBy } from '../../tools/test-helpers/tracked-population.js';
+
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 /** The directories that the guard walks. Every vitest include glob must start inside one. */
@@ -43,14 +45,16 @@ const TEST_FILE_NAME = /\.test\.[cm]?[jt]s$/;
  */
 const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'runs']);
 
-/** The scan reads at least this many files. The scope held 1,196 after the workflow views retired. */
-const MIN_FILES_SCANNED = 1150;
-
 /** The scan reads at least this many files outside `tests/`. The scope held 66 when this was written. */
 const MIN_FILES_OUTSIDE_TESTS = 60;
 
-/** The vitest projects collect at least this many files. They collected 1,092 after the workflow views retired. */
-const MIN_FILES_COLLECTED = 1050;
+/** The phase-machine collection floor, including the two suites retired with their subjects. */
+const MIN_FILES_COLLECTED = 1033;
+
+const RETIRED_COLLECTION = [
+  { test: 'tests/unit/ndjson/heartbeat.test.ts', subject: 'src/ndjson/heartbeat.ts' },
+  { test: 'tests/unit/workflow/circuit-breaker.test.ts', subject: 'src/workflow/circuit-breaker.ts' },
+] as const;
 
 /** The vitest projects declare at least this many include globs. They declared 23 when this was written. */
 const MIN_INCLUDE_GLOBS = 20;
@@ -279,7 +283,7 @@ afterAll(() => {
 });
 
 describe('test-code temp-dir removal guard (#2027)', () => {
-  it('TestCode_RecursiveDeletes_GoThroughTheTempDirHelpers', () => {
+  it('TestCode_RecursiveDeletes_GoThroughTheTempDirHelpers', async () => {
     const collected = new Set(projects.flatMap((project) => project.collected));
     const files = SCANNED_ROOTS.flatMap((root) => sourceFiles(path.join(REPO_ROOT, root)));
     const result = scanTree(
@@ -289,16 +293,27 @@ describe('test-code temp-dir removal guard (#2027)', () => {
     );
     const scanned = new Set(result.scanned);
 
-    expect(collected.size, 'the vitest projects collected fewer files than the config holds').toBeGreaterThanOrEqual(
-      MIN_FILES_COLLECTED,
-    );
+    for (const retirement of RETIRED_COLLECTION) {
+      expect(collected.has(retirement.test), retirement.test).toBe(false);
+      expect(fs.existsSync(path.join(REPO_ROOT, retirement.test)), retirement.test).toBe(false);
+      expect(fs.existsSync(path.join(REPO_ROOT, retirement.subject)), retirement.subject).toBe(false);
+    }
+    expect(
+      collected.size + RETIRED_COLLECTION.length,
+      'the live collection and verified retirements must account for the phase-machine floor',
+    ).toBeGreaterThanOrEqual(MIN_FILES_COLLECTED);
     expect(
       [...collected].filter((file) => !scanned.has(file)),
       'files that a vitest project collects but the guard did not parse',
     ).toEqual([]);
-    expect(result.scanned.length, 'the scan read fewer files than the scope holds').toBeGreaterThanOrEqual(
-      MIN_FILES_SCANNED,
-    );
+    const tracked = await listTrackedFiles(REPO_ROOT, {
+      extensions: ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'],
+      exclude: (file) =>
+        !SCANNED_ROOTS.some((root) => file.startsWith(root + '/')) ||
+        file.split('/').some((segment) => SKIPPED_DIRS.has(segment)) ||
+        !(file.startsWith('tests/') || TEST_FILE_NAME.test(file) || collected.has(file)),
+    });
+    expect(trackedFilesMissedBy(scanned, tracked), 'tracked test code the guard did not parse').toEqual([]);
     expect(
       result.scanned.filter((file) => !file.startsWith('tests/')).length,
       'the scan read fewer files outside tests/ than the scope holds',

@@ -43,7 +43,7 @@ describe('isKeepClassRelPath — suffix/area/explicit classifier (DR-5)', () => 
     ['event-store/store.property.test.ts', true],
     ['architecture/resolve-effective-catalog.characterization.test.ts', true],
     ['capabilities/resolver.acceptance.test.ts', true],
-    ['workflow/state-machine.property.test.ts', true],
+    ['events/decide.race.test.ts', true],
     ['workflow/tools.update.race.test.ts', true],
     ['projections/views/materializer.property.test.ts', true],
     ['parity-harness.ts', true],
@@ -73,7 +73,7 @@ describe('isKeepClassRelPath — suffix/area/explicit classifier (DR-5)', () => 
   });
 
   it('normalizes backslash separators (Windows path input)', () => {
-    expect(isKeepClassRelPath('workflow\\state-machine.property.test.ts')).toBe(true);
+    expect(isKeepClassRelPath('events\\decide.race.test.ts')).toBe(true);
   });
 });
 
@@ -82,6 +82,10 @@ describe('discoverProtectedFiles — generated from the LIVE tree, not hand-list
 
   it('finds the shared parity-harness.ts (no test-suffix, explicit-only match)', () => {
     expect(files).toContain(`${PRIMARY_ROOT}/parity-harness.ts`);
+  });
+
+  it('finds the shared CLI and MCP parity suite by explicit name', () => {
+    expect(files).toContain(`${PRIMARY_ROOT}/parity.test.ts`);
   });
 
   it('finds the projections/views/parity and events/parity area files (literal name, not suffix-matched)', () => {
@@ -100,7 +104,7 @@ describe('discoverProtectedFiles — generated from the LIVE tree, not hand-list
   });
 
   it('finds the named adjacent property/race keep-class files', () => {
-    expect(files).toContain(`${PRIMARY_ROOT}/workflow/state-machine.property.test.ts`);
+    expect(files).toContain(`${PRIMARY_ROOT}/events/decide.race.test.ts`);
     expect(files).toContain(`${PRIMARY_ROOT}/projections/views/materializer.property.test.ts`);
   });
 
@@ -161,7 +165,7 @@ describe('buildInventory / loadInventory round trip', () => {
 describe('findProtectedViolations — the change-set intersection', () => {
   const inventoryFiles = [
     `${PRIMARY_ROOT}/events/parity.test.ts`,
-    `${PRIMARY_ROOT}/workflow/state-machine.property.test.ts`,
+    `${PRIMARY_ROOT}/events/decide.race.test.ts`,
   ];
 
   it('a clean change-set has no violations', () => {

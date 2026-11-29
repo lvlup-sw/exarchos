@@ -138,14 +138,11 @@ export async function createServer(
 ): Promise<V2McpServer> {
   const backend = options?.backend;
 
-  const [{ configureStateStoreBackend }, { EventStore }, { buildDefaultProcessResolver }] =
+  const [{ EventStore }, { buildDefaultProcessResolver }] =
     await Promise.all([
-      import('./workflow/state-store.js'),
       import('./events/store.js'),
       import('./workflow/capabilities/resolver.js'),
     ]);
-
-  configureStateStoreBackend(backend);
 
   const eventStore = new EventStore(stateDir, { backend });
 
@@ -298,10 +295,7 @@ async function main() {
     }
 
     void import('./storage/lifecycle.js')
-      .then(({ checkCompaction, rotateTelemetry, DEFAULT_LIFECYCLE_POLICY }) => {
-        void checkCompaction(backend, stateDir, DEFAULT_LIFECYCLE_POLICY).catch((err) => {
-          logger.warn({ err: err instanceof Error ? err.message : String(err) }, 'Lifecycle compaction failed');
-        });
+      .then(({ rotateTelemetry, DEFAULT_LIFECYCLE_POLICY }) => {
         void rotateTelemetry(backend, stateDir, DEFAULT_LIFECYCLE_POLICY).catch((err) => {
           logger.warn({ err: err instanceof Error ? err.message : String(err) }, 'Telemetry rotation failed');
         });

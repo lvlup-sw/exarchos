@@ -9,6 +9,7 @@ import type { EventStore } from '../events/store.js';
 import type { ToolResult } from '../format.js';
 import { foldWorkflowState } from '../projections/guard-input/fold.js';
 import { readStoredPhase } from '../workflow/schemas.js';
+import { migrateState } from '../workflow/migration.js';
 import { isPlainObject } from '../workflow/state-mutation.js';
 
 export interface ResolveOpts {
@@ -54,7 +55,7 @@ export function classifyStateFile(stateFile: string | undefined): StateFileStatu
 /**
  * Resolves workflow state from the best available source, in this order:
  * 1. With `featureId` and `eventStore`, it folds the stream with `foldWorkflowState`. A store failure gives `EVENT_STORE_ERROR`.
- * 2. Else it parses `stateFile` when the file exists. A retired feature phase in the file reads as its replacement phase.
+ * 2. Else it parses an explicit legacy file. A versioned 1.0 file upcasts in memory.
  * 3. Else it returns a `NO_STATE_SOURCE` error. A file that does not parse gives the same error.
  *
  * The file can go stale, so it never shadows the projection when the caller supplies both inputs of step 1.
@@ -83,8 +84,11 @@ export async function resolveWorkflowState(opts: ResolveOpts): Promise<ResolveRe
     try {
       const raw = readFileSync(opts.stateFile, 'utf-8');
       const parsed = JSON.parse(raw) as Record<string, unknown>;
-      if (!isPlainObject(parsed) || typeof parsed.phase !== 'string') return { state: parsed };
-      return { state: { ...parsed, phase: readStoredPhase(parsed.workflowType, parsed.phase) } };
+      if (!isPlainObject(parsed)) return { state: parsed };
+      const timestamp = typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '1970-01-01T00:00:00.000Z';
+      const state = parsed.version === '1.0' ? migrateState(parsed, timestamp) as Record<string, unknown> : parsed;
+      if (typeof state.phase !== 'string') return { state };
+      return { state: { ...state, phase: readStoredPhase(state.workflowType, state.phase) } };
     } catch {
     }
   }

@@ -181,13 +181,12 @@ const CARRIED: readonly CarriedRecovery[] = [
     },
   },
   {
-    id: 'settle-document-not-level',
-    notes: 'Recovery: when `settle` returns `STATE_SYNC_FAILED`',
+    id: 'bootstrap-stream-index-retry',
+    notes: 'Recovery: when `prepare` returns `STATE_SYNC_FAILED` during bootstrap',
     carrier: {
-      kind: 'produced',
-      test: 'tests/unit/verbs/settle/settle-in-commit.test.ts',
-      testCase: 'Settle_ACompletionLeafThatCannotWriteTheDocumentUnderAStaleVerdict_RecordsNoVerdict',
-      phrases: ['Ask a maintainer', 'retry the same batch with exarchos settle'],
+      kind: 'shipped-text',
+      path: 'rendered/skills/claude/delegate/SKILL.md',
+      phrases: ['identical saved bootstrap request', 'original receipt'],
     },
   },
   {

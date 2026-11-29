@@ -317,6 +317,7 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
   ...retiredTo('exarchos export', VIEW_EXPORT_READS, 'exarchos_view'),
   ...retiredTo('exarchos describe', VIEW_DESCRIBE_READS, 'exarchos_view'),
   ...retiredTo('exarchos export', VIEW_EXPORT_FOLDS, 'exarchos_view', VIEW_EXPORT_ALIASES, VIEW_TOP_LEVELS),
+  ...retiredTo('exarchos describe', ['topology'], 'exarchos_workflow', {}, { topology: 'topology' }),
   ...retiredTo('harness', SYNC_HARNESS_OWNED, 'exarchos_sync'),
 ]);
 

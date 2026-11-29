@@ -23,7 +23,7 @@ import {
   lowerBuiltInDefinition,
   lowerDefinition,
   type LoweredDefinition,
-} from '../../../../src/verbs/prepare/lower-definition.js';
+} from '../../../../src/verbs/prepare/pin-definition.js';
 import {
   partitionDelegationBatch,
   type BatchTaskVerification,

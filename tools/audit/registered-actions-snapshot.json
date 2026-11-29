@@ -53,7 +53,7 @@
     },
     {
       "type": "admission.cutover-ready",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "type": "admission.shadow-attempt",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "capability"
     },
     {

@@ -37,7 +37,7 @@ import {
 } from '../../workflow/admission/built-in-workflow-ir.js';
 import { bindCatalogInvariants, type CatalogInvariant } from './bind-authority.js';
 import { designVersionId } from './design-version.js';
-import type { LoweredDefinition } from './lower-definition.js';
+import type { LoweredDefinition } from './pin-definition.js';
 import type { BatchTaskVerification, DelegationBatch } from './partition-tasks.js';
 import type { LocatedStage } from './step-locator.js';
 import type { PrepareRefusal } from './types.js';

@@ -21,8 +21,6 @@ import {
   isBuiltInEventType,
   serializeEventCatalog,
 } from '../events/schemas.js';
-import { serializeTopology, listWorkflowTypes } from '../workflow/state-machine.js';
-import { serializePlaybooks, listPlaybookWorkflowTypes } from '../workflow/playbooks.js';
 import { buildConfigDescription } from '../workflow/describe-config.js';
 
 type ContractDimension =
@@ -151,12 +149,12 @@ function describedActionContractFields(action: ToolAction): Record<string, unkno
  * when the action declares them. `outputSchemaJson` is the output JSON Schema. The reply holds
  * it once, because each copy counts against the response budget of `describe`.
  *
- * It also returns the HSM topology, the phase playbooks, and the project config on request.
+ * It returns the project config on request.
  * `options.includeStateSchema` has no effect.
  * With `options.tool`, a retired action name of that tool gets the refusal of its row in the retired-action table.
  */
 export async function handleDescribe(
-  args: { actions?: string[]; topology?: string; playbook?: string; config?: boolean },
+  args: { actions?: string[]; config?: boolean },
   toolActions: readonly ToolAction[],
   options?: { includeStateSchema?: boolean | undefined; projectConfig?: ResolvedProjectConfig | undefined; tool?: string | undefined },
 ): Promise<ToolResult> {
@@ -167,26 +165,6 @@ export async function handleDescribe(
         code: 'INVALID_INPUT',
         message: 'actions must be a non-empty string[]',
         expectedShape: { actions: ['action_name_1', 'action_name_2'] },
-      },
-    };
-  }
-  if (args.playbook !== undefined && (typeof args.playbook !== 'string' || args.playbook.length === 0)) {
-    return {
-      success: false,
-      error: {
-        code: 'INVALID_INPUT',
-        message: 'playbook must be a non-empty string',
-        expectedShape: { playbook: 'feature | debug | refactor | all' },
-      },
-    };
-  }
-  if (args.topology !== undefined && (typeof args.topology !== 'string' || args.topology.length === 0)) {
-    return {
-      success: false,
-      error: {
-        code: 'INVALID_INPUT',
-        message: 'topology must be a non-empty string',
-        expectedShape: { topology: 'feature | debug | refactor | all' },
       },
     };
   }
@@ -202,20 +180,16 @@ export async function handleDescribe(
   }
 
   const hasActions = Array.isArray(args.actions) && args.actions.length > 0;
-  const hasTopology = typeof args.topology === 'string' && args.topology.length > 0;
-  const hasPlaybook = typeof args.playbook === 'string' && args.playbook.length > 0;
   const hasConfig = args.config === true;
 
-  if (!hasActions && !hasTopology && !hasPlaybook && !hasConfig) {
+  if (!hasActions && !hasConfig) {
     return {
       success: false,
       error: {
         code: 'INVALID_INPUT',
-        message: 'describe requires at least one of actions, topology, playbook, or config',
+        message: 'describe requires actions or config',
         expectedShape: {
           actions: ['action_name_1', 'action_name_2'],
-          topology: 'feature | debug | refactor | all',
-          playbook: 'feature | debug | refactor | all',
           config: true,
         },
       },
@@ -261,18 +235,6 @@ export async function handleDescribe(
     }
   }
 
-  if (hasTopology) {
-    const topologyResult = handleTopologyDescribe(args.topology as string);
-    if (!topologyResult.success) return topologyResult;
-    results.topology = topologyResult.data;
-  }
-
-  if (hasPlaybook) {
-    const playbookResult = handlePlaybookDescribe(args.playbook as string);
-    if (!playbookResult.success) return playbookResult;
-    results.playbook = playbookResult.data;
-  }
-
   if (hasConfig && options?.projectConfig) {
     results.config = buildConfigDescription(options.projectConfig);
   } else if (hasConfig) {
@@ -280,62 +242,6 @@ export async function handleDescribe(
   }
 
   return { success: true, data: results };
-}
-
-/**
- * Handles topology introspection for the workflow describe action.
- * When topology is "all", returns a listing of all workflow types.
- * Otherwise, returns the serialized HSM topology for the specified type.
- */
-function handleTopologyDescribe(topology: string): ToolResult {
-  if (topology === 'all') {
-    return {
-      success: true,
-      data: listWorkflowTypes(),
-    };
-  }
-
-  try {
-    const serialized = serializeTopology(topology);
-    return { success: true, data: serialized };
-  } catch {
-    return {
-      success: false,
-      error: {
-        code: 'UNKNOWN_WORKFLOW_TYPE',
-        message: `Unknown workflow type: ${topology}`,
-        validTargets: listWorkflowTypes().workflowTypes.map(wt => wt.name),
-      },
-    };
-  }
-}
-
-/**
- * Handles playbook introspection for the workflow describe action.
- * When playbook is "all", returns a listing of all workflow types with playbooks.
- * Otherwise, returns the serialized phase playbooks for the specified type.
- */
-function handlePlaybookDescribe(playbook: string): ToolResult {
-  if (playbook === 'all') {
-    return {
-      success: true,
-      data: listPlaybookWorkflowTypes(),
-    };
-  }
-
-  try {
-    const serialized = serializePlaybooks(playbook);
-    return { success: true, data: serialized };
-  } catch {
-    return {
-      success: false,
-      error: {
-        code: 'UNKNOWN_WORKFLOW_TYPE',
-        message: `Unknown workflow type: ${playbook}`,
-        validTargets: listPlaybookWorkflowTypes(),
-      },
-    };
-  }
 }
 
 /**

@@ -4,22 +4,6 @@ import * as path from 'node:path';
 import * as os from 'node:os';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
-vi.mock('../../../../src/workflow/state-store.js', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../../../../src/workflow/state-store.js')>();
-  return {
-    ...original,
-    configureStateStoreBackend: vi.fn(),
-  };
-});
-
-vi.mock('../../../../src/config/register.js', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../../../../src/config/register.js')>();
-  return {
-    ...original,
-    registerCustomWorkflows: vi.fn(),
-  };
-});
-
 describe('initializeContext', () => {
   let tmpDir: string;
 
@@ -81,15 +65,6 @@ describe('initializeContext', () => {
     const ctx = await initializeContext(tmpDir);
 
     expect(ctx.storage).toBeUndefined();
-  });
-
-  it('InitializeContext_ConfiguresStateStoreBackend', async () => {
-    const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
-    const { configureStateStoreBackend } = await import('../../../../src/workflow/state-store.js');
-
-    await initializeContext(tmpDir);
-
-    expect(configureStateStoreBackend).toHaveBeenCalled();
   });
 
   it('InitializeContext_NoProjectRoot_ConfigUndefined', async () => {
@@ -187,33 +162,6 @@ describe('initializeContext', () => {
     const ctx = await initializeContext(tmpDir, { projectRoot });
 
     expect(ctx.config).toEqual({});
-
-    await rmrfAsync(projectRoot);
-  });
-
-  it('InitializeContext_WithConfigWorkflows_RegistersNoCustomWorkflow', async () => {
-    const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
-    const { registerCustomWorkflows } = await import('../../../../src/config/register.js');
-    const { writeFile } = await import('node:fs/promises');
-    const { join } = await import('node:path');
-
-    const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-reg-'));
-    await writeFile(
-      join(projectRoot, 'exarchos.config.js'),
-      `export default {
-        workflows: {
-          pipeline: {
-            phases: ['start', 'end'],
-            initialPhase: 'start',
-            transitions: [{ from: 'start', to: 'end', event: 'done' }],
-          },
-        },
-      };`,
-    );
-
-    await initializeContext(tmpDir, { projectRoot });
-
-    expect(registerCustomWorkflows).not.toHaveBeenCalled();
 
     await rmrfAsync(projectRoot);
   });
@@ -460,128 +408,6 @@ describe('initializeContext — projectConfig (YAML)', () => {
       await rmrfAsync(projectRoot);
     }
   });
-});
-
-/**
- * `initializeContext` is the startup hook that loads `topology.yaml`. Each test
- * resets the module-level topology cache, so no test reads the topology that
- * another test loaded.
- *
- * `PARTIAL_TOPOLOGY` holds two phases with a `staleness` block (`design`,
- * `implement`) and three phases without one (`review`, `merge`, `cleanup`).
- */
-describe('initializeContext — topology loader wired at startup (T58, DR-7)', () => {
-  let tmpDir: string;
-
-  beforeEach(async () => {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'context-topo-'));
-    vi.clearAllMocks();
-    const { __resetTopologyCacheForTesting } = await import('../../../../src/workflow/topology/loader.js');
-    __resetTopologyCacheForTesting();
-  });
-
-  afterEach(async () => {
-    await rmrfAsync(tmpDir);
-    const { __resetTopologyCacheForTesting } = await import('../../../../src/workflow/topology/loader.js');
-    __resetTopologyCacheForTesting();
-  });
-
-  const PARTIAL_TOPOLOGY = `
-phases:
-  design:
-    staleness:
-      expectedMaxDwellMinutes: 60
-      freshnessRequires: all
-      signals:
-        - name: lastActivity
-          thresholdMinutes: 60
-  implement:
-    staleness:
-      expectedMaxDwellMinutes: 120
-      freshnessRequires: any
-      signals:
-        - name: lastActivity
-          thresholdMinutes: 120
-        - name: branchActivity
-          thresholdMinutes: 120
-  review: {}
-  merge: {}
-  cleanup: {}
-`;
-
-  /**
-   * `loadTopology()` throws when a phase has no `staleness` block.
-   * `initializeContext` swallows that throw, so startup continues. The
-   * `_substrate` stream gets no `phase.contract_missing` event. `getTopology()`
-   * still throws, because no topology is in the cache.
-   */
-  it('Context_InitializeWithTopologyMissingContracts_DoesNotBlockStartup_SwallowsLoaderThrow_v2_11_DR7', async () => {
-    const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
-    const { getTopology } = await import('../../../../src/workflow/topology/loader.js');
-
-    const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-topo-proj-'));
-    await fs.writeFile(path.join(projectRoot, 'topology.yaml'), PARTIAL_TOPOLOGY, 'utf-8');
-
-    try {
-      const ctx1 = await initializeContext(tmpDir, { projectRoot });
-      expect(ctx1.eventStore).toBeDefined();
-
-      const events = await ctx1.eventStore.query('_substrate');
-      const missing = events.filter((e) => e.type === 'phase.contract_missing');
-      expect(missing).toHaveLength(0);
-
-      expect(() => getTopology()).toThrow(/load.*before/i);
-    } finally {
-      await rmrfAsync(projectRoot);
-    }
-  });
-
-  /**
-   * Without a project root, startup returns before it loads a topology, so
-   * `getTopology()` throws. A startup that always calls `loadTopology()` fails
-   * this test.
-   */
-  it('Context_InitializeWithoutProjectRoot_DoesNotLoadTopology', async () => {
-    const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
-    const { getTopology } = await import('../../../../src/workflow/topology/loader.js');
-
-    await initializeContext(tmpDir);
-
-    expect(() => getTopology()).toThrow(/load.*before/i);
-  });
-
-  /** An absent `topology.yaml` is not an error. Startup skips the load, and `getTopology()` still throws. */
-  it('Context_InitializeWithProjectRootButNoTopologyYaml_DoesNotThrow', async () => {
-    const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
-    const { getTopology } = await import('../../../../src/workflow/topology/loader.js');
-
-    const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-topo-empty-'));
-
-    try {
-      const ctx = await initializeContext(tmpDir, { projectRoot });
-      expect(ctx.eventStore).toBeDefined();
-      expect(() => getTopology()).toThrow(/load.*before/i);
-    } finally {
-      await rmrfAsync(projectRoot);
-    }
-  });
-
-  /** Startup loads a valid `topology.yaml` from the project root. */
-  it('Context_InitializeWithProjectRoot_LoadsTopology', async () => {
-    const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
-    const { getTopology } = await import('../../../../src/workflow/topology/loader.js');
-
-    const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-topo-novcs-'));
-    await fs.writeFile(path.join(projectRoot, 'topology.yaml'), IMPLEMENTING_ONLY_TOPOLOGY, 'utf-8');
-
-    try {
-      await initializeContext(tmpDir, { projectRoot });
-      expect(() => getTopology()).not.toThrow();
-    } finally {
-      await rmrfAsync(projectRoot);
-    }
-  });
-
 });
 
 const IMPLEMENTING_ONLY_TOPOLOGY = `

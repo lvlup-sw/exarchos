@@ -1,35 +1,32 @@
 /**
- * SQLite and the compatibility document implement the bootstrap repair model.
+ * The event log and stream registry implement the bootstrap retry model.
  * @oracle-sources: authored model, fault positions and ledger trails in this file
  */
-import { readdir, unlink, writeFile } from 'node:fs/promises';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkflowEvent } from '../../src/events/schemas.js';
 import { DECIDE_ONCE_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
 import type { PreparedCapsuleReceipt } from '../../src/verbs/prepare/types.js';
-import { buildInitialState, configureStateStoreBackend, readStateFile } from '../../src/workflow/state-store.js';
 import { bootstrapFixture, planText, receipt, STREAM, type BootstrapFixture } from '../helpers/capsule/bootstrap-store.js';
 
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
-  configureStateStoreBackend(undefined);
   for (const close of cleanup.splice(0).reverse()) await close();
 });
 
 const FEATURE_ROWS = 12;
 type State = 'absent' | 'repair-needed' | 'committed';
 
-function modelAccepts(state: State, rows: readonly WorkflowEvent[], claims: readonly PreparedCapsuleReceipt[], document: boolean): boolean {
-  if (state === 'absent') return rows.length === 0 && claims.length === 0 && !document;
+function modelAccepts(state: State, rows: readonly WorkflowEvent[], claims: readonly PreparedCapsuleReceipt[], registered: boolean): boolean {
+  if (state === 'absent') return rows.length === 0 && claims.length === 0 && !registered;
   return rows.length === FEATURE_ROWS && rows[0]?.type === 'workflow.started'
     && rows.filter(({ type }) => type === 'workflow.started').length === 1
     && rows.filter(({ type }) => type === 'workflow.prepared').length === 1
     && rows.at(-1)?.type === 'workflow.prepared' && claims.length === 1
     && claims[0]?.operationId === rows.at(-1)?.data?.operationId
     && claims[0]?.tailSequence === rows.at(-1)?.sequence
-    && document === (state === 'committed');
+    && registered === (state === 'committed');
 }
 
 function acceptedOperations(s: BootstrapFixture): string[] {
@@ -48,11 +45,12 @@ async function assertState(s: BootstrapFixture, state: State, operations: readon
     const claim = s.backend.lookupOperationClaim<PreparedCapsuleReceipt>(operationId);
     return claim === undefined ? [] : [claim.result];
   });
-  const document = await readStateFile(s.stateFile).then(() => true, (error: unknown) => {
-    expect(error).toMatchObject({ code: 'STATE_NOT_FOUND' });
-    return false;
-  });
-  expect(modelAccepts(state, rows, claims, document)).toBe(true);
+  expect(s.backend.hasState(STREAM)).toBe(false);
+  const { db } = s.backend as unknown as {
+    db: { query(sql: string): { get(stream: string): { workflow_type: string } | null } };
+  };
+  const registered = db.query('SELECT workflow_type FROM streams WHERE streamId = ?').get(STREAM);
+  expect(modelAccepts(state, rows, claims, registered?.workflow_type === 'feature')).toBe(true);
 }
 
 function failInsertAt(s: BootstrapFixture, position: number) {
@@ -111,157 +109,9 @@ describe('bootstrap repair', () => {
     await assertState(s, 'committed', [operation]);
   });
 
-  it.each([false, true])('Bootstrap_LegacyDiskCollision_DoesNotMigrate_WithBackend_%s', async (withBackend) => {
+  it('Bootstrap_RegistrationFaultReturnsAcceptedIdentityForRetry', async () => {
     const s = await bootstrapFixture(cleanup);
-    if (withBackend) configureStateStoreBackend(s.backend);
-    const legacy = JSON.stringify({ version: '1.0', featureId: STREAM, workflowType: 'feature', phase: 'plan' });
-    await writeFile(s.stateFile, legacy);
-    const names = await readdir(s.stateDir);
-    const put = vi.spyOn(s.events.bundleStore, 'put');
-    expect(await s.call()).toMatchObject({ success: false, error: { code: 'BOOTSTRAP_CONFLICT' } });
-    expect(await readdir(s.stateDir)).toEqual(names);
-    expect(put).not.toHaveBeenCalled();
-    expect(s.observe).not.toHaveBeenCalled();
-    expect(await s.events.query(STREAM)).toEqual([]);
-  });
-
-  it('Bootstrap_LegacyBackendCollision_DoesNotWrite', async () => {
-    const s = await bootstrapFixture(cleanup);
-    configureStateStoreBackend(s.backend);
-    const legacy = buildInitialState(STREAM, 'feature', { version: '1.0' });
-    s.backend.setState(STREAM, legacy, 0);
-    expect(await s.call()).toMatchObject({ success: false, error: { code: 'BOOTSTRAP_CONFLICT' } });
-    expect(s.observe).not.toHaveBeenCalled();
-    expect(s.backend.getState(STREAM)).toEqual(legacy);
-    expect(await s.events.query(STREAM)).toEqual([]);
-  });
-
-  it('Bootstrap_CorruptBackendRow_RefusesWithoutDecoding', async () => {
-    const s = await bootstrapFixture(cleanup);
-    configureStateStoreBackend(s.backend);
-    const { db } = s.backend as unknown as {
-      db: { query(sql: string): { run(stream: string): unknown } };
-    };
-    s.backend.setState(STREAM, buildInitialState(STREAM, 'feature'), 0);
-    db.query("UPDATE workflow_state SET state = 'null' WHERE featureId = ?").run(STREAM);
-    const read = vi.spyOn(s.backend, 'getState');
-    expect(await s.call()).toMatchObject({ success: false, error: { code: 'BOOTSTRAP_CONFLICT' } });
-    expect(read).not.toHaveBeenCalled();
-    expect(s.backend.hasState(STREAM)).toBe(true);
-    expect(await s.events.query(STREAM)).toEqual([]);
-  });
-
-  it('Repair_LaterPhaseWins_PreservesEffects', async () => {
-    const s = await bootstrapFixture(cleanup);
-    configureStateStoreBackend(s.backend);
-    const first = receipt(await s.call());
-    const initial = buildInitialState(STREAM, 'feature', { _version: 3 });
-    s.backend.setState(STREAM, initial, 2);
-    const set = s.backend.setState.bind(s.backend);
-    const attempt = '3f8e2b7c-4d1a-4c3e-9b6f-2a5d8c7e1f30';
-    const existing = await s.events.query(STREAM);
-    vi.spyOn(s.backend, 'setState').mockImplementationOnce((...args) => {
-      s.backend.appendEvent(STREAM, {
-        streamId: STREAM, sequence: existing.length + 1, schemaVersion: '1.0', timestamp: '2026-11-13T01:00:00.000Z',
-        type: 'workflow.transition', data: { from: 'delegate', to: 'review', phaseAttemptId: attempt },
-      });
-      s.backend.appendEvent(STREAM, {
-        streamId: STREAM, sequence: existing.length + 2, schemaVersion: '1.0', timestamp: '2026-11-13T02:00:00.000Z',
-        type: 'task.completed', data: { taskId: 'task-0' },
-      });
-      set(STREAM, { ...initial, _version: 4 }, 3);
-      return set(...args);
-    });
-    expect(receipt(await s.call())).toEqual(first);
-    expect(await readStateFile(s.stateFile)).toMatchObject({
-      phase: 'review', phaseAttemptId: attempt, _eventSequence: existing.length + 2,
-      tasks: [{ id: 'task-0', status: 'complete' }],
-    });
-  });
-
-  it('Repair_CollisionAfterCasConflict_RefusesFreshDocument', async () => {
-    const s = await bootstrapFixture(cleanup);
-    configureStateStoreBackend(s.backend);
-    const first = receipt(await s.call());
-    const stale = buildInitialState(STREAM, 'feature', { _version: 3 });
-    const unrelated = buildInitialState(STREAM, 'debug', { _version: 4 });
-    s.backend.setState(STREAM, stale, 2);
-    const set = s.backend.setState.bind(s.backend);
-    vi.spyOn(s.backend, 'setState').mockImplementationOnce((...args) => {
-      set(STREAM, unrelated, 3);
-      return set(...args);
-    });
-    expect(await s.call()).toMatchObject({ success: false, error: {
-      code: 'STATE_SYNC_FAILED', message: expect.stringContaining(first.operationId),
-    } });
-    expect(s.backend.getState(STREAM)).toEqual(unrelated);
-    expect(await s.events.query(STREAM)).toHaveLength(first.tailSequence);
-  });
-
-  it('BootstrapRepair_EqualVersionDifferentIdentity_RefusesReplacement', async () => {
-    for (const version of ['unchanged', 'incremented', 'reused'] as const) {
-      for (const changedField of [undefined, 'version', 'featureId', 'workflowType'] as const) {
-        if (version === 'unchanged' && changedField !== undefined) continue;
-        const s = await bootstrapFixture(cleanup);
-        configureStateStoreBackend(s.backend);
-        const first = receipt(await s.call());
-        const rows = await s.events.query(STREAM);
-        const claim = s.backend.lookupOperationClaim(first.operationId);
-        const stale = buildInitialState(STREAM, 'feature', { _version: 3 });
-        s.backend.setState(STREAM, stale, 2);
-        const identityChanges = { version: '1.0', featureId: 'other-feature', workflowType: 'debug' };
-        const actorVersion = version === 'incremented' ? 4 : 3;
-        const actor = {
-          ...stale, _version: actorVersion, updatedAt: '2026-11-13T12:00:00.000Z',
-          ...(changedField === undefined ? {} : { [changedField]: identityChanges[changedField] }),
-        };
-        const set = s.backend.setState.bind(s.backend);
-        const write = vi.spyOn(s.backend, 'setState').mockImplementationOnce((...args) => {
-          if (version === 'reused') {
-            s.backend.deleteState(STREAM);
-            set(STREAM, actor);
-          } else if (version === 'incremented') {
-            set(STREAM, actor, 3);
-          }
-          return set(...args);
-        });
-        const result = await s.call();
-        if (changedField === undefined) {
-          expect(receipt(result)).toEqual(first);
-          expect(s.backend.getState(STREAM)).toMatchObject({
-            phase: 'delegate', _eventSequence: first.tailSequence, _version: actorVersion + 1,
-          });
-        } else {
-          expect(result).toMatchObject({ success: false, error: {
-            code: 'STATE_SYNC_FAILED', message: expect.stringContaining(first.operationId),
-          } });
-          expect(s.backend.getState(STREAM)).toEqual(actor);
-        }
-        expect(write).toHaveBeenCalledTimes(version === 'incremented' && changedField === undefined ? 2 : 1);
-        expect(s.backend.lookupOperationClaim(first.operationId)).toEqual(claim);
-        expect(await s.events.query(STREAM)).toEqual(rows);
-        write.mockRestore();
-      }
-    }
-  });
-
-  it('Repair_MalformedV11_NeverFallsBack', async () => {
-    const s = await bootstrapFixture(cleanup);
-    const first = receipt(await s.call());
-    await unlink(s.stateFile);
-    const query = s.events.query.bind(s.events);
-    vi.spyOn(s.events, 'query').mockImplementation(async (...args) => (await query(...args)).map((row) =>
-      row.type === 'workflow.started' ? { ...row, data: { ...row.data, initialPhase: null } } : row));
-    expect(await s.call()).toMatchObject({ success: false, error: { code: 'BOOTSTRAP_INTEGRITY' } });
-    expect((await query(STREAM)).at(-1)?.data?.operationId).toBe(first.operationId);
-    await expect(readStateFile(s.stateFile)).rejects.toMatchObject({ code: 'STATE_NOT_FOUND' });
-  });
-
-  it.each(['register', 'publish'] as const)('Repair_Committed_%s_FaultReturnsAcceptedIdentity', async (fault) => {
-    const s = await bootstrapFixture(cleanup);
-    configureStateStoreBackend(s.backend);
-    if (fault === 'register') vi.spyOn(s.events, 'registerStream').mockImplementationOnce(() => { throw new Error('index fault'); });
-    if (fault === 'publish') vi.spyOn(s.backend, 'setState').mockImplementationOnce(() => { throw new Error('publish fault'); });
+    vi.spyOn(s.events, 'registerStream').mockImplementationOnce(() => { throw new Error('index fault'); });
     const result = await s.call();
     const op = (await s.events.query(STREAM)).at(-1)?.data?.operationId;
     if (typeof op !== 'string') throw new Error('The bootstrap did not commit.');
@@ -334,27 +184,26 @@ describe('bootstrap repair', () => {
   });
 
   it('Bootstrap_RealStoreMatchesReducedModel', async () => {
-    const action = fc.constantFrom('call', 'replay', 'custody-fault', 'publish-fault', 'append-fault', 'conflict');
+    const action = fc.constantFrom('call', 'replay', 'custody-fault', 'index-fault', 'append-fault', 'conflict');
     await fc.assert(fc.asyncProperty(fc.array(fc.tuple(action, fc.integer({ min: 1, max: FEATURE_ROWS })), {
       minLength: 1, maxLength: 8,
     }), async (steps) => {
       const s = await bootstrapFixture(cleanup);
-      configureStateStoreBackend(s.backend);
       const operations = new Set<string>();
       let state: State = 'absent';
       const appender = vi.spyOn(s.events.getAppender(), 'decideOnce');
       for (const [command, position] of steps) {
         let fault: { mockRestore(): void } | undefined;
         if (command === 'custody-fault') fault = vi.spyOn(s.events.bundleStore, 'put').mockRejectedValueOnce(new Error('custody fault'));
-        if (command === 'publish-fault') fault = vi.spyOn(s.backend, 'setState').mockImplementationOnce(() => { throw new Error('publish fault'); });
+        if (command === 'index-fault') fault = vi.spyOn(s.events, 'registerStream').mockImplementationOnce(() => { throw new Error('index fault'); });
         if (command === 'append-fault') fault = failInsertAt(s, position);
         const result = await s.call(command === 'conflict' ? s.intent(undefined, { designDepth: 'thin' }) : undefined);
         fault?.mockRestore();
         appender.mock.calls.forEach(([operation]) => operations.add(operation));
         if (state === 'absent' && ['custody-fault', 'append-fault'].includes(command)) {
           expect(result.success).toBe(false);
-        } else if (state !== 'committed' && command === 'publish-fault') {
-          state = 'repair-needed';
+        } else if (command === 'index-fault') {
+          if (state !== 'committed') state = 'repair-needed';
           expect(result.error?.code).toBe('STATE_SYNC_FAILED');
         } else if (command === 'conflict' && state !== 'absent') {
           expect(result.error?.code).toBe('BOOTSTRAP_CONFLICT');

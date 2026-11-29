@@ -1,10 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { migrateState, CURRENT_VERSION } from '../../../src/workflow/migration.js';
-import { readStateFile } from '../../../src/workflow/state-store.js';
-import * as path from 'node:path';
-import { mkdtemp, writeFile, readFile, access } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { resolveWorkflowState } from '../../../src/verbs/resolve-state.js';
+import { makeTempDir, rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { join } from 'node:path';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 
 /** A minimal version 1.0 state, without `_history` and `_checkpoint`. */
 function makeV1_0State() {
@@ -148,86 +147,19 @@ describe('Migration', () => {
   });
 });
 
-describe('readStateFile backup integration', () => {
-  let tempDir: string;
-
-  beforeEach(async () => {
-    tempDir = await mkdtemp(path.join(tmpdir(), 'state-backup-test-'));
-  });
-
-  afterEach(async () => {
-    await rmrfAsync(tempDir);
-  });
-
-  it('ReadStateFile_V1_0State_CreatesBackupBeforeMigration', async () => {
-    const stateFile = path.join(tempDir, 'test-feature.state.json');
-    const v1_0State = {
-      version: '1.0',
-      featureId: 'test-feature',
-      workflowType: 'feature',
-      createdAt: '2025-01-15T10:00:00Z',
-      updatedAt: '2025-01-15T10:30:00Z',
-      phase: 'ideate',
-      artifacts: { design: null, plan: null, pr: null },
-      tasks: [],
-      worktrees: {},
-      reviews: {},
-      synthesis: {
-        integrationBranch: null,
-        mergeOrder: [],
-        mergedBranches: [],
-        prUrl: null,
-        prFeedback: [],
-      },
-      _version: 1,
-    };
-    await writeFile(stateFile, JSON.stringify(v1_0State), 'utf-8');
-
-    await readStateFile(stateFile);
-
-    const backupPath = `${stateFile}.bak`;
-    await expect(access(backupPath)).resolves.toBeUndefined();
-    const backupContent = JSON.parse(await readFile(backupPath, 'utf-8'));
-    expect(backupContent.version).toBe('1.0');
-  });
-
-  it('ReadStateFile_V1_1State_NoBackupCreated', async () => {
-    const stateFile = path.join(tempDir, 'test-feature.state.json');
-    const v1_1State = {
-      version: '1.1',
-      featureId: 'test-feature',
-      workflowType: 'feature',
-      createdAt: '2025-01-15T10:00:00Z',
-      updatedAt: '2025-01-15T10:30:00Z',
-      phase: 'ideate',
-      artifacts: { design: null, plan: null, pr: null },
-      tasks: [],
-      worktrees: {},
-      reviews: {},
-      synthesis: {
-        integrationBranch: null,
-        mergeOrder: [],
-        mergedBranches: [],
-        prUrl: null,
-        prFeedback: [],
-      },
-      _version: 1,
-      _history: {},
-      _checkpoint: {
-        timestamp: '2025-01-15T10:30:00Z',
-        phase: 'ideate',
-        summary: '',
-        operationsSince: 0,
-        fixCycleCount: 0,
-        lastActivityTimestamp: '2025-01-15T10:30:00Z',
-        staleAfterMinutes: 120,
-      },
-    };
-    await writeFile(stateFile, JSON.stringify(v1_1State), 'utf-8');
-
-    await readStateFile(stateFile);
-
-    const backupPath = `${stateFile}.bak`;
-    await expect(access(backupPath)).rejects.toThrow();
-  });
+/** The old file upcasts for an explicit read. The disk bytes stay the same. */
+it('LegacyResolve_UpcastsV10InMemoryAndLeavesTheFileUntouched', async () => {
+  const directory = makeTempDir('legacy-state-read-');
+  const stateFile = join(directory, 'test-feature.state.json');
+  const bytes = JSON.stringify(makeV1_0State());
+  try {
+    await writeFile(stateFile, bytes);
+    const first = await resolveWorkflowState({ stateFile });
+    expect(first).toMatchObject({ state: { version: CURRENT_VERSION, phase: 'plan' } });
+    expect(await resolveWorkflowState({ stateFile })).toEqual(first);
+    expect(await readFile(stateFile, 'utf-8')).toBe(bytes);
+    expect(await readdir(directory)).toEqual(['test-feature.state.json']);
+  } finally {
+    await rmrfAsync(directory);
+  }
 });

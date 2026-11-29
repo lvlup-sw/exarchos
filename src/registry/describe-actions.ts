@@ -47,16 +47,10 @@ export function makeDescribeAction(waiverId: VacuityWaiverId): BuiltinToolAction
   );
 }
 
-/** Workflow-specific describe schema: supports actions, topology, playbooks, and config. */
+/** The workflow describe schema accepts action names and a config request. */
 const workflowDescribeSchema = z.object({
   actions: z.array(z.string()).min(1).max(10)
     .describe('Action names to describe. Returns full schema + description for each.')
-    .optional(),
-  topology: z.string()
-    .describe('Workflow type to return HSM topology for. Use "all" to list all types.')
-    .optional(),
-  playbook: z.string()
-    .describe('Workflow type for phase playbooks. "all" lists types.')
     .optional(),
   config: z.boolean()
     .describe('When true, returns annotated project config showing values and sources (default vs .exarchos.yml).')
@@ -64,7 +58,7 @@ const workflowDescribeSchema = z.object({
 });
 
 /**
- * Create the workflow describe action, which also returns topology, playbooks, and config.
+ * Creates the workflow describe action. It returns annotated project config on request.
  * Its output is verbose by design, so it gets the describe token budget.
  * It declares {@link WorkflowDescribeOutputSchema}, so it takes no waiver id.
  */
@@ -72,7 +66,7 @@ export function makeWorkflowDescribeAction(): BuiltinToolAction {
   return withActionContract(
     {
       name: 'describe',
-      description: 'Return full schemas, descriptions, gate metadata, and phase/role info for specific actions. Optionally return HSM topology, phase playbooks, or annotated project config.',
+      description: 'Return full schemas, descriptions, gate metadata, and phase/role info for specific actions. Optionally return annotated project config.',
       schema: workflowDescribeSchema,
       phases: ALL_PHASES,
       roles: ROLE_ANY,

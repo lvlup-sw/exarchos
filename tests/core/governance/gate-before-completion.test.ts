@@ -27,13 +27,12 @@ import {
   type DispatchObservation,
 } from '../integration/_harness.js';
 import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identity.js';
-import { initStateFile, readStateFile, writeStateFile } from '../../../src/workflow/state-store.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { scopedRepository } from '../../helpers/scoped-repository.js';
 import { ALL_RUNBOOKS } from '../../../src/runbooks/definitions.js';
 import { findStepOrAction } from '../../../src/registry/internal-steps.js';
 import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
-import { seedWorkflowStart } from '../../helpers/seed-workflow.js';
+import { seedWorkflowStart, readLegacyStateFile } from '../../helpers/seed-workflow.js';
 
 vi.mock('../../../src/registry.js', async (importOriginal) =>
   (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -398,53 +397,11 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
 /** The workflow of the retry case. It is apart from the workflow of the gate cases. */
 const RETRY_FEATURE_ID = 'gov-t2-completion-retry';
 
-/** The status of the task in the state document of the retry case. */
-async function retryDocumentStatus(taskId: string): Promise<unknown> {
-  const state = await readStateFile(path.join(harness.stateDir, `${RETRY_FEATURE_ID}.state.json`));
-  const tasks: readonly unknown[] = Array.isArray(state.tasks) ? state.tasks : [];
-  const entry = tasks.find((task) => typeof task === 'object' && task !== null && Reflect.get(task, 'id') === taskId);
-  return typeof entry === 'object' && entry !== null ? Reflect.get(entry, 'status') : undefined;
-}
-
 /**
  * A retry of `task_complete` through the real `dispatch()`, with the interceptors that run after the handler.
  * The retry returns the stored `task.completed` row, which a call under another operation id wrote.
  */
 describe('task_complete retry through dispatch', () => {
-  /**
-   * The first call completes the task. The test puts the document back to `in_progress`, as a failed sync leaves it.
-   * A later run fails. The retry returns the stored row through dispatch, writes no second row and brings the document level.
-   */
-  it('Governance_TaskCompleteRetryAfterALostSync_ReturnsTheStoredRowThroughDispatch', async () => {
-    const taskId = 'task-retry';
-    await initStateFile(harness.stateDir, RETRY_FEATURE_ID, 'feature', {
-      phase: 'delegate',
-      tasks: [{ id: taskId, title: taskId, status: 'in_progress' }],
-    });
-    const seed = { streamId: RETRY_FEATURE_ID, taskId, stateDir: harness.stateDir } as const;
-    await seedStaticAnalysisVerdict(harness.eventStore, seed);
-
-    const first = await harness.runAction('exarchos_orchestrate', 'task_complete', { taskId, streamId: RETRY_FEATURE_ID });
-    expect(first.result?.success, JSON.stringify(first.result)).toBe(true);
-    expect(await retryDocumentStatus(taskId)).toBe('complete');
-
-    const stateFile = path.join(harness.stateDir, `${RETRY_FEATURE_ID}.state.json`);
-    const level = await readStateFile(stateFile);
-    const stale = level.tasks.map((task): typeof task => ({ ...task, status: 'in_progress' }));
-    await writeStateFile(stateFile, { ...level, tasks: stale }, { expectedVersion: level._version ?? 1 });
-    await seedStaticAnalysisVerdict(harness.eventStore, { ...seed, verdict: 'fail' });
-
-    const retried = await harness.runAction('exarchos_orchestrate', 'task_complete', { taskId, streamId: RETRY_FEATURE_ID });
-
-    expect(retried.errorCode, JSON.stringify(retried.result)).toBeUndefined();
-    expect(retried.result?.success).toBe(true);
-    expect(retried.result?.data).toEqual(first.result?.data);
-    const rows = (await harness.events(RETRY_FEATURE_ID)).filter((event) => event.type === 'task.completed');
-    expect(rows).toHaveLength(1);
-    expect(await retryDocumentStatus(taskId)).toBe('complete');
-    const findingRows = (await harness.events(RETRY_FEATURE_ID)).filter((event) => event.type === 'emission.violated');
-    expect(findingRows).toEqual([]);
-  }, 120_000);
 
   /**
    * A fix of a completed task calls `task_complete` again, as the task-fix runbook does. The gate check runs, and after a
@@ -473,121 +430,4 @@ describe('task_complete retry through dispatch', () => {
     const findingRows = (await harness.events(RETRY_FEATURE_ID)).filter((event) => event.type === 'emission.violated');
     expect(findingRows).toEqual([]);
   }, 120_000);
-});
-
-/** The workflow of the `settle` case. It is apart from the workflow of the gate cases. */
-const SETTLE_FEATURE_ID = 'gov-t2-settle-document-row';
-
-/** The integration branch of the `settle` case. Each task forks its linked worktree from it. */
-const SETTLE_INTEGRATION_BRANCH = 'feature/settle-row';
-
-/** The status of each task in the state document that the transition guards read. */
-async function documentStatuses(): Promise<unknown[][]> {
-  const state = await readStateFile(path.join(harness.stateDir, `${SETTLE_FEATURE_ID}.state.json`));
-  const tasks: readonly unknown[] = Array.isArray(state.tasks) ? state.tasks : [];
-  return tasks.map((task) => {
-    const entry: { readonly id?: unknown; readonly status?: unknown } = typeof task === 'object' && task !== null ? task : {};
-    return [entry.id, entry.status];
-  });
-}
-
-/**
- * The twin of the levelling cases of `settle` in the row form of the shipped store. The acceptance
- * and handler cases keep the state document in a JSON file. Here the production composition root
- * keeps it in the `workflow_state` row of the SQLite backend, with telemetry at its shipped default.
- */
-describe('settle levels the state document in the workflow_state row', () => {
-  /**
-   * Each task has its own linked worktree: task-a on the green fixture, task-b on a red commit. The
-   * first batch completes one task and leaves the other unresolved. The test then puts the row
-   * back to an earlier status through the store writer, as after a lost write. A retry of
-   * the batch returns its receipt and brings the complete task level in the row. The fix is a commit
-   * in the worktree of task-b. The correction claims only that task on that worktree and settles,
-   * and the guard that reads the row admits the move.
-   */
-  it('Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel', async () => {
-    const green = { 'package.json': nodeManifest({ lint: OK, typecheck: OK, 'quality-check': OK }) };
-    const red = { 'package.json': nodeManifest({ lint: FAIL, typecheck: OK, 'quality-check': OK }) };
-    const repository = await scopedRepository({ integrationBranch: SETTLE_INTEGRATION_BRANCH, files: green });
-    scratchDirs.push(repository.root);
-    const worktreeA = await repository.worktreeFor('task-a');
-    const worktreeB = await repository.worktreeFor('task-b', red);
-    const tasks = ['task-a', 'task-b'].map((id) => ({
-      id,
-      title: id,
-      status: 'pending',
-      blockedBy: [],
-      riskTier: 'low',
-      boundaryTouching: false,
-    }));
-    await initStateFile(harness.stateDir, SETTLE_FEATURE_ID, 'feature', {
-      phase: 'delegate',
-      tasks: tasks.map(({ id, title, status }) => ({ id, title, status })),
-    });
-    expect(harness.storage.getState(SETTLE_FEATURE_ID)?.phase).toBe('delegate');
-    expect(harness.ctx.enableTelemetry, 'the twin keeps the shipped telemetry default').toBe(true);
-    await harness.appendEvent(SETTLE_FEATURE_ID, {
-      type: 'workflow.started',
-      data: { featureId: SETTLE_FEATURE_ID, workflowType: 'feature' },
-    });
-    await harness.appendEvent(SETTLE_FEATURE_ID, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
-    await harness.appendEvent(SETTLE_FEATURE_ID, {
-      type: 'state.patched',
-      data: { patch: { 'synthesis.integrationBranch': SETTLE_INTEGRATION_BRANCH, tasks } },
-    });
-
-    const prepared = await harness.runAction('exarchos_orchestrate', 'prepare', {
-      featureId: SETTLE_FEATURE_ID,
-      repoRoot: repository.checkout,
-    });
-    expect(prepared.result?.success, JSON.stringify(prepared.result)).toBe(true);
-    const capsuleVersion = (payload(prepared).capsuleVersion ?? 0) as number;
-    const claimOf = (taskId: string, worktreePath: string): Rec => ({ taskId, fields: { worktreePath }, evidence: [] });
-    const firstBatch = {
-      featureId: SETTLE_FEATURE_ID,
-      capsuleVersion,
-      batchId: 'batch-row',
-      claims: [claimOf('task-a', worktreeA), claimOf('task-b', worktreeB)],
-    };
-    const first = await harness.runAction('exarchos_orchestrate', 'settle', firstBatch, { timeoutMs: 180_000 });
-    expect(first.result?.success, JSON.stringify(first.result)).toBe(true);
-    expect(payload(first)).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['task-a'] });
-    expect(await documentStatuses()).toEqual([
-      ['task-a', 'complete'],
-      ['task-b', 'pending'],
-    ]);
-
-    const stateFile = path.join(harness.stateDir, `${SETTLE_FEATURE_ID}.state.json`);
-    const level = await readStateFile(stateFile);
-    const stale = level.tasks.map((task): typeof task => ({ ...task, status: 'pending' }));
-    await writeStateFile(stateFile, { ...level, tasks: stale }, { expectedVersion: level._version ?? 1 });
-    expect(await documentStatuses()).toEqual([
-      ['task-a', 'pending'],
-      ['task-b', 'pending'],
-    ]);
-
-    const retried = await harness.runAction('exarchos_orchestrate', 'settle', firstBatch, { timeoutMs: 180_000 });
-    expect(retried.result?.success, JSON.stringify(retried.result)).toBe(true);
-    expect(retried.result?.data).toEqual(first.result?.data);
-    expect(await documentStatuses()).toEqual([
-      ['task-a', 'complete'],
-      ['task-b', 'pending'],
-    ]);
-    expect(harness.storage.getState(SETTLE_FEATURE_ID)?.phase).toBe('delegate');
-
-    await repository.commitIn('task-b', green);
-    const corrected = await harness.runAction(
-      'exarchos_orchestrate',
-      'settle',
-      { featureId: SETTLE_FEATURE_ID, capsuleVersion, batchId: 'batch-row-correction', claims: [claimOf('task-b', worktreeB)] },
-      { timeoutMs: 180_000 },
-    );
-    expect(corrected.result?.success, JSON.stringify(corrected.result)).toBe(true);
-    expect(payload(corrected)).toMatchObject({ outcome: 'settled', acceptedTasks: ['task-b'] });
-    expect(await documentStatuses()).toEqual([
-      ['task-a', 'complete'],
-      ['task-b', 'complete'],
-    ]);
-    expect(harness.storage.getState(SETTLE_FEATURE_ID)?.phase).toBe('review');
-  }, 400_000);
 });

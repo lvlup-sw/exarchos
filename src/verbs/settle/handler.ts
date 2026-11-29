@@ -12,12 +12,10 @@
  *
  * The operation claim derives from the batch identity, so a resubmitted batch gets its existing verdict. The commit can
  * also move the phase. It decides on the ledger fold of its own rows, under the pinned definition. It moves only on one
- * plain explicit edge out of the batch step. The rows of the move come before the record, and settle then levels the
- * state document.
+ * plain explicit edge out of the batch step. The rows of the move come before the settlement record.
  */
 
 import { createHash } from 'node:crypto';
-import * as path from 'node:path';
 
 import type { WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 
@@ -29,7 +27,6 @@ import {
   type CapsuleScope,
   type ExarchosCapsuleV1,
 } from '../../contract/capsule/exarchos-capsule.js';
-import { assertNever } from '../../contract/error-families.js';
 import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../contract/request-context.js';
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
@@ -51,7 +48,6 @@ import {
   type WorkflowEvent,
 } from '../../events/schemas.js';
 import type { ToolResult } from '../../format.js';
-import { orchestrateLogger } from '../../logger.js';
 import { rowStatusByTask, foldGuardInput, foldWorkflowState } from '../../projections/guard-input/fold.js';
 import { canonicalPath, processObservationalGitPath } from '../../utils/git-tree.js';
 import { observeConstrainedClaimedTree } from './claimed-tree.js';
@@ -64,11 +60,6 @@ import { pinnedExtensionOf, transitionOptionsOf } from '../../workflow/decide/pi
 import { validateExtension } from '../../workflow/definitions/extension.js';
 import { stageKindOf } from '../../workflow/definitions/step-locator.js';
 import { allocatePhaseAttemptId, readPhaseAttemptId } from '../../workflow/phase-attempt-id.js';
-import {
-  levelPhaseInStateDocument,
-  markTasksCompleteInStateDocument,
-  type TaskStatusSyncOutcome,
-} from '../../workflow/state-store.js';
 import type { VerificationProfile } from '../../workflow/verification/profile.js';
 import { compileIntent } from '../execute/compile.js';
 import { recoverSegmentInput, handleExecuteIntent, type ExecuteIntentDeps } from '../execute/executor.js';
@@ -82,7 +73,6 @@ import { currentStandingProofs, loadPreparedCustody, recheckPreparedAuthority, s
 import { SettlementReceiptData } from './schemas.js';
 import { resolveWorkflowState } from '../resolve-state.js';
 import {
-  outcomeVerifies,
   adjudicateSettlement,
   type IntegrationFailure,
   type ProposedDeviation,
@@ -99,7 +89,6 @@ import {
 } from './claim-codec.js';
 import type { DocumentClaim, DocumentObservation } from './document-stage.js';
 import { criticStageOf, type CriticClaim } from './critic.js';
-import { settlementReceiptWithinBudget } from './economy.js';
 import {
   decodeSettlementBundle,
   encodeSettlementBundle,
@@ -115,11 +104,9 @@ import {
   type StandingProof,
   settlementClaimKey,
   verificationOperationId,
-  completedTasksOf,
   haltIsGateVerdict,
   judgementKey,
   judgeSettlement,
-  recordedCompleteTasks,
   settlementFactsOf,
   type CitedRecord,
   type EvidenceCheck,
@@ -481,12 +468,9 @@ async function heldBatch(
   };
 }
 
-/**
- * Wrap a receipt as a success, with the warnings of the call. `ToolResult.data` is `unknown`, so no
- * cast is necessary.
- */
-function receiptResult(receipt: SettlementReceipt, warnings: readonly string[] = []): ToolResult {
-  return { success: true, data: receipt, ...(warnings.length > 0 ? { warnings } : {}) };
+/** Returns the committed verdict. */
+function receiptResult(receipt: SettlementReceipt): ToolResult {
+  return { success: true, data: receipt };
 }
 
 type PlanStandingLookup =
@@ -542,105 +526,9 @@ function checkRevisionRowsFold(rows: readonly { readonly type: string; readonly 
   designVersionOf(rows);
 }
 
-/**
- * Bring the state document level with the tasks that the stream shows complete.
- * The transition guards read `state.tasks[].status` from the document, so a
- * completion fact admits nothing until the document agrees.
- *
- * The composed leaf syncs the document when it leaves the fact. This function
- * covers a task complete before the batch, and a replay after a failed write.
- * The document is level when it lists every task as complete, or when it is
- * missing. The function logs each other outcome.
- */
-async function bringDocumentLevel(
-  stateDir: string,
-  streamId: string,
-  taskIds: readonly string[],
-): Promise<TaskStatusSyncOutcome> {
-  const outcome = await markTasksCompleteInStateDocument(path.join(stateDir, `${streamId}.state.json`), taskIds);
-  const level =
-    ((outcome.kind === 'synced' || outcome.kind === 'unchanged') && outcome.missing.length === 0) ||
-    (outcome.kind === 'skipped' && outcome.reason === 'no-document');
-  if (!level) {
-    orchestrateLogger.warn(
-      { streamId, taskIds, outcome },
-      'settle: the state document the transition guards read is not level with the completed tasks',
-    );
-  }
-  return outcome;
-}
-
-/**
- * The warning for the tasks that the state document does not list. The stream records each of them
- * complete, and the document does not show it. A missing document gives no warning, because a
- * tracked workflow can have none.
- */
-function missingTaskWarnings(sync: Exclude<TaskStatusSyncOutcome, { kind: 'failed' }>): string[] {
-  if ((sync.kind === 'skipped' && sync.reason === 'no-document') || sync.missing.length === 0) return [];
-  const named = sync.missing.map((taskId) => JSON.stringify(taskId)).join(', ');
-  return [`the stream records ${named} complete, and the state document lists no entry to mark`];
-}
-
-/**
- * The steps that a `STATE_SYNC_FAILED` refusal of settle names, in order. A version gap in the
- * stored document fails each retry, so the last step ends the loop.
- */
-const DOCUMENT_REPAIR_STEPS =
-  'Ask a maintainer to repair access to the legacy state document or restore it from a valid backup. ' +
-  'After repair, retry the same batch with exarchos settle.';
-
-/**
- * The refusal when the state document cannot follow the facts. The facts stand. A recorded verdict
- * goes on `error.settlementReceipt`, because a failed envelope carries no `data`.
- */
-function documentNotLevel(
-  sync: Extract<TaskStatusSyncOutcome, { kind: 'failed' }>,
-  what: string,
-  then: string,
-  receipt?: SettlementReceipt,
-): ToolResult {
-  return {
-    success: false,
-    error: {
-      code: 'STATE_SYNC_FAILED',
-      message:
-        `${what}, but the state document the transition guards read could not be updated after ` +
-        `${sync.attempts} attempt(s): ${sync.error}. ${then}`,
-      ...(receipt !== undefined ? { settlementReceipt: settlementReceiptWithinBudget(receipt) } : {}),
-    },
-  };
-}
-
 /** The task ids of a message, each in quotes, in the order of the list. */
 function namedTasks(taskIds: readonly string[]): string {
   return taskIds.map((taskId) => JSON.stringify(taskId)).join(', ');
-}
-
-/**
- * Brings the state document level for the tasks that a round settles as already complete, and adds
- * the warnings of the sync. It returns the refusal when the document cannot follow the facts, and
- * undefined otherwise. `what` says how the stream records the tasks, and it starts the refusal.
- */
-async function levelCompleteTasks(
-  stateDir: string,
-  streamId: string,
-  taskIds: readonly string[],
-  what: string,
-  warnings: string[],
-): Promise<ToolResult | undefined> {
-  if (taskIds.length === 0) return undefined;
-  const sync = await bringDocumentLevel(stateDir, streamId, taskIds);
-  switch (sync.kind) {
-    case 'failed':
-      return documentNotLevel(sync, what, `Nothing was adjudicated. ${DOCUMENT_REPAIR_STEPS}`);
-    case 'synced':
-    case 'unchanged':
-    case 'skipped':
-      warnings.push(...missingTaskWarnings(sync));
-      return undefined;
-    default:
-      return assertNever(sync, 'state document sync outcome');
-  }
 }
 
 /**
@@ -1575,53 +1463,17 @@ async function readAndJudge(call: SettlementCall): Promise<JudgedRead> {
 }
 
 /**
- * Levels the state document for the tasks that a judgement settles as already complete. Each task is
- * levelled once in an attempt, and a task whose segment halted gets its own message. It returns the
- * refusal when the document cannot follow the facts.
- */
-async function levelSettledComplete(
-  call: SettlementCall,
-  alreadyComplete: readonly string[],
-  levelled: Set<string>,
-  warnings: string[],
-): Promise<ToolResult | undefined> {
-  const next = alreadyComplete.filter((taskId) => !levelled.has(taskId));
-  for (const taskId of next) levelled.add(taskId);
-  const halted = next.filter((taskId) => call.runs.has(taskId));
-  const haltedRefusal = await levelCompleteTasks(
-    call.stateDir,
-    call.streamId,
-    halted,
-    `the stream records ${namedTasks(halted)} complete for ${call.batchLabel} after the segment of each one halted`,
-    warnings,
-  );
-  if (haltedRefusal !== undefined) return haltedRefusal;
-  const unrun = next.filter((taskId) => !call.runs.has(taskId));
-  return levelCompleteTasks(
-    call.stateDir,
-    call.streamId,
-    unrun,
-    `the stream already records ${namedTasks(unrun)} complete for ${call.batchLabel}`,
-    warnings,
-  );
-}
-
-/**
  * One attempt of a settle call. It reads the stream and judges the batch. While the judgement verifies
  * and names a segment that the call did not run, the attempt runs that segment, then reads and judges
  * again. Each pass puts at least one task in the run map, so the loop ends.
  * Before it compiles the segments, the attempt refuses an unscoped capsule, a capsule with no profile and a changed config.
  * The segments run under the config of the checkout and the pinned profile.
  *
- * A judgement that does not verify decides the record, also when a leaf refused a run. Before that record,
- * the attempt levels the state document for each task that the judgement settles as already complete.
- * A judgement that verifies fails the call on a refused run. On each path, a document that cannot follow
- * the facts gives the same refusal, and no verdict is recorded. The commit throws `SettlementReadsChanged`
- * when the rows of its write transaction give another judgement.
+ * A judgement that does not verify decides the record, also when a leaf refused a run.
+ * A judgement that verifies fails the call on a refused run. The commit throws
+ * `SettlementReadsChanged` when the rows of its write transaction give another judgement.
  */
 async function settleAttempt(call: SettlementCall): Promise<ToolResult> {
-  const warnings: string[] = [];
-  const levelled = new Set<string>();
   call.inputs = withoutIntegrationFailure(call.inputs);
   call.integration = undefined;
   const first = await readAndJudge(call);
@@ -1632,18 +1484,12 @@ async function settleAttempt(call: SettlementCall): Promise<ToolResult> {
     if (scoped !== undefined && !scoped.ok) return scoped.refusal;
     const segments = compileFor(call, judgement.needsSegment);
     if (!segments.ok) return segments.refusal;
-    const levelRefusal = await levelSettledComplete(call, judgement.alreadyComplete, levelled, warnings);
-    if (levelRefusal !== undefined) return levelRefusal;
     if (segments.compiled.length === 0) break;
     const runRefusal = await runCompiled(call, segments.compiled, scoped?.ctx);
     if (runRefusal !== undefined) return runRefusal;
     judgement = (await readAndJudge(call)).judgement;
   }
   if (judgement.verifies && judgement.refusal !== undefined) return judgement.refusal;
-  if (!judgement.verifies) {
-    const levelRefusal = await levelSettledComplete(call, judgement.alreadyComplete, levelled, warnings);
-    if (levelRefusal !== undefined) return levelRefusal;
-  }
   const gatedCapsule = call.namedAuthority.capsule;
   const laterStages = compilerPolicy(gatedCapsule.provenance.compilerVersion).workflowStages
     && gatedCapsule.graph.tasks.length > 0 && call.inputs.documents !== undefined;
@@ -1653,7 +1499,7 @@ async function settleAttempt(call: SettlementCall): Promise<ToolResult> {
     if (gated.kind === 'refused') return gated.result;
     judgement = gated.judgement;
   }
-  return commitJudgement(call, judgement, warnings);
+  return commitJudgement(call, judgement);
 }
 
 /** The inputs with no integration failure and no observed tip, so each attempt of a call judges its own integration tip. */
@@ -1814,9 +1660,6 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
 
 /** The trigger of each row of a settle move. */
 const SETTLE_TRIGGER = 'settle';
-
-/** The prefix of the warning when the state document cannot follow a settle move. */
-const PHASE_LEVEL_FAILED = 'PHASE_LEVEL_FAILED';
 
 /** The reason of a commit that did not decide the phase. */
 type NotDecidedReason = Extract<PhaseMove, { readonly kind: 'not-decided' }>['reason'];
@@ -2038,7 +1881,7 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   let first: { readonly transitionId: string; readonly guardId?: string } | undefined;
   const routes = compilerPolicy(call.inputs.capsule.provenance.compilerVersion).workflowStages;
   for (let hop = 0; hop < limit; hop += 1) {
-    const decided = decide(def, guardInput, { kind: 'settle' });
+    const decided = decide(def, guardInput);
     const pinnedMove = routes && decided.kind === 'stay' ? pinnedPathEdge(def, call, phase, decided.verdicts) : undefined;
     if (decided.kind !== 'admit' && pinnedMove === undefined) {
       if (hops.length > 0) break;
@@ -2098,24 +1941,6 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   };
 }
 
-/**
- * Levels the state document with the phase that a commit moved, and returns the warnings of the level. A receipt with no
- * move levels nothing. A stream with no document gets no level and no warning. A failed level gives one warning that
- * starts with `PHASE_LEVEL_FAILED`, and the verdict and the rows stand.
- */
-async function levelMovedPhase(stateDir: string, streamId: string, receipt: SettlementReceipt, eventStore: EventStore): Promise<string[]> {
-  const move = receipt.phaseMove;
-  if (move?.kind !== 'moved') return [];
-  const level = await levelPhaseInStateDocument(path.join(stateDir, `${streamId}.state.json`), eventStore, streamId);
-  if (level.kind !== 'failed') return [];
-  orchestrateLogger.warn({ streamId, phase: move.to, level }, 'settle: the state document did not follow the phase move');
-  return [
-    `${PHASE_LEVEL_FAILED}: the stream moved the phase to '${move.to}', and the state document did not follow after ` +
-      `${level.attempts} attempt(s): ${level.error}. The rows are authoritative, and exarchos describe reads the phase from them. ` +
-      'The next settlement that moves the phase levels the document again.',
-  ];
-}
-
 /** The critic field of a settlement record and receipt, from the critic verdict of a judgement. */
 function settledCriticOf(critic: SettlementJudgement['verdict']['critic']): SettledCritic | undefined {
   if (critic === undefined) return undefined;
@@ -2130,13 +1955,11 @@ function settledCriticOf(critic: SettlementJudgement['verdict']['critic']): Sett
  *
  * The revision of a decision round takes its content from the judgement inside the commit, and its
  * number from the same rows. The rows of a phase move come after the revision, from the same rows. The
- * record is the last event, and the tail sequence comes from a read inside the write lock. After the
- * commit, a moved phase levels the state document.
+ * record is the last event, and the tail sequence comes from a read inside the write lock.
  */
 async function commitJudgement(
   call: SettlementCall,
   judgement: SettlementJudgement,
-  warnings: readonly string[],
 ): Promise<ToolResult> {
   const { ctx, deps, streamId, identity, operationId, requestDigest, batchLabel, decisions, reads, runs, inputs } =
     call;
@@ -2343,8 +2166,7 @@ async function commitJudgement(
               },
             };
           });
-        return repairSettlement({ ctx, deps, stateDir: call.stateDir, streamId, capsuleVersion: identity.capsuleVersion },
-          persisted, inputs.capsule, warnings);
+        return receiptResult(persisted);
       } catch (error) {
         if (error instanceof OperationDigestMismatchError) {
           return refused(
@@ -2376,8 +2198,6 @@ function readsKeptChanging(batchLabel: string): ToolResult {
 /** Normalized identity inputs permit receipt lookup without immutable custody. */
 interface ReplayRequest {
   readonly ctx: DispatchContext;
-  readonly deps: SettleDeps;
-  readonly stateDir: string;
   readonly streamId: string;
   readonly capsuleVersion: number;
   readonly batchId: string;
@@ -2425,46 +2245,9 @@ async function replaySettlement(request: ReplayRequest): Promise<ToolResult | un
       : requestDigestOf(streamId, receipt.capsule, request.claims, request.deviations, request.critic, request.documents);
     if (claim.requestDigest !== digest) return refused('OPERATION_DIGEST_MISMATCH',
       `Batch '${batchId}' was already ${round === DECISION_ROUND ? 'decided' : 'settled'} under a different request.`);
-    return repairSettlement(request, receipt);
+    return receiptResult(receipt);
   }
   return undefined;
-}
-
-/** Missing custody limits supplemental repair. Accepted task writes retain their receipt-bearing failure contract. */
-async function repairSettlement(
-  request: Pick<ReplayRequest, 'ctx' | 'deps' | 'stateDir' | 'streamId' | 'capsuleVersion'>,
-  receipt: SettlementReceipt,
-  knownCapsule?: ExarchosCapsuleV1,
-  priorWarnings: readonly string[] = [],
-): Promise<ToolResult> {
-  const { ctx, deps, stateDir, streamId, capsuleVersion } = request;
-  const warnings = [...priorWarnings];
-  if (outcomeVerifies(receipt.outcome)) {
-    let capsule = knownCapsule;
-    try {
-      if (capsule === undefined) {
-        const rows = await ctx.eventStore.query(streamId);
-        const record = preparedRecordOf(rows, capsuleVersion);
-        const selected = record === undefined ? undefined
-          : selectPreparedAuthority(rows.filter(row => row.sequence <= record.sequence), streamId);
-        if (selected === undefined) throw new Error('Missing named authority');
-        capsule = (await loadPreparedCustody(selected, deps.bundleStore ?? ctx.eventStore.bundleStore)).capsule;
-      }
-    } catch {
-      warnings.push('SUPPLEMENTAL_REPAIR_UNAVAILABLE: named custody is unavailable. Only accepted task IDs can be repaired.');
-    }
-    const completed = completedTasksOf(await ctx.eventStore.query(streamId, { type: 'task.completed' })).ids;
-    const recorded = capsule === undefined ? [...new Set(receipt.acceptedTasks)].filter(id => completed.has(id)).sort()
-      : recordedCompleteTasks(capsule, receipt.acceptedTasks, completed);
-    if (recorded.length > 0) {
-      const sync = await bringDocumentLevel(stateDir, streamId, recorded);
-      if (sync.kind === 'failed') return documentNotLevel(sync, 'The batch verdict and complete tasks are recorded',
-        'The verdict is on `error.settlementReceipt`. Nothing is adjudicated twice. ' + DOCUMENT_REPAIR_STEPS, receipt);
-      warnings.push(...missingTaskWarnings(sync));
-    }
-  }
-  warnings.push(...await levelMovedPhase(stateDir, streamId, receipt, ctx.eventStore));
-  return receiptResult(receipt, [...new Set(warnings)]);
 }
 
 /**
@@ -2567,7 +2350,7 @@ export async function handleSettle(
 
   const round = deciding ? DECISION_ROUND : 0;
   const replay = (): Promise<ToolResult | undefined> => replaySettlement({
-    ctx, deps, stateDir, streamId, capsuleVersion, batchId: batch.data, round,
+    ctx, streamId, capsuleVersion, batchId: batch.data, round,
     decisions, claims: submittedClaims, deviations: submittedDeviations, ...(submitted ? { submitted } : {}),
     ...(submittedCritic === undefined ? {} : { critic: submittedCritic }),
     ...(submittedDocuments === undefined ? {} : { documents: submittedDocuments }),

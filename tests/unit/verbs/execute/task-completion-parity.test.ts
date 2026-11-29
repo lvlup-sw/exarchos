@@ -50,10 +50,10 @@ import {
   INTENT_EXECUTED_EVENT,
   type ExecuteIntentDeps,
 } from '../../../../src/verbs/execute/executor.js';
-import { initStateFile, readStateFile } from '../../../../src/workflow/state-store.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
 import { fixtureCorrelation, fixtureWiring } from './fixtures.js';
+import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
 
 const STREAM = 'wf-parity';
 const TASK_ID = 'parity-task-1';
@@ -149,13 +149,15 @@ let baselineDir: string;
 let executorDir: string;
 let baselineStore: EventStore;
 let executorStore: EventStore;
+let executorPhaseAttempt: string;
 
-async function seed(store: EventStore): Promise<void> {
-  await seedActivePhaseAttempt(store, STREAM);
+async function seed(store: EventStore): Promise<string> {
+  const phaseAttempt = await seedActivePhaseAttempt(store, STREAM);
   await store.append(STREAM, {
     type: 'task.assigned',
     data: { taskId: TASK_ID, featureId: STREAM, agentId: 'parity-agent' },
   });
+  return phaseAttempt;
 }
 
 beforeEach(async () => {
@@ -167,7 +169,7 @@ beforeEach(async () => {
   await baselineStore.initialize();
   await executorStore.initialize();
   await seed(baselineStore);
-  await seed(executorStore);
+  executorPhaseAttempt = await seed(executorStore);
 });
 
 afterEach(async () => {
@@ -335,16 +337,12 @@ function terminalDeps(): ExecuteIntentDeps {
 }
 
 describe('task-completion leaf that returns a stored completion row', () => {
-  /**
-   * The task has its `task.completed` row from an earlier operation, and the state document lists the task in progress.
-   * The leaf syncs the document and returns the stored row, so no row of the leaf operation exists.
-   * The emission verifier, the ensures check and the owed-events check of the executor read the stored row that the reply acknowledges.
-   * Thus the segment passes, appends no second completion row and records no violation.
-   * The receipt lists no event, because the leaf appended none.
-   */
-  it('StoredCompletionAndAStaleStateDocument_PassesOnTheStoredRowAndAppendsNoRow', async () => {
-    await initStateFile(executorDir, STREAM, 'feature', {
-      tasks: [{ id: TASK_ID, title: 'Parity task', status: 'in_progress' }],
+  it('StoredCompletion_PassesOnTheLedgerRowAndAppendsNoRow', async () => {
+    await seedStaticAnalysisVerdict(executorStore, {
+      streamId: STREAM,
+      taskId: TASK_ID,
+      stateDir: executorDir,
+      phaseAttemptId: executorPhaseAttempt,
     });
     const stored = await executorStore.append(
       STREAM,
@@ -378,9 +376,13 @@ describe('task-completion leaf that returns a stored completion row', () => {
     const completions = await executorStore.query(STREAM, { type: 'task.completed' });
     expect(completions.map((row) => row.sequence)).toEqual([stored.sequence]);
     expect(await executorStore.query(STREAM, { type: 'emission.violated' })).toEqual([]);
-    const state = await readStateFile(`${executorDir}/${STREAM}.state.json`);
-    expect((state.tasks as { id: string; status: string }[]).map((task) => [task.id, task.status])).toEqual([
-      [TASK_ID, 'complete'],
-    ]);
+    const { workflowStateProjection } = await import(
+      '../../../../src/projections/views/workflow-state-projection.js'
+    );
+    const state = (await executorStore.query(STREAM)).reduce(
+      (view, row) => workflowStateProjection.apply(view, row),
+      workflowStateProjection.init(),
+    );
+    expect(state.tasks.find(task => task.id === TASK_ID)?.status).toBe('complete');
   });
 });

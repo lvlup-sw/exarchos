@@ -44,7 +44,7 @@ Exception `corrective-capsule`: a task is unresolved after settlement, so a fixe
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `native:CHAIN`, `exarchos_orchestrate.settle`.
 - Exarchos 3, describe 0, harness 6 + 3*tasks.
 
-Exception `critic-needs-fixes`: the critic finds HIGH findings, so the fixes land and a critic-only batch is settled (`content/delivery/skills/delegate/SKILL.md:413`)
+Exception `critic-needs-fixes`: the critic finds HIGH findings, so the fixes land and a critic-only batch is settled (`content/delivery/skills/delegate/SKILL.md:412`)
 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `native:CHAIN`, `exarchos_orchestrate.settle`.
 - Through the first correction round: Exarchos 3, describe 0, harness 6 + 3*tasks.
@@ -81,7 +81,7 @@ Exception `material-revision`: a receipt carries a design revision, so the next 
 - Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.settle`, `exarchos_orchestrate.prepare`, `exarchos_orchestrate.settle`.
 - Exarchos 5, describe 0, harness 3 + 3*tasks.
 
-Exception `context-compaction`: context compacts mid-delegation, so the workflow is read before continuing (`content/delivery/skills/delegate/SKILL.md:429`)
+Exception `context-compaction`: context compacts mid-delegation, so the workflow is read before continuing (`content/delivery/skills/delegate/SKILL.md:428`)
 
 - Runs the whole normal path, adds `exarchos_view.inspect`.
 - Exarchos 2, describe 1, harness 3 + 3*tasks.
@@ -169,7 +169,7 @@ Exception `corrective-capsule`: a task or a stage is unresolved after settlement
 
 - Registry: 12 actions over 4 tools (4 visible), action ids sha256 `cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6` from `tools/audit/registered-actions-snapshot.json`.
 - Contract authority `action-id-registry` digest `sha256:cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6` from `src/contract/contract-authority.lock.json`.
-- `content/delivery/skills/delegate/SKILL.md` sha256 `ea89515185f6fe932a3a059a4da6574d5e6883935415a41087c2796124ab6a2e`
+- `content/delivery/skills/delegate/SKILL.md` sha256 `4a83781557cfe995ada57b78b57e4bcb5afc30cf1856fc08030aa87b32315462`
 - `content/delivery/skills/oneshot/SKILL.md` sha256 `6e509c312ca3dbf99a6f01946b90b6c561f635988db482b7be0f8c3e8ac84d5d`
 - `content/design/skills/discover/SKILL.md` sha256 `c83b0c3a8030e7643633039ca502a9f5260319656eb229d6fcda59680fd83b20`
 - `content/design/skills/ideate/SKILL.md` sha256 `99e501c1adc94757de5243ff4e6bb6d8b2108a5f913ed2b1f06c588160eb9cd3`

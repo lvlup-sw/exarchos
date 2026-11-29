@@ -10,14 +10,8 @@ import { resolveVerificationPolicy } from '../../../src/workflow/verification-po
 import type { RiskTier } from '../../../src/workflow/verification-policy.js';
 import { RETIRED_ACTIONS, TOOL_REGISTRY, retiredActionOf } from '../../../src/registry.js';
 import { getRequiredReviews } from '../../../src/workflow/review-contract.js';
-import type { PhaseKind } from '../../../src/workflow/phase-kind.js';
-import {
-  createFeatureHSM,
-  createDebugHSM,
-  createRefactorHSM,
-  createOneshotHSM,
-  createDiscoveryHSM,
-} from '../../../src/workflow/hsm-definitions.js';
+import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
+import { compileDecideDefinition } from '../../../src/workflow/decide/edges.js';
 
 /** The plan checks that prepare runs at the standard depth: each prepare plan check row except the deep exploration check. */
 function standardPreparePlanChecks(): ReadonlySet<string> {
@@ -352,44 +346,24 @@ describe('synthesis-readiness resolver (DR-9)', () => {
 
 /** Gate sets bind to the phase kind, not to the workflow type and phase name. */
 describe('INV-6 cross-workflow-type acceptance', () => {
-  const ALL_HSMS = [
-    createFeatureHSM(),
-    createDebugHSM(),
-    createRefactorHSM(),
-    createOneshotHSM(),
-    createDiscoveryHSM(),
-  ];
+  function stepsOf(type: (typeof BUILT_IN_WORKFLOW_TYPES)[number]) {
+    return compileDecideDefinition(type, builtInDefinition(type)).steps;
+  }
 
   it('PlanKind_DebugRcaAndFeaturePlanReview_ResolveIdenticalGateSet', () => {
-    expect((createFeatureHSM().states['plan-review'] as { kind: PhaseKind }).kind).toBe('PLAN');
-    expect((createDebugHSM().states['rca'] as { kind: PhaseKind }).kind).toBe('PLAN');
-    const featurePlan = resolveGateSet('PLAN', {
-      riskTier: 'medium',
-      boundaryTouching: false,
-      workflowType: 'feature',
-    });
-    const debugPlan = resolveGateSet('PLAN', {
-      riskTier: 'medium',
-      boundaryTouching: false,
-      workflowType: 'debug',
-    });
+    expect(stepsOf('feature').find((step) => step.stepId === 'plan-review')?.kind).toBe('PLAN');
+    expect(stepsOf('debug').find((step) => step.stepId === 'rca')?.kind).toBe('PLAN');
+    const featurePlan = resolveGateSet('PLAN', { riskTier: 'medium', boundaryTouching: false, workflowType: 'feature' });
+    const debugPlan = resolveGateSet('PLAN', { riskTier: 'medium', boundaryTouching: false, workflowType: 'debug' });
     expect(featurePlan).toEqual(debugPlan);
   });
 
   it('EveryAtomicPhase_AcrossAllWorkflowTypes_ResolvesWithoutThrowing', () => {
-    for (const hsm of ALL_HSMS) {
-      for (const state of Object.values(hsm.states)) {
-        if (state.type === 'atomic') {
-          expect(
-            () =>
-              resolveGateSet(state.kind, {
-                riskTier: 'high',
-                boundaryTouching: true,
-                workflowType: hsm.id,
-              }),
-            `${hsm.id}:${state.id} (${state.kind})`,
-          ).not.toThrow();
-        }
+    for (const type of BUILT_IN_WORKFLOW_TYPES) {
+      for (const step of stepsOf(type)) {
+        const kind = step.kind;
+        if (kind === undefined) continue;
+        expect(() => resolveGateSet(kind, { riskTier: 'high', boundaryTouching: true, workflowType: type })).not.toThrow();
       }
     }
   });

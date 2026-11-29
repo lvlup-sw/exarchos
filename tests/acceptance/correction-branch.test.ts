@@ -9,7 +9,7 @@
  * active, and the completion leaf refuses the task until a named rerun on the earlier branch.
  *
  * The cases drive git directly, with no agent. So they show what settle accepts, not what an agent
- * does. They turn telemetry off and keep the state document in the JSON file form, and the
+ * does. They turn telemetry off, and the
  * reachable-controls policy records both.
  *
  * @oracle-sources: ../../src/verbs/settle/handler.ts, the receipts of each dispatched call and the rows of the real event store, worked out by hand in each case
@@ -23,7 +23,6 @@ import { ExecutionSettledData } from '../../src/events/schemas.js';
 import { EventStore } from '../../src/events/store.js';
 import type { ToolResult } from '../../src/format.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
-import { initStateFile } from '../../src/workflow/state-store.js';
 import { execFileAsync, spawnAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
@@ -99,7 +98,6 @@ function git(cwd: string, args: readonly string[]): Promise<string> {
 /** Seeds a feature workflow in `delegate` with one low-risk task and its integration branch. */
 async function seedDelegatingFeature(): Promise<void> {
   const tasks = [{ id: TASK, title: 'the work', status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }];
-  await initStateFile(stateDir, STREAM, 'feature', { phase: 'delegate', tasks: tasks.map(({ id, title, status }) => ({ id, title, status })) });
   await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature' } });
   await eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await eventStore.append(STREAM, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks } } });

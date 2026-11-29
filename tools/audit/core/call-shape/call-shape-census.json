@@ -131,7 +131,7 @@
       "decision": "fresh fixer dispatch to the worktree of the unresolved task",
       "flag": null,
       "kind": "site",
-      "line": 402,
+      "line": 401,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:SPAWN_AGENT_CALL",
@@ -171,7 +171,7 @@
       "decision": "The phase stays at review after the first settle. The critic-only batch walks review, synthesize and completed. Further rounds have the escalation bound of the review skill, so the count is a lower bound.",
       "flag": null,
       "kind": "exception",
-      "line": 413,
+      "line": 412,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "the critic finds HIGH findings, so the fixes land and a critic-only batch is settled",
@@ -181,7 +181,7 @@
       "decision": "a fixer for the HIGH findings, in a worktree from the integration tip",
       "flag": null,
       "kind": "site",
-      "line": 402,
+      "line": 401,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:SPAWN_AGENT_CALL",
@@ -381,7 +381,7 @@
       "decision": "Counted as a recovery read added to a workflow that otherwise completes. Listing the worktrees is an unfenced shell step and is not counted.",
       "flag": null,
       "kind": "exception",
-      "line": 429,
+      "line": 428,
       "path": "exception:context-compaction",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "context compacts mid-delegation, so the workflow is read before continuing",
@@ -391,7 +391,7 @@
       "decision": "one read of the stored workflow",
       "flag": null,
       "kind": "site",
-      "line": 430,
+      "line": 429,
       "path": "exception:context-compaction",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_view.inspect",
@@ -1001,7 +1001,7 @@
     "inputs": [
       {
         "file": "content/delivery/skills/delegate/SKILL.md",
-        "sha256": "ea89515185f6fe932a3a059a4da6574d5e6883935415a41087c2796124ab6a2e"
+        "sha256": "4a83781557cfe995ada57b78b57e4bcb5afc30cf1856fc08030aa87b32315462"
       },
       {
         "file": "content/delivery/skills/oneshot/SKILL.md",
@@ -1282,8 +1282,8 @@
           "feature:exception:corrective-capsule",
           "feature:exception:critic-needs-fixes"
         ],
-        "endLine": 402,
-        "line": 402,
+        "endLine": 401,
+        "line": 401,
         "pattern": "harness-placeholder",
         "status": "harness"
       },
@@ -1292,8 +1292,8 @@
         "dispositions": [
           "feature:exception:context-compaction"
         ],
-        "endLine": 430,
-        "line": 430,
+        "endLine": 429,
+        "line": 429,
         "pattern": "cli-verb",
         "status": "registered"
       }
@@ -1939,7 +1939,7 @@
           "extraCalls": [
             {
               "call": "native:SPAWN_AGENT_CALL",
-              "line": 402,
+              "line": 401,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2011,7 +2011,7 @@
           "extraCalls": [
             {
               "call": "native:SPAWN_AGENT_CALL",
-              "line": 402,
+              "line": 401,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2047,7 +2047,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 413,
+            "line": 412,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2375,7 +2375,7 @@
           "extraCalls": [
             {
               "call": "exarchos_view.inspect",
-              "line": 430,
+              "line": 429,
               "per": "once",
               "role": "describe",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2387,7 +2387,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 429,
+            "line": 428,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         }

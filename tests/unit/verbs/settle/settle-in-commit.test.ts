@@ -45,7 +45,6 @@ import { decodeSettlementBundle, type SettlementBundleV1 } from '../../../../src
 import type { SettlementReceipt, SettlementVerificationTrace } from '../../../../src/verbs/settle/types.js';
 import type { ArtifactId } from '../../../../src/workflow/admission/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
-import { initStateFile, readStateFile } from '../../../../src/workflow/state-store.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt, seedGateEvidence } from '../../../../tools/test-helpers/trusted-context.js';
 import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
@@ -584,63 +583,6 @@ describe('settle — a revision that commits before the settle commit', () => {
     expect(halt?.failedLeaf).toBe('task_complete');
     expect(await completionRows()).toEqual([]);
     expect((await settledRecords()).map((record) => record.outcome)).toEqual(['recompile-required']);
-  });
-
-  /**
-   * The gate refuses `task-second`. The completion leaf of `task-verify` appends its row but cannot write the
-   * corrupt document, so the segment halts. A revision that names `task-second` commits while that segment runs.
-   * The stale judgement settles `task-verify` as already complete, and the document cannot follow, so no verdict
-   * is recorded. After the repair, the same batch records the stale verdict and the document shows the task complete.
-   */
-  it('Settle_ACompletionLeafThatCannotWriteTheDocumentUnderAStaleVerdict_RecordsNoVerdict', async () => {
-    await initStateFile(stateDir, STREAM, 'feature', {
-      tasks: [
-        { id: VERIFY, title: 'verify', status: 'in_progress' },
-        { id: SECOND, title: 'second', status: 'in_progress' },
-      ],
-    });
-    const stateFile = path.join(stateDir, `${STREAM}.state.json`);
-    const intact = await readFile(stateFile, 'utf-8');
-    await writeFile(stateFile, '{ not a document', 'utf-8');
-    const claims = [completedClaim(VERIFY), completedClaim(SECOND)];
-    const gate = gateLeaf({
-      refuse: SECOND,
-      before: (taskId) => (taskId === VERIFY ? reviseDesign([SECOND]) : Promise.resolve()),
-    });
-
-    const halted = await settle('batch-stale-unwritable', claims, gate);
-
-    expect(halted.success).toBe(false);
-    expect(halted.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(halted.error?.message).toContain(`the stream records "${VERIFY}" complete`);
-    expect(halted.error?.message).toContain('Ask a maintainer');
-    expect(halted.error?.message).toContain('retry the same batch with exarchos settle');
-    expect(halted).not.toHaveProperty('data');
-    expect(gate.runs).toEqual([SECOND, VERIFY]);
-    const segment = segmentOperationOf(settleOperationOf('batch-stale-unwritable'), VERIFY);
-    expect(await segmentOutcomes(segment)).toEqual(['failed']);
-    expect(await completionRows()).toEqual([VERIFY]);
-    expect(await settledRecords()).toEqual([]);
-    expect(settleClaimOf('batch-stale-unwritable')).toBeUndefined();
-
-    await writeFile(stateFile, intact, 'utf-8');
-    const receipt = receiptOf(await settle('batch-stale-unwritable', claims, gateLeaf()));
-
-    expect(receipt.outcome).toBe('recompile-required');
-    expect(receipt.findings.map((finding) => [finding.kind, finding.subject])).toEqual([
-      ['claim-superseded-by-revision', SECOND],
-    ]);
-    expect(receipt.acceptedTasks).toEqual([VERIFY]);
-    expect(traceOf(receipt, VERIFY)).toEqual({ taskId: VERIFY, outcome: 'already-complete' });
-    expect((await settledRecords()).map((record) => [record.batchId, record.outcome])).toEqual([
-      ['batch-stale-unwritable', 'recompile-required'],
-    ]);
-    expect(await completionRows()).toEqual([VERIFY]);
-    const state = await readStateFile(stateFile);
-    expect(state.tasks.map((task) => [task.id, task.status])).toEqual([
-      [VERIFY, 'complete'],
-      [SECOND, 'in_progress'],
-    ]);
   });
 });
 

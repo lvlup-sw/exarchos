@@ -107,9 +107,8 @@ describe('DR-5: the CLI-derivation allowlist is seeded from the live parse', () 
   /**
    * The test derives both sides from the tree and states no count, so a correct paydown moves them
    * together. The live root holds no kill fixture. `KILL_FIXTURE_COMMANDS` must still be non-empty,
-   * or the exclusion is vacuous. Each entry must have an owner and a real expiry day. The `retired`
-   * map is empty, because no verb is paid down yet. The map must exist, because it is half of the
-   * pinned key set.
+   * or the exclusion is vacuous. Each entry must have an owner and a real expiry day. Paid-down
+   * names stay in the pinned key set and have no live literal.
    */
   it('CliRatchet_SeededAllowlist_CoversEveryLiteralExceptTheKillFixture', () => {
     const literalNames = [...new Set(LIVE_SCAN.literals.map((s) => s.name))].sort();
@@ -129,7 +128,9 @@ describe('DR-5: the CLI-derivation allowlist is seeded from the live parse', () 
       expect(isIsoDay(entry.expires), `${name} expires on a real day`).toBe(true);
     }
 
-    expect(Object.keys(LIVE_POLICY.retired)).toEqual([]);
+    const retired = Object.keys(LIVE_POLICY.retired);
+    expect(retired).toContain('topology');
+    expect(retired.filter((name) => literalNames.includes(name))).toEqual([]);
   });
 
   /**
@@ -203,6 +204,8 @@ describe('DR-5: the allowlist may only SHRINK', () => {
    */
   it('CliRatchet_EntrySwappedInPlace_FailsTheShrinkOnlyCheck', () => {
     const names = Object.keys(LIVE_POLICY.allowed).sort();
+    const retired = Object.keys(LIVE_POLICY.retired);
+    const seedSize = names.length + retired.length;
     const dropped = names[0];
     if (dropped === undefined) throw new Error('the live allowlist is empty');
 
@@ -214,9 +217,9 @@ describe('DR-5: the allowlist may only SHRINK', () => {
     swapped['swapped-in'] = { owner: 'cli-surface', expires: LAST_LIVE_DAY };
     expect(Object.keys(swapped).length).toBe(names.length);
 
-    const seed = auditCliDerivationSeedIntegrity(Object.keys(swapped), []);
+    const seed = auditCliDerivationSeedIntegrity(Object.keys(swapped), retired);
     expect(seed.ok).toBe(false);
-    expect(seed.keySetSize).toBe(names.length);
+    expect(seed.keySetSize).toBe(seedSize);
     expect(seed.findings.map((f) => f.code)).toEqual(['SEED_KEY_SET_DRIFT']);
     expect(formatCliSeedIntegrityAudit(seed)).toContain('FAILED');
 
@@ -225,16 +228,16 @@ describe('DR-5: the allowlist may only SHRINK', () => {
       if (name === dropped) continue;
       paidDown[name] = entry;
     }
-    const moved = auditCliDerivationSeedIntegrity(Object.keys(paidDown), [dropped]);
+    const moved = auditCliDerivationSeedIntegrity(Object.keys(paidDown), [...retired, dropped]);
     expect(moved.ok).toBe(true);
     expect(moved.digest).toBe(CLI_DERIVATION_SEED_KEY_SET_DIGEST);
-    expect(moved.keySetSize).toBe(names.length);
+    expect(moved.keySetSize).toBe(seedSize);
 
-    const deleted = auditCliDerivationSeedIntegrity(Object.keys(paidDown), []);
+    const deleted = auditCliDerivationSeedIntegrity(Object.keys(paidDown), retired);
     expect(deleted.ok).toBe(false);
     expect(deleted.findings.map((f) => f.code)).toEqual(['SEED_KEY_SET_DRIFT']);
 
-    const copied = auditCliDerivationSeedIntegrity(names, [dropped]);
+    const copied = auditCliDerivationSeedIntegrity(names, [...retired, dropped]);
     expect(copied.digest).toBe(CLI_DERIVATION_SEED_KEY_SET_DIGEST);
     expect(copied.ok).toBe(false);
     expect(copied.findings.map((f) => f.code)).toEqual(['RETIRED_AND_WAIVED']);
@@ -246,7 +249,7 @@ describe('DR-5: the allowlist may only SHRINK', () => {
    * removed name must.
    */
   it('CliRatchet_SeedDigest_IsASetNotAList', () => {
-    const names = Object.keys(LIVE_POLICY.allowed);
+    const names = [...Object.keys(LIVE_POLICY.allowed), ...Object.keys(LIVE_POLICY.retired)];
     const reversed = [...names].reverse();
     expect(cliDerivationSeedDigest(reversed)).toBe(CLI_DERIVATION_SEED_KEY_SET_DIGEST);
     const first = names[0];

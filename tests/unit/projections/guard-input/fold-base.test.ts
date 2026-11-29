@@ -19,7 +19,6 @@ import { foldWorkflowState } from '../../../../src/projections/guard-input/fold.
 import { toGuardEvents } from '../../../../src/projections/guard-input/guard-events.js';
 import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
 import { resolveWorkflowState } from '../../../../src/verbs/resolve-state.js';
-import { hydrateEventsFromStore } from '../../../../src/workflow/state-store.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 /** The source of the resolver, which the module case reads. */
@@ -192,18 +191,6 @@ describe('the base fold and the map of the guard events', () => {
         metadata: {},
       },
     ]);
-  });
-
-  /** The hydration of the state store gives the map of the rows that the store returns for the stream. */
-  it('ToGuardEvents_TheRowsOfAStream_EqualHydrateEventsFromStore', async () => {
-    await withStream(async (eventStore) => {
-      const rows = await eventStore.query(FEATURE_ID);
-
-      const hydrated = await hydrateEventsFromStore(FEATURE_ID, eventStore);
-
-      expect(hydrated).toHaveLength(7);
-      expect(hydrated).toStrictEqual(toGuardEvents(rows));
-    });
   });
 
   /**

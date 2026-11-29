@@ -81,8 +81,8 @@ const FEATURE_ID_INFERENCE: InferrableField = {
   skipActions: new Set(['describe']),
   isAvailable: (ctx) => ctx.capabilityResolver !== undefined && ctx.rootsClient !== undefined,
   /**
-   * Checks its preconditions again and does not rely on `isAvailable`. `storage` lets discovery list
-   * workflows from the projected `workflow_state` table. `validTargets` carries the candidate
+   * Checks its preconditions again and does not rely on `isAvailable`. Discovery reads start rows
+   * from the local event store. `validTargets` carries the candidate
    * featureIds, because the error contract types it as strings. A resolver failure is logged and
    * returns `unavailable`, so the caller still gets the usual "featureId is required" envelope.
    */
@@ -98,7 +98,6 @@ const FEATURE_ID_INFERENCE: InferrableField = {
         rootsClient,
         cwd: ctx.cwd ?? process.cwd(),
         eventStore: ctx.eventStore,
-        storage: ctx.storage,
       });
       if (resolution === undefined) return { kind: 'unavailable' };
       if (resolution.success) return { kind: 'resolved', value: resolution.featureId };

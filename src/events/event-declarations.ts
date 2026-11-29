@@ -2,10 +2,7 @@
 // event catalog. Each registered event type is one {@link Declaration} record, so the
 // declaration site can move without a new binding for any consumer.
 //
-// The bridge lifts the data in `EventTypes` and `EVENT_EMISSION_REGISTRY`. It does not wrap
-// `registerEventType`, because that function throws on every built-in name. The lift runs at
-// call time, because `registerEventType` and `unregisterEventType` change the registry. The lift
-// reads `schemas.ts` and changes nothing in it.
+// The bridge reads `EventTypes` and `EVENT_EMISSION_REGISTRY` at each call.
 //
 // This module imports the declaration contract and a declaration store. The seam census reports
 // that shape as `DIRECT_STORAGE_READ`, but a lift needs both. This module is therefore a
@@ -126,7 +123,7 @@ function liftOne(
  *
  * The lift reads `EventTypes` first. The registry type is `Record<EventType, EventEmissionSource>`,
  * so each built-in has a source. Then the lift reads the registry keys that the tuple does not
- * name. These are the custom types that `registerEventType` added at runtime.
+ * name.
  */
 export function eventDeclarations(
   annotations: EventAnnotationSource = UNANNOTATED_EVENTS,
@@ -148,8 +145,8 @@ export function eventDeclarations(
 }
 
 /**
- * The event catalog as a {@link DeclarationSource} for `openDeclarationSeam`. `read()` lifts
- * again on each call, so a seam opened after `registerEventType` sees the new declaration.
+ * The event catalog as a {@link DeclarationSource} for `openDeclarationSeam`. Each read lifts
+ * the current declarations.
  */
 export function eventDeclarationSource(
   annotations: EventAnnotationSource = UNANNOTATED_EVENTS,

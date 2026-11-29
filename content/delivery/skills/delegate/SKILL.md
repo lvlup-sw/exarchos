@@ -83,7 +83,7 @@ An explicit flag wins over the same key of the file. For a short request, flags 
 
 For refactor, supply `"workflowType": "refactor"`. The workflow block of the plan holds the track and the scope assessment. For a user workflow type, supply its registered type.
 
-**Bootstrap retry:** save the original request file. To recover its receipt, or to repair its state document after `STATE_SYNC_FAILED`, resend the identical saved bootstrap request, with its original approval and depth. The reply is the original receipt, even if the checkout has advanced since.
+**Bootstrap retry:** save the original request file. To recover its receipt, or to repair the stream index after `STATE_SYNC_FAILED`, resend the identical saved bootstrap request, with its original approval and depth. The reply is the original receipt, even if the checkout has advanced since.
 
 **Compile continuation:** use `"mode": "compile"` for a later design revision or a newly approved edit on an existing stream. Keep the approved depth and reference. After an edit, get approval for the new bytes of the whole file and use their digest as `approvedCurrentFileSha256`. A stream that has a typed plan takes a typed intent on every later prepare:
 
@@ -330,7 +330,7 @@ The receipt names one outcome:
 | `stayed` | No edge admitted, or the walk stopped (`phaseMove.reason`). `phaseMove.edges` gives the verdict of each edge and its `falseFacts` | Correct the false facts, then settle a new batch on the same capsule |
 | `not-decided` | Settlement did not decide the phase. `phaseMove.reason` says why | Correct the cause that the reason names, then settle again or prepare again |
 
-There is no other phase verb. The coordinator never moves the phase by hand. When a warning of the receipt starts with `PHASE_LEVEL_FAILED`, the stream holds the move, and the state document did not follow it. Report the warning to a person.
+Settle records the phase move in the same commit as the receipt. Read `phaseMove.to` for the new phase.
 
 **The critic and the boundary.** The receipt carries `critic` (the verdict at the reviewed tip) and `boundary` (whether the synthesis boundary holds):
 
@@ -384,7 +384,6 @@ Decide every pending deviation in that one call. Settlement refuses a decision t
 - `OPERATION_DIGEST_MISMATCH`: the `batchId` has a verdict for a different request. Use a new `batchId`. A batch with no verdict whose segments an earlier build ran gets this code too, because the request of each segment now holds `capsuleVersion`. Settle the claims of such a batch under a new batch id.
 - `CONCURRENCY_CONFLICT`: the reads that decide the verdict changed before each of three commits. Settle the same `batchId` again.
 - `BATCH_NOT_HELD`, `DECISION_INCOMPLETE`: the decisions name a batch that is not held, or answer fewer deviations than the batch waits on.
-- `STATE_SYNC_FAILED`: the write of the state document failed, and the facts on the stream stand. Settle the same `batchId` again. If the refusal comes back, stop and report it to a person.
 - `INTENT_SEGMENT_FAILED`, `INTENT_EMISSION_CONTRACT_VIOLATED`: the segment of a task halted, and the halt is not a gate verdict. The completion leaf halts so when `task_complete` refuses the task, or after eight sequence conflicts in a row. Read the message, correct the cause, and settle the claims once under a new batch id.
 - `INVALID_INPUT`: a claim breaks a rule of its `status`, `reason` or `rationale`, a claim has no `worktreePath`, or the batch is empty. Correct the request.
 

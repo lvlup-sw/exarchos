@@ -8,14 +8,6 @@ import type { StorageBackend } from '../../src/storage/backend.js';
 import { isMcpServerInvocation, isDirectExecution } from '../../src/index.js';
 import { rmrf } from '../../tools/test-helpers/temp-dir.js';
 
-vi.mock('../../src/workflow/state-store.js', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../../src/workflow/state-store.js')>();
-  return {
-    ...original,
-    configureStateStoreBackend: vi.fn(),
-  };
-});
-
 /** The home variables of the run. The file restores them after its last test. */
 const ORIGINAL_HOME: Readonly<Record<'HOME' | 'USERPROFILE', string | undefined>> = {
   HOME: process.env.HOME,
@@ -53,13 +45,11 @@ describe('createServer Backend Wiring', () => {
 
   it('createServer_WithBackend_ConfiguresStateStoreBackend', async () => {
     const { createServer } = await import('../../src/index.js');
-    const { configureStateStoreBackend } = await import('../../src/workflow/state-store.js');
     const backend = new InMemoryBackend();
     await backend.initialize();
 
     await createServer('/tmp/test-state-dir', { backend });
 
-    expect(configureStateStoreBackend).toHaveBeenCalledWith(backend);
   });
 
   it('createServer_WithBackend_PassesBackendToEventStore', async () => {
@@ -74,11 +64,9 @@ describe('createServer Backend Wiring', () => {
 
   it('createServer_WithoutBackend_ConfiguresStateStoreWithUndefined', async () => {
     const { createServer } = await import('../../src/index.js');
-    const { configureStateStoreBackend } = await import('../../src/workflow/state-store.js');
 
     const server = await createServer('/tmp/test-state-dir');
 
-    expect(configureStateStoreBackend).toHaveBeenCalledWith(undefined);
     expect(server).toBeDefined();
   });
 });

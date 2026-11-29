@@ -29,7 +29,7 @@ import {
   summarizePreparedCapsuleReceipt,
   type PreparedCapsuleReceiptSummary,
 } from '../../../../src/verbs/prepare/economy.js';
-import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/lower-definition.js';
+import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { partitionDelegationBatch } from '../../../../src/verbs/prepare/partition-tasks.js';
 import { preparedBundleArtifactId } from '../../../../src/verbs/prepare/prepared-record.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile } from '../../../../src/verbs/prepare/types.js';

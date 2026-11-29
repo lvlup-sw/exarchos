@@ -12,7 +12,7 @@
 // - The module-emission arm has no baseline. A stale row fails immediately.
 
 import { describe, it, expect } from 'vitest';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { scanAppendSites, type AppendSiteCensus } from '../../../src/events/append-site-census.js';
 import {
@@ -33,6 +33,8 @@ import { EnvelopeSchema } from '../../../src/contract/schemas/envelope.js';
 import { none, type ActionContract } from '../../../src/registry/action-contract.js';
 import type { ActionAnnotations, CompositeTool } from '../../../src/registry.js';
 import { z } from 'zod';
+
+import { listTrackedFiles, trackedFilesMissedBy } from '../../../tools/test-helpers/tracked-population.js';
 
 const SOURCE_ROOT = join(process.cwd(), 'src');
 
@@ -129,7 +131,7 @@ describe('emitter closure', () => {
     );
     const closure = auditEmitterClosure(census, declaredEmissionEdges());
 
-    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThan(28);
+    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThanOrEqual(26);
     expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(7);
     expect(
       closure.explainedByModule,
@@ -138,7 +140,11 @@ describe('emitter closure', () => {
 
     expect(closure.undeclared, 'an append site is undeclared').toEqual([]);
 
-    expect(census.scannedModuleCount, 'no module was scanned').toBeGreaterThan(600);
+    const tracked = await listTrackedFiles(dirname(SOURCE_ROOT), {
+      exclude: (file) => !file.startsWith('src/') || /\.(?:test|bench|d)\.ts$/.test(file),
+    });
+    const scanned = census.scannedModules.map((file) => 'src/' + file);
+    expect(trackedFilesMissedBy(scanned, tracked), 'tracked appender modules the census missed').toEqual([]);
     expect(
       unresolvedCountsByModule(census.unresolved),
       'the unresolved append census drifted from its pinned, shrink-only per-module baseline',

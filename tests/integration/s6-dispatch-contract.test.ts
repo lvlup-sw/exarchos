@@ -26,8 +26,6 @@ import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
 import { settlementFactsOf } from '../../src/verbs/settle/settlement-reads.js';
 import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow/capsule/prepared-custody.js';
-import { getHSMDefinition, getInitialPhase, registerWorkflowType } from '../../src/workflow/state-machine.js';
-import { readStateFile } from '../../src/workflow/state-store.js';
 import { foldGuardInput, foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -342,7 +340,7 @@ describe('bootstrap claim replay', () => {
     expect(receipt(await caller(reopened)('exarchos_orchestrate', 'prepare', original))).toEqual(first);
     await unlink(path.join(checkout, PLAN));
     await rename(reopened.bundleStore.root, `${reopened.bundleStore.root}-removed`);
-    await unlink(statePath(reopened, stream));
+    await expect(readFile(statePath(reopened, stream))).rejects.toMatchObject({ code: 'ENOENT' });
     expect(receipt(await caller(reopened)('exarchos_orchestrate', 'prepare', original))).toEqual(first);
     expect(await reopened.query(stream)).toEqual(before);
     const settlementRows = await reopened.query(stream, { type: 'execution.settled' });
@@ -351,8 +349,8 @@ describe('bootstrap claim replay', () => {
     expect(claimsBefore).toEqual(expect.arrayContaining([first.operationId, next.operationId, settlement.operationId]));
     expect(operations(reopened, stream)).toEqual(claimsBefore);
     expect(await blobs(reopened)).toEqual([]);
-    expect(await readStateFile(statePath(reopened, stream))).toMatchObject({
-      phase: 'delegate', _eventSequence: before.length,
+    expect(foldWorkflowState(await reopened.query(stream))).toMatchObject({
+      phase: 'delegate',
       tasks: [expect.objectContaining({ id: TASK, status: 'complete' }), expect.objectContaining({ id: 'T-02', status: 'pending' })],
     });
   }, 30_000);
@@ -485,11 +483,7 @@ describe('mixed stored histories', () => {
       }]);
       expect(foldWorkflowState(await store.query(known)).phase).toBe('triage');
     }
-    expect(() => getHSMDefinition('constructor')).toThrow('Unknown workflow type: constructor');
-    expect(() => getInitialPhase('constructor')).toThrow('Unknown workflow type: constructor');
-    expect(() => registerWorkflowType('invalid-parent', {
-      extends: 'constructor', initialPhase: 'plan', phases: ['plan'], transitions: [],
-    })).toThrow('Cannot extend unknown workflow type: constructor');
+
   }, 30_000);
 });
 

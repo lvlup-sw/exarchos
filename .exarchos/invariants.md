@@ -139,8 +139,8 @@ invariants:
     axis: substrate
     cost-of-load: reference-only
     applies-to:
-      - topology
-      - hsm-definitions
+      - workflow-definitions
+      - settlement-receipts
       - phase-transitions
     summary: >
       The authored workflow definitions are the authority for phase
@@ -160,8 +160,8 @@ invariants:
         https://jeremydmiller.com/2023/12/06/building-a-critter-stack-applicati\
         on-wolverines-aggregate-handler-workflow-ftw/"
     references:
-      - src/workflow/topology/phase-contract.ts
-      - src/workflow/hsm-definitions.ts
+      - src/workflow/definitions/built-in.ts
+      - src/workflow/decide/decide.ts
       - lvlup-sw/docs:exarchos/docs/architecture/runtime.md#§3-L4
 
   - id: INV-10
@@ -765,9 +765,8 @@ invariants:
     cost-of-load: always-load
     applies-to:
       - runtime-substrate
-      - topology
+      - workflow-definitions
       - content
-      - playbooks
     summary: >
       The runtime makes no assumption about which workload is executing.
       Substrate guarantees (RT-1..RT-6) hold identically for every workflow

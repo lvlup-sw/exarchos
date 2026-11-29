@@ -103,14 +103,11 @@ export const EventDescribeOutputSchema = EnvelopeSchema(EventDescribeDataSchema)
 
 /**
  * The success data of `exarchos_workflow.describe`. The handler keys each action entry by the name of
- * the action. It adds `topology`, `playbook` and `config` only on request. A `playbook` of `all`
- * gives the list of workflow types, and a named type gives its playbooks. Any other key must hold
- * an action entry, and the object holds one key or more.
+ * the action. It adds `config` on request. Each other key holds an action entry. The object has at
+ * least one entry.
  */
 const WorkflowDescribeDataSchema = z
   .object({
-    topology: OpaqueObjectSchema.optional(),
-    playbook: z.union([OpaqueObjectSchema, z.array(z.string())]).optional(),
     config: OpaqueObjectSchema.optional(),
   })
   .catchall(DescribedActionDataSchema)

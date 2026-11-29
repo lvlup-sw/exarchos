@@ -3,7 +3,8 @@
  *
  * The bundle holds `events.jsonl` (the domain events, without the `export.*` events), `state.json`
  * (the fold of those events, so a replay reproduces it), `metadata.json`, and each artifact file
- * that exists inside the base directory. A missing artifact goes into `missingArtifacts`.
+ * that exists inside the base directory. It also holds the original bytes of each verified settlement bundle.
+ * The manifest lists missing references in `missingArtifacts`.
  *
  * The write sits between an `export.requested` intent and an `export.executed` result. Both storage
  * idempotency keys derive from one logical key. A retry after a crash completes the open intent,

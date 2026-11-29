@@ -1,6 +1,6 @@
 /**
  * A static census that keeps the owners of each phase-mutation primitive.
- * The legacy primitive is `executeTransition`. The decide primitive is `phaseMoveEvents`, which gives the rows of a move.
+ * The retired primitive `executeTransition` has no owners. The decide primitive is `phaseMoveEvents`, which gives the rows of a move.
  *
  * The scan masks comments and string spans in the shipped source, then finds each identifier of a primitive in code.
  * It reports `UNAUTHORIZED_PHASE_MUTATION` for a reference outside the declared owners.
@@ -23,12 +23,7 @@ const SRC_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../src');
 /** The phase-mutation primitive that the census tracks. */
 const PHASE_MUTATION_PRIMITIVE = 'executeTransition';
 
-/**
- * The legacy definition remains during cutover. Only its declaration can reference the primitive.
- */
-const PHASE_MUTATION_OWNERS: readonly string[] = Object.freeze([
-  'workflow/state-machine.ts',
-]);
+const PHASE_MUTATION_OWNERS: readonly string[] = Object.freeze([]);
 
 /** The decide primitive that gives the rows of an admitted move. */
 const DECIDE_PRIMITIVE = 'phaseMoveEvents';
@@ -322,13 +317,13 @@ describe('EXIT PROOF — single phase-mutation authority (DR-7)', () => {
     const result = runPhaseMutationOwnershipCensus(refs, PHASE_MUTATION_OWNERS);
     expect(result.diagnostics).toEqual([]);
     expect(result.ok).toBe(true);
-    expect(result.refCount).toBeGreaterThan(0);
+    expect(result.refCount).toBe(0);
   });
 
-  it('only the declaration of the retired primitive remains in shipped source', async () => {
-    const refs = await scanPhaseMutationRefs(SRC_ROOT);
-    expect(refs).toHaveLength(1);
-    expect(refs[0]?.snippet).toContain('export function executeTransition(');
+  it('the retired phase machine module is absent from shipped source', async () => {
+    const files = await collectShippedFiles(SRC_ROOT);
+    expect(files.length).toBeGreaterThan(0);
+    expect(files).not.toContain(join(SRC_ROOT, 'workflow/state-machine.ts'));
   });
 
   it('the retired cancel and cleanup writers stay absent', async () => {

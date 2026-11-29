@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { WorkflowTypeSchema } from '../workflow/schemas.js';
 import { EVENT_DATA_SCHEMAS, WorkflowStartedData, WorkflowStartedV11Data, WORKFLOW_STARTED_SCHEMA_VERSION, type EventType } from './schemas.js';
 
-/** The per-type data schemas keyed by event type. Mutable at runtime: `registerEventType` adds entries. */
+/** The data schemas keyed by event type. */
 export type EventDataSchemaRegistry = Partial<Record<EventType, z.ZodSchema>>;
 
 /**

@@ -244,11 +244,11 @@ describe('WorkflowReplay', () => {
     expect(existsSync(path.join(walkStateDir, 'guard-input-diagnostics'))).toBe(false);
   });
 
-  /** The composition root keeps the state document in the `workflow_state` row, and the walk leaves no file form of it. */
-  it('WorkflowReplay_TheWalk_KeepsTheStateDocumentInTheWorkflowStateRow', () => {
+  /** The walk leaves only the event log, with no state document in SQLite or on disk. */
+  it('WorkflowReplay_TheWalk_WritesNoStateDocument', () => {
     const storage = walk.context.storage;
     expect(storage).toBeDefined();
-    expect(storage?.getState(walk.streamId) ?? null).not.toBeNull();
+    expect(storage?.getState(walk.streamId)).toBeNull();
     expect(walk.stateDocumentFiles).toEqual([]);
   });
 
@@ -305,11 +305,26 @@ describe('WorkflowReplay', () => {
     expect(fromTarget).toEqual(fromSource);
   });
 
-  /** The fold of the copy ends in the target of the last transition, and each task that a verifying receipt accepted is complete. */
-  it('WorkflowReplay_TheCopy_FoldsToThePhaseAndTasksThatTheWalkSaw', async () => {
+  /**
+   * The prepared capsule and settlement receipts give the expected phase independently of the copied phase rows.
+   * The two seed moves serve as the bootstrap moves that a fresh prepare supplies.
+   */
+  it('WorkflowReplay_TheCopy_FoldsToThePhaseAndTasksFromTheReceipts', async () => {
     const state = stateOf(await resolveWorkflowState({ featureId: walk.streamId, eventStore: target }));
     expect(walk.transitions).toEqual(['plan-review', 'delegate', 'review']);
-    expect(state.phase).toBe(walk.transitions[walk.transitions.length - 1]);
+    let phase = walk.preparations[0]?.phase;
+    expect(walk.transitions.slice(0, 2)).toEqual(['plan-review', 'delegate']);
+    expect(phase).toBe('delegate');
+    let moves = 0;
+    for (const { phaseMove } of walk.settlements) {
+      if (phaseMove?.kind !== 'moved') continue;
+      expect(phaseMove.from).toBe(phase);
+      phase = phaseMove.to;
+      moves++;
+    }
+    expect(moves).toBe(1);
+    expect(phase).toBe('review');
+    expect(state.phase).toBe(phase);
     const verified = walk.settlements.filter((s) => SETTLEMENT_OUTCOME_RULES[s.outcome].verifies).flatMap((s) => s.acceptedTasks);
     expect([...verified].sort()).toEqual([...walk.tasks].sort());
     expect(verified.map((taskId) => [taskId, taskStatus(state, taskId)])).toEqual(verified.map((taskId) => [taskId, 'complete']));

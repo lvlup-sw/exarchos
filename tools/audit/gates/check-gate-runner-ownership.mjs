@@ -93,8 +93,6 @@ const DISPOSITIONS = Object.freeze([
    */
   ...[
     ['src/config/define.ts', 'guard-definition', 1],
-    ['src/config/validation.ts', 'guard-definition', 1],
-    ['src/workflow/state-machine.ts', 'legacy-custom-shell', 2],
   ].map(([file, kind, count]) => ({
     file,
     kind,
@@ -124,8 +122,7 @@ const DISPOSITIONS = Object.freeze([
   { file: 'tools/evals/benchmarks/event-factories.ts', kind: 'manual-gate-event', count: 1, owner: 'benchmarks/event-factories', rationale: 'Synthetic benchmark fixture construction cannot execute or enforce a workflow gate.', category: 'diagnostic-observation' },
   { file: 'src/verbs/review/review-verdict.ts', kind: 'manual-gate-event', count: 1, owner: 'orchestrate/review-verdict', rationale: 'Read-only query of compatibility observations; durable review evidence is produced by the merged runner seam.', category: 'diagnostic-observation' },
   { file: 'src/verbs/tasks/tools.ts', kind: 'manual-gate-event', count: 1, owner: 'tasks/tools', rationale: 'Read-only query of the static-analysis runner row that task_complete requires for each task, checked against the evidence record that the row cites; this path reads gate evidence and cannot emit it.', category: 'diagnostic-observation' },
-  { file: 'src/workflow/playbooks.ts', kind: 'playbook-gate-observation', count: 4, owner: 'workflow/playbooks', rationale: 'Four compact-guidance sentences tell the model the runtime records gate.executed and never to emit it; the per-phase disclosure rows derive from the phase event contract, and the six tool rows that once said "Emit gate.executed" are gone.', category: 'diagnostic-observation' },
-  { file: 'src/workflow/topology/phase-events.ts', kind: 'playbook-gate-observation', count: 3, owner: 'workflow/topology/phase-events', rationale: 'The two `runtimeEmits` disclosure rows (review, synthesize) from which every playbook autoEmittedEvents row is derived, plus the module header naming the instruction defect the contract ended; a disclosure names the runtime surface that emits and instructs nothing, and the contract refuses gate.executed on the expects side because it is auto-sourced.', category: 'diagnostic-observation' },
+  { file: 'src/workflow/definitions/phase-events.ts', kind: 'playbook-gate-observation', count: 2, owner: 'workflow/definitions/phase-events', rationale: 'The phase event contract declares gate.executed as a runtime emission during review and synthesize. The event is auto-sourced.', category: 'diagnostic-observation' },
 ]);
 
 const DETECTORS = Object.freeze([
@@ -176,13 +173,11 @@ function lineNumber(content, offset) {
 }
 
 /**
- * Files whose `gate.executed` mentions are model guidance, not production code.
- * The playbooks tell the model that the runtime records the event. The
- * `runtimeEmits` rows of the phase event contract declare these disclosures.
+ * The phase event contract declares which phases expect the runtime to record gate.executed.
+ * These rows carry no gate execution.
  */
 const PLAYBOOK_OBSERVATION_FILES = new Set([
-  'src/workflow/playbooks.ts',
-  'src/workflow/topology/phase-events.ts',
+  'src/workflow/definitions/phase-events.ts',
 ]);
 
 function collectFindings(relativePath, content) {

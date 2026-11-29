@@ -48,9 +48,7 @@
   // `TypeTestFiles_EveryFile_InATypecheckProgram` fails when a type test is in no program.
   "files": [
     "unit/contract/error-families.type-test.ts",
-    "unit/contract/bindings/binding-table.type-test.ts",
-    "unit/workflow/admission/remediation.type-test.ts",
-    "unit/workflow/admission/workflow-builder.type-test.ts"
+    "unit/contract/bindings/binding-table.type-test.ts"
   ],
   // `unit/` and `integration/` arrived wholesale in task 030 and are NOT yet
   // checked. The 925 files it moved had never been type-checked anywhere — the

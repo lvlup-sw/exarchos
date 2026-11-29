@@ -67,12 +67,11 @@ describe('handleDescribe — config wiring (R8)', () => {
   });
 
   /**
-   * `describe` needs at least one of actions, topology, playbook, or config. The
-   * request thus asks for the topology and omits `config`.
+   * The request asks for an action description and omits `config`.
    */
   it('describe_ConfigFalseOrAbsent_NoConfigInResponse', async () => {
     const result = await handleDescribe(
-      { topology: 'all' },
+      { actions: ['feedback'] },
       workflowActions,
       { projectConfig: DEFAULTS },
     );
@@ -80,14 +79,14 @@ describe('handleDescribe — config wiring (R8)', () => {
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
     expect(data.config).toBeUndefined();
-    expect(data.topology).toBeDefined();
+    expect(data.feedback).toBeDefined();
   });
 
-  it('describe_ConfigWithTopology_ReturnsBoth', async () => {
+  it('describe_ConfigWithActions_ReturnsBoth', async () => {
     const projectConfig = resolveConfig({ tools: { 'auto-merge': false } });
 
     const result = await handleDescribe(
-      { config: true, topology: 'all' },
+      { config: true, actions: ['feedback'] },
       workflowActions,
       { projectConfig },
     );
@@ -95,7 +94,7 @@ describe('handleDescribe — config wiring (R8)', () => {
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
     expect(data.config).toBeDefined();
-    expect(data.topology).toBeDefined();
+    expect(data.feedback).toBeDefined();
 
     const config = data.config as Record<string, unknown>;
     const tools = config.tools as Record<string, unknown>;
