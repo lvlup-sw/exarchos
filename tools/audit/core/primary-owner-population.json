@@ -6,7 +6,7 @@
     "distinctEventsWithEdges": 22,
     "distinctOwners": 3,
     "registeredEvents": 186,
-    "moduleEmitterRows": 21
+    "moduleEmitterRows": 18
   },
   "keys": {
     "per-event-type/primary-edges": {
@@ -332,24 +332,6 @@
     ]
   },
   "moduleEmitters": [
-    {
-      "event": "admission.cutover-ready",
-      "module": "workflow/admission/cutover-auto-export.ts",
-      "trigger": "success-hook",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "admission.disagreement-disposition",
-      "module": "workflow/admission/live-shadow-observer.ts",
-      "trigger": "observer-drain",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "admission.shadow-attempt",
-      "module": "workflow/admission/live-shadow-observer.ts",
-      "trigger": "observer-drain",
-      "alsoDeclaredByAnAction": false
-    },
     {
       "event": "command.resolved",
       "module": "config/test-runtime-resolver.ts",
