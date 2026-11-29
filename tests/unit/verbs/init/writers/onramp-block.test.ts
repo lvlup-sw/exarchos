@@ -63,7 +63,8 @@ describe('onramp-block writers (Task 013, DR-5)', () => {
     const canonicalBody = realCanonicalBody();
 
     expect(canonicalBody).not.toMatch(/\{\{/);
-    expect(canonicalBody).toContain('exarchos_workflow');
+    expect(canonicalBody).toContain('exarchos prepare');
+    expect(canonicalBody).toContain('exarchos settle');
     expect(containsAtImport(canonicalBody)).toBe(false);
 
     const { store, deps } = memFs();
