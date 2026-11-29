@@ -199,7 +199,7 @@ describe('plugin-registration ↔ CLI action parity (B-6, DR-11)', () => {
     expect(cliActions.get('exarchos_workflow')?.has('feedback')).toBe(true);
     expect(mcpActions.get('exarchos_workflow')?.has('feedback')).toBe(true);
 
-    for (const action of ['worktrees', 'ps', 'invariants_effective']) {
+    for (const action of ['inspect', 'export']) {
       expect(cliActions.get('exarchos_view')?.has(action), `CLI missing view.${action}`).toBe(true);
       expect(mcpActions.get('exarchos_view')?.has(action), `MCP missing view.${action}`).toBe(true);
     }

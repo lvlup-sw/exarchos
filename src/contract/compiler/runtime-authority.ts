@@ -598,7 +598,7 @@ function auditAgainstDescribe(
 
 /**
  * Checks hand-authored rules for the dimensions that no runtime consumer reads. For example,
- * `cache.cacheable` means read-only and idempotent, and `WAIT_TIMEOUT` appears exactly when the
+ * `cache.cacheable` means read-only and idempotent, and `TASK_FAILED` appears exactly when the
  * action is task-bound. A `derive*Policy` that reads a different field breaks a rule.
  */
 function auditCoherence(entry: ActionMetaModel): readonly MetaModelFinding[] {
@@ -662,7 +662,7 @@ function auditCoherence(entry: ActionMetaModel): readonly MetaModelFinding[] {
   rule(
     'errorCodes[task-layer]',
     p.task.taskAugmentable || p.execution.longRunning,
-    entry.errorCodes.includes('WAIT_TIMEOUT'),
+    entry.errorCodes.includes('TASK_FAILED'),
     'task-layer error codes are reachable exactly when the action is task-bound',
   );
 

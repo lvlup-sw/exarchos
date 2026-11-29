@@ -14,7 +14,7 @@ import {
   assertNever,
   type FailureLayer,
 } from '../../../src/contract/error-families.js';
-import { CLI_EXIT_CODES, ERROR_CODE_EXIT_CODES } from '../../../src/adapters/cli/cli.js';
+import { CLI_EXIT_CODES } from '../../../src/adapters/cli/cli.js';
 
 /**
  * Each of the six failure layers maps to one stable error code and one stable CLI exit code.
@@ -103,16 +103,11 @@ describe('error-families — CLI exit-code parity (contract is the authority)', 
     expect(CONTRACT_EXIT_CODES.UNCAUGHT_EXCEPTION).toBe(CLI_EXIT_CODES.UNCAUGHT_EXCEPTION);
   });
 
-  it('ContractExitCodes_MatchTheCliWaitBand', () => {
-    expect(CONTRACT_EXIT_CODES.WAIT_TIMEOUT).toBe(ERROR_CODE_EXIT_CODES.WAIT_TIMEOUT);
-    expect(CONTRACT_EXIT_CODES.WAIT_FAILED).toBe(ERROR_CODE_EXIT_CODES.WAIT_FAILED);
-  });
-
-  it('WaitCodes_KeepTheirSpecialisedExitWithinTheTaskFamily', () => {
-    expect(STABLE_ERROR_REGISTRY.WAIT_TIMEOUT.layer).toBe('task');
-    expect(STABLE_ERROR_REGISTRY.WAIT_FAILED.layer).toBe('task');
-    expect(exitCodeForError('WAIT_TIMEOUT')).toBe(17);
-    expect(exitCodeForError('WAIT_FAILED')).toBe(18);
+  /** The retired wait view held the exit codes 17 and 18. No kept action returns its codes, so the contract has only the low band. */
+  it('ContractExitCodes_HoldOnlyTheLowBand', () => {
+    expect(Object.values(CONTRACT_EXIT_CODES).sort()).toEqual([0, 1, 2, 3]);
+    expect(exitCodeForError('WAIT_TIMEOUT')).toBe(CONTRACT_EXIT_CODES.HANDLER_ERROR);
+    expect(exitCodeForError('WAIT_FAILED')).toBe(CONTRACT_EXIT_CODES.HANDLER_ERROR);
   });
 });
 

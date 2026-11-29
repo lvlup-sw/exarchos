@@ -1,15 +1,7 @@
 import type { WorkflowEvent } from '../../../events/schemas.js';
-import { DELEGATION_READINESS_VIEW, delegationReadinessProjection } from '../delegation-readiness-view.js';
-import { DELEGATION_TIMELINE_VIEW, delegationTimelineProjection } from '../delegation-timeline-view.js';
 import { ViewMaterializer, type ViewProjection } from '../materializer.js';
-import { PIPELINE_SNAPSHOT_NAME, PIPELINE_VIEW, pipelineProjection } from '../pipeline-view.js';
-import { SHEPHERD_STATUS_VIEW, shepherdStatusProjection } from '../shepherd-status-view.js';
 import { SnapshotStore } from '../snapshot-store.js';
-import { STACK_VIEW, stackViewProjection } from '../stack-view.js';
-import { SYNTHESIS_READINESS_VIEW, synthesisReadinessProjection } from '../synthesis-readiness-view.js';
-import { TASK_DETAIL_VIEW, taskDetailProjection } from '../task-detail-view.js';
 import { WORKFLOW_STATE_VIEW, workflowStateProjection } from '../workflow-state-projection.js';
-import { WORKFLOW_STATUS_VIEW, workflowStatusProjection } from '../workflow-status-view.js';
 
 /**
  * One registered view, with its state type sealed inside.
@@ -34,30 +26,18 @@ function registeredView<T>(id: string, projection: ViewProjection<T>): Registere
 }
 
 /**
- * Every view the runtime materializes.
+ * Every view the runtime materializes. Only the workflow-state fold is left, because the event-emission
+ * hints of the telemetry middleware read it.
  * The telemetry-dependence differential folds each view twice: once over a full corpus, and once with telemetry dropped.
  * `createMaterializer` registers from this list, so a view cannot reach the runtime without that measurement.
  */
 export const REGISTERED_VIEWS: readonly RegisteredView[] = Object.freeze([
-  registeredView(WORKFLOW_STATUS_VIEW, workflowStatusProjection),
-  registeredView(TASK_DETAIL_VIEW, taskDetailProjection),
-  registeredView(PIPELINE_VIEW, pipelineProjection),
-  registeredView(STACK_VIEW, stackViewProjection),
-  registeredView(DELEGATION_TIMELINE_VIEW, delegationTimelineProjection),
   registeredView(WORKFLOW_STATE_VIEW, workflowStateProjection),
-  registeredView(DELEGATION_READINESS_VIEW, delegationReadinessProjection),
-  registeredView(SYNTHESIS_READINESS_VIEW, synthesisReadinessProjection),
-  registeredView(SHEPHERD_STATUS_VIEW, shepherdStatusProjection),
 ]);
 
-/**
- * Builds a materializer with every view in `REGISTERED_VIEWS`.
- * Pipeline view snapshots use the versioned name `PIPELINE_SNAPSHOT_NAME`, so the store ignores older snapshots and the stream folds again.
- */
+/** Builds a materializer with every view in `REGISTERED_VIEWS`. */
 function createMaterializer(stateDir: string): ViewMaterializer {
-  const snapshotStore = new SnapshotStore(stateDir, {
-    [PIPELINE_VIEW]: PIPELINE_SNAPSHOT_NAME,
-  });
+  const snapshotStore = new SnapshotStore(stateDir);
   const materializer = new ViewMaterializer({ snapshotStore });
   for (const view of REGISTERED_VIEWS) {
     view.registerInto(materializer);

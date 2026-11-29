@@ -186,7 +186,7 @@ describe('DR-24 — the oracle observes real handlers', () => {
     const effectCoverage = combined.find((c) => c.axis === 'undeclared-effect');
     expect(effectCoverage?.pass).toBe(0);
     expect(effectCoverage?.observed).toBe(0);
-    expect(effectCoverage?.notObserved).toBeGreaterThanOrEqual(34);
+    expect(effectCoverage?.notObserved).toBe(realSuite.reports.length + liveSuite.reports.length);
 
     const instrumented = await runOracle(correctBaselineSubject());
     expect(verdictFor(instrumented, 'undeclared-effect')?.status).toBe('pass');
@@ -203,7 +203,7 @@ describe('DR-24 — live declarations are registry-derived, not fixture literals
     const subjects = liveOutputSubjects();
     const actions = realRegistryActions();
     expect(subjects.length).toBe(actions.length);
-    expect(subjects.length).toBeGreaterThanOrEqual(24);
+    expect(subjects).toHaveLength(12);
 
     for (const [index, subject] of subjects.entries()) {
       const entry = actions[index];
@@ -329,19 +329,24 @@ describe('the emission vocabulary is shared by the registry, compiler, verifier 
 
 describe('DR-24 — real handlers are invoked through the real binding table', () => {
   /**
-   * The oracle invokes at least 10 real actions. Each action that it cannot probe is in `notProbed`
-   * with a reason, and the two lists together cover the registry. Each probed tool has a shipped
-   * binding. The output axis observes a real returned value for each subject.
+   * The oracle calls each live describe binding and the cold workflow inspect.
+   * Each remaining action has one reason in `notProbed`.
+   * The output axis observes a real value for every probe.
    */
   it('RealRegistryActionsAreObservedThroughTheShippedBindings', async () => {
-    expect(realHandlers.subjects.length).toBeGreaterThanOrEqual(10);
-    expect(realHandlers.notProbed.length).toBeGreaterThan(0);
+    const probed = realHandlers.subjects.map((subject) => subject.declaration.actionId).sort();
+    expect(probed).toEqual([
+      'exarchos_event.describe',
+      'exarchos_orchestrate.describe',
+      'exarchos_view.describe',
+      'exarchos_view.inspect',
+      'exarchos_workflow.describe',
+    ]);
     for (const entry of realHandlers.notProbed) {
       expect(entry.reason.length).toBeGreaterThan(0);
     }
-    expect(
-      realHandlers.subjects.length + realHandlers.notProbed.length,
-    ).toBe(realRegistryActions().length);
+    const covered = [...probed, ...realHandlers.notProbed.map((entry) => entry.actionId)].sort();
+    expect(covered).toEqual(realRegistryActions().map((entry) => entry.actionId).sort());
 
     const boundTools = new Set(BINDING_TABLE.map((b) => b.tool));
     for (const subject of realHandlers.subjects) {
@@ -687,7 +692,7 @@ describe('the emission axis reaches a verdict on a live subject', () => {
    */
   it('OracleEmission_ZeroObservedSubjects_FailsForThisAxisOnly', async () => {
     const vacuous = await runEmissionOracleSuite(liveOutputSubjects());
-    expect(vacuous.suite.reports.length).toBeGreaterThanOrEqual(24);
+    expect(vacuous.suite.reports).toHaveLength(12);
     expect(vacuous.coverage.observed).toBe(0);
     expect(vacuous.coverage.notObserved).toBe(vacuous.suite.reports.length);
 

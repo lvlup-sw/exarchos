@@ -1,17 +1,12 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`F.7 — CLI table/tree pretty-print regression (Wave 0 §7) > CliRender_VwLs_TreeOrJsonPath_StableSnapshot 1`] = `
+exports[`F.7 — CLI table/tree pretty-print regression (Wave 0 §7) > CliRender_VwInspect_TreeOrJsonPath_StableSnapshot 1`] = `
 {
   "stderr": "<<perf>>",
-  "stdout": "workflows:
-total: 0
-unscopedTotal: 0
-page:
-  total: 0
-  offset: 0
-  limit: 10
-  hasMore: false
-scope: repo
+  "stdout": "featureId: cold-render-feature
+workflowExists: false
+recentEvents:
+eventCount: 0
 ",
 }
 `;

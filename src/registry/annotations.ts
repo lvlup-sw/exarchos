@@ -205,14 +205,6 @@ export const LOCAL_MUTATION: ActionAnnotations = {
   openWorld: false,
 };
 
-export const LOCAL_MUTATION_IDEMPOTENT: ActionAnnotations = {
-  safety: 'local-mutation',
-  readOnly: false,
-  destructive: false,
-  idempotent: true,
-  openWorld: false,
-};
-
 /**
  * A local mutation that writes a file outside the managed `.exarchos/` store, such as the `export`
  * diagnostic bundle, so `openWorld` is true. It is not destructive. It is not idempotent, because
@@ -225,13 +217,3 @@ export const LOCAL_MUTATION_OPEN_WORLD: ActionAnnotations = {
   idempotent: false,
   openWorld: true,
 };
-
-/**
- * The correlation-tuple filter shape that view actions with dispatch-boundary scoping spread into
- * their schemas. One copy keeps the call sites in agreement.
- */
-export const CORRELATION_TUPLE_FILTER_SHAPE = {
-  operationId: z.string().optional(),
-  correlationId: z.string().optional(),
-  causationId: z.string().optional(),
-} as const;

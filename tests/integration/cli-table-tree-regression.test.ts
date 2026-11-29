@@ -74,12 +74,11 @@ describe('F.7 — CLI table/tree pretty-print regression (Wave 0 §7)', () => {
   });
 
   /**
-   * With an empty state directory, `vw ls` returns `workflows`, `total`, `unscopedTotal`, `page` and `scope`.
-   * `isTreeLike` is true for that shape, because `page` and `workflows` are object values.
-   * So `prettyPrint` renders a tree, and `page:` is an indented child block.
+   * With an empty state directory, `vw inspect` of a cold featureId returns `featureId`, `workflowExists`, `recentEvents` and `eventCount`.
+   * The snapshot pins the branch that `prettyPrint` infers for that shape.
    */
-  it('CliRender_VwLs_TreeOrJsonPath_StableSnapshot', async () => {
-    const { stdout, stderr } = await captureCli(ctx, ['vw', 'ls']);
+  it('CliRender_VwInspect_TreeOrJsonPath_StableSnapshot', async () => {
+    const { stdout, stderr } = await captureCli(ctx, ['vw', 'inspect', '--feature-id', 'cold-render-feature']);
     expect({ stdout, stderr: stripPerfFooter(stderr) }).toMatchSnapshot();
   });
 

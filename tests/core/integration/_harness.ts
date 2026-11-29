@@ -18,6 +18,7 @@ import * as path from 'node:path';
 
 import { dispatch, COMPOSITE_HANDLERS, COMPOSITE_HANDLER_LOADERS } from '../../../src/dispatch/core/dispatch.js';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
+import { createCliDispatchContext } from '../../../src/adapters/cli/cli.js';
 import { initializeContext } from '../../../src/dispatch/core/context.js';
 import { initializeBackend } from '../../../src/index.js';
 import { toEnvelope } from '../../../src/format.js';
@@ -214,6 +215,8 @@ export interface HarnessOptions {
    * This is a context seam, not a handler seam. {@link assertNoStubbedCompositeHandlers} catches a stubbed composite handler.
    */
   readonly overrides?: Partial<DispatchContext>;
+  /** Use the same trusted caller as the local CLI. */
+  readonly cliCaller?: boolean;
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -267,7 +270,7 @@ export async function createPublicRootHarness(
   });
 
   const ctx: DispatchContext = {
-    ...baseCtx,
+    ...(options.cliCaller ? createCliDispatchContext(baseCtx) : baseCtx),
     cwd: workspaceDir,
     ...(options.overrides ?? {}),
   };

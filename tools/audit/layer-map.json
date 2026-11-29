@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-08-13",
-  "tree": "03413967a346c78efb548ac3452e382ca681ec7f",
+  "capturedAt": "2026-11-28",
+  "tree": "43229182b91aeacd6f8d58fad4d235d2bb18be69",
   "source": "src",
   "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   "counts": {
@@ -77,7 +77,7 @@
       "disposition": "mapped",
       "target": "adapters",
       "layer": "L8",
-      "reason": "CLI and MCP over one dispatch core \u2014 L8 itself."
+      "reason": "CLI and MCP over one dispatch core — L8 itself."
     },
     "architecture": {
       "disposition": "exception",
@@ -100,7 +100,7 @@
       "disposition": "mapped",
       "target": "contract",
       "layer": "L5",
-      "reason": "Authority collection, digests, IR and admission \u2014 the contract half of the L5 split. Task 014 folded schemas/, sdk/ and shared/ in: all three are contract surface."
+      "reason": "Authority collection, digests, IR and admission — the contract half of the L5 split. Task 014 folded schemas/, sdk/ and shared/ in: all three are contract surface."
     },
     "describe": {
       "disposition": "mapped",
@@ -112,13 +112,13 @@
       "disposition": "mapped",
       "target": "dispatch",
       "layer": "L5",
-      "reason": "Caller identity, dispatch context, elicitation dispatch \u2014 the dispatch half of the L5 split. Task 014 folded core/ in: context.ts and dispatch.ts ARE the single dispatch function L5 describes."
+      "reason": "Caller identity, dispatch context, elicitation dispatch — the dispatch half of the L5 split. Task 014 folded core/ in: context.ts and dispatch.ts ARE the single dispatch function L5 describes."
     },
     "events": {
       "disposition": "mapped",
       "target": "events",
       "layer": "L2",
-      "reason": "Append, expected-sequence, idempotency, the composite reader \u2014 L2 itself. Task 012 renamed event-store/ to match its target."
+      "reason": "Append, expected-sequence, idempotency, the composite reader — L2 itself. Task 012 renamed event-store/ to match its target."
     },
     "install": {
       "disposition": "mapped",
@@ -148,7 +148,7 @@
       "disposition": "mapped",
       "target": "projections",
       "layer": "L3",
-      "reason": "Pure reducers, cursors, snapshot/rebuild \u2014 L3 itself. Task 012 folded views/, telemetry/, quality/, session/ and task-store/ in as subdirectories; each remains a read model that derives and never decides."
+      "reason": "Read models fold stored rows and maintain their cursors and snapshots."
     },
     "registry": {
       "disposition": "mapped",
@@ -166,19 +166,19 @@
       "disposition": "mapped",
       "target": "lifecycle",
       "layer": "L7",
-      "reason": "Resolved here per plan: runbooks are generic operator windows, the same shape as ps/describe/wait/export."
+      "reason": "Runbooks give operators a view over the log, like describe and export."
     },
     "runtime": {
       "disposition": "mapped",
       "target": "runtime",
       "layer": "L9",
-      "reason": "Environment detection and command shims \u2014 L9 itself."
+      "reason": "Environment detection and command shims — L9 itself."
     },
     "storage": {
       "disposition": "mapped",
       "target": "storage",
       "layer": "L1",
-      "reason": "The SQLite backend, its lifecycle and the sidecar merger \u2014 L1 itself. Task 012 folded artifacts/ in: the content-addressed store is persistence, and its path-containment guards travel with it."
+      "reason": "The SQLite backend, its lifecycle and the sidecar merger — L1 itself. Task 012 folded artifacts/ in: the content-addressed store is persistence, and its path-containment guards travel with it."
     },
     "testgen": {
       "disposition": "mapped",
@@ -188,21 +188,20 @@
     },
     "utils": {
       "disposition": "exception",
-      "destination": "(unresolved \u2014 task 020)",
+      "destination": "(unresolved — task 020)",
       "reason": "atomic-write, paths, process, task-id: genuinely cross-cutting with consumers in five layers. Splitting it is a task 020 decision, not a naming one; recorded unresolved rather than forced."
     },
     "verbs": {
       "disposition": "mapped",
       "target": "verbs",
       "layer": "L6",
-      "reason": "The action bodies behind the composite tools \u2014 the largest single directory in the tree (159 files) and squarely L6. Task 015 regrouped it from a flat `orchestrate/` into capability families; it now sits at its target."
+      "reason": "The action bodies behind the composite tools belong to L6."
     },
     "workflow": {
       "disposition": "mapped",
       "target": "workflow",
       "layer": "L4",
-      "reason": "State machines, phase contracts, guards, checkpoint \u2014 L4 itself. Task 013 folded topology/ in: the phase-contract loader and staleness signal are workflow-primitive data, not a layer of their own."
+      "reason": "State machines, phase contracts, guards, checkpoint — L4 itself. Task 013 folded topology/ in: the phase-contract loader and staleness signal are workflow-primitive data, not a layer of their own."
     }
-  },
-  "staleEntriesNote": "Task 043 removed src/__tests__ and src/commands and their entries here. Both were disposition:exception \"(stays test-adjacent)\" describing 44 and 3 test files that task 030 had already lifted into tests/ \u2014 so the directories had been EMPTY since then, tracked by nothing, and invisible to every census that reads git rather than the filesystem. The exceptions are discharged, not violated: their contents went exactly where the entries said they belonged. Counts re-derived from the live tree, 28 -> 26 directories."
+  }
 }

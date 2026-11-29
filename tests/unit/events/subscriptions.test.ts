@@ -17,8 +17,6 @@ import { InMemoryBackend } from '../../../src/storage/memory-backend.js';
 import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { runInspectFollow, type FollowSubscribe } from '../../../src/cli/follow-loop.js';
 import { tasksFollow } from '../../../src/mcp/tasks-methods.js';
-import { handleViewWait, type WaitDeps } from '../../../src/projections/views/lifecycle/wait.js';
-import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import type { Frame } from '../../../src/ndjson/frames.js';
 
 /** A fixed clock. It never reads the wall time. */
@@ -1026,82 +1024,12 @@ describe('Subscription disposal lifecycle — AbortSignal + task-cancel (DR-1/DR
   });
 });
 
-/** Returns the registry that the store creates on the first subscribe, so a test can assert the leak state. */
-function registryOf(store: EventStore): SubscriptionRegistry | undefined {
-  return (store as unknown as { subscriptions?: SubscriptionRegistry }).subscriptions;
-}
-
-/** Yields to the macrotask queue until the registry of the store holds `n` live subscriptions. */
-async function waitForRegistrySize(store: EventStore, n: number): Promise<void> {
-  for (let i = 0; i < 200; i++) {
-    if ((registryOf(store)?.size ?? 0) === n) return;
-    await new Promise((r) => setImmediate(r));
-  }
-  throw new Error(`registry size never reached ${n} (was ${registryOf(store)?.size ?? 0})`);
-}
-
 /**
  * Each concurrent consumer on one stream owns an independent subscription.
  * A consumer that resolves or disposes does not settle or starve another, and each sees only its own matches.
- * The named case drives the real `handleViewWait`. The property covers N concurrent subscribe, dispose and append interleavings.
+ * The property covers N concurrent subscribe, dispose and append interleavings.
  */
 describe('Concurrent waits on one stream resolve independently (DR-1/DR-8)', () => {
-  /**
-   * Two waits on one stream have different phase targets, and each registers its own subscription.
-   * The injected deps use a manual floor clock and a deadline that never fires, so both waits resolve on Tier-1 wakes.
-   * The first transition wakes both subscriptions and resolves only `w1`. `w2` stays pending until the second transition.
-   * The registry returns to size 0 after both waits dispose their handles.
-   */
-  it('Wait_ConcurrentSameStream_BothResolveIndependently', async () => {
-    const dir = makeTempDir('wait-concurrent-');
-    const store = new EventStore(dir);
-    await store.initialize();
-    const ctx = { stateDir: dir, eventStore: store, enableTelemetry: false } as unknown as DispatchContext;
-    const clock = new ManualClock();
-    const deps: WaitDeps = {
-      now: () => 1000,
-      scheduleTimeout: () => () => {},
-      subscriptionOptions: { clock },
-    };
-    const featureId = 'feat-concurrent';
-    try {
-      await store.append(featureId, {
-        type: 'workflow.started',
-        data: { featureId, workflowType: 'feature' },
-      });
-
-      const w1 = handleViewWait({ featureId, phase: 'plan-review', timeoutMs: 60_000 }, ctx, deps);
-      const w2 = handleViewWait({ featureId, phase: 'delegate', timeoutMs: 60_000 }, ctx, deps);
-      await waitForRegistrySize(store, 2);
-
-      await store.append(featureId, {
-        type: 'workflow.transition',
-        data: { from: 'plan', to: 'plan-review', featureId },
-      });
-      const r1 = await w1;
-      expect(r1.success).toBe(true);
-      expect((r1.data as { phase?: string }).phase).toBe('plan-review');
-      expect((r1.data as { perf?: { floorTicks: number } }).perf?.floorTicks).toBe(0);
-
-      await waitForRegistrySize(store, 1);
-      const PENDING = Symbol('pending');
-      expect(await Promise.race([w2, Promise.resolve(PENDING)])).toBe(PENDING);
-
-      await store.append(featureId, {
-        type: 'workflow.transition',
-        data: { from: 'plan-review', to: 'delegate', featureId },
-      });
-      const r2 = await w2;
-      expect(r2.success).toBe(true);
-      expect((r2.data as { phase?: string }).phase).toBe('delegate');
-
-      await waitForRegistrySize(store, 0);
-    } finally {
-      store.close();
-      rmrf(dir);
-    }
-  });
-
   /**
    * Property over any set of concurrent subscribers on one stream and any interleaving of own and foreign appends.
    * Each subscriber has its own filter and disposes before the op at index `disposeBefore`.

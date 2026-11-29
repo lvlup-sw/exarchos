@@ -30,7 +30,7 @@ export interface DifferentialCase {
 const DESCRIBE_ARGV = ['event', 'describe', '--actions', 'describe'] as const;
 
 /**
- * The differential cases: the success path, each failure family, and the two bounded-wait codes.
+ * The differential cases: the success path and each failure family.
  * Results carry only stable fields, so the CLI envelope is byte-equal to the MCP `structuredContent`.
  */
 export const DIFFERENTIAL_CASES: readonly DifferentialCase[] = Object.freeze([
@@ -67,20 +67,6 @@ export const DIFFERENTIAL_CASES: readonly DifferentialCase[] = Object.freeze([
     argv: [...DESCRIBE_ARGV],
     result: { success: false, error: { code: 'TASK_NOT_FOUND', message: 'no such workflow' } },
     expectedExit: CONTRACT_EXIT_CODES.HANDLER_ERROR,
-  },
-  {
-    name: 'task · WAIT_TIMEOUT',
-    family: 'task',
-    argv: [...DESCRIBE_ARGV],
-    result: { success: false, error: { code: 'WAIT_TIMEOUT', message: 'predicate never held' } },
-    expectedExit: CONTRACT_EXIT_CODES.WAIT_TIMEOUT,
-  },
-  {
-    name: 'task · WAIT_FAILED',
-    family: 'task',
-    argv: [...DESCRIBE_ARGV],
-    result: { success: false, error: { code: 'WAIT_FAILED', message: 'terminal cannot satisfy predicate' } },
-    expectedExit: CONTRACT_EXIT_CODES.WAIT_FAILED,
   },
   {
     name: 'handler · HANDLER_ERROR',

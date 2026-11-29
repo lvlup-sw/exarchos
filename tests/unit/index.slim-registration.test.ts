@@ -129,7 +129,7 @@ describe('DR-6 slim tools/list registration', () => {
 
   /**
    * A slim description leaves out the detail of each action, so it must name the `describe` action.
-   * `describe` must still return the "Do NOT use for" clause of `inspect`, together with the read action that it names.
+   * `describe` must still return the "Do NOT use for" clause of `inspect`, and name the commands that advance a workflow.
    */
   it('toolsList_SlimDescriptions_RetainWhenNotToUseClause', async () => {
     const client = await bootProductionClient();
@@ -157,7 +157,7 @@ describe('DR-6 slim tools/list registration', () => {
     expect(
       describeText,
       'describe(inspect) did not return the "Do NOT use for" clause — slim registration dropped the negative-space guidance (INV-5a)',
-    ).toContain('Do NOT use for');
-    expect(describeText).toContain('use pipeline');
+    ).toContain('Do NOT use for: advancing a workflow');
+    expect(describeText).toContain('use exarchos settle or exarchos prepare');
   });
 });

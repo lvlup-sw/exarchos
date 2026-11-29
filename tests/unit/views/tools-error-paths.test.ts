@@ -2,10 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as path from 'node:path';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import {
-  handleViewShepherdStatus,
-  resetMaterializerCache,
-} from '../../../src/projections/views/tools.js';
+import { resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import { handleView } from '../../../src/projections/views/composite.js';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../src/events/store.js';
@@ -16,11 +13,9 @@ function makeCtx(stateDir: string): DispatchContext {
 }
 
 let tempDir = '';
-let store: EventStore;
 
 beforeEach(async () => {
   tempDir = await mkdtemp(path.join(tmpdir(), 'view-error-paths-'));
-  store = new EventStore(tempDir);
   resetMaterializerCache();
 });
 
@@ -35,24 +30,6 @@ afterEach(async () => {
 });
 
 describe('projections/views/tools.ts composite error paths', () => {
-  describe('HandleViewShepherdStatus_QueryThrowsNonError_ReturnsViewError', () => {
-    /** `EventStore.prototype.query` throws a string. The handler puts `String(err)` in the error message. */
-    it('should return VIEW_ERROR when queryDeltaEvents throws a string error', async () => {
-      const storeModule = await import('../../../src/events/store.js');
-      vi.spyOn(storeModule.EventStore.prototype, 'query').mockImplementation(() => {
-        // eslint-disable-next-line no-throw-literal
-        throw 'string error from query';
-      });
-
-      const result = await handleViewShepherdStatus({}, tempDir, store);
-
-      expect(result.success).toBe(false);
-      expect(result.error).toBeDefined();
-      expect(result.error!.code).toBe('VIEW_ERROR');
-      expect(result.error!.message).toBe('string error from query');
-    });
-  });
-
   describe('HandleViewAction_UnknownAction_ReturnsUnknownAction', () => {
     it('should return UNKNOWN_ACTION for an unrecognized action string', async () => {
       const result = await handleView(

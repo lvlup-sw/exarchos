@@ -122,7 +122,7 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
     expect(described.stderr).toContain('.exarchos/workflows/');
     expect(data(described.envelope)).toMatchObject({ state: { workflowType: 'feature' } });
     expect(JSON.stringify(data(described.envelope))).toContain('workflow.started');
-    const status = await f.json(['view', 'workflow_status', '--workflow-id', 'data-only'], checkout);
+    const status = await f.json(['vw', 'inspect', '--feature-id', 'data-only'], checkout);
     expect(status.envelope).toMatchObject({ success: true });
     const hook = await f.cli(['session-start'], checkout, { stdin: '{}' });
     expect(hook.exitCode).toBe(0);
@@ -137,7 +137,7 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
     const dryRun = await f.cli(['run-tests', '--dry-run'], nested);
     expect(dryRun.exitCode, dryRun.stderr).toBe(0);
     expect(dryRun.stdout.trim()).toBe('node test.cjs');
-    const mcpStatus = await f.mcp('exarchos_view', { action: 'workflow_status', workflowId: 'data-only' });
+    const mcpStatus = await f.mcp('exarchos_view', { action: 'inspect', featureId: 'data-only' });
     expect(mcpStatus).toMatchObject({ success: true });
 
     expect(await f.gitCalls()).toEqual([]);
@@ -160,7 +160,7 @@ it.runIf(process.platform === 'linux')('DataOnly_OldTerminalWorkflow_ReadsWithNo
 
     const described = await f.json(['describe', '--feature-id', 'old-terminal'], elsewhere);
     expect(data(described.envelope)).toMatchObject({ featureId: 'old-terminal', state: { phase: 'cancelled', workflowType: 'feature' } });
-    const view = await f.json(['view', 'workflow_status', '--workflow-id', 'old-terminal'], elsewhere);
+    const view = await f.json(['vw', 'inspect', '--feature-id', 'old-terminal'], elsewhere);
     expect(view.envelope).toMatchObject({ success: true });
     const mcpDescribed = await f.mcp('exarchos_view', { action: 'inspect', featureId: 'old-terminal' });
     expect(data(mcpDescribed)).toMatchObject({ state: { phase: 'cancelled' } });

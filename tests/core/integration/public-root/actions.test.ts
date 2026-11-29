@@ -40,17 +40,37 @@ import { TOOL_REGISTRY, type CompositeTool, type ToolAction } from '../../../../
  * deleted actions cannot make the sweep pass.
  *
  * The retired rows took the surface from 126 to 108 actions, and the check rows took it to 73.
- * The coordination rows took it to 48, the workflow and event writers to 36, and the analytic views and the sync tool to 24.
+ * The coordination rows took it to 48 and the workflow and event writers took it to 36.
+ * The analytic views and the sync tool took it to 24. The workflow views took it to 12.
  * Raise the floor when the surface grows. A lower floor needs a review.
  */
-const ACTION_COVERAGE_FLOOR = 24;
+const ACTION_COVERAGE_FLOOR = 12;
 
 /**
  * The floor for actions whose outcome comes from the composite handler when
- * the payload is empty. Such an outcome is a success, or a failure outside the
+ * it receives a valid schema payload. An outcome is a success, or a failure outside the
  * `protocol` and `authorization` layers that run before the handler.
  */
 const HANDLER_ENTRY_FLOOR = 10;
+
+/** The sweep uses valid inputs so the production handlers can answer. */
+function sweepInputs(workspaceDir: string): Readonly<Record<string, Record<string, unknown>>> {
+  const streamId = 'public-root-sweep';
+  return {
+    'exarchos_event.describe': { eventTypes: ['task.completed'] },
+    'exarchos_orchestrate.describe': { actions: ['doctor'] },
+    'exarchos_orchestrate.doctor': {},
+    'exarchos_orchestrate.onboard': { dryRun: true },
+    'exarchos_orchestrate.prepare': { streamId, repoRoot: workspaceDir },
+    'exarchos_orchestrate.read_prepared_capsule': { streamId, capsuleVersion: 1 },
+    'exarchos_orchestrate.settle': { streamId, capsuleVersion: 1, batchId: 'public-root-sweep' },
+    'exarchos_view.describe': { actions: ['inspect'] },
+    'exarchos_view.export': { featureId: streamId },
+    'exarchos_view.inspect': { featureId: streamId },
+    'exarchos_workflow.describe': { actions: ['feedback'] },
+    'exarchos_workflow.feedback': { message: 'Public root sweep' },
+  };
+}
 
 /** A suffix that makes a registered action name unroutable. */
 const UNREGISTERED_SUFFIX = '__t36_unregistered';
@@ -80,7 +100,7 @@ let savedCwd = '';
  * denominator.
  */
 beforeAll(async () => {
-  harness = await createPublicRootHarness();
+  harness = await createPublicRootHarness({ cliCaller: true });
 
   savedCwd = process.cwd();
   for (const key of ['HOME', 'USERPROFILE', 'GH_TOKEN', 'GITHUB_TOKEN']) {
@@ -95,8 +115,11 @@ beforeAll(async () => {
   const started = Date.now();
   const controls: DispatchObservation[] = [];
 
+  const inputs = sweepInputs(harness.workspaceDir);
   for (const action of registeredActions()) {
-    await harness.runAction(action.toolName, action.actionName, {}, { timeoutMs: 20_000 });
+    const input = inputs[action.actionId];
+    if (input === undefined) throw new Error(`The public-root sweep needs input for ${action.actionId}`);
+    await harness.runAction(action.toolName, action.actionName, input, { timeoutMs: 20_000 });
     controls.push(
       await harness.probe(
         action.toolName,

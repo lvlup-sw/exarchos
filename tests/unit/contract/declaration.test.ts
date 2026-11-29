@@ -73,7 +73,7 @@ describe('Declaration', () => {
     expect({ ...EVENT_EMISSION_REGISTRY }).toEqual(eventsBefore);
 
     const actions = liveActions();
-    expect(actions.length).toBeGreaterThan(20);
+    expect(actions.length).toBeGreaterThanOrEqual(12);
 
     for (const { tool, action } of actions) {
       const keysBefore = Object.keys(action).sort();

@@ -33,18 +33,18 @@ function viewTool(): CompositeTool {
 }
 
 /**
- * Builds a probe `ToolAction` from the metadata of the real `pipeline` action, with its own `name` and `schema`.
+ * Builds a probe `ToolAction` from the metadata of the real `inspect` action, with its own `name` and `schema`.
  * `buildRegistrationSchema` reads only `name` and `schema.shape`.
  * The lookup is by name, so a reorder of the view actions cannot change the template.
  */
 function probeAction(name: string, shape: z.ZodRawShape): ToolAction {
-  const template = viewTool().actions.find((a) => a.name === 'pipeline');
-  if (!template) throw new Error('exarchos_view.pipeline action missing — probe template invalid');
+  const template = viewTool().actions.find((a) => a.name === 'inspect');
+  if (!template) throw new Error('exarchos_view.inspect action missing — probe template invalid');
   return { ...template, name, surface: undefined, schema: z.object(shape) };
 }
 
 /** The shared field names that a shipped `exarchos_view` action also declares. */
-const COLLIDING_NAMES: readonly LifecycleFieldName[] = ['scope', 'phase', 'workflowType', 'limit'];
+const COLLIDING_NAMES: readonly LifecycleFieldName[] = ['follow', 'limit', 'output'];
 
 describe('DR-8 shared lifecycle field shapes — registration construction', () => {
   /** The composed schema must also hold each shared field name. */
@@ -74,7 +74,7 @@ describe('DR-8 shared lifecycle field shapes — registration construction', () 
    * First, a shipped view action must declare each colliding name, or the comparison proves nothing.
    * Then each shared shape must compose with the real actions without a throw.
    * The negative controls prove that the guard rejects a wrong base kind and a wrong enum value set.
-   * The shared `scope` is the union `['repo','all','workflow','worktree']`, so a probe with three members collides.
+   * Two synthetic actions declare different sets for the shared scope enum.
    */
   it('SchemaFields_BaseTypes_MatchExistingViewFieldsWhereNamesCollide', () => {
     const actions = viewTool().actions;
@@ -98,10 +98,6 @@ describe('DR-8 shared lifecycle field shapes — registration construction', () 
     }
 
     expect(
-      () => buildRegistrationSchema([...actions, probeAction('__wrong_scope_kind__', { scope: z.string().optional() })]),
-      'scope as z.string() must collide with pipeline.scope (enum vs string)',
-    ).toThrow();
-    expect(
       () => buildRegistrationSchema([...actions, probeAction('__wrong_limit_kind__', { limit: z.string().optional() })]),
       'limit as z.string() must collide with the shared numeric limit',
     ).toThrow();
@@ -109,6 +105,7 @@ describe('DR-8 shared lifecycle field shapes — registration construction', () 
       () =>
         buildRegistrationSchema([
           ...actions,
+          probeAction('__shared_scope__', { scope: scopeField.optional() }),
           probeAction('__wrong_scope_values__', {
             scope: z.enum(['workflow', 'worktree', 'all']).optional(),
           }),

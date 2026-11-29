@@ -14,8 +14,6 @@ import { recordedInitialPhaseOf, validateEventData, validateEventRowData } from 
 import { migrateEvents } from '../../../src/events/event-migration.js';
 import { buildValidatedEvent } from '../../../src/events/event-factory.js';
 import { workflowStateProjection } from '../../../src/projections/views/workflow-state-projection.js';
-import { pipelineProjection } from '../../../src/projections/views/pipeline-view.js';
-import { workflowStatusProjection } from '../../../src/projections/views/workflow-status-view.js';
 import { rehydrationReducer } from '../../../src/projections/rehydration/reducer.js';
 import { EventStore } from '../../../src/events/store.js';
 import { unextendWorkflowTypeEnum, InitInputSchema } from '../../../src/workflow/schemas.js';
@@ -33,8 +31,6 @@ function phases(event: ReturnType<typeof row>) {
   return [
     workflowStateProjection.apply(workflowStateProjection.init(), event).phase,
     rehydrationReducer.apply(rehydrationReducer.initial, event).workflowState.phase,
-    pipelineProjection.apply(pipelineProjection.init(), event).phase,
-    workflowStatusProjection.apply(workflowStatusProjection.init(), event).phase,
   ];
 }
 let dir: string;
@@ -59,7 +55,7 @@ describe('versioned start contract', () => {
       const event = row(version, {...startData, initialPhase: extra});
       expect(WorkflowStartedData.safeParse(event.data).success).toBe(true);
       expect(recordedInitialPhaseOf(event)).toBeUndefined();
-      expect(phases(event)).toEqual(['plan', rehydrationReducer.initial.workflowState.phase, 'started', 'started']);
+      expect(phases(event)).toEqual(['plan', rehydrationReducer.initial.workflowState.phase]);
       const builtin = {...event, data:{...event.data, workflowType:'debug'}};
       expect(workflowStateProjection.apply(workflowStateProjection.init(), builtin).phase).toBe('triage');
     }));
@@ -68,7 +64,7 @@ describe('versioned start contract', () => {
   it('Fold_RecordedUserEntry_PreservesPhase_ThroughTransitions', () => {
     fc.assert(fc.property(fc.constantFrom('entry', 'review', 'release'), fc.array(fc.constantFrom('entry','review','release')), (entry, transitions) => {
       const event = row('1.1', {...startData, initialPhase:entry});
-      expect(phases(event)).toEqual([entry, entry, entry, entry]);
+      expect(phases(event)).toEqual([entry, entry]);
       let state = workflowStateProjection.apply(workflowStateProjection.init(), event);
       for (const to of transitions) state = workflowStateProjection.apply(state, {...event, type:'workflow.transition',data:{to}});
       expect(state.phase).toBe(transitions.at(-1) ?? entry);
@@ -82,8 +78,6 @@ describe('versioned start contract', () => {
     expect(() => recordedInitialPhaseOf(event)).toThrow();
     expect(() => workflowStateProjection.apply(workflowStateProjection.init(), event)).toThrow();
     expect(() => rehydrationReducer.apply(rehydrationReducer.initial, event)).toThrow();
-    expect(() => pipelineProjection.apply(pipelineProjection.init(), event)).toThrow();
-    expect(() => workflowStatusProjection.apply(workflowStatusProjection.init(), event)).toThrow();
     expect(() => buildValidatedEvent('cold-user',1,event)).toThrow();
   });
 
@@ -122,7 +116,7 @@ describe('versioned start contract', () => {
     const rows = [row(undefined,{...startData,initialPhase:7}),row('1.0',{...startData,initialPhase:'entry'})];
     expect(migrateEvents(rows)).toEqual(rows);
     const missing = row('1.0',undefined);
-    expect(phases(missing)).toEqual(['plan',rehydrationReducer.initial.workflowState.phase,'started','started']);
+    expect(phases(missing)).toEqual(['plan',rehydrationReducer.initial.workflowState.phase]);
   });
 
   it('ExplicitEntry_RefusesConflictingDocumentOrCheckpoint', async () => {

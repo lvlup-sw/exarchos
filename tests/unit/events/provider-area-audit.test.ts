@@ -35,13 +35,9 @@ const MEASURED_CONTRADICTIONS: readonly string[] = Object.freeze([]);
  * The structural gap. Each append is in an area that no provider owns, so no annotation over the
  * current vocabulary is correct.
  *
- * The list must only shrink. The entry is the process hook (`lifecycle/`). The review triage handler left
- * the list when it retired. The dispatch wrapper left it when the `tool` family became operation records with the
- * telemetry view. To remove an entry, move the append into an area that a provider owns. Do not widen the vocabulary.
+ * This list is empty. The last append in the process hook is an operation record.
  */
-const MEASURED_UNGOVERNED: readonly string[] = Object.freeze([
-  'subagent.tokens_used -> lifecycle/subagent-stop.ts',
-]);
+const MEASURED_UNGOVERNED: readonly string[] = Object.freeze([]);
 
 /** A census carrying exactly the sites a test supplies. */
 function censusOf(modulesByEvent: Record<string, readonly string[]>): AppendSiteCensus {
@@ -74,8 +70,8 @@ describe('provider-area audit', () => {
     expect(census.modulesByEvent.size, 'the scan resolved no append sites').toBeGreaterThan(27);
 
     const audit = auditProviderAreas(census);
-    expect(audit.subjectCount, 'no capability registration was assessed').toBeGreaterThanOrEqual(36);
-    expect(audit.measuredCount, 'no subject had a measured append site').toBeGreaterThan(6);
+    expect(audit.subjectCount, 'no capability registration was assessed').toBeGreaterThanOrEqual(32);
+    expect(audit.measuredCount, 'no subject had a measured append site').toBeGreaterThanOrEqual(6);
 
     expect(
       audit.contradictions

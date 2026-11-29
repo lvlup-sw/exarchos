@@ -156,7 +156,7 @@ layer is a compile error), and the severity/classification switches end in
 ```ts
 FailureLayer                                    // 'protocol'|'authorization'|'task'|'handler'|'output'|'presenter'
 FAILURE_LAYERS: readonly FailureLayer[]
-CONTRACT_EXIT_CODES                             // { SUCCESS, INVALID_INPUT, HANDLER_ERROR, UNCAUGHT_EXCEPTION, WAIT_TIMEOUT, WAIT_FAILED }
+CONTRACT_EXIT_CODES                             // { SUCCESS, INVALID_INPUT, HANDLER_ERROR, UNCAUGHT_EXCEPTION }
 ContractExitCode
 RetryPolicy                                     // 'never'|'retryable'|'after-backoff'
 FailureFamilyDescriptor                         // { layer, code, exitCode, retry, severity }

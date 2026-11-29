@@ -1,7 +1,7 @@
 /**
  * CLI and MCP parity. The tests run the same read-only action through two carriers and compare the payloads.
  * A mask removes the timestamps and the ids that differ between calls.
- * - CLI, in-process: `buildCli(ctx).parseAsync([..., 'vw', 'ls', '--json'])`, with `process.stdout.write` captured.
+ * - CLI, in-process: `buildCli(ctx).parseAsync([..., 'vw', 'inspect', '--feature-id', id, '--json'])`, with `process.stdout.write` captured.
  * - MCP, in-process: `tools/call`, read from `structuredContent`.
  *
  * Both carriers share one `DispatchContext` and one state directory, so a payload difference comes from the carrier.
@@ -50,6 +50,9 @@ function maskNondeterministic(value: unknown): unknown {
   return value;
 }
 
+/** A featureId with no stream. The `inspect` read of it is cold-probe safe and appends nothing. */
+const COLD_FEATURE = 'cli-parity-cold-feature';
+
 describe('F.3 — CLI ↔ MCP parity (Wave 0 §7)', () => {
   let tmpDir: string;
   let client: V2Client;
@@ -86,7 +89,7 @@ describe('F.3 — CLI ↔ MCP parity (Wave 0 §7)', () => {
    * `exitOverride` stops a Commander parse exit from ending the test worker.
    * The test compares the two arms on `success` and on the masked `data` only.
    */
-  it('CliParity_VwLs_DataLevelMatch_AcrossCarriers', async () => {
+  it('CliParity_VwInspect_DataLevelMatch_AcrossCarriers', async () => {
     const chunks: string[] = [];
     const stdoutSpy = vi
       .spyOn(process.stdout, 'write')
@@ -97,7 +100,7 @@ describe('F.3 — CLI ↔ MCP parity (Wave 0 §7)', () => {
     try {
       const program = buildCli(ctx);
       program.exitOverride();
-      await program.parseAsync(['node', 'exarchos', 'vw', 'ls', '--json']);
+      await program.parseAsync(['node', 'exarchos', 'vw', 'inspect', '--feature-id', COLD_FEATURE, '--json']);
     } finally {
       stdoutSpy.mockRestore();
     }
@@ -108,7 +111,7 @@ describe('F.3 — CLI ↔ MCP parity (Wave 0 §7)', () => {
 
     const mcpResult = (await client.callTool({
       name: 'exarchos_view',
-      arguments: { action: 'pipeline' },
+      arguments: { action: 'inspect', featureId: COLD_FEATURE },
     })) as { structuredContent?: Record<string, unknown> };
     expect(mcpResult.structuredContent).toBeDefined();
 
@@ -125,12 +128,13 @@ describe('F.3 — CLI ↔ MCP parity (Wave 0 §7)', () => {
    * The JSON stdout of the CLI must carry the same envelope as MCP `structuredContent`, apart from the transient fields.
    * `emitResult` prints `toCliResult(toEnvelope(...))`, and the harness `callMcp` returns `toEnvelope(dispatch(...))`.
    * So the test deep-compares two envelopes after `normalize` replaces timestamps and UUIDs and removes `_perf` and `updatedAt`.
-   * The fixture is the `pipeline` view: CLI alias `ls` on tool `vw`, and MCP `exarchos_view` with `action: 'pipeline'`.
+   * The fixture is the `inspect` read of a cold featureId: subcommand `inspect` on tool `vw`, and MCP `exarchos_view` with `action: 'inspect'`.
    */
-  it('CliParity_VwLs_ByteEqualEnvelope_AcrossCarriers', async () => {
-    const cliCall = await harnessCallCli(ctx, 'vw', 'ls', {});
+  it('CliParity_VwInspect_ByteEqualEnvelope_AcrossCarriers', async () => {
+    const cliCall = await harnessCallCli(ctx, 'vw', 'inspect', { featureId: COLD_FEATURE });
     const mcpEnvelope = await harnessCallMcp(ctx, 'exarchos_view', {
-      action: 'pipeline',
+      action: 'inspect',
+      featureId: COLD_FEATURE,
     });
 
     expect(cliCall.result.success).toBe(true);

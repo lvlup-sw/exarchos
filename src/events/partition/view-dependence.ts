@@ -26,7 +26,8 @@ export interface ViewTelemetryDependence {
 }
 
 /**
- * The declared dependences, keyed by view id.
+ * The declared dependences, keyed by view id. The table is empty, because the workflow-state fold is
+ * the only view left and it folds independently of telemetry.
  *
  * A view absent from this table must fold independently of telemetry. A view
  * present must differ on exactly these paths. Both directions are asserted, so
@@ -34,45 +35,7 @@ export interface ViewTelemetryDependence {
  */
 export const VIEW_TELEMETRY_DEPENDENCE: Readonly<
   Record<string, ViewTelemetryDependence>
-> = Object.freeze({
-  'synthesis-readiness': {
-    kind: 'verdict',
-    paths: [
-      'blockers',
-      'review.findingsBySeverity.critical',
-      'tests.lastRunPassed',
-      'tests.typecheckPassed',
-      'tests.coveragePercent',
-    ],
-    because:
-      '`computeReadiness` pushes "tests not passing" and "typecheck not passing" from ' +
-      '`test.result` and `typecheck.result`, and "review not passed" from `review.finding` — ' +
-      'all three telemetry-tier. `blockers` is the verdict, and `ready` is empty(blockers). ' +
-      'Note the differential discriminates `blockers` but not `ready`: a corpus of one event ' +
-      'per type never completes its tasks, so `ready` is false on both sides. The dependence ' +
-      'is real either way — the content of the conclusion moves.',
-  },
-  'shepherd-status': {
-    kind: 'verdict',
-    paths: [
-      'approvalRequestedAt',
-      'completedAt',
-      'escalation',
-      'outcome',
-      'overallStatus',
-      'prs',
-      'startedAt',
-    ],
-    because:
-      '`computeOverallStatus` reads `state.prs` through `hasBlockedPr`, `hasFailingCi` and ' +
-      '`isAllHealthy`, and the per-PR counters it tests are fed by `review.finding`, ' +
-      '`review.escalated`, `comment.posted` and `comment.resolved`. Dropping them reports a ' +
-      'stack healthy that is not. `shepherd.started`, `shepherd.approval_requested`, ' +
-      '`shepherd.escalated` and `shepherd.completed` are retired as emissions with ' +
-      '`assess_stack`, but the view still folds their old rows. `shepherd.escalated` sets the ' +
-      'escalation and the escalated `overallStatus`, and the other three set the timestamps and outcome.',
-  },
-});
+> = Object.freeze({});
 
 /**
  * View state paths that come from the wall clock, not from the events. Two folds of the
@@ -93,15 +56,7 @@ export const CLOCK_DEPENDENT_VIEW_PATHS: Readonly<Record<string, readonly string
  * state unchanged. When the corpus builds the correlation, the view moves to
  * {@link VIEW_TELEMETRY_DEPENDENCE}.
  */
-export const CORPUS_BLIND_READERS: Readonly<Record<string, string>> = Object.freeze({
-  'delegation-timeline':
-    'Folds `subagent.tokens_used`, whose arm resolves `data.taskId` against tasks the ' +
-    'view already tracks and ignores a miss by contract ("No matching task → ignore"). ' +
-    'The sampled payload names no task the corpus created.',
-  'delegation-readiness':
-    'Folds `worktree.baseline`, whose arm keys on a worktree the corpus never created ' +
-    'under the sampled identifier.',
-});
+export const CORPUS_BLIND_READERS: Readonly<Record<string, string>> = Object.freeze({});
 
 /**
  * The views whose VERDICT moves when telemetry is dropped. The set derives from

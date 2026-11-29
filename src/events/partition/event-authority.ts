@@ -50,9 +50,8 @@ export const GOVERNANCE_EVENTS: ReadonlySet<string> = PARTITION.governance;
 /**
  * Events that record what happened, and from which the canonical fold decides nothing.
  *
- * The differential behind this partition covers only `workflowStateProjection`.
- * Five registered views fold telemetry, and two of them derive a verdict from it.
- * This module re-exports those views as {@link VERDICT_BEARING_VIEWS}. Membership
+ * The differential behind this partition covers only `workflowStateProjection`, the only registered view.
+ * This module re-exports {@link VERDICT_BEARING_VIEWS}, which holds no view now. Membership
  * bounds what a retention policy can drop from the canonical state only.
  */
 export const TELEMETRY_EVENTS: ReadonlySet<string> = PARTITION.telemetry;

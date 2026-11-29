@@ -24,24 +24,3 @@ export function extractString(
   const raw = data[key];
   return typeof raw === 'string' && raw.length > 0 ? raw : undefined;
 }
-
-/** Extract a finite number, or `undefined` for missing / non-number / non-finite. */
-export function extractNumber(
-  data: WorkflowEvent['data'],
-  key: string,
-): number | undefined {
-  if (!data) return undefined;
-  const raw = data[key];
-  return typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined;
-}
-
-/** Return the string entries of the array field `key`, or `undefined` when the field is not an array. */
-export function extractStringArray(
-  data: WorkflowEvent['data'],
-  key: string,
-): string[] | undefined {
-  if (!data) return undefined;
-  const raw = data[key];
-  if (!Array.isArray(raw)) return undefined;
-  return raw.filter((v): v is string => typeof v === 'string');
-}

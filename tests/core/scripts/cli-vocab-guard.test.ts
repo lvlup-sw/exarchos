@@ -185,7 +185,7 @@ describe('cli-vocab-guard: live CLI surface', () => {
  * The name of the seeded command, written by hand as the second authority. The registry is the
  * first. The self-test asserts that the registry declares this name, so a rename on one side fails.
  */
-const SELF_TEST_COMMAND_NAME = 'wait';
+const SELF_TEST_COMMAND_NAME = 'export';
 
 /** Top-level command names the registry DECLARES (`cli.topLevel` promotions). */
 function registryDeclaredTopLevelNames(): readonly string[] {
@@ -226,7 +226,7 @@ function governedSourceRelPath(): string {
 
 /**
  * `cli-vocab-guard` walks the rendered Commander tree and reads each token. That tree records no
- * provenance: `.command('wait')` and `.command(commandName)` give identical nodes. Thus the
+ * provenance: `.command('export')` and `.command(commandName)` give identical nodes. Thus the
  * vocabulary guard cannot find a command name that is hand-written in the composition root.
  *
  * The self-test builds a hand-written command with clean vocabulary. Its name is a `cli.topLevel`

@@ -404,13 +404,6 @@
       "similarity": 0.94
     },
     {
-      "from": "views/tools.ts composite error paths > HandleViewShepherdStatus_QueryThrowsNonError_ReturnsViewError::should return VIEW_ERROR when queryDeltaEvents throws a string error",
-      "fromFile": "servers/exarchos-mcp/src/__tests__/views/tools-error-paths.test.ts",
-      "to": "projections/views/tools.ts composite error paths > HandleViewShepherdStatus_QueryThrowsNonError_ReturnsViewError::should return VIEW_ERROR when queryDeltaEvents throws a string error",
-      "toFile": "tests/unit/views/tools-error-paths.test.ts",
-      "similarity": 0.94
-    },
-    {
       "from": "vitest.config::VitestConfig_McpWorkspace_DeclaresExplicitTimeouts",
       "fromFile": "test/setup/vitest-config.test.ts",
       "to": "vitest.config::VitestConfig_CoreTier_DeclaresExplicitTimeouts",

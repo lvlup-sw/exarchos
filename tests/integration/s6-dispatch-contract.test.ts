@@ -475,9 +475,9 @@ describe('mixed stored histories', () => {
         expect(rows[0]?.schemaVersion).toBe(schemaVersion);
         expect(rows[0]?.data).toEqual(data);
         expect(foldWorkflowState(rows).phase).toBe('plan');
-        const status = await call('exarchos_view', 'workflow_status', { workflowId: stream, asOf: { untilSequence: 1 } });
+        const status = await call('exarchos_view', 'inspect', { featureId: stream });
         expect(status.success, JSON.stringify(status)).toBe(true);
-        expect(status.data).toMatchObject({ phase: 'started' });
+        expect(status.data).toMatchObject({ workflowExists: true, state: { phase: 'plan' } });
       }
       const known = `legacy-debug-${i}`;
       await store.getAppender().appendUnkeyed(known, [{
@@ -529,8 +529,8 @@ describe('committing snapshots', () => {
     const call = caller(store);
     const valid = 'valid-start-recovery';
     await rawStart(store, valid, { featureId: valid, workflowType: 'release-check', initialPhase: 'build' });
-    expect(await call('exarchos_view', 'workflow_status', { workflowId: valid, asOf: { untilSequence: 1 } })).toMatchObject({
-      success: true, data: { phase: 'build' },
+    expect(await call('exarchos_view', 'inspect', { featureId: valid })).toMatchObject({
+      success: true, data: { state: { phase: 'build' } },
     });
     const malformed = [undefined, {}, { initialPhase: '' }, { initialPhase: 1 }, { initialPhase: null }, { initialPhase: {} }];
     for (const [i, extra] of malformed.entries()) {
@@ -541,8 +541,8 @@ describe('committing snapshots', () => {
       expect(rows[0]?.schemaVersion).toBe('1.1');
       const validation = extra === undefined ? 'expected object' : 'initialPhase';
       expect(() => foldWorkflowState(rows)).toThrow(validation);
-      const view = await call('exarchos_view', 'workflow_status', { workflowId: stream, asOf: { untilSequence: 1 } });
-      expect(view).toMatchObject({ success: false, error: { code: 'VIEW_ERROR', message: expect.stringContaining(validation) } });
+      const view = await call('exarchos_view', 'inspect', { featureId: stream });
+      expect(view).toMatchObject({ success: false, error: { code: 'EVENT_STORE_ERROR', message: expect.stringContaining(validation) } });
       await expect(readFile(statePath(store, stream))).rejects.toMatchObject({ code: 'ENOENT' });
     }
   }, 30_000);

@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1177,
-    "parsedFiles": 1133,
+    "testFiles": 1136,
+    "parsedFiles": 1092,
     "shellFiles": 44,
-    "cases": 12854,
-    "dynamicTitles": 268,
+    "cases": 12445,
+    "dynamicTitles": 266,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -6359,11 +6359,6 @@
           "suite": "ActionContractConjunct — a declared event is a governance event",
           "name": "ActionContractConjunct_SeededContractNamingATelemetryType_IsNamedInTheFailure",
           "dynamic": false
-        },
-        {
-          "suite": "ActionContractConjunct — a declared event is a governance event",
-          "name": "ActionContractConjunct_ADemotedLivenessStart_WouldBeNamedBySite",
-          "dynamic": false
         }
       ]
     },
@@ -10674,12 +10669,12 @@
       "cases": [
         {
           "suite": "F.3 — CLI ↔ MCP parity (Wave 0 §7)",
-          "name": "CliParity_VwLs_DataLevelMatch_AcrossCarriers",
+          "name": "CliParity_VwInspect_DataLevelMatch_AcrossCarriers",
           "dynamic": false
         },
         {
           "suite": "F.3 — CLI ↔ MCP parity (Wave 0 §7)",
-          "name": "CliParity_VwLs_ByteEqualEnvelope_AcrossCarriers",
+          "name": "CliParity_VwInspect_ByteEqualEnvelope_AcrossCarriers",
           "dynamic": false
         }
       ]
@@ -10690,12 +10685,12 @@
       "cases": [
         {
           "suite": "F.7 — CLI table/tree pretty-print regression (Wave 0 §7)",
-          "name": "CliRender_VwLs_TreeOrJsonPath_StableSnapshot",
+          "name": "CliRender_VwInspect_TreeOrJsonPath_StableSnapshot",
           "dynamic": false
         },
         {
           "suite": "F.7 — CLI table/tree pretty-print regression (Wave 0 §7)",
-          "name": "CliRender_WfDescribeActionInit_TreeOrInferredPath_StableSnapshot",
+          "name": "CliRender_WfDescribeActionFeedback_TreeOrInferredPath_StableSnapshot",
           "dynamic": false
         }
       ]
@@ -11215,7 +11210,7 @@
         },
         {
           "suite": "Roots featureId inference is gated on the receiving schema (#1838)",
-          "name": "Dispatch_EventAppendUnderResolvingRoots_IsNotRefusedForInjectedFeatureId",
+          "name": "Dispatch_FeedbackUnderResolvingRoots_IsNotRefusedForInjectedFeatureId",
           "dynamic": false
         }
       ]
@@ -16551,22 +16546,6 @@
         }
       ]
     },
-    "tests/unit/adapters/cli/cli.correlation-flags.test.ts": {
-      "file": "tests/unit/adapters/cli/cli.correlation-flags.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "CLI correlation filter flags — dispatch-args wiring (#1448 item 4)",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "CLI correlation filter flags — Commander option registration",
-          "name": "Cli_AllViewSubcommands_RegisterAllThreeCorrelationFlags",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/adapters/cli/cli.test.ts": {
       "file": "tests/unit/adapters/cli/cli.test.ts",
       "runner": "vitest:root",
@@ -16603,8 +16582,8 @@
         },
         {
           "suite": "buildCli",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
+          "name": "BuildCli_InspectFollow_RegistersFollowFlag",
+          "dynamic": false
         },
         {
           "suite": "buildCli",
@@ -16693,7 +16672,7 @@
         },
         {
           "suite": "commanderErrorToResult mapping table (F-024-CMDR)",
-          "name": "<dynamic-case-2>",
+          "name": "<dynamic-case-1>",
           "dynamic": true
         },
         {
@@ -17203,12 +17182,22 @@
         },
         {
           "suite": "refuseRetiredCliCall",
-          "name": "KeptOrUnknownCall_%j_PassesThrough",
+          "name": "RetiredRow_%sCall_RefusesWithItsRow",
           "dynamic": false
         },
         {
           "suite": "refuseRetiredCliCall",
           "name": "<dynamic-case-2>",
+          "dynamic": true
+        },
+        {
+          "suite": "refuseRetiredCliCall",
+          "name": "KeptOrUnknownCall_%j_PassesThrough",
+          "dynamic": false
+        },
+        {
+          "suite": "refuseRetiredCliCall",
+          "name": "<dynamic-case-3>",
           "dynamic": true
         }
       ]
@@ -17255,11 +17244,6 @@
         {
           "suite": "createMcpServer",
           "name": "MCPDispatch_RejectsMutatingAction_UnderReadonly",
-          "dynamic": false
-        },
-        {
-          "suite": "createMcpServer",
-          "name": "MCPDispatch_RejectsAppend_UnderReadonly",
           "dynamic": false
         },
         {
@@ -19241,68 +19225,6 @@
         {
           "suite": "scanRepoDefaults / DATED_RECORD_TREES archival-invariance (DR-18, task 030)",
           "name": "VocabularyLint_ScanRoots_UnchangedByArchival",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/cli/cli-follow-expansion.test.ts": {
-      "file": "tests/unit/cli/cli-follow-expansion.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "runFollowLoop — #1440 Op 1 expansion to additional view actions",
-          "name": "CliFollow_PipelineAction_EmitsNdjsonFrames",
-          "dynamic": false
-        },
-        {
-          "suite": "runFollowLoop — #1440 Op 1 expansion to additional view actions",
-          "name": "CliFollow_DelegationTimelineAction_EmitsNdjsonFrames",
-          "dynamic": false
-        },
-        {
-          "suite": "view handlers — #1440 Op 1 idempotency cross-check (T1 audit)",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        }
-      ]
-    },
-    "tests/unit/cli/follow-loop.test.ts": {
-      "file": "tests/unit/cli/follow-loop.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "runFollowLoop (#1273) > T33 — --follow polling loop",
-          "name": "CliFollow_WorkflowSubcommand_RendersTransitionsToStdout",
-          "dynamic": false
-        },
-        {
-          "suite": "runFollowLoop (#1273) > T33 — --follow polling loop",
-          "name": "CliFollow_ShepherdSubcommand_RendersTransitionsToStdout",
-          "dynamic": false
-        },
-        {
-          "suite": "runFollowLoop (#1273) > T33 — --follow polling loop",
-          "name": "CliFollow_PollIntervalConfigurable_ReadsExarchosYml",
-          "dynamic": false
-        },
-        {
-          "suite": "runFollowLoop (#1273) > T33 — --follow polling loop",
-          "name": "CliFollow_PayloadChange_AlsoRenders",
-          "dynamic": false
-        },
-        {
-          "suite": "runFollowLoop (#1273) > T33 — --follow polling loop",
-          "name": "CliFollow_MissingTask_ReturnsImmediately",
-          "dynamic": false
-        },
-        {
-          "suite": "runFollowLoop (#1273) > T34 — SIGINT cancels via task.cancelled",
-          "name": "CliFollow_SIGINT_CancelsTaskAndExits",
-          "dynamic": false
-        },
-        {
-          "suite": "runFollowLoop (#1273) > T34 — SIGINT cancels via task.cancelled",
-          "name": "CliFollow_SIGINT_DoesNotExitBeforeCancelResolves",
           "dynamic": false
         }
       ]
@@ -23102,12 +23024,7 @@
         },
         {
           "suite": "error-families — CLI exit-code parity (contract is the authority)",
-          "name": "ContractExitCodes_MatchTheCliWaitBand",
-          "dynamic": false
-        },
-        {
-          "suite": "error-families — CLI exit-code parity (contract is the authority)",
-          "name": "WaitCodes_KeepTheirSpecialisedExitWithinTheTaskFamily",
+          "name": "ContractExitCodes_HoldOnlyTheLowBand",
           "dynamic": false
         },
         {
@@ -27804,98 +27721,6 @@
         }
       ]
     },
-    "tests/unit/events/liveness-instance-id.emitters.test.ts": {
-      "file": "tests/unit/events/liveness-instance-id.emitters.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "DR-2 liveness emitters",
-          "name": "TheStoredLaunchMergeMutationAndPrunePairs_CarryCanonicalInstanceIdAdditively",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/events/liveness-registry.test.ts": {
-      "file": "tests/unit/events/liveness-registry.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_EveryExecutingStartedInCatalog_HasEntryWithTerminalScopeAndKey",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_NewSurfaceRule_RequiresInstanceIdPredicate_Discriminates",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_AllShippedSurfaces_DeclareLegacyFallback",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_Lookup_ReturnsDescriptorForSurface",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_MergeInstanceKey_PrefersInstanceIdThenTaskIdThenBranchPair",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_LaunchInstanceKey_PrefersInstanceIdThenWorktreeId",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_MutationInstanceKey_PrefersInstanceIdThenOperationIdThenSingleton",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_MutationSingleton_KeylessStartPairsWithKeylessTerminal",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_PruneInstanceKey_PrefersInstanceIdThenOperationId",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_StartedAt_DerivesFromEnvelopeTimestamp",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_InstanceKey_PairsConcurrentOpsCorrectly",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_FeatureScope_SameKeyDifferentStreams_PairPerStream",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_InstanceKey_TerminalWithNoMatchingStartIsANoop",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_InstanceKey_RestartAfterTerminalReopensTheInstance",
-          "dynamic": false
-        },
-        {
-          "suite": "LivenessRegistry conformance",
-          "name": "LivenessRegistry_InstanceKey_PairingMatchesReferenceModelOverArbitraryInterleavings",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/events/multi-process.test.ts": {
       "file": "tests/unit/events/multi-process.test.ts",
       "runner": "vitest:root",
@@ -28299,37 +28124,6 @@
         {
           "suite": "EventDataMap_IncludesRemediationTypes_InUnion",
           "name": "EventDataMap_RemediationAttempted_MapsToCorrectSchema",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/events/replay-determinism.test.ts": {
-      "file": "tests/unit/events/replay-determinism.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "replay determinism (C9, #1109 verification) > replay_v29BugClusterScenarios_reconstructsIdenticalState",
-          "name": "Scenario1_concurrentAppends_reproject_byteIdentical",
-          "dynamic": false
-        },
-        {
-          "suite": "replay determinism (C9, #1109 verification) > replay_v29BugClusterScenarios_reconstructsIdenticalState",
-          "name": "Scenario2_refinementCheckpoints_reproject_byteIdentical",
-          "dynamic": false
-        },
-        {
-          "suite": "replay determinism (C9, #1109 verification) > replay_v29BugClusterScenarios_reconstructsIdenticalState",
-          "name": "Scenario3_duplicateTaskCompleted_reproject_byteIdentical",
-          "dynamic": false
-        },
-        {
-          "suite": "replay determinism (C9, #1109 verification) > replay_v29BugClusterScenarios_reconstructsIdenticalState",
-          "name": "Scenario4_failedThenPassedGuard_reproject_byteIdentical",
-          "dynamic": false
-        },
-        {
-          "suite": "replay determinism (C9, #1109 verification) > replay_v29BugClusterScenarios_reconstructsIdenticalState",
-          "name": "CombinedScenario_allBugShapes_reproject_byteIdentical",
           "dynamic": false
         }
       ]
@@ -31183,11 +30977,6 @@
         {
           "suite": "Subscription disposal lifecycle — AbortSignal + task-cancel (DR-1/DR-8)",
           "name": "TasksFollow_EndsBeforeExternalAbort_ExternalListenerRemovedNoSignalLeak",
-          "dynamic": false
-        },
-        {
-          "suite": "Concurrent waits on one stream resolve independently (DR-1/DR-8)",
-          "name": "Wait_ConcurrentSameStream_BothResolveIndependently",
           "dynamic": false
         },
         {
@@ -36571,8 +36360,8 @@
           "dynamic": true
         },
         {
-          "suite": "Task 8: View + Orchestrate Integration Tests > View_Pipeline_MaterializesFromEvents",
-          "name": "should return pipeline view reflecting workflow events",
+          "suite": "Task 8: View + Orchestrate Integration Tests > View_Inspect_ReflectsWorkflowEvents",
+          "name": "should return the inspect read reflecting workflow events",
           "dynamic": false
         },
         {
@@ -37158,18 +36947,8 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "CLI/MCP parity — workflow_status (C9, #1109)",
-          "name": "assertParity_workflowStatus_cliAndMcpByteEqual",
-          "dynamic": false
-        },
-        {
-          "suite": "CLI/MCP parity — workflow_checkpoint (C9, #1109)",
-          "name": "assertParity_workflowCheckpoint_cliAndMcpByteEqual",
-          "dynamic": false
-        },
-        {
-          "suite": "CLI/MCP parity — workflow_checkpoint (C9, #1109)",
-          "name": "CheckpointParity_McpCli_IdenticalEnvelope",
+          "suite": "CLI/MCP parity — inspect (C9, #1109)",
+          "name": "assertParity_inspect_cliAndMcpByteEqual",
           "dynamic": false
         }
       ]
@@ -37262,12 +37041,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "#1855 — every readiness/workflow/reliability consumer answers",
+          "suite": "#1855 — every readiness and workflow consumer answers",
           "name": "<dynamic-case-1>",
           "dynamic": true
         },
         {
-          "suite": "#1855 — every readiness/workflow/reliability consumer answers",
+          "suite": "#1855 — every readiness and workflow consumer answers",
           "name": "Consumer_RewoundFold_AnswersFromTheTail",
           "dynamic": false
         },
@@ -37284,11 +37063,6 @@
         {
           "suite": "#1855 — the reserved code still separates its neighbours",
           "name": "SuggestedFix_NeverNamesTheCallThatFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — a spent observation clears",
-          "name": "DegradedRow_SurvivingRead_IsClearedByTheViewChokepoint",
           "dynamic": false
         }
       ]
@@ -37395,17 +37169,12 @@
       "cases": [
         {
           "suite": "#1855 — the wedge",
-          "name": "FoldAtTail_StaleSiblingFold_DoesNotRefuseAnUnrelatedViewRead",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — the wedge",
           "name": "FoldAtTail_RepeatedReadsOnAnAppendingStream_AllSucceed",
           "dynamic": false
         },
         {
           "suite": "#1855 — the wedge",
-          "name": "FoldAtTail_WorkflowGet_IsNotWedgedByASiblingFold",
+          "name": "FoldAtTail_WorkflowInspect_IsNotWedgedByASiblingFold",
           "dynamic": false
         },
         {
@@ -37435,21 +37204,11 @@
         },
         {
           "suite": "#1855 — a read never answers from a fold behind the tail",
-          "name": "FoldPairToTail_TwoViews_ShareOneSequence",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — a read never answers from a fold behind the tail",
           "name": "FoldAtTail_EmptyStream_IsCoveredAtSequenceZero",
           "dynamic": false
         },
         {
-          "suite": "#1855 — a committed mutation is never reported as a failure",
-          "name": "WorkflowUpdate_CoverageUnprovable_StillReportsTheCommittedWrite",
-          "dynamic": false
-        },
-        {
-          "suite": "#1855 — a committed mutation is never reported as a failure",
+          "suite": "#1855 — an unprovable tail is never answered",
           "name": "FoldAtTail_UnprovableCoverage_ThrowsRatherThanAnswering",
           "dynamic": false
         }
@@ -37477,21 +37236,6 @@
         {
           "suite": "projection freshness comparison (EFF-002)",
           "name": "Freshness_IsPerFold_NotPerStream",
-          "dynamic": false
-        },
-        {
-          "suite": "view chokepoint marks degraded reads (EFF-002)",
-          "name": "HandleView_FreshProjection_NoDegradedMarker",
-          "dynamic": false
-        },
-        {
-          "suite": "view chokepoint marks degraded reads (EFF-002)",
-          "name": "HandleView_ProjectionAheadOfPrunedLog_IsRepairedAndAnswered",
-          "dynamic": false
-        },
-        {
-          "suite": "view chokepoint marks degraded reads (EFF-002)",
-          "name": "HandleView_StaleSiblingFold_DoesNotDegradeAnUnrelatedAnswer",
           "dynamic": false
         },
         {
@@ -38845,68 +38589,6 @@
         }
       ]
     },
-    "tests/unit/projections/taskstore/index.test.ts": {
-      "file": "tests/unit/projections/taskstore/index.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "taskstore barrel registration (Wave 2A.5)",
-          "name": "TaskStoreReducer_RegistersOnBarrelImport",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/taskstore/reducer.test.ts": {
-      "file": "tests/unit/projections/taskstore/reducer.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "Apply_TaskAssigned_CreatesAssignedRecord",
-          "dynamic": false
-        },
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "Apply_TaskClaimed_TransitionsToClaimed",
-          "dynamic": false
-        },
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "Apply_TaskProgressed_UpdatesProgressMetadata",
-          "dynamic": false
-        },
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "Apply_TaskCompleted_TransitionsToCompleted",
-          "dynamic": false
-        },
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "Apply_TaskFailed_TransitionsToFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "Apply_UnknownEvent_ReturnsStateUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "Apply_TaskAssigned_MissingTaskId_ReturnsStateUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "TaskStoreReducer_IsImmutable",
-          "dynamic": false
-        },
-        {
-          "suite": "taskStoreReducer.apply (Wave 2A.3, #1284)",
-          "name": "TaskStoreReducer_HasStreamScope",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/projections/telemetry/auto-correction.test.ts": {
       "file": "tests/unit/projections/telemetry/auto-correction.test.ts",
       "runner": "vitest:root",
@@ -39242,22 +38924,12 @@
       "cases": [
         {
           "suite": "ViewToolResponses_AllActions_ReturnEnvelope (T039, DR-7)",
-          "name": "pipeline action returns Envelope",
+          "name": "inspect action returns Envelope",
           "dynamic": false
         },
         {
           "suite": "ViewToolResponses_AllActions_ReturnEnvelope (T039, DR-7)",
-          "name": "tasks action returns Envelope",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewToolResponses_AllActions_ReturnEnvelope (T039, DR-7)",
-          "name": "workflow_status action returns Envelope",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewToolResponses_AllActions_ReturnEnvelope (T039, DR-7)",
-          "name": "stack_status action returns Envelope",
+          "name": "export action returns Envelope",
           "dynamic": false
         },
         {
@@ -39272,28 +38944,8 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "handleView > pipeline",
-          "name": "should delegate to handleViewPipeline",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > tasks",
-          "name": "should delegate to handleViewTasks",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > workflow_status",
-          "name": "should delegate to handleViewWorkflowStatus",
-          "dynamic": false
-        },
-        {
           "suite": "handleView > removed team_status",
           "name": "should return UNKNOWN_ACTION for team_status",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > stack_status",
-          "name": "should delegate to handleStackStatus",
           "dynamic": false
         },
         {
@@ -39302,24 +38954,14 @@
           "dynamic": false
         },
         {
-          "suite": "handleView > delegation_timeline",
-          "name": "handleView_DelegationTimelineAction_DispatchesToHandler",
+          "suite": "handleView > retired workflow views",
+          "name": "ViewComposite_RetiredView_%s_NoLongerRouted",
           "dynamic": false
         },
         {
-          "suite": "handleView > delegation_readiness",
-          "name": "HandleView_DelegationReadiness_RoutesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > synthesis_readiness",
-          "name": "HandleView_SynthesisReadiness_RoutesToHandler",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > shepherd_status",
-          "name": "HandleView_ShepherdStatus_RoutesToHandler",
-          "dynamic": false
+          "suite": "handleView > retired workflow views",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
         },
         {
           "suite": "handleView > unknown action",
@@ -39335,360 +38977,6 @@
           "suite": "handleView > missing action",
           "name": "should return error when action is not provided",
           "dynamic": false
-        },
-        {
-          "suite": "handleView > Wave 5 — ExarchosViewDescribe_TelemetryActions_ExposeCorrelationFilters",
-          "name": "describe action returns schemas including operationId/correlationId/causationId for the kept correlated view action",
-          "dynamic": false
-        },
-        {
-          "suite": "handleView > Wave 5 — ExarchosViewDescribe_TelemetryActions_ExposeCorrelationFilters",
-          "name": "describe action surfaces correlation filters as optional (not in required[])",
-          "dynamic": false
-        },
-        {
-          "suite": "ps — launcher-session liveness (DR-7, Task 018)",
-          "name": "psView_LauncherSpawnedSession_AnswersFromLaunchEventsAlone",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/delegation-readiness-view.test.ts": {
-      "file": "tests/unit/projections/views/delegation-readiness-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "DelegationReadinessView",
-          "name": "exports the correct view name constant",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > init",
-          "name": "Init_ReturnsNotReady_WithEmptyState",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > init",
-          "name": "Init_PlanArtifactMissing_BlockerPresent",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - workflow.transition",
-          "name": "Apply_WorkflowTransition_ToPlanReview_SetsPlanApproved",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - workflow.transition",
-          "name": "Apply_WorkflowTransition_ToOtherPhase_DoesNotSetPlanApproved",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - gate.executed",
-          "name": "Apply_GateExecuted_PlanCoverage_RecordsGateResult",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - gate.executed",
-          "name": "Apply_GateExecuted_PlanCoverage_Failed_RecordsRegression",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - gate.executed",
-          "name": "Apply_GateExecuted_NonPlanCoverage_DoesNotUpdateQuality",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - task.assigned",
-          "name": "Apply_TaskAssigned_IncrementsTaskCount",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - task.assigned",
-          "name": "Apply_MultipleTasksAssigned_IncrementsCorrectly",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - task.assigned",
-          "name": "Apply_TaskAssigned_AccumulatesAssignedTaskIds",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - task.assigned",
-          "name": "Apply_DuplicateTaskAssigned_DeduplicatesByTaskId",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - task.assigned",
-          "name": "Apply_LegacyExpectedCount_DerivedFromAssignedTaskIds",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - worktree.created",
-          "name": "Apply_WorktreeCreated_IncrementsWorktreeReady",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - worktree.created",
-          "name": "Apply_WorktreeCreatedWithTaskId_AddsToReadyTaskIds",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - worktree.created",
-          "name": "Apply_DuplicateWorktreeCreated_DeduplicatesByTaskId",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - worktree.created",
-          "name": "Apply_WorktreeCreatedWithoutTaskId_StillIncrementsReadyCount",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - worktree.baseline",
-          "name": "Apply_WorktreeBaseline_Failed_AddsToFailedList",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - worktree.baseline",
-          "name": "Apply_WorktreeBaseline_Passed_DoesNotAddToFailedList",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_PlanReviewApproved_SetsPlanApproved",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_DotPathPlanReviewApproved_SetsPlanApproved",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_PlanReviewApprovedFalse_ClearsPlanApproved",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_NestedPlanReviewFalse_ClearsPlanApproved",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_UnrelatedField_DoesNotChangePlan",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_NoPatch_ReturnsUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_NestedArtifactsPlan_FlipsArtifactPresent",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_DotPathArtifactsPlan_FlipsArtifactPresent",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_ArtifactsPlanEmpty_DoesNotFlipArtifactPresent",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - state.patched",
-          "name": "Apply_StatePatched_WhitespaceOnlyPlan_ReportsArtifactAbsent",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - readiness computation",
-          "name": "Apply_AllConditionsMet_SetsReadyTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - readiness computation",
-          "name": "Apply_PlanApprovedViaStatePatch_WithTaskAndWorktree_SetsReady",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - readiness computation",
-          "name": "Apply_MissingWorktrees_ReportsBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - readiness computation",
-          "name": "Apply_PlanNotApproved_ReportsBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - readiness computation",
-          "name": "Apply_PlanArtifactMissing_OtherGatesPass_SetsReadyFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > blocker message wording",
-          "name": "DelegationReadiness_NoTaskEvents_BlockerMessageReferencesEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationReadinessView > apply - unrelated events",
-          "name": "Apply_UnknownEvent_ReturnsUnchangedState",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/delegation-readiness-view.wave-scope.test.ts": {
-      "file": "tests/unit/projections/views/delegation-readiness-view.wave-scope.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "wave-scoped delegation readiness (WFQ-002)",
-          "name": "Readiness_EighteenHistoricalAssignments_ScopesExpectedToWaveSize",
-          "dynamic": false
-        },
-        {
-          "suite": "wave-scoped delegation readiness (WFQ-002)",
-          "name": "Readiness_WaveWorktreesCreated_ReadyAfterExactlyNEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "wave-scoped delegation readiness (WFQ-002)",
-          "name": "Readiness_OtherWaveWorktreesCreated_DoesNotSatisfyThisWave",
-          "dynamic": false
-        },
-        {
-          "suite": "delegation_readiness view wave scoping (WFQ-002)",
-          "name": "DelegationReadinessView_NoTasksArg_ReportsWholeStream",
-          "dynamic": false
-        },
-        {
-          "suite": "delegation_readiness view wave scoping (WFQ-002)",
-          "name": "DelegationReadinessView_TasksArg_ScopesToWave",
-          "dynamic": false
-        },
-        {
-          "suite": "delegation_readiness view wave scoping (WFQ-002)",
-          "name": "DelegationReadinessView_TasksArgFullyProvisioned_ReportsReady",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/delegation-timeline-view.test.ts": {
-      "file": "tests/unit/projections/views/delegation-timeline-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "DelegationTimelineView > view name constant",
-          "name": "should export delegation_timeline as view name",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > init",
-          "name": "init_ReturnsEmptyState_NoTasks",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "apply_TeamSpawned_SetsSpawnTimestamp",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "apply_TeamTaskAssigned_AddsTaskEntry",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "apply_TeamTaskCompleted_UpdatesTaskStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "apply_TeamTaskFailed_UpdatesTaskStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "apply_TeamDisbanded_CalculatesTotalDuration",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "Apply_TeamTaskAssigned_ExceedsMaxTasks_EvictsOldest",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "ViewState_HasEvicted_HasMoreIsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "apply_MultipleCompleted_IdentifiesBottleneck",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "Apply_TeamTaskAssigned_InvalidSchema_ReturnsViewUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "Apply_TeamTaskAssigned_FullSchema_CreatesTask",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply",
-          "name": "Apply_TaskEviction_BottleneckEvicted_BottleneckResetToNull",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply - subagent.tokens_used",
-          "name": "DelegationTimeline_PerTask_CarriesTokenTotals",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply - subagent.tokens_used",
-          "name": "DelegationTimeline_TokenAtom_AccumulatesAndSurvivesCompletion",
-          "dynamic": false
-        },
-        {
-          "suite": "DelegationTimelineView > apply - subagent.tokens_used",
-          "name": "DelegationTimeline_TokenAtom_NoMatchingTask_Ignored",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/derive-correlation-filters.test.ts": {
-      "file": "tests/unit/projections/views/derive-correlation-filters.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "deriveCorrelationFilters",
-          "name": "DeriveCorrelationFilters_ExplicitArgs_PassesThroughUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveCorrelationFilters",
-          "name": "DeriveCorrelationFilters_NoArgsNoContext_ReturnsEmpty",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveCorrelationFilters",
-          "name": "DeriveCorrelationFilters_NoArgsWithContext_DefaultsCorrelationId",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveCorrelationFilters",
-          "name": "DeriveCorrelationFilters_AnyExplicitArg_DoesNotDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "deriveCorrelationFilters",
-          "name": "DeriveCorrelationFilters_NoArgsWithContext_LogsCtxDefault",
-          "dynamic": false
         }
       ]
     },
@@ -39703,189 +38991,7 @@
         },
         {
           "suite": "ExarchosViewDescribe — registry-vs-dispatch parity (T1, #1446 residue)",
-          "name": "ExarchosViewDescribe_ListsAllSeventeenDispatchedActions",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/effective-catalog.test.ts": {
-      "file": "tests/unit/projections/views/effective-catalog.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleViewInvariantsEffective",
-          "name": "ViewInvariants_Export_ReturnsSamePayloadAsCoreFn",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewInvariantsEffective",
-          "name": "ViewInvariants_ReviewPhase_SurfacesSdlcBaselineIdenticalToCoreFn",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/handlers.legacy.test.ts": {
-      "file": "tests/unit/projections/views/handlers.legacy.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleViewWorkflowStatus",
-          "name": "should return workflow status view data",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewWorkflowStatus",
-          "name": "should return empty view for nonexistent workflow",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewWorkflowStatus",
-          "name": "should use default streamId when workflowId is omitted",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewWorkflowStatus",
-          "name": "should return VIEW_ERROR when workflowId contains invalid characters",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks",
-          "name": "should return task details for a workflow",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks",
-          "name": "should filter tasks by status",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks",
-          "name": "should return all tasks when filter is empty object",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks",
-          "name": "should return empty array when filter matches nothing",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks",
-          "name": "should use default streamId when workflowId is omitted",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks",
-          "name": "should return VIEW_ERROR when workflowId contains invalid characters",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks limit",
-          "name": "handleViewTasks_WithLimit_ReturnsLimitedResults",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks limit",
-          "name": "handleViewTasks_WithFilter_ReturnsOnlyMatching",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks limit",
-          "name": "handleViewTasks_FilterAndLimit_AppliesBoth",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks offset and fields",
-          "name": "handleViewTasks_WithOffset_SkipsTasks",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks offset and fields",
-          "name": "handleViewTasks_WithFields_ReturnsOnlyRequestedFields",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks offset and fields",
-          "name": "handleViewTasks_WithFieldsAndFilter_AppliesBoth",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewTasks offset and fields",
-          "name": "handleViewTasks_WithOffsetAndLimit_PaginatesCorrectly",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "should aggregate pipeline data across workflows",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "should return empty workflows array when no event streams exist",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_WithLimit_ReturnsLimitedWorkflows",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_WithOffset_SkipsWorkflows",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_WithLimitAndOffset_ReturnsSlice",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_NoParams_ReturnsAll",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_WithLimit_OnlyMaterializesSubset",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_WithOffsetAndLimit_ReturnsCorrectSlice",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_ReturnsTotal",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "excludes discovered streams with non-snapshot-safe IDs instead of crashing",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_ExcludesTerminalPhases_ByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline",
-          "name": "handleViewPipeline_IncludesTerminalPhases_WhenRequested",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewMaterializer Singleton Cache",
-          "name": "ViewMaterializer_Singleton_ReusedAcrossQueries: second call sees updated data via high-water mark",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewMaterializer Singleton Cache",
-          "name": "resetMaterializerCache_CreatesNewInstance: after reset, fresh state is used",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewMaterializer Singleton Cache",
-          "name": "should invalidate materializer cache when stateDir changes",
+          "name": "ExarchosViewDescribe_ListsEveryDispatchedAction",
           "dynamic": false
         }
       ]
@@ -39902,122 +39008,6 @@
         {
           "suite": "Materializer Cache",
           "name": "creates new materializer when stateDir changes",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewDelegationTimeline",
-          "name": "handleViewDelegationTimeline_WithTeamEvents_ReturnsTimeline",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > handleViewDelegationTimeline",
-          "name": "handleViewDelegationTimeline_SurfacesPerTaskTokens",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewDelegationTimeline_WithCorrelationIdFilter_ReturnsOnlyMatchingEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewDelegationTimeline_NoArgsInsideDispatch_DefaultsToCtxCorrelationId",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Wave 5 — ViewActions_GroupA_AcceptCorrelationFilters_ScopeResultsCorrectly",
-          "name": "handleViewDelegationTimeline_ExplicitOperationIdInsideDispatch_DoesNotInheritCorrelation",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Fix 2 — synthesis_readiness sources review status from state.json",
-          "name": "SynthesisReadiness_StateReviewPassed_NoGateExecutedEvents_ReportsReviewPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Fix 2 — workflow_status sources tasksTotal from state.json",
-          "name": "WorkflowStatus_StateTasksLengthFive_OnlyTwoCompletedEvents_ReportsTasksTotalFive",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Fix 2 — view tasks returns full state.tasks list",
-          "name": "ViewTasks_StateTasksDeclaredButFewEvents_ReturnsAllStateEntries",
-          "dynamic": false
-        },
-        {
-          "suite": "View Handlers > Fix 2 — synthesis_readiness distinguishes null (not measured) from false (failed)",
-          "name": "SynthesisReadiness_TestsAndTypecheckNeverRan_ReportsNotMeasuredBlockers",
-          "dynamic": false
-        },
-        {
-          "suite": "Delta Query (sinceSequence)",
-          "name": "handleViewWorkflowStatus_WarmCall_QueriesOnlyDeltaEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "Delta Query (sinceSequence)",
-          "name": "handleViewTasks_WarmCall_QueriesOnlyDeltaEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "Delta Query (sinceSequence)",
-          "name": "handleViewPipeline_WarmCall_QueriesOnlyDeltaEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "Skip loadFromSnapshot on warm calls",
-          "name": "handleViewWorkflowStatus_WarmCall_SkipsSnapshotLoad",
-          "dynamic": false
-        },
-        {
-          "suite": "Skip loadFromSnapshot on warm calls",
-          "name": "handleViewWorkflowStatus_ColdCall_LoadsSnapshot",
-          "dynamic": false
-        },
-        {
-          "suite": "Backend Integration (Task 12)",
-          "name": "handleViewWorkflowStatus_WithBackend_QueriesSQLite",
-          "dynamic": false
-        },
-        {
-          "suite": "Backend Integration (Task 12)",
-          "name": "handleViewPipeline_WithBackend_DiscoverStreamsFromBackend",
-          "dynamic": false
-        },
-        {
-          "suite": "Backend Integration (Task 12)",
-          "name": "handleViewTasks_WithBackend_QueriesSQLite",
-          "dynamic": false
-        },
-        {
-          "suite": "Backend Integration (Task 12) > handleViewPipeline infra-stream filter (#1187)",
-          "name": "Pipeline_WithInfraStreams_ExcludesPhantomRows",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/lifecycle/errors.test.ts": {
-      "file": "tests/unit/projections/views/lifecycle/errors.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "verb error envelopes (DR-8)",
-          "name": "Wait_InvalidPhase_ValidTargetsFromTopologyForWorkflowType",
-          "dynamic": false
-        },
-        {
-          "suite": "verb error envelopes (DR-8)",
-          "name": "Wait_UnknownOperationSurface_ValidTargetsListsFeatureScopedSurfaces",
-          "dynamic": false
-        },
-        {
-          "suite": "verb error envelopes (DR-8)",
-          "name": "Verbs_UnknownFeatureId_SideEffectFreeExpectedShape",
-          "dynamic": false
-        },
-        {
-          "suite": "verb error envelopes (DR-8)",
-          "name": "Ps_PipelineOnlyScope_InvalidInputWithSuggestedFix",
           "dynamic": false
         }
       ]
@@ -40074,6 +39064,11 @@
         {
           "suite": "export (DR-6 diagnostic bundle)",
           "name": "Export_ReplayEqualsProjection_Property",
+          "dynamic": false
+        },
+        {
+          "suite": "export and describe of an old log with view-only rows",
+          "name": "ExportAndDescribe_OldLogWithViewOnlyRows_ReadTheRowsAsDataAndTheSameState",
           "dynamic": false
         }
       ]
@@ -40141,369 +39136,6 @@
         {
           "suite": "inspect (DR-4 single-workflow projection)",
           "name": "Inspect_SchemaDescribe_AllFourCompositeTools_ByteUnchanged",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/lifecycle/operations-fold.bench.ts": {
-      "file": "tests/unit/projections/views/lifecycle/operations-fold.bench.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "operations-fold cold read",
-          "name": "operations-fold-cold-10k-events",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/lifecycle/operations-fold.test.ts": {
-      "file": "tests/unit/projections/views/lifecycle/operations-fold.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_StartedWithoutTerminal_ListedInFlight",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_TerminalPresent_Excluded",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_ConcurrentSameStreamOps_PairsByInstanceKey",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_MutationSurface_ListedGenerically",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_RestartAfterTerminal_ReopensTheInstance",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_UnresolvableKey_SkippedNeverThrows",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_EveryRegisteredSurface_ObservableInOneFold",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_SameMergeKeyDifferentFeatureStreams_TerminalDoesNotCrossClear",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_WorktreesScope_SameKeyOneStream_PairsByKeyAcrossInstances",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_InFlightListing_MatchesReferenceModelOverArbitraryStreamInterleavings",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_FeatureSurface_SameKeyDistinctStreams_PairIndependently",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3)",
-          "name": "OperationsFold_HypotheticalFifthSurface_RequiresNoFoldChange",
-          "dynamic": false
-        },
-        {
-          "suite": "OperationsFold — generic in-flight operations (DR-3) > real EventStore boundary",
-          "name": "OperationsFold_RealEventStoreEvents_MatchesGenericFold",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/lifecycle/ps.test.ts": {
-      "file": "tests/unit/projections/views/lifecycle/ps.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "ps scope:\"all\" — composed workflows + operations sections (DR-3)",
-          "name": "Ps_DefaultScope_All_ReturnsWorkflowsAndOperationsSections",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"all\" — composed workflows + operations sections (DR-3)",
-          "name": "Ps_AllScope_RoutesThroughComposite",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"workflow\" — workflows section only",
-          "name": "Ps_WorkflowScope_ReturnsWorkflowsSection_NoOperations",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"workflow\" — workflows section only",
-          "name": "Ps_WorkflowScope_AllFlagIncludesTerminal_And_TypeFilter",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"workflow\" — workflows section only",
-          "name": "Ps_WorkflowScope_UnknownStatus_RejectedInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "ps is read-only on every scope",
-          "name": "Ps_EveryScope_AppendsNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "ps is read-only on every scope",
-          "name": "Ps_ScopeRepo_RejectedAsPipelineOnlyAxis",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"worktree\" — WLM-6 capabilities preserved (consumed, not duplicated)",
-          "name": "Ps_WorktreeScope_PreservesWlm6Capabilities",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"worktree\" — WLM-6 capabilities preserved (consumed, not duplicated)",
-          "name": "Ps_NoStorageBackend_SurfacesStructuredMetaWarning",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"worktree\" — WLM-6 capabilities preserved (consumed, not duplicated)",
-          "name": "Ps_StorageBackendPresent_NoMetaWarning",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"worktree\" — WLM-6 capabilities preserved (consumed, not duplicated)",
-          "name": "Ps_SameMergeKeyTwoFeatureStreams_TerminalDoesNotCrossClear_S6",
-          "dynamic": false
-        },
-        {
-          "suite": "ps scope:\"worktree\" — WLM-6 capabilities preserved (consumed, not duplicated)",
-          "name": "Ps_WorktreeScope_DeadHolder_StaysInFlightUnhealed",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/lifecycle/s6-recovery.acceptance.test.ts": {
-      "file": "tests/unit/projections/views/lifecycle/s6-recovery.acceptance.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "S-6 stuck-executing merge recovery (acceptance — real store, real handlers)",
-          "name": "S6_StuckMerge_PsInspectWaitTimeout_ThenRecoveredWaitResolves",
-          "dynamic": false
-        },
-        {
-          "suite": "S-6 stuck-executing merge recovery (acceptance — real store, real handlers)",
-          "name": "S6_Fence_GenericVerbsDoNotBranchOnMergeLiteral",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/lifecycle/wait.test.ts": {
-      "file": "tests/unit/projections/views/lifecycle/wait.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "wait — phase predicate",
-          "name": "Wait_PhaseAlreadyPassed_ReturnsImmediatelyWithoutSubscribing",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — phase predicate",
-          "name": "Wait_TimeoutMsAboveNodeTimerCeiling_ClampedNotWrappedToNearImmediate",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — phase predicate",
-          "name": "Wait_InProcessTransition_ResolvesOnTier1Wake",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — phase predicate",
-          "name": "Wait_ForeignConnectionEvent_ResolvesWithinOneFloorTick_PerfSurfaced",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — phase predicate",
-          "name": "Wait_Timeout_StructuredWaitTimeout",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — phase predicate",
-          "name": "Wait_WorkflowCancelledMidWait_WaitFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — status predicate",
-          "name": "Wait_StatusPredicate_ResolvesOnRequestedTerminal",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — status predicate",
-          "name": "Wait_StatusPredicate_AlreadyTerminal_ReturnsImmediately",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — status predicate",
-          "name": "Wait_StatusPredicate_DifferentTerminalArrives_WaitFailed",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — status predicate",
-          "name": "Wait_StatusPredicate_NonTerminalStatus_InvalidInputWithTerminalTargets",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — operation predicate (S-6)",
-          "name": "Wait_OperationPredicate_ResolvesOnRegistryTerminalByInstanceKey",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — operation predicate (S-6)",
-          "name": "Wait_OperationPredicate_NoInFlight_ReturnsImmediately",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — operation predicate (S-6)",
-          "name": "Wait_OperationPredicate_NonFeatureScopedSurface_InvalidInputWithSuggestedFix",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — worktree scope (WLM-6 absorbed)",
-          "name": "Wait_WorktreeScope_PreservesWlm6Capabilities",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — appends zero events on every path",
-          "name": "Wait_AllPaths_AppendZeroEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — predicate state-machine property",
-          "name": "PhasePredicate_ResolvesIffTargetVisited_ElseFailedIffTerminal",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — predicate state-machine property",
-          "name": "StatusPredicate_ResolvesIffLatestIsRequested_FailsIffDifferentTerminal",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — predicate state-machine property",
-          "name": "OperationPredicate_ResolvesIffNoUnpairedStart",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/lifecycle/workflow-fold.bench.ts": {
-      "file": "tests/unit/projections/views/lifecycle/workflow-fold.bench.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "workflow-fold cold read (DR-3)",
-          "name": "workflow-fold-cold-10k-events",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold cold read (DR-3)",
-          "name": "workflow-fold-cold-10k-events-type-filtered",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/lifecycle/workflow-fold.test.ts": {
-      "file": "tests/unit/projections/views/lifecycle/workflow-fold.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "workflow-fold view (DR-3)",
-          "name": "WorkflowFold_TypeFilter_PushedDownToSql",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold view (DR-3)",
-          "name": "WorkflowFold_NoTypeFilter_DoesNotPushDown",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold view (DR-3)",
-          "name": "WorkflowFold_StatusFilter_ReturnsMatchingRows",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold view (DR-3)",
-          "name": "WorkflowFold_PhaseFilter_ReturnsMatchingRows",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold view (DR-3)",
-          "name": "WorkflowFold_Default_ExcludesTerminalStates",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold view (DR-3)",
-          "name": "WorkflowFold_AllFlag_IncludesCompleted",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold view (DR-3)",
-          "name": "WorkflowFold_Age_ComputedFromEventEnvelope",
-          "dynamic": false
-        },
-        {
-          "suite": "listWorkflowSummaries backend contract",
-          "name": "ListWorkflowSummaries_BackendContract_SharedAcrossSqliteAndInMemory",
-          "dynamic": false
-        },
-        {
-          "suite": "listWorkflowSummaries backend contract",
-          "name": "ListWorkflowSummaries_StateRowWithoutRegistryRow_StillListedAndBackendsAgree",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold filter properties",
-          "name": "WorkflowFold_Filter_Idempotent",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold filter properties",
-          "name": "WorkflowFold_Filtered_SubsetOfUnfiltered",
-          "dynamic": false
-        },
-        {
-          "suite": "workflow-fold filter properties",
-          "name": "WorkflowFold_ViewFiltered_SubsetOfAll",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/materializer.bench.ts": {
-      "file": "tests/unit/projections/views/materializer.bench.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "ViewMaterializer Benchmarks > Gate Events",
-          "name": "Materialize_100GateEvents_PipelineView",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewMaterializer Benchmarks > Gate Events",
-          "name": "Materialize_100GateEvents_CodeQualityView",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewMaterializer Benchmarks > Gate Events",
-          "name": "Materialize_1000MixedEvents_PipelineView",
           "dynamic": false
         }
       ]
@@ -40688,11 +39320,6 @@
           "suite": "ViewMaterializer_IteratesStreams_SkipsDunderPrefixedSentinels",
           "name": "loadFromSnapshot returns false for __-prefixed streams without touching the snapshot store",
           "dynamic": false
-        },
-        {
-          "suite": "ExarchosView_Pipeline_DoesNotCrashOnMigrationStream",
-          "name": "returns a success envelope when __migration__ exists alongside a normal stream",
-          "dynamic": false
         }
       ]
     },
@@ -40863,266 +39490,6 @@
         {
           "suite": "ViewMaterializer Cache Bypass Counter",
           "name": "Materializer_recordBypass_IncrementsCacheBypassesCounter",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewMaterializer Cache Bypass Counter",
-          "name": "materializeFiltered_OnEachCall_IncrementsBypassesCounter",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/parity.test.ts": {
-      "file": "tests/unit/projections/views/parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "exarchos_view CLI/MCP payload parity (DR-3)",
-          "name": "ViewParity_Pipeline_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "exarchos_view CLI/MCP payload parity (DR-3)",
-          "name": "ViewParity_WorkflowStatus_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "exarchos_view CLI/MCP payload parity (DR-3)",
-          "name": "ViewParity_Tasks_CliAndMcp_ReturnEqualPayload",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/pipeline-view.legacy.test.ts": {
-      "file": "tests/unit/projections/views/pipeline-view.legacy.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "PipelineView > MultipleWorkflows_AggregatesAll",
-          "name": "should aggregate workflow events from multiple streams into the pipeline view",
-          "dynamic": false
-        },
-        {
-          "suite": "PipelineView > StackStatus_TracksPositions",
-          "name": "should track stack positions from stack.position-filled events",
-          "dynamic": false
-        },
-        {
-          "suite": "PipelineView > PhaseTracking",
-          "name": "should track the current phase of the pipeline",
-          "dynamic": false
-        },
-        {
-          "suite": "PipelineView > WorkflowTransition_ExtractsFeatureId",
-          "name": "should extract featureId from workflow.transition when no workflow.started exists",
-          "dynamic": false
-        },
-        {
-          "suite": "PipelineView > WorkflowTransition_ExtractsFeatureId",
-          "name": "should not overwrite featureId from workflow.started with workflow.transition",
-          "dynamic": false
-        },
-        {
-          "suite": "PipelineView > StackPositionBounds",
-          "name": "Apply_StackPositionFilled_ExceedsMax_EvictsOldest",
-          "dynamic": false
-        },
-        {
-          "suite": "PipelineView > PipelineHasMore",
-          "name": "ViewState_HasEvicted_HasMoreIsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "PipelineView > EmptyPipeline",
-          "name": "should return defaults for empty stream",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/pipeline-view.test.ts": {
-      "file": "tests/unit/projections/views/pipeline-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "pipelineProjection — state.patched fold (#1359 / PR4 T13)",
-          "name": "PipelineProjection_StatePatchedCompleteTask_IncrementsCompletedCount",
-          "dynamic": false
-        },
-        {
-          "suite": "pipelineProjection — state.patched fold (#1359 / PR4 T13)",
-          "name": "PipelineProjection_StatePatchedThenTaskCompleted_DoesNotDoubleCount",
-          "dynamic": false
-        },
-        {
-          "suite": "pipelineProjection — state.patched fold (#1359 / PR4 T13)",
-          "name": "PipelineProjection_TaskFailedThenStatePatchedPending_DoesNotRegress",
-          "dynamic": false
-        },
-        {
-          "suite": "pipelineProjection — repoRoot fold (DR-5)",
-          "name": "PipelineProjection_StartedWithRepoRoot_StateCarriesIt",
-          "dynamic": false
-        },
-        {
-          "suite": "pipelineProjection — repoRoot fold (DR-5)",
-          "name": "PipelineProjection_StartedWithoutRepoRoot_StateUndefined",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/registry.test.ts": {
-      "file": "tests/unit/projections/views/registry.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "ViewRegistry",
-          "name": "ViewRegistry_RegisterCustomView_MaterializesEvents",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewRegistry",
-          "name": "ViewRegistry_BuiltInViewName_Throws",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewRegistry",
-          "name": "UnregisterCustomView_RemovesView",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewRegistry",
-          "name": "UnregisterCustomView_BuiltInName_Throws",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewRegistry",
-          "name": "UnregisterCustomView_UnknownName_Throws",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewRegistry",
-          "name": "RegisterCustomView_DuplicateCustomName_Throws",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewRegistry",
-          "name": "GetCustomViewNames_ReturnsOnlyCustom",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewRegistry",
-          "name": "UnregisterCustomView_RemovesProjectionFromMaterializer",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/shepherd-status-view.test.ts": {
-      "file": "tests/unit/projections/views/shepherd-status-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Init_ReturnsEmptyStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_CiStatus_Passing_UpdatesPrCi",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_CiStatus_Failing_UpdatesPrCi",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_ReviewFinding_Minor_UpdatesCommentCounts",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_ReviewFinding_Critical_UpdatesSeverityCounts",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_CommentPosted_IncrementsTotal",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_CommentResolved_DecrementsUnresolved",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_CommentResolved_DoesNotGoBelowZero",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_ShepherdIteration_IncrementsIteration",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_AllPrsPassing_NoUnresolved_SetsHealthy",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_AnyPrFailing_SetsNeedsFixes",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_CriticalUnresolved_SetsBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_MaxIterationsReached_SetsEscalate",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Escalation_SurfacedViaShepherdStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_MultiplePrs_TracksIndependently",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_ReviewEscalated_SetsPrBlocked",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "Apply_EscalateTakesPriorityOverNeedsFixes",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "ShepherdStatusView_ShepherdStarted_RecordsStartTime",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "ShepherdStatusView_ApprovalRequested_RecordsRequestTime",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView",
-          "name": "ShepherdStatusView_Completed_RecordsOutcome",
-          "dynamic": false
-        },
-        {
-          "suite": "ShepherdStatusView_RetiredShepherdEvents_StoredLogReplay",
-          "name": "a stored log with the four retired shepherd types replays with its original read results",
           "dynamic": false
         }
       ]
@@ -41298,345 +39665,18 @@
           "dynamic": false
         },
         {
-          "suite": "SnapshotStore pipeline v2 lineage",
-          "name": "PipelineSnapshot_V1LineageFile_IgnoredAndFullyRefolded",
+          "suite": "SnapshotStore namespaced lineage",
+          "name": "NamespacedSnapshot_PlainLineageFile_IgnoredAndFullyRefolded",
           "dynamic": false
         },
         {
-          "suite": "SnapshotStore pipeline v2 lineage",
-          "name": "PipelineSnapshot_WritesV2LineageName",
+          "suite": "SnapshotStore namespaced lineage",
+          "name": "NamespacedSnapshot_WritesNamespacedName",
           "dynamic": false
         },
         {
-          "suite": "SnapshotStore pipeline v2 lineage",
+          "suite": "SnapshotStore namespaced lineage",
           "name": "EventSchemaVersion_Untouched_Remains1_0",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/stack-view.test.ts": {
-      "file": "tests/unit/projections/views/stack-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "StackView",
-          "name": "stackViewProjection_Init_ReturnsEmptyPositions",
-          "dynamic": false
-        },
-        {
-          "suite": "StackView",
-          "name": "stackViewProjection_Apply_StackPositionFilled_AddsPosition",
-          "dynamic": false
-        },
-        {
-          "suite": "StackView",
-          "name": "stackViewProjection_Apply_MultiplePositions_AccumulatesAll",
-          "dynamic": false
-        },
-        {
-          "suite": "StackView",
-          "name": "stackViewProjection_Apply_UnrelatedEvent_ReturnsUnchanged",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/synthesis-readiness-view.test.ts": {
-      "file": "tests/unit/projections/views/synthesis-readiness-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Init_ReturnsNotReady_WithEmptyState",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_TaskCompleted_UpdatesTaskCounts",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_TaskFailed_UpdatesFailedCount",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_GateExecuted_Review_Passed_SetsReviewPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_GateExecuted_LegacySpecReview_Passed_FoldsToReviewPassed",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_ReviewFinding_UpdatesFindingCounts",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_TestResult_Passed_SetsTestStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_TypecheckResult_SetsTypecheckStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_StackRestacked_SetsStackHealth",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_StackRestacked_WithConflicts_SetsConflictsTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_AllTasksComplete_ReviewsPassed_TestsGreen_SetsReady",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_TasksIncomplete_ReportsBlocker",
-          "dynamic": false
-        },
-        {
-          "suite": "SynthesisReadinessView",
-          "name": "Apply_ReviewFailed_ReportsBlocker",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/task-detail-view.legacy.test.ts": {
-      "file": "tests/unit/projections/views/task-detail-view.legacy.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "TaskDetailView > FullLifecycle_TracksAllPhases",
-          "name": "should track a task through assign, claim, progress, and complete",
-          "dynamic": false
-        },
-        {
-          "suite": "TaskDetailView > FilterByTaskId_ReturnsOnlyRelevant",
-          "name": "should track multiple tasks independently",
-          "dynamic": false
-        },
-        {
-          "suite": "TaskDetailView > TaskFailed_SetsErrorState",
-          "name": "should record failure details on task.failed event",
-          "dynamic": false
-        },
-        {
-          "suite": "TaskDetailView > EmptyStream_ReturnsEmptyTasks",
-          "name": "should return empty tasks map when no events exist",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/task-detail-view.test.ts": {
-      "file": "tests/unit/projections/views/task-detail-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "TaskDetailView_ReflectsTaskStoreProjection (Wave 2A.7, #1284)",
-          "name": "TaskDetailView_PerStreamFold_MatchesReducerShapeParity",
-          "dynamic": false
-        },
-        {
-          "suite": "TaskDetailView_ReflectsTaskStoreProjection (Wave 2A.7, #1284)",
-          "name": "TaskDetailView_ReflectsTaskStoreProjection_StatusAcrossLifecycle",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/tools.asof.test.ts": {
-      "file": "tests/unit/projections/views/tools.asof.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleViewWorkflowStatus asOf (T7, #1555)",
-          "name": "handleView_asOf_boundsEventsAndBypassesCache",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewWorkflowStatus asOf (T7, #1555)",
-          "name": "handleView_asOfPastTail_equalsLiveStatus",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewWorkflowStatus asOf (T7, #1555)",
-          "name": "handleView_asOfUntilTimestamp_boundsByTimestamp",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewWorkflowStatus asOf (T7, #1555)",
-          "name": "handleView_asOfTasksTotal_usesFoldNotTipStateJson (#1555 review)",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/tools.pipeline.test.ts": {
-      "file": "tests/unit/projections/views/tools.pipeline.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleViewPipeline — projectionAsOf + projectionLag (#1359 / PR4)",
-          "name": "ViewPipeline_FoldedEvents_ExposesProjectionAsOf",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — projectionAsOf + projectionLag (#1359 / PR4)",
-          "name": "ViewPipeline_StatePatchedCompleteTask_CountsViaTasksById",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — projectionAsOf + projectionLag (#1359 / PR4)",
-          "name": "ViewPipeline_StaleProjection_ExposesMetaProjectionLag",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-4 phantom exclusion (task 004)",
-          "name": "Pipeline_StreamWithoutStarted_ExcludedFromPageAndTotals",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-4 phantom exclusion (task 004)",
-          "name": "Pipeline_PhantomAndReal_TotalsCountOnlyReal",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-1 compact entries + detail flag (task 005)",
-          "name": "Pipeline_Default_OmitsTasksById",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-1 compact entries + detail flag (task 005)",
-          "name": "Pipeline_DetailTrue_IncludesTasksById",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-1 compact entries + detail flag (task 005)",
-          "name": "Pipeline_Default_CountsPresent",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-1 compact entries + detail flag (task 005)",
-          "name": "Pipeline_CompactEntry_RetainsEvictionHasMore",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-1 compact entries + detail flag (task 005)",
-          "name": "PipelineSummary_FirstPage_Compacted",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-1 compact entries + detail flag (task 005)",
-          "name": "PipelineSummary_LastPageOffset_HasMoreFalse",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-1 compact entries + detail flag (task 005)",
-          "name": "PipelineSummary_MidPage_HasMoreTrue",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-1 compact entries + detail flag (task 005)",
-          "name": "PipelineSummary_WindowExceedsPreviewCap_HasMoreFromWindow",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_CompositeDispatch_FiltersToCallerRepo",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_DirectHandlerNoKey_Unscoped",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_ScopeRepoWithoutKey_ReturnsStructuredError",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_ScopeOutOfSubset_RejectedAsInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_ScopeAll_IncludesLegacyUnscopedRows",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_ExplicitRepoRoot_NormalizedBeforeMatch",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_MixedState_EmitsScopeAllHintWithHiddenCount",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_ScopeAll_NoEscapeHatchHint",
-          "dynamic": false
-        },
-        {
-          "suite": "handleViewPipeline — DR-6/DR-7 repo scoping + perceivability (task 007)",
-          "name": "Pipeline_Data_CarriesScopeAndUnscopedTotal",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/projections/views/tools.test.ts": {
-      "file": "tests/unit/projections/views/tools.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "DR-8 inventory view contract (Task 013)",
-          "name": "viewsContract_ListShaped_ReturnPageMetadataAndHonorDetail",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 inventory view contract (Task 013)",
-          "name": "viewsContract_MigratedView_StaysUnderEffectiveBudget",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 inventory view contract (Task 013)",
-          "name": "viewsContract_ScopedView_ReportsUnscopedTotal",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 inventory view contract (Task 013)",
-          "name": "viewsContract_WorkflowStatus_CompactStripsInternalTaskStore",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 inventory view contract (Task 013)",
-          "name": "viewsContract_Tasks_FilterScope_ReportsUnscopedTotalOnMeta",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_DelegationReadiness_StaysUnderEffectiveBudget_StripsTaskIdListsByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_SynthesisReadiness_StaysUnderEffectiveBudget_StripsFindingsBreakdownByDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-8 analytic view contract (Task 024)",
-          "name": "viewsContract_ShepherdStatus_StaysUnderEffectiveBudget_PagesPrs",
           "dynamic": false
         }
       ]
@@ -42391,22 +40431,22 @@
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > view actions include new team views",
-          "name": "TOOL_REGISTRY_ViewActions_IncludesDelegationTimeline",
+          "suite": "TOOL_REGISTRY > view actions are the stored-workflow reads",
+          "name": "TOOL_REGISTRY_ViewActions_AreInspectExportAndDescribe",
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > WLM operational-core registration floor (DR-4/DR-7)",
-          "name": "Registry_NewActions_DeclareOutputSchemaAndCoreAnnotations",
+          "suite": "TOOL_REGISTRY > stored-workflow read registration floor",
+          "name": "Registry_StoredReads_DeclareOutputSchemaAndCoreAnnotations",
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > WLM operational-core registration floor (DR-4/DR-7)",
-          "name": "Registry_ModuleLoad_DoesNotThrowOnNewActions",
+          "suite": "TOOL_REGISTRY > stored-workflow read registration floor",
+          "name": "Registry_ModuleLoad_DoesNotThrowOnStoredReads",
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > WLM operational-core registration floor (DR-4/DR-7)",
+          "suite": "TOOL_REGISTRY > stored-workflow read registration floor",
           "name": "Registry_VisibleCompositeToolCount_StaysFour",
           "dynamic": false
         },
@@ -42422,12 +40462,12 @@
         },
         {
           "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should accept valid view pipeline input",
+          "name": "should accept valid view inspect input",
           "dynamic": false
         },
         {
           "suite": "TOOL_REGISTRY > schema validation",
-          "name": "should coerce string filter and limit in view tasks schema",
+          "name": "should coerce a string limit in the view inspect schema",
           "dynamic": false
         },
         {
@@ -42467,12 +40507,12 @@
         },
         {
           "suite": "CLI hints on core workflow actions",
-          "name": "PipelineAction_HasLsAlias",
+          "name": "InspectAction_HoistsToDescribe",
           "dynamic": false
         },
         {
           "suite": "CLI hints on core workflow actions",
-          "name": "TasksAction_HasFlagAliases",
+          "name": "ExportAction_HasFlagAliases",
           "dynamic": false
         },
         {
@@ -42497,7 +40537,7 @@
         },
         {
           "suite": "CLI examples on common actions",
-          "name": "PipelineAction_ExamplesContainExpectedContent",
+          "name": "InspectAction_ExamplesContainExpectedContent",
           "dynamic": false
         },
         {
@@ -42701,21 +40741,6 @@
           "dynamic": false
         },
         {
-          "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_workflowStatusAction_asOfBothBounds_rejects",
-          "dynamic": false
-        },
-        {
-          "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_workflowStatusAction_asOfUntilSequence_parses",
-          "dynamic": false
-        },
-        {
-          "suite": "asOf registry schema (T6, #1555)",
-          "name": "registry_workflowStatusAction_outputSchemaUnchanged",
-          "dynamic": false
-        },
-        {
           "suite": "no launcher in the registry + Windows CI lane",
           "name": "VisibleToolCount_Unchanged",
           "dynamic": false
@@ -42753,11 +40778,6 @@
         {
           "suite": "registry economy budgets (DR-1)",
           "name": "describeAction_OfOneAction_FitsTheSharedDescribeBudget",
-          "dynamic": false
-        },
-        {
-          "suite": "Task 022 — registry schema batch (DR-1/DR-3/DR-8) > registrySchemas_EconomyParams_ValidateAndCoerce",
-          "name": "DR-8 view batch declares detail + paging inputs",
           "dynamic": false
         },
         {
@@ -55479,72 +53499,6 @@
         }
       ]
     },
-    "tests/unit/verbs/stack/handlers.test.ts": {
-      "file": "tests/unit/verbs/stack/handlers.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "handleStackStatus",
-          "name": "with positions returns stack state",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus",
-          "name": "without streamId returns empty positions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus",
-          "name": "with non-existent stream returns empty positions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus",
-          "name": "filters only stack.position-filled events",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus error path",
-          "name": "when store.query() throws returns STATUS_FAILED",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus pagination",
-          "name": "with limit returns subset of positions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus pagination",
-          "name": "with offset and limit skips and returns correct positions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus pagination",
-          "name": "without pagination params returns all positions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus pagination",
-          "name": "with offset beyond array length returns empty",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus pagination",
-          "name": "with only offset returns remaining positions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus CQRS rewire",
-          "name": "handleStackStatus_AfterRewire_ReturnsCorrectPositions",
-          "dynamic": false
-        },
-        {
-          "suite": "handleStackStatus CQRS rewire",
-          "name": "handleStackStatus_NoStreamId_ReturnsEmpty",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/tasks/decomposition-plausibility.test.ts": {
       "file": "tests/unit/verbs/tasks/decomposition-plausibility.test.ts",
       "runner": "vitest:root",
@@ -55907,108 +53861,6 @@
         }
       ]
     },
-    "tests/unit/verbs/worktree/dispatch.parity.test.ts": {
-      "file": "tests/unit/verbs/worktree/dispatch.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "worktree dispatch routing (WLM foundation, task 008)",
-          "name": "Dispatch_ThreeRetiredOrchestrateActions_AbsentAndRefusedByTheClosedTable",
-          "dynamic": false
-        },
-        {
-          "suite": "worktree dispatch routing (WLM foundation, task 008)",
-          "name": "Dispatch_WorktreesAction_RouteThroughHandleView_NotUnknownAction",
-          "dynamic": false
-        },
-        {
-          "suite": "worktree surface conformance (registry-driven, DR-1)",
-          "name": "Registry_VisibleCompositeToolCount_StaysFour",
-          "dynamic": false
-        },
-        {
-          "suite": "worktree surface conformance (registry-driven, DR-1)",
-          "name": "Registry_ModuleLoads_WithoutSuperRefineRejection",
-          "dynamic": false
-        },
-        {
-          "suite": "worktree surface conformance (registry-driven, DR-1)",
-          "name": "WorktreeSurface_UntypedMarkedAction_FailsConformanceByConstruction",
-          "dynamic": false
-        },
-        {
-          "suite": "worktree surface conformance (registry-driven, DR-1)",
-          "name": "WorktreeSurface_EveryMarkedAction_HasTypedSchemaAndParity",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/verbs/worktree/handlers.test.ts": {
-      "file": "tests/unit/verbs/worktree/handlers.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "ps — in-flight liveness read (DR-4)",
-          "name": "HandleView_Ps_ListsInFlightFromInFlightMerges_AppendsNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "ps — in-flight liveness read (DR-4)",
-          "name": "HandleView_Ps_SurfacesInFlightLaunches_ClearedByTerminal",
-          "dynamic": false
-        },
-        {
-          "suite": "ps — in-flight liveness read (DR-4)",
-          "name": "HandleView_Ps_PhantomLaunch_StaysInFlightAndHealsNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "worktrees — governed set read of old logs",
-          "name": "HandleViewWorktrees_ReservedRowWithNullStartTime_FoldsNullNeverEmptyString",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — caller-bounded merge-terminal poll (DR-4)",
-          "name": "HandleView_Wait_AlreadyTerminal_ResolvesImmediately",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — caller-bounded merge-terminal poll (DR-4)",
-          "name": "HandleView_Wait_InFlightThenTerminal_ResolvesWithinTimeout",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — caller-bounded merge-terminal poll (DR-4)",
-          "name": "HandleView_Wait_Timeout_ReturnsStructuredTimeoutNotHang",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — caller-bounded merge-terminal poll (DR-4)",
-          "name": "Wait_NoBackgroundTimer_SetIntervalSpyZeroCalls",
-          "dynamic": false
-        },
-        {
-          "suite": "ps — in-flight prune surface (DR-3)",
-          "name": "PruneWorktrees_InFlight_VisibleViaPs",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — until: 'idle' prune-idle poll (DR-3)",
-          "name": "Wait_UntilIdle_ResolvesOnPruneTerminal",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — until: 'idle' prune-idle poll (DR-3)",
-          "name": "Wait_UntilIdle_Timeout_StructuredNotHang",
-          "dynamic": false
-        },
-        {
-          "suite": "wait — until: 'idle' CLI/MCP flag parity (DR-3, task-021)",
-          "name": "WaitSchema_UntilIdleFlag_ParityCliMcp",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/verbs/worktree/projections/worktrees.test.ts": {
       "file": "tests/unit/verbs/worktree/projections/worktrees.test.ts",
       "runner": "vitest:root",
@@ -56181,100 +54033,13 @@
         }
       ]
     },
-    "tests/unit/verbs/worktree/worktree-schemas.test.ts": {
-      "file": "tests/unit/verbs/worktree/worktree-schemas.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "worktree surface — typed outputSchema registration (DR-1)",
-          "name": "WorktreeSurface_EveryMarkedAction_RegistersTypedOutputSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "worktree surface — typed outputSchema registration (DR-1)",
-          "name": "WorktreeActions_ThreeReadActions_CarryDoNotUseForGuidance",
-          "dynamic": false
-        },
-        {
-          "suite": "worktree surface — real handler output validates against schema (DR-1)",
-          "name": "WorktreeActions_RealHandlerOutput_SafeParsesAgainstSchema — success payloads",
-          "dynamic": false
-        },
-        {
-          "suite": "worktree surface — real handler output validates against schema (DR-1)",
-          "name": "WorktreeActions_RealHandlerOutput_SafeParsesAgainstSchema — INV-5b error envelopes",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/views/tools-error-paths.test.ts": {
       "file": "tests/unit/views/tools-error-paths.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "projections/views/tools.ts composite error paths > HandleViewShepherdStatus_QueryThrowsNonError_ReturnsViewError",
-          "name": "should return VIEW_ERROR when queryDeltaEvents throws a string error",
-          "dynamic": false
-        },
-        {
           "suite": "projections/views/tools.ts composite error paths > HandleViewAction_UnknownAction_ReturnsUnknownAction",
           "name": "should return UNKNOWN_ACTION for an unrecognized action string",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/views/workflow-status-view.test.ts": {
-      "file": "tests/unit/views/workflow-status-view.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "WorkflowStatusView > WorkflowStarted_InitializesPhase",
-          "name": "should initialize view with featureId, phase, and startedAt from WorkflowStarted event",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > TasksCompleted_UpdatesCounts",
-          "name": "should count total assigned and completed tasks",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > WorkflowTransition_UpdatesPhase",
-          "name": "should update current phase when workflow.transition event is processed",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > TaskFailed_IncrementsFailedCount",
-          "name": "should count failed tasks separately",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > WorkflowTransition_ExtractsFeatureId",
-          "name": "should extract featureId from workflow.transition when no workflow.started exists",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > WorkflowTransition_ExtractsFeatureId",
-          "name": "should not overwrite featureId from workflow.started with workflow.transition",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > DefaultView",
-          "name": "should return sensible defaults when no events exist",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > workflowStatus_replayWithDuplicateTaskCompleted_dedupsByTaskId",
-          "name": "counts a single task.completed when the same taskId appears twice",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > workflowStatus_replayWithDuplicateTaskCompleted_dedupsByTaskId",
-          "name": "also dedups task.assigned by taskId (symmetric guard)",
-          "dynamic": false
-        },
-        {
-          "suite": "WorkflowStatusView > workflowStatus_tasksCompletedExceedsTotal_invariantHolds",
-          "name": "keeps tasksCompleted <= tasksTotal under any duplicate-event sequence (#1226)",
           "dynamic": false
         }
       ]
@@ -66681,7 +64446,7 @@
         },
         {
           "suite": "error family exit-code mapping",
-          "name": "BoundedWaitCodes_CarryTheirSpecialisedExitCodes",
+          "name": "RetiredWaitCodes_FallBackToTheHandlerExit",
           "dynamic": false
         },
         {
@@ -66722,37 +64487,6 @@
         {
           "suite": "checked-in packaged-proof baseline",
           "name": "Baseline_PresentationAliasesUseTheCanonicalAliasId",
-          "dynamic": false
-        }
-      ]
-    },
-    "tools/conformance/src/parity/lifecycle-verbs.parity.test.ts": {
-      "file": "tools/conformance/src/parity/lifecycle-verbs.parity.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "lifecycle-verb three-path CLI parity (DR-7 / DR-8, task-015)",
-          "name": "Parity_EachPromotedVerb_ByteIdenticalToolResultAcrossThreePaths",
-          "dynamic": false
-        },
-        {
-          "suite": "lifecycle-verb three-path CLI parity (DR-7 / DR-8, task-015)",
-          "name": "ExitCodeMap_WaitTimeout_17",
-          "dynamic": false
-        },
-        {
-          "suite": "lifecycle-verb three-path CLI parity (DR-7 / DR-8, task-015)",
-          "name": "ExitCodeMap_WaitFailed_18",
-          "dynamic": false
-        },
-        {
-          "suite": "lifecycle-verb three-path CLI parity (DR-7 / DR-8, task-015)",
-          "name": "ExitCodeMap_Success_0",
-          "dynamic": false
-        },
-        {
-          "suite": "lifecycle-verb three-path CLI parity (DR-7 / DR-8, task-015)",
-          "name": "Registry_VisibleCompositeCount_RemainsFour",
           "dynamic": false
         }
       ]
@@ -72262,11 +69996,6 @@
           "dynamic": false
         },
         {
-          "suite": "mixed stored histories",
-          "name": "Dispatch_GenericStartEpochAndOwnPhase_RefuseZeroWrite",
-          "dynamic": false
-        },
-        {
           "suite": "committing snapshots",
           "name": "Replay_V11Envelope_SurvivesAllAdapters",
           "dynamic": false
@@ -74770,21 +72499,6 @@
         },
         {
           "suite": "versioned start contract",
-          "name": "GenericStart_OwnPhaseOrRawV11_OrColdTypeRefuses %j",
-          "dynamic": false
-        },
-        {
-          "suite": "versioned start contract",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "versioned start contract",
-          "name": "GenericStart_RegisteredConstructorAdmitted_AndAbsentDataUnknownKeysPreserved",
-          "dynamic": false
-        },
-        {
-          "suite": "versioned start contract",
           "name": "ColdRecovery_RecordedEntry_AndCheckpointAgree",
           "dynamic": false
         },
@@ -74795,7 +72509,7 @@
         },
         {
           "suite": "versioned start contract",
-          "name": "<dynamic-case-3>",
+          "name": "<dynamic-case-2>",
           "dynamic": true
         },
         {
@@ -74805,7 +72519,7 @@
         },
         {
           "suite": "versioned start contract",
-          "name": "<dynamic-case-4>",
+          "name": "<dynamic-case-3>",
           "dynamic": true
         },
         {
@@ -74816,11 +72530,6 @@
         {
           "suite": "versioned start contract",
           "name": "ExplicitEntry_RefusesConflictingDocumentOrCheckpoint",
-          "dynamic": false
-        },
-        {
-          "suite": "versioned start contract",
-          "name": "Init_UnregisteredCallerType_Refuses_AndRegisteredConstructorKeepsVersion10",
           "dynamic": false
         }
       ]

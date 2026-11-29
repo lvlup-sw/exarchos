@@ -200,7 +200,7 @@ describe('inspect (DR-4 single-workflow projection)', () => {
 
   /**
    * `inspect` is an action of `exarchos_view`, so the visible tool surface stays at four tools.
-   * The slim description of each visible tool equals its `slimDescription` and does not list `inspect`.
+   * The slim description of each visible tool equals its `slimDescription`. Only the view tool lists `inspect`, with `export`, because the workflow views are retired.
    */
   it('Inspect_SchemaDescribe_AllFourCompositeTools_ByteUnchanged', () => {
     const visible = TOOL_REGISTRY.filter((t) => !t.hidden);
@@ -219,7 +219,8 @@ describe('inspect (DR-4 single-workflow projection)', () => {
     for (const t of visible) {
       const slim = buildToolDescription(t, true);
       expect(slim).toBe(t.slimDescription);
-      expect(advertisedActions(slim)).not.toContain('inspect');
+      if (t.name === 'exarchos_view') expect(advertisedActions(slim)).toEqual(['inspect', 'export']);
+      else expect(advertisedActions(slim)).not.toContain('inspect');
     }
   });
 });

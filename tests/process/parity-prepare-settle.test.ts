@@ -369,10 +369,6 @@ describe('packaged bootstrap parity', () => {
       const fixture = { env, featureId, worktree: checkout };
       expect(await rowCount(fixture, 'workflow.transition')).toBe(0);
       await withMcp(env, async (call) => {
-        const status = await call('exarchos_view', { action: 'workflow_status', workflowId: featureId, asOf: { untilSequence: 1 } });
-        expect(dataOf(status)).toMatchObject({ featureId, workflowType: 'release-check', phase: 'build' });
-        const pipeline = await call('exarchos_view', { action: 'pipeline', scope: 'all', detail: true });
-        expect(dataOf(pipeline)).toMatchObject({ workflows: [{ featureId, workflowType: 'release-check', phase: 'build' }] });
         const described = await call('exarchos_view', { action: 'inspect', featureId });
         expect(dataOf(described)).toMatchObject({ featureId, state: { workflowType: 'release-check', phase: 'build' } });
       });

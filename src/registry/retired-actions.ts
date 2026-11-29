@@ -57,19 +57,23 @@ const SUCCESSOR_MESSAGES: Readonly<Partial<Record<RetiredActionSuccessor, string
 /**
  * The frozen rows of `actions` of `tool`, each with the code ACTION_RETIRED, the successor and the message of that successor.
  * The default tool is `exarchos_orchestrate`. `aliases` gives the CLI aliases of an action word that had them.
+ * `topLevels` gives the top-level CLI verb of an action that had one.
  */
 function retiredTo(
   successor: RetiredActionSuccessor,
   actions: readonly string[],
   tool = 'exarchos_orchestrate',
   aliases: Readonly<Record<string, readonly string[]>> = {},
+  topLevels: Readonly<Record<string, string>> = {},
 ): readonly RetiredAction[] {
   const message = SUCCESSOR_MESSAGES[successor];
   if (message === undefined) throw new Error(`the successor '${successor}' has no message`);
   return actions.map((action) => {
     const actionAliases = aliases[action];
+    const topLevel = topLevels[action];
     return Object.freeze({
       tool, action, code: ACTION_RETIRED, message, successor,
+      ...(topLevel === undefined ? {} : { topLevel }),
       ...(actionAliases === undefined ? {} : { aliases: Object.freeze([...actionAliases]) }),
     });
   });
@@ -197,6 +201,26 @@ const VIEW_EXPORT_READS: readonly string[] = [
   'telemetry',
 ];
 
+/** The workflow views that read one stored workflow. exarchos describe reads the stored state of one workflow. */
+const VIEW_DESCRIBE_READS: readonly string[] = [
+  'delegation_readiness',
+  'delegation_timeline',
+  'invariants_effective',
+  'shepherd_status',
+  'stack_status',
+  'synthesis_readiness',
+  'tasks',
+  'workflow_status',
+];
+
+/** The cross-workflow and liveness views. Each folds stored rows, and the stored rows stay readable as data through export. */
+const VIEW_EXPORT_FOLDS: readonly string[] = ['pipeline', 'ps', 'wait', 'worktrees'];
+
+/** The top-level CLI verbs of the retired liveness views. A call of `exarchos ps` or `exarchos wait` gets the refusal of its row. */
+const VIEW_EXPORT_ALIASES = Object.freeze({ pipeline: ['ls'] });
+
+const VIEW_TOP_LEVELS: Readonly<Record<string, string>> = Object.freeze({ ps: 'ps', wait: 'wait' });
+
 /** The remote sync trigger. No remote service is in Exarchos, so the harness owns any replication. */
 const SYNC_HARNESS_OWNED: readonly string[] = ['now'];
 
@@ -291,6 +315,8 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
   ...retiredTo('exarchos settle', EVENT_SETTLE_JUDGED, 'exarchos_event'),
   ...retiredTo('exarchos export', EVENT_EXPORT_READS, 'exarchos_event'),
   ...retiredTo('exarchos export', VIEW_EXPORT_READS, 'exarchos_view'),
+  ...retiredTo('exarchos describe', VIEW_DESCRIBE_READS, 'exarchos_view'),
+  ...retiredTo('exarchos export', VIEW_EXPORT_FOLDS, 'exarchos_view', VIEW_EXPORT_ALIASES, VIEW_TOP_LEVELS),
   ...retiredTo('harness', SYNC_HARNESS_OWNED, 'exarchos_sync'),
 ]);
 

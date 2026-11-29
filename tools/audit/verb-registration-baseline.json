@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-11-28",
-  "tree": "84b19d81a695a65a7698be6ddb8c4012f60c83fe",
-  "count": 24,
+  "tree": "3d8fe7a550aebfb3eed519295c9311c33d70d217",
+  "count": 12,
   "actionIds": [
     "exarchos_event.describe",
     "exarchos_orchestrate.describe",
@@ -10,21 +10,9 @@
     "exarchos_orchestrate.prepare",
     "exarchos_orchestrate.read_prepared_capsule",
     "exarchos_orchestrate.settle",
-    "exarchos_view.delegation_readiness",
-    "exarchos_view.delegation_timeline",
     "exarchos_view.describe",
     "exarchos_view.export",
     "exarchos_view.inspect",
-    "exarchos_view.invariants_effective",
-    "exarchos_view.pipeline",
-    "exarchos_view.ps",
-    "exarchos_view.shepherd_status",
-    "exarchos_view.stack_status",
-    "exarchos_view.synthesis_readiness",
-    "exarchos_view.tasks",
-    "exarchos_view.wait",
-    "exarchos_view.workflow_status",
-    "exarchos_view.worktrees",
     "exarchos_workflow.describe",
     "exarchos_workflow.feedback"
   ]

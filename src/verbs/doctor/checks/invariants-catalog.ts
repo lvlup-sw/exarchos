@@ -27,8 +27,7 @@ export const invariantsCatalog: CheckFn = async (probes, signal) => {
         'Fix the offending user catalog: repair its YAML, point ' +
         'invariants.catalogs at the correct path, or rename any entry that ' +
         'reuses the reserved INV-* / SDLC-* id namespace. If the warning names ' +
-        'a deprecated key, apply the replacement registration it prints. ' +
-        'Inspect the resolved catalog with `exarchos view invariants_effective`.',
+        'a deprecated key, apply the replacement registration it prints.',
       durationMs: Date.now() - start,
     };
   }

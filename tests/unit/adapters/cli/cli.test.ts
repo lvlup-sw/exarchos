@@ -233,43 +233,24 @@ describe('buildCli', () => {
     stdoutSpy.mockRestore();
   });
 
-  const FOLLOW_ACTION_CLI_NAMES: ReadonlyArray<{ readonly action: string; readonly cliName: string }> = [
-    { action: 'workflow_status', cliName: 'workflow_status' },
-    { action: 'shepherd_status', cliName: 'shepherd_status' },
-    { action: 'pipeline', cliName: 'ls' },
-    { action: 'delegation_timeline', cliName: 'delegation_timeline' },
-  ];
+  /** `inspect` takes `--follow` from its schema. It tails the raw event stream of one workflow. */
+  it('BuildCli_InspectFollow_RegistersFollowFlag', () => {
+    const program = buildCli(ctx);
+    const viewCmd = program.commands.find((c) => c.name() === 'vw');
+    expect(viewCmd, 'exarchos vw tool group not registered').toBeDefined();
+    const inspectCmd = viewCmd?.commands.find((c) => c.name() === 'inspect');
+    expect(inspectCmd, 'exarchos vw inspect subcommand not registered').toBeDefined();
+    const optionFlags = inspectCmd?.options.map((o) => o.flags) ?? [];
+    expect(optionFlags.some((f) => f.includes('--follow'))).toBe(true);
+  });
 
-  for (const { action, cliName } of FOLLOW_ACTION_CLI_NAMES) {
-    /**
-     * Each action in `VIEW_FOLLOW_ACTIONS` registers `--follow` on its `vw` subcommand.
-     * Only `pipeline` has a CLI alias (`ls`), so the table maps each action name to its subcommand name.
-     */
-    it(`BuildCli_ViewFollow_${action}_RegistersFollowFlag`, () => {
-      const program = buildCli(ctx);
-      const viewCmd = program.commands.find((c) => c.name() === 'vw');
-      expect(viewCmd, 'exarchos vw tool group not registered').toBeDefined();
-      const actionCmd = viewCmd?.commands.find((c) => c.name() === cliName);
-      expect(
-        actionCmd,
-        `exarchos vw ${cliName} subcommand not registered (action.name: ${action})`,
-      ).toBeDefined();
-
-      const optionFlags = actionCmd?.options.map((o) => o.flags) ?? [];
-      expect(
-        optionFlags.some((f) => f.includes('--follow')),
-        `exarchos vw ${cliName} must register --follow (action.name '${action}' belongs in VIEW_FOLLOW_ACTIONS)`,
-      ).toBe(true);
-    });
-  }
-
-  /** Negative control: `vw tasks` is a one-shot view outside `VIEW_FOLLOW_ACTIONS`, so it must not register `--follow`. */
+  /** Negative control: `vw export` is a one-shot read, so it must not register `--follow`. */
   it('BuildCli_ViewFollow_NonFollowAction_DoesNotRegisterFollowFlag', () => {
     const program = buildCli(ctx);
     const viewCmd = program.commands.find((c) => c.name() === 'vw');
-    const tasksCmd = viewCmd?.commands.find((c) => c.name() === 'tasks');
-    expect(tasksCmd, 'exarchos vw tasks subcommand not registered').toBeDefined();
-    const optionFlags = tasksCmd?.options.map((o) => o.flags) ?? [];
+    const exportCmd = viewCmd?.commands.find((c) => c.name() === 'export');
+    expect(exportCmd, 'exarchos vw export subcommand not registered').toBeDefined();
+    const optionFlags = exportCmd?.options.map((o) => o.flags) ?? [];
     expect(optionFlags.some((f) => f.includes('--follow'))).toBe(false);
   });
 });
@@ -886,38 +867,35 @@ describe('CLI top-level promotion (DR-7)', () => {
   }
 
   /**
-   * Promotes the real `exarchos_view` `ps` action to a top-level `ps`. The hoisted command has the
-   * same flags as `vw ps` and dispatches the same tool and action.
-   * `--scope` is the witness for a schema-derived flag. The schema does not declare `probe`, so
-   * neither form shows `--probe`.
+   * Promotes the real `exarchos_workflow` `feedback` action to a top-level `fb`. The hoisted command
+   * has the same flags as `wf feedback` and dispatches the same tool and action. `--message` is the
+   * witness for a schema-derived flag.
    */
   it('Promotion_TopLevelStamp_CommandRegisteredAndDispatches', async () => {
-    const registry = registryWithTopLevel('exarchos_view', 'ps', 'ps');
+    const registry = registryWithTopLevel('exarchos_workflow', 'feedback', 'fb');
     const program = buildCli(ctx, { registry });
 
     const topLevelNames = program.commands.map((c) => c.name());
-    expect(topLevelNames).toContain('ps');
+    expect(topLevelNames).toContain('fb');
 
-    const topLevelPs = program.commands.find((c) => c.name() === 'ps');
-    const vwPs = program.commands
-      .find((c) => c.name() === 'vw')
-      ?.commands.find((c) => c.name() === 'ps');
-    expect(topLevelPs, 'top-level ps not registered').toBeDefined();
-    expect(vwPs, 'vw ps subcommand not registered').toBeDefined();
-    const topLevelFlags = (topLevelPs?.options ?? []).map((o) => o.flags).sort();
-    const subFlags = (vwPs?.options ?? []).map((o) => o.flags).sort();
+    const topLevelFb = program.commands.find((c) => c.name() === 'fb');
+    const wfFeedback = program.commands
+      .find((c) => c.name() === 'wf')
+      ?.commands.find((c) => c.name() === 'feedback');
+    expect(topLevelFb, 'top-level fb not registered').toBeDefined();
+    expect(wfFeedback, 'wf feedback subcommand not registered').toBeDefined();
+    const topLevelFlags = (topLevelFb?.options ?? []).map((o) => o.flags).sort();
+    const subFlags = (wfFeedback?.options ?? []).map((o) => o.flags).sort();
     expect(topLevelFlags).toEqual(subFlags);
-    expect(topLevelFlags.some((f) => f.includes('--scope'))).toBe(true);
-    expect(topLevelFlags.some((f) => f.includes('--probe'))).toBe(false);
-    expect(subFlags.some((f) => f.includes('--probe'))).toBe(false);
+    expect(topLevelFlags.some((f) => f.includes('--message'))).toBe(true);
 
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'exarchos', 'ps']);
+    await program.parseAsync(['node', 'exarchos', 'fb', '--message', 'hoisted']);
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_view',
-      expect.objectContaining({ action: 'ps' }),
+      'exarchos_workflow',
+      expect.objectContaining({ action: 'feedback' }),
       expect.objectContaining({
         ...ctx,
         callerIdentity: expect.objectContaining({ kind: 'local-operator' }),
@@ -931,38 +909,38 @@ describe('CLI top-level promotion (DR-7)', () => {
    * A name with no collision must not throw, so the guard rejects only collisions.
    */
   it('Promotion_CollidingName_FailsRegistrationNotRuntime', () => {
-    const collideName = registryWithTopLevel('exarchos_view', 'ps', 'wf');
+    const collideName = registryWithTopLevel('exarchos_workflow', 'feedback', 'wf');
     expect(() => buildCli(ctx, { registry: collideName })).toThrow(
       /topLevel 'wf'.*collides with the existing top-level command 'wf'/,
     );
 
-    const collideAlias = registryWithTopLevel('exarchos_view', 'ps', 'workflow');
+    const collideAlias = registryWithTopLevel('exarchos_workflow', 'feedback', 'workflow');
     expect(() => buildCli(ctx, { registry: collideAlias })).toThrow(
       /topLevel 'workflow'.*collides with the existing top-level command/,
     );
 
-    const noCollide = registryWithTopLevel('exarchos_view', 'ps', 'ps');
+    const noCollide = registryWithTopLevel('exarchos_workflow', 'feedback', 'fb');
     expect(() => buildCli(ctx, { registry: noCollide })).not.toThrow();
 
     expect(dispatch).not.toHaveBeenCalled();
   });
 
-  /** A promotion must not change the `<tool> <action>` form: `vw ps` still registers and dispatches. */
+  /** A promotion must not change the `<tool> <action>` form: `wf feedback` still registers and dispatches. */
   it('Promotion_SubcommandForm_StillWorks', async () => {
-    const registry = registryWithTopLevel('exarchos_view', 'ps', 'ps');
+    const registry = registryWithTopLevel('exarchos_workflow', 'feedback', 'fb');
     const program = buildCli(ctx, { registry });
 
-    const vwCmd = program.commands.find((c) => c.name() === 'vw');
-    const vwPs = vwCmd?.commands.find((c) => c.name() === 'ps');
-    expect(vwPs, 'vw ps subcommand missing after promotion').toBeDefined();
+    const wfCmd = program.commands.find((c) => c.name() === 'wf');
+    const wfFeedback = wfCmd?.commands.find((c) => c.name() === 'feedback');
+    expect(wfFeedback, 'wf feedback subcommand missing after promotion').toBeDefined();
 
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'exarchos', 'vw', 'ps']);
+    await program.parseAsync(['node', 'exarchos', 'wf', 'feedback', '--message', 'nested']);
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_view',
-      expect.objectContaining({ action: 'ps' }),
+      'exarchos_workflow',
+      expect.objectContaining({ action: 'feedback' }),
       expect.objectContaining({
         ...ctx,
         callerIdentity: expect.objectContaining({ kind: 'local-operator' }),
