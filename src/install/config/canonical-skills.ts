@@ -24,6 +24,7 @@ export const COMMAND_TO_SKILL: Readonly<Record<string, readonly string[]>> = {
   dogfood: ['dogfood'],
   ideate: ['ideate'],
   invariants: ['invariants'],
+  onboard: ['onboard'],
   oneshot: ['oneshot', 'synthesize'],
   plan: ['plan'],
   refactor: ['refactor'],
