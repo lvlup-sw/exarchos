@@ -5917,7 +5917,7 @@ describe('settle — the text of the action', () => {
     expect(description).toMatch(/revision that names a claimed or unfinished required task (?:gives|returns) `?recompile-required/);
     expect(description).toMatch(/prepare again/i);
     expect(description).toMatch(/completion gates in each claimed worktree|in-scope completed claim's task-completion segment/);
-    expect(description).toMatch(/(?:failed gates or incomplete claims return|a gate halt or a claim not `completed` gives) `?corrective-capsule/i);
+    expect(description).toMatch(/(?:failed gates or incomplete claims return|a gate halt or a claim not `completed` gives) (?:a )?`?corrective-capsule/i);
     expect(description).toMatch(/passing tasks stay complete|tasks that pass are complete/i);
     expect(description).toMatch(/every verdict is a successful call|a successful call can return a failing verdict/i);
   });
