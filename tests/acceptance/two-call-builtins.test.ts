@@ -162,6 +162,14 @@ async function preparedCapsuleOf(prepared: Awaited<ReturnType<typeof preparedCas
   return capsule;
 }
 
+/** A completed review reports every audit invariant of its critic stage. */
+function approvedCritic(capsule: ExarchosCapsuleV1, stageId: string, reviewedTip: string) {
+  const stage = capsule.graph.stages?.find(candidate => candidate.kind === 'critic' && candidate.stageId === stageId);
+  const auditIds = stage?.kind === 'critic' ? stage.reviewContext.auditInvariantIds ?? [] : [];
+  const dimensionResults = Object.fromEntries(auditIds.map(id => [id, { passed: true, findingCount: 0 }]));
+  return { stageId, reviewedTip, high: 0, medium: 0, low: 0, dimensionResults };
+}
+
 /**
  * Lands each task of the capsule on the integration ref, commits each document of the case, and settles every claim in one batch.
  * The critic claim and the document claims name the tip after the last commit.
@@ -189,7 +197,7 @@ async function settleEveryClaim(prepared: Awaited<ReturnType<typeof preparedCase
   return runAsTrustedCaller(stateDir, () => handleSettle({ featureId: stream, capsuleVersion: record.capsuleVersion, batchId: 'all',
     ...([...trees.keys()].length === 0 ? {} : { claims: [...trees.keys()].map(taskId => ({ taskId,
       fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) }),
-    ...(entry.critic === undefined ? {} : { critic: { stageId: entry.critic, reviewedTip: tip, high: 0, medium: 0, low: 0 } }),
+    ...(entry.critic === undefined ? {} : { critic: approvedCritic(capsule, entry.critic, tip) }),
     ...(entry.documents === undefined ? {} : { documents: entry.documents.map(document => ({ ...document, head: tip })) }) },
   stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
 }
@@ -321,7 +329,7 @@ describe('the two-call built-in workflows', () => {
     const settle = (batchId: string, tip: string, claims: boolean) => runAsTrustedCaller(stateDir, () => handleSettle({
       featureId: stream, capsuleVersion: record.capsuleVersion, batchId,
       ...(claims ? { claims: [...trees.keys()].map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) } : {}),
-      critic: { stageId: 'overhaul-review', reviewedTip: tip, high: 0, medium: 0, low: 0 },
+      critic: approvedCritic(capsule, 'overhaul-review', tip),
       documents: [{ stageId: 'overhaul-update-docs', paths: ['docs/notes.md'], head: tip }] },
     stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
 

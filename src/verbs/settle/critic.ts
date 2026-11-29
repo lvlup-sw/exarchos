@@ -116,7 +116,7 @@ function dimensionsOf(claim: CriticClaim): Readonly<Record<string, boolean>> | u
  * A failed integration tip leaves the stage unresolved with no judgement. The critic is judged only at a green tip that holds each accepted head.
  * A claim for another tip, or with no observed tip, is stale and leaves the stage unresolved with no judgement.
  * NEEDS_FIXES leaves the stage unresolved and keeps its judgement, so the fold records the failed review.
- * A critic segment for the same tip whose invariant leaf failed gives NEEDS_FIXES, whatever the counts of the claim.
+ * A stopped critic segment at the observed tip blocks approval even when the claim has no findings.
  * A claim that marks a dimension as failed also gives NEEDS_FIXES.
  */
 export function judgeCritic(
@@ -151,25 +151,33 @@ export function judgeCritic(
       }],
     };
   }
-  const invariantFailure = segment?.tip === tip && segment.failedLeaf === 'check_invariant_conformance' ? segment.message : undefined;
-  const verdict = invariantFailure === undefined ? criticClaimVerdict(claim) : 'NEEDS_FIXES';
+  const failedLeafAtTip = segment?.tip === tip ? segment.failedLeaf : undefined;
+  const claimVerdict = criticClaimVerdict(claim);
+  const invariantFailed = failedLeafAtTip === 'check_invariant_conformance';
+  const reviewFailed = failedLeafAtTip === 'check_review_verdict' && claimVerdict === 'APPROVED';
+  const verdict = invariantFailed || reviewFailed ? 'NEEDS_FIXES' : claimVerdict;
   const dimensions = dimensionsOf(claim);
   const [failedDimension] = failedDimensionsOf(claim);
   const judgement: CriticJudgement = {
     stageId: stage.stageId, stepId: stage.stepId, verdict, tip, ...(dimensions === undefined ? {} : { dimensions }),
   };
   if (verdict !== 'NEEDS_FIXES') return { findings: [], judgement };
-  const dimensionOnly = invariantFailure === undefined && claim.high === 0 && failedDimension !== undefined;
-  const cause = invariantFailure !== undefined
-    ? `the critic segment failed its invariant leaf at ${tip}: ${invariantFailure}`
-    : dimensionOnly
-      ? `the critic stage ${JSON.stringify(stage.stageId)} marks the dimension ${JSON.stringify(failedDimension)} as failed at ${tip}`
-      : `the critic stage ${JSON.stringify(stage.stageId)} found ${claim.high} HIGH finding(s) at ${tip}`;
+  let at = 'critic.high';
+  let cause = `the critic stage ${JSON.stringify(stage.stageId)} found ${claim.high} HIGH finding(s) at ${tip}`;
+  if (invariantFailed) {
+    cause = `the critic segment failed its invariant leaf at ${tip}: ${segment?.message ?? 'the invariant check failed'}`;
+  } else if (reviewFailed) {
+    at = 'critic.dimensionResults';
+    cause = `the critic segment failed its review verdict leaf at ${tip}: ${segment?.message ?? 'the review check failed'}`;
+  } else if (claim.high === 0 && failedDimension !== undefined) {
+    at = `critic.dimensionResults.${failedDimension}`;
+    cause = `the critic stage ${JSON.stringify(stage.stageId)} marks the dimension ${JSON.stringify(failedDimension)} as failed at ${tip}`;
+  }
   return {
     findings: [{
       kind: 'critic-needs-fixes',
       subject: stage.stageId,
-      at: dimensionOnly ? `critic.dimensionResults.${failedDimension}` : 'critic.high',
+      at,
       message: `${cause}. Land the fixes on the integration ref and claim the critic again`,
     }],
     judgement,

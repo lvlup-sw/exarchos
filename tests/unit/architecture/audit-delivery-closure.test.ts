@@ -184,7 +184,7 @@ describe('audit-delivery closure — live proof (DR-4/DR-24, task 069)', () => {
       delivery: 'capsule-stage',
       stageKind: 'critic',
       field: 'reviewContext',
-      enumerator: 'invariantIds',
+      enumerator: 'auditInvariantIds',
       reentry: {
         action: 'settle',
         parameter: 'critic',

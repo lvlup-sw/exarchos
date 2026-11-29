@@ -1362,6 +1362,36 @@
           "IntegrationAttemptBindingV1Schema": "sha256:99cd0ebd1448888093ba17662237c3a832a980417d473c003330b3813538fbaf",
           "LiveToolEnvelope": "sha256:3b1505ed17c172ef903ffe9a59f421347d4d800f2e5c51329e7569139571e0ed"
         }
+      },
+      {
+        "date": "2026-11-29",
+        "source": "Sentry review of #2272",
+        "decision": "The critic review context adds the optional auditInvariantIds list. Prepared bundles keep the list with the capsule. Existing capsules and prepared bundles decode without changes to their bytes or digests. The SQLite SCHEMA_VERSION stays 6.",
+        "schemaVersion": 6,
+        "shapes": {
+          "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
+          "ExecutionSettledData": "sha256:a2da94c18682b751aa2f626d361925dc62272f4e7f0eb49823c41ad833c297f2",
+          "PreparedBundleV1Schema": "sha256:271f670a39619c568387764570cf5e2e91063387eb10aec4719565cde206eab6",
+          "SettlementBundleV1Schema": "sha256:92b6d04f0ac6c6e2a75b121d79cc419873278a34d745c0cef06d3533734acb6f",
+          "WorkflowStartedData": "sha256:fd2a08020c3475cefa6fd924d05684e70ace3c480af0a8f205967cd68372b41c",
+          "WorkflowStartedV11Data": "sha256:ef52bb4bbd2b169ab574426f472357826a69627881c538fbc1f6e0c0a3493278",
+          "WorkflowPreparedData": "sha256:96445f37b21a59b9b2a3b2d7b5286510dbf343f8e95006eb0d395163d0ef1604",
+          "WorkflowStateSchema": "sha256:648101496b6af667406904a226e7643b956001c1bbf91d4f35dc2803efc9d7c7",
+          "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
+          "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
+          "CapsuleSettlementContractSchema": "sha256:f718c582f6c655c2e01f7d0834a48f9f8cdab8910a147225a0378e0db530f8b2",
+          "ExarchosCapsuleV1Schema": "sha256:352d374fee71070e1ad33fa25815104a8eacf022bfb0e2aab87cb1b7313f7c20",
+          "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
+          "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
+          "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
+          "SegmentInputBindingV1Schema": "sha256:9715620d94db0405f042db23d0967f91c10d424c8854bc3bd0b5da9ecd4f69fe",
+          "TaskVerificationCoordinateSchema": "sha256:78b8638faa070a827ae879eca7f7091497e6b2f910eae596fb699176169f0de4",
+          "CapsuleTaskContextSchema": "sha256:a8d95bb4eda13b08d430540f8757ddf5df30179b62e4033c519700f30c434fe2",
+          "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
+          "DesignTaskSchema": "sha256:2e96faec8fb9c904c7d6c46a3b8e666132e107375da8e724132199c34b7f02e5",
+          "IntegrationAttemptBindingV1Schema": "sha256:99cd0ebd1448888093ba17662237c3a832a980417d473c003330b3813538fbaf",
+          "LiveToolEnvelope": "sha256:3b1505ed17c172ef903ffe9a59f421347d4d800f2e5c51329e7569139571e0ed"
+        }
       }
     ]
   }

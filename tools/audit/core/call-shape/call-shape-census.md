@@ -169,12 +169,12 @@ Exception `corrective-capsule`: a task or a stage is unresolved after settlement
 
 - Registry: 12 actions over 4 tools (4 visible), action ids sha256 `cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6` from `tools/audit/registered-actions-snapshot.json`.
 - Contract authority `action-id-registry` digest `sha256:cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6` from `src/contract/contract-authority.lock.json`.
-- `content/delivery/skills/delegate/SKILL.md` sha256 `4a83781557cfe995ada57b78b57e4bcb5afc30cf1856fc08030aa87b32315462`
+- `content/delivery/skills/delegate/SKILL.md` sha256 `50f91328a800436d5efa28e9edd22f96397c56ad8972c7420a68d380c9381b6c`
 - `content/delivery/skills/oneshot/SKILL.md` sha256 `6e509c312ca3dbf99a6f01946b90b6c561f635988db482b7be0f8c3e8ac84d5d`
 - `content/design/skills/discover/SKILL.md` sha256 `c83b0c3a8030e7643633039ca502a9f5260319656eb229d6fcda59680fd83b20`
 - `content/design/skills/ideate/SKILL.md` sha256 `99e501c1adc94757de5243ff4e6bb6d8b2108a5f913ed2b1f06c588160eb9cd3`
 - `content/design/skills/plan/SKILL.md` sha256 `8e01c126680e25568897b97c69e837a781f166c2a37021051e68040d69bb4e1b`
 - `content/remediation/skills/debug/SKILL.md` sha256 `0e7e4a57ca29b42876333181b8db7c206ecdf0ffaac5cf94b3497b4b058b1934`
 - `content/remediation/skills/refactor/SKILL.md` sha256 `cea2df2cab863211b2c508243fcbae1111874e3b1b6d08038cca76c81178139a`
-- `content/review/skills/review/SKILL.md` sha256 `2aed22e7390f3e86a61393b6dc833cb182d34f99ac5f23b08d67330d08f09cef`
+- `content/review/skills/review/SKILL.md` sha256 `194be2cc358bace65ffa6cb791378be160a09526dc4f921c8448cb5940b1025b`
 - `content/synthesis/skills/synthesize/SKILL.md` sha256 `3602e5fc83f37b2b35a96d2ff10812f96b8bcf63b16dcdabbdd61c81df27c637`

@@ -1649,7 +1649,8 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
         const reading = await readCheckout(call, scope, verificationProfile, true);
         if (reading.kind === 'changed') return { kind: 'refused', result: changedConfig(call, reading) };
         call.inputs = { ...call.inputs, criticSegment: runCriticSegment({ claim: critic, tip: final.tip, diff, checkout: scope.checkout,
-          workflowType: call.workflowType, phase: stage.stepId, invariantIds: stage.reviewContext.invariantIds }) };
+          workflowType: call.workflowType, phase: stage.stepId, invariantIds: stage.reviewContext.invariantIds,
+          auditInvariantIds: stage.reviewContext.auditInvariantIds ?? [] }) };
       }
     }
     if (failure === undefined && !staged) return { kind: 'judged', judgement };

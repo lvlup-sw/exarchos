@@ -127,6 +127,22 @@ const MEDIUM = { cpus: 4, memoryBytes: 16 * 1024 ** 3 };
 /** Resource limits of a 2-vCPU, 4 GiB agent. */
 const SMALL = { cpus: 2, memoryBytes: 4 * 1024 ** 3 };
 
+describe('Buildkite PR gate ordering', () => {
+  it('starts the tests lane only after the always-selected static proof succeeds', () => {
+    const pipeline = yaml.load(readFileSync(join(REPO_ROOT, '.buildkite', 'pipeline.yml'), 'utf8')) as {
+      steps: Array<{ key: string; if?: string; 'if_changed'?: unknown; depends_on?: unknown; allow_dependency_failure?: boolean; soft_fail?: unknown }>;
+    };
+    const staticStep = pipeline.steps.find((step) => step.key === 'static');
+    const testsStep = pipeline.steps.find((step) => step.key === 'tests');
+    expect(staticStep).toBeDefined();
+    expect(staticStep?.if).toBeUndefined();
+    expect(staticStep?.if_changed).toBeUndefined();
+    expect(staticStep?.soft_fail).toBeUndefined();
+    expect(testsStep?.depends_on).toBe('static');
+    expect(testsStep?.allow_dependency_failure).toBeUndefined();
+  });
+});
+
 describe('pull request lane parity with ci.yml', () => {
   it('maps every ci.yml run step to a lane step or a post-merge reason, with no stale entries', () => {
     expect(parityProblems(CI_TEXT, MANIFEST)).toEqual([]);

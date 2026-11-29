@@ -622,6 +622,7 @@ describe('authority census — the phase-events row, live', () => {
     const authority = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.authority);
     expect(authority.sites.length).toBeGreaterThan(5);
     expect(derivedSites(authority)).toHaveLength(0);
+    expect(authority.sites.map((site) => site.subject)).toContain('task.assigned');
 
     const gate = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.gate);
     expect(gate.sites.map((s) => s.subject).sort()).toEqual([...GATE_TABLES].sort());

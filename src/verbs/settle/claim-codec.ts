@@ -13,6 +13,7 @@
  */
 
 import { z } from 'zod';
+import { MAX_CRITIC_DIMENSIONS } from '../../contract/capsule/exarchos-capsule.js';
 
 import {
   CLAIM_STATUSES,
@@ -23,6 +24,8 @@ import {
 } from './adjudicate.js';
 import type { CriticClaim } from './critic.js';
 import type { DocumentClaim } from './document-stage.js';
+
+export { MAX_CRITIC_DIMENSIONS };
 
 /** The most characters that the reason of a submitted claim holds. The bound is on the request only. */
 export const MAX_CLAIM_REASON_LENGTH = 280;
@@ -199,9 +202,6 @@ export function claimOfRequest(entry: unknown, at: string): SettlementClaim | st
   }
   return { taskId, status, reason, fields, evidence };
 }
-
-/** The most review dimensions that one submitted critic claim names. The bound is on the request only. */
-export const MAX_CRITIC_DIMENSIONS = 32;
 
 /** The most plugin findings that one submitted critic claim carries. The bound is on the request only. */
 export const MAX_CRITIC_PLUGIN_FINDINGS = 64;

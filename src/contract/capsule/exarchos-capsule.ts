@@ -177,6 +177,10 @@ export const CapsuleReviewAcceptanceSchema = z
 /** The name of the result contract of a critic claim. Settle decodes the critic claim with this contract. */
 export const CRITIC_RESULT_CONTRACT_REF = 'critic-result-v1';
 
+/** The critic result reserves five dimensions for the review checklist. */
+export const MAX_CRITIC_DIMENSIONS = 32;
+export const MAX_CRITIC_AUDIT_INVARIANTS = MAX_CRITIC_DIMENSIONS - 5;
+
 /**
  * The typed review context of a critic stage: the acceptance rule, the invariants that the critic checks, and the result contract of its claim.
  * Each invariant id names an invariant of the capsule authority. The reference pass checks that rule.
@@ -185,6 +189,7 @@ export const CapsuleReviewContextSchema = z
   .object({
     acceptance: CapsuleReviewAcceptanceSchema,
     invariantIds: z.array(SharedStableIdSchema).max(64),
+    auditInvariantIds: z.array(SharedStableIdSchema).max(MAX_CRITIC_AUDIT_INVARIANTS).optional(),
     resultContractRef: z.literal(CRITIC_RESULT_CONTRACT_REF),
   })
   .strict();

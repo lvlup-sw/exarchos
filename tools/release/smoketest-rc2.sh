@@ -13,7 +13,7 @@
 #   tools/release/smoketest-rc2.sh                       # auto-detect runtime
 #   tools/release/smoketest-rc2.sh --runtime claude      # force runtime
 #   tools/release/smoketest-rc2.sh --skip-functional     # surface checks only
-#   tools/release/smoketest-rc2.sh --version 2.9.0-rc.2  # override expected version
+#   tools/release/smoketest-rc2.sh --version 2.9.0-rc.2  # confirm the historical target
 #
 
 set -uo pipefail
@@ -25,7 +25,13 @@ SKIP_FUNCTIONAL=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --runtime) RUNTIME="$2"; shift 2 ;;
-    --version) EXPECTED_VERSION="$2"; shift 2 ;;
+    --version)
+      if [ "${2:-}" != "$EXPECTED_VERSION" ]; then
+        echo "This smoke test requires Exarchos $EXPECTED_VERSION." >&2
+        exit 2
+      fi
+      shift 2
+      ;;
     --skip-functional) SKIP_FUNCTIONAL=1; shift ;;
     -h|--help) sed -n '3,18p' "$0"; exit 0 ;;
     *) echo "unknown flag: $1" >&2; exit 2 ;;
@@ -122,12 +128,12 @@ echo "Runtime:          $RUNTIME"
 section "A. Binary surface"
 
 ACTUAL_VERSION="$(exarchos --version 2>/dev/null | tr -d '[:space:]')"
-if [ "$ACTUAL_VERSION" = "$EXPECTED_VERSION" ] || \
-   echo "$ACTUAL_VERSION" | grep -q "$EXPECTED_VERSION"; then
-  record_pass "exarchos --version reports $EXPECTED_VERSION"
-else
+if [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ] && \
+   [ "$ACTUAL_VERSION" != "exarchos$EXPECTED_VERSION" ]; then
   record_fail "exarchos --version" "got: $ACTUAL_VERSION  expected: $EXPECTED_VERSION"
+  exit 1
 fi
+record_pass "exarchos --version reports $EXPECTED_VERSION"
 
 check "exarchos doctor exits clean" exarchos doctor
 
@@ -256,8 +262,9 @@ if [ -f "$EVENTS_FILE" ]; then
 fi
 
 # C3. #1191 Fix 1 — pipeline view filters infra streams (no phantom rows)
-PIPELINE_OUT="$(exarchos view pipeline 2>&1 || true)"
-if echo "$PIPELINE_OUT" | grep -qE "exarchos-init|exarchos-doctor|^telemetry\b"; then
+if ! PIPELINE_OUT="$(exarchos view pipeline 2>&1)"; then
+  record_fail "view pipeline runs on the RC.2 binary" "$PIPELINE_OUT"
+elif echo "$PIPELINE_OUT" | grep -qE "exarchos-init|exarchos-doctor|^telemetry\b"; then
   record_fail "view pipeline filters infra streams (#1191 Fix 1)" "phantom infra row present:$(echo "$PIPELINE_OUT" | head -5)"
 else
   record_pass "view pipeline filters infra streams (#1191 Fix 1)"

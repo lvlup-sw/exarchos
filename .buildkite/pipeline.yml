@@ -34,6 +34,9 @@ steps:
   # the tests too.
   - label: ":vitest: Tests"
     key: tests
+    # A failed static proof already rejects this candidate. Successful candidates
+    # still run the entire selected tests lane.
+    depends_on: static
     command: scripts/ci/pr-lane.sh tests
     agents:
       queue: pr-large

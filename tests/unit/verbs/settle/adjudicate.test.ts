@@ -1987,4 +1987,19 @@ describe('the critic claim', () => {
       { ...criticAtTip(approving()), criticSegment: { ...failed, tip: 'e'.repeat(40) } });
     expect(elsewhere.critic?.verdict).toBe('APPROVED');
   });
+
+  /** The final judgement keeps the result of the critic segment's review verdict check. */
+  it('Critic_AFailedReviewLeafAtTheTip_GivesNeedsFixes', () => {
+    const message = 'the critic claim omits audit invariant results: TEAM-AUDIT';
+    const verdict = adjudicateSettlement(withCriticStage(baseValidCapsule()), [passingClaim()], [], {
+      ...criticAtTip(approving()),
+      criticSegment: { tip: OBSERVED_TIP, leaves: [], failedLeaf: 'check_review_verdict', message },
+    });
+    expect(verdict.critic?.verdict).toBe('NEEDS_FIXES');
+    expect(verdict.unresolved).toEqual([{ taskId: 'review', cause: 'critic-needs-fixes' }]);
+    expect(verdict.findings[0]).toMatchObject({
+      at: 'critic.dimensionResults',
+      message: expect.stringContaining(message),
+    });
+  });
 });

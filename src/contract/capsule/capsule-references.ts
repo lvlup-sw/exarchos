@@ -257,8 +257,12 @@ function stageSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[]
       fail(stage.stepId, at, 'The task stage names the stage of each task.');
     }
     if (stage.kind === 'critic') {
-      for (const invariantId of stage.reviewContext.invariantIds) {
+      const reviewIds = new Set(stage.reviewContext.invariantIds);
+      for (const invariantId of reviewIds) {
         if (!invariantIds.has(invariantId)) fail(invariantId, `${at}.reviewContext.invariantIds`, 'A review invariant names an invariant of the authority.');
+      }
+      for (const invariantId of stage.reviewContext.auditInvariantIds ?? []) {
+        if (!reviewIds.has(invariantId)) fail(invariantId, `${at}.reviewContext.auditInvariantIds`, 'An audit invariant names a pinned review invariant.');
       }
     }
   });

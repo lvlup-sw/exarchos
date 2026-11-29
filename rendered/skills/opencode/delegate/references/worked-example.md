@@ -10,7 +10,7 @@ Feature: `add-email-validation` with two plan tasks:
 
 ## 1. Prepare
 
-The first request starts the new feature from the approved checkout-relative record and the absolute checkout of its integration branch. Set `approvedFileSha256` to the bare lowercase SHA-256 hex of the entire approved file in raw bytes. The commit announces both tasks (`task.assigned`) ahead of its record.
+The first request starts the new feature from the approved checkout-relative record and the absolute checkout of its integration branch. Set `approvedFileSha256` to the bare lowercase SHA-256 hex of the entire approved file in raw bytes. The commit records both new tasks and the prepared record.
 
 ```json
 {

@@ -162,7 +162,7 @@ Exarchos ships as a single binary (`exarchos`) with an `mcp` subcommand; Claude 
 | `exarchos_workflow` | Workflow lifecycle: init, get, set, cancel, cleanup, reconcile |
 | `exarchos_event` | Append-only event store: append, query, batch |
 | `exarchos_orchestrate` | Team coordination: task dispatch, review triage, runbooks, agent specs |
-| `exarchos_view` | CQRS projections: pipeline status, task boards, stack health |
+| `exarchos_view` | Inspect one workflow or export its stored records |
 
 Schemas load lazily through `describe`, so registering the surface at startup costs under 500 tokens. The same `dispatch()` function backs both the MCP transport and the CLI — `exarchos workflow get --featureId my-feature` from a terminal returns exactly what the agent gets.
 

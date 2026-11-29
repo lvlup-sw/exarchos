@@ -6,10 +6,11 @@
 
 import type { ExarchosCapsuleAuthorityV1 } from '../../contract/capsule/exarchos-capsule.js';
 
-/** One resolved catalog invariant, as much of it as a capsule carries. */
+/** One resolved catalog invariant and its reviewer obligation. */
 export interface CatalogInvariant {
   readonly id: string;
   readonly summary: string;
+  readonly audit?: boolean;
 }
 
 /**

@@ -33,6 +33,7 @@ export interface CriticSegmentInput {
   readonly workflowType: string;
   readonly phase: string;
   readonly invariantIds: readonly string[];
+  readonly auditInvariantIds: readonly string[];
 }
 
 /** The result of one leaf on the inputs. */
@@ -50,6 +51,11 @@ function runLeaf(leaf: CriticLeaf, input: CriticSegmentInput): Omit<CriticLeafRe
         : { outcome: 'failed', message: `the pinned invariants give ${conformance.verdict} with ${conformance.high} HIGH finding(s)` };
     }
     case 'check_review_verdict': {
+      const answers = input.claim.dimensionResults ?? {};
+      const missing = input.auditInvariantIds.filter((id) => !Object.hasOwn(answers, id));
+      if (missing.length > 0) {
+        return { outcome: 'failed', message: `the critic claim omits audit invariant results: ${missing.join(', ')}` };
+      }
       const verdict = criticClaimVerdict(input.claim);
       return verdict === 'APPROVED' ? { outcome: 'passed' } : { outcome: 'failed', message: `the critic claim gives ${verdict}` };
     }
