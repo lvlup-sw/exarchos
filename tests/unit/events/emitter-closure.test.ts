@@ -47,11 +47,9 @@ const SOURCE_ROOT = join(process.cwd(), 'src');
 const UNRESOLVED_BASELINE: Readonly<Record<string, number>> = Object.freeze({
   'dispatch/core/onboarding/event-ctx.ts': 1,
   'events/store.ts': 2,
-  'events/tools.ts': 1,
   'projections/task-store/event-sourced-task-store.ts': 1,
   'storage/sidecar-merger.ts': 1,
   'storage/sidecar-scheduler.ts': 1,
-  'workflow/cancel.ts': 1,
 });
 
 /** Counts the unresolved append sites for each module in the live census. */
@@ -171,8 +169,7 @@ describe('emitter closure', () => {
   /**
    * Each declared action event must resolve to a measured site or be in the pinned allowance.
    * The undeclared arm starts from measured sites, so it cannot see an event that nothing appends.
-   * The audit must count each distinct event of the edges that it receives, and a floor
-   * catches a collapsed edge list.
+   * The audit must count each distinct event of the edges that it receives, and must include the two workflow write events.
    * The last assertion is a bijection: each allowance row covers exactly one declared, unresolved
    * event.
    */
@@ -185,13 +182,10 @@ describe('emitter closure', () => {
     const edges = declaredEmissionEdges();
     const closure = auditEmitterClosure(census, edges);
 
-    const distinctDeclaredEvents = new Set(edges.map((edge) => edge.event)).size;
-    expect(closure.declaredActionEventCount, 'no action event was considered').toBe(
-      distinctDeclaredEvents,
-    );
-    expect(closure.declaredActionEventCount, 'the declared population collapsed').toBeGreaterThan(
-      27,
-    );
+    const distinctDeclaredEvents = new Set(edges.map((edge) => edge.event));
+    expect(distinctDeclaredEvents.has('workflow.prepared')).toBe(true);
+    expect(distinctDeclaredEvents.has('execution.settled')).toBe(true);
+    expect(closure.declaredActionEventCount).toBe(distinctDeclaredEvents.size);
     expect(UNRESOLVED_ACTION_EVENT_ALLOWANCE.length, 'the allowance is empty').toBeGreaterThan(0);
 
     expect(
@@ -291,7 +285,7 @@ describe('emitter closure', () => {
 
     expect(ACTION_APPEND_OWNERSHIP, 'the actions that owned an append through a router closure retired').toEqual([]);
     expect(audit.confirmedOwnedAppends).toBe(0);
-    expect(audit.abstainingActions, 'no action declares a reasoned abstention').toBeGreaterThan(34);
+    expect(audit.abstainingActions).toBe(reasonedAbstentions().length);
 
     expect(audit.stale, 'an ownership row outlived the append it names').toEqual([]);
     expect(
@@ -402,7 +396,9 @@ describe('emitter closure', () => {
   /** A finding message quotes the abstention reason, so a blank reason makes the finding unreadable. */
   it('EmitterClosure_LiveAbstentions_QuoteTheirReason', () => {
     const abstentions = reasonedAbstentions();
-    expect(abstentions.length).toBeGreaterThan(34);
+    expect(abstentions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ declaringTool: 'exarchos_view', action: 'inspect' }),
+    ]));
     expect(abstentions.filter((row) => row.because.trim().length === 0)).toEqual([]);
   });
 

@@ -12,6 +12,7 @@ import { handleDescribe } from '../../../src/describe/handler.js';
 import { TOOL_REGISTRY } from '../../../src/registry.js';
 import type { ToolAction } from '../../../src/registry.js';
 import { estimateOutputTokens } from '../../../src/dispatch/core/economy.js';
+import { readRegisteredActionsSnapshot } from '../../../src/contract/registered-actions-denominator.js';
 import { zodToJsonSchema } from '../../../src/utils/json-schema.js';
 
 /** The highest estimated token count that the `describe` reply of `settle` can have. */
@@ -62,7 +63,7 @@ describe('describe returns each output schema once', () => {
    */
   it('DescribeAction_ReturnsTheOutputSchemaOnce', async () => {
     const described = actionsWithAnOutputSchema();
-    expect(described.length).toBeGreaterThan(40);
+    expect(described).toHaveLength(readRegisteredActionsSnapshot().counts.actions);
     expect(described.map((entry) => entry.key)).toContain('exarchos_orchestrate.settle');
 
     for (const { key, action, actions } of described) {
@@ -95,7 +96,7 @@ describe('describe returns each output schema once', () => {
    */
   it('DescribeAction_OutputSchemaJson_EqualsTheSchemaOfTheAction', async () => {
     const described = actionsWithAnOutputSchema();
-    expect(described.length).toBeGreaterThan(40);
+    expect(described).toHaveLength(readRegisteredActionsSnapshot().counts.actions);
 
     for (const { key, action, actions } of described) {
       if (action.outputSchema === undefined) throw new Error(`${key} has no output schema`);
