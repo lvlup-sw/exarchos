@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -21,6 +21,9 @@ import { nextActionsFromResult } from '../../src/next-actions-from-result.js';
 import { ADMISSION_EVENT_TYPES } from '../../src/workflow/admission/types.js';
 import { handleInit } from '../../src/workflow/handlers/init.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+
+vi.mock('../../src/registry.js', async (importOriginal) =>
+  (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 interface MemoryRow {
   readonly type: string;

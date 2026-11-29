@@ -137,16 +137,6 @@ export function cSharpGlobTerm(): TestTerms['globs'] {
   return { state: 'resolved', globs: ['**/*Tests.cs'], source: 'config' };
 }
 
-/** A probe term of the `none` form: the run of `argv` takes no file list. */
-export function unscopedProbeTerm(argv: readonly string[]): TestTerms['probe'] {
-  return {
-    command: { state: 'resolved', argv: [...argv], source: 'config' },
-    files: 'none',
-    failureExitCodes: { codes: [1], source: 'detection' },
-    globs: [...CO_LOCATED_TEST_GLOBS],
-  };
-}
-
 /** A resolved static-analysis term with one configured check for each entry of `checks`, in key order. */
 export function staticAnalysisTerm(checks: Readonly<Record<string, readonly string[]>>): VerificationProfile['staticAnalysis'] {
   return {

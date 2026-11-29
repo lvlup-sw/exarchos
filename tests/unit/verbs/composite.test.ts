@@ -26,19 +26,6 @@ vi.mock('../../../src/verbs/team/prepare-synthesis.js', () => ({
   handlePrepareSynthesis: vi.fn(),
 }));
 
-vi.mock('../../../src/verbs/gates/design-completeness.js', () => ({
-  handleDesignCompleteness: vi.fn(),
-}));
-
-vi.mock('../../../src/verbs/gates/plan-coverage.js', () => ({
-  handlePlanCoverage: vi.fn(),
-}));
-
-
-vi.mock('../../../src/verbs/gates/post-merge.js', () => ({
-  handlePostMerge: vi.fn(),
-}));
-
 vi.mock('../../../src/verbs/team/prune-stale-workflows.js', () => ({
   handlePruneStaleWorkflows: vi.fn(),
 }));
@@ -81,9 +68,6 @@ import { handleTaskClaim, handleTaskComplete, handleTaskFail } from '../../../sr
 import { handleReviewTriage } from '../../../src/review/tools.js';
 import { handlePrepareDelegation } from '../../../src/verbs/team/prepare-delegation.js';
 import { handlePrepareSynthesis } from '../../../src/verbs/team/prepare-synthesis.js';
-import { handleDesignCompleteness } from '../../../src/verbs/gates/design-completeness.js';
-import { handlePlanCoverage } from '../../../src/verbs/gates/plan-coverage.js';
-import { handlePostMerge } from '../../../src/verbs/gates/post-merge.js';
 import { handleAgentSpec } from '../../../src/runtime/agents/handler.js';
 import { handleRunbook } from '../../../src/runbooks/handler.js';
 import { handlePruneStaleWorkflows } from '../../../src/verbs/team/prune-stale-workflows.js';
@@ -334,82 +318,17 @@ describe('handleOrchestrate', () => {
       expect(handleAdd).not.toHaveBeenCalled();
     });
 
-    it('HandleOrchestrate_CheckPostMerge_DelegatesToHandler', async () => {
-      const expected = successResult({ passed: true, prUrl: 'https://github.com/org/repo/pull/42', mergeSha: 'abc1234', findings: [], report: '...' });
-      vi.mocked(handlePostMerge).mockResolvedValue(expected);
-      const args = {
-        action: 'check_post_merge',
-        featureId: 'feat-123',
-        prUrl: 'https://github.com/org/repo/pull/42',
-        mergeSha: 'abc1234',
-        repoRoot: '/repo',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handlePostMerge).toHaveBeenCalledWith(
-        { featureId: 'feat-123', prUrl: 'https://github.com/org/repo/pull/42', mergeSha: 'abc1234', repoRoot: '/repo' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-
     /** A caller copy of a retired verifier term never reaches a lifecycle handler. */
     it('HandleOrchestrate_LifecycleActions_DropACallerCopyOfARetiredVerifierTerm', async () => {
       const ctx: DispatchContext = { ...CTX };
       const expected = successResult({ passed: true });
-      vi.mocked(handlePostMerge).mockResolvedValue(expected);
       vi.mocked(handlePrepareSynthesis).mockResolvedValue(expected);
 
-      await handleOrchestrate({ action: 'check_post_merge', featureId: 'feat-1', prUrl: 'u', mergeSha: 'abc1234', repoRoot: '/repo',
-        verificationHost: 'caller copy' }, ctx);
       await handleOrchestrate({ action: 'prepare_synthesis', featureId: 'feat-1', hostCheck: 'caller copy' }, ctx);
 
-      expect(vi.mocked(handlePostMerge).mock.calls).toEqual([
-        [{ featureId: 'feat-1', prUrl: 'u', mergeSha: 'abc1234', repoRoot: '/repo' }, STATE_DIR, CTX.eventStore],
-      ]);
       expect(vi.mocked(handlePrepareSynthesis).mock.calls).toEqual([[{ featureId: 'feat-1' }, STATE_DIR, CTX.eventStore]]);
     });
 
-    it('HandleOrchestrate_CheckDesignCompleteness_DelegatesToHandler', async () => {
-      const expected = successResult({ passed: true, advisory: true, findings: [] });
-      vi.mocked(handleDesignCompleteness).mockResolvedValue(expected);
-      const args = {
-        action: 'check_design_completeness',
-        featureId: 'feat-200',
-        designPath: '/tmp/design.md',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handleDesignCompleteness).toHaveBeenCalledWith(
-        { featureId: 'feat-200', designPath: '/tmp/design.md' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
-
-    it('HandleOrchestrate_CheckPlanCoverage_DelegatesToHandler', async () => {
-      const expected = successResult({ passed: true, coverage: { covered: 5, gaps: 0, deferred: 0, total: 5 } });
-      vi.mocked(handlePlanCoverage).mockResolvedValue(expected);
-      const args = {
-        action: 'check_plan_coverage',
-        featureId: 'feat-100',
-        designPath: '/tmp/design.md',
-        planPath: '/tmp/plan.md',
-      };
-
-      const result = await handleOrchestrate(args, CTX);
-
-      expectEnvelopedSuccess(result, expected);
-      expect(handlePlanCoverage).toHaveBeenCalledWith(
-        { featureId: 'feat-100', designPath: '/tmp/design.md', planPath: '/tmp/plan.md' },
-        STATE_DIR,
-        CTX.eventStore,
-      );
-    });
   });
 
   describe('removed team actions', () => {
@@ -423,6 +342,15 @@ describe('handleOrchestrate', () => {
   });
 
   describe('describe routing', () => {
+    /** describe refuses a retired orchestrate name with the code and the message of its row. */
+    it('HandleOrchestrate_DescribeOfARetiredCheck_RefusesWithItsRow', async () => {
+      const result = await handleOrchestrate({ action: 'describe', actions: ['check_static_analysis'] }, CTX);
+
+      expect(result.success).toBe(false);
+      expect(result.error?.code).toBe('ACTION_RETIRED');
+      expect(result.error?.message).toContain('Settle runs it as an internal step');
+    });
+
     /** The file does not mock `describe`. It reads the schemas from the live registry. */
     it('HandleOrchestrate_Describe_RoutesToDescribeHandler', async () => {
       const args = { action: 'describe', actions: ['task_claim'] };

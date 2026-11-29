@@ -245,9 +245,8 @@ export const guards = {
    * Pass when each task has the status `complete`. An absent task list passes. A
    * present `tasks` value that is not an array fails, so corrupt state never reads as done.
    *
-   * Only `task_complete` or `settle` marks a task complete. The failure names each incomplete
-   * task, and its fix is `task_complete` for the first one. The guard reply carries one fix,
-   * so the reason tells the caller to repeat the call for each task.
+   * Only `settle` marks a task complete. The failure names each incomplete task
+   * and directs the caller to settle the batch that holds it.
    */
   allTasksComplete: {
     id: 'all-tasks-complete',
@@ -255,7 +254,6 @@ export const guards = {
     evaluate: (state: Record<string, unknown>): GuardResult => {
       const rawTasks = state.tasks;
       if (rawTasks == null) return true;
-      const featureId = (typeof state.featureId === 'string' ? state.featureId : '<featureId>');
       if (!Array.isArray(rawTasks)) {
         return {
           passed: false,
@@ -274,17 +272,9 @@ export const guards = {
         passed: false,
         reason:
           `all-tasks-complete not satisfied: ${incomplete.length} task(s) incomplete ` +
-          `(${incompleteIds.join(', ')}). Only task_complete or settle marks a task complete. ` +
-          'Call exarchos_orchestrate task_complete for each task after its gates pass, or settle its batch.',
+          `(${incompleteIds.join(', ')}). Only settle marks a task complete. ` +
+          'Settle the batch that holds each task with exarchos settle.',
         expectedShape: { tasks: [{ id: '<task-id>', status: 'complete' }] },
-        suggestedFix: {
-          tool: 'exarchos_orchestrate',
-          params: {
-            action: 'task_complete',
-            featureId,
-            taskId: incompleteIds[0] ?? '<task-id>',
-          },
-        },
       };
     },
   },

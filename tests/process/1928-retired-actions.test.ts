@@ -97,6 +97,90 @@ const MERGERS: readonly { readonly action: string; readonly cli: readonly string
   { action: 'serialize_merge', cli: ['--feature-id', 'retired-mutation', '--integration-ref', 'main', '--source-branch', 'feat/x', '--strategy', 'squash', '--dry-run', 'false'], mcp: { integrationRef: 'main', sourceBranch: 'feat/x', strategy: 'squash', dryRun: false } },
 ];
 
+/** The refusal of a check that settle runs as an internal step of its segments. */
+const SETTLE_STEP_REFUSAL = {
+  success: false,
+  error: {
+    code: 'ACTION_RETIRED',
+    message: 'Exarchos retires this check as a command. Settle runs it as an internal step of the task-completion, task-fix or critic segment. Submit the claim with exarchos settle.',
+  },
+};
+
+/** The refusal of a plan check that prepare runs on the typed plan. */
+const PREPARE_CHECK_REFUSAL = {
+  success: false,
+  error: {
+    code: 'ACTION_RETIRED',
+    message: 'Exarchos retires this plan check as a command. Prepare runs the typed plan check when it compiles the typed plan. Run exarchos prepare.',
+  },
+};
+
+/** The refusal of a check or review helper whose judgement the skills hold as text. */
+const SKILL_TEXT_REFUSAL = {
+  success: false,
+  error: {
+    code: 'ACTION_RETIRED',
+    message: 'Exarchos retires this check as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
+  },
+};
+
+/** The checks that settle runs as internal steps. */
+const SETTLE_STEPS: readonly string[] = [
+  'check_contract_drift',
+  'check_mock_boundary',
+  'check_integration_suite',
+  'check_static_analysis',
+  'task_complete',
+  'check_security_scan',
+  'check_invariant_conformance',
+  'check_review_verdict',
+];
+
+/** The plan checks that prepare runs on the typed plan. */
+const PREPARE_CHECKS: readonly string[] = [
+  'check_task_decomposition',
+  'check_plan_coverage',
+  'spec_coverage_check',
+  'check_provenance_chain',
+  'generate_traceability',
+  'check_exploration_depth',
+];
+
+/** The checks and review helpers that retire with their handlers. */
+const SKILL_TEXT_CHECKS: readonly string[] = [
+  'check_context_economy',
+  'check_operational_resilience',
+  'check_workflow_determinism',
+  'check_convergence',
+  'check_design_completeness',
+  'check_post_merge',
+  'check_event_emissions',
+  'check_coverage_thresholds',
+  'check_polish_scope',
+  'review_diff',
+  'verify_worktree',
+  'validate_pr_body',
+  'debug_review_gate',
+  'classify_review_items',
+  'verify_worktree_baseline',
+  'verify_delegation_saga',
+  'post_delegation_check',
+  'pre_synthesis_check',
+  'needs_schema_sync',
+  'verify_doc_links',
+  'verify_review_triage',
+];
+
+/** Each check row of the two-verb cut with its refusal. */
+const CHECK_ROWS: readonly { readonly action: string; readonly refusal: typeof SETTLE_STEP_REFUSAL }[] = [
+  ...SETTLE_STEPS.map((action) => ({ action, refusal: SETTLE_STEP_REFUSAL })),
+  ...PREPARE_CHECKS.map((action) => ({ action, refusal: PREPARE_CHECK_REFUSAL })),
+  ...SKILL_TEXT_CHECKS.map((action) => ({ action, refusal: SKILL_TEXT_REFUSAL })),
+];
+
+/** One row of each successor class. The full group name and the bare call run for these rows only, to bound the process count. */
+const CLASS_SAMPLES: readonly string[] = ['check_static_analysis', 'check_plan_coverage', 'pre_synthesis_check'];
+
 /** Resolve one executable from the PATH of the test process, before any shim directory goes first. */
 async function onPath(name: string): Promise<string> {
   for (const directory of (process.env.PATH ?? '').split(delimiter)) {
@@ -208,6 +292,23 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
     expect(topLevelBare.exitCode).toBe(2);
     expect(topLevelBare.stdout).toBe('');
     expect(topLevelBare.stderr).toContain(`Error [PROVIDER_WRITE_RETIRED]: ${MERGE_LANDING_REFUSAL.error.message}`);
+    expect(CHECK_ROWS).toHaveLength(35);
+    for (const row of CHECK_ROWS) {
+      const refused = await f.cli(['orch', row.action, '--feature-id', 'retired-check', '--json']);
+      expect(refused.exitCode, `${row.action} ${refused.stderr}`).toBe(2);
+      expect(JSON.parse(refused.stdout), row.action).toMatchObject(row.refusal);
+      expect(refused.stderr).not.toContain('executable-configuration-retired');
+    }
+    for (const action of CLASS_SAMPLES) {
+      const row = CHECK_ROWS.find((candidate) => candidate.action === action);
+      const full = await f.cli(['orchestrate', action, '--feature-id', 'retired-check', '--json']);
+      expect(full.exitCode, `${action} ${full.stderr}`).toBe(2);
+      expect(JSON.parse(full.stdout), action).toMatchObject(row?.refusal ?? {});
+      const bare = await f.cli(['orch', action, '--unknown-flag']);
+      expect(bare.exitCode, action).toBe(2);
+      expect(bare.stdout).toBe('');
+      expect(bare.stderr).toContain(`Error [ACTION_RETIRED]: ${row?.refusal.error.message ?? ''}`);
+    }
     expect(await readdir(f.stateDir)).toEqual([]);
     expect(await f.gitCalls()).toEqual([]);
     expect(await exists(f.marker('config'))).toBe(false);
@@ -217,10 +318,11 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'MUTATION_TESTING_RETIRED' } });
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'PROVIDER_WRITE_RETIRED' } });
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'PROVIDER_READ_RETIRED' } });
+    expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'ACTION_RETIRED' } });
   } finally {
     await f.close();
   }
-}, 120_000);
+}, 300_000);
 
 it.runIf(process.platform === 'linux')('RetiredAction_PackagedMcp_RefusesBeforeSchemaValidationDispatchOrProcess', async () => {
   const f = await retiredFixture();
@@ -228,8 +330,23 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedMcp_RefusesBeforeS
     const client = await f.mcp();
     try {
       const listed = await client.client.listTools();
-      expect(JSON.stringify(listed)).toContain('check_mock_boundary');
+      expect(JSON.stringify(listed)).toContain('task_claim');
       expect(JSON.stringify(listed)).not.toContain('mutation-adequacy');
+      const orchestrateActions = JSON.stringify(listed.tools.find((tool) => tool.name === 'exarchos_orchestrate')?.inputSchema.properties?.['action']);
+      expect(orchestrateActions).toContain('task_claim');
+      for (const row of CHECK_ROWS) {
+        expect(orchestrateActions, row.action).not.toContain(`"${row.action}"`);
+        const checkRefused = record(extractEnvelope(await client.client.callTool({
+          name: 'exarchos_orchestrate',
+          arguments: { action: row.action, featureId: 'retired-mutation', notARegisteredField: true },
+        }, { timeout: 35_000 })));
+        expect(checkRefused, row.action).toMatchObject(row.refusal);
+      }
+      const described = record(extractEnvelope(await client.client.callTool({
+        name: 'exarchos_orchestrate',
+        arguments: { action: 'describe', actions: ['check_static_analysis'] },
+      }, { timeout: 35_000 })));
+      expect(described).toMatchObject(SETTLE_STEP_REFUSAL);
       for (const writer of PROVIDER_WRITERS) {
         expect(JSON.stringify(listed)).not.toContain(writer.action);
         const writeRefused = record(extractEnvelope(await client.client.callTool({
@@ -274,6 +391,7 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedMcp_RefusesBeforeS
       expect(JSON.stringify(unknown)).not.toContain('MUTATION_TESTING_RETIRED');
       expect(JSON.stringify(unknown)).not.toContain('PROVIDER_WRITE_RETIRED');
       expect(JSON.stringify(unknown)).not.toContain('PROVIDER_READ_RETIRED');
+      expect(JSON.stringify(unknown)).not.toContain('ACTION_RETIRED');
     } finally {
       await client.terminate();
     }
@@ -288,4 +406,4 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedMcp_RefusesBeforeS
   } finally {
     await f.close();
   }
-}, 120_000);
+}, 300_000);

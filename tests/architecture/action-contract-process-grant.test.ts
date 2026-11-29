@@ -16,7 +16,7 @@ import {
   defaultProcessCapabilityIds,
 } from '../../src/workflow/capabilities/resolver.js';
 import { normalizeActionContract } from '../../src/registry/action-contract.js';
-import { getFullRegistry } from '../../src/registry.js';
+import { getFullRegistry, withInternalSteps } from '../../src/registry.js';
 
 interface DeclaredNeed {
   readonly actionId: string;
@@ -25,7 +25,7 @@ interface DeclaredNeed {
 
 function actionsDeclaringNeeds(): readonly DeclaredNeed[] {
   const rows: DeclaredNeed[] = [];
-  for (const tool of getFullRegistry()) {
+  for (const tool of withInternalSteps(getFullRegistry())) {
     for (const action of tool.actions) {
       if (!('actionContract' in action)) continue;
       let contract;
@@ -50,7 +50,7 @@ describe('action contract process grant', () => {
     const held = new Set(defaultProcessCapabilityIds());
     const rows = actionsDeclaringNeeds();
 
-    expect(rows.length).toBeGreaterThanOrEqual(40);
+    expect(rows.length).toBeGreaterThanOrEqual(31);
 
     const unreachable = rows
       .filter((row) => !row.needs.every((need) => capabilityNeedSatisfied(held, need)))

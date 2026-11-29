@@ -62,7 +62,7 @@ When no `.exarchos.yml` is present and detection cannot resolve a command (e.g.,
 an npm project missing a `test:run` script), the relevant gate is skipped with
 remediation text rather than failed.
 
-`spec_coverage_check` runs the declared test files with the probe command.
+The verification profile resolves a probe command for the declared test files.
 That command, and the `test:files` script that selects it, are in
 `@skills/delegate/references/testing-patterns.md`, which every runtime ships.
 

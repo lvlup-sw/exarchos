@@ -67,26 +67,13 @@ describe('handleRunbook', () => {
     }
   });
 
-  /**
-   * In `task-completion`, the `check_contract_drift` step resolves a blocking gate with dimension
-   * `D1`. The runbook holds no `check_tdd_compliance` step and no `check_test_adequacy` step.
-   */
   it('HandleRunbook_DetailMode_ResolvesGateFromRegistry', async () => {
     const result = await handleRunbook({ id: 'task-completion' });
     expect(result.success).toBe(true);
-    const data = result.data as {
-      steps: Array<{ action: string; gate: { blocking: boolean; dimension?: string } | null }>;
-    };
-
-    const driftStep = data.steps.find(s => s.action === 'check_contract_drift');
-    expect(driftStep).toBeDefined();
-    expect(driftStep!.gate).not.toBeNull();
-    expect(driftStep!.gate!.blocking).toBe(true);
-    expect(driftStep!.gate!.dimension).toBe('D1');
-    expect(data.steps.find(s => s.action === 'check_test_adequacy')).toBeUndefined();
-
-    const tddStep = data.steps.find(s => s.action === 'check_tdd_compliance');
-    expect(tddStep).toBeUndefined();
+    expect(result.data).toMatchObject({
+      templateVars: ['capsuleVersion', 'batchId', 'claims', 'streamId'],
+      steps: [{ action: 'settle', gate: null, params: { claims: '<claims>' } }],
+    });
   });
 
   it('HandleRunbook_DetailMode_SkipsSchemaForNativeTools', async () => {
@@ -162,6 +149,7 @@ describe('handleRunbook', () => {
         platformHint?: { claudeCode: string; generic: string };
       }>;
     };
+    expect(data.steps.map((step) => step.action)).toEqual(['resume_or_spawn', 'settle']);
     const nativeTaskStep = data.steps.find(s => s.tool === 'native:Task');
     expect(nativeTaskStep).toBeDefined();
     expect(nativeTaskStep!.platformHint).toBeUndefined();

@@ -14,7 +14,87 @@ export interface RetiredAction {
   readonly message: string;
   /** The top-level CLI verb that the retired action owned, when it had one. A call of that verb gets the same refusal. */
   readonly topLevel?: string;
+  /** The command or owner that replaces the retired action. Each successor class has one message. */
+  readonly successor?: RetiredActionSuccessor;
 }
+
+/** The closed set of successors of an action that the two-verb cut retires. */
+export type RetiredActionSuccessor =
+  | 'exarchos prepare'
+  | 'exarchos settle'
+  | 'exarchos describe'
+  | 'exarchos export'
+  | 'settle internal step'
+  | 'prepare plan check'
+  | 'skill text'
+  | 'harness';
+
+/** The one closed code of each action that the two-verb cut retires. */
+export const ACTION_RETIRED = 'ACTION_RETIRED';
+
+/** The one message of each successor class that this table uses. */
+const SUCCESSOR_MESSAGES: Readonly<Partial<Record<RetiredActionSuccessor, string>>> = Object.freeze({
+  'settle internal step':
+    'Exarchos retires this check as a command. Settle runs it as an internal step of the task-completion, task-fix or critic segment. Submit the claim with exarchos settle.',
+  'prepare plan check':
+    'Exarchos retires this plan check as a command. Prepare runs the typed plan check when it compiles the typed plan. Run exarchos prepare.',
+  'skill text':
+    'Exarchos retires this check as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
+});
+
+/** The frozen rows of `actions`, each with the code ACTION_RETIRED, the successor and the message of that successor. */
+function retiredTo(successor: RetiredActionSuccessor, actions: readonly string[]): readonly RetiredAction[] {
+  const message = SUCCESSOR_MESSAGES[successor];
+  if (message === undefined) throw new Error(`the successor '${successor}' has no message`);
+  return actions.map((action) => Object.freeze({ tool: 'exarchos_orchestrate', action, code: ACTION_RETIRED, message, successor }));
+}
+
+/** The checks that settle runs as internal steps of its segments. */
+const SETTLE_INTERNAL_STEPS: readonly string[] = [
+  'check_contract_drift',
+  'check_mock_boundary',
+  'check_integration_suite',
+  'check_static_analysis',
+  'task_complete',
+  'check_security_scan',
+  'check_invariant_conformance',
+  'check_review_verdict',
+];
+
+/** The plan checks that prepare runs on the typed plan. Their markdown-parsing handlers are deleted. */
+const PREPARE_PLAN_CHECKS: readonly string[] = [
+  'check_task_decomposition',
+  'check_plan_coverage',
+  'spec_coverage_check',
+  'check_provenance_chain',
+  'generate_traceability',
+  'check_exploration_depth',
+];
+
+/** The checks and review helpers that retire with their handlers. The skills hold their judgement as text. */
+const SKILL_TEXT_CHECKS: readonly string[] = [
+  'check_context_economy',
+  'check_operational_resilience',
+  'check_workflow_determinism',
+  'check_convergence',
+  'check_design_completeness',
+  'check_post_merge',
+  'check_event_emissions',
+  'check_coverage_thresholds',
+  'check_polish_scope',
+  'review_diff',
+  'verify_worktree',
+  'validate_pr_body',
+  'debug_review_gate',
+  'classify_review_items',
+  'verify_worktree_baseline',
+  'verify_delegation_saga',
+  'post_delegation_check',
+  'pre_synthesis_check',
+  'needs_schema_sync',
+  'verify_doc_links',
+  'verify_review_triage',
+];
 
 /** The one closed code of a retired write that the harness now owns. Provider writes, worktree provisioning and local merges share it. */
 const PROVIDER_WRITE_RETIRED = 'PROVIDER_WRITE_RETIRED';
@@ -92,6 +172,9 @@ export const RETIRED_ACTIONS: readonly RetiredAction[] = Object.freeze([
     code: PROVIDER_WRITE_RETIRED,
     message: WORKTREE_PROVISIONING_MESSAGE,
   })),
+  ...retiredTo('settle internal step', SETTLE_INTERNAL_STEPS),
+  ...retiredTo('prepare plan check', PREPARE_PLAN_CHECKS),
+  ...retiredTo('skill text', SKILL_TEXT_CHECKS),
 ]);
 
 /** The row that a call of `tool` with `args` names, or undefined when `args` names no retired action. */

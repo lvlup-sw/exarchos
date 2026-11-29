@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseTaskStamps, stampForTask } from '../../../../src/verbs/tasks/parse-task-stamps.js';
+import { extractDependencies, extractFiles, parseTaskStamps, stampForTask } from '../../../../src/verbs/tasks/parse-task-stamps.js';
 
 describe('parseTaskStamps', () => {
   it('ParseTaskStamps_HighBoundarySingleLine_LiftsBothStamps', () => {
@@ -117,5 +117,221 @@ describe('stampForTask', () => {
 
   it('StampForTask_UnknownId_ReturnsUndefined', () => {
     expect(stampForTask(stamps, '999')).toBeUndefined();
+  });
+});
+
+/**
+ * `extractDependencies` reads only the `**Dependencies:**` line. One regex matches ids with or without the hyphen, and there is no digit fallback.
+ * It returns ids as written, and a reader compares the canonical forms.
+ */
+describe('extractDependencies', () => {
+  it('extractDependencies_ThyphenIdFormat_ReturnsTIds', () => {
+    const block = `### Task T-XX: example
+
+**Description:** sample task body that should be ignored by the dependency
+parser entirely. Numbers like 24 in prose must not leak.
+
+**Dependencies:** T-001, T-002
+**Parallelizable:** No`;
+
+    expect(extractDependencies(block)).toEqual(['T-001', 'T-002']);
+  });
+
+  /** The ids come back as written, with no hyphen added. */
+  it('extractDependencies_NoHyphenIdFormat_ReturnsTIds', () => {
+    const block = `### Task TXX: example
+
+**Description:** sample task body.
+
+**Dependencies:** T001, T002
+**Parallelizable:** No`;
+
+    expect(extractDependencies(block)).toEqual(['T001', 'T002']);
+  });
+
+  /** A dependency line with `GetCslSloRollup24h` in its prose must not give `24` as a dependency. */
+  it('extractDependencies_NarrativeContainsRollup24h_DoesNotExtract24', () => {
+    const block = `### Task 033: SLO sample-size dashboard panel
+
+**Description:** add a Grafana panel.
+
+**Dependencies:** T002 (\`GetCslSloRollup24h\` exposes sample size per SLO)
+**Parallelizable:** No`;
+
+    const deps = extractDependencies(block);
+    expect(deps).toEqual(['T002']);
+    expect(deps).not.toContain('24');
+  });
+
+  it('extractDependencies_NoTIdsAtAll_ReturnsEmptyArray', () => {
+    const block = `### Task T-01: example
+
+**Description:** sample.
+
+**Dependencies:** none
+**Parallelizable:** No`;
+
+    expect(extractDependencies(block)).toEqual([]);
+  });
+
+  /** With an empty dependency line, the parser does not scan the other lines of the block for digits. */
+  it('extractDependencies_DigitsInOtherLines_NotExtracted', () => {
+    const block = `### Task T-01: build the 2024 rollup pipeline
+
+**Description:** Process 1000 records per second from the 24-hour buffer.
+
+**Files:**
+- \`src/v1/api-2024.ts\`
+
+**Dependencies:**
+**Parallelizable:** No`;
+
+    expect(extractDependencies(block)).toEqual([]);
+  });
+});
+
+/**
+ * `extractFiles` accepts a backtick-quoted token as a file only when its extension is on `FILE_EXTENSION_ALLOWLIST`.
+ * A record field in prose, such as `imageProvenance.isFirstParty`, is not a file.
+ */
+describe('extractFiles', () => {
+  it('extractFiles_DottedIdentifierLikeFieldName_NotMatched', () => {
+    const block = `### Task T-01: example
+
+**Goal:** When the upstream signal flips, propagate \`imageProvenance.isFirstParty\`
+through the projection so downstream consumers see the change without polling.
+
+**Files:**
+- \`src/projection/provenance.ts\`
+
+**Dependencies:** None
+**Parallelizable:** Yes`;
+
+    const files = extractFiles(block);
+    expect(files).not.toContain('imageProvenance.isFirstParty');
+  });
+
+  /** The `**Files:**` section ends at the next heading of either depth. A path in a later four-hash sub-section must not join the file list. */
+  it('extractFiles_FourHashSubHeaderTerminatesScan_NoLeak', () => {
+    const block = `#### Task 05: example
+
+**Files:**
+- \`src/real.ts\`
+
+#### Acceptance criteria
+- The change must not scrape \`src/leaked.ts\` from this sub-section.`;
+
+    const files = extractFiles(block);
+    expect(files).toContain('src/real.ts');
+    expect(files).not.toContain('src/leaked.ts');
+  });
+
+  it('extractFiles_KnownExtension_Matched', () => {
+    const block = `### Task T-01: example
+
+**Goal:** Author the module, the config, and the readme entry.
+
+**Files:**
+- \`src/foo.ts\`
+- \`config.json\`
+- \`README.md\`
+
+**Dependencies:** None
+**Parallelizable:** No`;
+
+    const files = extractFiles(block);
+    expect(files).toContain('src/foo.ts');
+    expect(files).toContain('config.json');
+    expect(files).toContain('README.md');
+  });
+
+  /** The allowlist is closed. A token with another suffix does not match, even when it looks like a path. */
+  it('extractFiles_UnknownExtension_NotMatched', () => {
+    const block = `### Task T-01: example
+
+**Goal:** Reference an unknown-suffix token.
+
+The token \`some.unknownext\` appears in prose but is not a real file path
+the validator should treat as a target.
+
+**Dependencies:** None
+**Parallelizable:** No`;
+
+    const files = extractFiles(block);
+    expect(files).not.toContain('some.unknownext');
+  });
+
+  /** Paths on the same line as the `**Files:**` header count. */
+  it('extractFiles_InlineFilesHeader_CapturesPathOnSameLine', () => {
+    const block = `### Task T-01: example
+
+**Goal:** Inline files header.
+
+**Files:** \`src/inline-only.ts\`
+
+**Dependencies:** None
+**Parallelizable:** No`;
+
+    const files = extractFiles(block);
+    expect(files).toContain('src/inline-only.ts');
+  });
+
+  it('extractFiles_InlineFilesHeader_MultiplePaths_AllCaptured', () => {
+    const block = `### Task T-02: example
+
+**Goal:** Multiple inline paths.
+
+**Files:** \`src/a.ts\`, \`src/b.ts\`, \`config.json\`
+
+**Dependencies:** None
+**Parallelizable:** No`;
+
+    const files = extractFiles(block);
+    expect(files).toContain('src/a.ts');
+    expect(files).toContain('src/b.ts');
+    expect(files).toContain('config.json');
+  });
+
+  /**
+   * An explicit `**Files:**` section is authoritative, even with no path.
+   * The parser must not pick up other backtick paths in the body, or the report shows false parallel conflicts.
+   */
+  it('ExtractFiles_ExplicitFilesNone_ReturnsEmptyAndSkipsFallback', () => {
+    const block = `### Task T-99: pure prose / docs task
+
+**Goal:** Update the narrative description in the README so it reflects
+the renamed module \`unrelated.ts\` mentioned in the prior commit. Also
+clarify the snippet about \`example.json\` from earlier docs.
+
+**Files:** none
+
+**Tests:**
+- [RED] \`Doc_Update_NoFiles\`
+
+**Dependencies:** None
+**Parallelizable:** Yes`;
+
+    const files = extractFiles(block);
+    expect(files).not.toContain('unrelated.ts');
+    expect(files).not.toContain('example.json');
+    expect(files).toEqual([]);
+  });
+
+  /** With no `**Files:**` header, the parser scans the whole block for allowlisted paths. */
+  it('ExtractFiles_NoFilesSection_FallsBackToWholeBlockInference', () => {
+    const block = `### Task T-50: legacy shape, no Files header
+
+**Goal:** Edit \`src/legacy.ts\` and \`src/legacy.test.ts\` to reflect
+the new contract.
+
+**Tests:**
+- [RED] \`Legacy_Contract_Honored\`
+
+**Dependencies:** None
+**Parallelizable:** No`;
+
+    const files = extractFiles(block);
+    expect(files).toContain('src/legacy.ts');
+    expect(files).toContain('src/legacy.test.ts');
   });
 });

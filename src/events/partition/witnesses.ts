@@ -50,35 +50,32 @@ export const GOVERNANCE_WITNESSES: Readonly<Record<string, AuthorityWitness>> = 
   },
   'team.teammate.dispatched': {
     arm: 'raw-reader',
-    evidence: ['src/lifecycle/subagent-stop.ts', 'src/verbs/team/verify-delegation-saga.ts'],
+    evidence: ['src/lifecycle/subagent-stop.ts'],
     because:
-      'Read raw by the stop hook for teammate attribution and by the delegation saga verifier, ' +
-      'which folds dispatch against completion to decide whether the saga is closed.',
+      'Read raw by the stop hook for teammate attribution. Without the event the hook cannot ' +
+      'match a stop to the teammate that was dispatched.',
   },
   'team.task.planned': {
-    arm: 'raw-reader',
-    evidence: ['src/verbs/team/verify-delegation-saga.ts'],
+    arm: 'gate-expectation',
+    evidence: ['src/verbs/gates/check-event-emissions.ts'],
     because:
-      'The delegation saga verifier folds planned against dispatched and assigned to decide ' +
-      'whether every planned task was actually handed to a teammate.',
+      'The emission gate expects this type in the delegate and review phases. It asks whether the stream ' +
+      'holds the type and reports a missing emission when it does not, so the type stays governance until ' +
+      'it leaves the expectation table.',
   },
   'team.task.completed': {
     arm: 'raw-reader',
-    evidence: ['src/events/schemas.ts', 'src/verbs/team/verify-delegation-saga.ts'],
+    evidence: ['src/events/schemas.ts'],
     because:
-      'Two live readers, neither of them a comparison. The saga verifier filters the raw stream ' +
-      'by the team family and its catch-all arm turns any member appearing after the team was ' +
-      'disbanded into a violation, so its pass/fail is a function of this type; and the agent- ' +
-      'event validator asks a literal table whether the type is one that must carry an agent id, ' +
-      'refusing the append when it does not.',
+      'The agent-event validator asks a literal table whether the type is one that must carry an ' +
+      'agent id, and refuses the append when it does not.',
   },
   'team.task.failed': {
     arm: 'raw-reader',
-    evidence: ['src/events/schemas.ts', 'src/verbs/team/verify-delegation-saga.ts'],
+    evidence: ['src/events/schemas.ts'],
     because:
-      'The same two readers as its sibling: the saga verifier decides on it through the family ' +
-      'filter and the post-disband rule, and the agent-event validator requires an agent id on ' +
-      'it before the append is accepted.',
+      'The same reader as its sibling: the agent-event validator requires an agent id on it ' +
+      'before the append is accepted.',
   },
   'worktree.created': {
     arm: 'raw-reader',

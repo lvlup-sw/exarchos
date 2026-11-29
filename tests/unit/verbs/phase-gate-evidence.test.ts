@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,9 +31,7 @@ import {
 } from '../../../src/dispatch/dispatch-context.js';
 import type { EventStore } from '../../../src/events/store.js';
 import type { ToolResult } from '../../../src/format.js';
-import { handlePlanCoverage } from '../../../src/verbs/gates/plan-coverage.js';
 import { handlePrepareSynthesis } from '../../../src/verbs/team/prepare-synthesis.js';
-import { handleProvenanceChain } from '../../../src/verbs/gates/provenance-chain.js';
 import { handleReviewVerdict } from '../../../src/verbs/review/review-verdict.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
@@ -116,66 +114,13 @@ function evidenceReference(result: ToolResult): Record<string, unknown> {
 
 describe('migrated phase gate durable evidence', () => {
   let root: string;
-  let designPath: string;
-  let planPath: string;
 
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'phase-gate-evidence-'));
-    designPath = join(root, 'spec.md');
-    planPath = join(root, 'plan.md');
-    await writeFile(
-      designPath,
-      [
-        '## Design Requirements',
-        '### DR-1: User Authentication',
-        'The system authenticates users.',
-      ].join('\n'),
-    );
-    await writeFile(
-      planPath,
-      [
-        '### Task 001: User Authentication',
-        '**Implements:** DR-1',
-      ].join('\n'),
-    );
   });
 
   afterEach(async () => {
     await rmrfAsync(root);
-  });
-
-  it('PlanCoverage_CompatibleCarrier_AddsPlanSpecEvidence', async () => {
-    const result = await runWithDispatchContext(dispatchContext(), () =>
-      handlePlanCoverage(
-        { featureId: 'feature-009', designPath, planPath },
-        root,
-        fakeStore('plan'),
-      ),
-    );
-
-    expect(result).toMatchObject({
-      success: true,
-      data: { passed: true, coverage: { gaps: 0 } },
-    });
-    expect(evidenceReference(result).subject).toMatchObject({ kind: 'artifact' });
-  });
-
-  /**
-   * A workflow from before v2.12 projects no `phaseAttemptId`. The phase-gate
-   * adapter must backfill a real evidence scope, not return
-   * `EVIDENCE_SCOPE_UNAVAILABLE`.
-   */
-  it('PlanCoverage_WorkflowPredatingThePhaseAttemptStamp_StillRunsTheGate', async () => {
-    const result = await runWithDispatchContext(dispatchContext(), () =>
-      handlePlanCoverage(
-        { featureId: 'feature-009', designPath, planPath },
-        root,
-        fakeStore('plan', { legacyNoPhaseAttempt: true }),
-      ),
-    );
-
-    expect(result).toMatchObject({ success: true, data: { passed: true } });
-    expect(evidenceReference(result).subject).toMatchObject({ kind: 'artifact' });
   });
 
   /**
@@ -196,22 +141,6 @@ describe('migrated phase gate durable evidence', () => {
     expect(
       (result as { error?: { code?: string } }).error?.code,
     ).not.toBe('EVIDENCE_SCOPE_UNAVAILABLE');
-  });
-
-  it('ProvenanceChain_CompatibleCarrier_AddsPlanSpecEvidence', async () => {
-    const result = await runWithDispatchContext(dispatchContext(), () =>
-      handleProvenanceChain(
-        { featureId: 'feature-009', designPath, planPath },
-        root,
-        fakeStore('plan'),
-      ),
-    );
-
-    expect(result).toMatchObject({
-      success: true,
-      data: { passed: true, coverage: { gaps: 0, orphanRefs: 0 } },
-    });
-    expect(evidenceReference(result).subject).toMatchObject({ kind: 'artifact' });
   });
 
   it('ReviewVerdict_CompatibleCarrier_AddsPhaseAttemptEvidence', async () => {
@@ -254,16 +183,6 @@ describe('migrated phase gate durable evidence', () => {
 
   it('PhaseGate_EvidenceAppendFailure_BlocksSuccess', async () => {
     const invocations = [
-      () => handlePlanCoverage(
-        { featureId: 'feature-009', designPath, planPath },
-        root,
-        fakeStore('plan', { failEvidence: true }),
-      ),
-      () => handleProvenanceChain(
-        { featureId: 'feature-009', designPath, planPath },
-        root,
-        fakeStore('plan', { failEvidence: true }),
-      ),
       () => handleReviewVerdict(
         { featureId: 'feature-009', high: 0, medium: 0, low: 0 },
         root,

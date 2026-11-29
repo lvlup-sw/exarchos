@@ -8,7 +8,7 @@ import {
 import type { ResolvedGate, ResolveGateSetCtx } from '../../../src/workflow/phase-kind.js';
 import { resolveVerificationPolicy } from '../../../src/workflow/verification-policy-resolver.js';
 import type { RiskTier } from '../../../src/workflow/verification-policy.js';
-import { TOOL_REGISTRY } from '../../../src/registry.js';
+import { RETIRED_ACTIONS, TOOL_REGISTRY, retiredActionOf } from '../../../src/registry.js';
 import { getRequiredReviews } from '../../../src/workflow/review-contract.js';
 import type { PhaseKind } from '../../../src/workflow/phase-kind.js';
 import {
@@ -19,9 +19,13 @@ import {
   createDiscoveryHSM,
 } from '../../../src/workflow/hsm-definitions.js';
 
-const PLAN_PHASE_NAMES = ['plan', 'plan-review', 'overhaul-plan'] as const;
-const setEqualsNames = (set: ReadonlySet<string>, names: readonly string[]): boolean =>
-  set.size === names.length && names.every((n) => set.has(n));
+/** The plan checks that prepare runs at the standard depth: each prepare plan check row except the deep exploration check. */
+function standardPreparePlanChecks(): ReadonlySet<string> {
+  return new Set(
+    RETIRED_ACTIONS.filter((entry) => entry.successor === 'prepare plan check' && entry.action !== 'check_exploration_depth')
+      .map((entry) => entry.action),
+  );
+}
 
 describe('KIND_OBLIGATIONS', () => {
   it('KindObligations_EveryKind_HasARow', () => {
@@ -131,15 +135,10 @@ describe('plan-structure resolver (DR-9)', () => {
     ]);
   });
 
-  /** The resolver gate set must equal the registry actions bound to the plan phases, so the gate list has one source. */
-  it('ResolveGateSet_PlanKind_MatchesRegistryPlanPhasesBinding', () => {
-    const registryPlanGates = new Set(
-      TOOL_REGISTRY.flatMap((t) => t.actions)
-        .filter((a) => setEqualsNames(a.phases, PLAN_PHASE_NAMES))
-        .map((a) => a.name),
-    );
+  /** The resolver gate set must equal the plan checks that prepare runs at the standard depth, so the gate list has one source. */
+  it('ResolveGateSet_PlanKind_MatchesThePreparePlanChecks', () => {
     const resolverPlanGates = new Set(resolveGateSet('PLAN', ctx).map((g) => g.gate));
-    expect(resolverPlanGates).toEqual(registryPlanGates);
+    expect(resolverPlanGates).toEqual(standardPreparePlanChecks());
   });
 
   /** `designDepth` is optional. A context without it resolves to the same five gates as an explicit `standard`. */
@@ -164,13 +163,9 @@ describe('plan-structure resolver (DR-9)', () => {
     expect(resolveGateSet('PLAN', explicitStandard).map((g) => g.gate)).toEqual(standardGates);
   });
 
-  /** With an explicit `designDepth: 'standard'`, the resolver reads the context and must still match the registry binding. */
-  it('PlanStructureResolver_StandardDepth_MatchesRegistryPlanPhasesBinding', () => {
-    const registryPlanGates = new Set(
-      TOOL_REGISTRY.flatMap((t) => t.actions)
-        .filter((a) => setEqualsNames(a.phases, PLAN_PHASE_NAMES))
-        .map((a) => a.name),
-    );
+  /** With an explicit `designDepth: 'standard'`, the resolver reads the context and must still match the plan checks of prepare. */
+  it('PlanStructureResolver_StandardDepth_MatchesThePreparePlanChecks', () => {
+    const registryPlanGates = standardPreparePlanChecks();
     const resolved = resolveGateSet('PLAN', {
       riskTier: 'low',
       boundaryTouching: false,
@@ -182,7 +177,7 @@ describe('plan-structure resolver (DR-9)', () => {
 
   /**
    * The REVIEW and PLAN gate sets do not hold `check_design_completeness`. `check_plan_coverage` reports its acceptance-criteria finding.
-   * It stays only as a deprecated registry action that is not bound to the plan phases.
+   * The action is retired, and its row names the skill text as the successor.
    */
   it('GateChains_DesignCompletenessExcised_AbsentFromSpecReviewChain', () => {
     const isDesignCompleteness = (gate: string): boolean =>
@@ -202,12 +197,8 @@ describe('plan-structure resolver (DR-9)', () => {
     }).map((g) => g.gate);
     expect(planChain.some(isDesignCompleteness)).toBe(false);
 
-    const entry = TOOL_REGISTRY.flatMap((t) => t.actions).find(
-      (a) => a.name === 'check_design_completeness',
-    );
-    expect(entry).toBeDefined();
-    expect(setEqualsNames(entry!.phases, PLAN_PHASE_NAMES)).toBe(false);
-    expect(entry!.deprecated).toBe(true);
+    expect(TOOL_REGISTRY.flatMap((t) => t.actions).some((a) => a.name === 'check_design_completeness')).toBe(false);
+    expect(retiredActionOf('exarchos_orchestrate', { action: 'check_design_completeness' })?.successor).toBe('skill text');
   });
 
   /** The `deep` rung adds `check_exploration_depth` after the five gates of `standard`. */

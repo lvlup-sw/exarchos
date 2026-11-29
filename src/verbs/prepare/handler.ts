@@ -41,7 +41,7 @@ import { validateEventRowData } from '../../events/event-validation.js';
 import { DesignRevisedData, WorkflowStartedData, type DesignRevised, type WorkflowEvent } from '../../events/schemas.js';
 import { foldGuardInput, foldWorkflowState, rowStatusByTask } from '../../projections/guard-input/fold.js';
 import type { ToolResult } from '../../format.js';
-import { findActionInRegistry } from '../../registry.js';
+import { findStepOrAction } from '../../registry.js';
 import { ALL_RUNBOOKS } from '../../runbooks/definitions.js';
 import { ContentAddressedStoreError } from '../../storage/artifacts/content-addressed-store.js';
 import { capabilityNeedSatisfied } from '../../workflow/capabilities/resolver.js';
@@ -105,14 +105,14 @@ const SETTLEMENT_SEGMENT_INTENT = 'task-completion';
 
 /**
  * The capabilities a runtime must hold to run a batch through the plane.
- * They are the needs that `settle` declares, plus the needs of each registry
- * step in the settlement segment. The registry is the source, so the profile
- * cannot drift. A runtime without them is refused before it fans out.
+ * They are the needs that `settle` declares, plus the needs of each internal
+ * step in the settlement segment. The registry and the internal step table are
+ * the source, so the profile cannot drift. A runtime without them is refused before it fans out.
  */
 export function planeExecutionCapabilities(): readonly string[] {
   const needs = new Set<string>();
   const collect = (tool: string, action: string): void => {
-    const declared = findActionInRegistry(tool, action)?.actionContract?.needs;
+    const declared = findStepOrAction(tool, action)?.actionContract?.needs;
     if (declared?.kind !== 'declared') return;
     for (const capability of declared.values) needs.add(capability);
   };
@@ -696,7 +696,7 @@ function gateSeverityOf(
   config: ResolvedProjectConfig,
   workflowType: string,
 ): 'blocking' | 'warning' | 'disabled' {
-  const dimension = findActionInRegistry('exarchos_orchestrate', gate)?.gate?.dimension ?? '';
+  const dimension = findStepOrAction('exarchos_orchestrate', gate)?.gate?.dimension ?? '';
   return resolveGateSeverity(gate, dimension, config, workflowType);
 }
 

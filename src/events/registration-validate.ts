@@ -20,7 +20,7 @@ import {
   type EffectProvider,
 } from '../contract/reachability/providers.js';
 import { EFFECT_OWNERSHIP, type EffectOwnershipRule } from '../architecture/effect-ledger.js';
-import { TOOL_REGISTRY, contractEmissionsOf, type CompositeTool } from '../registry.js';
+import { TOOL_REGISTRY, contractEmissionsOf, withInternalSteps, type CompositeTool } from '../registry.js';
 
 /** Same union as `registry/gate-metadata.ts` — local to avoid a forbidden events→registry import. */
 type AutoEmissionRole = 'primary' | 'recovery';
@@ -60,7 +60,7 @@ export const MULTI_PRIMARY_OWNER_CODE = 'MULTI_PRIMARY_OWNER';
  * declared emission edge. It is a floor with the same ratchet rule as
  * {@link EMISSION_DENOMINATOR_FLOOR}. Each new event type with a declared edge adds one.
  */
-export const PRIMARY_OWNER_POPULATION_FLOOR = 45;
+export const PRIMARY_OWNER_POPULATION_FLOOR = 44;
 
 /**
  * The measured size of the set that the provider comparison ranges over: declared emission edges
@@ -69,7 +69,7 @@ export const PRIMARY_OWNER_POPULATION_FLOOR = 45;
  * while every non-empty check still passes. A lower floor must be a deliberate, reviewed edit.
  * It is a constant, not a parameter, so no caller can relax it to zero.
  */
-export const EMISSION_DENOMINATOR_FLOOR = 35;
+export const EMISSION_DENOMINATOR_FLOOR = 22;
 
 /**
  * How the weld reference of one tier is resolved. For `boot`, `authority` names the live registry
@@ -486,13 +486,13 @@ export interface EmissionEdge {
 }
 
 /**
- * Flattens the tool registry into emission edges, sorted by event, tool and action. Only
+ * Flattens the tool registry and the internal step table into emission edges, sorted by event, tool and action. Only
  * `contractEmissionsOf` counts as declared. A sibling `autoEmits` field is not read, even when it
  * disagrees. The registry is read as a value, because a copy of which tool owns which action makes
  * the comparison agree with itself.
  */
 export function declaredEmissionEdges(
-  registry: readonly CompositeTool[] = TOOL_REGISTRY,
+  registry: readonly CompositeTool[] = withInternalSteps(TOOL_REGISTRY),
 ): readonly EmissionEdge[] {
   const edges: EmissionEdge[] = [];
   for (const tool of registry) {

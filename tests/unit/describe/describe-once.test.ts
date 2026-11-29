@@ -62,7 +62,7 @@ describe('describe returns each output schema once', () => {
    */
   it('DescribeAction_ReturnsTheOutputSchemaOnce', async () => {
     const described = actionsWithAnOutputSchema();
-    expect(described.length).toBeGreaterThan(100);
+    expect(described.length).toBeGreaterThan(70);
     expect(described.map((entry) => entry.key)).toContain('exarchos_orchestrate.settle');
 
     for (const { key, action, actions } of described) {
@@ -95,7 +95,7 @@ describe('describe returns each output schema once', () => {
    */
   it('DescribeAction_OutputSchemaJson_EqualsTheSchemaOfTheAction', async () => {
     const described = actionsWithAnOutputSchema();
-    expect(described.length).toBeGreaterThan(100);
+    expect(described.length).toBeGreaterThan(70);
 
     for (const { key, action, actions } of described) {
       if (action.outputSchema === undefined) throw new Error(`${key} has no output schema`);

@@ -6,12 +6,12 @@ import {
   type ActionPostcondition,
 } from '../../../src/registry/action-contract.js';
 import { coordinationActions } from '../../../src/registry/actions/orchestrate/coordination.js';
-import { gateActions } from '../../../src/registry/actions/orchestrate/gates.js';
 import { invariantActions } from '../../../src/registry/actions/orchestrate/invariants.js';
 import { verificationActions } from '../../../src/registry/actions/orchestrate/verification.js';
+import { INTERNAL_STEPS } from '../../../src/registry/internal-steps.js';
 import { CAPABILITY_KEYS, type Capability } from '../../../src/runtime/agents/capabilities.js';
 
-const FAMILY = [...coordinationActions, ...gateActions, ...verificationActions, ...invariantActions];
+const FAMILY = [...coordinationActions, ...INTERNAL_STEPS, ...verificationActions, ...invariantActions];
 
 type ContractedAction = (typeof FAMILY)[number] & {
   readonly actionContract: ActionContract;

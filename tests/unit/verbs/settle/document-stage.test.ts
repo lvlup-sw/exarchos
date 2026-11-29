@@ -3,7 +3,7 @@
  * only when the tree of its head holds each path. A claim for a stage that the capsule does not name refuses the batch.
  * The observer reads real Git: a head off the integration ref and a path unchanged from the task base are each named.
  *
- * @oracle-sources: ../../../../src/verbs/settle/claim-codec.ts, the document stage written in this file, real Git trees of a scoped repository
+ * @oracle-sources: ../../../../src/verbs/settle/document-stage.ts, the document stage written in this file, real Git trees of a scoped repository
  */
 import { realpathSync } from 'node:fs';
 import { join } from 'node:path';

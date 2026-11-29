@@ -1,6 +1,5 @@
 /**
- * Two keyword sets for two routers that recommend the scaffolder agent. Keep
- * the sets disjoint, so that one router does not take the tokens of the other.
+ * The keyword set of the router that recommends the scaffolder agent for a plan task.
  */
 
 /**
@@ -14,17 +13,4 @@ export const TASK_SCAFFOLDING_KEYWORDS: readonly string[] = [
   'type def',
   'interface',
   'scaffold',
-];
-
-/**
- * Matches review-comment descriptions in `src/review/classifier.ts`. An
- * all-LOW-severity group with a match goes to the scaffolder. The tokens can
- * be broad because they apply only to LOW-severity groups.
- */
-export const REVIEW_DOC_NIT_KEYWORDS: readonly string[] = [
-  '<remarks>',
-  'sealed',
-  'orderby',
-  'format',
-  'xml doc',
 ];

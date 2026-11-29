@@ -386,52 +386,17 @@ describe('identifier stability across decomposition', () => {
       exarchos_event: ['append', 'query', 'batch_append', 'describe'],
       exarchos_orchestrate: [
         'task_claim',
-        'task_complete',
         'task_fail',
         'review_triage',
         'prepare_delegation',
         'prepare_synthesis',
         'stack_place',
-        'check_static_analysis',
-        'check_integration_suite',
-        'check_security_scan',
-        'check_context_economy',
-        'check_operational_resilience',
-        'check_workflow_determinism',
-        'check_review_verdict',
-        'check_convergence',
-        'check_provenance_chain',
-        'check_design_completeness',
-        'check_plan_coverage',
-        'check_exploration_depth',
-        'check_contract_drift',
-        'check_mock_boundary',
-        'check_post_merge',
-        'check_task_decomposition',
-        'check_event_emissions',
         'extract_task',
-        'review_diff',
-        'verify_worktree',
         'select_debug_track',
         'investigation_timer',
-        'check_coverage_thresholds',
         'assess_refactor_scope',
-        'validate_pr_body',
-        'debug_review_gate',
         'extract_fix_tasks',
-        'classify_review_items',
-        'generate_traceability',
-        'spec_coverage_check',
-        'verify_worktree_baseline',
-        'verify_delegation_saga',
-        'post_delegation_check',
         'reconcile_state',
-        'pre_synthesis_check',
-        'check_polish_scope',
-        'needs_schema_sync',
-        'verify_doc_links',
-        'verify_review_triage',
-        'check_invariant_conformance',
         'prepare_review',
         'discover_bridge',
         'prune_stale_workflows',
@@ -551,7 +516,7 @@ describe('identifier stability across decomposition', () => {
   /**
    * The snapshot pins type, lifecycle and tier, and not emit sites.
    * `RegistryDrift_AutoEmitsMatchEventEmissionRegistry` and the
-   * `check_event_emissions` action cover emission. This test requires that those
+   * `check-event-emissions` module cover emission. This test requires that those
    * artifacts exist, so nobody takes the snapshot for a census of append sites.
    */
   it('EventAnnotationSnapshot_IsBoundToTheEmissionOracle', () => {
@@ -563,11 +528,11 @@ describe('identifier stability across decomposition', () => {
     const emissionsGate = path.join(REPO_ROOT, 'tests/unit/verbs/gates/check-event-emissions.test.ts');
     expect(existsSync(emissionsGate), 'check-event-emissions tests are absent').toBe(true);
 
-    const verification = readFileSync(
-      path.join(REPO_ROOT, 'src/registry/actions/orchestrate/verification.ts'),
+    const emissions = readFileSync(
+      path.join(REPO_ROOT, 'src/verbs/gates/check-event-emissions.ts'),
       'utf8',
     );
-    expect(verification).toMatch(/name:\s*'check_event_emissions'/);
+    expect(emissions).toMatch(/export async function handleCheckEventEmissions\b/);
 
     for (const ev of snapshot.eventTypes) {
       expect(ev.type.length, 'snapshot event is missing type').toBeGreaterThan(0);

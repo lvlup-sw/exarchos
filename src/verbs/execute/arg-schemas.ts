@@ -38,44 +38,9 @@ export const TaskCompletionArgs = z
   })
   .strict();
 
-/**
- * Arguments for `quality-evaluation`, the review-phase runbook.
- * `high`, `medium` and `low` are required, because the verdict leaf schema requires them.
- * `diffContent` is required, because the security-scan handler refuses at runtime without it.
- *
- * Precondition: the invariant gate `requires` a resolved review gate, and no leaf in this
- * segment produces it. Thus the stream must already carry passing review gate evidence for
- * the active phase attempt.
- */
-export const QualityEvaluationArgs = z
-  .object({
-    high: z.number().int().nonnegative(),
-    medium: z.number().int().nonnegative(),
-    low: z.number().int().nonnegative(),
-    diffContent: z.string().min(1),
-    diff: z.string().min(1).optional(),
-    repoRoot: z.string().min(1).optional(),
-    worktreePath: z.string().min(1).optional(),
-    blockedReason: z.string().min(1).optional(),
-  })
-  .strict();
-
-/**
- * Arguments for `plan-closeout`: the two blocking plan gates, then the traceability matrix.
- * The leaves name the spec path with four different parameters. One `specPath` binds to all
- * four, so the leaves cannot get different paths.
- */
-export const PlanClosureArgs = z
-  .object({
-    specPath: z.string().min(1),
-  })
-  .strict();
-
 /** Intent id → the schema its `args` must satisfy. */
 export type IntentArgSchemas = Readonly<Record<string, z.ZodObject<z.ZodRawShape>>>;
 
 export const INTENT_ARG_SCHEMAS: IntentArgSchemas = {
   'task-completion': TaskCompletionArgs,
-  'quality-evaluation': QualityEvaluationArgs,
-  'plan-closeout': PlanClosureArgs,
 };

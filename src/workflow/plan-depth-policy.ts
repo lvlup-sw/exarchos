@@ -18,7 +18,7 @@ export type DesignDepth = 'thin' | 'standard' | 'deep';
 /**
  * Every plan-structure gate name that a depth sequence can hold.
  * Consumers type their gate code against `PlanDepthGateName`, so a typo fails at compile time.
- * The first five names are the registry `PLAN_PHASES` set. `check_exploration_depth` runs only at `deep`.
+ * Prepare runs each name as a typed plan check of the design record. `check_exploration_depth` runs only at `deep`.
  */
 export const PLAN_DEPTH_GATE_NAMES = [
   'check_task_decomposition',

@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { TOOL_REGISTRY } from '../../../../src/registry.js';
+import { TOOL_REGISTRY, withInternalSteps } from '../../../../src/registry.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
 import {
   GATE_SEVERITY_REGISTER,
@@ -20,12 +20,12 @@ import {
   type GateSeverityRegisterRow,
 } from '../../../../src/verbs/gates/gate-severity.js';
 
-/** The registry holds 25 gate actions after the retirement of the mutation gate, the kill probe and the pr-stack gate. A smaller count means a broken read of the registry. */
-const GATE_ACTION_FLOOR = 25;
+/** The registry and the internal step table hold 10 gate actions after the check rows retire. A smaller count means a broken read of the registry. */
+const GATE_ACTION_FLOOR = 10;
 
-/** The names of each action with `gate` metadata, over every tool of the registry. */
+/** The names of each action and internal step with `gate` metadata, over every tool of the registry. */
 function gateActionNames(): string[] {
-  return TOOL_REGISTRY.flatMap((tool) => tool.actions)
+  return withInternalSteps(TOOL_REGISTRY).flatMap((tool) => tool.actions)
     .filter((action) => action.gate !== undefined)
     .map((action) => action.name);
 }

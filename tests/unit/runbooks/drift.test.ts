@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest';
 import { zodToJsonSchema } from '../../../src/utils/json-schema.js';
 import { ALL_RUNBOOKS, TASK_COMPLETION } from '../../../src/runbooks/definitions.js';
-import { contractEmissionsOf, findActionInRegistry, getFullRegistry } from '../../../src/registry.js';
+import { contractEmissionsOf, findStepOrAction, getFullRegistry } from '../../../src/registry.js';
 import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
 import type { RunbookDefinition } from '../../../src/runbooks/types.js';
 
@@ -39,7 +39,7 @@ function stepDerivedAutoEmits(
   const events = new Set<string>();
   for (const step of runbook.steps) {
     if (step.tool.startsWith('native:') || step.tool === 'none') continue;
-    const action = findActionInRegistry(step.tool, step.action);
+    const action = findStepOrAction(step.tool, step.action);
     if (action === undefined) {
       throw new Error(
         `Runbook '${runbook.id}' step references ${step.tool}.${step.action}, which does not ` +
@@ -64,7 +64,7 @@ describe('Runbook drift detection', () => {
         if (step.tool.startsWith('native:')) continue;
         if (step.tool === 'none') continue;
 
-        const action = findActionInRegistry(step.tool, step.action);
+        const action = findStepOrAction(step.tool, step.action);
         expect(
           action,
           `Runbook '${runbook.id}' step references ${step.tool}.${step.action} which is not in the registry`,
@@ -84,7 +84,7 @@ describe('Runbook drift detection', () => {
         if (step.tool.startsWith('native:')) continue;
         if (step.tool === 'none') continue;
 
-        const action = findActionInRegistry(step.tool, step.action);
+        const action = findStepOrAction(step.tool, step.action);
         if (!action) continue;
 
         const jsonSchema = zodToJsonSchema(action.schema) as {
@@ -234,7 +234,7 @@ describe('Runbook autoEmits ⇄ step-derived emissions (bijection)', () => {
    * If a runbook does not declare an emission, the agent appends a second record.
    *
    * The `agent-teams-saga` runbook proves that the condition filter does the work. The registry
-   * declares `workflow.fix-cycle` as conditional for its transition step, and the runbook does not
+   * declares `deviation.proposed` as conditional for its settle step, and the runbook does not
    * declare that event. The `'every'` subject reports the event, and `'unconditional'` does not.
    */
   it('RunbookAutoEmits_StepEmitsButNotDeclared_FailsBijection', () => {
@@ -254,7 +254,7 @@ describe('Runbook autoEmits ⇄ step-derived emissions (bijection)', () => {
       const declared = new Set(conditionalUnderDeclarer.autoEmits);
       expect(
         stepDerivedAutoEmits(conditionalUnderDeclarer, 'every').filter((e) => !declared.has(e)),
-      ).toContain('workflow.fix-cycle');
+      ).toContain('deviation.proposed');
       expect(
         stepDerivedAutoEmits(conditionalUnderDeclarer, 'unconditional').filter(
           (e) => !declared.has(e),

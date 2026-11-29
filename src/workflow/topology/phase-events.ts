@@ -78,8 +78,8 @@ const TASK_ASSIGNED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
 };
 const TASK_COMPLETED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
   type: 'task.completed',
-  when: 'After task_complete orchestrate action succeeds — called directly, or as the terminal leaf of the task-completion segment settle runs per accepted task',
-  emittedBy: 'exarchos_orchestrate task_complete (directly, or as the terminal leaf settle composes)',
+  when: 'After the task_complete step succeeds, as the terminal leaf of the task-completion segment settle runs per accepted task',
+  emittedBy: 'exarchos settle (its task_complete step)',
   fields: ['taskId', 'evidence', 'verified', 'files', 'implements'],
 };
 const TASK_FAILED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
@@ -91,7 +91,7 @@ const TASK_FAILED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
 const REVIEW_GATE_EXECUTED: PhaseRuntimeEmissionRow = {
   type: 'gate.executed',
   when: 'After each review gate runs',
-  emittedBy: 'exarchos_orchestrate check_review_verdict and the review gates',
+  emittedBy: 'exarchos settle (the review gate steps of the critic segment)',
   fields: ['gateName', 'layer', 'passed'],
 };
 
@@ -147,8 +147,8 @@ export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>>
       /** The synthesize playbooks share this wording. */
       {
         type: 'gate.executed',
-        when: 'After pre-synthesis-check.sh',
-        emittedBy: 'the synthesis gates',
+        when: 'After each gate step that settle runs',
+        emittedBy: 'exarchos settle (its gate steps)',
         fields: ['gateName', 'layer', 'passed'],
       },
     ],

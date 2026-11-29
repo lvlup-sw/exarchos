@@ -2,7 +2,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ContentAddressedStore } from '../../../../src/storage/artifacts/content-addressed-store.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
@@ -37,6 +37,9 @@ import { seedActivePhaseAttempt, withTrustedCaller } from '../../../../tools/tes
 import { dispatch, type DispatchContext as HandlerContext } from '../../../../src/dispatch/core/dispatch.js';
 import { rmrf, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
+
+vi.mock('../../../../src/registry.js', async (importOriginal) =>
+  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 const FIXED_TIME = '2026-07-21T22:30:00.000Z';
 const POLICY_DIGEST: ContentDigestV1 = {

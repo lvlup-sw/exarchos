@@ -318,17 +318,19 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
 
   /**
    * No playbook gives `exarchos_workflow update` the purpose of a task status write.
-   * Each playbook whose tools hold `task_complete` says that `task_complete` records a completion, in its `update` purpose.
+   * No playbook lists the retired `task_complete`. Each delegate playbook lists `settle` and says that settle records a
+   * completion, in its `update` purpose.
    */
   it('TaskCompletionTextCensus_PlaybookUpdatePurposes_LeaveTheCompletionToTaskComplete', () => {
     expect(playbookUpdateProblems()).toEqual([]);
-    const completing = [...workflowPlaybooks.values()]
-      .flat()
-      .filter((playbook) => playbook.tools.some((tool) => tool.action === 'task_complete'));
+    const playbooks = [...workflowPlaybooks.values()].flat();
+    expect(playbooks.filter((playbook) => playbook.tools.some((tool) => tool.action === 'task_complete'))).toEqual([]);
+    const completing = playbooks.filter((playbook) => playbook.phase.endsWith('delegate'));
     expect(completing.length).toBeGreaterThanOrEqual(2);
     for (const playbook of completing) {
+      expect(playbook.tools.some((tool) => tool.action === 'settle'), playbook.phase).toBe(true);
       const update = playbook.tools.find((tool) => tool.tool === 'exarchos_workflow' && tool.action === 'update');
-      expect(update?.purpose ?? '', playbook.phase).toContain('task_complete');
+      expect(update?.purpose ?? '', playbook.phase).toContain('settle records it');
     }
   });
 

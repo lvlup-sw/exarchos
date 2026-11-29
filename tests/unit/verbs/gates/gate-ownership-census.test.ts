@@ -416,7 +416,7 @@ describe('real evidence emitter scan', () => {
 describe('real enforceable gate coverage', () => {
   it('resolves every enforceable orchestrate gate through the single registry', () => {
     const gates = collectEnforceableGates();
-    expect(gates.length).toBeGreaterThanOrEqual(9);
+    expect(gates.length).toBeGreaterThanOrEqual(8);
 
     for (const gate of gates) {
       const resolution = BUILTIN_GATE_PROVIDER_REGISTRY.resolve(gate.gateClass);

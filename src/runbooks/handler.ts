@@ -1,8 +1,35 @@
 import { zodToJsonSchema } from '../utils/json-schema.js';
 import type { ToolResult } from '../format.js';
-import { findActionInRegistry } from '../registry.js';
-import { ALL_RUNBOOKS } from './definitions.js';
-import type { ResolvedRunbookStep } from './types.js';
+import { findStepOrAction } from '../registry.js';
+import { ALL_RUNBOOKS, TASK_COMPLETION, TASK_FIX } from './definitions.js';
+import type { ResolvedRunbookStep, RunbookDefinition, RunbookStep } from './types.js';
+
+const settleTask: RunbookStep = {
+  tool: 'exarchos_orchestrate',
+  action: 'settle',
+  onFail: 'stop',
+  params: { capsuleVersion: '<capsuleVersion>', batchId: '<batchId>', claims: '<claims>', streamId: '<streamId>' },
+  note: 'Submit the completed task claim to settle. Use the prepared capsule and a new batch ID for a correction. Check the receipt for the task outcome.',
+};
+const settlementVars = ['capsuleVersion', 'batchId', 'claims'];
+const settlementEvents = ['execution.settled'];
+
+/** Render the two task runbooks as public calls while the compiler keeps its internal verification leaves. */
+const PUBLIC_RUNBOOKS: readonly RunbookDefinition[] = ALL_RUNBOOKS.map((runbook) => {
+  if (runbook === TASK_COMPLETION) {
+    return { ...runbook, steps: [settleTask], templateVars: [...settlementVars, 'streamId'], autoEmits: settlementEvents };
+  }
+  if (runbook === TASK_FIX) {
+    const dispatch = runbook.steps.filter((step) => step.tool === 'native:Task');
+    return {
+      ...runbook,
+      steps: [...dispatch, settleTask],
+      templateVars: [...runbook.templateVars, ...settlementVars],
+      autoEmits: settlementEvents,
+    };
+  }
+  return runbook;
+});
 
 interface RunbookArgs {
   readonly phase?: string;
@@ -17,7 +44,7 @@ interface RunbookArgs {
  */
 export async function handleRunbook(args: RunbookArgs): Promise<ToolResult> {
   if (!args.id) {
-    let runbooks = ALL_RUNBOOKS;
+    let runbooks = PUBLIC_RUNBOOKS;
     if (args.phase) {
       runbooks = runbooks.filter(r => r.phase === args.phase);
     }
@@ -33,14 +60,14 @@ export async function handleRunbook(args: RunbookArgs): Promise<ToolResult> {
     };
   }
 
-  const runbook = ALL_RUNBOOKS.find(r => r.id === args.id);
+  const runbook = PUBLIC_RUNBOOKS.find(r => r.id === args.id);
   if (!runbook) {
     return {
       success: false,
       error: {
         code: 'UNKNOWN_RUNBOOK',
         message: `Unknown runbook id: '${args.id}'`,
-        validTargets: ALL_RUNBOOKS.map(r => r.id),
+        validTargets: PUBLIC_RUNBOOKS.map(r => r.id),
       },
     };
   }
@@ -57,7 +84,7 @@ export async function handleRunbook(args: RunbookArgs): Promise<ToolResult> {
     let gate: { readonly blocking: boolean; readonly dimension?: string } | null = null;
 
     if (!isNative && !isDecision) {
-      const action = findActionInRegistry(step.tool, step.action);
+      const action = findStepOrAction(step.tool, step.action);
       if (action) {
         schema = zodToJsonSchema(action.schema);
         description = action.description;

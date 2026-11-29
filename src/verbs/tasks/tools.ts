@@ -17,7 +17,7 @@ import type { TaskDetailViewState } from '../../projections/views/task-detail-vi
 import { markTasksCompleteInStateDocument, type TaskStatusSyncOutcome } from '../../workflow/state-store.js';
 import type { WorkflowState } from '../../workflow/types.js';
 import { logger } from '../../logger.js';
-import { getFullRegistry } from '../../registry.js';
+import { getFullRegistry, withInternalSteps } from '../../registry.js';
 import { getDispatchContext } from '../../dispatch/dispatch-context.js';
 import {
   canonicalPath,
@@ -106,11 +106,11 @@ export function resolveStreamIdentity(args: StreamIdentityArgs): StreamIdentity 
 }
 
 /**
- * Whether `gateName` is a blocking gate, from the `action.gate` metadata of the registry, keyed by `gate.gateClass`.
+ * Whether `gateName` is a blocking gate, from the `action.gate` metadata of the registry and the internal step table, keyed by `gate.gateClass`.
  * The function fails closed: a gate class with no registration is blocking.
  */
 export function isBlockingGate(gateName: string): boolean {
-  for (const tool of getFullRegistry()) {
+  for (const tool of withInternalSteps(getFullRegistry())) {
     for (const action of tool.actions) {
       if (action.gate?.gateClass === gateName) return action.gate.blocking;
     }
@@ -609,10 +609,9 @@ function staticAnalysisRerun(taskId: string, otherChain: CauseRecord | undefined
     .filter((value) => TEMPLATE_VARIABLE.test(value) && value !== TASK_ID_VARIABLE);
   const fill = unfilled.length === 0 ? '' : ` (replace ${unfilled.join(' and ')} with the value for this task)`;
   return (
-    `run exarchos_orchestrate check_static_analysis with ${params.join(', ')}${chain.clause}${fill}, ` +
-    `then call task_complete again. ${chain.sentence}` +
-    'Under settle, correct the cause and settle the claim under a new batch id instead.'
-  );
+    'settle the claim again under a new batch id. ' +
+    `Settle then runs its step check_static_analysis with ${params.join(', ')}${chain.clause}${fill}. ${chain.sentence}`
+  ).trimEnd();
 }
 
 /** The record of a refusal cause when that record is outside the chain of the latest run, else undefined. */
@@ -1481,7 +1480,7 @@ export async function handleTaskComplete(
       code: 'CONCURRENCY_CONFLICT',
       message:
         `task_complete for task '${args.taskId}' lost the tail of stream '${streamId}' to concurrent appends ` +
-        `in ${MAX_COMPLETE_ATTEMPTS} attempts. Call task_complete again.`,
+        `in ${MAX_COMPLETE_ATTEMPTS} attempts. Settle the claim again under a new batch id.`,
     },
   };
 }

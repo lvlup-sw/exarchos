@@ -31,7 +31,7 @@ import {
   type ShippedActionFixture,
 } from './shipped-artifacts.js';
 import { EVENT_ANNOTATIONS } from '../../events/event-annotations.js';
-import { TOOL_REGISTRY, contractEmissionsOf, type BuiltinCompositeTool } from '../../registry.js';
+import { TOOL_REGISTRY, contractEmissionsOf, withInternalSteps, type CompositeTool } from '../../registry.js';
 import type { EventRegistration } from '../../events/event-registration.js';
 import type {
   ActionNode,
@@ -72,7 +72,7 @@ export interface CollectOptions {
   /** The event catalog that the `event` hop resolves against. */
   readonly annotations?: Readonly<Record<string, EventRegistration>>;
   /** The tool registry supplying each action's nested contract emissions. */
-  readonly registry?: readonly BuiltinCompositeTool[];
+  readonly registry?: readonly CompositeTool[];
   readonly exceptions?: readonly ClosureException[];
 }
 
@@ -190,7 +190,7 @@ export function collectReachabilityInputs(opts: CollectOptions = {}): Reachabili
 
   const annotations = opts.annotations ?? EVENT_ANNOTATIONS;
   const emissions: EmissionEntry[] = [];
-  for (const tool of opts.registry ?? TOOL_REGISTRY) {
+  for (const tool of opts.registry ?? withInternalSteps(TOOL_REGISTRY)) {
     for (const action of tool.actions) {
       for (const emission of contractEmissionsOf(action)) {
         const registration = annotations[emission.event];

@@ -36,6 +36,9 @@ import {
   unresolvedIntegrationTerm,
 } from '../../../helpers/verification-profile.js';
 
+vi.mock('../../../../src/registry.js', async (importOriginal) =>
+  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+
 vi.mock('../../../../src/verbs/gates/durable-gate-producer.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../../src/verbs/gates/durable-gate-producer.js')>();
   return {

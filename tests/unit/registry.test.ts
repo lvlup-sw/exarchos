@@ -28,6 +28,11 @@ import {
   RETIRED_ACTIONS,
   retiredActionOf,
   retiredActionResult,
+  ACTION_RETIRED,
+  INTERNAL_STEPS,
+  findInternalStep,
+  isInternalStep,
+  withInternalSteps,
 } from '../../src/registry.js';
 import type { ToolAction, CompositeTool, ActionAnnotations } from '../../src/registry.js';
 import {
@@ -567,7 +572,7 @@ function findComposite(name: string) {
 
   function findAction(toolName: string, actionName: string): ToolAction {
     const tool = TOOL_REGISTRY.find((t) => t.name === toolName);
-    const action = tool?.actions.find((a) => a.name === actionName);
+    const action = tool?.actions.find((a) => a.name === actionName) ?? findInternalStep(toolName, actionName);
     if (action === undefined) throw new Error(`action '${toolName}.${actionName}' not registered`);
     return action;
   }
@@ -657,73 +662,44 @@ describe('TOOL_REGISTRY', () => {
      * The count alone passes when a different action takes the place of a named action.
      * Each new capability is an action on this tool and not a new visible tool.
      */
-    it('should have 71 actions for task management, review triage, gate checks, validation handlers, runbooks, agent spec, oneshot/pruning, onboard (DR-2 task 011), doctor, VCS, classify_review_items (#1159), merge_orchestrate (DR-MO-1), check_integration_suite (#1329), check_invariant_conformance (DR-3), invariants_scaffold/invariants_add (invariants-catalog-wizard P2), check_contract_drift + check_mock_boundary (verification-ladder slice 1), and composite actions', () => {
+    it('OrchestrateActions_AfterTheCheckRowsRetire_HoldThe31LiveActions', () => {
       const composite = findComposite('exarchos_orchestrate');
       expect(composite).toBeDefined();
-      expect(composite!.actions).toHaveLength(66);
+      expect(composite!.actions).toHaveLength(31);
 
       const actionNames = composite!.actions.map((a) => a.name);
       expect(actionNames).toEqual(
         expect.arrayContaining([
           'task_claim',
-          'task_complete',
           'task_fail',
           'review_triage',
           'prepare_delegation',
           'prepare_synthesis',
-          'check_design_completeness',
-          'check_plan_coverage',
-          'check_contract_drift',
-          'check_mock_boundary',
-          'check_post_merge',
-          'check_task_decomposition',
-          'check_static_analysis',
-          'check_security_scan',
-          'check_context_economy',
-          'check_operational_resilience',
-          'check_workflow_determinism',
-          'check_review_verdict',
-          'check_convergence',
-          'check_provenance_chain',
-          'check_event_emissions',
           'extract_task',
-          'review_diff',
-          'verify_worktree',
           'select_debug_track',
           'investigation_timer',
-          'check_coverage_thresholds',
           'assess_refactor_scope',
-          'validate_pr_body',
-          'debug_review_gate',
           'extract_fix_tasks',
-          'generate_traceability',
-          'spec_coverage_check',
-          'verify_worktree_baseline',
-          'verify_delegation_saga',
-          'post_delegation_check',
           'reconcile_state',
-          'pre_synthesis_check',
-          'check_polish_scope',
-          'needs_schema_sync',
-          'verify_doc_links',
-          'verify_review_triage',
           'prepare_review',
           'prune_stale_workflows',
           'request_synthesize',
           'finalize_oneshot',
           'onboard',
-          'check_integration_suite',
-          'check_invariant_conformance',
           'invariants_scaffold',
           'invariants_add',
-          'check_exploration_depth',
+          'prepare',
+          'settle',
+          'read_prepared_capsule',
         ]),
       );
+      for (const retired of RETIRED_ACTIONS) expect(actionNames).not.toContain(retired.action);
     });
   });
 
   /**
    * Each registered orchestrate action must have an `ACTION_HANDLERS` entry or an explicit `if (action === ...)` branch in the composite router.
+   * Each other entry of the table is an internal step that settle runs as a leaf.
    * `SPECIAL_BRANCH_DISPATCH` lists the actions that have only a branch.
    * A skip list alone hides an action that has no branch and no handler entry, and that action returns `UNKNOWN_ACTION` at runtime.
    * Thus the test dispatches each branch action with minimal arguments and asserts that the result is not `UNKNOWN_ACTION`.
@@ -749,8 +725,8 @@ describe('TOOL_REGISTRY', () => {
 
     for (const handlerKey of ACTION_HANDLER_KEYS) {
       expect(
-        registryNames.has(handlerKey),
-        `Handler '${handlerKey}' in composite.ts is missing from registry.ts orchestrateActions`,
+        registryNames.has(handlerKey) || isInternalStep(handlerKey),
+        `Handler '${handlerKey}' in composite.ts is neither a registered orchestrate action nor an internal step`,
       ).toBe(true);
     }
     for (const registryName of registryNames) {
@@ -828,14 +804,14 @@ describe('TOOL_REGISTRY', () => {
   });
 
   /**
-   * `check_invariant_conformance` is an action on `exarchos_orchestrate`, not a new tool.
+   * `check_invariant_conformance` is an internal step of `exarchos_orchestrate`, not a new tool.
    * It declares a `gate.executed` emission, so it cannot be `readOnly`: `RegistryDrift_AutoEmitsImpliesNotReadOnly` forbids that.
    * Its safety class is `local-mutation`, and it is not destructive.
    * The visible tools must stay at 15 or fewer.
    */
   it('Registry_CheckInvariantConformance_RegisteredReadOnlyUnder15Tools', () => {
     const action = findAction('exarchos_orchestrate', 'check_invariant_conformance');
-    expect(action, 'check_invariant_conformance must be registered on exarchos_orchestrate').toBeDefined();
+    expect(action, 'check_invariant_conformance must be an internal step of exarchos_orchestrate').toBeDefined();
 
     expect(action!.annotations).toBeDefined();
     expect(action!.annotations!.safety).toBe('local-mutation');
@@ -1530,20 +1506,17 @@ describe('Dynamic Tool Registration', () => {
 
 describe('Gate Metadata', () => {
   /**
-   * The list omits `check_event_emissions`, which suggests missing events and is not a gate.
-   * The test also asserts that the registry holds each expected action.
+   * The checks that remain are the gate steps of settle. The test asserts that the internal step table holds each expected step.
    */
   it('GateMetadata_CheckActions_HaveGateField', () => {
     const expectedCheckActions = new Set([
-      'check_static_analysis', 'check_security_scan',
-      'check_context_economy', 'check_operational_resilience', 'check_workflow_determinism',
-      'check_review_verdict', 'check_convergence', 'check_provenance_chain',
-      'check_design_completeness', 'check_plan_coverage', 'check_task_decomposition',
-      'check_post_merge',
+      'check_static_analysis', 'check_security_scan', 'check_integration_suite',
+      'check_review_verdict', 'check_contract_drift', 'check_mock_boundary',
+      'check_invariant_conformance',
     ]);
     const visited = new Set<string>();
 
-    for (const composite of TOOL_REGISTRY) {
+    for (const composite of withInternalSteps(TOOL_REGISTRY)) {
       for (const action of composite.actions) {
         if (expectedCheckActions.has(action.name)) {
           visited.add(action.name);
@@ -1556,7 +1529,7 @@ describe('Gate Metadata', () => {
     for (const expected of expectedCheckActions) {
       expect(
         visited.has(expected),
-        `Expected check action '${expected}' was not found in TOOL_REGISTRY`,
+        `Expected check step '${expected}' was not found in the registry or the internal step table`,
       ).toBe(true);
     }
   });
@@ -1564,7 +1537,7 @@ describe('Gate Metadata', () => {
   /** The gate blocks on a violation of a check-mode invariant, so its gate metadata must declare `blocking: true`. */
   it('GateMetadata_CheckInvariantConformance_IsBlocking', () => {
     const action = findAction('exarchos_orchestrate', 'check_invariant_conformance');
-    expect(action, 'check_invariant_conformance must be registered').toBeDefined();
+    expect(action, 'check_invariant_conformance must be an internal step').toBeDefined();
     expect(action!.gate, 'check_invariant_conformance must carry gate metadata').toBeDefined();
     expect(action!.gate!.blocking).toBe(true);
   });
@@ -1682,7 +1655,7 @@ describe('AutoEmits Drift Tests', () => {
     let populatedCount = 0;
     const violations: string[] = [];
 
-    for (const tool of TOOL_REGISTRY) {
+    for (const tool of withInternalSteps(TOOL_REGISTRY)) {
       for (const action of tool.actions) {
         const emissions = contractEmissionsOf(action);
         if (emissions.length === 0) continue;
@@ -1704,7 +1677,7 @@ describe('AutoEmits Drift Tests', () => {
     }
 
     expect(populatedCount, 'declared autoEmits population dropped below the floor').toBeGreaterThan(
-      48,
+      34,
     );
     expect(violations, `AutoEmits drift:\n${violations.join('\n')}`).toEqual([]);
   });
@@ -1773,16 +1746,6 @@ describe('Plugin Integration Registry Wiring', () => {
     expect(prepareReview!.roles.has('lead')).toBe(true);
   });
 
-  /** The shepherd loop calls `classify_review_items` in `synthesize`. Without that phase, the phase guard rejects the call. */
-  it('RegistryActions_ClassifyReviewItems_IncludesSynthesizePhase', () => {
-    const action = findAction('exarchos_orchestrate', 'classify_review_items');
-    expect(action).toBeDefined();
-    expect(action!.phases.has('synthesize')).toBe(true);
-    expect(action!.phases.has('review')).toBe(true);
-    expect(action!.phases.has('overhaul-review')).toBe(true);
-    expect(action!.phases.has('debug-review')).toBe(true);
-  });
-
   /** The parsed data must keep `pluginFindings`. A schema that does not declare the field strips it. */
   it('RegistryActions_CheckReviewVerdict_HasPluginFindingsInSchema', () => {
     const action = findAction('exarchos_orchestrate', 'check_review_verdict');
@@ -1838,11 +1801,10 @@ describe('Plugin Integration Registry Wiring', () => {
 
 describe('#1499 state-source migration schema (regression guard)', () => {
   /**
-   * The skill callers of these two actions can pass only `stateFile`, so `featureId` must stay optional.
+   * The skill callers of this action can pass only `stateFile`, so `featureId` must stay optional.
    * A call with only `featureId` reads the event store, and it must also validate.
    */
   it.each([
-    'verify_review_triage',
     'extract_fix_tasks',
   ])('%s accepts a stateFile-only input (featureId optional)', (action) => {
     const found = findActionInRegistry('exarchos_orchestrate', action);
@@ -1852,24 +1814,6 @@ describe('#1499 state-source migration schema (regression guard)', () => {
       `${action} must accept stateFile-only`,
     ).toBe(true);
     expect(found!.schema.safeParse({ featureId: 'wf-x' }).success).toBe(true);
-  });
-
-  /**
-   * These two actions declare durable gate evidence, and the postcondition observer reads it on the stream that the call names.
-   * A call with only `stateFile` names no stream, so the schema must reject it.
-   * `stateFile` stays as an override for state resolution.
-   */
-  it.each([
-    'pre_synthesis_check',
-    'post_delegation_check',
-  ])('%s requires featureId — the stream its declared evidence records against', (action) => {
-    const found = findActionInRegistry('exarchos_orchestrate', action);
-    expect(found, `${action} must be registered`).toBeDefined();
-    expect(
-      found!.schema.safeParse({ stateFile: '/tmp/wf.state.json', repoRoot: '.' }).success,
-      `${action} must reject stateFile-only`,
-    ).toBe(false);
-    expect(found!.schema.safeParse({ featureId: 'wf-x', repoRoot: '.' }).success).toBe(true);
   });
 });
 
@@ -2645,53 +2589,17 @@ const EXPECTED_EFFECTIVE_BUDGETS: Readonly<Record<string, number>> = {
   'exarchos_event.batch_append': 2000,
   'exarchos_event.describe': 16000,
   'exarchos_orchestrate.task_claim': 2000,
-  'exarchos_orchestrate.task_complete': 2000,
   'exarchos_orchestrate.task_fail': 2000,
   'exarchos_orchestrate.review_triage': 2000,
   'exarchos_orchestrate.prepare_delegation': 2000,
   'exarchos_orchestrate.prepare_synthesis': 2000,
-  'exarchos_orchestrate.check_static_analysis': 2000,
-  'exarchos_orchestrate.check_integration_suite': 2000,
-  'exarchos_orchestrate.check_security_scan': 2000,
-  'exarchos_orchestrate.check_context_economy': 2000,
-  'exarchos_orchestrate.check_operational_resilience': 2000,
-  'exarchos_orchestrate.check_workflow_determinism': 2000,
-  'exarchos_orchestrate.check_review_verdict': 2000,
-  'exarchos_orchestrate.check_convergence': 2000,
-  'exarchos_orchestrate.check_provenance_chain': 2000,
-  'exarchos_orchestrate.check_design_completeness': 2000,
-  'exarchos_orchestrate.check_plan_coverage': 2000,
-  'exarchos_orchestrate.check_exploration_depth': 2000,
-  'exarchos_orchestrate.check_contract_drift': 2000,
-  'exarchos_orchestrate.check_mock_boundary': 2000,
-  'exarchos_orchestrate.check_post_merge': 2000,
-  'exarchos_orchestrate.check_task_decomposition': 2000,
-  'exarchos_orchestrate.check_event_emissions': 2000,
   'exarchos_orchestrate.extract_task': 2000,
-  'exarchos_orchestrate.review_diff': 2000,
-  'exarchos_orchestrate.verify_worktree': 2000,
   'exarchos_orchestrate.select_debug_track': 2000,
   'exarchos_orchestrate.investigation_timer': 2000,
-  'exarchos_orchestrate.check_coverage_thresholds': 2000,
   'exarchos_orchestrate.assess_refactor_scope': 2000,
-  'exarchos_orchestrate.validate_pr_body': 2000,
-  'exarchos_orchestrate.debug_review_gate': 2000,
   'exarchos_orchestrate.extract_fix_tasks': 2000,
-  'exarchos_orchestrate.classify_review_items': 2000,
-  'exarchos_orchestrate.generate_traceability': 2000,
-  'exarchos_orchestrate.spec_coverage_check': 2000,
-  'exarchos_orchestrate.verify_worktree_baseline': 2000,
-  'exarchos_orchestrate.verify_delegation_saga': 2000,
-  'exarchos_orchestrate.post_delegation_check': 2000,
   'exarchos_orchestrate.reconcile_state': 2000,
   'exarchos_orchestrate.stack_place': 2000,
-  'exarchos_orchestrate.stack_place': 2000,
-  'exarchos_orchestrate.pre_synthesis_check': 2000,
-  'exarchos_orchestrate.check_polish_scope': 2000,
-  'exarchos_orchestrate.needs_schema_sync': 2000,
-  'exarchos_orchestrate.verify_doc_links': 2000,
-  'exarchos_orchestrate.verify_review_triage': 2000,
-  'exarchos_orchestrate.check_invariant_conformance': 2000,
   'exarchos_orchestrate.prepare_review': 2000,
   'exarchos_orchestrate.discover_bridge': 2000,
   'exarchos_orchestrate.prune_stale_workflows': 2000,
@@ -3241,7 +3149,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      */
     it('every typed-output action validates a {summary,counts,firstPage} capped envelope', () => {
       const actions = typedOutputActions();
-      expect(actions.length).toBe(31);
+      expect(actions.length).toBe(30);
       for (const { tool, action } of actions) {
         const parsed = action.outputSchema.safeParse(cappedEnvelope());
         expect(
@@ -3473,7 +3381,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       emission: AutoEmission;
     }[] {
       const edges: { tool: string; action: string; emission: AutoEmission }[] = [];
-      for (const tool of TOOL_REGISTRY) {
+      for (const tool of withInternalSteps(TOOL_REGISTRY)) {
         for (const action of tool.actions) {
           for (const emission of contractEmissionsOf(action)) {
             edges.push({ tool: tool.name, action: action.name, emission });
@@ -3495,7 +3403,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       expect(
         edges.length,
         'the live emission-edge denominator collapsed — totality below would be vacuous',
-      ).toBeGreaterThanOrEqual(70);
+      ).toBeGreaterThanOrEqual(64);
       expect(new Set(edges.map((e) => e.tool)).size).toBeGreaterThanOrEqual(2);
 
       const unannotated = edges
@@ -3574,7 +3482,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       expect(violations, `owner-set inconsistency:\n${violations.join('\n')}`).toEqual([]);
 
       const gateExecuted = byEvent.get('gate.executed') ?? [];
-      expect(gateExecuted).toHaveLength(21);
+      expect(gateExecuted).toHaveLength(8);
       expect([...new Set(gateExecuted.map((e) => e.emission.owner))]).toEqual(['orchestrate']);
 
       const statePatched = byEvent.get('state.patched') ?? [];
@@ -3759,8 +3667,43 @@ describe('the closed retired-action table', () => {
       'exarchos_orchestrate.acquire_worktree',
       'exarchos_orchestrate.release_worktree',
       'exarchos_orchestrate.reconcile_worktrees',
+      'exarchos_orchestrate.check_contract_drift',
+      'exarchos_orchestrate.check_mock_boundary',
+      'exarchos_orchestrate.check_integration_suite',
+      'exarchos_orchestrate.check_static_analysis',
+      'exarchos_orchestrate.task_complete',
+      'exarchos_orchestrate.check_security_scan',
+      'exarchos_orchestrate.check_invariant_conformance',
+      'exarchos_orchestrate.check_review_verdict',
+      'exarchos_orchestrate.check_task_decomposition',
+      'exarchos_orchestrate.check_plan_coverage',
+      'exarchos_orchestrate.spec_coverage_check',
+      'exarchos_orchestrate.check_provenance_chain',
+      'exarchos_orchestrate.generate_traceability',
+      'exarchos_orchestrate.check_exploration_depth',
+      'exarchos_orchestrate.check_context_economy',
+      'exarchos_orchestrate.check_operational_resilience',
+      'exarchos_orchestrate.check_workflow_determinism',
+      'exarchos_orchestrate.check_convergence',
+      'exarchos_orchestrate.check_design_completeness',
+      'exarchos_orchestrate.check_post_merge',
+      'exarchos_orchestrate.check_event_emissions',
+      'exarchos_orchestrate.check_coverage_thresholds',
+      'exarchos_orchestrate.check_polish_scope',
+      'exarchos_orchestrate.review_diff',
+      'exarchos_orchestrate.verify_worktree',
+      'exarchos_orchestrate.validate_pr_body',
+      'exarchos_orchestrate.debug_review_gate',
+      'exarchos_orchestrate.classify_review_items',
+      'exarchos_orchestrate.verify_worktree_baseline',
+      'exarchos_orchestrate.verify_delegation_saga',
+      'exarchos_orchestrate.post_delegation_check',
+      'exarchos_orchestrate.pre_synthesis_check',
+      'exarchos_orchestrate.needs_schema_sync',
+      'exarchos_orchestrate.verify_doc_links',
+      'exarchos_orchestrate.verify_review_triage',
     ]);
-    expect(new Set(RETIRED_ACTIONS.filter((entry) => entry.action !== 'mutation-adequacy' && entry.action !== 'check_test_adequacy').map((entry) => entry.code))).toEqual(new Set(['PROVIDER_WRITE_RETIRED', 'PROVIDER_READ_RETIRED']));
+    expect(new Set(RETIRED_ACTIONS.filter((entry) => entry.action !== 'mutation-adequacy' && entry.action !== 'check_test_adequacy').map((entry) => entry.code))).toEqual(new Set(['PROVIDER_WRITE_RETIRED', 'PROVIDER_READ_RETIRED', 'ACTION_RETIRED']));
     expect(RETIRED_ACTIONS.filter((entry) => entry.code === 'PROVIDER_WRITE_RETIRED').map((entry) => entry.action)).toEqual(['create_pr', 'merge_pr', 'add_pr_comment', 'create_issue', 'setup_worktree', 'prune_worktrees', 'merge_orchestrate', 'serialize_merge', 'acquire_worktree', 'release_worktree', 'reconcile_worktrees']);
     expect(RETIRED_ACTIONS.filter((entry) => entry.action === 'merge_orchestrate' || entry.action === 'serialize_merge').map((entry) => entry.message)).toEqual([
       'Exarchos retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
@@ -3778,9 +3721,30 @@ describe('the closed retired-action table', () => {
       expect(retiredActionOf(entry.tool, { action: entry.action })).toBe(entry);
       expect(retiredActionResult(entry)).toEqual({ success: false, error: { code: entry.code, message: entry.message } });
     }
-    expect(retiredActionOf('exarchos_orchestrate', { action: 'check_mock_boundary' })).toBeUndefined();
+    expect(retiredActionOf('exarchos_orchestrate', { action: 'task_claim' })).toBeUndefined();
     expect(retiredActionOf('exarchos_view', { action: 'mutation-adequacy' })).toBeUndefined();
     expect(retiredActionOf('exarchos_orchestrate', {})).toBeUndefined();
     expect(retiredActionOf('exarchos_orchestrate', null)).toBeUndefined();
+  });
+
+  /**
+   * Each row of the two-verb cut carries the code ACTION_RETIRED, a successor and the one message of that successor.
+   * The rows of the settle internal steps name exactly the steps of the internal step table, and no row names a registered action.
+   */
+  it('RetiredActions_TwoVerbCutRows_CarryOneCodeAndOneMessagePerSuccessor', () => {
+    const cut = RETIRED_ACTIONS.filter((entry) => entry.code === ACTION_RETIRED);
+    expect(cut).toHaveLength(35);
+    const bySuccessor = (successor: string) => cut.filter((entry) => entry.successor === successor);
+    expect(bySuccessor('settle internal step').map((entry) => entry.action).sort()).toEqual(INTERNAL_STEPS.map((step) => step.name).sort());
+    expect(bySuccessor('prepare plan check').map((entry) => entry.action)).toEqual(['check_task_decomposition', 'check_plan_coverage', 'spec_coverage_check', 'check_provenance_chain', 'generate_traceability', 'check_exploration_depth']);
+    expect(bySuccessor('skill text')).toHaveLength(21);
+    for (const successor of ['settle internal step', 'prepare plan check', 'skill text']) {
+      expect(new Set(bySuccessor(successor).map((entry) => entry.message)).size, successor).toBe(1);
+    }
+    expect(bySuccessor('settle internal step')[0]?.message).toContain('exarchos settle');
+    expect(bySuccessor('prepare plan check')[0]?.message).toContain('exarchos prepare');
+    expect(RETIRED_ACTIONS.filter((entry) => entry.code !== ACTION_RETIRED).every((entry) => entry.successor === undefined)).toBe(true);
+    const registered = new Set(TOOL_REGISTRY.flatMap((tool) => tool.actions.map((action) => `${tool.name}.${action.name}`)));
+    expect(cut.filter((entry) => registered.has(`${entry.tool}.${entry.action}`))).toEqual([]);
   });
 });

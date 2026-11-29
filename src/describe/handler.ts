@@ -4,6 +4,8 @@ import {
   contractEmissionsOf,
   normalizeActionContract,
   resolveEconomyBudget,
+  retiredActionOf,
+  retiredActionResult,
   type ActionContract,
   type ActionEmission,
   type DeclaredSet,
@@ -152,11 +154,12 @@ function describedActionContractFields(action: ToolAction): Record<string, unkno
  *
  * It also returns the HSM topology, the phase playbooks, and the project config on request.
  * The `update` action also carries `reservedFields`. `options.includeStateSchema` has no effect.
+ * With `options.tool`, a retired action name of that tool gets the refusal of its row in the retired-action table.
  */
 export async function handleDescribe(
   args: { actions?: string[]; topology?: string; playbook?: string; config?: boolean },
   toolActions: readonly ToolAction[],
-  options?: { includeStateSchema?: boolean | undefined; projectConfig?: ResolvedProjectConfig | undefined },
+  options?: { includeStateSchema?: boolean | undefined; projectConfig?: ResolvedProjectConfig | undefined; tool?: string | undefined },
 ): Promise<ToolResult> {
   if (args.actions !== undefined && (!Array.isArray(args.actions) || !args.actions.every((a: unknown) => typeof a === 'string'))) {
     return {
@@ -225,6 +228,8 @@ export async function handleDescribe(
   if (args.actions && args.actions.length > 0) {
     for (const actionName of args.actions) {
       const action = toolActions.find(a => a.name === actionName);
+      const retired = action === undefined && options?.tool !== undefined ? retiredActionOf(options.tool, { action: actionName }) : undefined;
+      if (retired !== undefined) return retiredActionResult(retired);
       if (!action) {
         return {
           success: false,

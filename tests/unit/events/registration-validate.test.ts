@@ -29,7 +29,7 @@ import {
   type EffectOwnershipRule,
 } from '../../../src/architecture/effect-ledger.js';
 import { EVENT_ANNOTATIONS } from '../../../src/events/event-annotations.js';
-import { TOOL_REGISTRY, contractEmissionsOf } from '../../../src/registry.js';
+import { TOOL_REGISTRY, contractEmissionsOf, withInternalSteps } from '../../../src/registry.js';
 import {
   EVENT_LIFECYCLES,
   EVENT_TIERS,
@@ -1057,7 +1057,7 @@ describe('ProviderComparison — the declaring tool against the declared provide
 
     const toolByAction = new Map<string, string>();
     let declaredEmissionCount = 0;
-    for (const tool of TOOL_REGISTRY) {
+    for (const tool of withInternalSteps(TOOL_REGISTRY)) {
       for (const action of tool.actions) {
         toolByAction.set(`${tool.name}|${action.name}`, tool.name);
         const raw = Reflect.get(action, 'actionContract');
@@ -1074,7 +1074,7 @@ describe('ProviderComparison — the declaring tool against the declared provide
       expect(toolByAction.get(`${edge.declaringTool}|${edge.action}`)).toBe(edge.declaringTool);
     }
 
-    const toolNames = new Set(TOOL_REGISTRY.map((tool) => tool.name));
+    const toolNames = new Set(withInternalSteps(TOOL_REGISTRY).map((tool) => tool.name));
     expect([...new Set(edges.map((e) => e.declaringTool))].filter((t) => !toolNames.has(t))).toEqual(
       [],
     );
@@ -1093,7 +1093,7 @@ describe('ComparisonDenominator — the size of the set the provider comparison 
   function liveIntersectionSize(): number {
     const welded = new Set(liveCapabilityTypes());
     let size = 0;
-    for (const tool of TOOL_REGISTRY) {
+    for (const tool of withInternalSteps(TOOL_REGISTRY)) {
       for (const action of tool.actions) {
         const raw = Reflect.get(action, 'actionContract');
         if (raw === undefined || raw === null || typeof raw !== 'object') continue;
@@ -1744,7 +1744,7 @@ describe('StaleCover — a capability weld that nothing declares it emits', () =
     expect(stale).toEqual([]);
 
     const namedByAnEdge = new Set<string>();
-    for (const tool of TOOL_REGISTRY) {
+    for (const tool of withInternalSteps(TOOL_REGISTRY)) {
       for (const action of tool.actions) {
         for (const emission of contractEmissionsOf(action)) namedByAnEdge.add(emission.event);
       }

@@ -1,14 +1,31 @@
-import { coercedNonnegativeInt, coercedPositiveInt } from '../../../coerce.js';
-import { vacuityWaiver } from '../../../output-schema-declaration.js';
+/**
+ * The internal step table. It holds the contracts of the checks that settle runs as steps of its segments.
+ * The registry does not hold these steps, so MCP, the CLI, describe and the compiled contract do not show them.
+ * The segment compiler, the delegated evidence kinds of prepare and the severity wrapper read this table.
+ * The walkers that need owners, emissions, effects or gate classes read the registry with this table added.
+ *
+ * A call of a step name through the CLI or MCP gets the refusal of its row in the retired-action table.
+ * In process, handleOrchestrate and the task-completion intent of execute_intent still reach the steps.
+ */
+import { coercedNonnegativeInt, coercedPositiveInt, coercedRecord } from '../coerce.js';
+import { unregisteredActionOutputSchema, withCappedShape } from '../output-schema-declaration.js';
+import { CheckInvariantConformanceOutputSchema } from '../verbs/gates/check-invariant-conformance-schema.js';
 import { z } from 'zod';
-import { TaskVerificationCoordinateSchema } from '../../../contract/capsule/exarchos-capsule.js';
-import { declared, none, withActionContract, type ActionContract } from '../../action-contract.js';
-import { LOCAL_MUTATION } from '../../annotations.js';
-import { DELEGATE_PHASES, PLAN_PHASES, REVIEW_PHASES, ROLE_LEAD, STACK_PHASES } from '../../phases.js';
-import type { BuiltinActionDraft, BuiltinToolAction } from '../../types.js';
+import { TaskVerificationCoordinateSchema } from '../contract/capsule/exarchos-capsule.js';
+import { declared, none, withActionContract, type ActionContract } from './action-contract.js';
+import { LOCAL_MUTATION, validateAction } from './annotations.js';
+import { DELEGATE_PHASES, REVIEW_PHASES, ROLE_LEAD, ROLE_TEAMMATE, STACK_PHASES } from './phases.js';
+import { findActionInRegistry } from './custom-tools.js';
+import type { CompositeTool, ContractedToolAction, ToolAction } from './types.js';
+
+/** The tool that owns each internal step. The leaves of a segment name this tool, and the handler table of settle belongs to it. */
+export const INTERNAL_STEP_TOOL = 'exarchos_orchestrate';
+
+/** A step declaration before its contract is attached. */
+type InternalStepDraft = Omit<ContractedToolAction, 'actionContract'>;
 
 function withContract(
-  action: BuiltinActionDraft,
+  action: InternalStepDraft,
   partial: {
     readonly requires?: ActionContract['requires'];
     readonly ensures: ActionContract['ensures'];
@@ -17,7 +34,7 @@ function withContract(
     readonly replay: ActionContract['replay'];
     readonly emissions?: ActionContract['emissions'];
   },
-): BuiltinToolAction {
+): ContractedToolAction {
   return withActionContract(
     action,
     {
@@ -36,7 +53,15 @@ function withContract(
   );
 }
 
-export const gateActions: readonly BuiltinToolAction[] = [
+function contracted(action: InternalStepDraft, contract: unknown): ContractedToolAction {
+  return withActionContract(action, contract, { annotations: action.annotations });
+}
+
+/**
+ * The eight internal steps. The task-completion and task-fix segments run the first five kinds of step.
+ * The critic segment runs the security scan, the invariant conformance and the review verdict.
+ */
+export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
   withContract({
     name: 'check_static_analysis',
     description:
@@ -72,7 +97,7 @@ export const gateActions: readonly BuiltinToolAction[] = [
     gate: { blocking: true, dimension: 'D2', gateClass: 'static-analysis' },
     /** It runs `npm run lint` and `npm run typecheck`, which exceed the 2s heartbeat threshold on a large repo. */
     longRunning: true,
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_static_analysis'),
+    outputSchema: unregisteredActionOutputSchema(),
     annotations: LOCAL_MUTATION,
   }, {
     ensures: declared(
@@ -120,7 +145,7 @@ export const gateActions: readonly BuiltinToolAction[] = [
     gate: { blocking: true, dimension: 'D2', gateClass: 'integration-suite' },
     /** It runs the full test suite, which exceeds the 2s heartbeat threshold on a real repo. */
     longRunning: true,
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_integration_suite'),
+    outputSchema: unregisteredActionOutputSchema(),
     annotations: LOCAL_MUTATION,
   }, {
     ensures: declared(
@@ -150,7 +175,7 @@ export const gateActions: readonly BuiltinToolAction[] = [
     phases: REVIEW_PHASES,
     roles: ROLE_LEAD,
     gate: { blocking: false, dimension: 'D1', gateClass: 'security-scan' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_security_scan'),
+    outputSchema: unregisteredActionOutputSchema(),
     annotations: LOCAL_MUTATION,
   }, {
     ensures: declared(
@@ -159,87 +184,6 @@ export const gateActions: readonly BuiltinToolAction[] = [
     ),
     needs: declared('mcp:exarchos'),
     resources: declared({ kind: 'stream', selector: 'featureId' }),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
-    name: 'check_context_economy',
-    description: 'Check code complexity impacting LLM context consumption. Emits gate.executed event with dimension D3.',
-    schema: z.object({
-      featureId: z.string().min(1),
-      repoRoot: z.string().optional(),
-      baseBranch: z.string().optional(),
-    }),
-    phases: REVIEW_PHASES,
-    roles: ROLE_LEAD,
-    gate: { blocking: false, dimension: 'D3', gateClass: 'context-economy' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_context_economy'),
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('fs:read', 'mcp:exarchos'),
-    resources: declared(
-      { kind: 'stream', selector: 'featureId' },
-      { kind: 'path', selector: 'repoRoot' },
-      { kind: 'git-ref', selector: 'baseBranch' },
-    ),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
-    name: 'check_operational_resilience',
-    description: 'Check for operational anti-patterns (empty catches, swallowed errors, console.log). Emits gate.executed event with dimension D4.',
-    schema: z.object({
-      featureId: z.string().min(1),
-      repoRoot: z.string().optional(),
-      baseBranch: z.string().optional(),
-    }),
-    phases: REVIEW_PHASES,
-    roles: ROLE_LEAD,
-    gate: { blocking: false, dimension: 'D4', gateClass: 'operational-resilience' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_operational_resilience'),
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('fs:read', 'mcp:exarchos'),
-    resources: declared(
-      { kind: 'stream', selector: 'featureId' },
-      { kind: 'path', selector: 'repoRoot' },
-      { kind: 'git-ref', selector: 'baseBranch' },
-    ),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
-    name: 'check_workflow_determinism',
-    description: 'Check test reliability and determinism (.only/.skip, non-deterministic time/random, debug artifacts). Emits gate.executed event with dimension D5.',
-    schema: z.object({
-      featureId: z.string().min(1),
-      repoRoot: z.string().optional(),
-      baseBranch: z.string().optional(),
-    }),
-    phases: REVIEW_PHASES,
-    roles: ROLE_LEAD,
-    gate: { blocking: false, dimension: 'D5', gateClass: 'workflow-determinism' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_workflow_determinism'),
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('fs:read', 'mcp:exarchos'),
-    resources: declared(
-      { kind: 'stream', selector: 'featureId' },
-      { kind: 'path', selector: 'repoRoot' },
-      { kind: 'git-ref', selector: 'baseBranch' },
-    ),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
     emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
   }),
@@ -273,7 +217,7 @@ export const gateActions: readonly BuiltinToolAction[] = [
     phases: REVIEW_PHASES,
     roles: ROLE_LEAD,
     gate: { blocking: true, gateClass: 'review-verdict' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_review_verdict'),
+    outputSchema: unregisteredActionOutputSchema(),
     annotations: LOCAL_MUTATION,
   }, {
     ensures: declared(
@@ -282,160 +226,6 @@ export const gateActions: readonly BuiltinToolAction[] = [
     ),
     needs: declared('mcp:exarchos'),
     resources: declared({ kind: 'stream', selector: 'featureId' }),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
-    name: 'check_convergence',
-    description: 'Query D1-D5 convergence status from gate.executed events. Emits gate.executed event on each invocation. Returns overall pass/fail and per-dimension summary.',
-    schema: z.object({
-      featureId: z.string().min(1),
-      workflowId: z.string().optional(),
-    }),
-    phases: REVIEW_PHASES,
-    roles: ROLE_LEAD,
-    gate: { blocking: false, gateClass: 'convergence' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_convergence'),
-    /**
-     * The handler appends a gate event on each call, so the action is not read-only.
-     * A read-only annotation lets a readonly-tier client write to the event store.
-     */
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('mcp:exarchos'),
-    resources: declared({ kind: 'stream', selector: 'featureId' }),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
-    name: 'check_provenance_chain',
-    description: 'Verify design requirement traceability (DR-N) from design doc to plan tasks. Emits gate.executed event with dimension D1.',
-    schema: z.object({
-      featureId: z.string().min(1),
-      designPath: z.string().min(1),
-      planPath: z.string().min(1),
-    }),
-    phases: PLAN_PHASES,
-    roles: ROLE_LEAD,
-    gate: { blocking: true, dimension: 'D1', gateClass: 'provenance-chain' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_provenance_chain'),
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('fs:read', 'mcp:exarchos'),
-    resources: declared(
-      { kind: 'stream', selector: 'featureId' },
-      { kind: 'path', selector: 'designPath' },
-      { kind: 'path', selector: 'planPath' },
-    ),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
-    name: 'check_design_completeness',
-    description: 'DEPRECATED (#1581): delegates to check_plan_coverage on the unified docs/specs/ artifact; its acceptance-criteria check folded into plan-coverage. Use check_plan_coverage. Removed in a future minor version.',
-    deprecated: true,
-    schema: z.object({
-      featureId: z.string().min(1),
-      stateFile: z.string().optional(),
-      designPath: z.string().optional(),
-      /** Equals `designPath` when one spec file holds the design and the plan. The handler can also resolve it from state. */
-      planPath: z.string().optional(),
-    }),
-    /**
-     * Only the `plan` phase, not `PLAN_PHASES`. An action with exactly `PLAN_PHASES` counts as a
-     * plan-structure gate, and this deprecated alias must not count as one.
-     */
-    phases: new Set<string>(['plan']),
-    roles: ROLE_LEAD,
-    gate: { blocking: false, dimension: 'D1' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_design_completeness'),
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('fs:read', 'mcp:exarchos'),
-    resources: declared(
-      { kind: 'stream', selector: 'featureId' },
-      { kind: 'path', selector: 'designPath' },
-    ),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
-    name: 'check_plan_coverage',
-    description: 'Verify plan tasks cover all design sections. Emits gate.executed event with dimension D1.',
-    schema: z.object({
-      featureId: z.string().min(1),
-      designPath: z.string().min(1),
-      planPath: z.string().min(1),
-    }),
-    phases: PLAN_PHASES,
-    roles: ROLE_LEAD,
-    gate: { blocking: true, dimension: 'D1', gateClass: 'plan-coverage' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_plan_coverage'),
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('fs:read', 'mcp:exarchos'),
-    resources: declared(
-      { kind: 'stream', selector: 'featureId' },
-      { kind: 'path', selector: 'designPath' },
-      { kind: 'path', selector: 'planPath' },
-    ),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
-    name: 'check_exploration_depth',
-    description:
-      'Deep-depth planning gate (DR-4): verifies a `deep`-designDepth spec carries ' +
-      'the template-required `### Exploration` section citing the /exarchos:discover ' +
-      'research pass by report path + correlationId, failing when the section is ' +
-      'absent (or present but not citing the pass). SELF-SKIPS at thin/standard ' +
-      'depth — the Exploration citation is a deep-only obligation. Resolves ' +
-      'designDepth + the unified docs/specs/ artifact path from explicit args, then ' +
-      'from workflow state. Emits a gate.executed event (gate "exploration-depth", ' +
-      'layer planning, dimension D1) on every path, including the skip.',
-    schema: z.object({
-      featureId: z.string().min(1),
-      /** The unified spec artifact. When absent, the handler resolves it from state: the plan first, then the design. */
-      designPath: z.string().optional(),
-      /** The frozen design depth of the feature. When absent, it comes from `state.designDepth`. A depth other than `deep` skips. */
-      designDepth: z.enum(['thin', 'standard', 'deep']).optional(),
-      stateFile: z.string().optional(),
-    }),
-    /**
-     * Only the `plan` phase, not `PLAN_PHASES`, which is the plan-structure binding of the `standard`
-     * rung. This gate is a `deep`-only obligation, so it must stay out of that binding.
-     */
-    phases: new Set<string>(['plan']),
-    roles: ROLE_LEAD,
-    gate: { blocking: true, dimension: 'D1', gateClass: 'exploration-depth' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_exploration_depth'),
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('fs:read', 'mcp:exarchos'),
-    resources: declared(
-      { kind: 'stream', selector: 'featureId' },
-      { kind: 'path', selector: 'designPath' },
-    ),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
     emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
   }),
@@ -472,7 +262,7 @@ export const gateActions: readonly BuiltinToolAction[] = [
     gate: { blocking: true, dimension: 'D1', gateClass: 'contract-drift' },
     /** It runs codegen, typecheck and a breaking-change diff, which exceed the 2s heartbeat threshold. */
     longRunning: true,
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_contract_drift'),
+    outputSchema: unregisteredActionOutputSchema(),
     annotations: LOCAL_MUTATION,
   }, {
     ensures: declared(
@@ -533,7 +323,7 @@ export const gateActions: readonly BuiltinToolAction[] = [
      * `DEFAULTS.review.gates['mock-boundary']`, and this flag mirrors it for the runbook drift check.
      */
     gate: { blocking: false, dimension: 'D1', gateClass: 'mock-boundary' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_mock_boundary'),
+    outputSchema: unregisteredActionOutputSchema(),
     annotations: LOCAL_MUTATION,
   }, {
     ensures: declared(
@@ -554,30 +344,133 @@ export const gateActions: readonly BuiltinToolAction[] = [
     ),
   }),
   withContract({
-    name: 'check_post_merge',
-    description: 'Post-merge regression check. Emits gate.executed event with dimension D4.',
+    name: 'task_complete',
+    /**
+     * The prerequisite names the params of the static-analysis step of the completion runbooks. The registry cannot
+     * import the runbooks, so a test compares the two.
+     */
+    description:
+      'Mark a task as complete with optional result and evidence. Auto-emits task.completed event. When evidence is provided, verified=true in event data; otherwise verified=false. ' +
+      "Requires a passing check_static_analysis run for the task, with taskId, repoRoot 'auto' and worktreePath, as the task-completion runbook binds them. " +
+      'That run must name the tree of result.worktreePath at its current commit, and a prepared workflow requires result.worktreePath.',
     schema: z.object({
-      featureId: z.string().min(1),
-      prUrl: z.string().min(1),
-      mergeSha: z.string().min(1),
-      repoRoot: z.string().min(1),
+      coordinate: TaskVerificationCoordinateSchema.optional(),
+      taskId: z.string().min(1),
+      result: coercedRecord().optional(),
+      evidence: z.object({
+        type: z.enum(['test', 'build', 'typecheck', 'manual']),
+        output: z.string(),
+        passed: z.boolean(),
+      }).optional(),
+      /**
+       * The capsule that the task compiled in. A design revision after that capsule that names the task
+       * refuses the completion. With no version, the latest prepared record of the stream is the reference.
+       * The constraints match the declaration of `settle`, because the registration schema keeps the first declaration.
+       */
+      capsuleVersion: z.number().int().min(1).optional().describe('The capsule version prepare returned'),
+      /**
+       * `streamId` is the bare featureId, and the schema accepts both names. `resolveStreamIdentity`
+       * in `verbs/tasks/tools.ts` needs at least one, and `streamId` wins when both are present.
+       */
+      streamId: z.string().min(1).optional(),
+      featureId: z.string().min(1).optional(),
     }),
-    phases: new Set<string>(['synthesize']),
-    roles: ROLE_LEAD,
-    gate: { blocking: false, dimension: 'D4', gateClass: 'post-merge' },
-    outputSchema: vacuityWaiver('exarchos_orchestrate.check_post_merge'),
+    phases: DELEGATE_PHASES,
+    roles: ROLE_TEAMMATE,
+    outputSchema: unregisteredActionOutputSchema(),
     annotations: LOCAL_MUTATION,
   }, {
-    ensures: declared(
-      { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
-      { source: 'event-append', when: 'always', event: 'gate.executed' },
-    ),
-    needs: declared('fs:read', 'mcp:exarchos', 'shell:exec'),
-    resources: declared(
-      { kind: 'stream', selector: 'featureId' },
-      { kind: 'path', selector: 'repoRoot' },
-    ),
+    ensures: declared({ source: 'event-append', when: 'success', event: 'task.completed' }),
+    /** The tree rule spawns git to observe the tree that the completion names. */
+    needs: declared('mcp:exarchos', 'shell:exec'),
+    resources: declared({ kind: 'stream', selector: 'featureId' }),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
+    emissions: declared({ event: 'task.completed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
   }),
-];
+  contracted(
+    {
+      name: 'check_invariant_conformance',
+      description: 'Evaluate invariant conformance as a review dimension (DR-3/DR-4). Projects the effective invariant catalog for (workflow-type, review, touched-files), evaluates check-mode combinator trees against the diff, renders audit-mode prompts for the review subagent, and folds findings into the review verdict by context-resolved severity. Emits gate.executed; read-only otherwise.',
+      schema: z.object({
+        featureId: z.string().min(1),
+        workflowType: z.string().optional(),
+        phase: z.string().optional(),
+        touchedFiles: z.array(z.string()).optional(),
+        diff: z.string().optional(),
+        diffContent: z.string().optional(),
+        repoRoot: z.string().optional(),
+      }),
+      phases: REVIEW_PHASES,
+      roles: ROLE_LEAD,
+      /**
+       * The gate blocks only on check-mode findings. A blocking-severity check violation folds to HIGH and `NEEDS_FIXES`.
+       * Audit-mode entries go into the review subagent prompt, not into handler findings.
+       * An advisory-severity check finding shows as MEDIUM and does not block.
+       */
+      gate: { blocking: true, gateClass: 'invariant-conformance' },
+      /**
+       * The schema requires `auditPrompt` and `auditInvariantIds`, because a consumer acts on the audit prompt.
+       * `architecture/audit-delivery-closure.ts` fails if either field becomes optional.
+       */
+      outputSchema: withCappedShape(CheckInvariantConformanceOutputSchema),
+      /**
+       * The gate appends a gate event on each call, so it is not read-only.
+       * A read-only annotation lets read-only clients write to the event store.
+       * The `RegistryDrift_AutoEmitsImpliesNotReadOnly` test enforces this.
+       */
+      annotations: LOCAL_MUTATION,
+    },
+    {
+      requires: declared({ family: 'review', gate: 'review' }),
+      ensures: declared(
+        { source: 'event-append', when: 'always', event: 'gate.executed' },
+        { source: 'durable-evidence', when: 'success', evidenceType: 'gate' },
+      ),
+      needs: declared('fs:read'),
+      touches: {
+        frame: 'single-machine',
+        resources: declared(
+          { kind: 'path', selector: 'repoRoot' },
+          { kind: 'stream', selector: 'featureId' },
+        ),
+      },
+      executionAuthority: { kind: 'local' },
+      replay: { kind: 'claim-required', scope: 'stream-subject-request' },
+      emissions: declared({
+        event: 'gate.executed',
+        condition: 'always',
+        role: 'primary',
+        owner: 'orchestrate',
+      }),
+    },
+  ),
+]);
+
+for (const step of INTERNAL_STEPS) {
+  validateAction(step, INTERNAL_STEP_TOOL, 'load');
+}
+
+/** The internal step that `tool` and `action` name, or undefined. */
+export function findInternalStep(tool: string, action: string): ContractedToolAction | undefined {
+  if (tool !== INTERNAL_STEP_TOOL) return undefined;
+  return INTERNAL_STEPS.find((step) => step.name === action);
+}
+
+/** The internal step that `tool` and `action` name, or else the registered action, or undefined. The segment compiler reads it. */
+export function findStepOrAction(tool: string, action: string): ToolAction | undefined {
+  return findInternalStep(tool, action) ?? findActionInRegistry(tool, action);
+}
+
+/** True when `action` names an internal step. */
+export function isInternalStep(action: string): boolean {
+  return INTERNAL_STEPS.some((step) => step.name === action);
+}
+
+/**
+ * The registry with the internal steps added to the actions of their tool.
+ * A walker that needs owners, emissions, effects or gate classes reads this view, so a declared append keeps its owner.
+ * A tool that holds no step stays the same object.
+ */
+export function withInternalSteps(registry: readonly CompositeTool[]): readonly CompositeTool[] {
+  return registry.map((tool) => (tool.name === INTERNAL_STEP_TOOL ? { ...tool, actions: [...tool.actions, ...INTERNAL_STEPS] } : tool));
+}

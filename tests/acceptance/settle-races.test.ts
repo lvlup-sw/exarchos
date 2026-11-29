@@ -33,6 +33,9 @@ import { initStateFile } from '../../src/workflow/state-store.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
 
+vi.mock('../../src/registry.js', async (importOriginal) =>
+  (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+
 const STREAM = 'feat-settle-races-acceptance';
 const TASK_A = 'task-a';
 const TASK_B = 'task-b';

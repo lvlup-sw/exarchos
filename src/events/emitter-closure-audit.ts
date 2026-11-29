@@ -10,7 +10,7 @@
  * A declared emitter outside the scan root is {@link UnverifiableModuleEmission}, not accepted.
  */
 
-import { TOOL_REGISTRY, normalizeActionContract, type CompositeTool } from '../registry.js';
+import { TOOL_REGISTRY, normalizeActionContract, withInternalSteps, type CompositeTool } from '../registry.js';
 import type { AppendSiteCensus } from './append-site-census.js';
 import type { EmissionEdge } from './registration-validate.js';
 import { MODULE_EMISSIONS, type ModuleEmission } from './module-emissions.js';
@@ -353,11 +353,11 @@ export interface ActionOwnedAppendAudit {
 }
 
 /**
- * Every registered action whose contract reasons that it emits nothing. An action whose
+ * Every registered action or internal step whose contract reasons that it emits nothing. An action whose
  * contract does not normalize adds nothing, because an unreadable contract is not an abstention.
  */
 export function reasonedAbstentions(
-  registry: readonly CompositeTool[] = TOOL_REGISTRY,
+  registry: readonly CompositeTool[] = withInternalSteps(TOOL_REGISTRY),
 ): readonly ActionAbstention[] {
   const abstentions: ActionAbstention[] = [];
   for (const tool of registry) {
@@ -408,13 +408,6 @@ export const ACTION_APPEND_OWNERSHIP: readonly ActionAppendOwnership[] = Object.
     module: 'verbs/team/prepare-review.ts',
     event: 'workflow.plan-review-dispatched',
     wiring: 'the plan scope counts each dispatch at the provisioning seam',
-  },
-  {
-    action: 'classify_review_items',
-    declaringTool: 'exarchos_orchestrate',
-    module: 'verbs/review/classify-review-items.ts',
-    event: 'dispatch.classified',
-    wiring: 'the classifier records the grouping, best-effort',
   },
   {
     action: 'prepare_delegation',

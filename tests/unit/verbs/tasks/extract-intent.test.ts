@@ -11,7 +11,6 @@ import * as os from 'node:os';
 import {
   deriveIntent,
   persistIntent,
-  readIntent,
   type WorkflowIntent,
 } from '../../../../src/verbs/tasks/extract-intent.js';
 import { handleInit } from '../../../../src/workflow/tools.js';
@@ -117,35 +116,5 @@ describe('extract-intent (DR-1 #1593)', () => {
     const result = await persistIntent('no-such-workflow', intent, tmpDir, eventStore);
     expect(result.persisted).toBe(false);
     expect(result.warning).toBeTruthy();
-  });
-});
-
-describe('readIntent (DR-1 task 006)', () => {
-  it('ReadIntent_PersistedMeaningfulIntent_RoundTrips', async () => {
-    const intent = deriveIntent(['servers/a.ts', 'docs/b.md']);
-    const featureId = 'read-intent-feat';
-    expect((await handleInit({ featureId, workflowType: 'feature' }, tmpDir, eventStore)).success).toBe(true);
-    expect((await persistIntent(featureId, intent, tmpDir, eventStore)).persisted).toBe(true);
-
-    const read = await readIntent(featureId, eventStore);
-    expect(read).toEqual(intent);
-  });
-
-  it('ReadIntent_NoFeatureId_ReturnsUndefined', async () => {
-    expect(await readIntent(undefined, eventStore)).toBeUndefined();
-  });
-
-  it('ReadIntent_NoEventStore_ReturnsUndefined', async () => {
-    expect(await readIntent('some-feat', undefined)).toBeUndefined();
-  });
-
-  it('ReadIntent_NoPersistedIntent_ReturnsUndefined', async () => {
-    const featureId = 'read-intent-absent';
-    expect((await handleInit({ featureId, workflowType: 'feature' }, tmpDir, eventStore)).success).toBe(true);
-    expect(await readIntent(featureId, eventStore)).toBeUndefined();
-  });
-
-  it('ReadIntent_UnknownWorkflow_FailsSoftToUndefined', async () => {
-    expect(await readIntent('no-such-workflow-at-all', eventStore)).toBeUndefined();
   });
 });

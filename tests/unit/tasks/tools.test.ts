@@ -11,7 +11,7 @@ import { initStateFile, readStateFile } from '../../../src/workflow/state-store.
 import { guards } from '../../../src/workflow/guards.js';
 import { getPlaybook } from '../../../src/workflow/playbooks.js';
 import { getReservedEventAppendRegistration } from '../../../src/registry/gate-metadata.js';
-import { findActionInRegistry } from '../../../src/registry.js';
+import { findStepOrAction } from '../../../src/registry.js';
 import { STATIC_ANALYSIS_STEP_PARAMS } from '../../../src/runbooks/definitions.js';
 import {
   runStaticAnalysis,
@@ -1350,8 +1350,9 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     const message = result.error?.message ?? '';
     expect(message).toContain("The gate runner recorded no static-analysis verdict for task 'T-07'.");
     expect(unnamedStepParams(message, { rerunFor: 'T-07' })).toEqual([]);
-    expect(message).toContain('then call task_complete again');
-    expect(message).toContain('settle the claim under a new batch id');
+    expect(message).toContain('settle the claim again under a new batch id');
+    expect(message).toContain('Settle then runs its step check_static_analysis with');
+    expect(message).not.toContain('task_complete again');
   });
 
   /** A failing latest run names the fail, the report and the rerun. */
@@ -1441,7 +1442,7 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     const message = result.error?.message ?? '';
     expect(result.error?.code).toBe('GATE_NOT_PASSED');
     expect(message).toContain("The latest static-analysis run for task 'T-01' is a skip with no recorded cause.");
-    expect(message).toContain('To find the cause, run exarchos_orchestrate check_static_analysis with');
+    expect(message).toContain('To find the cause, settle the claim again under a new batch id. Settle then runs its step check_static_analysis with');
     expect(unnamedStepParams(message, { rerunFor: 'T-01' })).toEqual([]);
     expect(message).not.toContain('skipped a check');
     expect(message).not.toContain('Add the missing scripts');
@@ -1479,8 +1480,9 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
 
   /**
    * Every recovery text that names the static-analysis call names the params of the runbook step.
-   * The texts are the refusal, the guidance of a refused `gate.executed` append and the two delegation playbooks.
+   * The texts are the refusal and the guidance of a refused `gate.executed` append.
    * The description of `task_complete` and the describe text of the `taskId` field of `check_static_analysis` are texts too.
+   * The two delegation playbooks send completion to settle, so they name no static-analysis call recipe.
    */
   it('RecoveryTexts_NameTheParamsOfTheStaticAnalysisStep', async () => {
     const store = new EventStore(tempDir);
@@ -1489,17 +1491,17 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     const playbooks = [getPlaybook('feature', 'delegate'), getPlaybook('refactor', 'overhaul-delegate')].map(
       (playbook) => playbook?.compactGuidance ?? '',
     );
-    const completion = findActionInRegistry('exarchos_orchestrate', 'task_complete')?.description ?? '';
+    const completion = findStepOrAction('exarchos_orchestrate', 'task_complete')?.description ?? '';
     const taskIdField =
-      findActionInRegistry('exarchos_orchestrate', 'check_static_analysis')?.schema.shape.taskId?.description ?? '';
+      findStepOrAction('exarchos_orchestrate', 'check_static_analysis')?.schema.shape.taskId?.description ?? '';
 
     expect(Object.keys(STATIC_ANALYSIS_STEP_PARAMS)).toEqual(['repoRoot', 'worktreePath', 'taskId']);
     expect(unnamedStepParams(refusal.error?.message ?? '', { rerunFor: 'T-07' })).toEqual([]);
     expect(guidance).toContain('check_static_analysis');
     expect(unnamedStepParams(guidance, 'guidance')).toEqual([]);
     for (const text of playbooks) {
-      expect(text).toContain('check_static_analysis');
-      expect(unnamedStepParams(text, 'guidance')).toEqual([]);
+      expect(text).toContain('exarchos settle');
+      expect(text).not.toContain('task-completion runbook: check_static_analysis');
     }
     expect(completion).toContain('check_static_analysis');
     expect(unnamedStepParams(completion, 'guidance')).toEqual([]);
@@ -1639,7 +1641,7 @@ describe('handleTaskComplete reads the active record of the task', () => {
     expect(message).toContain(
       "The latest static-analysis run for task 'T-01' is not a pass, and no runner row records its cause.",
     );
-    expect(message).toContain('To find the cause, run exarchos_orchestrate check_static_analysis with');
+    expect(message).toContain('To find the cause, settle the claim again under a new batch id. Settle then runs its step check_static_analysis with');
     expect(unnamedStepParams(message, { rerunFor: 'T-01' })).toEqual([]);
     expect(message).not.toContain('is a fail');
   });

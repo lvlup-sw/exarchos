@@ -196,7 +196,7 @@ describe('gate.executed is reserved to the gate handlers', () => {
       error: { code: 'RESERVED_EVENT_TYPE', eventType: 'gate.executed' },
     });
     expect(result.error).not.toHaveProperty('registeredHandler');
-    expect(result.error!.message).toContain('exarchos_orchestrate check_*');
+    expect(result.error!.message).toContain('exarchos settle');
     expect(result.error!.message).toContain('check_static_analysis with taskId');
     expect(result.error!.message).not.toContain('admission fact');
     expect(await eventStore.query('gate-forge')).toEqual([]);

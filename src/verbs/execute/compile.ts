@@ -12,7 +12,7 @@
 import type { z } from 'zod';
 
 import { observationStreamId } from '../../dispatch/core/interceptors/emission-verifier.js';
-import { findActionInRegistry, type ActionContract, type ToolAction } from '../../registry.js';
+import { findStepOrAction, type ActionContract, type ToolAction } from '../../registry.js';
 import { ALL_RUNBOOKS } from '../../runbooks/definitions.js';
 import type { RunbookDefinition, RunbookStep } from '../../runbooks/types.js';
 import { INTENT_ARG_SCHEMAS, type IntentArgSchemas } from './arg-schemas.js';
@@ -39,7 +39,7 @@ export interface CompileDeps {
 
 export const PRODUCTION_COMPILE_DEPS: CompileDeps = {
   runbookTable: ALL_RUNBOOKS,
-  findAction: findActionInRegistry,
+  findAction: findStepOrAction,
   argSchemas: INTENT_ARG_SCHEMAS,
 };
 

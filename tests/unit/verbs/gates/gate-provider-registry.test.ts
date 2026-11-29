@@ -1,7 +1,14 @@
+/**
+ * The gate provider registry resolves each durable gate class once, in a stable order, and refuses a bad registration.
+ * Each live provider binds to one orchestrate action or internal step, and each retired class binds to a retired row.
+ *
+ * @oracle-sources: ../../../../src/verbs/gates/gate-provider-registry.ts, the counts of live owners and retired classes written in this file
+ */
 import { describe, expect, it } from 'vitest';
 
 import { TOOL_REGISTRY } from '../../../../src/registry.js';
 import { RETIRED_ACTIONS } from '../../../../src/registry/retired-actions.js';
+import { withInternalSteps } from '../../../../src/registry/internal-steps.js';
 import {
   BUILTIN_GATE_PROVIDER_REGISTRY,
   RETIRED_GATE_CLASSES,
@@ -113,16 +120,18 @@ describe('gate provider registry', () => {
   });
 
   /**
-   * Each live provider binds to one real orchestrate action. A provider of a retired class binds to a row of the
-   * retired-action table, and no registered action declares its class.
+   * Each live provider binds to one real orchestrate action or internal step. A provider of a retired class binds to a
+   * row of the retired-action table, and no live action or step declares its class. The eight live owners are
+   * prepare_synthesis and the seven gated internal steps.
    */
   it('binds each provider to one real orchestrate action in the production registry', () => {
-    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'exarchos_orchestrate');
+    const orchestrate = withInternalSteps(TOOL_REGISTRY).find((tool) => tool.name === 'exarchos_orchestrate');
     expect(orchestrate).toBeDefined();
 
     const ownedActions = orchestrate!.actions.filter((action) => action.gate?.gateClass);
     expect(ownedActions).toHaveLength(SUPPORTED_GATE_CLASSES.length - RETIRED_GATE_CLASSES.size);
-    expect([...RETIRED_GATE_CLASSES]).toEqual(['test-adequacy']);
+    expect(ownedActions).toHaveLength(8);
+    expect(RETIRED_GATE_CLASSES.size).toBe(15);
 
     for (const provider of BUILTIN_GATE_PROVIDER_REGISTRY.list()) {
       expect(provider.providerRef).toBe(provider.actionName);

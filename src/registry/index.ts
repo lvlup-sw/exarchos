@@ -95,8 +95,17 @@ export {
 
 export { TOOL_REGISTRY } from './tools.js';
 
-export type { RetiredAction } from './retired-actions.js';
-export { RETIRED_ACTIONS, retiredActionOf, retiredActionResult } from './retired-actions.js';
+export type { RetiredAction, RetiredActionSuccessor } from './retired-actions.js';
+export { ACTION_RETIRED, RETIRED_ACTIONS, retiredActionOf, retiredActionResult } from './retired-actions.js';
+
+export {
+  INTERNAL_STEPS,
+  INTERNAL_STEP_TOOL,
+  findInternalStep,
+  findStepOrAction,
+  isInternalStep,
+  withInternalSteps,
+} from './internal-steps.js';
 
 export type { CustomToolActionHandler } from './custom-tools.js';
 export {

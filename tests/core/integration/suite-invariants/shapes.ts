@@ -99,9 +99,9 @@ export const COVERED_SHAPES: readonly ShapeDefinition[] = Object.freeze([
   },
   /**
    * Covers a comparison of two computed values, such as
-   * `expect(normalizedCli).toEqual(normalizedMcp)` in
-   * `tests/unit/verbs/gates/contract-drift.parity.test.ts`. The shape itself
-   * does not show if the two values come from one read or from two.
+   * `expect(normalizedCli).toEqual(normalizedMcp)` in the deleted contract-drift
+   * parity suite. The shape itself does not show if the two values come from
+   * one read or from two.
    *
    * `refine` drops a match when the file binds one side to a literal. The
    * person who wrote the literal is the second authority. Without `refine`,

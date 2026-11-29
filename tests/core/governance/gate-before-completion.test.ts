@@ -12,8 +12,12 @@
  * - A skipped constituent cannot render as a pass.
  *
  * One `settle` case brings the state document level in the `workflow_state` row of the shipped store.
+ *
+ * The suite is in the core tier, not in the integration tier. The registry does not hold the internal steps of settle.
+ * So the suite reads the registry with the internal step table added, and the dispatcher admits a step as settle admits a leaf.
+ * The integration tier must not mock the wiring, and a public call of a step name gets its retired row.
  */
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import * as path from 'node:path';
 import {
@@ -21,12 +25,17 @@ import {
   assertNoStubbedCompositeHandlers,
   type PublicRootHarness,
   type DispatchObservation,
-} from '../_harness.js';
-import { deriveLocalOperatorIdentity } from '../../../../src/dispatch/caller-identity.js';
-import { initStateFile, readStateFile, writeStateFile } from '../../../../src/workflow/state-store.js';
-import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
-import { scopedRepository } from '../../../helpers/scoped-repository.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+} from '../integration/_harness.js';
+import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identity.js';
+import { initStateFile, readStateFile, writeStateFile } from '../../../src/workflow/state-store.js';
+import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { scopedRepository } from '../../helpers/scoped-repository.js';
+import { ALL_RUNBOOKS } from '../../../src/runbooks/definitions.js';
+import { findStepOrAction } from '../../../src/registry/internal-steps.js';
+import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
+
+vi.mock('../../../src/registry.js', async (importOriginal) =>
+  (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 type Rec = Record<string, unknown>;
 
@@ -292,7 +301,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
 
   /**
    * The documented direct path completes a task.
-   * The agent reads each completion runbook through the `runbook` action and binds its variables.
+   * The test reads each completion runbook from the definitions that settle compiles, and binds its variables.
    * Then it runs the static-analysis step and `task_complete` for the same task, with no other params.
    * The step must bind the worktree, so the gate runs on the fixture and not in the process directory.
    * The step must bind the task, because `task_complete` refuses a gate record that names no task.
@@ -304,9 +313,9 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
       { runbookId: 'task-fix', taskId: 'T-runbook-fix' },
     ];
     for (const { runbookId, taskId } of paths) {
-      const resolved = await harness.runAction('exarchos_orchestrate', 'runbook', { id: runbookId });
-      expect(resolved.result?.success, runbookId).toBe(true);
-      const steps = (payload(resolved).steps ?? []) as readonly Rec[];
+      const runbook = ALL_RUNBOOKS.find((candidate) => candidate.id === runbookId);
+      expect(runbook, runbookId).toBeDefined();
+      const steps = runbook?.steps ?? [];
       const step = steps.find((s) => s.action === 'check_static_analysis');
       expect(step, `${runbookId} must have a check_static_analysis step`).toBeDefined();
       const params = bindStepParams((step?.params ?? {}) as Rec, { taskId, worktreePath: repo });
@@ -352,11 +361,12 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
         .map((s) => s.action ?? '<unnamed>');
     };
 
-    const resolved = await harness.runAction('exarchos_orchestrate', 'runbook', {
-      id: 'task-completion',
-    });
-    expect(resolved.result?.success).toBe(true);
-    const steps = (payload(resolved).steps ?? []) as readonly Step[];
+    const taskCompletion = ALL_RUNBOOKS.find((candidate) => candidate.id === 'task-completion');
+    const steps: readonly Step[] = (taskCompletion?.steps ?? []).map((runbookStep, seq) => ({
+      seq,
+      action: runbookStep.action,
+      gate: findStepOrAction(runbookStep.tool, runbookStep.action)?.gate ?? null,
+    }));
     expect(steps.length).toBeGreaterThan(1);
     expect(steps.some((s) => s.action === 'task_complete')).toBe(true);
 

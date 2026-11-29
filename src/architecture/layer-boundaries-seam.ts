@@ -347,7 +347,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
       'census structurally cannot see. `task-store` carries `isTaskTerminal` because ' +
       'v2 deleted the SDK predicate; it is generation-neutral and imports nothing.',
   ),
-  allowance('review', [ROOT_LAYER, 'events', 'verbs'], 'Review reads event state and drives the verb surface.'),
+  allowance('review', [ROOT_LAYER, 'events'], 'Review reads event state.'),
   allowance(
     'architecture',
     [ROOT_LAYER, 'config', 'contract', 'review', 'verbs'],
@@ -401,11 +401,6 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
     'sync',
     [ROOT_LAYER, 'contract', 'dispatch', 'events', 'storage', 'utils'],
     'Marketplace/plugin sync over the contract and the event store.',
-  ),
-  allowance(
-    'vcs',
-    [],
-    'The pull request section reader is pure text code. The VCS mutation owner is deleted, so the layer reaches no other layer.',
   ),
   allowance(
     'lifecycle',
@@ -509,12 +504,12 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
     [
       ROOT_LAYER, 'architecture', 'config', 'contract', 'describe',
       'dispatch', 'events', 'install', 'lifecycle', 'projections', 'pruner',
-      'review', 'runbooks', 'runtime', 'storage', 'utils', 'vcs',
+      'review', 'runbooks', 'runtime', 'storage', 'utils',
       'workflow',
     ],
-    'The WIDEST row in the table at 18 targets, and the honest reading is that `verbs/` is coupled to ' +
+    'The WIDEST row in the table at 17 targets, and the honest reading is that `verbs/` is coupled to ' +
       'nearly the whole tree. It is recorded rather than narrowed for the same reason `projections` ' +
-      'is: Phase 1 moves code without changing meaning. The row buys the ratchet — target 19 has to ' +
+      'is: Phase 1 moves code without changing meaning. The row buys the ratchet — target 18 has to ' +
       'be argued for — and it makes the number quotable, which is the first step to reducing it.',
   ),
 ]);

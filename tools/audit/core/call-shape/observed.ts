@@ -21,6 +21,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { extractToolCalls } from '../../../../src/projections/session/transcript-parser.js';
 import type { AgentSpecId } from '../../../../src/runtime/agents/types.js';
+import { RETIRED_ACTIONS } from '../../../../src/registry/retired-actions.js';
 import { roleOf, type CallRole } from './census.js';
 import type { RegistrySnapshot, RegistryTool } from './extract.js';
 import { readRegistry } from './measure.js';
@@ -393,10 +394,21 @@ function isAgentSpecId(value: string): value is AgentSpecId {
   return Object.hasOwn(AGENT_SPEC_CALLER, value);
 }
 
-/** The count of a call. The first rule that matches decides: no action, then unregistered, then failed, then the role. */
+/**
+ * The tool and action of each retired row. A recorded call of a retired action names an action that was registered when the
+ * session ran. Historical action names stay readable as data, so the counter does not count such a call as unregistered.
+ */
+const RETIRED_CALLS: ReadonlySet<string> = new Set(RETIRED_ACTIONS.map((row) => `${row.tool}.${row.action}`));
+
+/**
+ * The count of a call. The first rule that matches decides: no action, then unregistered, then failed, then the role.
+ * An action that the registry does not hold and that has a retired row is not unregistered.
+ */
 function countKindOf(event: CallEvent): CountKind {
   if (event.action === undefined) return 'noAction';
-  if (!event.tool.actions.includes(event.action)) return 'unregistered';
+  if (!event.tool.actions.includes(event.action) && !RETIRED_CALLS.has(`${event.tool.name}.${event.action}`)) {
+    return 'unregistered';
+  }
   if (event.failed) return 'failed';
   return kindOfRole(roleOf(`${event.tool.name}.${event.action}`));
 }

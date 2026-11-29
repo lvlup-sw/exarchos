@@ -1,5 +1,6 @@
 /**
- * Runs one check-mode invariant through `dispatch` of `check_invariant_conformance`.
+ * Runs one check-mode invariant through the handler of the `check_invariant_conformance` step.
+ * The step is internal to settle, so the worker calls the entry of the handler table that settle runs.
  *
  * The first catalog pattern is a literal token, so a finding proves the gate loaded the catalog
  * and matched the diff. The second pattern is a nested quantifier anchored at the end. The diff
@@ -9,9 +10,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { deriveMcpCallerIdentity } from '../../../src/dispatch/caller-identity.js';
-import { dispatch } from '../../../src/dispatch/core/dispatch.js';
+import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../src/dispatch/caller-identity.js';
+import { mintDispatchContext, runWithDispatchContext } from '../../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../../src/events/store.js';
+import { ACTION_HANDLERS } from '../../../src/verbs/composite.js';
 import { createInMemoryResolver } from '../../../src/workflow/capabilities/resolver.js';
 import {
   seedActivePhaseAttempt,
@@ -140,7 +142,7 @@ interface GateData {
   readonly findings?: readonly { readonly source?: string }[];
 }
 
-/** Dispatches the gate the review runbook dispatches, against this checkout and diff. */
+/** Runs the step that the critic segment runs, against this checkout and diff. */
 async function runGate(store: EventStore, diff: string): Promise<{
   readonly success: boolean;
   readonly errorCode?: string;
@@ -148,24 +150,28 @@ async function runGate(store: EventStore, diff: string): Promise<{
   readonly message: string | undefined;
   readonly raw: unknown;
 }> {
-  const result = await dispatch(
-    'exarchos_orchestrate',
+  const handler = ACTION_HANDLERS['check_invariant_conformance'];
+  if (handler === undefined) throw new Error('the handler table has no check_invariant_conformance step');
+  const identity = deriveMcpCallerIdentity({ sessionId: 'invariant-redos' });
+  const resolver = createInMemoryResolver(CAPABILITIES);
+  const trusted = mintDispatchContext(undefined, snapshotCallerAuthorization(identity, resolver));
+  const result = await runWithDispatchContext(trusted, () => handler(
     {
-      action: 'check_invariant_conformance',
       featureId: STREAM,
       phase: 'review',
       workflowType: 'feature',
       repoRoot,
       diff,
     },
+    stateDir!,
     {
       stateDir: stateDir!,
       eventStore: store,
       enableTelemetry: false,
-      callerIdentity: deriveMcpCallerIdentity({ sessionId: 'invariant-redos' }),
-      capabilityResolver: createInMemoryResolver(CAPABILITIES),
+      callerIdentity: identity,
+      capabilityResolver: resolver,
     },
-  );
+  ));
   const data = result.data as GateData | undefined;
   return {
     success: result.success,

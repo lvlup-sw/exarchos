@@ -93,24 +93,27 @@ export interface ReservedEventAppendRegistration {
   readonly guidance?: string;
 }
 
-/**
- * The typed writer of each reserved type that has one. The refusal of a generic append names it.
- * A completion row has a gated writer, so the refusal points the caller at `task_complete`.
- */
+/** The typed writer of each reserved type that has one. The refusal of a generic append names it. */
 const TYPED_APPEND_HANDLERS: ReadonlyMap<string, string> = new Map([
   ['admission.disagreement-disposition', 'handleAdmissionDisagreementDisposition'],
-  ['task.completed', 'task_complete'],
 ]);
 
 /**
- * The refusal guidance of a gate signal. Many gate handlers write the row, so no single typed
- * handler exists. The caller runs the gate instead, and the gate handler records the row.
+ * The refusal guidance of a completion row. The gated writer of the row is the task_complete step of settle.
+ * An agent cannot call that step, so the refusal names settle and no typed handler.
+ */
+const COMPLETION_APPEND_GUIDANCE =
+  'Settle the batch with exarchos settle. Its task-completion segment records this row after its checks pass.';
+
+/**
+ * The refusal guidance of a gate signal. Many gate steps write the row, so no single typed handler exists.
+ * The checks are internal steps of settle, so the caller settles the batch, and the step records the row.
  * The example names the params of the static-analysis step of the completion runbooks. The registry
  * cannot import the runbooks, so a test compares the two.
  */
 const GATE_SIGNAL_APPEND_GUIDANCE =
-  `Run the gate through exarchos_orchestrate check_*, for example check_static_analysis with taskId, repoRoot 'auto' ` +
-  'and worktreePath, as the task-completion runbook binds them. The gate handler records this row.';
+  'Settle the batch with exarchos settle. Its task-completion segment runs the step check_static_analysis with ' +
+  "taskId, repoRoot 'auto' and worktreePath, as the task-completion runbook binds them. The step records this row.";
 
 const GATE_SIGNAL_TYPES: ReadonlySet<string> = new Set(INTERNAL_GATE_SIGNAL_EVENT_TYPES);
 
@@ -122,6 +125,7 @@ const PRUNE_RECORD_TYPES: ReadonlySet<string> = new Set(INTERNAL_PRUNE_EVENT_TYP
 
 /** Returns the refusal guidance of a reserved type, or `undefined` when the type has none. */
 function appendGuidanceOf(eventType: string): string | undefined {
+  if (eventType === 'task.completed') return COMPLETION_APPEND_GUIDANCE;
   if (GATE_SIGNAL_TYPES.has(eventType)) return GATE_SIGNAL_APPEND_GUIDANCE;
   if (PRUNE_RECORD_TYPES.has(eventType)) return PRUNE_RECORD_APPEND_GUIDANCE;
   return undefined;

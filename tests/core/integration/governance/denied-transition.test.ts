@@ -379,7 +379,7 @@ describe('T2 governance — denied transitions (DR-5, DR-7, DR-8, DR-9)', () => 
   /**
    * A refused completion guard names the gated writer, not a state write.
    * BLOCKING ARM: a `delegate` workflow holds one pending task, and the transition to `review` gets `GUARD_FAILED`.
-   * The message names the task and `task_complete`, and it names no `exarchos_workflow update`. The phase does not change.
+   * The message names the task and `exarchos settle`, and it names no `exarchos_workflow update`. The phase does not change.
    *
    * The required state is the shape that the guard reads, as a description.
    * NEGATIVE TWIN: the store gets the `task.completed` row that `task_complete` writes, and `reconcile` folds it.
@@ -422,8 +422,9 @@ describe('T2 governance — denied transitions (DR-5, DR-7, DR-8, DR-9)', () => 
     const message = String(denied.result?.error?.message);
     expect(message).toContain("Guard 'all-tasks-complete+team-disbanded' failed");
     expect(message).toContain('1 task(s) incomplete (task-1)');
-    expect(message).toContain('Only task_complete or settle marks a task complete.');
-    expect(message).toContain('exarchos_orchestrate task_complete');
+    expect(message).toContain('Only settle marks a task complete.');
+    expect(message).toContain('exarchos settle');
+    expect(message).not.toContain('task_complete');
     expect(message).not.toContain('exarchos_workflow update');
     expect(await phaseOf(featureId)).toBe('delegate');
     expect(

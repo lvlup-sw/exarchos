@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { TOOL_REGISTRY } from '../registry.js';
+import { TOOL_REGISTRY, withInternalSteps } from '../registry.js';
 import { CapsuleStageSchema } from '../contract/capsule/exarchos-capsule.js';
 import { extractEnvelopeDataSchema } from '../verbs/worktree/schemas.js';
 import {
@@ -342,7 +342,7 @@ function findAction(
 }
 
 /**
- * Runs the closure audit. By default it uses the live obligations, the live {@link TOOL_REGISTRY} and the live capsule stage schema.
+ * Runs the closure audit. By default it uses the live obligations, the live {@link TOOL_REGISTRY} with the internal steps added, and the live capsule stage schema.
  * The test uses the options to pose a vacuous contract, or a reader that only calls the gate, without changes to the real data.
  * An empty obligation list is a finding, because an audit with no subject must not report clean.
  */
@@ -350,7 +350,7 @@ export function auditDeliveryClosure(
   options: ClosureAuditOptions = {},
 ): AuditDeliveryClosureReport {
   const obligations = options.obligations ?? AUDIT_DELIVERY_OBLIGATIONS;
-  const tools = options.tools ?? TOOL_REGISTRY;
+  const tools = options.tools ?? withInternalSteps(TOOL_REGISTRY);
   const stageSchema = options.stageSchema ?? CapsuleStageSchema;
   const readReader = options.readReader ?? defaultReadReader;
 

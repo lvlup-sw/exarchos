@@ -10,7 +10,7 @@ import * as path from 'node:path';
 import { EventStore } from '../../../../src/events/store.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { handleOrchestrate } from '../../../../src/verbs/composite.js';
-import { TOOL_REGISTRY } from '../../../../src/registry.js';
+import { findInternalStep } from '../../../../src/registry.js';
 import { steerForFinding } from '../../../../src/verbs/gates/mock-boundary-handler.js';
 import type { ConstrainedDiffRead } from '../../../../src/verbs/gates/gate-utils.js';
 import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
@@ -57,9 +57,7 @@ describe('check_mock_boundary registration + dispatch + steer', () => {
    * advisory in dimension `D1`. The test does not call `buildRegistrationSchema`.
    */
   it('CheckMockBoundary_Registration_DoesNotThrow', () => {
-    const action = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')!.actions.find(
-      (a) => a.name === 'check_mock_boundary',
-    );
+    const action = findInternalStep('exarchos_orchestrate', 'check_mock_boundary');
     expect(action).toBeDefined();
     expect(action!.outputSchema).toBeDefined();
     expect(action!.gate?.blocking).toBe(false);

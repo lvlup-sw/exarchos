@@ -14,7 +14,7 @@
  *
  * @oracle-sources: ../../src/verbs/settle/handler.ts, the receipts of each dispatched call and the rows of the real event store, worked out by hand in each case
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as path from 'node:path';
 
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
@@ -27,6 +27,9 @@ import { initStateFile } from '../../src/workflow/state-store.js';
 import { execFileAsync, spawnAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
+
+vi.mock('../../src/registry.js', async (importOriginal) =>
+  (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
 
 const STREAM = 'feat-correction-branch-acceptance';
 const TASK = 'task-a';

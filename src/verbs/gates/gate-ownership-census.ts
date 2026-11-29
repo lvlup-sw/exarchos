@@ -23,7 +23,7 @@ import {
 } from '../../dispatch/dispatch-context.js';
 import { EventStore } from '../../events/store.js';
 import type { ToolResult } from '../../format.js';
-import { TOOL_REGISTRY } from '../../registry.js';
+import { TOOL_REGISTRY, withInternalSteps } from '../../registry.js';
 import { createEvidenceSubject } from '../../workflow/admission/evidence-subject.js';
 import { ADMISSION_EVENT_TYPES } from '../../workflow/admission/types.js';
 import { runGate } from './gate-runner.js';
@@ -370,11 +370,11 @@ export async function scanEvidenceEmitterSites(
 }
 
 /**
- * Every orchestrate action that declares a shared mechanical `gateClass` is an
+ * Every orchestrate action or internal step that declares a shared mechanical `gateClass` is an
  * enforceable gate and must resolve to a registered provider.
  */
 export function collectEnforceableGates(): readonly EnforceableGate[] {
-  const orchestrate = TOOL_REGISTRY.find(
+  const orchestrate = withInternalSteps(TOOL_REGISTRY).find(
     (tool) => tool.name === 'exarchos_orchestrate',
   );
   if (orchestrate === undefined) return Object.freeze([]);

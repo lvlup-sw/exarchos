@@ -3,7 +3,6 @@ import type { ToolResult } from '../../../../src/format.js';
 import { EVENT_EMISSION_REGISTRY } from '../../../../src/events/schemas.js';
 import type { EventType } from '../../../../src/events/schemas.js';
 import type { EventStore } from '../../../../src/events/store.js';
-import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 
 const mockStore = {
   append: vi.fn().mockResolvedValue(undefined),
@@ -397,29 +396,5 @@ describe('handleCheckEventEmissions', () => {
       'custom-stream',
       'workflow-state',
     );
-  });
-});
-
-describe('handleOrchestrate integration', () => {
-  it('HandleOrchestrate_CheckEventEmissions_HandlerExists', async () => {
-    const { handleOrchestrate } = await import('../../../../src/verbs/composite.js');
-    const { mkdtempSync } = await import('node:fs');
-    const { join } = await import('node:path');
-    const { tmpdir } = await import('node:os');
-
-    const isolatedDir = mkdtempSync(join(tmpdir(), 'check-event-emissions-route-'));
-    try {
-      const { EventStore } = await import('../../../../src/events/store.js');
-      const eventStore = new EventStore(isolatedDir);
-      await eventStore.initialize();
-      const result = await handleOrchestrate(
-        { action: 'check_event_emissions', featureId: 'test' },
-        { stateDir: isolatedDir, eventStore, enableTelemetry: false },
-      );
-
-      expect(result.error?.code).not.toBe('UNKNOWN_ACTION');
-    } finally {
-      rmrf(isolatedDir);
-    }
   });
 });

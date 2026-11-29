@@ -476,8 +476,7 @@ describe('planReviewComplete', () => {
 
 describe('allTasksComplete', () => {
   /**
-   * The reason names each incomplete task and the gated writers, and the fix is `task_complete` for the first one.
-   * The fix names no state write, because only `task_complete` or `settle` marks a task complete.
+   * The reason names each incomplete task and directs the caller to settle its batch.
    */
   it('AllTasksCompleted_MixedTaskStatuses_ReturnsFailed', () => {
     const state: Record<string, unknown> = {
@@ -496,13 +495,11 @@ describe('allTasksComplete', () => {
     expect(failure.passed).toBe(false);
     expect(failure.reason).toContain('all-tasks-complete');
     expect(failure.reason).toContain('2 task(s) incomplete (t2, t3)');
-    expect(failure.reason).toContain('Only task_complete or settle marks a task complete.');
-    expect(failure.reason).toContain('exarchos_orchestrate task_complete for each task');
+    expect(failure.reason).toContain('Only settle marks a task complete.');
+    expect(failure.reason).toContain('exarchos settle');
+    expect(failure.reason).not.toContain('task_complete');
     expect(failure.reason).not.toContain('exarchos_workflow');
-    expect(failure.suggestedFix).toEqual({
-      tool: 'exarchos_orchestrate',
-      params: { action: 'task_complete', featureId: 'test-feature', taskId: 't2' },
-    });
+    expect(failure.suggestedFix).toBeUndefined();
   });
 });
 
@@ -1410,6 +1407,7 @@ describe('guards — malformed state is narrowed, not asserted (DR-24)', () => {
       expect(guards.allTasksComplete.evaluate({ featureId: 'f1', tasks: [] })).toBe(true);
     });
 
+    /** A task id that is not a string reads as the placeholder. The settle fix names the workflow, not the task. */
     it('AllTasksComplete_NonStringTaskId_FallsBackToPlaceholderInSuggestedFix', () => {
       const state: Record<string, unknown> = {
         featureId: 'f1',
@@ -1418,7 +1416,7 @@ describe('guards — malformed state is narrowed, not asserted (DR-24)', () => {
 
       const failure = guards.allTasksComplete.evaluate(state) as GuardFailure;
 
-      expect(failure.suggestedFix?.params.taskId).toBe('<task-id>');
+      expect(failure.suggestedFix).toBeUndefined();
       expect(failure.reason).toContain('1 task(s) incomplete (<task-id>)');
     });
   });

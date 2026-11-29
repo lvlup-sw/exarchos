@@ -50,6 +50,9 @@ import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { deriveRepoKey } from '../../../../src/utils/paths.js';
 import { seedActivePhaseAttempt, withTrustedCaller } from '../../../../tools/test-helpers/trusted-context.js';
 
+vi.mock('../../../../src/registry.js', async (importOriginal) =>
+  (await import('../../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
+
 /** The registry holds 23 provider classes after the retirement of the pr-stack gate. A smaller count means a broken read of the registry. */
 const PROVIDER_CLASS_FLOOR = 23;
 
@@ -255,9 +258,9 @@ describe('the gate runner under a disabled directive', () => {
 
 describe('a disabled gate through dispatch', () => {
   /**
-   * The three runner modes: a producer gate, a phase gate that declares the signal, and a phase gate that declares none.
+   * The two runner modes of the internal steps: a producer gate and a phase gate that declares the signal.
    * Dispatch observes the `always` ensures of each action after the handler, so a success here means that they hold.
-   * No provider runs: the static analysis scans no package, the scan of a flagged diff passes, and a missing coverage file is not read.
+   * No provider runs: the static analysis scans no package, and the scan of a flagged diff passes.
    */
   it('DisabledGate_ThroughDispatchForEachRunnerMode_HoldsItsAlwaysEnsures', async () => {
     const featureId = 'disabled-dispatch';
@@ -267,7 +270,6 @@ describe('a disabled gate through dispatch', () => {
       configWithGates({
         check_static_analysis: DISABLED,
         check_security_scan: DISABLED,
-        check_coverage_thresholds: DISABLED,
       }),
     );
 
@@ -281,13 +283,8 @@ describe('a disabled gate through dispatch', () => {
       { action: 'check_security_scan', featureId, diffContent: FLAGGED_DIFF },
       ctx,
     );
-    const silentPhase = await dispatch(
-      'exarchos_orchestrate',
-      { action: 'check_coverage_thresholds', featureId, coverageFile: path.join(repoRoot, 'no-coverage.json') },
-      ctx,
-    );
 
-    for (const result of [producer, signalPhase, silentPhase]) {
+    for (const result of [producer, signalPhase]) {
       expect(result.error).toBeUndefined();
       expect(result.success).toBe(true);
       expect(dataOf(result)).toMatchObject({ passed: true, skipped: true, discriminant: DISABLED_BY_CONFIG });
@@ -296,7 +293,6 @@ describe('a disabled gate through dispatch', () => {
     expect(evidence.map((record) => [record.evidence.producer.providerRef, record.evidence.verdict])).toEqual([
       ['check_static_analysis', 'indeterminate'],
       ['check_security_scan', 'indeterminate'],
-      ['check_coverage_thresholds', 'indeterminate'],
     ]);
     const signals = await signalsOf(featureId);
     expect(signals.map((row) => [row.source, row.gateName, row.details?.discriminant])).toEqual([

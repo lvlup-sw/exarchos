@@ -64,7 +64,7 @@ export const TASK_COMPLETION = literalRunbook({
       note: '#1330: run against the agent worktree via repoRoot:auto + worktreePath template var. Run it per task with taskId: task_complete reads only the run for that task' },
     /**
      * Terminal step. All blocking per-task gates must pass before it. The
-     * cumulative integration suite also runs once per wave in `AGENT_TEAMS_SAGA`.
+     * wave-level integration verdict is handled by settle in `AGENT_TEAMS_SAGA`.
      */
     { tool: 'exarchos_orchestrate', action: 'task_complete', onFail: 'stop',
       note: 'WFQ-004: terminal step — no blocking per-task gate may follow it' },
@@ -79,34 +79,9 @@ export const TASK_COMPLETION = literalRunbook({
   autoEmits: ['admission.evidence-recorded', 'gate.executed', 'task.completed'],
 });
 
-export const QUALITY_EVALUATION: RunbookDefinition = {
-  id: 'quality-evaluation',
-  phase: 'review',
-  description: 'Run quality gates and compute review verdict.',
-  steps: [
-    { tool: 'exarchos_orchestrate', action: 'check_static_analysis', onFail: 'stop' },
-    { tool: 'exarchos_orchestrate', action: 'check_security_scan', onFail: 'continue' },
-    { tool: 'exarchos_orchestrate', action: 'check_convergence', onFail: 'continue' },
-    /**
-     * Invariant-conformance gate. A blocking violation of a check-mode invariant
-     * gives a HIGH finding, so the gate halts. Audit-mode entries go only into the
-     * review prompt. The gate evaluates check-mode trees against the review `diff`.
-     */
-    { tool: 'exarchos_orchestrate', action: 'check_invariant_conformance', onFail: 'stop',
-      note: 'DR-15: check-mode invariant findings gate; audit-mode entries stay advisory (prompt-only)' },
-    { tool: 'exarchos_orchestrate', action: 'check_review_verdict', onFail: 'stop' },
-  ],
-  templateVars: ['featureId', 'high', 'medium', 'low'],
-  /**
-   * The review gates go through the gate runner, which records durable evidence
-   * before it reports success. Thus they also emit `admission.evidence-recorded`.
-   */
-  autoEmits: ['admission.evidence-recorded', 'gate.executed'],
-};
-
 /**
  * The critic segment that settle runs for the critic claim of a compiler 9 batch, at the integration tip that its gate observed.
- * The three leaves carry over the local leaves of the quality-evaluation runbook. Settle computes the diff from the capsule base to the tip.
+ * The three leaves carry over the local leaves of the deleted quality-evaluation runbook. Settle computes the diff from the capsule base to the tip.
  * No caller supplies the diff. The segment fails on any review verdict other than APPROVED.
  * Settle runs the leaves in process and appends no row, so the runbook is internal and is not in {@link ALL_RUNBOOKS}.
  */
@@ -162,28 +137,12 @@ export const AGENT_TEAMS_SAGA: RunbookDefinition = {
       note: 'Event-first: emit before SendMessage shutdown' },
     { tool: 'native:SendMessage', action: 'shutdown', onFail: 'continue',
       note: 'Shutdown N teammates, then TeamDelete' },
-    /**
-     * Cumulative full-suite gate. It runs once per wave, after all merges of the
-     * wave land. It finds load failures that per-task gates miss, such as a file
-     * that fails at import. The orchestrator must fill `<repoRoot>` with the
-     * absolute path of the integration worktree. The per-task resolver cannot
-     * derive that path.
-     */
-    { tool: 'exarchos_orchestrate', action: 'check_integration_suite', onFail: 'stop',
-      params: { repoRoot: '<repoRoot>' },
-      note: 'WFQ-004: cumulative post-merge backstop — exactly once per wave, folds file-LOAD failures into failCount. Fill <repoRoot> with the INTEGRATION worktree path (not a per-task worktree).' },
-    { tool: 'exarchos_orchestrate', action: 'post_delegation_check', onFail: 'stop',
-      note: 'Verify all tasks complete, tests pass, branches exist' },
-    { tool: 'exarchos_workflow', action: 'transition', onFail: 'stop',
-      params: { target: 'review' },
-      note: 'Auto-emits workflow.transition (DR-4: replaces `set({phase})` rerouting in v2.11)' },
+    /** Settle verifies the wave at its integration tip and records any admitted transition. */
+    { tool: 'exarchos_orchestrate', action: 'settle', onFail: 'stop',
+      note: 'WFQ-004: after the wave lands, settle its prepared capsule with the capsuleVersion, batchId, and claims. Proceed only when the receipt confirms the integration checks passed and the workflow reached review.' },
   ],
-  templateVars: ['featureId', 'streamId', 'stream', 'event', 'events', 'teamId', 'stateFile', 'repoRoot'],
-  /**
-   * State patches go through `exarchos_event.append` with `params.type`, so they
-   * are not in `autoEmits`. The `transition` action emits `workflow.transition`.
-   */
-  autoEmits: ['admission.evidence-recorded', 'gate.executed', 'workflow.transition'],
+  templateVars: ['featureId', 'streamId', 'stream', 'event', 'events', 'teamId', 'stateFile', 'capsuleVersion', 'batchId', 'claims'],
+  autoEmits: ['execution.settled', 'workflow.transition'],
 };
 
 export const SYNTHESIS_FLOW: RunbookDefinition = {
@@ -199,8 +158,6 @@ export const SYNTHESIS_FLOW: RunbookDefinition = {
     { tool: 'exarchos_orchestrate', action: 'prepare_synthesis', onFail: 'stop',
       params: { repoRoot: '<repoRoot>' },
       note: 'Fill <repoRoot> with the absolute path of the repo under synthesis; all four legs (tests, typecheck, stack, changed files) run there' },
-    { tool: 'exarchos_orchestrate', action: 'validate_pr_body', onFail: 'stop',
-      note: 'Pass the drafted PR body as body or bodyFile. The check reads no PR from a provider.' },
     { tool: 'native:bash', action: 'gh_pr_create', onFail: 'stop',
       note: 'Create PR via gh CLI' },
     { tool: 'exarchos_event', action: 'append', onFail: 'stop',
@@ -641,39 +598,6 @@ export const DESIGN_REFINEMENT: RunbookDefinition = {
   autoEmits: [],
 };
 
-export const PLAN_CLOSEOUT: RunbookDefinition = {
-  id: 'plan-closeout',
-  phase: 'plan',
-  description: 'Run the blocking plan gates over the unified spec and emit the traceability matrix.',
-  steps: [
-    /**
-     * The two blocking plan gates, in the order of the plan-depth policy. Both
-     * gates block, so both stop.
-     */
-    { tool: 'exarchos_orchestrate', action: 'check_plan_coverage', onFail: 'stop',
-      params: { designPath: '<specPath>', planPath: '<specPath>' } },
-    { tool: 'exarchos_orchestrate', action: 'check_provenance_chain', onFail: 'stop',
-      params: { designPath: '<specPath>', planPath: '<specPath>' } },
-    /** Not a gate. It writes a matrix, so a failure here does not halt the segment. */
-    { tool: 'exarchos_orchestrate', action: 'generate_traceability', onFail: 'continue',
-      params: { designFile: '<specPath>', planFile: '<specPath>' } },
-  ],
-  /**
-   * Design and plan are two sections of one unified spec, so all four path
-   * parameters above get `<specPath>`.
-   */
-  templateVars: ['featureId', 'specPath'],
-  /**
-   * Only `gate.executed`, which both gates declare. The matrix generator declares
-   * no emission. `autoEmits` mirrors the declared action `emissions`, so it names
-   * no durable evidence. The segment leaves out the advisory decomposition gate,
-   * and the spec-coverage check, which needs a repo root that this segment does
-   * not carry. The caller does the move out of planning, because the target
-   * depends on a plan-review approval that this segment cannot see.
-   */
-  autoEmits: ['gate.executed'],
-};
-
 export const PLAN_COVERAGE_CHECK: RunbookDefinition = {
   id: 'plan-coverage-check',
   phase: 'plan-review',
@@ -763,7 +687,6 @@ export const PHASE_COMPRESSION: RunbookDefinition = {
 
 export const ALL_RUNBOOKS: readonly RunbookDefinition[] = [
   TASK_COMPLETION,
-  QUALITY_EVALUATION,
   AGENT_TEAMS_SAGA,
   SYNTHESIS_FLOW,
   SHEPHERD_ITERATION,
@@ -777,7 +700,6 @@ export const ALL_RUNBOOKS: readonly RunbookDefinition[] = [
   TASK_CLASSIFICATION,
   REVIEW_STRATEGY,
   DESIGN_REFINEMENT,
-  PLAN_CLOSEOUT,
   PLAN_COVERAGE_CHECK,
   PHASE_COMPRESSION,
 ];

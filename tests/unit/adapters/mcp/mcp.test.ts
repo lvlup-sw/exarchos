@@ -250,7 +250,7 @@ describe('createMcpServer', () => {
     expect(result.error?.action).toBe('append');
   });
 
-  it('MCPDispatch_RejectsTaskComplete_UnderReadonly', async () => {
+  it('MCPDispatch_RejectsTaskFail_UnderReadonly', async () => {
     const readonlyCtx: DispatchContext = {
       ...ctx,
       capabilityResolver: createInMemoryResolver(['mcp:exarchos:readonly']),
@@ -259,8 +259,9 @@ describe('createMcpServer', () => {
     const result = await dispatch(
       'exarchos_orchestrate',
       {
-        action: 'task_complete',
+        action: 'task_fail',
         taskId: 't1',
+        error: 'a seeded failure',
         streamId: 'foo',
       },
       readonlyCtx,
@@ -269,7 +270,7 @@ describe('createMcpServer', () => {
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('CAPABILITY_DENIED');
     expect(result.error?.tool).toBe('exarchos_orchestrate');
-    expect(result.error?.action).toBe('task_complete');
+    expect(result.error?.action).toBe('task_fail');
   });
 
   /** `exarchos_view` has the `'*'` allowlist, so the readonly gate admits each view action. */

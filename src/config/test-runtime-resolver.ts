@@ -271,11 +271,6 @@ const BUN_PROFILE: ScopedTestProfile & TestCommandLabel = {
   projectType: 'Node.js (bun)',
 };
 
-/** Returns the project-type label of the package-manager profile whose test command is `test`. A command of no profile gives `undefined`. */
-export function packageManagerProjectType(test: string): string | undefined {
-  return [...Object.values(NODE_SCRIPT_PROFILES), BUN_PROFILE].find((profile) => profile.test === test)?.projectType;
-}
-
 /**
  * Returns the scoped test command of a Node project, or null. The result is null when no Node package manager is found,
  * when `package.json` does not parse, or when the scoped test script does not exist.

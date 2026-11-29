@@ -9,7 +9,7 @@ import {
   DEFAULT_PLAUSIBILITY_BASELINE,
   type PlausibilityTaskInput,
   type PlausibilityBaseline,
-} from '../../../../src/verbs/tasks/decomposition-plausibility.js';
+} from '../../../../src/workflow/design-record/decomposition-plausibility.js';
 
 describe('computeBreadth', () => {
   it('ComputeBreadth_FilesInSameDirectory_CountsOnce', () => {

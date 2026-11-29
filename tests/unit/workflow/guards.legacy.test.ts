@@ -62,10 +62,8 @@ describe('AllTasksComplete Structured Failure', () => {
         tasks: [{ id: '<task-id>', status: 'complete' }],
       });
       expect(obj.reason).toContain('2 task(s) incomplete (2, 3)');
-      expect(obj.suggestedFix).toEqual({
-        tool: 'exarchos_orchestrate',
-        params: { action: 'task_complete', featureId: 'feat-123', taskId: '2' },
-      });
+      expect(obj.reason).toContain('exarchos settle');
+      expect(obj.suggestedFix).toBeUndefined();
     });
   });
 
@@ -79,8 +77,8 @@ describe('AllTasksComplete Structured Failure', () => {
 
       expect(result).not.toBe(true);
       const obj = result as GuardFailure;
-      const params = obj.suggestedFix!.params as Record<string, unknown>;
-      expect(params.featureId).toBe('<featureId>');
+      expect(obj.reason).toContain('exarchos settle');
+      expect(obj.suggestedFix).toBeUndefined();
     });
   });
 });

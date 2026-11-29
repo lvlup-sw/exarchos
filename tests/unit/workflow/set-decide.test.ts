@@ -466,7 +466,7 @@ describe('the transition handler decides on the ledger fold', () => {
     expect(result.error?.suggestedFix).toBeUndefined();
   });
 
-  /** A denial that the legacy guard shares keeps the legacy message, the legacy shape and the legacy fix. */
+  /** The shared denial keeps its shape and explains the recovery through settle. */
   it('HandleSet_ADenialThatTheLegacyGuardShares_KeepsTheLegacyShape', async () => {
     const store = await openStore();
     await featureAtDelegate(store, ['t1'], []);
@@ -477,10 +477,8 @@ describe('the transition handler decides on the ledger fold', () => {
     expect(result.error?.code).toBe('GUARD_FAILED');
     expect(result.error?.message).toContain('all-tasks-complete not satisfied');
     expect(result.error?.expectedShape).toEqual({ tasks: [{ id: '<task-id>', status: 'complete' }] });
-    expect(result.error?.suggestedFix).toEqual({
-      tool: 'exarchos_orchestrate',
-      params: { action: 'task_complete', featureId: FEATURE_ID, taskId: 't1' },
-    });
+    expect(result.error?.message).toContain('Settle the batch that holds each task');
+    expect(result.error?.suggestedFix).toBeUndefined();
   });
 
   /** The rows set the high tier and the document holds the low tier. The move enters `review` with the gates of the high tier. */

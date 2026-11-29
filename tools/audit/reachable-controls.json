@@ -207,7 +207,7 @@
         "file": "tests/acceptance/prepare-settle.test.ts",
         "default": "state-document-file",
         "twin": {
-          "file": "tests/core/integration/governance/gate-before-completion.test.ts",
+          "file": "tests/core/governance/gate-before-completion.test.ts",
           "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
           "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
         }
@@ -222,7 +222,7 @@
         "file": "tests/acceptance/settle-races.test.ts",
         "default": "state-document-file",
         "twin": {
-          "file": "tests/core/integration/governance/gate-before-completion.test.ts",
+          "file": "tests/core/governance/gate-before-completion.test.ts",
           "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
           "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
         }
@@ -237,7 +237,7 @@
         "file": "tests/acceptance/correction-branch.test.ts",
         "default": "state-document-file",
         "twin": {
-          "file": "tests/core/integration/governance/gate-before-completion.test.ts",
+          "file": "tests/core/governance/gate-before-completion.test.ts",
           "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
           "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
         }
@@ -267,7 +267,7 @@
         "file": "tests/unit/verbs/settle/handler.test.ts",
         "default": "state-document-file",
         "twin": {
-          "file": "tests/core/integration/governance/gate-before-completion.test.ts",
+          "file": "tests/core/governance/gate-before-completion.test.ts",
           "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
           "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
         }
@@ -351,7 +351,7 @@
         "file": "tests/unit/verbs/settle/settle-in-commit.test.ts",
         "default": "state-document-file",
         "twin": {
-          "file": "tests/core/integration/governance/gate-before-completion.test.ts",
+          "file": "tests/core/governance/gate-before-completion.test.ts",
           "test": "Governance_SettleOnTheWorkflowStateRow_BringsTheDocumentLevel",
           "keeps": "harness.storage.getState(SETTLE_FEATURE_ID)"
         }

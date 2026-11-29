@@ -10,7 +10,7 @@ import type { EventType } from '../events/schemas.js';
 import type { EventStore } from '../events/store.js';
 import { handleDescribe } from '../describe/handler.js';
 import { handleRunbook } from '../runbooks/handler.js';
-import { TOOL_REGISTRY, type ToolAction } from '../registry.js';
+import { INTERNAL_STEPS, TOOL_REGISTRY, isInternalStep, type ToolAction } from '../registry.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 import { orchestrateLogger } from '../logger.js';
 
@@ -24,46 +24,19 @@ import {
 import { handleReviewTriage } from '../review/tools.js';
 import { handlePrepareDelegation } from './team/prepare-delegation.js';
 import { handlePrepareSynthesis } from './team/prepare-synthesis.js';
-import { handleDesignCompleteness } from './gates/design-completeness.js';
-import { handlePlanCoverage } from './gates/plan-coverage.js';
-import { handleCheckExplorationDepth } from './gates/check-exploration-depth.js';
 import { handleContractDrift } from './gates/contract-drift-handler.js';
 import { handleMockBoundary } from './gates/mock-boundary-handler.js';
-import { handlePostMerge } from './gates/post-merge.js';
 import { handleStaticAnalysis } from './gates/static-analysis.js';
 import { handleCheckIntegrationSuite } from './gates/check-integration-suite.js';
 import { handleSecurityScan } from './gates/security-scan.js';
-import { handleContextEconomy } from './gates/context-economy.js';
-import { handleOperationalResilience } from './gates/operational-resilience.js';
-import { handleWorkflowDeterminism } from './gates/workflow-determinism.js';
 import { handleReviewVerdict } from './review/review-verdict.js';
-import { handleCheckConvergence } from './gates/check-convergence.js';
-import { handleProvenanceChain } from './gates/provenance-chain.js';
-import { handleTaskDecomposition } from './tasks/task-decomposition.js';
-import { handleCheckEventEmissions } from './gates/check-event-emissions.js';
 import { handleAgentSpec } from '../runtime/agents/handler.js';
 import { handleExtractTask } from './tasks/extract-task.js';
-import { handleReviewDiff } from './review/review-diff.js';
-import { handleVerifyWorktree } from './gates/verify-worktree.js';
 import { handleSelectDebugTrack } from './review/select-debug-track.js';
 import { handleInvestigationTimer } from './review/investigation-timer.js';
-import { handleCheckCoverageThresholds } from './gates/check-coverage-thresholds.js';
 import { handleAssessRefactorScope } from './gates/assess-refactor-scope.js';
-import { handleValidatePrBody } from './vcs/validate-pr-body.js';
-import { handleDebugReviewGate } from './review/debug-review-gate.js';
 import { handleExtractFixTasks } from './tasks/extract-fix-tasks.js';
-import { handleClassifyReviewItems } from './review/classify-review-items.js';
-import { handleGenerateTraceability } from './gates/generate-traceability.js';
-import { handleSpecCoverageCheck } from './gates/spec-coverage-check.js';
-import { handleVerifyWorktreeBaseline } from './gates/verify-worktree-baseline.js';
-import { handleVerifyDelegationSaga } from './team/verify-delegation-saga.js';
-import { handlePostDelegationCheck } from './team/post-delegation-check.js';
 import { handleReconcileState } from './reconcile-state.js';
-import { handlePreSynthesisCheck, type PreSynthesisCheckArgs } from './gates/pre-synthesis-check.js';
-import { handleCheckPolishScope, type CheckPolishScopeArgs } from './gates/check-polish-scope.js';
-import { handleNeedsSchemaSync } from './gates/needs-schema-sync.js';
-import { handleVerifyDocLinks } from './gates/verify-doc-links.js';
-import { handleVerifyReviewTriage } from './review/verify-review-triage.js';
 import { handlePrepareReview } from './team/prepare-review.js';
 import { handleDiscoverBridge } from './tasks/discover-bridge.js';
 import { handleCheckInvariantConformance } from './gates/check-invariant-conformance.js';
@@ -279,7 +252,7 @@ function declaresGateSignal(contract: ToolAction['actionContract']): boolean {
 }
 
 /**
- * Wraps the handler of each gate action in the severity wrapper. A gate action is an action whose registration has `gate` metadata.
+ * Wraps the handler of each gate action in the severity wrapper. A gate action is an action or an internal step whose declaration has `gate` metadata.
  * The builder reads the gate name, the dimension and the declared gate signal from that registration, and gives them to the wrapper.
  * Each other entry stays as it is.
  */
@@ -287,7 +260,7 @@ function withSeverityOfEachGate(
   table: Readonly<Record<string, ActionHandler>>,
 ): Readonly<Record<string, ActionHandler>> {
   const gateActions = new Map<string, GateSeverityDescriptor>();
-  for (const action of orchestrateActions) {
+  for (const action of [...orchestrateActions, ...INTERNAL_STEPS]) {
     if (action.gate === undefined) continue;
     gateActions.set(action.name, {
       name: action.name,
@@ -338,9 +311,12 @@ function adaptArgsWithStateDirAndEventStore<T>(
 const ACTION_HANDLERS_TOOL = 'exarchos_orchestrate';
 
 /**
- * The routing table. The bounded action executor calls a compiled leaf through the same entry that this composite routes to.
+ * The routing table and the segment table. The bounded action executor calls a compiled leaf through the same entry that this composite routes to.
  * A second copy of the mapping can drift from the registry, so this table is the only copy.
  * The executor gets the table as an argument from the `execute_intent` entry and does not import it, so the modules form no runtime import cycle.
+ *
+ * It also holds the handlers of the internal steps, which settle runs as leaves. Dispatch validates each action against the registry, and the adapters refuse a retired name first.
+ * So only an in-process caller of this router reaches an internal step.
  *
  * The statement after the literal replaces each gate entry with the handler that the severity wrapper returns.
  * Thus a direct call and a compiled leaf get one severity. The literal keeps its typed form, because the route scanner and the handler-throw rule read it.
@@ -371,52 +347,20 @@ export const ACTION_HANDLERS: Readonly<Record<string, ActionHandler>> = {
   review_triage: adaptWithEventStore(handleReviewTriage),
   prepare_delegation: adaptWithCtx(handlePrepareDelegation),
   prepare_synthesis: privateTermsRemoved(adaptWithEventStoreAndConfig(handlePrepareSynthesis)),
-  check_design_completeness: adaptWithEventStore(handleDesignCompleteness),
-  check_plan_coverage: adaptWithEventStore(handlePlanCoverage),
-  /**
-   * Exploration-citation gate for the deep depth. At any other depth, or with no depth stamp, it skips itself.
-   * At deep depth, it verifies that the `### Exploration` section of the spec cites the discover pass by path and `correlationId`.
-   */
-  check_exploration_depth: adaptWithEventStore(handleCheckExplorationDepth),
   /** Verification-ladder gate. {@link adaptLadderGate} copies the dispatch config into the args, and the severity wrapper applies the severity. */
   check_contract_drift: adaptLadderGate(handleContractDrift, true),
   check_mock_boundary: adaptLadderGate(handleMockBoundary, true),
-  check_post_merge: privateTermsRemoved(adaptWithEventStore(handlePostMerge)),
   check_static_analysis: adaptLadderGate(handleStaticAnalysis, true),
   check_integration_suite: adaptLadderGate(handleCheckIntegrationSuite, true),
   check_security_scan: adaptWithEventStore(handleSecurityScan),
-  check_context_economy: privateTermsRemoved(adaptWithEventStore(handleContextEconomy)),
-  check_operational_resilience: privateTermsRemoved(adaptWithEventStore(handleOperationalResilience)),
-  check_workflow_determinism: privateTermsRemoved(adaptWithEventStore(handleWorkflowDeterminism)),
   check_review_verdict: adaptWithEventStoreAndConfig(handleReviewVerdict),
-  check_convergence: adaptWithEventStore(handleCheckConvergence),
-  check_provenance_chain: adaptWithEventStore(handleProvenanceChain),
-  check_task_decomposition: adaptWithEventStore(handleTaskDecomposition),
-  check_event_emissions: adaptWithEventStore(handleCheckEventEmissions),
   agent_spec: adapt(handleAgentSpec),
   extract_task: adapt(handleExtractTask),
-  review_diff: privateTermsRemoved(adapt(handleReviewDiff)),
-  verify_worktree: adapt(handleVerifyWorktree),
   select_debug_track: adaptWithOptionalEventStore(handleSelectDebugTrack),
   investigation_timer: adaptWithOptionalEventStore(handleInvestigationTimer),
-  check_coverage_thresholds: adaptWithEventStore(handleCheckCoverageThresholds),
   assess_refactor_scope: adaptArgsWithEventStore(handleAssessRefactorScope),
-  validate_pr_body: adaptWithOptionalEventStore(handleValidatePrBody),
-  debug_review_gate: privateTermsRemoved(adaptWithEventStore(handleDebugReviewGate)),
   extract_fix_tasks: adaptArgsWithStateDirAndEventStore(handleExtractFixTasks),
-  classify_review_items: adaptArgsWithEventStore(handleClassifyReviewItems),
-  generate_traceability: adaptArgs(handleGenerateTraceability),
-  /** Spec coverage runs its declared tests in the local approved-check executor. */
-  spec_coverage_check: adaptWithEventStore(handleSpecCoverageCheck),
-  verify_worktree_baseline: privateTermsRemoved(adaptWithEventStore(handleVerifyWorktreeBaseline)),
-  verify_delegation_saga: adaptArgs(handleVerifyDelegationSaga),
-  post_delegation_check: privateTermsRemoved(adaptArgsWithStateDirAndEventStore(handlePostDelegationCheck)),
   reconcile_state: adaptArgsWithEventStore(handleReconcileState),
-  pre_synthesis_check: privateTermsRemoved(adaptArgsWithStateDirAndEventStore((args: PreSynthesisCheckArgs) => handlePreSynthesisCheck(args))),
-  check_polish_scope: privateTermsRemoved(adapt((args: CheckPolishScopeArgs) => handleCheckPolishScope(args))),
-  needs_schema_sync: privateTermsRemoved(adapt((args: Parameters<typeof handleNeedsSchemaSync>[0]) => handleNeedsSchemaSync(args))),
-  verify_doc_links: adaptArgs(handleVerifyDocLinks),
-  verify_review_triage: adaptArgsWithStateDirAndEventStore(handleVerifyReviewTriage),
   prepare_review: adaptWithEventStore(handlePrepareReview),
   discover_bridge: adaptWithOptionalEventStore(handleDiscoverBridge),
   check_invariant_conformance: adaptWithEventStore(handleCheckInvariantConformance),
@@ -640,7 +584,7 @@ export async function handleOrchestrate(
         },
       };
     }
-    return envelopeWrap(await handleDescribe(rest as { actions: string[] }, orchestrateActions), startedAt);
+    return envelopeWrap(await handleDescribe(rest as { actions: string[] }, orchestrateActions, { tool: 'exarchos_orchestrate' }), startedAt);
   }
 
   if (action === 'doctor') {
@@ -715,7 +659,7 @@ export async function handleOrchestrate(
       success: false,
       error: {
         code: 'UNKNOWN_ACTION',
-        message: `Unknown orchestrate action '${String(action)}'. Valid actions: ${Object.keys(ACTION_HANDLERS).join(', ')}, describe, runbook, doctor, onboard, invariants_scaffold, invariants_add, invariants_amend`,
+        message: `Unknown orchestrate action '${String(action)}'. Valid actions: ${Object.keys(ACTION_HANDLERS).filter((name) => !isInternalStep(name)).join(', ')}, describe, runbook, doctor, onboard, invariants_scaffold, invariants_add, invariants_amend`,
       },
     };
   }

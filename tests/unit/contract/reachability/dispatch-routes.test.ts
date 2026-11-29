@@ -22,6 +22,7 @@ import {
 } from '../../../../src/contract/reachability/dispatch-routes.js';
 import { EFFECT_PROVIDERS } from '../../../../src/contract/reachability/providers.js';
 import { TOOL_REGISTRY } from '../../../../src/registry.js';
+import { withInternalSteps } from '../../../../src/registry/internal-steps.js';
 import { COMPOSITE_HANDLER_LOADERS } from '../../../../src/dispatch/core/dispatch.js';
 import { makeTempDir, rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 
@@ -46,10 +47,13 @@ describe('router-source resolution — the tool → shipped router map', () => {
   });
 });
 
+/** The orchestrate router also routes the internal steps, because settle dispatches each step through it. */
 describe('the shipped route table covers the live public action surface', () => {
-  it('reads exactly the registry action set for every composite tool', () => {
+  const routedRegistry = withInternalSteps(TOOL_REGISTRY);
+
+  it('reads exactly the registry action set, with the internal steps, for every composite tool', () => {
     const routes = collectDispatchRoutes();
-    for (const tool of TOOL_REGISTRY) {
+    for (const tool of routedRegistry) {
       const routed = routes.filter((r) => r.tool === tool.name).map((r) => r.action);
       const declared = tool.actions.map((a) => a.name);
       expect([...routed].sort(), `tool ${tool.name}`).toEqual([...declared].sort());
@@ -61,7 +65,7 @@ describe('the shipped route table covers the live public action surface', () => 
     const counts = new Map<string, number>();
     for (const r of routes) counts.set(r.actionId, (counts.get(r.actionId) ?? 0) + 1);
     expect([...counts.entries()].filter(([, n]) => n > 1)).toEqual([]);
-    expect(routes.length).toBe(TOOL_REGISTRY.reduce((n, t) => n + t.actions.length, 0));
+    expect(routes.length).toBe(routedRegistry.reduce((n, t) => n + t.actions.length, 0));
   });
 
   /** Each runtime handler key must be in the scan. A synthetic router below covers a computed key. */

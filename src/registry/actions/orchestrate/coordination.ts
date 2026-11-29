@@ -63,50 +63,6 @@ export const coordinationActions: readonly BuiltinToolAction[] = [
     emissions: declared({ event: 'task.claimed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
   }),
   withContract({
-    name: 'task_complete',
-    /**
-     * The prerequisite names the params of the static-analysis step of the completion runbooks. The registry cannot
-     * import the runbooks, so a test compares the two.
-     */
-    description:
-      'Mark a task as complete with optional result and evidence. Auto-emits task.completed event. When evidence is provided, verified=true in event data; otherwise verified=false. ' +
-      "Requires a passing check_static_analysis run for the task, with taskId, repoRoot 'auto' and worktreePath, as the task-completion runbook binds them. " +
-      'That run must name the tree of result.worktreePath at its current commit, and a prepared workflow requires result.worktreePath.',
-    schema: z.object({
-      coordinate: TaskVerificationCoordinateSchema.optional(),
-      taskId: z.string().min(1),
-      result: coercedRecord().optional(),
-      evidence: z.object({
-        type: z.enum(['test', 'build', 'typecheck', 'manual']),
-        output: z.string(),
-        passed: z.boolean(),
-      }).optional(),
-      /**
-       * The capsule that the task compiled in. A design revision after that capsule that names the task
-       * refuses the completion. With no version, the latest prepared record of the stream is the reference.
-       * The constraints match the declaration of `settle`, because the registration schema keeps the first declaration.
-       */
-      capsuleVersion: z.number().int().min(1).optional().describe('The capsule version prepare returned'),
-      /**
-       * `streamId` is the bare featureId, and the schema accepts both names. `resolveStreamIdentity`
-       * in `verbs/tasks/tools.ts` needs at least one, and `streamId` wins when both are present.
-       */
-      streamId: z.string().min(1).optional(),
-      featureId: z.string().min(1).optional(),
-    }),
-    phases: DELEGATE_PHASES,
-    roles: ROLE_TEAMMATE,
-    outputSchema: vacuityWaiver('exarchos_orchestrate.task_complete'),
-    annotations: LOCAL_MUTATION,
-  }, {
-    ensures: declared({ source: 'event-append', when: 'success', event: 'task.completed' }),
-    /** The tree rule spawns git to observe the tree that the completion names. */
-    needs: declared('mcp:exarchos', 'shell:exec'),
-    resources: declared({ kind: 'stream', selector: 'featureId' }),
-    replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-    emissions: declared({ event: 'task.completed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
-  }),
-  withContract({
     name: 'task_fail',
     description: 'Mark a task as failed with error details. Auto-emits task.failed event',
     schema: z.object({

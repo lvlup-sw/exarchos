@@ -56,7 +56,7 @@ import {
 import { toEnvelope, type ToolResult } from '../../../../src/format.js';
 import { validateAgainstActionSchema } from '../../../../src/adapters/mcp/mcp.js';
 import { capResponse } from '../../../../src/dispatch/core/response-economy.js';
-import { findActionInRegistry } from '../../../../src/registry.js';
+import { findActionInRegistry, findStepOrAction } from '../../../../src/registry.js';
 import { settleActions } from '../../../../src/registry/actions/orchestrate/settle.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
 import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
@@ -210,7 +210,7 @@ function executeDeps(overrides: Readonly<Record<string, LeafHandler>> = {}): Exe
   if (schema === undefined) throw new Error('no argument schema for task-completion');
   return {
     runbookTable: [noShellTaskCompletion()],
-    findAction: findActionInRegistry,
+    findAction: findStepOrAction,
     argSchemas: { 'task-completion': schema },
     handlers: { ...ACTION_HANDLERS, check_mock_boundary: gateStandIn, ...overrides },
     handlerTool: 'exarchos_orchestrate',
@@ -1705,7 +1705,7 @@ describe('settle — the verification a settled batch runs', () => {
     const classes: Readonly<Record<string, string>> = TASK_COMPLETION_LEAF_CLASSES;
     expect(Object.keys(classes).sort()).toEqual(shipped.steps.map((step) => step.action).sort());
     for (const step of shipped.steps) {
-      const declared = findActionInRegistry(step.tool, step.action);
+      const declared = findStepOrAction(step.tool, step.action);
       expect(declared, step.action).toBeDefined();
       expect([step.action, classes[step.action]]).toEqual([
         step.action,

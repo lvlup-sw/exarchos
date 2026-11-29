@@ -436,9 +436,9 @@ describe('compileIntent over the live registry', () => {
 
   /**
    * A runbook is executable when it gets past `INTENT_NOT_COMPILABLE`. The test checks every declared runbook, in table order.
-   * Synthesis closeout is retired, so no runbook declares it and it does not compile.
+   * Synthesis closeout, quality evaluation and plan closeout are retired, so no runbook declares them and they do not compile.
    */
-  it('EveryOtherRunbook_IsNotCompilable_ThreeIntentsShip', () => {
+  it('EveryOtherRunbook_IsNotCompilable_OneIntentShips', () => {
     const executable = PRODUCTION_COMPILE_DEPS.runbookTable
       .map((runbook) => {
         const outcome = compileIntent(runbook.id, { streamId: 'wf-live' }, {}, PRODUCTION_COMPILE_DEPS);
@@ -446,13 +446,11 @@ describe('compileIntent over the live registry', () => {
       })
       .filter((entry) => !entry.notCompilable);
     expect(PRODUCTION_COMPILE_DEPS.runbookTable.length).toBeGreaterThan(3);
-    expect(executable.map((entry) => entry.id)).toEqual([
-      'task-completion',
-      'quality-evaluation',
-      'plan-closeout',
-    ]);
-    const retired = compileIntent('synthesis-closeout', { streamId: 'wf-live' }, {}, PRODUCTION_COMPILE_DEPS);
-    expect(refusalOf(retired).code).toBe('INTENT_UNKNOWN');
+    expect(executable.map((entry) => entry.id)).toEqual(['task-completion']);
+    for (const intent of ['synthesis-closeout', 'quality-evaluation', 'plan-closeout']) {
+      const retired = compileIntent(intent, { streamId: 'wf-live' }, {}, PRODUCTION_COMPILE_DEPS);
+      expect(refusalOf(retired).code, intent).toBe('INTENT_UNKNOWN');
+    }
   });
 });
 

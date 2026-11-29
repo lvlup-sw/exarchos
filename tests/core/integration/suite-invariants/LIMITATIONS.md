@@ -26,7 +26,8 @@ mitigated only by the shape list being ratcheted and extensible — not
 eliminated. The first draft of the catalogue had exactly this hole: it missed
 `verbs/gates/contract-drift.parity.test.ts`, one of the three Class B instances
 DR-30 names by name. The `derived-pair-parity` shape exists because of that
-miss.
+miss. That file was later deleted with the `check_contract_drift` command, when
+the check became an internal step of settle.
 
 ## 2. "Derived from another authority in the same module graph"
 

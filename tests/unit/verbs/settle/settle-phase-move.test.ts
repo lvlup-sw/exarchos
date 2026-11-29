@@ -30,7 +30,7 @@ import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
 import { foldWorkflowState } from '../../../../src/projections/guard-input/fold.js';
 import { contractEmissionsOf } from '../../../../src/registry/action-contract.js';
-import { findActionInRegistry } from '../../../../src/registry.js';
+import { findActionInRegistry, findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
 import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { VersionConflictError as BackendVersionConflictError } from '../../../../src/storage/memory-backend.js';
@@ -191,7 +191,7 @@ function executeDeps(): ExecuteIntentDeps {
   if (schema === undefined) throw new Error('no argument schema for task-completion');
   return {
     runbookTable: [noShellTaskCompletion()],
-    findAction: (tool, action) => findActionInRegistry(tool, action),
+    findAction: (tool, action) => findStepOrAction(tool, action),
     argSchemas: { 'task-completion': schema },
     handlers: { ...ACTION_HANDLERS, check_mock_boundary: liveHandler('check_mock_boundary') },
     handlerTool: 'exarchos_orchestrate',
