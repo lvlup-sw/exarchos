@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import { homedir } from 'node:os';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { orchestrateLogger } from '../../logger.js';
 import { atomicCopyTreeSync } from '../../install/atomic-promotion.js';
@@ -493,9 +494,13 @@ function loadInstallManifests(home: string, projectRoot: string): ProvenanceMani
   return manifests;
 }
 
-/** Finds the legacy-render hash manifest under the cwd `tools/migrations/`, or relative to the binary. */
+/**
+ * Finds the legacy-render hash manifest relative to the binary, or under the `tools/migrations/`
+ * of the package that holds this module. The working directory is never a candidate, because the
+ * manifest decides which global skill directories the migration removes.
+ */
 function findLegacyHashManifestPath(): string | undefined {
-  const candidates = [path.join(process.cwd(), 'tools', 'migrations', LEGACY_HASH_MANIFEST_FILENAME)];
+  const candidates: string[] = [];
   if (typeof process.execPath === 'string' && process.execPath.length > 0) {
     candidates.push(
       path.resolve(
@@ -506,6 +511,15 @@ function findLegacyHashManifestPath(): string | undefined {
         LEGACY_HASH_MANIFEST_FILENAME,
       ),
     );
+  }
+  try {
+    if (typeof import.meta.url === 'string' && import.meta.url.startsWith('file:')) {
+      const here = path.dirname(fileURLToPath(import.meta.url));
+      candidates.push(
+        path.resolve(here, '..', '..', '..', 'tools', 'migrations', LEGACY_HASH_MANIFEST_FILENAME),
+      );
+    }
+  } catch {
   }
   for (const c of candidates) {
     try {
