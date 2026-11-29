@@ -11,7 +11,7 @@
  * reads as text and which are not in the import graph. The obligation record is the specification
  * and not an oracle, because the registry imports it transitively.
  */
-// @oracle-sources: ../../../src/registry.ts, ../../../src/contract/capsule/exarchos-capsule.ts, the reader documents on disk that each obligation names under content which are read as text at audit time and appear nowhere in the static import graph
+// @oracle-sources: ../../../src/registry.ts, the reader documents on disk that each obligation names under content which are read as text at audit time and appear nowhere in the static import graph
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { EnvelopeSchema } from '../../../src/contract/schemas/envelope.js';
