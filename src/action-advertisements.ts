@@ -50,12 +50,6 @@ export const RegistryAdvertisement = z
 
 export type RegistryAdvertisement = z.infer<typeof RegistryAdvertisement>;
 
-export function isRegistryAdvertisement(
-  value: unknown,
-): value is RegistryAdvertisement {
-  return RegistryAdvertisement.safeParse(value).success;
-}
-
 export interface ActionAdmissionFacts {
   readonly subject: { readonly featureId: string; readonly stream: string };
   readonly evidence: readonly unknown[];

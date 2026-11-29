@@ -11,15 +11,6 @@
 
 import { getQualityHintThreshold, type QualityHintsConfig } from '../../workflow/capabilities/resolver.js';
 
-/** The default item cap when the caller omits `limit`. */
-export const DEFAULT_VIEW_ITEM_CAP = 50;
-
-/**
- * The default window of the `pipeline` view. That view is read most often and its entries are
- * large, so its default is smaller than {@link DEFAULT_VIEW_ITEM_CAP}. An explicit `limit` overrides it.
- */
-export const PIPELINE_DEFAULT_ITEM_CAP = 10;
-
 /** How many detail rows the measured-size summary keeps as its first page. */
 export const SUMMARY_FIRST_PAGE_ITEMS = 10;
 
@@ -35,27 +26,4 @@ export function estimateOutputTokens(payload: unknown): number {
     text = '{}';
   }
   return Math.ceil(Buffer.byteLength(text, 'utf-8') / 4);
-}
-
-/**
- * Resolve the output-token threshold, and fail open. It returns `null` when the threshold is not a
- * finite positive number or the resolver throws. The caller then uses only the item cap.
- */
-export function resolveOutputTokenThreshold(config?: QualityHintsConfig): number | null {
-  try {
-    const threshold = getQualityHintThreshold('output_tokens', config);
-    return Number.isFinite(threshold) && threshold > 0 ? threshold : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Count each derived key across `items`, for the summary group counts. */
-export function countBy<T>(items: readonly T[], key: (item: T) => string): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const item of items) {
-    const k = key(item);
-    counts[k] = (counts[k] ?? 0) + 1;
-  }
-  return counts;
 }
