@@ -1,6 +1,6 @@
 // @oracle-sources: the packaged exarchos binary on PATH, real Git merges on the integration branch, a suite log outside the checkout, and SQLite rows and claims read directly
 /**
- * Prove through the packaged binary that a fresh typed prepare compiles exarchos-prepare-9 with no compiler selector.
+ * Prove through the packaged binary that a fresh typed prepare compiles exarchos-prepare-10 with no compiler selector.
  * A harness lands the task branch on the integration branch. Then settle runs the integration suite in its local executor at that tip and accepts, with no verifier.
  * A settle in an integration checkout that does not hold the integration ref refuses before any claim, row or suite run.
  * The suite appends the tip that it sees to a log outside the checkout, so a case counts each suite run.
@@ -50,7 +50,7 @@ async function withActivation(work: (a: Activation) => Promise<void>): Promise<v
     const request = await prepareRequest(f, { workflowType: 'release-check' });
     const prepared = data((await f.cli(request.cli, env)).envelope);
     expect(prepared).toMatchObject({ capsuleVersion: 1, capsule: {
-      provenance: { compilerVersion: 'exarchos-prepare-9' }, settlementContract: { integration: { ref: INTEGRATION_REF } } } });
+      provenance: { compilerVersion: 'exarchos-prepare-10' }, settlementContract: { integration: { ref: INTEGRATION_REF } } } });
     const id = TASKS[0];
     const worktreePath = await f.repository.worktreeFor(id, { [`src/${id}.js`]: 'export const value = 2;\n' });
     const args = settleArgs(prepared.capsuleVersion, [{ taskId: id, fields: { worktreePath, files: [`src/${id}.js`] }, evidence: [] }], 'activation');
