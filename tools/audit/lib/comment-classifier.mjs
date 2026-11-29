@@ -33,15 +33,14 @@ import { compilePattern } from './comment-policy.mjs';
  * text that looks like an ordinal, and the policy encourages those citations.
  *
  * @param {string} text
- * @param {{ allowedReferences: readonly { pattern: string, flags?: string, id: string }[] }} policy
+ * @param {{ allowedReferences: readonly { pattern: string, flags?: string, id: string, enabled: boolean }[] }} policy
  * @returns {MatchSpan[]}
  */
 export function allowedSpans(text, policy) {
   /** @type {MatchSpan[]} */
   const spans = [];
   for (const entry of policy.allowedReferences) {
-    const re = compilePattern({ ...entry, enabled: true });
-    for (const match of text.matchAll(re)) {
+    for (const match of compilePattern(entry).matchAll(text)) {
       const start = match.index ?? 0;
       spans.push({ start, end: start + match[0].length });
     }
@@ -96,7 +95,7 @@ export function classifyText(text, policy) {
 
   for (const entry of policy.forbiddenOrdinals) {
     if (!entry.enabled) continue;
-    for (const match of text.matchAll(compilePattern(entry))) {
+    for (const match of compilePattern(entry).matchAll(text)) {
       const start = match.index ?? 0;
       const end = start + match[0].length;
       if (coveredBy(permitted, start, end)) continue;
@@ -112,7 +111,7 @@ export function classifyText(text, policy) {
 
   for (const entry of policy.changelogPatterns) {
     if (!entry.enabled) continue;
-    for (const match of text.matchAll(compilePattern(entry))) {
+    for (const match of compilePattern(entry).matchAll(text)) {
       const start = match.index ?? 0;
       const end = start + match[0].length;
       if (coveredBy(permitted, start, end)) continue;

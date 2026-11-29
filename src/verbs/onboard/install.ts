@@ -15,6 +15,7 @@ import * as path from 'node:path';
 
 import { orchestrateLogger } from '../../logger.js';
 import { atomicCopyTreeSync } from '../../install/atomic-promotion.js';
+import { findLegacyHashManifestPath } from '../../install/install-skills.js';
 
 import type { ApplyCtx } from '../../dispatch/core/onboarding/reconcile.js';
 import type { PlanStep } from '../../dispatch/core/onboarding/types.js';
@@ -462,9 +463,6 @@ function manifestVouches(
  * Filename of the install provenance manifest for each scope. It must match `SKILLS_MANIFEST_FILENAME` in `src/install/install-skills.ts`. No test compares the two.
  */
 const SKILLS_MANIFEST_FILENAME = '.exarchos-skills.json';
-/** Filename of the committed legacy-render hash manifest that `tools/release/generate-legacy-skill-hashes.mjs` writes. */
-const LEGACY_HASH_MANIFEST_FILENAME = 'legacy-skill-render-hashes.json';
-
 /** Reads one install manifest and checks its shape. It returns `undefined` when the file is absent or malformed. */
 export function loadInstallManifest(manifestPath: string): ProvenanceManifest | undefined {
   let parsed: unknown;
@@ -491,29 +489,6 @@ function loadInstallManifests(home: string, projectRoot: string): ProvenanceMani
     if (m) manifests.push(m);
   }
   return manifests;
-}
-
-/** Finds the legacy-render hash manifest under the cwd `tools/migrations/`, or relative to the binary. */
-function findLegacyHashManifestPath(): string | undefined {
-  const candidates = [path.join(process.cwd(), 'tools', 'migrations', LEGACY_HASH_MANIFEST_FILENAME)];
-  if (typeof process.execPath === 'string' && process.execPath.length > 0) {
-    candidates.push(
-      path.resolve(
-        path.dirname(process.execPath),
-        '..',
-        '..',
-        'migrations',
-        LEGACY_HASH_MANIFEST_FILENAME,
-      ),
-    );
-  }
-  for (const c of candidates) {
-    try {
-      if (fs.statSync(c).isFile()) return c;
-    } catch {
-    }
-  }
-  return undefined;
 }
 
 /**

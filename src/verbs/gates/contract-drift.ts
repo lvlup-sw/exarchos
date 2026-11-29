@@ -86,11 +86,11 @@ function extractBreaking(stdout: string): string[] {
 }
 
 /**
- * Computes `git merge-base <baseRef> HEAD`. It returns null when git fails,
+ * Computes the merge base of the caller ref and HEAD. It returns null when git fails,
  * and the report then says that the gate cannot compute the baseline.
  */
 function computeMergeBase(gitExec: GitExec, repoRoot: string, baseRef: string): string | null {
-  const result = gitExec(repoRoot, ['merge-base', baseRef, 'HEAD']);
+  const result = gitExec(repoRoot, ['merge-base', '--end-of-options', baseRef, 'HEAD']);
   if (result.exitCode !== 0) return null;
   const sha = result.stdout.trim();
   return sha.length > 0 ? sha : null;

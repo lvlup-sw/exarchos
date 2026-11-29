@@ -88,6 +88,14 @@ describe('loadPolicy', () => {
     expect(() => loadPolicy(file)).toThrow(/invalid pattern/);
   });
 
+  /** The loader rejects expressions outside the policy matcher's supported syntax. */
+  it('LoadPolicy_CustomLookaround_IsRejected', () => {
+    const file = writeTempPolicy(
+      validDatum({ forbiddenOrdinals: [{ id: 'suffix', pattern: 'plan(?= complete)', enabled: true }] }),
+    );
+    expect(() => loadPolicy(file)).toThrow(/forbiddenOrdinals.suffix has an invalid pattern/);
+  });
+
   it('LoadPolicy_MissingRulesRoster_Fails', () => {
     expect(() => loadPolicy(writeTempPolicy(validDatum({ rules: undefined })))).toThrow(/rules must be an array/);
     expect(() => loadPolicy(writeTempPolicy(validDatum({ rules: [] })))).toThrow(/rules is empty/);

@@ -9,6 +9,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { RE2JS } from 're2js';
 import { globsMatch } from './lint-scope.mjs';
 import { PLACEMENT_CHECKS, PLACEMENT_RULE } from './comment-placement.mjs';
 import { BUDGET_CHECKS, PROSE_RULE, STE_CHECKS } from './comment-ste.mjs';
@@ -79,6 +80,43 @@ function requireString(entry, key, where) {
 }
 
 /**
+ * Compile policy-supplied expressions without a backtracking matcher.
+ * @param {string} source
+ * @param {string} flags
+ * @param {string} where
+ * @returns {RE2JS}
+ */
+function compilePolicyPattern(source, flags, where) {
+  try {
+    if (source.length > 1024) throw new Error('expected at most 1024 pattern characters');
+    if (/[^gimsu]/.test(flags)) throw new Error('supported flags are g, i, m, s and u');
+    const syntax = new RegExp(source, flags);
+    const options = (syntax.ignoreCase ? RE2JS.CASE_INSENSITIVE : 0)
+      | (syntax.multiline ? RE2JS.MULTILINE : 0)
+      | (syntax.dotAll ? RE2JS.DOTALL : 0);
+    const compiled = RE2JS.compile(RE2JS.translateRegExp(syntax), options);
+    if (compiled.programSize() > 2048) throw new Error('pattern program exceeds 2048 instructions');
+    return compiled;
+  } catch (cause) {
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    throw new PolicyError(`${where} has an invalid pattern: ${detail}`);
+  }
+}
+
+/**
+ * Compiled roster entries have no mutable match position.
+ * @type {WeakMap<PatternEntry, RE2JS>}
+ */
+const patternCache = new WeakMap();
+
+/** The fixed STE patterns that need lookaround. The policy selects them by name. */
+const BUILTIN_STE_PATTERNS = new Map([
+  ['semicolon', /;(?=\s|$)/],
+  ['latin-abbreviation', /(?<![\w.])(?:[Ee]\.g\.|[Ii]\.e\.|etc\b\.?|vs\b\.?|cf\.|viz\.)/],
+  ['robust', /(?<![\w-])robust\b(?!\s+(?:to|against|across)\b)|\b(?:powerful|comprehensive|performant)\b/i],
+]);
+
+/**
  * Validates a pattern entry and compiles its source.
  *
  * A malformed pattern thus fails the load, not the first file that reaches it.
@@ -94,19 +132,13 @@ function readPatternEntry(raw, where) {
   const id = requireString(entry, 'id', where);
   const pattern = requireString(entry, 'pattern', `${where}.${id}`);
   const flags = entry.flags === undefined ? 'g' : String(entry.flags);
-  try {
-    new RegExp(pattern, flags);
-  } catch (cause) {
-    const detail = cause instanceof Error ? cause.message : String(cause);
-    throw new PolicyError(`${where}.${id} has an invalid pattern: ${detail}`);
-  }
   if (typeof entry.enabled !== 'boolean') {
     throw new PolicyError(
       `${where}.${id} requires an explicit boolean \`enabled\`. A pattern that ships without ` +
         `stating whether it blocks is the ambiguity the precision floor exists to settle.`,
     );
   }
-  return {
+  const parsed = Object.freeze({
     id,
     pattern,
     flags,
@@ -115,20 +147,18 @@ function readPatternEntry(raw, where) {
     ...(typeof entry.disabledReason === 'string'
       ? { disabledReason: entry.disabledReason }
       : {}),
-  };
+  });
+  patternCache.set(parsed, compilePolicyPattern(pattern, flags, `${where}.${id}`));
+  return parsed;
 }
 
 /**
- * Compiles a pattern entry to a fresh regular expression.
- *
- * A `g`-flagged expression keeps `lastIndex` between uses. A shared instance
- * thus silently skips matches in the second file that it scans.
- *
+ * Returns the compiled expression of a roster entry.
  * @param {PatternEntry} entry
- * @returns {RegExp}
+ * @returns {RE2JS}
  */
 export function compilePattern(entry) {
-  return new RegExp(entry.pattern, entry.flags ?? 'g');
+  return patternCache.get(entry) ?? compilePolicyPattern(entry.pattern, entry.flags ?? 'g', entry.id);
 }
 
 /**
@@ -191,16 +221,18 @@ function readPlacement(raw) {
  *
  * @param {Record<string, unknown>} entry
  * @param {string} where
- * @returns {RegExp}
+ * @returns {RegExp | RE2JS}
  */
 function compileEntry(entry, where) {
-  const source = requireString(entry, 'pattern', where);
-  try {
-    return new RegExp(source, entry.flags === undefined ? 'g' : String(entry.flags));
-  } catch (cause) {
-    const detail = cause instanceof Error ? cause.message : String(cause);
-    throw new PolicyError(`${where} has an invalid pattern: ${detail}`);
+  if (entry.builtinPattern !== undefined) {
+    const key = requireString(entry, 'builtinPattern', where);
+    const builtin = BUILTIN_STE_PATTERNS.get(key);
+    if (builtin === undefined || entry.pattern !== undefined || entry.flags !== undefined) {
+      throw new PolicyError(`${where} requires one known built-in pattern with no source or flags.`);
+    }
+    return builtin;
   }
+  return compilePolicyPattern(requireString(entry, 'pattern', where), String(entry.flags ?? 'g'), where);
 }
 
 /**
@@ -329,13 +361,9 @@ export function loadPolicy(policyPath = DEFAULT_POLICY_PATH) {
     const id = requireString(entry, 'id', 'allowedReferences');
     const pattern = requireString(entry, 'pattern', `allowedReferences.${id}`);
     const flags = entry.flags === undefined ? 'g' : String(entry.flags);
-    try {
-      new RegExp(pattern, flags);
-    } catch (cause) {
-      const detail = cause instanceof Error ? cause.message : String(cause);
-      throw new PolicyError(`allowedReferences.${id} has an invalid pattern: ${detail}`);
-    }
-    return { id, pattern, flags, enabled: true, reason: String(entry.reason ?? '') };
+    const parsed = Object.freeze({ id, pattern, flags, enabled: true, reason: String(entry.reason ?? '') });
+    patternCache.set(parsed, compilePolicyPattern(pattern, flags, `allowedReferences.${id}`));
+    return parsed;
   });
 
   if (forbiddenOrdinals.length === 0) {

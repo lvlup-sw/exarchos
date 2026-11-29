@@ -23,7 +23,7 @@ import { handleSecurityScan } from './gates/security-scan.js';
 import { handleReviewVerdict } from './review/review-verdict.js';
 import { handleCheckInvariantConformance } from './gates/check-invariant-conformance.js';
 import { handleDoctor } from './doctor/index.js';
-import { handleOnboard } from './onboard/index.js';
+import { handleOnboard, onboardSurfaceForCaller } from './onboard/index.js';
 import { withGateSeverity, type GateSeverityDescriptor } from './gates/gate-severity.js';
 import { resolveWorkflowState } from './resolve-state.js';
 import { TASK_COMPLETION } from '../runbooks/definitions.js';
@@ -329,7 +329,11 @@ export async function handleOrchestrate(
   }
 
   if (action === 'onboard') {
-    return envelopeWrap(await handleOnboard(rest as Parameters<typeof handleOnboard>[0], ctx), startedAt);
+    const onboardArgs = {
+      ...(rest as Parameters<typeof handleOnboard>[0]),
+      surface: onboardSurfaceForCaller(ctx),
+    };
+    return envelopeWrap(await handleOnboard(onboardArgs, ctx), startedAt);
   }
 
   const handler = typeof action === 'string' ? ACTION_HANDLERS[action] : undefined;

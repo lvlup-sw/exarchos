@@ -252,8 +252,8 @@ function excerpt(sentence) {
  * @property {boolean} enabled
  * @property {string} remedy
  * @property {number} [limit] For `sentence-length` and `paragraph-length`.
- * @property {RegExp} [pattern] For the pattern checks.
- * @property {readonly { pattern: RegExp, term: string, use: string }[]} [terms] For `filler`.
+ * @property {RegExp | import('re2js').RE2JS} [pattern] For the pattern checks.
+ * @property {readonly { pattern: RegExp | import('re2js').RE2JS, term: string, use: string }[]} [terms] For `filler`.
  */
 
 /**
@@ -277,7 +277,6 @@ function firstViolation(check, paragraphs) {
   if (check.terms !== undefined) {
     for (const paragraph of paragraphs) {
       for (const term of check.terms) {
-        term.pattern.lastIndex = 0;
         const match = term.pattern.exec(paragraph.masked);
         if (match !== null) return `"${match[0]}": ${term.use}.`;
       }
@@ -286,7 +285,6 @@ function firstViolation(check, paragraphs) {
   }
   if (check.pattern === undefined) return undefined;
   for (const paragraph of paragraphs) {
-    check.pattern.lastIndex = 0;
     const match = check.pattern.exec(paragraph.masked);
     if (match !== null) return `"${match[0].trim()}".`;
   }

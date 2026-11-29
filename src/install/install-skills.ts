@@ -192,15 +192,14 @@ export function expandTilde(p: string, home: string): string {
 
 /**
  * Find the local rendered skills tree. The candidates, in order:
- *   1. `<cwd>/rendered/skills`, for a run from the repo root.
- *   2. `<dirname(process.execPath)>/../../rendered/skills`, for a binary at `<repo>/dist/bin/`.
- *   3. `rendered/skills` two levels above this module, for a run from `src/`.
+ *   1. `<dirname(process.execPath)>/../../rendered/skills`, for a binary at `<repo>/dist/bin/`.
+ *   2. `rendered/skills` two levels above this module, for a run from `src/` or `dist/`.
+ * The working directory is never a candidate. A repository the operator did not publish
+ * can hold a `rendered/skills` tree, and the install copies it into global directories.
  * Return the first candidate that is a directory, or `undefined`.
  */
 export function findSkillsSourceDir(): string | undefined {
   const candidates: string[] = [];
-
-  candidates.push(path.join(process.cwd(), 'rendered', 'skills'));
 
   try {
     if (typeof process.execPath === 'string' && process.execPath.length > 0) {
@@ -309,12 +308,12 @@ function isIgnorablePathProbeError(err: unknown): boolean {
 
 /**
  * Find the local command-alias tree. The candidates are in the same order as
- * {@link findSkillsSourceDir}, under `rendered/command-aliases`.
+ * {@link findSkillsSourceDir}, under `rendered/command-aliases`. The working
+ * directory is never a candidate, for the same reason.
  * Return the first candidate that is a directory, or `undefined`.
  */
 export function findCommandAliasesSourceDir(): string | undefined {
   const candidates: string[] = [];
-  candidates.push(path.join(process.cwd(), 'rendered', 'command-aliases'));
   if (typeof process.execPath === 'string' && process.execPath.length > 0) {
     candidates.push(
       path.resolve(path.dirname(process.execPath), '..', '..', 'rendered', 'command-aliases'),
@@ -953,15 +952,15 @@ export function indexLegacyHashesBySkill(
 }
 
 /**
- * Find the committed legacy-render hash manifest under `tools/migrations/`, from the cwd,
- * from two levels above the binary, or from one level above this module.
+ * Find the committed legacy-render hash manifest under `tools/migrations/`, from two
+ * levels above the binary, or from one or two levels above this module.
+ * The working directory is never a candidate, because the manifest decides which global
+ * skill directories the migration removes.
  * Return the first file found, or `undefined`. When the result is `undefined`, the
  * migration has no legacy provenance, and it keeps the directories.
  */
 export function findLegacyHashManifestPath(): string | undefined {
-  const candidates: string[] = [
-    path.join(process.cwd(), 'tools', 'migrations', LEGACY_HASH_MANIFEST_FILENAME),
-  ];
+  const candidates: string[] = [];
   if (typeof process.execPath === 'string' && process.execPath.length > 0) {
     candidates.push(
       path.resolve(
@@ -978,6 +977,7 @@ export function findLegacyHashManifestPath(): string | undefined {
     if (typeof import.meta.url === 'string' && import.meta.url.startsWith('file:')) {
       const here = path.dirname(fileURLToPath(import.meta.url));
       candidates.push(path.resolve(here, '..', 'tools', 'migrations', LEGACY_HASH_MANIFEST_FILENAME));
+      candidates.push(path.resolve(here, '..', '..', 'tools', 'migrations', LEGACY_HASH_MANIFEST_FILENAME));
     }
   } catch (err) {
     if (!isIgnorablePathProbeError(err)) throw err;
