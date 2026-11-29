@@ -74,12 +74,14 @@ const COMMAND = [
   "if(fs.existsSync('FAIL'))process.exit(1);}",
 ].join('');
 
-/** A user catalog with one blocking check-mode invariant whose phase affinity names only the review step. It fires on an added FORBIDDEN token under src/. */
-function reviewCatalog(id: string): string {
+/** A user catalog with one blocking invariant that applies at the review step. */
+function reviewCatalog(id: string, mode: 'check' | 'audit' = 'check'): string {
+  const enforcement = mode === 'audit'
+    ? ['      mode: audit', '      audit-prompt: Verify the change matches the approved design.']
+    : ['      mode: check', '      check:', '        kind: grep', "        pattern: 'FORBIDDEN'", '        fileGlob: "src/**"'];
   return ['---', 'schema-version: 3', 'invariants:', `  - id: ${id}`, '    dimension: lint', '    axis: substrate', '    cost-of-load: always-load',
-    '    phase-affinity: [ review ]', '    applies-to:', '      - "**"', '    summary: No FORBIDDEN token in the source.', '    references: []',
-    '    severity:', '      default: blocking', '    enforcement:', '      mode: check', '      check:', '        kind: grep',
-    "        pattern: 'FORBIDDEN'", '        fileGlob: "src/**"', '---', ''].join('\n');
+    '    phase-affinity: [ review ]', '    applies-to:', '      - "**"', '    summary: The change matches the approved design.', '    references: []',
+    '    severity:', '      default: blocking', '    enforcement:', ...enforcement, '---', ''].join('\n');
 }
 
 /** The fixture config with the review catalog registered as a user catalog, and optional extra keys of the invariants block. */
@@ -163,12 +165,14 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
     if (typeof digest !== 'object' || digest === null || !('value' in digest) || typeof digest.value !== 'string') throw new Error('Malformed reference');
     return decodeSettlementBundle(await events.bundleStore.resolve({ algorithm: 'sha256', value: digest.value }));
   };
-  return { calls, capsule, scope, stream, settle, land, commitOnIntegration, rows, phase, suiteTips, queue, bundleOf };
-}
-
-/** A critic claim for the stage `review` at a tip. */
-function critic(reviewedTip: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
-  return { stageId: 'review', reviewedTip, high: 0, medium: 0, low: 1, ...overrides };
+  const stage = capsule.graph.stages?.find(candidate => candidate.kind === 'critic');
+  const auditIds = stage?.reviewContext.auditInvariantIds ?? [];
+  const critic = (reviewedTip: string, overrides: Record<string, unknown> = {}, pendingAuditId?: string) => {
+    const dimensionResults = Object.fromEntries(auditIds.filter(id => id !== pendingAuditId)
+      .map(id => [id, { passed: true, findingCount: 0 }]));
+    return { stageId: 'review', reviewedTip, high: 0, medium: 0, low: 1, dimensionResults, ...overrides };
+  };
+  return { calls, capsule, scope, stream, settle, critic, land, commitOnIntegration, rows, phase, suiteTips, queue, bundleOf };
 }
 
 /** The phase rows of the stream that settle appended, in order, as `from->to`. */
@@ -192,7 +196,7 @@ describe('the two-call feature workflow', () => {
     expect(await f.phase()).toBe('delegate');
     const bootstrapRows = (await f.rows()).length;
     const tip = await f.land('alpha', 'beta');
-    const result = await f.settle(['alpha', 'beta'], 'all', critic(tip));
+    const result = await f.settle(['alpha', 'beta'], 'all', f.critic(tip));
     expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['alpha', 'beta'], findings: [],
       critic: { stepId: 'review', verdict: 'APPROVED', tip }, boundary: { ref: 'refs/heads/integration', tip },
@@ -200,10 +204,10 @@ describe('the two-call feature workflow', () => {
         { from: 'delegate', to: 'review' }, { from: 'review', to: 'synthesize' }, { from: 'synthesize', to: 'completed' }] } });
     expect(f.calls).toEqual({ prepare: 1, settle: 1 });
     const rows = await f.rows();
-    const replay = await f.settle(['alpha', 'beta'], 'all', critic(tip));
+    const replay = await f.settle(['alpha', 'beta'], 'all', f.critic(tip));
     expect(replay).toEqual(result);
     expect(await f.rows()).toEqual(rows);
-    const other = await f.settle(['alpha', 'beta'], 'all', critic(tip, { low: 4 }));
+    const other = await f.settle(['alpha', 'beta'], 'all', f.critic(tip, { low: 4 }));
     expect(other).toMatchObject({ success: false, error: { code: 'OPERATION_DIGEST_MISMATCH' } });
     expect(settleHops(rows)).toEqual(['delegate->review', 'review->synthesize', 'synthesize->completed']);
     expect(settleHops(rows.slice(bootstrapRows))).toHaveLength(rows.slice(bootstrapRows).filter(row => row.type === 'workflow.transition').length);
@@ -222,7 +226,7 @@ describe('the two-call feature workflow', () => {
   it('TwoCallFeature_NeedsFixesThenCriticOnlyBatch_Completes', async () => {
     const f = await fixture(['alpha']);
     const tip = await f.land('alpha');
-    const first = await f.settle(['alpha'], 'first', critic(tip, { high: 2 }));
+    const first = await f.settle(['alpha'], 'first', f.critic(tip, { high: 2 }));
     expect(first.success, JSON.stringify(first)).toBe(true);
     expect(first.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['alpha'],
       unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }], critic: { verdict: 'NEEDS_FIXES' } });
@@ -231,7 +235,7 @@ describe('the two-call feature workflow', () => {
     expect(first.data).not.toHaveProperty('phaseMove.path');
     expect(settleHops(await f.rows())).toEqual(['delegate->review']);
     const fixed = await f.commitOnIntegration('fix.txt');
-    const second = await f.settle([], 'critic-again', critic(fixed));
+    const second = await f.settle([], 'critic-again', f.critic(fixed));
     expect(second.success, JSON.stringify(second)).toBe(true);
     expect(second.data).toMatchObject({ outcome: 'settled', acceptedTasks: [], critic: { verdict: 'APPROVED', tip: fixed },
       boundary: { tip: fixed }, phaseMove: { kind: 'moved', from: 'review', to: 'completed',
@@ -246,7 +250,7 @@ describe('the two-call feature workflow', () => {
     const f = await fixture(['alpha']);
     const before = await git(f.scope.checkout, 'rev-parse', 'HEAD');
     await f.land('alpha');
-    const result = await f.settle(['alpha'], 'stale', critic(before));
+    const result = await f.settle(['alpha'], 'stale', f.critic(before));
     expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['alpha'],
       unresolved: [{ taskId: 'review', cause: 'critic-stale-tip' }] });
@@ -261,12 +265,12 @@ describe('the two-call feature workflow', () => {
   it('TwoCallFeature_BlockedCritic_HoldsTheBatch', async () => {
     const f = await fixture(['alpha']);
     const tip = await f.land('alpha');
-    const result = await f.settle(['alpha'], 'blocked', critic(tip, { blockedReason: 'the design does not hold' }));
+    const result = await f.settle(['alpha'], 'blocked', f.critic(tip, { blockedReason: 'the design does not hold' }));
     expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ outcome: 'deviation-pending', acceptedTasks: ['alpha'], findings: [{ kind: 'critic-blocked' }] });
     expect(await f.phase()).toBe('delegate');
     expect(await f.suiteTips()).toEqual([]);
-    const fresh = await f.settle(['alpha'], 'after-blocked', critic(tip));
+    const fresh = await f.settle(['alpha'], 'after-blocked', f.critic(tip));
     expect(fresh.success, JSON.stringify(fresh)).toBe(true);
     expect(fresh.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['alpha'], critic: { verdict: 'APPROVED', tip },
       boundary: { tip }, phaseMove: { kind: 'moved', from: 'delegate', to: 'completed' } });
@@ -277,7 +281,7 @@ describe('the two-call feature workflow', () => {
   it('TwoCallFeature_MissingHeadOrRedSuite_ReachesNoBoundary', async () => {
     const f = await fixture(['alpha', 'beta']);
     const tip = await f.land('alpha');
-    const missing = await f.settle(['alpha', 'beta'], 'missing', critic(tip));
+    const missing = await f.settle(['alpha', 'beta'], 'missing', f.critic(tip));
     expect(missing.success, JSON.stringify(missing)).toBe(true);
     expect(missing.data).toMatchObject({ outcome: 'corrective-capsule' });
     expect(missing.data).not.toHaveProperty('boundary');
@@ -286,7 +290,7 @@ describe('the two-call feature workflow', () => {
     const g = await fixture(['alpha']);
     await g.land('alpha');
     const red = await g.commitOnIntegration('FAIL');
-    const failed = await g.settle(['alpha'], 'red', critic(red));
+    const failed = await g.settle(['alpha'], 'red', g.critic(red));
     expect(failed.success, JSON.stringify(failed)).toBe(true);
     expect(failed.data).toMatchObject({ acceptedTasks: [], findings: [{ kind: 'verification-failed', subject: 'alpha' },
       { kind: 'critic-integration-failed', subject: 'review' }] });
@@ -303,11 +307,11 @@ describe('the two-call feature workflow', () => {
   it('TwoCallFeature_NeedsFixesThenRedFixCommit_StaysAtReview', async () => {
     const f = await fixture(['alpha']);
     const tip = await f.land('alpha');
-    const first = await f.settle(['alpha'], 'first', critic(tip, { high: 2 }));
+    const first = await f.settle(['alpha'], 'first', f.critic(tip, { high: 2 }));
     expect(first.success, JSON.stringify(first)).toBe(true);
     expect(await f.phase()).toBe('review');
     const red = await f.commitOnIntegration('FAIL');
-    const second = await f.settle([], 'critic-red', critic(red));
+    const second = await f.settle([], 'critic-red', f.critic(red));
     expect(second.success, JSON.stringify(second)).toBe(true);
     expect(second.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: [],
       unresolved: [{ taskId: 'review', cause: 'critic-integration-failed' }], findings: [{ kind: 'critic-integration-failed', subject: 'review' }] });
@@ -330,12 +334,36 @@ describe('the two-call feature workflow', () => {
     expect(stage?.kind === 'critic' ? stage.reviewContext.invariantIds : undefined).toContain('TEAM-1');
     expect(f.capsule.authority.invariants.map(invariant => invariant.id)).toContain('TEAM-1');
     const tip = await f.land('alpha');
-    const result = await f.settle(['alpha'], 'violated', critic(tip, { low: 0 }));
+    const result = await f.settle(['alpha'], 'violated', f.critic(tip, { low: 0 }));
     expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['alpha'],
       unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }], critic: { verdict: 'NEEDS_FIXES', tip } });
     expect(result.data).not.toHaveProperty('boundary');
     expect(await f.phase()).toBe('review');
+  }, 180000);
+
+  /** Settlement holds an incomplete audit and completes after the reviewer submits the audit result. */
+  it('TwoCallFeature_AuditInvariantRequiresAReviewResult', async () => {
+    const files = { 'team-invariants.md': reviewCatalog('TEAM-AUDIT', 'audit') };
+    const f = await fixture(['alpha'], { files, config: catalogConfig() });
+    const stage = f.capsule.graph.stages?.find(candidate => candidate.kind === 'critic');
+    expect(stage?.kind === 'critic' ? stage.reviewContext.auditInvariantIds : undefined).toContain('TEAM-AUDIT');
+    const tip = await f.land('alpha');
+
+    const incomplete = await f.settle(['alpha'], 'incomplete-review', f.critic(tip, {}, 'TEAM-AUDIT'));
+    expect(incomplete.data).toMatchObject({
+      outcome: 'corrective-capsule',
+      critic: { verdict: 'NEEDS_FIXES' },
+      findings: expect.arrayContaining([expect.objectContaining({
+        at: 'critic.dimensionResults',
+        message: expect.stringContaining('TEAM-AUDIT'),
+      })]),
+    });
+    expect(await f.phase()).toBe('review');
+
+    const complete = await f.settle([], 'complete-review', f.critic(tip));
+    expect(complete.data).toMatchObject({ outcome: 'settled', critic: { verdict: 'APPROVED' }, boundary: { tip } });
+    expect(await f.phase()).toBe('completed');
   }, 180000);
 
   /**
@@ -346,10 +374,10 @@ describe('the two-call feature workflow', () => {
     const files = { 'team-invariants.md': reviewCatalog('TEAM-1') };
     const f = await fixture(['alpha'], { files, config: catalogConfig() });
     const tip = await f.land('alpha');
-    const first = await f.settle(['alpha'], 'first', critic(tip, { high: 2 }));
+    const first = await f.settle(['alpha'], 'first', f.critic(tip, { high: 2 }));
     expect(first.data).toMatchObject({ outcome: 'corrective-capsule', critic: { verdict: 'NEEDS_FIXES' } });
     const removed = await f.commitOnIntegration('team-invariants.md', reviewCatalog('TEAM-2'));
-    const second = await f.settle([], 'removed', critic(removed));
+    const second = await f.settle([], 'removed', f.critic(removed));
     expect(second.success, JSON.stringify(second)).toBe(true);
     expect(second.data).toMatchObject({ outcome: 'corrective-capsule', unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }],
       critic: { verdict: 'NEEDS_FIXES', tip: removed } });
@@ -357,9 +385,9 @@ describe('the two-call feature workflow', () => {
 
     const g = await fixture(['alpha'], { files, config: catalogConfig() });
     const gTip = await g.land('alpha');
-    await g.settle(['alpha'], 'first', critic(gTip, { high: 2 }));
+    await g.settle(['alpha'], 'first', g.critic(gTip, { high: 2 }));
     const flipped = await g.commitOnIntegration('.exarchos.yml', catalogConfig({ enforcement: { review: 'advisory' } }));
-    const refused = await g.settle([], 'advisory', critic(flipped));
+    const refused = await g.settle([], 'advisory', g.critic(flipped));
     expect(refused).toMatchObject({ success: false, error: { code: 'CAPSULE_UNRESOLVED' } });
     expect(JSON.stringify(refused)).toContain('changed after prepare');
     expect(await g.phase()).toBe('review');
@@ -370,7 +398,7 @@ describe('the two-call feature workflow', () => {
     const f = await fixture(['alpha']);
     const tip = await f.land('alpha');
     await f.queue('commit');
-    const result = await f.settle(['alpha'], 'moved', critic(tip));
+    const result = await f.settle(['alpha'], 'moved', f.critic(tip));
     expect(result.success, JSON.stringify(result)).toBe(true);
     const tips = await f.suiteTips();
     expect(tips).toHaveLength(2);
