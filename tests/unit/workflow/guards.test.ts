@@ -476,8 +476,7 @@ describe('planReviewComplete', () => {
 
 describe('allTasksComplete', () => {
   /**
-   * The reason names each incomplete task and the gated writer, and the fix is a `settle` call for the workflow.
-   * The fix names no state write and no retired action, because only `settle` marks a task complete.
+   * The reason names each incomplete task and directs the caller to settle its batch.
    */
   it('AllTasksCompleted_MixedTaskStatuses_ReturnsFailed', () => {
     const state: Record<string, unknown> = {
@@ -500,10 +499,7 @@ describe('allTasksComplete', () => {
     expect(failure.reason).toContain('exarchos settle');
     expect(failure.reason).not.toContain('task_complete');
     expect(failure.reason).not.toContain('exarchos_workflow');
-    expect(failure.suggestedFix).toEqual({
-      tool: 'exarchos_orchestrate',
-      params: { action: 'settle', featureId: 'test-feature' },
-    });
+    expect(failure.suggestedFix).toBeUndefined();
   });
 });
 
@@ -1420,7 +1416,7 @@ describe('guards — malformed state is narrowed, not asserted (DR-24)', () => {
 
       const failure = guards.allTasksComplete.evaluate(state) as GuardFailure;
 
-      expect(failure.suggestedFix?.params).toEqual({ action: 'settle', featureId: 'f1' });
+      expect(failure.suggestedFix).toBeUndefined();
       expect(failure.reason).toContain('1 task(s) incomplete (<task-id>)');
     });
   });
