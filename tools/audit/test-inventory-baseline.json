@@ -11703,17 +11703,17 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "packaged compiler 8-vcs activation",
+          "suite": "packaged typed activation",
           "name": "TypedActivation_FreshPrepareHarnessLandingAndSettle_AcceptsAtTheTip",
           "dynamic": false
         },
         {
-          "suite": "packaged compiler 8-vcs activation",
+          "suite": "packaged typed activation",
           "name": "TypedActivation_UnmergedTaskHead_FailsVerificationWithNoSuiteRun",
           "dynamic": false
         },
         {
-          "suite": "packaged compiler 8-vcs activation",
+          "suite": "packaged typed activation",
           "name": "TypedActivation_WrongIntegrationCheckout_RefusesBeforeAnyClaim",
           "dynamic": false
         }
