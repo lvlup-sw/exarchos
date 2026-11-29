@@ -42,8 +42,7 @@ function assertEnvelopeShape(result: unknown): void {
 
   expect(Object.hasOwn(env, 'data')).toBe(true);
 
-  expect(Array.isArray(env.next_actions)).toBe(true);
-  expect((env.next_actions as unknown[]).length).toBe(0);
+  expect(env).not.toHaveProperty('next_actions');
 
   expect(env._meta).toBeTypeOf('object');
   expect(env._meta).not.toBeNull();

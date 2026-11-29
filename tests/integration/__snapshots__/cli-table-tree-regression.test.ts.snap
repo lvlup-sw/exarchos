@@ -77,15 +77,11 @@ exports[`F.7 — CLI table/tree pretty-print regression (Wave 0 §7) > CliRender
           [...]
         data:
           [...]
-        next_actions:
-          [...]
         _meta:
           [...]
         _perf:
           [...]
         _eventHints:
-          [...]
-        _cacheHints:
           [...]
         warnings:
           [...]
@@ -94,7 +90,6 @@ exports[`F.7 — CLI table/tree pretty-print regression (Wave 0 §7) > CliRender
       required:
         - success
         - data
-        - next_actions
         - _meta
         - _perf
       additionalProperties: false

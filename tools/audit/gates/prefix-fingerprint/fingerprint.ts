@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { zodToJsonSchema } from '../../utils/json-schema.js';
 
-import { TOOL_REGISTRY, buildToolDescription } from '../../registry.js';
-import { StableSectionsSchema } from './schema.js';
+import { z } from 'zod';
+import { EnvelopeSchema } from '../../../../src/contract/schemas/envelope.js';
+import { zodToJsonSchema } from '../../../../src/utils/json-schema.js';
+
+import { TOOL_REGISTRY, buildToolDescription } from '../../../../src/registry.js';
 
 /**
  * Load the committed prefix fingerprint: the trimmed contents of the
@@ -12,7 +14,7 @@ import { StableSectionsSchema } from './schema.js';
  *
  * The file holds the SHA-256 hex digest from {@link computePrefixFingerprint}.
  * CI computes the digest again and fails on a difference. An intended change
- * commits the new hash together with the template change.
+ * records the new hash in its own commit.
  */
 export function loadPrefixFingerprint(): string {
   const fingerprintUrl = new URL('./PREFIX_FINGERPRINT', import.meta.url);
@@ -25,7 +27,7 @@ export function loadPrefixFingerprint(): string {
  * difference without a change to the real schema or registry.
  */
 export interface PrefixFingerprintInputs {
-  /** Canonical JSON-schema bytes for the stable sections. Defaults to the bytes of `StableSectionsSchema`. */
+  /** Canonical JSON Schema bytes for the shared MCP response envelope. */
   schemaJson?: string;
   /**
    * The MCP tool-description bytes that a consuming agent sees. Defaults to the
@@ -56,14 +58,14 @@ function stableStringify(value: unknown): string {
 }
 
 /**
- * Default canonical JSON-schema bytes for `StableSectionsSchema`.
+ * Returns the canonical JSON Schema of the success and error envelopes advertised by MCP tools.
  *
  * {@link stableStringify} fixes the nested key order, so the emit order of the
  * converter cannot change the hash. The target is draft-07, so the fingerprint
  * stays stable when the default draft of the codebase changes.
  */
-function defaultSchemaJson(): string {
-  const schema = zodToJsonSchema(StableSectionsSchema, {
+export function envelopeSchemaJson(): string {
+  const schema = zodToJsonSchema(EnvelopeSchema(z.unknown()), {
     target: 'draft-07',
   });
   return stableStringify(schema);
@@ -72,9 +74,7 @@ function defaultSchemaJson(): string {
 /**
  * Default tool-description bytes: the non-slim description of the workflow tool,
  * with the signature and description of each action. An edit to one of these
- * action descriptions changes the fingerprint. The scope is wider than the
- * `rehydrate` action on purpose, because the document prefix gives guidance for
- * the full tool surface.
+ * action descriptions changes the fingerprint.
  */
 function defaultToolDescriptionBytes(): string {
   const tool = TOOL_REGISTRY.find((t) => t.name === WORKFLOW_TOOL_NAME);
@@ -87,19 +87,11 @@ function defaultToolDescriptionBytes(): string {
 }
 
 /**
- * Compute the SHA-256 fingerprint of the stable prefix inputs of the rehydration
- * document, as a 64-character lowercase hex digest.
- *
- * The hash covers, in this order and separated by `\n--\n`:
- *   1. The canonical JSON schema of `StableSectionsSchema`.
- *   2. The non-slim MCP tool description for `exarchos_workflow`.
- *
- * The prompt cache becomes invalid when the bytes at the top of the document
- * change. A schema change and a tool description edit both change those bytes,
- * so CI fails fast on either.
+ * Returns the SHA-256 digest of the canonical MCP envelope schema and the workflow tool description.
+ * The digest changes when either input changes.
  */
 export function computePrefixFingerprint(inputs: PrefixFingerprintInputs = {}): string {
-  const schemaJson = inputs.schemaJson ?? defaultSchemaJson();
+  const schemaJson = inputs.schemaJson ?? envelopeSchemaJson();
   const toolDescriptionBytes = inputs.toolDescriptionBytes ?? defaultToolDescriptionBytes();
 
   const hash = createHash('sha256');

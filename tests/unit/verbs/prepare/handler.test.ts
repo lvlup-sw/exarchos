@@ -1292,7 +1292,7 @@ const NAMED_RECOMPILE = {
 /** A response in the form that a carrier parses against the declared output schema. */
 function wireEnvelopeOf(data: unknown): unknown {
   return JSON.parse(
-    JSON.stringify({ success: true, data, next_actions: [], _meta: {}, _perf: { ms: 0, bytes: 0, tokens: 0 } }),
+    JSON.stringify({ success: true, data, _meta: {}, _perf: { ms: 0, bytes: 0, tokens: 0 } }),
   );
 }
 

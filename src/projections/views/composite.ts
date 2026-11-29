@@ -13,11 +13,6 @@ import { handleViewExport } from './lifecycle/export.js';
 
 const viewActions = TOOL_REGISTRY.find(t => t.name === 'exarchos_view')!.actions;
 
-/** Wraps a view result with the shared `envelopeWrap` and `mergeHandlerActions` on. */
-function wrapView(result: ToolResult, startedAt: number): ToolResult {
-  return envelopeWrap(result, startedAt, { mergeHandlerActions: true });
-}
-
 /**
  * The `exarchos_view` composite handler. It dispatches `action` to its handler and wraps the result
  * in the envelope. An unknown action gives `UNKNOWN_ACTION`.
@@ -31,13 +26,13 @@ export async function handleView(
 
   switch (action) {
     case 'inspect':
-      return wrapView(await handleViewInspect(rest, ctx), startedAt);
+      return envelopeWrap(await handleViewInspect(rest, ctx), startedAt);
 
     case 'export':
-      return wrapView(await handleViewExport(rest, ctx), startedAt);
+      return envelopeWrap(await handleViewExport(rest, ctx), startedAt);
 
     case 'describe':
-      return wrapView(
+      return envelopeWrap(
         await handleDescribe(rest as { actions: string[] }, viewActions, { tool: 'exarchos_view' }),
         startedAt,
       );

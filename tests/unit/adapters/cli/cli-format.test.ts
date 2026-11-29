@@ -1,8 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { prettyPrint, printError, toCliResult } from '../../../../src/adapters/cli/cli-format.js';
 import { toEnvelope } from '../../../../src/format.js';
-import type { Envelope, ToolResult } from '../../../../src/format.js';
-import type { NextAction } from '../../../../src/next-action.js';
+import type { ToolResult } from '../../../../src/format.js';
 
 describe('prettyPrint', () => {
   let stdoutSpy: ReturnType<typeof vi.spyOn>;
@@ -313,52 +312,6 @@ describe('toCliResult', () => {
     expect(stderrSpy).not.toHaveBeenCalled();
   });
 
-  /**
-   * `next_actions` must pass unchanged through `toEnvelope` and `toCliResult` to the JSON on stdout,
-   * where the caller reads it. The test asserts the value of the field, not what a caller does with it.
-   * Stage 1 checks the envelope, so a failure shows which seam lost the field. Stage 2 parses the
-   * bytes on stdout, because those bytes are what a caller sees.
-   */
-  it('Cli_OneShotDispatch_PreservesNextActionsField', () => {
-    const actions: NextAction[] = [
-      {
-        verb: 'merge_orchestrate',
-        reason: 'worktree-bearing task.completed auto-detour',
-        idempotencyKey: 'p2-detour:merge_orchestrate:001',
-      },
-      {
-        verb: 'advance_phase',
-        reason: 'gate passed',
-        validTargets: ['delegate'],
-        hint: 'orchestrator may auto-advance',
-      },
-    ];
-    const source = {
-      success: true,
-      data: { phase: 'plan' },
-      next_actions: actions,
-      _meta: { featureId: 'feat-1' },
-      _perf: { ms: 7, bytes: 32, tokens: 8 },
-    } as unknown as ToolResult;
-
-    const env = toEnvelope(source);
-    expect(env.success).toBe(true);
-    if (env.success) {
-      expect((env as Envelope<unknown>).next_actions).toEqual(actions);
-    }
-
-    toCliResult(env, 'json');
-
-    const stdoutOutput = stdoutSpy.mock.calls.map((c) => c[0]).join('');
-    expect(stdoutOutput).toBe(JSON.stringify(env, null, 2) + '\n');
-    const parsed = JSON.parse(stdoutOutput.trim()) as {
-      success: boolean;
-      next_actions: NextAction[];
-    };
-    expect(parsed.success).toBe(true);
-    expect(parsed.next_actions).toEqual(actions);
-    expect(stderrSpy).not.toHaveBeenCalled();
-  });
 
   /** The `warnings` of a failed result must pass through the envelope, so `prettyPrint` still writes them to stderr. */
   it('toCliResult_TableFormat_FailureWithWarnings_PreservesWarningsSidebar', () => {

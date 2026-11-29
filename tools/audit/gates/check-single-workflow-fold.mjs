@@ -24,14 +24,8 @@ const DEFAULT_SRC_ROOT = path.join(REPO_ROOT, 'src');
 const CASE_TRANSITION = /case\s+['"]workflow\.transition['"]\s*:/;
 const CASE_MERGE_EXECUTED = /case\s+['"]merge\.executed['"]\s*:/;
 
-/**
- * POSIX paths, relative to the src root, that can be a workflow-state fold.
- * `projections/rehydration/reducer.ts` folds a distinct `RehydrationDocument` with its own semantics, not a copy of the canonical fold.
- */
-const ALLOWLIST = new Set([
-  'projections/views/workflow-state-projection.ts',
-  'projections/rehydration/reducer.ts',
-]);
+/** The canonical workflow-state fold path relative to the source root. */
+const ALLOWLIST = new Set(['projections/views/workflow-state-projection.ts']);
 
 /**
  * Replaces line and block comments with same-length whitespace and keeps the newlines.

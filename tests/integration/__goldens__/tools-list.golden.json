@@ -53,33 +53,6 @@
           {
             "additionalProperties": false,
             "properties": {
-              "_cacheHints": {
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "const": "ephemeral",
-                    "type": "string"
-                  },
-                  "position": {
-                    "type": "string"
-                  },
-                  "ttl": {
-                    "const": "1h",
-                    "type": "string"
-                  },
-                  "type": {
-                    "const": "cache_boundary",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "type",
-                  "position",
-                  "kind",
-                  "ttl"
-                ],
-                "type": "object"
-              },
               "_corrections": {
                 "additionalProperties": false,
                 "properties": {
@@ -166,79 +139,6 @@
                 "type": "object"
               },
               "data": {},
-              "next_actions": {
-                "items": {
-                  "anyOf": [
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "hint": {
-                          "type": "string"
-                        },
-                        "idempotencyKey": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "reason": {
-                          "type": "string"
-                        },
-                        "ttl_suggestion_ms": {
-                          "exclusiveMinimum": 0,
-                          "maximum": 9007199254740991,
-                          "type": "integer"
-                        },
-                        "validTargets": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "verb": {
-                          "const": "retry_with_task",
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "verb",
-                        "reason",
-                        "ttl_suggestion_ms"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "hint": {
-                          "type": "string"
-                        },
-                        "idempotencyKey": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "reason": {
-                          "type": "string"
-                        },
-                        "validTargets": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "verb": {
-                          "minLength": 1,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "verb",
-                        "reason"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                },
-                "type": "array"
-              },
               "success": {
                 "const": true,
                 "type": "boolean"
@@ -253,7 +153,6 @@
             "required": [
               "success",
               "data",
-              "next_actions",
               "_meta",
               "_perf"
             ],
@@ -932,33 +831,6 @@
           {
             "additionalProperties": false,
             "properties": {
-              "_cacheHints": {
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "const": "ephemeral",
-                    "type": "string"
-                  },
-                  "position": {
-                    "type": "string"
-                  },
-                  "ttl": {
-                    "const": "1h",
-                    "type": "string"
-                  },
-                  "type": {
-                    "const": "cache_boundary",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "type",
-                  "position",
-                  "kind",
-                  "ttl"
-                ],
-                "type": "object"
-              },
               "_corrections": {
                 "additionalProperties": false,
                 "properties": {
@@ -1045,79 +917,6 @@
                 "type": "object"
               },
               "data": {},
-              "next_actions": {
-                "items": {
-                  "anyOf": [
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "hint": {
-                          "type": "string"
-                        },
-                        "idempotencyKey": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "reason": {
-                          "type": "string"
-                        },
-                        "ttl_suggestion_ms": {
-                          "exclusiveMinimum": 0,
-                          "maximum": 9007199254740991,
-                          "type": "integer"
-                        },
-                        "validTargets": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "verb": {
-                          "const": "retry_with_task",
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "verb",
-                        "reason",
-                        "ttl_suggestion_ms"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "hint": {
-                          "type": "string"
-                        },
-                        "idempotencyKey": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "reason": {
-                          "type": "string"
-                        },
-                        "validTargets": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "verb": {
-                          "minLength": 1,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "verb",
-                        "reason"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                },
-                "type": "array"
-              },
               "success": {
                 "const": true,
                 "type": "boolean"
@@ -1132,7 +931,6 @@
             "required": [
               "success",
               "data",
-              "next_actions",
               "_meta",
               "_perf"
             ],
@@ -1322,33 +1120,6 @@
           {
             "additionalProperties": false,
             "properties": {
-              "_cacheHints": {
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "const": "ephemeral",
-                    "type": "string"
-                  },
-                  "position": {
-                    "type": "string"
-                  },
-                  "ttl": {
-                    "const": "1h",
-                    "type": "string"
-                  },
-                  "type": {
-                    "const": "cache_boundary",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "type",
-                  "position",
-                  "kind",
-                  "ttl"
-                ],
-                "type": "object"
-              },
               "_corrections": {
                 "additionalProperties": false,
                 "properties": {
@@ -1435,79 +1206,6 @@
                 "type": "object"
               },
               "data": {},
-              "next_actions": {
-                "items": {
-                  "anyOf": [
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "hint": {
-                          "type": "string"
-                        },
-                        "idempotencyKey": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "reason": {
-                          "type": "string"
-                        },
-                        "ttl_suggestion_ms": {
-                          "exclusiveMinimum": 0,
-                          "maximum": 9007199254740991,
-                          "type": "integer"
-                        },
-                        "validTargets": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "verb": {
-                          "const": "retry_with_task",
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "verb",
-                        "reason",
-                        "ttl_suggestion_ms"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "hint": {
-                          "type": "string"
-                        },
-                        "idempotencyKey": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "reason": {
-                          "type": "string"
-                        },
-                        "validTargets": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "verb": {
-                          "minLength": 1,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "verb",
-                        "reason"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                },
-                "type": "array"
-              },
               "success": {
                 "const": true,
                 "type": "boolean"
@@ -1522,7 +1220,6 @@
             "required": [
               "success",
               "data",
-              "next_actions",
               "_meta",
               "_perf"
             ],
@@ -1727,33 +1424,6 @@
           {
             "additionalProperties": false,
             "properties": {
-              "_cacheHints": {
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "const": "ephemeral",
-                    "type": "string"
-                  },
-                  "position": {
-                    "type": "string"
-                  },
-                  "ttl": {
-                    "const": "1h",
-                    "type": "string"
-                  },
-                  "type": {
-                    "const": "cache_boundary",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "type",
-                  "position",
-                  "kind",
-                  "ttl"
-                ],
-                "type": "object"
-              },
               "_corrections": {
                 "additionalProperties": false,
                 "properties": {
@@ -1840,79 +1510,6 @@
                 "type": "object"
               },
               "data": {},
-              "next_actions": {
-                "items": {
-                  "anyOf": [
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "hint": {
-                          "type": "string"
-                        },
-                        "idempotencyKey": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "reason": {
-                          "type": "string"
-                        },
-                        "ttl_suggestion_ms": {
-                          "exclusiveMinimum": 0,
-                          "maximum": 9007199254740991,
-                          "type": "integer"
-                        },
-                        "validTargets": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "verb": {
-                          "const": "retry_with_task",
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "verb",
-                        "reason",
-                        "ttl_suggestion_ms"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "hint": {
-                          "type": "string"
-                        },
-                        "idempotencyKey": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "reason": {
-                          "type": "string"
-                        },
-                        "validTargets": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "verb": {
-                          "minLength": 1,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "verb",
-                        "reason"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                },
-                "type": "array"
-              },
               "success": {
                 "const": true,
                 "type": "boolean"
@@ -1927,7 +1524,6 @@
             "required": [
               "success",
               "data",
-              "next_actions",
               "_meta",
               "_perf"
             ],

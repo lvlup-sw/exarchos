@@ -27,7 +27,6 @@ import {
   type SettlementOutcome,
 } from '../../../../src/verbs/settle/adjudicate.js';
 import {
-  SETTLE_DETAIL_READ,
   SETTLE_ECONOMY_BUDGET_TOKENS,
   settlementReceiptWithinBudget,
   summarizeSettlementReceipt,
@@ -452,7 +451,6 @@ function wireEnvelopeOf(data: unknown): unknown {
     JSON.stringify({
       success: true,
       data,
-      next_actions: [],
       _meta: {},
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     }),
@@ -863,8 +861,8 @@ describe('the capped settle receipt', () => {
   /**
    * The unresolved entries are the last part that a trim removes, and the trim takes them from the
    * end. This receipt has sixteen unresolved tasks with the longest ids. Its summary has no
-   * findings page and no outcome, and it lists the first thirteen tasks. It counts all sixteen,
-   * and it says that it omits three. One more entry puts the summary over the budget.
+   * findings page and no outcome, and it lists the first twelve tasks. It counts all sixteen,
+   * and it says that it omits four. One more entry puts the summary over the budget.
    */
   it('SettleEconomy_ASummaryStillOverTheBudget_DropsUnresolvedEntriesFromTheEndAndNeverTheCount', () => {
     const receipt = decidedCorrectiveReceiptOf(16, MAX_TASK_ID_LENGTH);
@@ -875,23 +873,23 @@ describe('the capped settle receipt', () => {
 
     expect(summary.firstPage).toStrictEqual([]);
     expect(summary.verification).toStrictEqual([]);
-    expect(summary.unresolved).toStrictEqual(named.slice(0, 13));
-    expect(summary.unresolved?.[12]).toStrictEqual({
-      taskId: taskIdOf(12, MAX_TASK_ID_LENGTH),
+    expect(summary.unresolved).toStrictEqual(named.slice(0, 12));
+    expect(summary.unresolved?.[11]).toStrictEqual({
+      taskId: taskIdOf(11, MAX_TASK_ID_LENGTH),
       cause: 'verification-failed',
     });
     expect(summary.counts.unresolved).toBe(16);
-    expect(summary.counts.unresolvedOmitted).toBe(3);
+    expect(summary.counts.unresolvedOmitted).toBe(4);
     expect(summary.summary).toBe(
       `batch '${SMALL_BATCH.batchId}' of capsule v${SMALL_BATCH.magnitude} corrective-capsule — ` +
         '0 task(s) accepted, 16 task(s) unresolved, 16 finding(s); 0 shown; ' +
-        '0 of 16 verification outcome(s) shown; 13 of 16 unresolved task(s) shown',
+        '0 of 16 verification outcome(s) shown; 12 of 16 unresolved task(s) shown',
     );
     expect(coreOf(summary)).toStrictEqual(requiredCoreOf(receipt));
     expect(JSON.stringify(summary)).not.toContain('settle-task:');
     expect(JSON.stringify(summary)).not.toContain(FAILED_LEAF);
     expect(estimateOutputTokens(summary)).toBeLessThanOrEqual(SETTLE_ECONOMY_BUDGET_TOKENS);
-    expect(estimateOutputTokens({ ...summary, unresolved: named.slice(0, 14) })).toBeGreaterThan(
+    expect(estimateOutputTokens({ ...summary, unresolved: named.slice(0, 13) })).toBeGreaterThan(
       SETTLE_ECONOMY_BUDGET_TOKENS,
     );
 
@@ -909,8 +907,8 @@ describe('the capped settle receipt', () => {
    */
   it.each([
     ['ADecisionRoundThatRevisedTheDesign', maximalDecidedReceipt(), 0],
-    ['ADecisionRoundThatRevisedNothing', maximalDecidedReceipt(false), 7],
-    ['ASubmittingRound', maximalSubmittedCorrectiveReceipt(), 19],
+    ['ADecisionRoundThatRevisedNothing', maximalDecidedReceipt(false), 3],
+    ['ASubmittingRound', maximalSubmittedCorrectiveReceipt(), 15],
   ] satisfies [string, WireReceipt, number][])(
     'SettleEconomy_TheCorrectiveReceiptOf_%s_AtTheInputBounds_KeepsTheCountAndListsTheEntriesThatFit',
     (_form, receipt, listed) => {
@@ -1081,32 +1079,44 @@ describe('the capped settle receipt', () => {
   });
 
   /**
-   * `settle` takes no `limit` and no `offset`, so a strict parse refuses both keys. The next action
-   * of a capped response names no window. It names the reads that serve what the summary drops:
-   * the settlement bundle, and the stored record of the batch through the registered `exarchos_view`
-   * export. The capped response with that next action parses against the declared output schema.
+   * The capped receipt keeps the settlement bundle reference, so export can read the full record.
    */
-  it('SettleEconomy_ACappedResponse_NamesTheReadsOfTheDetailAndNoWindow', () => {
+  it('SettleEconomy_ACappedResponse_KeepsTheBundleReference', () => {
     const settle = findActionInRegistry('exarchos_orchestrate', 'settle');
     const exported = findActionInRegistry('exarchos_view', 'export');
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('limit');
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('offset');
     expect(exported).toBeDefined();
-    expect(SETTLE_DETAIL_READ).toContain('exarchos export');
-    expect(SETTLE_DETAIL_READ).toContain('bundleRefs');
 
+    const receipt = { ...maximalSubmittedCorrectiveReceipt(), streamId: 'durable-stream' };
     const dispatched = enforceResponseEconomy(
-      { success: true, data: maximalSubmittedCorrectiveReceipt() },
+      { success: true, data: receipt },
       'exarchos_orchestrate',
       'settle',
     );
     expect((dispatched._meta as { truncated?: unknown }).truncated).toBe(true);
-    const [affordance, ...others] = dispatched.next_actions ?? [];
-    expect(others).toStrictEqual([]);
-    expect(affordance?.verb).toBe('settle');
-    expect(affordance?.hint).toBeUndefined();
-    expect(affordance?.reason).not.toContain('limit/offset');
-    expect(affordance?.reason.endsWith(SETTLE_DETAIL_READ)).toBe(true);
+    const detailRead = {
+      tool: 'exarchos_view',
+      action: 'export',
+      arguments: { featureId: receipt.streamId },
+    };
+    expect(dispatched.data).toMatchObject({ bundleRefs: receipt.bundleRefs, detailRead });
+    expect(exported?.schema.safeParse(detailRead.arguments).success).toBe(true);
+    expect(estimateOutputTokens(dispatched.data)).toBeLessThanOrEqual(SETTLE_ECONOMY_BUDGET_TOKENS);
+
+    const summary = summarizeSettlementReceipt(receipt);
+    const otherAction = { ...summary, detailRead: { ...detailRead, action: 'inspect' } };
+    expect(declaredSettleOutputSchema().safeParse(wireEnvelopeOf(otherAction)).success).toBe(false);
+
+    const legacy = summarizeSettlementReceipt({
+      ...receipt,
+      streamId: undefined,
+      capsule: { ...receipt.capsule, workflowId: 'stored-capsule-workflow' },
+    });
+    expect(legacy.detailRead?.arguments.featureId).toBe('stored-capsule-workflow');
+    expect(estimateOutputTokens(legacy)).toBeLessThanOrEqual(SETTLE_ECONOMY_BUDGET_TOKENS);
+    const unaddressable = summarizeSettlementReceipt({ ...receipt, streamId: 'legacy/leaf' });
+    expect(unaddressable.detailRead).toBeUndefined();
     expect(declaredSettleOutputSchema().safeParse(JSON.parse(JSON.stringify(toEnvelope(dispatched)))).success).toBe(
       true,
     );

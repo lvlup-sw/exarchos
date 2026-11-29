@@ -118,7 +118,7 @@
       "workflow": ".github/workflows/ci.yml",
       "diffDependent": false,
       "unfilteredCiPath": true,
-      "rationale": "Wired into grep-gates (task 011). Previously reachable ONLY via `npm run validate`, which no workflow invokes (class-2 unreachable): a real prefix-fingerprint drift (DR-12) would have passed CI. Now a failable grep-gates step on every PR."
+      "rationale": "The unfiltered grep-gates step checks the MCP response envelope and workflow tool description against the committed fingerprint (DR-12)."
     },
     {
       "script": "scripts/check-property-tests.sh",
@@ -131,7 +131,7 @@
       "workflow": ".github/workflows/ci.yml",
       "diffDependent": false,
       "unfilteredCiPath": true,
-      "rationale": "Wired into grep-gates (task 011). Previously reachable ONLY via `npm run validate` (class-2 unreachable): slop re-introduced into the rehydration prose (DR-13) would have passed CI. Now a failable grep-gates step on every PR."
+      "rationale": "The unfiltered grep-gates step checks the authored workflow rehydrate skill for AI-writing patterns (DR-13)."
     },
     {
       "script": "tools/audit/gates/check-query-upcast-choke-point.mjs",

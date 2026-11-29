@@ -9,7 +9,6 @@
 // The module is pure data. The remediation purity census asserts that its imports reach no state mutator.
 
 import { assertNever, type StableErrorCode } from '../../contract/error-families.js';
-import type { NextAction } from '../../next-action.js';
 import type {
   PolicyDenyReason,
   PolicyVerdict,
@@ -18,6 +17,7 @@ import type {
 import {
   remediateDenial,
   remediateIndeterminate,
+  type RemediationAction,
   stableErrorCodeForDenyReason,
   terminalForMissingDefinition,
   type RemediationOutcome,
@@ -73,7 +73,7 @@ export type RequirementResult =
       readonly status: 'indeterminate';
       readonly code: AdmissionIndeterminateCode;
       readonly evidenceIds: readonly EvidenceId[];
-      readonly remediation: NextAction;
+      readonly remediation: RemediationAction;
     };
 
 /** A denied requirement paired with its (always-present) remediation. */
@@ -105,8 +105,6 @@ export interface DecisionExplanation {
   readonly unsatisfied: readonly UnsatisfiedRequirementExplanation[];
   /** The failures that a waiver permitted under an `allow`. */
   readonly waivedFailures: readonly WaivedFailureExplanation[];
-  /** Every safe, schema-valid `next_actions` verb this explanation emits. */
-  readonly nextActions: readonly NextAction[];
   /** Every stable terminal reason (denials with no safe verb). */
   readonly terminalReasons: readonly TerminalRemediation[];
   readonly waiverIds: readonly WaiverId[];
@@ -208,7 +206,6 @@ export function explainDecision(decided: TransitionDecided): DecisionExplanation
 
   const requirementResults: RequirementResult[] = [];
   const unsatisfied: UnsatisfiedRequirementExplanation[] = [];
-  const nextActions: NextAction[] = [];
   const terminalReasons: TerminalRemediation[] = [];
 
   for (const requirementEvaluation of evaluation.requirementEvaluations) {
@@ -227,13 +224,7 @@ export function explainDecision(decided: TransitionDecided): DecisionExplanation
         evidenceIds: result.evidenceIds,
         remediation: result.remediation,
       });
-      if (result.remediation.kind === 'action') {
-        nextActions.push(result.remediation.action);
-      } else {
-        terminalReasons.push(result.remediation);
-      }
-    } else if (result.status === 'indeterminate') {
-      nextActions.push(result.remediation);
+      if (result.remediation.kind !== 'action') terminalReasons.push(result.remediation);
     }
   }
 
@@ -265,7 +256,6 @@ export function explainDecision(decided: TransitionDecided): DecisionExplanation
     requirementResults: Object.freeze(requirementResults),
     unsatisfied: Object.freeze(unsatisfied),
     waivedFailures: Object.freeze(waivedFailures),
-    nextActions: Object.freeze(nextActions),
     terminalReasons: Object.freeze(terminalReasons),
     waiverIds: evaluation.appliedWaiverIds,
   });

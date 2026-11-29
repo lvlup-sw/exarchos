@@ -16,7 +16,6 @@ import { z } from 'zod';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
 import { toEnvelope } from '../../../../src/format.js';
-import { NextAction } from '../../../../src/next-action.js';
 import {
   dispatch,
   stubCompositeHandler,
@@ -24,7 +23,6 @@ import {
   ECONOMY_CARRIER_KEYS,
   type DispatchContext,
 } from '../../../../src/dispatch/core/dispatch.js';
-import { cappedAffordance } from '../../../../src/dispatch/core/response-economy.js';
 import {
   registerProbeTool,
   unregisterProbeTool,
@@ -133,7 +131,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
   /**
    * For an over-budget response of an action with a summarizer, the summarizer output replaces
    * `data`. The seam stamps `_meta.truncated` and not `_meta.economyDegraded`, because a cap is not
-   * a fail-open. It puts a steering affordance first in `next_actions` and keeps the existing one.
+   * a fail-open.
    */
   it('dispatchEconomy_OverBudgetResponse_AppliesSummarizerAndStampsTruncated', async () => {
     const summary = { kind: 'summary' as const, note: 'rolled-up' };
@@ -150,7 +148,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
       handlerResult: {
         success: true,
         data: bigArray(),
-        next_actions: [{ verb: 'preexisting', reason: 'must survive' }],
       } satisfies ToolResult,
     });
     try {
@@ -160,11 +157,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
       expect(result.data).toMatchObject({ kind: 'summary', note: 'rolled-up', total: 60 });
       expect((result._meta as { truncated?: unknown }).truncated).toBe(true);
       expect((result._meta as { economyDegraded?: unknown }).economyDegraded).toBeUndefined();
-      const nextActions = result.next_actions ?? [];
-      expect(nextActions.length).toBe(2);
-      expect(nextActions[0]?.verb).toBe('list');
-      expect(NextAction.safeParse(nextActions[0]).success).toBe(true);
-      expect(nextActions[1]?.verb).toBe('preexisting');
     } finally {
       dispose();
     }
@@ -223,7 +215,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
   /**
    * The property checks data fidelity and not only shape. For an over-budget list, `firstPage`
    * equals the first rows of the input, and `counts.total` is the true length. The carrier fields
-   * `success`, `next_actions`, `_meta` and `_perf` stay. Twelve small records are already more
+   * `success`, `_meta` and `_perf` stay. Twelve small records are already more
    * than the 20-token budget.
    */
   it('dispatchEconomy_CappedListResponse_FirstPageIsFaithfulPrefix', async () => {
@@ -244,8 +236,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
             const result = await dispatch('econ_property_tool', { action: 'list' }, ctx);
 
             expect(result.success).toBe(true);
-            expect(Array.isArray(result.next_actions)).toBe(true);
-            expect((result.next_actions ?? []).length).toBeGreaterThanOrEqual(1);
             expect((result._meta as { truncated?: unknown }).truncated).toBe(true);
             expect(typeof result._perf?.tokens).toBe('number');
 
@@ -367,13 +357,8 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     }
   });
 
-  /**
-   * The default schema `z.object({})` declares no `limit`, `offset` or `fields`. A `.strict()`
-   * action rejects an undeclared `--limit` with INVALID_INPUT. Thus the affordance carries no CLI
-   * hint, and its reason names no `limit` or `offset`. A second call returns the same summary, and
-   * the reason says so. The capped summary names no window either.
-   */
-  it('dispatchEconomy_NoWindowingParam_OmitsCliFlagHint', async () => {
+  /** Without narrowing keys, the capped summary names no flag. */
+  it('dispatchEconomy_WithoutNarrowingKeys_SummaryMentionsNoFlag', async () => {
     const dispose = registerEconomyTool({
       tool: 'econ_nolimit_tool',
       action: 'list',
@@ -382,49 +367,16 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     });
     try {
       const result = await dispatch('econ_nolimit_tool', { action: 'list' }, ctx);
-      const affordance = (result.next_actions ?? [])[0];
-      expect(affordance?.verb).toBe('list');
-      expect(affordance?.hint).toBeUndefined();
-      expect(affordance?.reason).not.toContain('limit/offset');
-      expect(affordance?.reason).toContain('list takes no limit or offset, so a second call returns the same summary.');
-      expect((result.data as { summary?: string }).summary).not.toContain('limit');
-      expect(NextAction.safeParse(affordance).success).toBe(true);
+      expect(result.data).toMatchObject({
+        summary: expect.stringMatching(/showing a counts summary and the first 10 of 60 item\(s\)\.$/),
+      });
     } finally {
       dispose();
     }
   });
 
-  /**
-   * An action with no window parameter declares the read that serves what its summary drops. The
-   * reason of the affordance names that read, and it names no window parameter.
-   */
-  it('dispatchEconomy_NoWindowingParamWithADeclaredRead_NamesTheRead', async () => {
-    const detailRead = 'exarchos_event query with filter.type probe.recorded returns each row.';
-    const dispose = registerEconomyTool({
-      tool: 'econ_detail_read_tool',
-      action: 'list',
-      economy: { budgetTokens: 20, detailRead },
-      handlerResult: { success: true, data: bigArray() } satisfies ToolResult,
-    });
-    try {
-      const result = await dispatch('econ_detail_read_tool', { action: 'list' }, ctx);
-      const affordance = (result.next_actions ?? [])[0];
-      expect(affordance?.reason).toBe(
-        `Showing 10 of 60. list takes no limit or offset, so a second call returns the same summary. ${detailRead}`,
-      );
-      expect(affordance?.hint).toBeUndefined();
-      expect(NextAction.safeParse(affordance).success).toBe(true);
-    } finally {
-      dispose();
-    }
-  });
-
-  /**
-   * An action that declares `fields` and no window gets a `--fields` hint. That hint narrows the next
-   * call, so the reason does not say that a second call returns the same summary. The capped summary
-   * names `fields` and no window, because `fields` cuts the detail and does not page.
-   */
-  it('dispatchEconomy_FieldsParamWithNoWindow_HintsTheFieldsAndClaimsNoSameSummary', async () => {
+  /** A fields filter reads less detail without paging. */
+  it('dispatchEconomy_FieldsParam_SummaryNamesOnlyFields', async () => {
     const dispose = registerEconomyTool({
       tool: 'econ_fields_tool',
       action: 'get',
@@ -434,10 +386,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     });
     try {
       const result = await dispatch('econ_fields_tool', { action: 'get' }, ctx);
-      const affordance = (result.next_actions ?? [])[0];
-      expect(affordance?.hint).toBe('get --fields <comma,separated>');
-      expect(affordance?.reason).toBe('Showing 10 of 60. get takes no limit or offset.');
-      expect(NextAction.safeParse(affordance).success).toBe(true);
       const summary = (result.data as { summary?: string }).summary ?? '';
       expect(summary.endsWith(' item(s). Narrow with fields to read less detail.')).toBe(true);
       expect(summary).not.toContain('limit');
@@ -447,11 +395,8 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     }
   });
 
-  /**
-   * An action that declares `limit` gets a `--limit` hint that the caller can use. It declares no
-   * `offset`, so no text offers paging or names `offset`.
-   */
-  it('dispatchEconomy_LimitParam_EmitsAccurateLimitFlagHint', async () => {
+  /** A limit reads less detail without paging. */
+  it('dispatchEconomy_LimitParam_SummaryNamesOnlyLimit', async () => {
     const dispose = registerEconomyTool({
       tool: 'econ_limit_tool',
       action: 'list',
@@ -461,10 +406,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     });
     try {
       const result = await dispatch('econ_limit_tool', { action: 'list' }, ctx);
-      const affordance = (result.next_actions ?? [])[0];
-      expect(affordance?.hint).toBe('list --limit 10');
-      expect(affordance?.reason).not.toContain('offset (or a filter)');
-      expect(affordance?.reason).not.toContain('page through the rest');
       const summary = (result.data as { summary?: string }).summary ?? '';
       expect(summary.endsWith(' item(s). Narrow with limit to read less detail.')).toBe(true);
       expect(summary).not.toContain('offset');
@@ -473,50 +414,17 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     }
   });
 
-  /**
-   * A larger `limit` is capped again, so an input with `limit` and no `offset` cannot reach the
-   * items past the cap. The reason says that the call cannot page, and it names the declared read.
-   * The `--limit` hint narrows the next call, so the reason does not say that it returns the same summary.
-   */
-  it('dispatchEconomy_LimitWithNoOffset_SaysTheCallCannotPageAndNamesTheRead', async () => {
-    const detailRead = 'exarchos_event query with filter.type probe.recorded returns each row.';
-    const dispose = registerEconomyTool({
-      tool: 'econ_limit_only_tool',
-      action: 'list',
-      schema: z.object({ limit: z.number().int().positive().optional() }),
-      economy: { budgetTokens: 20, detailRead },
-      handlerResult: { success: true, data: bigArray() } satisfies ToolResult,
-    });
-    try {
-      const result = await dispatch('econ_limit_only_tool', { action: 'list' }, ctx);
-      const affordance = (result.next_actions ?? [])[0];
-      expect(affordance?.reason).toBe(
-        `Showing 10 of 60. list takes limit and no offset, so it cannot page to the rest. ${detailRead}`,
-      );
-      expect(affordance?.hint).toBe('list --limit 10');
-      expect(NextAction.safeParse(affordance).success).toBe(true);
-    } finally {
-      dispose();
-    }
-  });
-
-  /**
-   * An input that declares `offset` can page. With `offset` and no `limit`, the reason and the
-   * summary name `offset` only, and the hint is the `--offset` flag.
-   */
-  it('dispatchEconomy_OffsetWithNoLimit_OffersPagingByOffsetOnly', async () => {
+  /** Only offset pages when it is the sole narrowing key. */
+  it('dispatchEconomy_OffsetParam_SummaryOffersPagingByOffsetOnly', async () => {
     const dispose = registerEconomyTool({
       tool: 'econ_offset_only_tool',
       action: 'list',
       schema: z.object({ offset: z.number().int().nonnegative().optional() }),
-      economy: { budgetTokens: 20, detailRead: 'a read that the paging affordance does not name' },
+      economy: { budgetTokens: 20 },
       handlerResult: { success: true, data: bigArray() } satisfies ToolResult,
     });
     try {
       const result = await dispatch('econ_offset_only_tool', { action: 'list' }, ctx);
-      const affordance = (result.next_actions ?? [])[0];
-      expect(affordance?.reason).toBe('Showing 10 of 60 — narrow with offset (or a filter) to page through the rest.');
-      expect(affordance?.hint).toBe('list --offset <n>');
       const summary = (result.data as { summary?: string }).summary ?? '';
       expect(summary.endsWith(' item(s). Narrow with offset to page the detail.')).toBe(true);
     } finally {
@@ -524,10 +432,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     }
   });
 
-  /**
-   * An input that declares `limit`, `offset` and `fields` gets the paging reason and a summary
-   * sentence that names all three keys.
-   */
+  /** With offset and other narrowing keys, the summary lists each key and offers paging. */
   it('dispatchEconomy_LimitOffsetAndFields_NamesEachKeyAndPages', async () => {
     const dispose = registerEconomyTool({
       tool: 'econ_full_window_tool',
@@ -542,9 +447,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     });
     try {
       const result = await dispatch('econ_full_window_tool', { action: 'list' }, ctx);
-      const affordance = (result.next_actions ?? [])[0];
-      expect(affordance?.reason).toBe('Showing 10 of 60 — narrow with limit/offset (or a filter) to page through the rest.');
-      expect(affordance?.hint).toBe('list --limit 10');
       const summary = (result.data as { summary?: string }).summary ?? '';
       expect(summary.endsWith(' item(s). Narrow with limit / offset / fields to page the detail.')).toBe(true);
     } finally {
@@ -552,70 +454,20 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     }
   });
 
-  /**
-   * Each registered action gets the paging affordance only when its input declares `offset`. A
-   * strict parse refuses an undeclared key, so each reason names only the keys that the input
-   * declares. An input with `limit` and no `offset` gets a reason that says it cannot page.
-   * The registry holds actions of all three kinds, so no kind is empty.
-   * Only a reason with no narrowing hint says that a second call returns the same summary.
-   * No kept windowless action has a narrowing hint since `exarchos_workflow get` retired, so every windowless reason says that.
-   */
-  it('cappedAffordance_EachRegisteredAction_NamesAWindowOnlyWhenItsInputDeclaresOne', () => {
-    const seen = { paging: 0, limitOnly: 0, windowless: 0 };
-    const hintedWindowless: string[] = [];
-    for (const tool of getFullRegistry()) {
-      for (const action of tool.actions) {
-        const id = `${tool.name}.${action.name}`;
-        const keys = Object.keys(action.schema.shape);
-        const paging = keys.includes('offset');
-        const limitOnly = keys.includes('limit') && !paging;
-        const windowless = !paging && !limitOnly;
-        const affordance = cappedAffordance(action, action.name, 1, 2);
-        expect(NextAction.safeParse(affordance).success, id).toBe(true);
-        expect(affordance.reason.includes('page through the rest'), id).toBe(paging);
-        expect(affordance.reason.includes('limit/offset'), id).toBe(paging && keys.includes('limit'));
-        expect(affordance.reason.includes('cannot page'), id).toBe(limitOnly);
-        expect(affordance.reason.includes('takes no limit or offset'), id).toBe(windowless);
-        expect(affordance.reason.includes('same summary'), id).toBe(windowless && affordance.hint === undefined);
-        if (action.economy?.detailRead !== undefined && !paging) {
-          expect(affordance.reason.endsWith(action.economy.detailRead), id).toBe(true);
-        }
-        seen.paging += paging ? 1 : 0;
-        seen.limitOnly += limitOnly ? 1 : 0;
-        seen.windowless += windowless ? 1 : 0;
-        if (windowless && affordance.hint !== undefined) hintedWindowless.push(id);
-      }
-    }
-    expect(seen.paging).toBeGreaterThan(0);
-    expect(seen.limitOnly).toBeGreaterThan(0);
-    expect(seen.windowless).toBeGreaterThan(0);
-    expect(hintedWindowless).toEqual([]);
-  });
 
-  /**
-   * A registered action with a declared summarizer and no window parameter declares the read that
-   * serves what its summary drops. A second call returns the same summary, so the reason of its
-   * capped next action names that read. The census holds `prepare`, `settle` and `execute_intent`.
-   */
-  it('cappedAffordance_EachWindowlessActionWithASummarizer_NamesItsDetailRead', () => {
+  /** A summary that cannot page declares where a caller can read the omitted detail. */
+  it('ResponseEconomy_EachWindowlessActionWithASummarizer_DeclaresItsDetailRead', () => {
     const summarized: string[] = [];
     for (const tool of getFullRegistry()) {
       for (const action of tool.actions) {
         const keys = Object.keys(action.schema.shape);
         if (keys.includes('limit') || keys.includes('offset') || action.economy?.summarize === undefined) continue;
-        const id = `${tool.name}.${action.name}`;
-        const detailRead = action.economy.detailRead ?? '';
+        const id = [tool.name, action.name].join('.');
         summarized.push(id);
-        expect(detailRead.trim().length, id).toBeGreaterThan(0);
-        expect(cappedAffordance(action, action.name, 1, 2).reason.endsWith(` ${detailRead}`), id).toBe(true);
+        expect(action.economy.detailRead?.trim(), id).toBeTruthy();
       }
     }
-    expect(summarized).toEqual(
-      expect.arrayContaining([
-        'exarchos_orchestrate.prepare',
-        'exarchos_orchestrate.settle',
-      ]),
-    );
+    expect(summarized).toEqual(expect.arrayContaining(['exarchos_orchestrate.prepare', 'exarchos_orchestrate.settle']));
   });
 
   /**
@@ -628,7 +480,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     const restore = stubCompositeHandler('exarchos_view', async () => ({
       success: true,
       data: { featureId: 'capped-feature', workflowExists: true, recentEvents: bigArray(200), eventCount: 200 },
-      next_actions: [],
     }));
     try {
       const result = await dispatch('exarchos_view', { action: 'inspect', featureId: 'capped-feature' }, ctx);
@@ -654,9 +505,8 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     const failure: ToolResult = {
       success: false,
       error: { code: 'SOME_ERROR', message: 'nope' },
-      next_actions: [{ verb: 'retry', reason: 'x' }],
     };
-    const out = enforceResponseEconomy(failure, 'exarchos_view', 'worktrees');
+    const out = enforceResponseEconomy(failure, 'exarchos_view', 'inspect');
     expect(out).toBe(failure);
   });
 
@@ -669,7 +519,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
   /** `data` is the only field that the guard can replace, so it is not a carrier key. */
   it('enforceResponseEconomy_CarrierKeySet_ExcludesData', () => {
     expect(ECONOMY_CARRIER_KEYS.has('data')).toBe(false);
-    for (const key of ['success', 'next_actions', '_meta', '_perf']) {
+    for (const key of ['success', '_meta', '_perf']) {
       expect(ECONOMY_CARRIER_KEYS.has(key)).toBe(true);
     }
   });
@@ -681,7 +531,6 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
     const cappedEnvelope = {
       success: true,
       data: { summary: 'over budget', counts: { total: 5, shown: 2 }, firstPage: [{}, {}] },
-      next_actions: [],
       _meta: {},
       _perf: { ms: 1, bytes: 2, tokens: 1 },
     };

@@ -3,10 +3,8 @@
  * `WorkflowEvent` into `WorkflowStateView`.
  *
  * A file is a workflow-state fold when it holds both a `case 'workflow.transition'`
- * arm and a `case 'merge.executed'` arm. Readiness and pipeline views hold only
- * the first arm, and the merge-orchestrator projection holds only the second.
- * The allowlist holds the canonical fold (`projections/views/workflow-state-projection.ts`)
- * and the distinct rehydration projection. Each other match fails.
+ * arm and a `case 'merge.executed'` arm. The allowlist holds only the canonical fold
+ * at `projections/views/workflow-state-projection.ts`. Every other match fails.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
@@ -72,14 +70,15 @@ describe('check-single-workflow-fold CLI (#1554)', () => {
     }
   });
 
-  /** The rehydration reducer folds a distinct `RehydrationDocument`, so the allowlist holds it. */
-  it('Allows_RehydrationProjection_ExitsZero', () => {
+  /** A duplicate fold cannot reuse the former rehydration path. */
+  it('Rejects_FoldAtRetiredRehydrationPath_ExitsNonZero', () => {
     const { srcRoot, cleanup } = makeFixtureSrc({
       'projections/rehydration/reducer.ts': DUPLICATE_FOLD,
     });
     try {
       const { status, stderr } = runCheck(['--src-root', srcRoot]);
-      expect(status, `stderr: ${stderr}`).toBe(0);
+      expect(status).toBe(1);
+      expect(stderr).toContain('projections/rehydration/reducer.ts');
     } finally {
       cleanup();
     }

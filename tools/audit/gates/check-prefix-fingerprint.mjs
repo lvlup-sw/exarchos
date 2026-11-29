@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 /**
- * CI gate for the rehydration prefix fingerprint.
+ * CI gate for the MCP envelope and tool description fingerprint.
  *
- * The stable-prefix inputs of the rehydration document are the JSON schema shape
- * and the MCP tool description bytes. A change to them invalidates downstream
- * prompt caches. The gate fails until the same change updates the committed
- * `PREFIX_FINGERPRINT` hash.
+ * The gate compares the shared MCP response envelope and the workflow tool description
+ * with the committed `PREFIX_FINGERPRINT` hash.
  *
  *   Exit 0: the committed hash matches the computed hash.
  *   Exit 1: the hashes differ. The gate prints both to stderr.
  *   Exit 2: a usage or environment error.
  *
- * The gate runs `src/projections/rehydration/fingerprint-cli.ts` under `tsx`, so
+ * The gate runs `tools/audit/gates/prefix-fingerprint/fingerprint-cli.ts` under `tsx`, so
  * it needs no prior build step.
  */
 import { spawnSync } from 'node:child_process';
@@ -22,20 +20,8 @@ import process from 'node:process';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '..', '..', '..');
-const DEFAULT_FINGERPRINT_FILE = path.join(
-  REPO_ROOT,
-  'src',
-  'projections',
-  'rehydration',
-  'PREFIX_FINGERPRINT',
-);
-const CLI_ENTRY = path.join(
-  REPO_ROOT,
-  'src',
-  'projections',
-  'rehydration',
-  'fingerprint-cli.ts',
-);
+const DEFAULT_FINGERPRINT_FILE = path.join(SCRIPT_DIR, 'prefix-fingerprint', 'PREFIX_FINGERPRINT');
+const CLI_ENTRY = path.join(SCRIPT_DIR, 'prefix-fingerprint', 'fingerprint-cli.ts');
 
 /**
  * Resolves how to start `tsx` and returns `{ command, args }` for `spawnSync`.
@@ -179,13 +165,12 @@ function main() {
       '  actual   (computed from current schema + tool description):',
       `    ${actual}`,
       '',
-      'If this divergence is intentional (you edited the stable-prefix inputs',
-      'of the rehydration document), regenerate the committed hash:',
+      'If the MCP envelope or tool description changed on purpose, regenerate the hash:',
       '',
-      '  npx tsx src/projections/rehydration/fingerprint-cli.ts \\',
-      '    > src/projections/rehydration/PREFIX_FINGERPRINT',
+      '  npx tsx tools/audit/gates/prefix-fingerprint/fingerprint-cli.ts \\',
+      '    > tools/audit/gates/prefix-fingerprint/PREFIX_FINGERPRINT',
       '',
-      'and commit the updated file alongside the template change.',
+      'Record the new hash in its own commit.',
       '',
     ].join('\n'),
   );

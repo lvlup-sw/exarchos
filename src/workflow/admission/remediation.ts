@@ -4,16 +4,16 @@
  * Each denial ends in a safe verb that the caller can perform, or in a stable
  * terminal reason. A remediation is data and never a mutation. It does not mark
  * a requirement satisfied, rewrite evidence, or advance a phase. Each action is
- * validated against the `NextAction` schema at construction. The module is pure, and
+ * validated against the remediation schema at construction. The module is pure, and
  * `remediation-purity.ts` checks that it imports no state-mutation surface.
  */
 import { assertNever, type StableErrorCode } from '../../contract/error-families.js';
-import { NextAction } from '../../next-action.js';
+import { z } from 'zod';
 import type { PolicyDenyReason } from './policy-evaluation.js';
 import type { AdmissionRequirementV1, PhaseAttemptId } from './types.js';
 
 /**
- * The closed set of `next_actions` verbs that a remediation can emit. Each verb
+ * The closed set of remediation verbs that a remediation can emit. Each verb
  * produces or requests something and causes a fresh evaluation. No verb writes
  * admission state.
  */
@@ -25,6 +25,15 @@ export const SAFE_REMEDIATION_VERBS = [
   'retry_transition',
 ] as const;
 export type SafeRemediationVerb = (typeof SAFE_REMEDIATION_VERBS)[number];
+
+export const RemediationActionSchema = z.object({
+  verb: z.enum(SAFE_REMEDIATION_VERBS),
+  reason: z.string(),
+  validTargets: z.array(z.string()).optional(),
+  hint: z.string().optional(),
+}).strict();
+
+export type RemediationAction = z.infer<typeof RemediationActionSchema>;
 
 /**
  * Verbs that change admission state into a passing shape. A remediation must never
@@ -95,12 +104,12 @@ export const REMEDIATION_TERMINAL_REASONS = {
 
 export type TerminalReasonCode = keyof typeof REMEDIATION_TERMINAL_REASONS;
 
-/** A denial remediated by a safe, schema-valid `next_actions` verb. */
+/** A denial remediated by a safe, schema-valid action. */
 export interface SafeRemediationAction {
   readonly kind: 'action';
   readonly reason: PolicyDenyReason;
-  /** Validated against the live `NextAction` schema at construction. */
-  readonly action: NextAction;
+  /** Validated against the live remediation schema at construction. */
+  readonly action: RemediationAction;
 }
 
 /** A denial with no safe verb — it terminates in a stable, aligned reason. */
@@ -141,14 +150,14 @@ export function stableErrorCodeForDenyReason(reason: PolicyDenyReason): StableEr
   }
 }
 
-/** Validate a candidate action against the `NextAction` schema. */
+/** Validate a candidate action against the remediation schema. */
 function validated(candidate: {
   readonly verb: SafeRemediationVerb;
   readonly reason: string;
   readonly validTargets?: readonly string[];
   readonly hint?: string;
-}): NextAction {
-  return NextAction.parse(candidate);
+}): RemediationAction {
+  return RemediationActionSchema.parse(candidate);
 }
 
 /**
@@ -159,7 +168,7 @@ function validated(candidate: {
 function producingAction(
   requirement: AdmissionRequirementV1,
   reason: PolicyDenyReason,
-): NextAction {
+): RemediationAction {
   switch (requirement.kind) {
     case 'gate-evidence':
       return validated({
@@ -211,7 +220,7 @@ function waiverAction(
   requirement: AdmissionRequirementV1,
   phaseAttemptId: PhaseAttemptId,
   reason: PolicyDenyReason,
-): NextAction {
+): RemediationAction {
   return validated({
     verb: 'request_waiver',
     reason:
@@ -273,7 +282,7 @@ export function remediateDenial(input: RemediationInput): RemediationOutcome {
  * transition, which evaluates again. `target` is the phase attempt, or the
  * requirement id when no definition is available.
  */
-export function remediateIndeterminate(target: string): NextAction {
+export function remediateIndeterminate(target: string): RemediationAction {
   return validated({
     verb: 'retry_transition',
     reason:

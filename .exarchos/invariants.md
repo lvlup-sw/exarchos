@@ -261,7 +261,7 @@ invariants:
     cost-of-load: always-load
     applies-to:
       - tool-result
-      - next-actions-computer
+      - settlement-receipts
       - agent-cooperation
     summary: >
       The next_actions affordance is withdrawn. The settlement receipt or the
@@ -269,8 +269,7 @@ invariants:
       gives its next call, and a capped receipt names its detail read).
       Agents do not read next_actions, and they do not poll. Autonomy is a
       property of the capsule and the receipt, not of any handler's internal
-      logic. Amended 2026-11-27 (D10a, pending review): the field stays on
-      stored results as history until it is removed.
+      logic. Historical receipts still contain the saved field as data.
     citations:
       - "Donald Norman, *Affordance, Conventions, and Design* (ACM Interactions
         1999):
@@ -284,7 +283,7 @@ invariants:
         https://interaction-design.org/literature/book/the-glossary-of-human-co\
         mputer-interaction/affordances"
     references:
-      - src/next-actions-computer.ts
+      - src/contract/schemas/envelope.ts
       - src/format.ts
       - lvlup-sw/docs:exarchos/docs/architecture/runtime.md#§7
 
@@ -668,12 +667,10 @@ invariants:
       - registered-output-schemas
       - error-envelopes
     summary: >
-      Every successful ToolResult carries a fixed carrier shape — next_actions,
-      _meta, _perf fields. Errors carry validTargets, expectedShape,
-      suggestedFix. Post-#1266, the carrier is structuredContent with a
-      registered outputSchema per action; long-running ops use Tasks (SEP-1686)
-      not NDJSON. The affordance-as-perceived semantics of next_actions live in
-      INV-12.
+      A successful envelope carries success, data, _meta and _perf. An error
+      carries a code and message and can include validTargets, expectedShape
+      or suggestedFix. MCP sends the envelope as structuredContent under the
+      registered outputSchema. Long-running operations use Tasks (SEP-1686).
     citations:
       - "Anthropic, *Model Context Protocol — Tools (structured content & output
         schema)* (2025):
@@ -687,7 +684,7 @@ invariants:
       - lvlup-sw/docs:exarchos/docs/architecture/invariants/references/INV-5b-output-contract.md
       - src/verbs/gates/check-invariant-conformance.ts
       - src/format.ts
-      - src/next-actions-computer.ts
+      - src/contract/schemas/envelope.ts
       - src/mcp/tasks-methods.ts
 
   - id: INV-5c

@@ -40,7 +40,7 @@ describe('mintDispatchContext (T18, #1291)', () => {
    * A follow-up dispatch passes the upstream event id as `causationId`, and the new context keeps
    * it.
    */
-  it('DispatchContext_AutoDispatchedFromNextActions_CausationIdResolvesToUpstreamEvent', () => {
+  it('DispatchContext_FollowUp_CausationIdResolvesToUpstreamEvent', () => {
     const upstreamEventId = 'event-upstream-7';
     const correlationFromChain = '99999999-aaaa-bbbb-cccc-dddddddddddd';
     const ctx = mintDispatchContext({

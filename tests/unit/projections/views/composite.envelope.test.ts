@@ -1,6 +1,7 @@
+// @oracle-sources: ../../../../src/projections/views/composite.ts, seeded workflow streams and expected error envelopes in this test
 /**
  * Envelope conformance for the `exarchos_view` tool. For each tested action,
- * `handleView` must return the HATEOAS envelope: `success`, `data`, `next_actions`,
+ * `handleView` must return the envelope: `success`, `data`,
  * `_meta` and `_perf`. Mocks replace the handlers of those actions, so the suite
  * asserts only the wrap at the tool boundary.
  */
@@ -29,10 +30,7 @@ function makeCtx(stateDir: string): DispatchContext {
   return { stateDir, eventStore: new EventStore(stateDir), enableTelemetry: false };
 }
 
-/**
- * Asserts the envelope shape. `data` must be an own key. `next_actions` must be
- * empty, because the mocked payloads carry no workflow context and no handler action.
- */
+/** Asserts the shared envelope shape. */
 function assertEnvelopeShape(result: unknown): void {
   expect(result).toBeTypeOf('object');
   expect(result).not.toBeNull();
@@ -40,10 +38,8 @@ function assertEnvelopeShape(result: unknown): void {
 
   expect(typeof env.success).toBe('boolean');
 
-  expect(Object.hasOwn(env, 'data')).toBe(true);
+  expect(Object.keys(env).sort()).toStrictEqual(['_meta', '_perf', 'data', 'success']);
 
-  expect(Array.isArray(env.next_actions)).toBe(true);
-  expect((env.next_actions as unknown[]).length).toBe(0);
 
   expect(env._meta).toBeTypeOf('object');
   expect(env._meta).not.toBeNull();

@@ -1,14 +1,14 @@
 /**
- * Tests for the prose lint of the rehydration document template. The lint finds a small,
+ * Tests for the workflow rehydrate skill prose lint. The lint finds a small,
  * high-signal subset of the AI-writing patterns from the `humanize` skill.
  */
 import { describe, it, expect } from 'vitest';
-import { lintProse, lintTemplate } from '../../../../src/projections/rehydration/prose-lint.js';
+import { lintProse, lintWorkflowSkill } from '../../../tools/audit/gates/prose-lint/prose-lint.js';
 
 describe('prose-lint', () => {
-  describe('ProseLint_BehavioralGuidanceTemplate_NoViolations', () => {
-    it('returns zero violations for the current template prose', () => {
-      const violations = lintTemplate();
+  describe('ProseLint_WorkflowSkill_NoViolations', () => {
+    it('returns zero violations for the authored workflow rehydrate skill', () => {
+      const violations = lintWorkflowSkill();
       expect(violations).toEqual([]);
     });
   });

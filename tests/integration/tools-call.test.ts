@@ -113,6 +113,9 @@ describe('F.2 — tools/call carrier round-trip (Wave 0 §7)', () => {
 
       const parsed = JSON.parse(textBlock.text) as Record<string, unknown>;
       expect(parsed).toMatchObject({ success: true });
+      expect(parsed).not.toHaveProperty('next_actions');
+      expect(parsed).not.toHaveProperty('advertised_actions');
+      expect(parsed).not.toHaveProperty('_cacheHints');
       expect(parsed).toEqual(result.structuredContent);
 
       const envParse = EnvelopeSchema(z.unknown()).safeParse(result.structuredContent);

@@ -20,8 +20,7 @@ import {
   projectDescribedActionContract,
 } from '../describe/handler.js';
 import { evaluateActionAdmission } from '../workflow/admission/action-admission.js';
-import { computeRegistryAdvertisements } from '../next-actions-computer.js';
-import { isControlOwnedVerb } from '../next-action.js';
+import { computeRegistryAdvertisements, isControlOwnedVerb } from '../action-advertisements.js';
 import { projectActionContract } from './compiler/meta-model.js';
 import { measureLiveRegisteredActions } from './registered-actions-denominator.js';
 import { canonicalJson } from './request-context.js';
@@ -849,7 +848,6 @@ function liveSurfaceDecisions(
   const executed = evaluateActionAdmission(actionId, snapshot, contract);
   const advertised = computeRegistryAdvertisements({
     phase,
-    workflowType: 'feature',
     actionAdmission: {
       subject: snapshot.subject,
       evidence: snapshot.evidence,

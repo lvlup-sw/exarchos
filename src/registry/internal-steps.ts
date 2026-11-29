@@ -240,7 +240,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       'skipped/advisory pass when no contract tool resolves ' +
       '(INV-4). Pass repoRoot ("auto" to resolve the calling delegation\'s ' +
       'worktree). On a ' +
-      'clean pass, surfaces a one-semantic-test steer in next_actions.',
+      'clean pass, returns a semantic test recommendation.',
     /**
      * The field names and base types match `check_mock_boundary`, so `buildRegistrationSchema` sees no
      * field name with two base types.
@@ -294,7 +294,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       'UNOWNED dependency asserts against a fiction — the high-risk pattern. ' +
       'ADVISORY by default (severity resolved via DEFAULTS.review.gates, like ' +
       'tdd-compliance; a project review-gate override still wins). On an unowned ' +
-      'finding, surfaces a per-finding steer in next_actions (replace with a ' +
+      'finding, returns a recommendation for each finding (replace with a ' +
       'hermetic fixture / contract-verified stub / a fake). An explicit `reason` ' +
       'is an escape hatch that passes the gate advisory AND records the ' +
       'acknowledgement in durable evidence. Pass repoRoot ("auto" to resolve ' +

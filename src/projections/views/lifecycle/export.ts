@@ -22,6 +22,9 @@ import { ZipFile } from 'yazl';
 import type { DispatchContext } from '../../../dispatch/core/dispatch.js';
 import type { ToolResult } from '../../../format.js';
 import type { WorkflowEvent } from '../../../events/schemas.js';
+import { extractBundleRefs, settlementCustody } from '../../../events/bundle/digest-references.js';
+import type { RunBundleStore } from '../../../events/bundle/run-bundle-store.js';
+import { ContentAddressedStoreError } from '../../../storage/artifacts/content-addressed-store.js';
 import { workflowStateProjection, type WorkflowStateView } from '../workflow-state-projection.js';
 import { EnvelopeSchema } from '../../../contract/schemas/envelope.js';
 import { atomicReplace } from '../../../utils/atomic-write.js';
@@ -127,6 +130,40 @@ function collectArtifacts(
   return { included, missing };
 }
 
+/** The content-addressed entries referenced by stored settlement rows. */
+interface StoredBundles {
+  readonly included: ReadonlyMap<string, Buffer>;
+  readonly missing: readonly string[];
+}
+
+/** Reads each named settlement blob once and verifies its digest before export. */
+async function collectStoredBundles(
+  events: readonly WorkflowEvent[],
+  store: RunBundleStore,
+): Promise<StoredBundles> {
+  const included = new Map<string, Buffer>();
+  const missing = new Set<string>();
+  for (const event of events) {
+    if (settlementCustody(event) !== 'custodial') continue;
+    const { refs, malformed } = extractBundleRefs(event);
+    if (refs.length === 0 || malformed > 0) {
+      missing.add(`bundles/${event.type}/${event.sequence}/bundleRefs`);
+    }
+    for (const { digest } of refs) {
+      const name = path.posix.join('bundles', digest.algorithm, digest.value);
+      if (included.has(name) || missing.has(name)) continue;
+      try {
+        included.set(name, await store.resolve(digest));
+      } catch (error) {
+        if (!(error instanceof ContentAddressedStoreError)
+            || (error.code !== 'CONTENT_NOT_FOUND' && error.code !== 'DIGEST_MISMATCH')) throw error;
+        missing.add(name);
+      }
+    }
+  }
+  return { included, missing: [...missing].sort() };
+}
+
 export interface ExportBundle {
   /** entry name (posix) → raw bytes. */
   readonly entries: ReadonlyMap<string, Buffer>;
@@ -148,6 +185,7 @@ export function buildExportBundle(
   featureId: string,
   domainEvents: readonly WorkflowEvent[],
   baseDir: string,
+  storedBundles?: StoredBundles,
 ): ExportBundle {
   let view = workflowStateProjection.init();
   for (const event of domainEvents) view = workflowStateProjection.apply(view, event);
@@ -158,16 +196,19 @@ export function buildExportBundle(
   const stateJson = JSON.stringify(state, null, 2) + '\n';
 
   const { included, missing } = collectArtifacts(state.artifacts, baseDir);
+  const bundleEntries = [...(storedBundles?.included.keys() ?? [])].sort();
+  const missingEntries = [...missing, ...(storedBundles?.missing ?? [])].sort();
+  const hasBundleReferences = bundleEntries.length > 0 || (storedBundles?.missing.length ?? 0) > 0;
 
   const metadata = {
     featureId,
     eventCount: domainEvents.length,
-    exportFormatVersion: EXPORT_FORMAT_VERSION,
+    exportFormatVersion: hasBundleReferences ? 2 : EXPORT_FORMAT_VERSION,
     phase: state.phase,
     workflowType: state.workflowType,
     lastEventAt: domainEvents.length > 0 ? (domainEvents[domainEvents.length - 1]?.timestamp ?? null) : null,
-    artifacts: included.map((a) => a.entryName),
-    missingArtifacts: missing,
+    artifacts: [...included.map((a) => a.entryName), ...bundleEntries],
+    missingArtifacts: missingEntries,
   };
   const metadataJson = JSON.stringify(metadata, null, 2) + '\n';
 
@@ -177,7 +218,11 @@ export function buildExportBundle(
   entries.set('metadata.json', Buffer.from(metadataJson, 'utf8'));
   for (const a of included) entries.set(a.entryName, a.bytes);
 
-  return { entries, eventCount: domainEvents.length, missingArtifacts: missing, state };
+  if (storedBundles !== undefined) {
+    for (const [name, bytes] of storedBundles.included) entries.set(name, bytes);
+  }
+
+  return { entries, eventCount: domainEvents.length, missingArtifacts: missingEntries, state };
 }
 
 /**
@@ -344,7 +389,8 @@ export async function handleViewExport(
   }
 
   const domainEvents = events.filter((e) => !EXPORT_EVENT_TYPES.has(e.type));
-  const bundle = buildExportBundle(featureId, domainEvents, baseDir);
+  const storedBundles = await collectStoredBundles(domainEvents, eventStore.bundleStore);
+  const bundle = buildExportBundle(featureId, domainEvents, baseDir, storedBundles);
   const zipBytes = await zipBundle(bundle.entries);
   const contentHash = sha256(zipBytes);
 

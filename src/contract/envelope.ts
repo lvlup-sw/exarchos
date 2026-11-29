@@ -16,11 +16,10 @@ import { ECONOMY_META_TRUNCATED, ECONOMY_META_DEGRADED } from '../format.js';
 import {
   SuccessEnvelopeSchema,
   ErrorEnvelopeSchema,
-  CacheHintsSchema,
 } from './schemas/envelope.js';
 import { assertNever } from './error-families.js';
 
-export { SuccessEnvelopeSchema, ErrorEnvelopeSchema, CacheHintsSchema };
+export { SuccessEnvelopeSchema, ErrorEnvelopeSchema };
 
 /** The four total, mutually-exclusive runtime output shapes. */
 export const OUTPUT_KINDS = ['baseline', 'capped', 'degraded', 'error'] as const;

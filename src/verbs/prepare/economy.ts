@@ -220,7 +220,7 @@ export function preparedDetailCarrier(metadata: PreparedDetailMetadata, items: r
     data: { ...metadata, offset, limit, count: items.length, items: [...items],
       ...(nextOffset < metadata.total ? { continuation: preparedDetailInvocation(metadata.capsule.workflowId, metadata.capsule.capsuleVersion, nextOffset, limit) } : {}) },
     ...(warnings.length === 0 ? {} : { warnings: [...warnings] }),
-    next_actions: [], _meta: { ...correlation }, _perf: { ms: 0, bytes: 0, tokens: 0 },
+    _meta: { ...correlation }, _perf: { ms: 0, bytes: 0, tokens: 0 },
   };
 }
 

@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-11-28",
-  "trackedFiles": 2907,
-  "scannedFiles": 2774,
+  "trackedFiles": 2881,
+  "scannedFiles": 2748,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -12,16 +12,16 @@
     "docs/designs": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 26,
+      "externalReferrers": 23,
       "referrersByKind": {
-        "code": 17,
+        "code": 14,
         "config": 0,
         "snapshot": 1,
         "markdownLive": 6,
         "markdownArchival": 1,
         "other": 1
       },
-      "liveReferrers": 25,
+      "liveReferrers": 22,
       "sampleReferrers": [
         ".exarchos/invariants.md",
         "CHANGELOG.md",
@@ -50,16 +50,16 @@
     "docs/plans": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 15,
+      "externalReferrers": 13,
       "referrersByKind": {
-        "code": 10,
+        "code": 8,
         "config": 1,
         "snapshot": 0,
         "markdownLive": 4,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 15,
+      "liveReferrers": 13,
       "sampleReferrers": [
         ".claude-plugin/packaging-policy.json",
         "content/design/skills/plan/references/plan-document-template.md",
@@ -70,9 +70,9 @@
         "tests/unit/architecture/doc-scanners-specs.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
         "tests/unit/config/artifacts.test.ts",
-        "tests/unit/projections/rehydration/reducer.test.ts",
-        "tests/unit/projections/rehydration/schema.test.ts",
-        "tests/unit/verbs/prepare/handler.test.ts"
+        "tests/unit/verbs/prepare/handler.test.ts",
+        "tests/unit/verbs/resolve-state.test.ts",
+        "tests/unit/workflow/reconcile-from-events.test.ts"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
@@ -80,9 +80,9 @@
         "tests/unit/architecture/doc-scanners-specs.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
         "tests/unit/config/artifacts.test.ts",
-        "tests/unit/projections/rehydration/reducer.test.ts",
-        "tests/unit/projections/rehydration/schema.test.ts",
-        "tests/unit/verbs/prepare/handler.test.ts"
+        "tests/unit/verbs/prepare/handler.test.ts",
+        "tests/unit/verbs/resolve-state.test.ts",
+        "tests/unit/workflow/reconcile-from-events.test.ts"
       ]
     },
     "docs/research": {

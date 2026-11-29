@@ -247,8 +247,6 @@ describe('onboard failure modes (DR-10, task 019)', () => {
       expect(data.verify.residualBlocking).toBeGreaterThan(0);
       expect(data.verify.blockingChecks).toContain('plugin-version-match');
 
-      const verbs = (result.next_actions ?? []).map((a) => a.verb);
-      expect(verbs).toContain('doctor');
     } finally {
       await cleanup(fx);
     }

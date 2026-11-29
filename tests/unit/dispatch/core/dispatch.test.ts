@@ -977,67 +977,6 @@ describe('dispatch', () => {
     });
   });
 
-  /**
-   * A task-suitable action that runs longer than 10,000 ms without `task: { ttl }` gets a
-   * `retry_with_task` entry first in `next_actions`. The rule has three conditions: the action
-   * is `taskSuitable`, the call has no task augmentation, and the elapsed time is above the
-   * threshold. Each negative test breaks one condition. `exarchos_workflow.cleanup` declares
-   * `dispatch: { taskSuitable: true, taskTtlSuggestionMs: 60_000 }`.
-   *
-   * `installClockSequence` mocks `Date.now`, so no test waits. The first call returns the first
-   * value, and each later call returns the last value. The first call must be the read at
-   * dispatch entry. A `Date.now` call before that read makes the elapsed time 0.
-   */
-  describe('retry_with_task hint (Preview-4 §4.4)', () => {
-    let dateNowSpy: ReturnType<typeof vi.spyOn> | undefined;
-
-    afterEach(() => {
-      if (dateNowSpy) {
-        dateNowSpy.mockRestore();
-        dateNowSpy = undefined;
-      }
-    });
-
-    function installClockSequence(values: readonly number[]): void {
-      let i = 0;
-      dateNowSpy = vi.spyOn(Date, 'now').mockImplementation(() => {
-        const v = values[Math.min(i, values.length - 1)];
-        i++;
-        return v;
-      });
-    }
-
-    /**
-     * `exarchos_view describe` does not declare `dispatch.taskSuitable`, so a long elapsed time
-     * gives no hint.
-     */
-    it('RetryWithTaskHint_ActionNotTaskSuitable_HintNotEmitted', async () => {
-      const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const stub = async (_args: Record<string, unknown>, _ctx: DispatchContext): Promise<ToolResult> => ({
-        success: true,
-        data: { ok: true, actions: [] },
-      });
-      const restore = stubCompositeHandler('exarchos_view', stub);
-
-      installClockSequence([0, 30_000]);
-
-      try {
-        const result = await dispatch(
-          'exarchos_view',
-          { action: 'describe', actions: ['inspect'] },
-          ctx(),
-        );
-
-        expect(result.success).toBe(true);
-        const nextActions = (result as ToolResult & { next_actions?: readonly { verb: string }[] }).next_actions;
-        const hasHint = (nextActions ?? []).some((n) => n.verb === 'retry_with_task');
-        expect(hasHint).toBe(false);
-      } finally {
-        restore();
-      }
-    });
-
-  });
 });
 
 /** One `return` in dispatch()'s own control flow, classified. */

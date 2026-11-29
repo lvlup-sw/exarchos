@@ -3,13 +3,10 @@
  * must give the same envelope through the CLI adapter and through MCP dispatch, after the
  * normalization of durations, timestamps and UUIDs.
  *
- * `./parity-actions.ts` holds the table, `assertActionParity` and the fixture helpers. The bare
- * import of the rehydration barrel registers the reducer with the default projection registry.
+ * `./parity-actions.ts` holds the table, `assertActionParity` and the fixture helpers.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-import '../../src/projections/rehydration/index.js';
 
 import {
   ACTION_TABLE,

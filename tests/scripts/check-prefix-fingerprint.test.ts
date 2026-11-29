@@ -1,11 +1,9 @@
 /**
  * Tests for the CLI contract of the prefix-fingerprint gate.
  *
- * The gate hashes the stable-prefix inputs of the rehydration document: the JSON
- * schema shape and the MCP tool description bytes. It compares the hash with the
- * committed `PREFIX_FINGERPRINT` file. A change to those inputs invalidates
- * downstream prompt caches.
- * `tests/unit/projections/rehydration/fingerprint.test.ts` covers the hash computation.
+ * The gate hashes the shared MCP response envelope and the workflow tool description.
+ * It compares the hash with the committed `PREFIX_FINGERPRINT` file.
+ * `tests/scripts/audit/fingerprint.test.ts` covers the hash computation.
  */
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -21,9 +19,10 @@ const REPO_ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = path.join(REPO_ROOT, 'tools', 'audit', 'gates', 'check-prefix-fingerprint.mjs');
 const COMMITTED_FINGERPRINT = path.join(
   REPO_ROOT,
-  'src',
-  'projections',
-  'rehydration',
+  'tools',
+  'audit',
+  'gates',
+  'prefix-fingerprint',
   'PREFIX_FINGERPRINT',
 );
 

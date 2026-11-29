@@ -103,16 +103,10 @@ describe('#1291 acceptance — correlation propagation across a wave', () => {
 
 describe('#1291 acceptance — causation chain across auto-dispatch', () => {
   /**
-   * This test covers the dispatch context and the event store only. No production handler starts a follow-up dispatch from a `next_actions` hint.
-   * The CLI and MCP adapters dispatch one time and return the envelope, and the caller of the tool does the follow-up.
-   * Thus the test builds the second dispatch by hand, with `mintDispatchContext` and `runWithDispatchContext`.
-   * A future production handler for follow-up dispatches needs its own integration test, and this test must stay.
-   *
-   * A `WorkflowEvent` has no `eventId` field, so the causation pointer is `<streamId>#<sequence>` of the upstream event.
-   * The second dispatch has its own `operationId`. It keeps the parent `correlationId` and carries the pointer as `causationId`.
-   * `Cli_OneShotDispatch_PreservesNextActionsField` in `tests/unit/adapters/cli/cli-format.test.ts` checks that the one-shot CLI pipeline keeps `next_actions`.
+   * A caller starts the follow-up dispatch explicitly with the upstream stream and sequence.
+   * The second dispatch has its own operation id and keeps the upstream correlation id.
    */
-  it('AutoDispatch_FromNextActionsHint_CarriesCausationIdReferencingUpstreamEvent', async () => {
+  it('FollowUpDispatch_CarriesCausationIdReferencingUpstreamEvent', async () => {
     const parentCorrelation = 'parent-cor-causation';
     const upstreamStream = 'upstream-stream';
     const downstreamStream = 'downstream-stream';

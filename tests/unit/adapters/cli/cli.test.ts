@@ -498,7 +498,7 @@ describe('CLI exit-code mapping (DR-3)', () => {
   });
 
   /**
-   * `--json` writes the envelope, which wraps `data` and adds `next_actions`, `_meta` and `_perf`.
+   * `--json` writes the envelope, which wraps `data` and adds `_meta` and `_perf`.
    * `cli-format.test.ts` tests those fields directly, so this test uses `toMatchObject`.
    */
   it('CliInvocation_SuccessCase_Returns0AndStructuredPayload', async () => {
@@ -527,7 +527,6 @@ describe('CLI exit-code mapping (DR-3)', () => {
     expect(parsed).toMatchObject({
       success: true,
       data: { featureId: 'test-feature', phase: 'init' },
-      next_actions: [],
     });
 
     stdoutSpy.mockRestore();

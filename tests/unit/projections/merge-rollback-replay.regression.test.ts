@@ -2,8 +2,7 @@
  * Replay regression for the retired `merge.rollback` event.
  * No code appends `merge.rollback` or `merge.recovered` now, but the data schema of each stays.
  * An old log with `merge.rollback` must still fold to its recovery state in `workflowStateProjection`.
- * The rehydration reducer keeps the phase, because the feature machine has no merge substate.
- * `merge.recovered` must fold to the same state in each of those sites.
+ * `merge.recovered` folds to the same recovery state. Both events preserve the workflow phase.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -11,7 +10,6 @@ import { describe, it, expect } from 'vitest';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import { MergeRollbackData, MergeRecoveredData } from '../../../src/events/schemas.js';
 import { workflowStateProjection } from '../../../src/projections/views/workflow-state-projection.js';
-import { rehydrationReducer } from '../../../src/projections/rehydration/reducer.js';
 
 const FEATURE_ID = 'feat-replay';
 const TASK_ID = 'T1';
@@ -57,48 +55,18 @@ const CANONICAL_RECOVERED_DATA = {
   reason: REASON,
 };
 
-interface FoldedRecoveryState {
-  /** workflow-state-projection `mergeOrchestrator` block. */
-  readonly view: Record<string, unknown> | undefined;
-  /** rehydration reducer `workflowState.phase`. */
-  readonly rehydratePhase: string;
-  /** rehydration reducer `workflowState.mergeOrchestrator`. */
-  readonly rehydrateOrchestrator: unknown;
-}
-
-/**
- * Folds a recovery event through the workflow-state view and the rehydration reducer, and returns the observable state.
- * The workflow-state view folds the event from `init()`. The rehydration reducer first folds a `task.completed` event
- * with a worktree, and then the recovery event.
- */
+/** Folds an old stream through the canonical workflow-state projection. */
 function foldRecoveryTerminal(
   terminalType: 'merge.rollback' | 'merge.recovered',
   terminalData: Record<string, unknown>,
-): FoldedRecoveryState {
-  const terminal = makeEvent(terminalType, terminalData, 5);
-
-  let view = workflowStateProjection.init();
-  view = workflowStateProjection.apply(view, terminal);
-
-  let rehydrate = rehydrationReducer.apply(
-    rehydrationReducer.initial,
-    makeEvent('workflow.started', { featureId: FEATURE_ID, workflowType: 'feature' }, 0),
-  );
-  rehydrate = rehydrationReducer.apply(
-    rehydrate,
-    makeEvent('workflow.transition', { from: '', to: 'delegate' }, 1),
-  );
-  rehydrate = rehydrationReducer.apply(
-    rehydrate,
-    makeEvent('task.completed', { taskId: TASK_ID, worktree: '.wt/T1' }, 2),
-  );
-  rehydrate = rehydrationReducer.apply(rehydrate, terminal);
-
-  return {
-    view: view.mergeOrchestrator as Record<string, unknown> | undefined,
-    rehydratePhase: rehydrate.workflowState.phase,
-    rehydrateOrchestrator: rehydrate.workflowState.mergeOrchestrator,
-  };
+) {
+  const events = [
+    makeEvent('workflow.started', { featureId: FEATURE_ID, workflowType: 'feature' }, 1),
+    makeEvent('workflow.transition', { from: 'plan', to: 'delegate' }, 2),
+    makeEvent('task.completed', { taskId: TASK_ID, worktree: '.wt/T1' }, 3),
+    makeEvent(terminalType, terminalData, 4),
+  ];
+  return events.reduce(workflowStateProjection.apply, workflowStateProjection.init());
 }
 
 describe('merge.rollback replay-safety (DR-2, task 006)', () => {
@@ -108,7 +76,7 @@ describe('merge.rollback replay-safety (DR-2, task 006)', () => {
 
     const folded = foldRecoveryTerminal('merge.rollback', LEGACY_ROLLBACK_DATA);
 
-    expect(folded.view).toEqual({
+    expect(folded.mergeOrchestrator).toEqual({
       phase: 'rolled-back',
       taskId: TASK_ID,
       sourceBranch: SOURCE_BRANCH,
@@ -116,12 +84,11 @@ describe('merge.rollback replay-safety (DR-2, task 006)', () => {
       rollbackSha: RECOVERY_SHA,
       reason: REASON,
     });
-    expect(folded.rehydratePhase).toBe('delegate');
-    expect(folded.rehydrateOrchestrator).toBeUndefined();
+    expect(folded.phase).toBe('delegate');
   });
 
   /**
-   * `merge.recovered` validates and folds to the same observable state as `merge.rollback` in each site.
+   * `merge.recovered` validates and folds to the same state as `merge.rollback`.
    * The two payloads share the sha, and a clean recovery has no error detail.
    */
   it('replayFixture_ModernRecoveredEvents_FoldsToSameStateAsLegacyRollback', () => {
@@ -130,9 +97,7 @@ describe('merge.rollback replay-safety (DR-2, task 006)', () => {
     const legacy = foldRecoveryTerminal('merge.rollback', LEGACY_ROLLBACK_DATA);
     const modern = foldRecoveryTerminal('merge.recovered', CANONICAL_RECOVERED_DATA);
 
-    expect(modern.view).toEqual(legacy.view);
-    expect(modern.rehydratePhase).toBe(legacy.rehydratePhase);
-    expect(modern.rehydrateOrchestrator).toEqual(legacy.rehydrateOrchestrator);
-    expect(modern.rehydratePhase).toBe('delegate');
+    expect(modern.mergeOrchestrator).toEqual(legacy.mergeOrchestrator);
+    expect(modern.phase).toBe(legacy.phase);
   });
 });

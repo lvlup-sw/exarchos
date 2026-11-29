@@ -68,7 +68,6 @@ describe('withCappedShape — refuses a vacuity only on the envelope-shaped path
     const envelope = (data: unknown): unknown => ({
       success: true,
       data,
-      next_actions: [],
       _meta: {},
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     });
@@ -84,7 +83,6 @@ describe('withCappedShape — refuses a vacuity only on the envelope-shaped path
     const capped = {
       success: true,
       data: { summary: 'capped', counts: { items: 3 }, firstPage: ['a'] },
-      next_actions: [],
       _meta: { truncated: true },
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     };

@@ -2178,7 +2178,6 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
     return {
       success: true,
       data: { ...cappedData },
-      next_actions: [],
       _meta: { truncated: true },
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     };
@@ -2329,7 +2328,6 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
     return {
       success: true,
       data,
-      next_actions: [],
       _meta: {},
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     };

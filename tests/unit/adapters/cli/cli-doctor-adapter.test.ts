@@ -1,3 +1,4 @@
+// @oracle-sources: ../../../../src/adapters/cli/cli.ts, the fixture installation on disk and expected command results from this test
 // End-to-end tests of the `exarchos doctor` CLI adapter: Commander routing, the exit code, the
 // `--json` envelope, and the shebang of the entry module.
 //
@@ -74,7 +75,6 @@ interface DoctorEnvelope {
     checks?: unknown;
   };
   error?: { code: string; message: string };
-  next_actions?: unknown;
   _meta?: unknown;
   _perf?: unknown;
 }
@@ -135,7 +135,7 @@ describe('doctor CLI-adapter — Commander routing (#1337)', () => {
 describe('doctor CLI-adapter — --json formatting (#1337)', () => {
   /**
    * A writable temp project has no failed check, so `doctor --json` exits 0 with one envelope on
-   * stdout. `next_actions`, `_meta` and `_perf` distinguish the envelope from a raw `ToolResult`.
+   * stdout. `_meta` and `_perf` distinguish the envelope from a raw `ToolResult`.
    * The sibling test stubs `cli-format` and cannot assert them.
    * The payload must also pass `DoctorOutputSchema`, the schema of the handler output.
    */
@@ -146,7 +146,7 @@ describe('doctor CLI-adapter — --json formatting (#1337)', () => {
 
     const env = parseEnvelope(stdout);
     expect(env.success).toBe(true);
-    expect(env).toHaveProperty('next_actions');
+    expect(Object.keys(env).sort()).toStrictEqual(['_meta', '_perf', 'data', 'success']);
     expect(env).toHaveProperty('_meta');
     expect(env).toHaveProperty('_perf');
 

@@ -5,11 +5,10 @@
 
 import { describe, it, expect } from 'vitest';
 import { given } from '../../../src/projections/gwt.js';
-import { rehydrationReducer } from '../../../src/projections/rehydration/index.js';
+import { workflowStateReducer } from '../../../src/projections/workflow-state/reducer.js';
 import { assertReducerImmutable } from '../../../src/projections/testing.js';
-import type { ProjectionReducer } from '../../../src/projections/types.js';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
-import type { RehydrationDocument } from '../../../src/projections/rehydration/schema.js';
+import type { WorkflowStateView } from '../../../src/projections/views/workflow-state-projection.js';
 
 /** Minimal WorkflowEvent factory — mirrors reducer.test.ts's `makeEvent`. */
 function makeEvent<T extends Record<string, unknown>>(
@@ -41,24 +40,24 @@ describe('given-when-then harness (T044, DR-10)', () => {
       2,
     );
 
-    const expected: RehydrationDocument = rehydrationReducer.apply(
-      rehydrationReducer.apply(rehydrationReducer.initial, eventA),
+    const expected: WorkflowStateView = workflowStateReducer.apply(
+      workflowStateReducer.apply(workflowStateReducer.initial, eventA),
       eventB,
     );
 
     expect(() =>
-      given<RehydrationDocument, WorkflowEvent>([eventA, eventB])
-        .when(rehydrationReducer)
+      given<WorkflowStateView, WorkflowEvent>([eventA, eventB])
+        .when(workflowStateReducer)
         .then(expected),
     ).not.toThrow();
 
-    const wrong: RehydrationDocument = {
+    const wrong: WorkflowStateView = {
       ...expected,
-      projectionSequence: expected.projectionSequence + 999,
+      phase: 'unexpected-phase',
     };
     expect(() =>
-      given<RehydrationDocument, WorkflowEvent>([eventA])
-        .when(rehydrationReducer)
+      given<WorkflowStateView, WorkflowEvent>([eventA])
+        .when(workflowStateReducer)
         .then(wrong),
     ).toThrow();
   });
@@ -66,7 +65,6 @@ describe('given-when-then harness (T044, DR-10)', () => {
   /**
    * A fold must not mutate the initial state or an intermediate state.
    * So the same events must also pass `assertReducerImmutable`.
-   * The cast is redundant, because `rehydrationReducer` already has that type.
    */
   it('GivenWhenThen_HelperPreservesImmutability', () => {
     const events: readonly WorkflowEvent[] = [
@@ -74,10 +72,7 @@ describe('given-when-then harness (T044, DR-10)', () => {
       makeEvent('task.completed', { taskId: '001' }, 2),
     ];
 
-    const reducer = rehydrationReducer as unknown as ProjectionReducer<
-      RehydrationDocument,
-      WorkflowEvent
-    >;
+    const reducer = workflowStateReducer;
 
     const expected = events.reduce(
       (state, event) => reducer.apply(state, event),
@@ -85,7 +80,7 @@ describe('given-when-then harness (T044, DR-10)', () => {
     );
 
     expect(() =>
-      given<RehydrationDocument, WorkflowEvent>(events).when(reducer).then(expected),
+      given<WorkflowStateView, WorkflowEvent>(events).when(reducer).then(expected),
     ).not.toThrow();
 
     expect(() => assertReducerImmutable(reducer, events)).not.toThrow();
@@ -97,15 +92,15 @@ describe('given-when-then harness (T044, DR-10)', () => {
     ];
 
     expect(() =>
-      given<RehydrationDocument, WorkflowEvent>(events)
-        .when(rehydrationReducer)
-        .thenSatisfies((state) => state.taskProgress.length === 1),
+      given<WorkflowStateView, WorkflowEvent>(events)
+        .when(workflowStateReducer)
+        .thenSatisfies((state) => state.tasks.length === 1),
     ).not.toThrow();
 
     expect(() =>
-      given<RehydrationDocument, WorkflowEvent>(events)
-        .when(rehydrationReducer)
-        .thenSatisfies((state) => state.taskProgress.length === 99),
+      given<WorkflowStateView, WorkflowEvent>(events)
+        .when(workflowStateReducer)
+        .thenSatisfies((state) => state.tasks.length === 99),
     ).toThrow();
   });
 });

@@ -11,7 +11,6 @@
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
 import { ONBOARD_STREAM_ID } from '../../dispatch/core/infra-streams.js';
 import type { ToolResult } from '../../format.js';
-import type { NextAction } from '../../next-action.js';
 import type { CheckResult } from '../doctor/schema.js';
 import { runChecksOnly } from '../doctor/index.js';
 import { getAllWriters } from '../init/index.js';
@@ -154,17 +153,6 @@ function buildApplyCtx(deps: OnboardDeps, args: HandleOnboardArgs): ApplyCtx {
   return ctx;
 }
 
-/** The `next_actions` carried on a successful onboard: a pointer to `doctor`. */
-function successNextActions(): NextAction[] {
-  return [
-    {
-      verb: 'doctor',
-      reason: 'verify the onboarded repo stays green with the read-only diagnosis',
-      hint: 'run `exarchos doctor` (read-only) to re-check; `doctor --fix` reconciles drift',
-    },
-  ];
-}
-
 /**
  * The failure result for a blocking `Fail` after VERIFY. It names the failing checks and carries a
  * `suggestedFix` that runs `doctor`, so a partial success is never silent.
@@ -183,13 +171,6 @@ function blockingResidualResult(output: OnboardOutput, verifyResult: OnboardVeri
         params: { action: 'doctor' },
       },
     },
-    next_actions: [
-      {
-        verb: 'doctor',
-        reason: 'inspect the residual blocking diff the onboard pipeline could not reconcile',
-        hint: 'run `exarchos doctor` to see the structured diff of the still-failing checks',
-      },
-    ],
   };
 }
 
@@ -238,7 +219,7 @@ function greenfieldRefusalResult(error: ScaffoldNewError): ToolResult {
 /**
  * Runs the `onboard` pipeline. With `--new <name>`, it scaffolds first, and a scaffold refusal
  * returns before any pipeline step or event. A dry run returns the plan with no apply, no events
- * and no VERIFY. A success points `next_actions` at `doctor`.
+ * and no VERIFY.
  */
 export async function handleOnboard(
   args: HandleOnboardArgs,
@@ -282,7 +263,6 @@ export async function handleOnboard(
     return {
       success: true,
       data: output,
-      next_actions: successNextActions(),
     };
   }
 
@@ -304,7 +284,6 @@ export async function handleOnboard(
   return {
     success: true,
     data: output,
-    next_actions: successNextActions(),
   };
 }
 

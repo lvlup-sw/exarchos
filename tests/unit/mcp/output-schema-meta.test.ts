@@ -28,7 +28,6 @@ describe('Action outputSchema accepts three-field _meta (T20, #1291)', () => {
     const successParse = successSchema.safeParse({
       success: true,
       data: 'anything',
-      next_actions: [],
       _meta: CORRELATION_META,
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     });
@@ -56,7 +55,6 @@ describe('Action outputSchema accepts three-field _meta (T20, #1291)', () => {
     const successUnionParse = union.safeParse({
       success: true,
       data: null,
-      next_actions: [],
       _meta: CORRELATION_META,
       _perf: { ms: 0, bytes: 0, tokens: 0 },
     });

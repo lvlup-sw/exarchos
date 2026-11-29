@@ -106,7 +106,10 @@ export const CappedDataSchema = z
  * widen. It throws for a base `data` that accepts every value, because the capped union is then
  * still total but classifies as substantive.
  */
-export function withCappedShape(outputSchema: z.ZodType): DeclaredOutputSchema {
+export function withCappedShape(
+  outputSchema: z.ZodType,
+  detailReadSchema?: z.ZodType,
+): DeclaredOutputSchema {
   const baseData = extractEnvelopeDataSchema(outputSchema);
   if (baseData === undefined) {
     throw new Error(
@@ -128,7 +131,10 @@ export function withCappedShape(outputSchema: z.ZodType): DeclaredOutputSchema {
     );
   }
 
-  return declareOutputSchema(EnvelopeSchema(z.union([baseData, CappedDataSchema])));
+  const cappedData = detailReadSchema === undefined
+    ? CappedDataSchema
+    : CappedDataSchema.extend({ detailRead: detailReadSchema.optional() });
+  return declareOutputSchema(EnvelopeSchema(z.union([baseData, cappedData])));
 }
 
 /**

@@ -188,11 +188,8 @@ describe('feedback dispatch seam — handleWorkflow envelope (INV-5b)', () => {
     return { stateDir: dir, eventStore: new EventStore(dir), enableTelemetry: false };
   }
 
-  /**
-   * The envelope must carry `next_actions`, and the event must reach the meta stream through the
-   * real dispatch path.
-   */
-  it('Feedback_ThroughComposite_ReturnsEnvelopeWithNextActions', async () => {
+  /** Records feedback through the real dispatch path and checks the retained envelope. */
+  it('Feedback_ThroughComposite_ReturnsEnvelopeWithoutNextActions', async () => {
     const ctx = makeCtx(stateDir);
     const result = await handleWorkflow(
       { action: 'feedback', message: 'dispatched via the composite' },
@@ -200,7 +197,7 @@ describe('feedback dispatch seam — handleWorkflow envelope (INV-5b)', () => {
     );
 
     expect(result.success).toBe(true);
-    expect(Array.isArray(result.next_actions)).toBe(true);
+    expect(result).not.toHaveProperty('next_actions');
     expect((result.data as { recorded: boolean }).recorded).toBe(true);
 
     const events = await ctx.eventStore.query(FEEDBACK_STREAM_ID);
