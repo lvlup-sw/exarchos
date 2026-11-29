@@ -1812,7 +1812,7 @@ describe('handleTaskComplete workflow state sync', () => {
   /**
    * The `task.completed` event lands before the sync and stays. The state document is corrupt,
    * and the transition guards read that document. Thus the handler reports `STATE_SYNC_FAILED`
-   * with the event ack beside it. The refusal names `reconcile`, then the retry, then a stop rule.
+   * with the event ack beside it. The refusal tells a maintainer to repair the document and retry settlement.
    * After the test restores the document, a retry syncs it: the task-keyed idempotency key returns
    * the stored event, and the sync runs again. The two gate events hold sequences 1 and 2, so the
    * ack holds sequence 3.
@@ -1834,8 +1834,8 @@ describe('handleTaskComplete workflow state sync', () => {
     const failed = await handleTaskComplete({ taskId: 'task-1', streamId: featureId }, tempDir, store);
     expect(failed.success).toBe(false);
     expect(failed.error?.code).toBe('STATE_SYNC_FAILED');
-    expect(failed.error?.message).toContain('Run `exarchos_workflow reconcile`, then retry task_complete');
-    expect(failed.error?.message).toContain('stop and report it to a person');
+    expect(failed.error?.message).toContain('Ask a maintainer to repair the legacy state document');
+    expect(failed.error?.message).toContain('retry the batch with exarchos settle to reuse the recorded task completion');
     expect(failed.data).toEqual(ack);
     expect(await store.query(featureId, { type: 'task.completed' })).toHaveLength(1);
 
