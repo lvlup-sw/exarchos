@@ -43,9 +43,10 @@ export interface CreateMcpServerOptions {
 }
 
 /**
- * The surface that the MCP server stamps onto `onboard` args. Off the `'cli'` surface, the core
- * `apply` router changes each `install` step into an advisory, and the other steps still run.
- * The reconciler core owns that gate. This adapter only declares the surface and shows the advisory.
+ * The surface that the MCP server stamps onto `onboard` args. Dispatch drops the stamp as a
+ * transport key. The onboard route derives the same surface from the `mcp-session` caller identity.
+ * Off the `'cli'` surface, the core `apply` router changes each `install` step into an advisory,
+ * and the other steps still run. This adapter only shows the advisory.
  */
 export const MCP_ONBOARD_SURFACE = 'any' as const;
 

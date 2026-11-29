@@ -49,10 +49,20 @@ export interface HandleOnboardArgs {
   /** Output projection hint (the carrier is shape-stable across both). */
   readonly format?: 'table' | 'json';
   /**
-   * The surface of the run. `'cli'`, the default, runs the CLI-only install steps. Any other
-   * surface turns them into an advisory.
+   * The surface of the run. `'cli'` runs the CLI-only install steps. Any other surface, and an
+   * absent value, turns them into an advisory. The dispatch route sets it from
+   * {@link onboardSurfaceForCaller}, never from caller args.
    */
   readonly surface?: Surface | 'cli';
+}
+
+/**
+ * Returns the onboard surface for the trusted caller identity of the dispatch context.
+ * Only a local operator gets `'cli'`. An MCP session, or a context with no identity, gets `'any'`.
+ * Action args never decide the surface, because the caller controls them.
+ */
+export function onboardSurfaceForCaller(ctx: DispatchContext): Surface | 'cli' {
+  return ctx.callerIdentity?.kind === 'local-operator' ? 'cli' : 'any';
 }
 
 /**
@@ -143,7 +153,7 @@ function buildApplyCtx(deps: OnboardDeps, args: HandleOnboardArgs): ApplyCtx {
     : deps.installHook;
   const ctx: ApplyCtx = {
     repoRoot: deps.repoRoot,
-    surface: args.surface ?? 'cli',
+    surface: args.surface ?? 'any',
     force: args.force ?? false,
     writerDeps: deps.writerDeps,
     writers: deps.writers,

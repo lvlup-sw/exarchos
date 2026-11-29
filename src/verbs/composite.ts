@@ -71,7 +71,7 @@ import { handlePruneStaleWorkflows } from './team/prune-stale-workflows.js';
 import { handleRequestSynthesize } from './team/request-synthesize.js';
 import { handleFinalizeOneshot } from './tasks/finalize-oneshot.js';
 import { handleDoctor } from './doctor/index.js';
-import { handleOnboard } from './onboard/index.js';
+import { handleOnboard, onboardSurfaceForCaller } from './onboard/index.js';
 import { handleStackPlace } from './stack/tools.js';
 import {
   handleCutoverDecide,
@@ -648,7 +648,11 @@ export async function handleOrchestrate(
   }
 
   if (action === 'onboard') {
-    return envelopeWrap(await handleOnboard(rest as Parameters<typeof handleOnboard>[0], ctx), startedAt);
+    const onboardArgs = {
+      ...(rest as Parameters<typeof handleOnboard>[0]),
+      surface: onboardSurfaceForCaller(ctx),
+    };
+    return envelopeWrap(await handleOnboard(onboardArgs, ctx), startedAt);
   }
 
   if (action === 'invariants_scaffold') {
