@@ -63,26 +63,25 @@ When the config disables `check_static_analysis`, settlement refuses at prepare 
 
 `prepare` records nothing when it refuses. Its message names the cause and the recovery.
 
-`SCOPE_UNRESOLVED` has five causes:
+`SCOPE_UNRESOLVED` names the cause:
 
-- `repoRoot` is not inside a git work tree. Pass as `repoRoot` the absolute path of the worktree where the integration branch is checked out.
+- `repoRoot` is not inside a git work tree. Pass as `repoRoot` an absolute worktree path in the repository that declares the workflow type.
 - The latest capsule of the workflow pins another repository. Run `prepare` with a `repoRoot` in a checkout of the pinned repository. A repository that moved, or a new clone, cannot continue the workflow: put the clone back at the pinned path, or start a new workflow for the rest of the work.
 - The `.exarchos.yml` of the checkout does not load or cannot be read. Repair or remove the file.
 - A registered invariant catalog does not resolve against the checkout. Put a valid catalog at the path that the message names, or remove its registration.
 - The config of the checkout makes `check_static_analysis` disabled or warning-only. Make it blocking, because a task completes only on a passing static-analysis record.
 
-`BASE_UNRESOLVED` has three causes:
+`BASE_UNRESOLVED` names the cause:
 
 - The workflow records no integration branch. Supply it in `intent.baseRef` of the prepare request.
 - The repository of the checkout holds no commit of the integration branch. Create the branch, or pass as `repoRoot` a worktree of the repository that holds it.
-- A completed blocker of a batch task has a landed commit that the base commit does not hold. Land the accepted head of the blocker on the integration branch with a fast-forward or a merge commit (delegate Step 3), then `prepare` again. Do not land a head by a squash or a rebase: the landed commit then holds no accepted head, and settlement keeps the boundary open.
+- A tag has the same name as the integration branch. Rename the tag or the branch, then prepare again.
+- The integration branch does not descend from the pinned workflow base. Restore the branch to a history that contains that commit, then prepare again.
 
 ## `settle` Refuses `CAPSULE_UNRESOLVED`
 
-When a batch needs a segment, settlement refuses three more kinds of capsule, and it records nothing:
-
-- **A capsule that pins no scope**, from an earlier compiler, or a task with no `baseCommit`. On a submission, `prepare` again under a compiler that pins the scope, then claim the tasks in a new batch. On a decision round, decide by rejecting, which runs no segment, or `prepare` again and claim the tasks in a new batch.
-- **A capsule that pins no verification profile**, from a compiler before `exarchos-prepare-5`. On a submission, `prepare` again with this build, whose compiler pins the profile, then claim the tasks in a new batch. On a decision round, decide by rejecting, which runs no segment, or `prepare` again and claim the tasks in a new batch.
+- **A capsule uses a retired verification policy.** Prepare an approved typed plan before settling new results. Claim the tasks and propose any outstanding deviations in a new batch.
+- **A capsule has no approved verification profile.** Prepare again with the approved profile digest, then submit the claims in a new batch.
 - **A config that changed after `prepare`.** The digest of `.exarchos.yml` and `.exarchos.yaml` at the checkout differs from `scope.configDigest`. On a submission, `prepare` again with the same `repoRoot`, then claim the tasks in a new batch. On a decision round, a new `prepare` does not help, because a held batch stays on its capsule version. Put the config files back to the bytes that `prepare` read and send the same decision again, or decide by rejecting, then `prepare` again and propose the deviation again in a new batch.
 
 ## Subagent Not Responding
@@ -94,7 +93,7 @@ If a spawned subagent does not respond:
 
 The settle accepted every task, and the phase did not reach `completed`. Read `boundary` and `critic` of the receipt:
 
-- A head is not on the integration ref: land it, review the new tip and settle a critic-only batch.
+- The integration ref lacks an accepted head. Land that head with a fast-forward or a merge commit. Review the new tip and settle a critic-only batch.
 - The integration suite failed at the tip: fix the tip, land the fix, review the new tip and settle a critic-only batch.
 - The critic claim named another tip: review the current tip and settle a critic-only batch.
 - The critic verdict is `NEEDS_FIXES`: fix the HIGH findings (fix-mode.md), then settle a critic-only batch.

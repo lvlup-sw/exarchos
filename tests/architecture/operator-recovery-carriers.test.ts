@@ -230,7 +230,7 @@ const CARRIED: readonly CarriedRecovery[] = [
       kind: 'produced',
       test: 'tests/acceptance/prepare-scope.test.ts',
       testCase: 'Prepare_ARepoRootOutsideGit_IsRefusedAsScopeUnresolved',
-      phrases: ['Pass as repoRoot the worktree where'],
+      phrases: ['Pass as repoRoot a worktree of the repository'],
     },
   },
   {
@@ -262,13 +262,12 @@ const CARRIED: readonly CarriedRecovery[] = [
     },
   },
   {
-    id: 'prepare-blocker-not-landed',
-    notes: 'Recovery: when `prepare` refuses `BASE_UNRESOLVED` for a completed blocker',
+    id: 'settle-accepted-head-not-landed',
+    notes: 'Recovery: when settlement reports an accepted head absent from the integration ref',
     carrier: {
-      kind: 'produced',
-      test: 'tests/acceptance/prepare-scope.test.ts',
-      testCase: 'Prepare_ABlockerWhoseCompletionCommitIsNotOnTheBase_IsRefusedAndNamesBothRecoveries',
-      phrases: ['record that landing with a merge.executed row'],
+      kind: 'shipped-text',
+      path: 'rendered/skills/claude/delegate/references/troubleshooting.md',
+      phrases: ['Land that head with a fast-forward or a merge commit.', 'Review the new tip and settle a critic-only batch.'],
     },
   },
   {
@@ -363,30 +362,23 @@ const CARRIED: readonly CarriedRecovery[] = [
     },
   },
   {
-    id: 'settle-earlier-compiler-capsule',
-    notes: 'Recovery: decide each held batch before you upgrade',
+    id: 'settle-retired-verification-policy',
+    notes: 'Recovery: when a capsule uses a retired verification policy',
     carrier: {
       kind: 'produced',
       test: 'tests/unit/verbs/settle/settle-config.test.ts',
-      testCase: 'Settle_ADecisionThatAcceptsOnAHeldUnscopedBatch_IsRefusedAndNamesBothRoutes',
-      phrases: [
-        'Decide by rejecting, which runs no segment',
-        'prepare again under a compiler that pins the scope, then claim the tasks in a new batch',
-      ],
+      testCase: 'Settle_AHistoricalCapsule_RefusesNewClaimsAndDecisionsBeforeReadingConfig',
+      phrases: ['Prepare an approved typed plan before settling new results.'],
     },
   },
   {
-    id: 'settle-unprofiled-capsule',
-    notes: 'Recovery: when `settle` refuses `CAPSULE_UNRESOLVED` because the capsule pins no verification profile',
+    id: 'settle-verification-profile-unapproved',
+    notes: 'Recovery: when `settle` refuses `CAPSULE_UNRESOLVED` because the capsule has no approved verification profile',
     carrier: {
       kind: 'produced',
       test: 'tests/unit/verbs/settle/settle-profile.test.ts',
-      testCase: 'Settle_AnAcceptingDecisionOnAHeldUnprofiledBatch_IsRefusedAndNamesBothRoutes',
-      phrases: [
-        'pins no verification profile',
-        'Decide by rejecting, which runs no segment',
-        'prepare again with this build, whose compiler pins the profile, then claim the tasks in a new batch',
-      ],
+      testCase: 'Settle_AnUnapprovedProfile_IsRefusedBeforeAnySegmentAndRecordsNothing',
+      phrases: ['Prepare again with the approved profile digest'],
     },
   },
   {
