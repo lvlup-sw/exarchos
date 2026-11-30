@@ -177,8 +177,8 @@ async function buildOne(target: Target, outdir: string = DEFAULT_OUTDIR): Promis
       EXARCHOS_BUILD_VERSION: JSON.stringify(version),
       EXARCHOS_BUILD_RELEASE_TAG: JSON.stringify(tag),
       EXARCHOS_EMBEDDED_BINDING: JSON.stringify(readRenderedBinding(root)),
-      EXARCHOS_SKILL_LIBRARY: JSON.stringify(JSON.stringify(readSkillLibrary(root))),
-      EXARCHOS_TESTGEN_ASSET: JSON.stringify(JSON.stringify(asset)),
+      COMPILED_SKILL_LIBRARY: JSON.stringify(JSON.stringify(readSkillLibrary(root))),
+      COMPILED_TESTGEN_ASSET: JSON.stringify(JSON.stringify(asset)),
     },
     throw: true,
   });

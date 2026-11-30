@@ -17,7 +17,7 @@ interface TestgenAsset {
   readonly sha512: string;
 }
 
-declare const EXARCHOS_TESTGEN_ASSET: string | undefined;
+declare const COMPILED_TESTGEN_ASSET: string | undefined;
 
 const usage = [
   'Usage: exarchos testgen get [--from <asset>]',
@@ -120,11 +120,11 @@ export async function runTestgenComponent(args: string[]): Promise<number> {
     process.stderr.write(`${usage}\n`);
     return 2;
   }
-  if (typeof EXARCHOS_TESTGEN_ASSET !== 'string') {
+  if (typeof COMPILED_TESTGEN_ASSET !== 'string') {
     process.stderr.write('Testgen requires a compiled Exarchos binary for a supported platform.\n');
     return 3;
   }
-  const asset = JSON.parse(EXARCHOS_TESTGEN_ASSET) as TestgenAsset;
+  const asset = JSON.parse(COMPILED_TESTGEN_ASSET) as TestgenAsset;
   const file = join(homedir(), '.exarchos', 'testgen', asset.version, asset.sha512, asset.file);
   try {
     const available = await installed(file, asset);

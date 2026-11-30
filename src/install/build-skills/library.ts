@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-declare const EXARCHOS_SKILL_LIBRARY: string | undefined;
+declare const COMPILED_SKILL_LIBRARY: string | undefined;
 
 type Library = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
@@ -50,8 +50,8 @@ export function runSkillLibrary(args: string[]): number {
     process.stdout.write(usage);
     return 0;
   }
-  const library = typeof EXARCHOS_SKILL_LIBRARY === 'string'
-    ? JSON.parse(EXARCHOS_SKILL_LIBRARY) as Library
+  const library = typeof COMPILED_SKILL_LIBRARY === 'string'
+    ? JSON.parse(COMPILED_SKILL_LIBRARY) as Library
     : readSkillLibrary(fileURLToPath(new URL('../../../', import.meta.url)));
   if (command === 'list' && args.length === 1) {
     const skills = Object.keys(library).filter((name) => name !== '_shared').sort();
