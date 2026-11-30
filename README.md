@@ -64,7 +64,7 @@ The CLI is the universal surface. Each runtime talks to it through whatever invo
 
 ## Install
 
-The CLI works everywhere. For Claude Code, the plugin is the recommended path.
+Install the Exarchos CLI first. Add the plugin to load its workflow skills in a supported agent.
 
 **Standalone CLI**
 
@@ -103,9 +103,9 @@ Onboarding detects the runtime and VCS, writes the CLI orientation into the proj
 
 To re-check without writing, run `exarchos doctor`. To re-apply just the remediable diff, run `exarchos doctor --fix`. If a step fails, `onboard` exits non-zero and leaves already-applied steps in place — fix the cause and re-run to pick up the residual diff.
 
-### Upgrade from the plugin server
+### Upgrade to v3
 
-Close older Exarchos sessions and run `exarchos doctor --migrate-store` to move the old plugin store and its evidence together. If the former server used a custom store, set `WORKFLOW_STATE_DIR` to that path before using the CLI. Run `exarchos doctor --fix` in each project to remove recognized Exarchos and Testgen stdio registrations from its settings.
+Close older Exarchos sessions before upgrading the CLI and plugin. If you used the default plugin store, run `exarchos doctor --migrate-store` to move the store and its evidence together. If you used a custom store, set `WORKFLOW_STATE_DIR` to its path before running the CLI. Run `exarchos doctor --fix` in each project to remove recognized Exarchos and Testgen stdio registrations and retired hook bindings.
 
 ### Claude Code plugin
 
@@ -114,7 +114,7 @@ Close older Exarchos sessions and run `exarchos doctor --migrate-store` to move 
 /plugin install exarchos@lvlup-sw
 ```
 
-Same binary underneath. The plugin adds Claude Code slash commands, hooks, and rendered skills.
+The plugin registers shared Agent Skill stubs. Each stub reads its instructions and references from the locally installed CLI. The plugin has no hooks or MCP servers.
 
 For the two-step flow (download, inspect, then run), channel selection, validation, update, and uninstall, see the [full install guide](https://lvlup-sw.github.io/exarchos/guide/installation).
 
