@@ -78,7 +78,7 @@ describe('workflow calls through the installed CLI', () => {
         });
         await repository.land(TASK_ID);
         const head = async () => (await execFileAsync('git', ['rev-parse', 'HEAD'], { cwd: checkout })).trim();
-        const dimensionResults = Object.fromEntries(criticStage.reviewContext.auditInvariantIds
+        const dimensionResults = Object.fromEntries((criticStage.reviewContext.auditInvariantIds ?? [])
           .map(id => [id, { passed: true, findingCount: 0 }]));
         const critic = (reviewedTip: string, high: number) => ({
           stageId: criticStage.stepId, reviewedTip, high, medium: 0, low: 0, dimensionResults,
