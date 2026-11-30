@@ -134,6 +134,13 @@
       "rationale": "The unfiltered grep-gates step checks the authored workflow rehydrate skill for AI-writing patterns (DR-13)."
     },
     {
+      "script": "tools/audit/gates/check-site-output.mjs",
+      "disposition": "gating",
+      "workflow": ".github/workflows/docs.yml",
+      "diffDependent": false,
+      "rationale": "The docs build validates the generated public site before deployment."
+    },
+    {
       "script": "tools/audit/gates/check-query-upcast-choke-point.mjs",
       "disposition": "gating",
       "workflow": ".github/workflows/ci.yml",

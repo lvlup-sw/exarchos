@@ -10,7 +10,7 @@ async function get(path) {
   return response.json();
 }
 
-// The ID survives the repository rename.
+/** The ID survives the repository rename. */
 const repo = await get('/repositories/1128070111');
 const history = await get(`/repos/${repo.full_name}/stargazers/history?per_page=8`);
 
