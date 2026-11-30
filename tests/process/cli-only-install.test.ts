@@ -30,7 +30,7 @@ async function repair(env: HermeticEnv, args: string[]): Promise<void> {
   const result = await cli(env, [...args, '--json']);
   expect(result.exitCode, result.stdout + result.stderr).toBe(0);
   expect(JSON.parse(result.stdout)).toMatchObject({ success: true });
-  expect(await readFile(path.join(env.gitDir, 'AGENTS.md'), 'utf8')).toContain('exarchos prepare');
+  expect(await readFile(path.join(env.gitDir, 'AGENTS.md'), 'utf8')).toContain('remit prepare');
 }
 
 async function checkRetirement(env: HermeticEnv): Promise<void> {

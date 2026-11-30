@@ -792,6 +792,13 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     ),
     rule(
       'process',
+      'install/host-plugins.ts',
+      `${INSTALL_PROBE_OWNER_PREFIX}host-plugin-install`,
+      'idempotent: the host CLI checks user-scoped registration before installing the verified marketplace plugin',
+      'retry: completed hosts keep their registration and the legacy Claude cache remains available for rollback',
+    ),
+    rule(
+      'process',
       'install/install-skills.ts',
       `${INSTALL_PROBE_OWNER_PREFIX}npx-skills-fallback`,
       'not idempotent: spawnCommand starts npx skills add --copy only when the caller does not set localSourceOnly; ' +

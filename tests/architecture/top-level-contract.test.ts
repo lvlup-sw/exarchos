@@ -37,6 +37,7 @@ const ALLOWED_DOT_DIRS: Record<string, string> = {
   '.buildkite': 'The Buildkite pull request pipeline, read from main by the lvlup-sw admission build.',
   '.agents': 'Skills vendored for every agent that works on this repository. Codex reads `.agents/skills`.',
   '.claude': 'Claude Code harness config and worktrees.',
+  '.codex-plugin': 'Codex marketplace plugin manifest.',
   '.claude-plugin': 'Plugin packaging manifest.',
   '.codex': 'Codex harness config.',
   '.cursor': 'Cursor harness config.',

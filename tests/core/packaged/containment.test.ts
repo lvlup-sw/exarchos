@@ -205,7 +205,7 @@ describe('projection containment against packed bytes', () => {
     expect(portable.version).toBe(plugin.version);
     expect(plugin.skills).toBe('./skills/');
     expect(fs.readFileSync(path.join(pristinePackageDir, 'skills/test-campaign/SKILL.md'), 'utf8'))
-      .toContain('exarchos skills get test-campaign');
+      .toContain('remit skills get test-campaign');
     expect(fs.existsSync(path.join(pristinePackageDir, 'mcp.json'))).toBe(false);
   });
 

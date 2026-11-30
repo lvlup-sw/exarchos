@@ -1,8 +1,10 @@
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { resolveSpawnPlan } from '../utils/process.js';
 import { z } from 'zod';
 
 type Host = 'claude' | 'codex';
-type RunHost = (host: Host, args: string[]) => string;
+type RunHost = (host: Host, args: string[]) => Promise<string> | string;
 const catalog = 'lvlup-sw';
 const source = 'lvlup-sw/.github';
 const plugin = 'remit@lvlup-sw';
@@ -17,15 +19,21 @@ const marketplace = z.object({
 const claudePlugin = z.object({ id: z.string(), scope: z.string(), enabled: z.boolean() });
 const codexPlugin = z.object({ pluginId: z.string(), enabled: z.boolean() });
 
-const runHost: RunHost = (host, args) => {
-  const result = spawnSync(host, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(result.stderr.trim() || result.stdout.trim() || `${host} exited ${result.status}`);
-  return result.stdout;
+const execute = promisify(execFile);
+const runHost: RunHost = async (host, args) => {
+  const resolved = resolveSpawnPlan({ command: host, args, cwd: process.cwd() });
+  if (!resolved.ok) throw resolved.error;
+  const { file, args: argv, options } = resolved.plan;
+  const { stdout } = await execute(file, argv, {
+    windowsVerbatimArguments: options.windowsVerbatimArguments ?? false,
+    timeout: 180_000,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  return stdout;
 };
 
-function ensureCatalog(host: Host, run: RunHost): void {
-  const raw: unknown = JSON.parse(run(host, ['plugin', 'marketplace', 'list', '--json']));
+async function ensureCatalog(host: Host, run: RunHost): Promise<void> {
+  const raw: unknown = JSON.parse(await run(host, ['plugin', 'marketplace', 'list', '--json']));
   const list = host === 'claude' ? marketplace.array().parse(raw) :
     z.object({ marketplaces: marketplace.array() }).parse(raw).marketplaces;
   const existing = list.find(item => item.name === catalog);
@@ -36,17 +44,17 @@ function ensureCatalog(host: Host, run: RunHost): void {
     }
     return;
   }
-  run(host, ['plugin', 'marketplace', 'add', source]);
+  await run(host, ['plugin', 'marketplace', 'add', source]);
 }
 
-function install(host: Host, run: RunHost): void {
-  ensureCatalog(host, run);
-  const raw: unknown = JSON.parse(run(host, ['plugin', 'list', '--json']));
+async function install(host: Host, run: RunHost): Promise<void> {
+  await ensureCatalog(host, run);
+  const raw: unknown = JSON.parse(await run(host, ['plugin', 'list', '--json']));
   if (host === 'codex') {
     const installed = z.object({ installed: codexPlugin.array() }).parse(raw).installed;
     if (installed.some(p => p.pluginId === plugin)) return;
-    run(host, ['plugin', 'marketplace', 'upgrade', catalog]);
-    run(host, ['plugin', 'add', plugin]);
+    await run(host, ['plugin', 'marketplace', 'upgrade', catalog]);
+    await run(host, ['plugin', 'add', plugin]);
     return;
   }
 
@@ -56,27 +64,27 @@ function install(host: Host, run: RunHost): void {
   // Keep explicit disablement and other scopes intact. The old registration can be used for rollback.
   if ((!current && old && !old.enabled) || (current && !current.enabled)) return;
   if (!current) {
-    run(host, ['plugin', 'marketplace', 'update', catalog]);
-    run(host, ['plugin', 'install', plugin, '--scope', 'user']);
+    await run(host, ['plugin', 'marketplace', 'update', catalog]);
+    await run(host, ['plugin', 'install', plugin, '--scope', 'user']);
   }
-  if (old?.enabled) run(host, ['plugin', 'disable', legacy, '--scope', 'user']);
+  if (old?.enabled) await run(host, ['plugin', 'disable', legacy, '--scope', 'user']);
 }
 
-export function installHostPlugins(args: string[], run: RunHost = runHost): number {
-  if (args.length === 1 && ['--help', '-h'].includes(args[0]!)) {
-    console.log(usage);
+export async function installHostPlugins(args: string[], run: RunHost = runHost): Promise<number> {
+  if (args.length === 1 && (args[0] === '--help' || args[0] === '-h')) {
+    process.stdout.write(`${usage}\n`);
     return 0;
   }
-  if (args.length !== 3 || args[0] !== 'install' || args[1] !== '--targets') {
-    console.error(usage);
+  if (args.length !== 3 || args[0] !== 'install' || args[1] !== '--targets' || args[2] === undefined) {
+    process.stderr.write(`${usage}\n`);
     return 2;
   }
-  const value = args[2]!;
+  const value = args[2];
   if (value === 'none') return 0;
   const auto = value === 'auto';
   const targets = auto ? ['claude-code', 'codex'] : value.split(',');
   if (targets.some(t => !['codex', 'claude-code', 'claude-desktop'].includes(t))) {
-    console.error(usage);
+    process.stderr.write(`${usage}\n`);
     return 2;
   }
   const hosts = new Set(targets.map((t): Host => t === 'codex' ? 'codex' : 'claude'));
@@ -85,16 +93,17 @@ export function installHostPlugins(args: string[], run: RunHost = runHost): numb
     try {
       if (auto) {
         try {
-          run(host, ['--version']);
+          await run(host, ['--version']);
         } catch (error) {
-          if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+          if (error instanceof Error && 'code' in error &&
+              (error.code === 'ENOENT' || error.code === 'COMMAND_NOT_FOUND')) continue;
           throw error;
         }
       }
-      install(host, run);
-      console.log(`${host}: plugin registration checked.`);
+      await install(host, run);
+      process.stdout.write(`${host}: plugin registration checked.\n`);
     } catch (error) {
-      console.error(`${host}: plugin registration failed: ${error instanceof Error ? error.message : String(error)}`);
+      process.stderr.write(`${host}: plugin registration failed: ${error instanceof Error ? error.message : String(error)}\n`);
       status = 1;
     }
   }

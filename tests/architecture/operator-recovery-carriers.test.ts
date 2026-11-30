@@ -692,7 +692,7 @@ describe('OperatorRecoveryCarriers — each recovery of the notes reaches a ship
     const shipped: Carrier = {
       kind: 'shipped-text',
       path: 'rendered/skills/claude/delegate/SKILL.md',
-      phrases: ['exarchos settle'],
+      phrases: ['remit settle'],
     };
     expect(carrierProblems('seeded', shipped, world)).toEqual([]);
     expect(carrierProblems('seeded', { ...shipped, phrases: ['a phrase that no skill holds'] }, world)).toEqual([
