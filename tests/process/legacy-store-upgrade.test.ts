@@ -1,4 +1,5 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { buffer } from 'node:stream/consumers';
 import Database from 'better-sqlite3';
@@ -306,16 +307,65 @@ describe('legacy state upgrade through the packaged CLI', () => {
     });
   }, 30_000);
 
+  it('recovers committed history from abandoned WAL sidecars before moving the legacy store', async () => {
+    await withHermeticEnv(async (env) => {
+      const { legacy, canonical } = stores(env);
+      await seed(legacy, FEATURE);
+      const database = path.join(legacy, STORE_DB_FILENAME);
+      const before = storedRows(legacy, FEATURE);
+      const checkpointed = await readFile(database);
+      const walOnly = {
+        streamId: FEATURE,
+        sequence: 2,
+        type: 'subagent.tokens_used',
+        timestamp: ARCHIVED_AT,
+        schemaVersion: '1.0',
+        data: { agentId: 'old-worker', outputTokens: 22 },
+      };
+      const sqliteModule = createRequire(import.meta.url).resolve('better-sqlite3');
+      const writer = await runCli({
+        command: process.execPath,
+        env: { HOME: env.homeDir, USERPROFILE: env.homeDir },
+        args: ['-e', `
+          const Database = require(process.argv[1]);
+          const db = new Database(process.argv[2]);
+          const payload = process.argv[3];
+          const { streamId, sequence, type, timestamp } = JSON.parse(payload);
+          db.pragma('wal_autocheckpoint = 0');
+          db.prepare('INSERT INTO events (streamId, sequence, type, timestamp, payload, writer_epoch) VALUES (?, ?, ?, ?, ?, 7)')
+            .run(streamId, sequence, type, timestamp, payload);
+          process.exit(0);
+        `, sqliteModule, database, JSON.stringify(walOnly)],
+      });
+      expect(writer.exitCode, writer.stderr).toBe(0);
+      expect((await stat(`${database}-wal`)).size).toBeGreaterThan(0);
+      expect((await stat(`${database}-shm`)).size).toBeGreaterThan(0);
+      expect(await readFile(database)).toEqual(checkpointed);
+
+      const migration = await cli(env, ['doctor', '--migrate-store']);
+      expect(migration.exitCode, migration.stdout).toBe(0);
+      expect(migration.envelope).toMatchObject({ success: true, data: { status: 'migrated' } });
+      await expect(stat(legacy)).rejects.toMatchObject({ code: 'ENOENT' });
+      expect(storedRows(canonical, FEATURE)).toEqual([...before, walOnly]);
+    });
+  }, 30_000);
+
   it('leaves an open legacy SQLite store in place', async () => {
     await withHermeticEnv(async (env) => {
       const { legacy, canonical } = stores(env);
       await seed(legacy, FEATURE);
       const database = new Database(path.join(legacy, 'exarchos.db'));
       try {
-        database.exec('BEGIN IMMEDIATE');
-        const migration = await cli(env, ['doctor', '--migrate-store']);
-        expect(migration.envelope).toMatchObject({ success: false, error: { code: 'LEGACY_STORE_MIGRATION_REQUIRED' } });
-        await expect(stat(canonical)).rejects.toMatchObject({ code: 'ENOENT' });
+        for (const begin of ['BEGIN', 'BEGIN IMMEDIATE']) {
+          database.exec(begin);
+          database.prepare('SELECT sequence FROM events WHERE streamId = ?').get(FEATURE);
+          const migration = await cli(env, ['doctor', '--migrate-store']);
+          expect(migration.envelope).toMatchObject({ success: false, error: {
+            code: 'LEGACY_STORE_MIGRATION_REQUIRED', message: expect.stringContaining('SQLite may still be open'),
+          } });
+          await expect(stat(canonical)).rejects.toMatchObject({ code: 'ENOENT' });
+          database.exec('ROLLBACK');
+        }
       } finally {
         database.close();
       }
