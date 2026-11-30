@@ -11,7 +11,6 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { coerceFlags } from '../../src/adapters/cli/schema-to-flags.js';
-import { decodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import type { ExarchosConfig } from '../../src/config/define.js';
 import { handleDescribe } from '../../src/describe/handler.js';
 import { deriveLocalOperatorIdentity, deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
@@ -185,7 +184,7 @@ describe('typed prepare', () => {
     await refuse(s, compile(text, { designRef: 'C:\\checkout\\design.md' }), 'PLAN_UNSOUND');
   });
 
-  it('Prepare_TypedThenLegacy_RefusesDowngrade', async () => {
+  it('Prepare_MigratedStream_PublishesOnlyWithApprovedTypedIntent', async () => {
     const s = await fixture({ legacy: true });
     const text = textOf([task(A)]);
     await s.write(text);
@@ -193,19 +192,16 @@ describe('typed prepare', () => {
     await refuse(s, undefined, 'PREPARE_INTENT_REQUIRED');
     await s.write('## Technical Design\n### Legacy requirement\n', 'prose.md');
     await s.patch({ 'artifacts.plan': path.join(s.checkout, 'prose.md') });
-    const legacy = receipt(await s.call());
-    expect(legacy.capsule.settlementContract.skipPhases).toEqual([]);
-    expect(ids(legacy)).toEqual(['fake']);
+    await refuse(s, undefined, 'PREPARE_INTENT_REQUIRED');
+
     const typed = receipt(await s.call(compile(text)));
-    expect(typed.capsuleVersion).toBe(2);
+    expect(typed.capsuleVersion).toBe(1);
+    expect(ids(typed)).toEqual([A]);
+    expect(receipt(await s.call(compile(text)))).toEqual(typed);
     await refuse(s, undefined, 'PREPARE_INTENT_REQUIRED');
     const rows = (await s.events.query(STREAM)).filter(({ type }) => type === 'workflow.prepared');
-    const [first, second] = rows.map(({ data }) => WorkflowPreparedData.parse(data));
-    expect(first?.planRecordDigest).toBeUndefined();
-    expect(second?.planRecordDigest).toBe(digest(text));
-    const ref = first?.bundleRefs[0];
-    if (ref === undefined) throw new Error('Missing legacy bundle ref');
-    expect(decodePreparedBundle(await s.events.bundleStore.resolve(ref.digest)).designRecord).toBeUndefined();
+    expect(rows).toHaveLength(1);
+    expect(WorkflowPreparedData.parse(rows[0]?.data).planRecordDigest).toBe(digest(text));
   });
 
   it('Prepare_ChangedApprovedBytes_CompilesNext', async () => {
