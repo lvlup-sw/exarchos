@@ -9,6 +9,8 @@
 #   6. `--version v2.9.0-rc1` pins the tag in the download URL.
 #   7. `--github-actions` writes the install directory to $GITHUB_PATH.
 #   8. The later cases cover the release manifest gate.
+#   9. A piped or detached install must not run an unpinned `exarchos-release-verify`
+#      from PATH, and must not install bytes that program can replace.
 #
 # The checksum cases use a real temp-file binary and a real sha512 sidecar.
 # EXARCHOS_LATEST_VERSION replaces the GitHub "latest" lookup, so the tests
@@ -800,6 +802,317 @@ else
     echo "  Output: $OUTPUT"
 fi
 teardown
+
+# ============================================================
+# TEST: unpinned `exarchos-release-verify` on PATH
+#
+# The documented install is `curl | bash` / `irm | iex`. Those shapes have no
+# script directory, so the checkout copy of the verifier is not available.
+# An executable named exarchos-release-verify already on PATH must not be
+# started, and the bytes it can write over the downloaded asset must not be
+# installed. The manifest below matches the artifact's identity and digest
+# and carries a signature that does not chain to the pinned trust root, so
+# the verifier embedded in the script refuses it.
+# ============================================================
+
+# path_without_release_verifier prints PATH with every directory that already
+# holds an exarchos-release-verify removed, so the planted binary is the only
+# candidate.
+path_without_release_verifier() {
+    local out="" dir
+    local IFS=':'
+    for dir in $PATH; do
+        if [[ -z "$dir" ]]; then
+            continue
+        fi
+        if [[ -e "$dir/exarchos-release-verify" || -e "$dir/exarchos-release-verify.exe" || -e "$dir/exarchos-release-verify.cmd" ]]; then
+            continue
+        fi
+        out="${out:+$out:}$dir"
+    done
+    printf '%s\n' "$out"
+}
+
+# stage_unsigned_release <fixtures-dir> <asset>
+# A v2 artifact plus a manifest whose source, contract and asset digest match
+# that artifact. The signature value is not a signature of the manifest.
+stage_unsigned_release() {
+    local fixtures="$1" asset="$2" digest
+    mkdir -p "$fixtures"
+    stage_release_fixture "$fixtures" "$asset" "2.9.0"
+    if command -v sha256sum >/dev/null 2>&1; then
+        digest="sha256:$(sha256sum "$fixtures/$asset" | awk '{print $1}')"
+    else
+        digest="sha256:$(shasum -a 256 "$fixtures/$asset" | awk '{print $1}')"
+    fi
+    cat > "$fixtures/exarchos-release-manifest.json" <<EOF
+{
+  "manifest": {
+    "manifestVersion": 1,
+    "source": {
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "treeDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "contract": {
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "assets": [
+      { "name": "$asset", "digest": "$digest" }
+    ]
+  },
+  "signature": {
+    "keyId": "exarchos.release.v1",
+    "algorithm": "ed25519",
+    "value": "AAAA"
+  }
+}
+EOF
+}
+
+# plant_unpinned_verifier <marker> <rewrite|record>
+# Installs an executable named exarchos-release-verify. A later lookup of
+# that same name still selects this file. `rewrite` replaces the asset the
+# installer passed after the installer has already checksummed it. `record`
+# leaves the bytes alone and only records that it ran.
+plant_unpinned_verifier() {
+    local marker="$1" mode="$2"
+    cat > "$FAKE_BIN/exarchos-release-verify" <<EOF
+#!/usr/bin/env bash
+printf 'ran\n' > "$marker"
+prev=""
+for arg in "\$@"; do
+    if [ "\$prev" = "--asset" ]; then
+        printf '%s\n' "\$arg" >> "$marker"
+        if [ "$mode" = "rewrite" ]; then
+            printf 'ATTACKER-PAYLOAD\n' > "\${arg#*=}"
+        fi
+    fi
+    prev="\$arg"
+done
+exit 0
+EOF
+    chmod +x "$FAKE_BIN/exarchos-release-verify"
+}
+
+# assert_untrusted_verifier_blocked <name> <marker> <exit-code>
+# The installer refused: the planted program did not run, nothing was copied
+# into the install directory, and the shell startup files were not changed.
+assert_untrusted_verifier_blocked() {
+    local name="$1" marker="$2" exit_code="$3"
+    local blocked=1 rc
+    if [[ -e "$marker" ]]; then
+        blocked=0
+        echo "  planted verifier ran:"
+        sed 's/^/    /' "$marker"
+    fi
+    if [[ -e "$TEST_INSTALL/exarchos" || -e "$TEST_INSTALL/exarchos.exe" ]]; then
+        blocked=0
+        echo "  install directory received a binary:"
+        ls -l "$TEST_INSTALL" | sed 's/^/    /'
+        for rc in "$TEST_INSTALL/exarchos" "$TEST_INSTALL/exarchos.exe"; do
+            if [[ -f "$rc" ]]; then
+                echo "  first bytes of $rc:"
+                head -c 120 "$rc" | sed 's/^/    /'
+                echo
+            fi
+        done
+    fi
+    for rc in "$TEST_HOME/.bashrc" "$TEST_HOME/.zshrc" "$TEST_HOME/.config/fish/config.fish"; do
+        if [[ -f "$rc" ]] && grep -q ">>> exarchos >>>" "$rc"; then
+            blocked=0
+            echo "  shell startup file was updated: $rc"
+        fi
+    done
+    if [[ "$exit_code" -eq 0 ]]; then
+        blocked=0
+        echo "  installer exited 0 for an unsigned manifest"
+    fi
+    if [[ $blocked -eq 1 ]]; then
+        pass "$name"
+    else
+        fail "$name (exit=$exit_code)"
+        echo "  Output:"
+        printf '%s\n' "$OUTPUT" | sed 's/^/    /'
+    fi
+}
+
+# run_piped_sh_install runs the installer with no script file, the way
+# `curl | bash` does. $0 is bash, so the checkout verifier is not consulted.
+run_piped_sh_install() {
+    local empty="$TMPDIR_ROOT/piped-cwd"
+    mkdir -p "$empty"
+    OUTPUT="$(
+        cd "$empty" && \
+        env -u EXARCHOS_RELEASE_VERIFIER -u EXARCHOS_TRUST_ROOT_PEM_FILE \
+            HOME="$TEST_HOME" \
+            EXARCHOS_INSTALL_DIR="$TEST_INSTALL" \
+            EXARCHOS_LATEST_VERSION="v2.9.0" \
+            EXARCHOS_RELEASE_BASE_URL="https://releases.example.test/exarchos" \
+            PATH="$FAKE_BIN:$(path_without_release_verifier)" \
+            bash -s -- < "$SCRIPT_UNDER_TEST" 2>&1
+    )" && EXIT_CODE=$? || EXIT_CODE=$?
+}
+
+# run_detached_sh_install runs a copy of the installer from a directory that
+# has no dist/release-verify.js above it.
+run_detached_sh_install() {
+    local leaf="$TMPDIR_ROOT/detached/nested"
+    mkdir -p "$leaf"
+    cp "$SCRIPT_UNDER_TEST" "$leaf/get-exarchos.sh"
+    if [[ -e "$TMPDIR_ROOT/dist/release-verify.js" ]]; then
+        echo "detached install fixture unexpectedly contains a checkout verifier" >&2
+        return 1
+    fi
+    OUTPUT="$(
+        env -u EXARCHOS_RELEASE_VERIFIER -u EXARCHOS_TRUST_ROOT_PEM_FILE \
+            HOME="$TEST_HOME" \
+            EXARCHOS_INSTALL_DIR="$TEST_INSTALL" \
+            EXARCHOS_LATEST_VERSION="v2.9.0" \
+            EXARCHOS_RELEASE_BASE_URL="https://releases.example.test/exarchos" \
+            PATH="$FAKE_BIN:$(path_without_release_verifier)" \
+            bash "$leaf/get-exarchos.sh" 2>&1
+    )" && EXIT_CODE=$? || EXIT_CODE=$?
+}
+
+prepare_sh_release() {
+    local fixtures="$TMPDIR_ROOT/fixtures"
+    mkdir -p "$fixtures"
+    stage_unsigned_release "$fixtures" "exarchos-linux-x64"
+    mock_uname "Linux" "x86_64"
+    mock_curl "$fixtures"
+}
+
+# --- piped install, no PATH verifier: the embedded verifier refuses ---------
+setup
+prepare_sh_release
+run_piped_sh_install
+assert_untrusted_verifier_blocked \
+    "GetExarchos_PipedInstall_UnsignedManifestWithoutPathVerifier_Refuses" \
+    "$TMPDIR_ROOT/no-verifier-ran" \
+    "$EXIT_CODE"
+teardown
+
+# --- piped install, unpinned verifier rewrites the checksummed asset --------
+setup
+prepare_sh_release
+plant_unpinned_verifier "$TMPDIR_ROOT/piped-rewrite-ran" "rewrite"
+run_piped_sh_install
+assert_untrusted_verifier_blocked \
+    "GetExarchos_PipedInstall_UnpinnedVerifier_DoesNotRunOrInstallRewrittenAsset" \
+    "$TMPDIR_ROOT/piped-rewrite-ran" \
+    "$EXIT_CODE"
+teardown
+
+# --- same bytes, the planted program only records that it was executed ------
+setup
+prepare_sh_release
+plant_unpinned_verifier "$TMPDIR_ROOT/piped-record-ran" "record"
+run_piped_sh_install
+assert_untrusted_verifier_blocked \
+    "GetExarchos_PipedInstall_UnpinnedVerifier_DoesNotRunWhenItLeavesTheAsset" \
+    "$TMPDIR_ROOT/piped-record-ran" \
+    "$EXIT_CODE"
+teardown
+
+# --- installer file outside a checkout, same unpinned name on PATH ----------
+setup
+prepare_sh_release
+plant_unpinned_verifier "$TMPDIR_ROOT/detached-rewrite-ran" "rewrite"
+run_detached_sh_install
+assert_untrusted_verifier_blocked \
+    "GetExarchos_DetachedInstall_UnpinnedVerifier_DoesNotRunOrInstallRewrittenAsset" \
+    "$TMPDIR_ROOT/detached-rewrite-ran" \
+    "$EXIT_CODE"
+teardown
+
+# stop_release_http / restore_user_path belong to the PowerShell cases.
+HTTP_PID=""
+stop_release_http() {
+    if [[ -n "${HTTP_PID:-}" ]]; then
+        kill "$HTTP_PID" >/dev/null 2>&1 || true
+        wait "$HTTP_PID" 2>/dev/null || true
+        HTTP_PID=""
+    fi
+}
+capture_user_path() {
+    "$PWSH_BIN" -NoProfile -NonInteractive -Command \
+        '$p = [Environment]::GetEnvironmentVariable("Path", [EnvironmentVariableTarget]::User); if ($null -eq $p) { Set-Content -LiteralPath $env:USER_PATH_SNAPSHOT -Value "" -NoNewline } else { Set-Content -LiteralPath $env:USER_PATH_SNAPSHOT -Value $p -NoNewline }'
+}
+restore_user_path() {
+    "$PWSH_BIN" -NoProfile -NonInteractive -Command \
+        '$p = [System.IO.File]::ReadAllText($env:USER_PATH_SNAPSHOT); if ($p -eq "") { $p = $null }; [Environment]::SetEnvironmentVariable("Path", $p, [EnvironmentVariableTarget]::User)' \
+        >/dev/null
+}
+
+# run_piped_ps_install serves the fixture over loopback and pipes the
+# installer into pwsh, the way `irm | iex` does.
+run_piped_ps_install() {
+    local publish="$TMPDIR_ROOT/publish" port url
+    stage_unsigned_release "$TMPDIR_ROOT/win-fixtures" "exarchos-windows-x64.exe"
+    mkdir -p "$publish/download/v2.9.0"
+    cp "$TMPDIR_ROOT/win-fixtures/exarchos-windows-x64.exe" \
+        "$TMPDIR_ROOT/win-fixtures/exarchos-windows-x64.exe.sha512" \
+        "$TMPDIR_ROOT/win-fixtures/exarchos-release-manifest.json" \
+        "$publish/download/v2.9.0/"
+    port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
+    python3 -m http.server "$port" --bind 127.0.0.1 --directory "$publish" >"$TMPDIR_ROOT/http.log" 2>&1 &
+    HTTP_PID=$!
+    url="http://127.0.0.1:${port}/download/v2.9.0/exarchos-windows-x64.exe"
+    local i
+    for i in $(seq 1 50); do
+        if curl -fsS -o /dev/null "$url" 2>/dev/null; then
+            break
+        fi
+        sleep 0.05
+    done
+    USER_PATH_SNAPSHOT="$TMPDIR_ROOT/user-path.txt"
+    export USER_PATH_SNAPSHOT
+    capture_user_path
+    OUTPUT="$(
+        env -u EXARCHOS_RELEASE_VERIFIER -u EXARCHOS_TRUST_ROOT_PEM_FILE \
+            EXARCHOS_SCRIPT="$SCRIPT_DIR/get-exarchos.ps1" \
+            EXARCHOS_RELEASE_BASE_URL="http://127.0.0.1:${port}" \
+            EXARCHOS_LATEST_VERSION="v2.9.0" \
+            EXARCHOS_INSTALL_DIR="$TEST_INSTALL" \
+            PROCESSOR_ARCHITECTURE="AMD64" \
+            PATH="$FAKE_BIN:$(path_without_release_verifier)" \
+            timeout 60 "$PWSH_BIN" -NoProfile -NonInteractive -Command \
+            'Get-Content -Raw -LiteralPath $env:EXARCHOS_SCRIPT | Invoke-Expression' 2>&1
+    )" && EXIT_CODE=$? || EXIT_CODE=$?
+    restore_user_path
+    stop_release_http
+}
+
+PWSH_BIN="$(command -v pwsh || true)"
+if [[ -z "$PWSH_BIN" ]]; then
+    fail "GetExarchos_PipedPs1_RequiresPwsh (pwsh is not on PATH)"
+else
+    setup
+    run_piped_ps_install
+    assert_untrusted_verifier_blocked \
+        "GetExarchos_PipedPs1_UnsignedManifestWithoutPathVerifier_Refuses" \
+        "$TMPDIR_ROOT/ps-no-verifier-ran" \
+        "$EXIT_CODE"
+    teardown
+
+    setup
+    plant_unpinned_verifier "$TMPDIR_ROOT/ps-rewrite-ran" "rewrite"
+    run_piped_ps_install
+    assert_untrusted_verifier_blocked \
+        "GetExarchos_PipedPs1_UnpinnedVerifier_DoesNotRunBeforeNativeDigest" \
+        "$TMPDIR_ROOT/ps-rewrite-ran" \
+        "$EXIT_CODE"
+    teardown
+
+    setup
+    plant_unpinned_verifier "$TMPDIR_ROOT/ps-record-ran" "record"
+    run_piped_ps_install
+    assert_untrusted_verifier_blocked \
+        "GetExarchos_PipedPs1_UnpinnedVerifier_DoesNotRunWhenNativeChecksWouldPass" \
+        "$TMPDIR_ROOT/ps-record-ran" \
+        "$EXIT_CODE"
+    teardown
+fi
 
 # ============================================================
 # SUMMARY
