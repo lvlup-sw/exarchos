@@ -2,16 +2,34 @@ $ErrorActionPreference = 'Stop'
 $helper = Join-Path $env:EXARCHOS_PROOF_ROOT 'testgen-windows-x64.exe'
 $digest = (Get-FileHash $helper -Algorithm SHA512).Hash.ToLowerInvariant()
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-$targets = @(
-    (Join-Path $env:EXARCHOS_PROOF_ROOT 'clean/package/dist/bin/exarchos.exe'),
-    (Join-Path $env:EXARCHOS_PROOF_ROOT 'upgrade/package/dist/bin/exarchos.exe'),
-    (Get-Command node.exe -CommandType Application).Source,
-    (Get-Command git.exe -CommandType Application).Source,
-    (Join-Path $env:EXARCHOS_PROOF_ROOT "clean/home/.exarchos/testgen/$version/$digest/testgen-windows-x64.exe")
-)
-foreach ($forge in @('gh.exe', 'glab.exe', 'az.exe')) {
-    $command = Get-Command $forge -CommandType Application -ErrorAction SilentlyContinue
-    if ($null -ne $command) { $targets += $command.Source }
+$targets = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+
+function Add-FirewallProgram([string]$Path) {
+    [void]$targets.Add([IO.Path]::GetFullPath($Path))
+}
+
+Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT 'clean/package/dist/bin/exarchos.exe')
+Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT 'upgrade/package/dist/bin/exarchos.exe')
+Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT "clean/home/.exarchos/testgen/$version/$digest/testgen-windows-x64.exe")
+
+foreach ($name in @('node.exe', 'git.exe', 'gh.exe', 'glab.exe', 'az.exe')) {
+    foreach ($command in @(Get-Command -Name $name -CommandType Application -All -ErrorAction SilentlyContinue)) {
+        Add-FirewallProgram $command.Source
+        if ($name -eq 'git.exe') {
+            # Git for Windows PATH shims launch a separate Git binary. The
+            # reported helper directory locates both that binary and HTTP helpers.
+            $execPath = & $command.Source --exec-path
+            if ($LASTEXITCODE -ne 0 -or $execPath -isnot [string] -or -not $execPath) {
+                throw "Cannot locate the Git executable behind $($command.Source)"
+            }
+            foreach ($relative in @('../../bin/git.exe', 'git-remote-http.exe', 'git-remote-https.exe')) {
+                $program = [IO.Path]::GetFullPath((Join-Path $execPath $relative))
+                if (Test-Path -LiteralPath $program -PathType Leaf) {
+                    Add-FirewallProgram $program
+                }
+            }
+        }
+    }
 }
 $group = 'Exarchos offline proof ' + [guid]::NewGuid().ToString()
 try {
