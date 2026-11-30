@@ -32,9 +32,9 @@ The agent and the verifier use the same **capsule**. It gives the agent its task
 
 | Step | What happens |
 | --- | --- |
-| **Prepare** | `remit prepare` pins the approved requirements, tasks, and checks in a versioned capsule. |
-| **Execute the work** | Your agent implements the tasks with its harness’s native tools and returns claims and evidence. |
-| **Settle** | `remit settle` checks the claims and evidence at the target Git revision against the capsule and records a receipt. |
+| **Prepare** | Pin requirements and checks in a capsule. |
+| **Execute** | Your agent implements the tasks and returns evidence. |
+| **Settle** | Check the revision against the capsule and record a receipt. |
 
 <!-- /homepage:workflow -->
 
