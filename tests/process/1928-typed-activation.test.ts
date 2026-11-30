@@ -99,7 +99,7 @@ describe('packaged typed activation', () => {
     await withActivation(async ({ f, env, args, suiteTips }) => {
       const id = TASKS[0];
       const settled = await f.cli(args, env);
-      expect(settled.exitCode, JSON.stringify(settled.envelope)).toBe(0);
+      expect(settled.exitCode, JSON.stringify(settled.envelope)).toBe(7);
       const outcome = data(settled.envelope);
       expect(outcome).toMatchObject({ acceptedTasks: [], unresolved: [{ taskId: id, cause: 'verification-failed' }],
         findings: [{ kind: 'verification-failed', subject: id, at: 'settlementContract.integration.ref' }] });
