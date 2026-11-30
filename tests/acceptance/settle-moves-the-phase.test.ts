@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
 import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
@@ -27,6 +27,7 @@ import { SqliteBackend } from '../../src/storage/sqlite-backend.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
 import { seedPatch, seedTransition, seedWorkflowStart } from '../helpers/seed-workflow.js';
 
@@ -67,10 +68,11 @@ beforeEach(async () => {
     integrationBranch: INTEGRATION_BRANCH,
     files: {
       'package.json': JSON.stringify(
-        { name: 'settle-moves-the-phase', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'quality-check': OK } },
+        { name: 'settle-moves-the-phase', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'test:run': OK } },
         null,
         2,
       ),
+      '.gitignore': '/approved-fixture-plan.md\n',
       [DESIGN_RECORD]: '# Settle moves the phase\n\nThe design record of the acceptance walk.\n',
     },
   });
@@ -91,7 +93,7 @@ function shippedContext(): DispatchContext {
     stateDir,
     eventStore,
     enableTelemetry: true,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'settle-moves-the-phase-acceptance' }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
     capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
   };
 }
@@ -131,14 +133,15 @@ const SettledView = z.object({
  * Then it prepares the batch at the checkout of the repository and returns the capsule version.
  */
 async function walkToAPreparedBatch(context: DispatchContext): Promise<number> {
-  await seedWorkflowStart(eventStore, STREAM, { workflowType: 'feature', repoRoot: deriveRepoKey(process.cwd()), stateDir });
+  await seedWorkflowStart(eventStore, STREAM, { workflowType: 'feature', repoRoot: deriveRepoKey(repository.checkout), stateDir });
   await seedPatch(eventStore, STREAM, { 'artifacts.plan': DESIGN_RECORD });
   await seedTransition(eventStore, STREAM, 'ideate', 'plan-review');
   await seedPatch(eventStore, STREAM, { planReview: { approved: true } });
   await seedTransition(eventStore, STREAM, 'plan-review', 'delegate');
   const tasks = TASK_IDS.map((id) => ({ id, title: id, status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }));
   await seedPatch(eventStore, STREAM, { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks });
-  const prepared = await succeed('exarchos_orchestrate', { action: 'prepare', repoRoot: repository.checkout }, context);
+  const intent = await approvedPlanIntent(repository.checkout, TASK_IDS.map(id => task(id)), INTEGRATION_BRANCH);
+  const prepared = await succeed('exarchos_orchestrate', { action: 'prepare', repoRoot: repository.checkout, intent }, context);
   return PreparedView.parse(prepared.data).capsuleVersion;
 }
 
@@ -146,7 +149,13 @@ async function walkToAPreparedBatch(context: DispatchContext): Promise<number> {
 async function settle(context: DispatchContext, capsuleVersion: number): Promise<z.infer<typeof SettledView>> {
   const claims: Record<string, unknown>[] = [];
   for (const taskId of TASK_IDS) {
-    claims.push({ taskId, fields: { worktreePath: await repository.worktreeFor(taskId), files: [`src/${taskId}.ts`] }, evidence: [] });
+    const files = { [`${taskId}.ts`]: 'export {};' };
+    const worktreePath = await repository.worktreeFor(taskId);
+    if ((await eventStore.query(STREAM, { type: 'execution.settled' })).length === 0) await repository.commitIn(taskId, files);
+    claims.push({ taskId, fields: { worktreePath }, evidence: [] });
+  }
+  if ((await eventStore.query(STREAM, { type: 'execution.settled' })).length === 0) {
+    for (const taskId of TASK_IDS) await repository.land(taskId);
   }
   const settled = await succeed('exarchos_orchestrate', { action: 'settle', capsuleVersion, batchId: 'batch-1', claims }, context);
   return SettledView.parse(settled.data);
@@ -189,8 +198,6 @@ function commitAsAnEarlierBuild(): void {
 }
 
 describe('a settle moves the phase of the stream', () => {
-  /**
-  /**
   /** The fold of the rows of the stream ends in `review`, and the transition row of the settle comes before the record. */
   it('SettleMovesThePhase_TheFoldOfTheRows_EndsInReview', async () => {
     const context = shippedContext();

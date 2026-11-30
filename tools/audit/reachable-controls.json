@@ -487,12 +487,6 @@
         "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
       },
       {
-        "file": "tests/unit/verbs/prepare/design-version.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
         "file": "tests/unit/verbs/prepare/handler.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",

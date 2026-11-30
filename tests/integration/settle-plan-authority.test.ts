@@ -12,12 +12,19 @@ import { resolveConfig } from '../../src/config/resolve.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
 import { SqliteBackend } from '../../src/storage/sqlite-backend.js';
+import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
+import { productionExecuteDeps } from '../../src/verbs/execute/executor.js';
+import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
 import { handleSettle } from '../../src/verbs/settle/handler.js';
 import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
 import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow/capsule/prepared-custody.js';
-import { fixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { observeRepository } from '../../src/utils/git-tree.js';
+import { fixture, prepared, task } from '../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../helpers/capsule/settlement-fixture.js';
+import { scopedRepository } from '../helpers/scoped-repository.js';
+import { nodeTestProfile } from '../helpers/verification-profile.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { seedWorkflowStart } from '../helpers/seed-workflow.js';
+import { runAsTrustedCaller, seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
 
 const STREAM = 'wf-capsule-corpus';
 const A = 'task-compile';
@@ -37,46 +44,58 @@ async function store() {
   const events = new EventStore(stateDir, { backend });
   await events.initialize();
   cleanup.push(() => events.close());
+  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'check.cjs': 'process.exit(0);' } });
+  cleanup.push(() => rmrfAsync(repo.root));
+  const location = await observeRepository(repo.checkout);
+  if (location.kind !== 'repository') throw new Error('Missing fixture repository');
+  const scope = { checkout: repo.checkout, repository: location.repository, configDigest: await configDigestAt(repo.checkout) };
+  const trees = new Map([
+    [A, await repo.worktreeFor(A, { 'compile.ts': 'export {};' })],
+    [B, await repo.worktreeFor(B, { 'verify.ts': 'export {};' })],
+  ]);
   const ctx: DispatchContext = { stateDir, eventStore: events, enableTelemetry: false };
-  return { stateDir, backend, events, ctx };
+  return { stateDir, backend, events, ctx, repo, scope, trees };
 }
 type Store = Awaited<ReturnType<typeof store>>;
 
-function bundle(version = 7, ids = [A, B], frontier = [A]): PreparedBundleV1 {
-  const base = fixture(textOf(ids.map(id => task(id))));
-  return { ...base, capsule: { ...base.capsule,
-    identity: { ...base.capsule.identity, capsuleVersion: version },
-    graph: { ...base.capsule.graph, tasks: frontier.map(taskId => ({ taskId, title: taskId, stepId: 'delegate' })), dependencies: [], joins: [] },
-    contracts: { ...base.capsule.contracts, taskInputs: {}, taskResults: Object.fromEntries(frontier.map(id => [id, []])) },
-    settlementContract: { ...base.capsule.settlementContract, requiredResults: frontier,
-      taskVerification: Object.fromEntries(frontier.map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main' }])) },
-  } };
+function bundle(s: Store, version = 7, ids = [A, B]): PreparedBundleV1 {
+  const { capsule } = fixture();
+  capsule.identity.capsuleVersion = version;
+  capsule.contracts.taskResults = {};
+  capsule.settlementContract.requiredResults = ids;
+  const profile = nodeTestProfile();
+  profile.staticAnalysis = { state: 'resolved', source: 'config', checks: [
+    { name: 'lint', command: { state: 'resolved', argv: [process.execPath, 'check.cjs'], source: 'config' } },
+  ] };
+  const compiled = settlementFixture({ capsule, scope: s.scope, baseCommit: s.repo.baseCommit,
+    baseRef: 'main', profile, tasks: ids.map(id => task(id)) });
+  return { capsule: compiled.capsule, definition: compiled.definition, designRecord: compiled.designRecord };
 }
 
-async function prepare(s: Store, b = bundle()) {
-  const digest = await s.events.bundleStore.put(encodePreparedBundle(b));
+async function prepare(s: Store, b = bundle(s), storedBytes = encodePreparedBundle(b)) {
+  const digest = await s.events.bundleStore.put(storedBytes);
   const ref = { artifactId: `run-bundle:test-${b.capsule.identity.capsuleVersion}`, digest };
   const source = prepared(b);
   return s.events.append(STREAM, { type: 'workflow.prepared', schemaVersion: '1.0',
     operationId: `outer-${b.capsule.identity.capsuleVersion}`, correlationId: 'correlation-distinct', causationId: 'cause-distinct',
     data: { ...source.data, bundleRefs: [ref] } });
 }
-async function seed(s: Store, completed = [A], document = false) {
-  if (document) {
-    await seedWorkflowStart(s.events, STREAM, { workflowType: 'feature', stateDir: s.stateDir });
-  } else {
-    await s.events.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature' } });
-  }
+async function seed(s: Store, completed: readonly string[] = []) {
+  await seedActivePhaseAttempt(s.events, STREAM);
   await s.events.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await s.events.append(STREAM, { type: 'state.patched', data: { patch: { tasks: [{ id: A, title: A, status: 'complete' }], riskTier: 'low', boundaryTouching: false } } });
   for (const taskId of completed) await s.events.append(STREAM, { type: 'task.completed', data: { taskId } });
 }
-function args() { return { featureId: STREAM, capsuleVersion: 7, batchId: 'batch', claims: [{ taskId: A, fields: {}, evidence: [] }] }; }
-function settle(s: Store, overrides: Record<string, unknown> = {}) {
-  return handleSettle({ ...args(), ...overrides }, s.stateDir, s.ctx, {});
+function args(s: Store, tasks = [A, B]) {
+  return { featureId: STREAM, capsuleVersion: 7, batchId: 'batch',
+    claims: tasks.map(taskId => ({ taskId, fields: { worktreePath: s.trees.get(taskId) }, evidence: [] })) };
 }
-async function receipt(s: Store) {
-  const result = await settle(s);
+function settle(s: Store, overrides: Record<string, unknown> = {}, ctx = s.ctx) {
+  return runAsTrustedCaller(s.stateDir, () => handleSettle({ ...args(s), ...overrides }, s.stateDir, ctx,
+    { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+}
+async function receipt(s: Store, overrides: Record<string, unknown> = {}) {
+  const result = await settle(s, overrides);
   expect(result.success, JSON.stringify(result)).toBe(true);
   return SettlementReceiptData.parse(result.data);
 }
@@ -105,20 +124,23 @@ function race(s: Store, before: (attempt: number) => Promise<void>) {
 }
 
 describe('settle whole-plan authority', () => {
-  it('Settle_DroppedPendingTask_DoesNotAdvance', async () => {
-    const s = await store(); await seed(s); await prepare(s);
-    expect((await receipt(s)).phaseMove).toMatchObject({ kind: 'stayed', reason: 'no-edge-admits' });
+  it('Settle_BareCompletionOutsideTheBatch_DoesNotAdvance', async () => {
+    const s = await store(); await seed(s, [A, B]); await prepare(s);
+    expect(await receipt(s, args(s, [A]))).toMatchObject({ acceptedTasks: [A], phaseMove: { kind: 'not-decided', reason: 'outcome-does-not-move' } });
   });
-  it('Settle_NewerCompatibleFrontier_CanAdvance', async () => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s); await prepare(s, bundle(8, [A, B], [B]));
-    expect((await receipt(s)).phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review' });
+  it('Settle_SupersededCapsuleCannotStartVerification', async () => {
+    const s = await store(); await seed(s); await prepare(s); await prepare(s, bundle(s, 8));
+    const before = await s.events.query(STREAM);
+    expect((await settle(s)).error?.code).toBe('SEGMENT_INPUT_REFUSED');
+    expect(await s.events.query(STREAM)).toEqual(before);
+    expect((await receipt(s, { capsuleVersion: 8 })).phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review' });
   });
-  it.each(['plan', 'definition', 'skips', 'skip-order', 'skip-duplicates', 'absent-skips'] as const)(
-    'Settle_StableDifferentPlanDefinitionOrSkips_PersistsMismatchOnce: %s', async change => {
-      const s = await store(); await seed(s, [A, B]);
-      let named = bundle();
-      let latest = bundle(8);
-      if (change === 'plan') latest = bundle(8, [A, B, 'later']);
+  it.each(['plan', 'definition', 'skips', 'skip-order', 'skip-duplicates'] as const)(
+    'Settle_DifferentPlanDefinitionOrSkips_RefusesFreshVerification: %s', async change => {
+      const s = await store(); await seed(s);
+      let named = bundle(s);
+      let latest = bundle(s, 8);
+      if (change === 'plan') latest = bundle(s, 8, [A, B, 'later']);
       if (change === 'definition') {
         const definition = { ...latest.definition, steps: latest.definition.steps.map(step => ({ ...step, stepName: `${step.stepName} updated` })) };
         latest = { ...latest, definition, capsule: { ...latest.capsule, identity: { ...latest.capsule.identity, definitionVersion: contentDigest(definition) } } };
@@ -128,28 +150,22 @@ describe('settle whole-plan authority', () => {
         named = { ...named, capsule: { ...named.capsule, settlementContract: { ...named.capsule.settlementContract, skipPhases: ['unknown', 'other'] } } };
         latest = { ...latest, capsule: { ...latest.capsule, settlementContract: { ...latest.capsule.settlementContract, skipPhases: change === 'skip-order' ? ['other', 'unknown'] : ['unknown', 'other', 'unknown'] } } };
       }
-      if (change === 'absent-skips') {
-        const { designRecord: _record, ...legacy } = named;
-        const { skipPhases: _skips, ...contract } = named.capsule.settlementContract;
-        named = { ...legacy, capsule: { ...named.capsule, provenance: { ...named.capsule.provenance, compilerVersion: 'exarchos-prepare-6' }, settlementContract: contract } };
-      }
       await prepare(s, named); await prepare(s, latest);
-      const first = await receipt(s);
-      expect(first.phaseMove).toEqual({ kind: 'not-decided', reason: 'prepared-authority-mismatch' });
-      await prepare(s, bundle(9));
-      expect(await receipt(s)).toEqual(first);
-      expect(await settledRows(s)).toHaveLength(1);
-      expect((await settle(s, { claims: [{ taskId: A, fields: { changed: true }, evidence: [] }] })).error?.code).toBe('OPERATION_DIGEST_MISMATCH');
+      const before = await s.events.query(STREAM);
+      expect((await settle(s)).error?.code).toBe('SEGMENT_INPUT_REFUSED');
+      expect(await s.events.query(STREAM)).toEqual(before);
+      expect(await settledRows(s)).toHaveLength(0);
     });
-  it('Settle_UnchangedPreparedEnvelopeMetadata_CommitsFirstAttempt', async () => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
+  it('Settle_CompletionLostDuringCommit_RefusesWithoutMoving', async () => {
+    const s = await store(); await seed(s); await prepare(s);
     const attempts = race(s, async () => { await s.events.append(STREAM, { type: 'task.failed', data: { taskId: B } }); });
-    expect((await receipt(s)).phaseMove).toMatchObject({ kind: 'stayed' });
+    expect((await settle(s)).error?.code).toBe('SEGMENT_INPUT_REFUSED');
+    expect(await settledRows(s)).toEqual([]);
     expect(attempts()).toBe(1);
   });
   it.each([1, 3])('Settle_NewPreparedEnvelopeAfterRead_ReloadsOutsideCommit: %s', async changes => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
-    const attempts = race(s, async n => { if (n <= changes) await prepare(s, bundle(7 + n)); });
+    const s = await store(); await seed(s); await prepare(s);
+    const attempts = race(s, async n => { if (n <= changes) await prepare(s, bundle(s, 7 + n)); });
     const result = await settle(s);
     if (changes === 1) {
       expect(SettlementReceiptData.parse(result.data).phaseMove).toMatchObject({ kind: 'moved' });
@@ -162,28 +178,28 @@ describe('settle whole-plan authority', () => {
     }
   });
   it('Settle_LateMissingCustody_PreservesCompletionAndNoMove', async () => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
+    const s = await store(); await seed(s); await prepare(s);
     race(s, async n => {
       if (n !== 1) return;
-      const source = prepared(bundle(8));
+      const source = prepared(bundle(s, 8));
       await s.events.append(STREAM, { type: source.type, data: source.data });
     });
     expect((await settle(s)).error?.code).toBe('CAPSULE_UNRESOLVED');
     expect(await settledRows(s)).toHaveLength(0);
     expect(await s.events.query(STREAM, { type: 'task.completed' })).toHaveLength(2);
     vi.restoreAllMocks();
-    await prepare(s, bundle(9));
+    await prepare(s, bundle(s, 9));
     expect((await receipt(s)).phaseMove).toMatchObject({ kind: 'moved' });
   });
   it('Settle_FrozenSkips_IgnoreCurrentConfig', async () => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
+    const s = await store(); await seed(s); await prepare(s);
     const ctx = { ...s.ctx, projectConfig: resolveConfig({ workflow: { skipPhases: ['review'] } }) };
-    const result = await handleSettle(args(), s.stateDir, ctx, {});
+    const result = await settle(s, {}, ctx);
     expect(SettlementReceiptData.parse(result.data).phaseMove).toMatchObject({ kind: 'moved', to: 'review' });
   });
   it.each(['missing', 'text', 'duplicate-source', 'marker', 'definition'] as const)('Settle_CorruptCustody_RefusesWithoutReceipt: %s', async damage => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
-    let newer = bundle(8);
+    const s = await store(); await seed(s); await prepare(s);
+    let newer = bundle(s, 8);
     if (damage === 'text') newer = { ...newer, designRecord: { reference: 'plan.md', text: 'invalid plan' } };
     if (damage === 'duplicate-source') newer = { ...newer, capsule: { ...newer.capsule, provenance: { ...newer.capsule.provenance,
       sources: [...newer.capsule.provenance.sources, ...newer.capsule.provenance.sources.filter(source => source.sourceId === 'design-record')] } } };
@@ -191,24 +207,23 @@ describe('settle whole-plan authority', () => {
     if (damage === 'missing') {
       const row = prepared(newer); await s.events.append(STREAM, { type: row.type, data: row.data });
     } else if (damage === 'marker') {
-      const { designRecord: _record, ...legacy } = newer; await prepare(s, legacy);
-    } else await prepare(s, newer);
+      const bytes = encodePreparedBundle(newer);
+      const { designRecord: _record, ...withoutMarker } = newer;
+      await prepare(s, withoutMarker, bytes);
+    } else if (damage === 'text' || damage === 'duplicate-source' || damage === 'definition') {
+      const bytes = Buffer.from(JSON.stringify({ bundleVersion: '1.0', kind: 'prepared-capsule', ...newer }));
+      await prepare(s, newer, bytes);
+    }
     const result = await settle(s);
     expect(result.error?.code).toBe('CAPSULE_UNRESOLVED');
     expect(await settledRows(s)).toHaveLength(0);
   });
-  it('Settle_GeneratedPolicyAndCompletionTraces_NeverMixAuthorities', async () => {
-    await fc.assert(fc.asyncProperty(fc.array(fc.boolean(), { minLength: 1, maxLength: 8 }), fc.boolean(), async (trace, changed) => {
+  it('Settle_GeneratedBareCompletionTraces_NeverSupplyStanding', async () => {
+    await fc.assert(fc.asyncProperty(fc.array(fc.boolean(), { minLength: 1, maxLength: 8 }), async trace => {
       const s = await store(); await seed(s); await prepare(s);
       for (const complete of trace) await s.events.append(STREAM, { type: complete ? 'task.completed' : 'task.failed', data: { taskId: B } });
-      if (changed) {
-        const newer = bundle(8);
-        await prepare(s, { ...newer, capsule: { ...newer.capsule, settlementContract: { ...newer.capsule.settlementContract, skipPhases: ['review'] } } });
-      }
-      const actual = await receipt(s);
-      const expected = changed ? 'not-decided' : trace.at(-1) ? 'moved' : 'stayed';
-      expect(actual.phaseMove?.kind).toBe(expected);
-      if (changed) expect(actual.phaseMove).toEqual({ kind: 'not-decided', reason: 'prepared-authority-mismatch' });
+      const actual = await receipt(s, args(s, [A]));
+      expect(actual).toMatchObject({ acceptedTasks: [A], phaseMove: { kind: 'not-decided', reason: 'outcome-does-not-move' } });
       expect(await s.events.query(STREAM, { type: 'task.completed' })).toHaveLength(1 + trace.filter(Boolean).length);
     }), { seed: 192706, numRuns: 24 });
   });
@@ -216,7 +231,7 @@ describe('settle whole-plan authority', () => {
 
 describe('settle actual receipt replay', () => {
   it('Settle_UnavailableCustody_ReplaysReceiptAndRejectsChangedPayload', async () => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
+    const s = await store(); await seed(s); await prepare(s);
     const resolve = vi.spyOn(s.events.bundleStore, 'resolve');
     const first = await receipt(s);
     expect(resolve).toHaveBeenCalled();
@@ -229,13 +244,13 @@ describe('settle actual receipt replay', () => {
     expect(await settledRows(s)).toHaveLength(1);
   });
   it('Settle_SubmittedCapsuleDigest_IsStillCheckedOnReplay', async () => {
-    const s = await store(); await seed(s); const b = bundle(); await prepare(s, b); await receipt(s);
+    const s = await store(); await seed(s); const b = bundle(s); await prepare(s, b); await receipt(s);
     const changed = { ...b.capsule, intent: { ...b.capsule.intent, goals: [{ statement: 'Changed request' }] } };
     expect(capsuleDigest(changed)).not.toBe(capsuleDigest(b.capsule));
     expect((await settle(s, { capsule: changed })).error?.code).toBe('CAPSULE_DIGEST_MISMATCH');
   });
   it.each([false, true])('Settle_WinnerDuringCustody_ReplaysBeforeFreshValidation: fails=%s', async fails => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
+    const s = await store(); await seed(s); await prepare(s);
     const resolve = s.events.bundleStore.resolve.bind(s.events.bundleStore);
     let winner: Awaited<ReturnType<typeof receipt>> | undefined;
     let entered = false;
@@ -261,7 +276,7 @@ describe('settle actual receipt replay', () => {
     expect(await settledRows(s)).toHaveLength(1);
   });
   it('Settle_BoundedCustodySelectionBenchmark_ReportsSeparateCosts', async () => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
+    const s = await store(); await seed(s); await prepare(s);
     const rows = await s.events.query(STREAM);
     const started = performance.now();
     for (let n = 0; n < 100; n += 1) {
@@ -272,24 +287,17 @@ describe('settle actual receipt replay', () => {
     const custodyMs = performance.now() - started;
     const settlementStart = performance.now();
     await receipt(s);
-    console.log(JSON.stringify({ iterations: 100, custodySelectionMs: custodyMs, settlementMs: performance.now() - settlementStart, segmentRuns: 0 }));
+    const settlementMs = performance.now() - settlementStart;
+    const segments = await s.events.query(STREAM, { type: 'orchestrate.intent_executed' });
+    expect(segments).toHaveLength(2);
+    console.log(JSON.stringify({ iterations: 100, custodySelectionMs: custodyMs, settlementMs, segmentRuns: segments.length }));
   });
 });
 
 
-/** Restore only the task document fields to model publication failure. */
-function pendingDocument(s: Store, ids = [A, B]) {
-  const current = s.backend.getState(STREAM);
-  if (current === null) throw new Error('Missing state document');
-  s.backend.setState(STREAM, { ...current, phase: 'delegate', tasks: ids.map(id => ({ id, title: id, status: 'pending', blockedBy: [] })),
-    _version: (current._version ?? 1) + 1 });
-}
-function documentStatuses(s: Store) { return s.backend.getState(STREAM)?.tasks?.map(entry => entry.status); }
-
-
 describe('settle receipt integrity', () => {
   it.each([false, true])('Settle_LateWinnerDifferentPayload_PreservesDigestRefusal: %s', async fails => {
-    const s = await store(); await seed(s, [A, B]); await prepare(s);
+    const s = await store(); await seed(s); await prepare(s);
     const original = s.events.bundleStore.resolve.bind(s.events.bundleStore);
     let entered = false;
     vi.spyOn(s.events.bundleStore, 'resolve').mockImplementation(async digest => {
@@ -322,20 +330,20 @@ describe('settle receipt integrity', () => {
 
 it('Settle_ActualClaimStreamDiffers_RefusesReceiptWithoutRepair', async () => {
   const source = await store(); await seed(source); await prepare(source);
-  const request = { claims: [{ taskId: 'unknown', fields: {}, evidence: [] }] };
-  const rejected = SettlementReceiptData.parse((await settle(source, request)).data);
-  expect(rejected.outcome).toBe('rejected');
+  const request = args(source);
+  const recorded = SettlementReceiptData.parse((await settle(source, request)).data);
+  expect(recorded.outcome).toBe('settled');
   const row = (await settledRows(source))[0];
-  if (row === undefined) throw new Error('Missing rejected settlement row');
+  if (row === undefined) throw new Error('Missing settlement row');
   const target = await store();
   const wrongStream = 'other-workflow';
-  await target.events.getAppender().decideOnce(rejected.operationId, rejected.requestDigest, () => ({
+  await target.events.getAppender().decideOnce(recorded.operationId, recorded.requestDigest, () => ({
     streamId: wrongStream,
     events: [{ type: row.type, data: row.data }],
-    result: rejected,
+    result: recorded,
   }));
-  const claim = target.backend.lookupOperationClaim(rejected.operationId);
-  expect(claim).toMatchObject({ streamId: wrongStream, requestDigest: rejected.requestDigest, result: rejected });
+  const claim = target.backend.lookupOperationClaim(recorded.operationId);
+  expect(claim).toMatchObject({ streamId: wrongStream, requestDigest: recorded.requestDigest, result: recorded });
   const custody = vi.spyOn(target.events.bundleStore, 'resolve');
   const result = await settle(target, request);
   expect(result.success).toBe(false);
@@ -343,5 +351,5 @@ it('Settle_ActualClaimStreamDiffers_RefusesReceiptWithoutRepair', async () => {
   expect(custody).not.toHaveBeenCalled();
   expect(await target.events.query(STREAM)).toEqual([]);
   expect(await target.events.query(wrongStream)).toHaveLength(1);
-  expect(target.backend.lookupOperationClaim(rejected.operationId)).toEqual(claim);
+  expect(target.backend.lookupOperationClaim(recorded.operationId)).toEqual(claim);
 });

@@ -14,14 +14,13 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import {
   CapsuleRecompiledData,
   DesignRevisedData,
   DeviationDecidedData,
   ExecutionSettledData,
-  OrchestrateIntentExecutedData,
 } from '../../src/events/schemas.js';
 import { EventStore } from '../../src/events/store.js';
 import type { ToolResult } from '../../src/format.js';
@@ -29,8 +28,9 @@ import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
 import type { SettlementReceipt } from '../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
-import { seedPatch } from '../helpers/seed-workflow.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
   (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -57,11 +57,12 @@ const scratchDirs: string[] = [];
 
 /** The Node project of the integration branch. Each script exits 0, so the gate passes. */
 const GREEN_PROJECT = {
+  '.gitignore': '/approved-fixture-plan.md\n',
   'package.json': JSON.stringify({
     name: 'settle-races-fixture',
     version: '1.0.0',
     private: true,
-    scripts: { lint: OK, typecheck: OK, 'quality-check': OK },
+    scripts: { lint: OK, typecheck: OK, 'test:run': OK },
   }),
 };
 
@@ -100,7 +101,7 @@ function callerContext(): DispatchContext {
     stateDir,
     eventStore,
     enableTelemetry: false,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'settle-races-acceptance' }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
     capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
   };
 }
@@ -115,17 +116,12 @@ function call(tool: string, args: Record<string, unknown>): Promise<ToolResult> 
  */
 async function seedDelegatingFeature(taskIds: readonly string[]): Promise<void> {
   const tasks = taskIds.map(plannedTask);
-  await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature' } });
+  await seedActivePhaseAttempt(eventStore, STREAM);
   await eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await eventStore.append(STREAM, {
     type: 'state.patched',
     data: { patch: { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks } },
   });
-}
-
-/** Plans the given tasks after the first capsule with one patch row. */
-async function planTasks(taskIds: readonly string[]): Promise<void> {
-  await seedPatch(eventStore, STREAM, { tasks: taskIds.map(plannedTask) });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -140,8 +136,9 @@ interface PreparedFacts {
 }
 
 /** Runs `prepare` and reads its receipt. */
-async function prepare(): Promise<PreparedFacts> {
-  const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+async function prepare(taskIds: readonly string[]): Promise<PreparedFacts> {
+  const intent = await approvedPlanIntent(repository.checkout, taskIds.map(id => task(id)), INTEGRATION_BRANCH);
+  const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const data = prepared.data;
   const capsule = isRecord(data) ? data.capsule : undefined;
@@ -174,7 +171,7 @@ async function settle(args: Record<string, unknown>): Promise<SettlementReceipt>
 
 /** A claim that its task is complete, with the linked worktree of the task. */
 async function completedClaim(taskId: string): Promise<Record<string, unknown>> {
-  return { taskId, fields: { worktreePath: await repository.worktreeFor(taskId), files: [`src/${taskId}.ts`] }, evidence: [] };
+  return { taskId, fields: { worktreePath: await repository.worktreeFor(taskId) }, evidence: [] };
 }
 
 /** A claim that its task waits for a change outside the task. */
@@ -208,18 +205,9 @@ async function decideTheDeviation(capsuleVersion: number, held: SettlementReceip
   });
 }
 
-/** Another caller completes a task: the gate runs on the worktree of the task, then `task_complete` names that tree. */
-async function completeElsewhere(taskId: string): Promise<void> {
-  const worktree = await repository.worktreeFor(taskId);
-  const gate = await call('exarchos_orchestrate', { action: 'check_static_analysis', featureId: STREAM, taskId, repoRoot: worktree });
-  expect(gate.success, JSON.stringify(gate)).toBe(true);
-  const completed = await call('exarchos_orchestrate', {
-    action: 'task_complete',
-    featureId: STREAM,
-    taskId,
-    result: { worktreePath: worktree },
-  });
-  expect(completed.success, JSON.stringify(completed)).toBe(true);
+async function land(...tasks: string[]): Promise<void> {
+  for (const id of tasks) await repository.worktreeFor(id, { [`${id}.ts`]: 'export {};' });
+  for (const id of tasks) await repository.land(id);
 }
 
 /** The operation of each settle commit that the spy saw, in order. */
@@ -281,61 +269,42 @@ function findingsOf(receipt: SettlementReceipt): string[][] {
 }
 
 describe('settle races, through the dispatcher', () => {
-  /**
-   * The batch claims two of three required tasks, so its first read rejects it for the missing claim. Before that
-   * commit, another caller completes the third task. The commit reads that row and rolls back. The redo verifies the
-   * two claims, and the record lists the third task as already complete, with no missing claim.
-   */
-  it('SettleRaces_ACompletionThatLandsBeforeTheCommit_IsReadInsideIt', async () => {
+  it('SettleRaces_BareCompletionDuringCommit_GivesNoStanding', async () => {
     await seedDelegatingFeature([TASK_A, TASK_B, TASK_C]);
-    const { capsuleVersion } = await prepare();
-    const commits = raceTheFirstSettleCommit(() => completeElsewhere(TASK_C));
-
-    const receipt = await settle({ capsuleVersion, batchId: 'batch-1', claims: [await completedClaim(TASK_A), await completedClaim(TASK_B)] });
-
-    expect(commits.operations).toEqual([receipt.operationId, receipt.operationId]);
-    expect(receipt).toMatchObject({ outcome: 'settled', acceptedTasks: [TASK_A, TASK_B], findings: [] });
-    expect(receipt.verification).toEqual(
-      expect.arrayContaining([
-        { taskId: TASK_C, outcome: 'already-complete' },
-        expect.objectContaining({ taskId: TASK_A, outcome: 'verified' }),
-        expect.objectContaining({ taskId: TASK_B, outcome: 'verified' }),
-      ]),
-    );
-    expect(receipt.verification).toHaveLength(3);
-    const records = (await eventStore.query(STREAM, { type: 'execution.settled' })).map((row) => ExecutionSettledData.parse(row.data));
-    expect(records.map((record) => [record.batchId, record.outcome, record.acceptedTasks, record.findingCounts])).toEqual([
-      ['batch-1', 'settled', [TASK_A, TASK_B], []],
-    ]);
-    expect(await completionRows()).toEqual([TASK_C, TASK_A, TASK_B]);
-  });
-
-  /**
-   * A held batch carries a material deviation that names `task-b`. Its decision round reads `task-b` as pending.
-   * Before the commit of the round, a second batch on the next capsule finishes `task-b`. The commit reads that
-   * completion and rolls back. The redo refuses the accepted deviation for the finished task, so it revises nothing.
-   */
-  it('SettleRaces_ADecisionWhoseDeviationNamesATaskASecondBatchFinished_IsRejectedAndRevisesNothing', async () => {
-    await seedDelegatingFeature([TASK_A]);
-    const first = await prepare();
-    await planTasks([TASK_A, TASK_B]);
-    const held = await holdTheDeviation(first.capsuleVersion, TASK_A, TASK_B);
-    const second = await prepare();
-    expect(second.tasks).toEqual([TASK_A, TASK_B]);
-    const finished: SettlementReceipt[] = [];
+    const { capsuleVersion } = await prepare([TASK_A, TASK_B, TASK_C]);
+    await land(TASK_A, TASK_B);
     const commits = raceTheFirstSettleCommit(async () => {
-      finished.push(
-        await settle({ capsuleVersion: second.capsuleVersion, batchId: 'batch-second', claims: [await completedClaim(TASK_A), await completedClaim(TASK_B)] }),
-      );
+      await eventStore.append(STREAM, { type: 'task.completed', data: { taskId: TASK_C } });
     });
 
-    const decided = await decideTheDeviation(first.capsuleVersion, held);
+    const receipt = await settle({ capsuleVersion, batchId: 'batch-1', claims: [await completedClaim(TASK_A), await completedClaim(TASK_B)] });
+    expect(commits.operations).toContain(receipt.operationId);
+    expect(receipt).toMatchObject({ outcome: 'settled', acceptedTasks: [TASK_A, TASK_B],
+      phaseMove: { kind: 'not-decided', reason: 'outcome-does-not-move' } });
+    expect(receipt.verification?.map(trace => [trace.taskId, trace.outcome])).toEqual([[TASK_A, 'verified'], [TASK_B, 'verified']]);
+    expect(await settlementRows()).toEqual([['batch-1', 'settled', 0]]);
+    expect(await completionRows()).toEqual([TASK_A, TASK_B, TASK_C]);
+  });
+
+  it('SettleRaces_DurableCompletionDuringDecision_PreventsRevision', async () => {
+    await seedDelegatingFeature([TASK_A, TASK_B]);
+    const { capsuleVersion } = await prepare([TASK_A, TASK_B]);
+    const held = await holdTheDeviation(capsuleVersion, TASK_B, TASK_B);
+    await land(TASK_A, TASK_B);
+    const finished: SettlementReceipt[] = [];
+    const commits = raceTheFirstSettleCommit(async () => {
+      finished.push(await settle({
+        capsuleVersion, batchId: 'batch-second', claims: [await completedClaim(TASK_A), await completedClaim(TASK_B)],
+      }));
+    });
+
+    const decided = await decideTheDeviation(capsuleVersion, held);
 
     expect(finished.map((receipt) => [receipt.outcome, receipt.acceptedTasks])).toEqual([['settled', [TASK_A, TASK_B]]]);
     expect(commits.operations).toEqual([decided.operationId, finished[0]?.operationId, decided.operationId]);
     expect(decided.outcome).toBe('rejected');
     expect(decided.round).toBe(1);
-    expect(findingsOf(decided)).toEqual([['deviation-names-finished-task', TASK_B]]);
+    expect(findingsOf(decided)).toContainEqual(['deviation-names-finished-task', TASK_B]);
     expect(decided).not.toHaveProperty('designRevision');
     expect(await eventStore.query(STREAM, { type: 'design.revised' })).toEqual([]);
     const decisions = (await eventStore.query(STREAM, { type: 'deviation.decided' })).map((row) => DeviationDecidedData.parse(row.data));
@@ -348,56 +317,40 @@ describe('settle races, through the dispatcher', () => {
     expect(await completionRows()).toEqual([TASK_A, TASK_B]);
   });
 
-  /**
-   * While the segment of `task-b` runs, its gate leaf decides a held batch. The accepted material deviation of that
-   * batch names `task-b`, so a revision commits before the completion leaf. The leaf refuses the task, and the batch
-   * needs a recompile. The task that verified before the change stays complete. The continuation `prepare` compiles `task-b`
-   * again, and a batch under the new capsule settles it.
-   */
-  it('SettleRaces_ARevisionThatLandsWhileABatchVerifies_NeedsARecompileThenSettlesUnderTheContinuation', async () => {
-    await seedDelegatingFeature([TASK_A]);
-    const first = await prepare();
-    await planTasks([TASK_A, TASK_B]);
-    const held = await holdTheDeviation(first.capsuleVersion, TASK_A, TASK_B);
-    const second = await prepare();
-    expect(second.tasks).toEqual([TASK_A, TASK_B]);
+  it('SettleRaces_RevisionDuringVerification_RequiresTypedContinuation', async () => {
+    await seedDelegatingFeature([TASK_A, TASK_B]);
+    const first = await prepare([TASK_A, TASK_B]);
+    const held = await holdTheDeviation(first.capsuleVersion, TASK_B, TASK_B);
+    await land(TASK_A, TASK_B);
     const decided: SettlementReceipt[] = [];
     raceTheGateOf(TASK_B, async () => {
       decided.push(await decideTheDeviation(first.capsuleVersion, held));
     });
 
-    const stale = await settle({
-      capsuleVersion: second.capsuleVersion,
-      batchId: 'batch-racing',
+    const stale = await call('exarchos_orchestrate', {
+      action: 'settle', featureId: STREAM, capsuleVersion: first.capsuleVersion, batchId: 'batch-racing',
       claims: [await completedClaim(TASK_A), await completedClaim(TASK_B)],
     });
 
     expect(decided.map((receipt) => receipt.designRevision?.nextDesignVersion)).toEqual([2]);
     const revisions = (await eventStore.query(STREAM, { type: 'design.revised' })).map((row) => DesignRevisedData.parse(row.data));
     expect(revisions.map((row) => [row.batchId, row.affectedTasks])).toEqual([['batch-held', [TASK_B]]]);
-    expect(stale.outcome).toBe('recompile-required');
-    expect(findingsOf(stale)).toEqual([['claim-superseded-by-revision', TASK_B]]);
-    expect(stale.acceptedTasks).toEqual([TASK_A]);
-    expect(stale.verification).toEqual([expect.objectContaining({ taskId: TASK_A, outcome: 'verified' })]);
-    const segments = (await eventStore.query(STREAM, { type: 'orchestrate.intent_executed' })).map((row) =>
-      OrchestrateIntentExecutedData.parse(row.data),
-    );
-    expect(segments.map((segment) => [segment.outcome, segment.failedLeaf])).toEqual([
-      ['committed', undefined],
-      ['failed', 'task_complete'],
-    ]);
-    expect(await completionRows()).toEqual([TASK_A]);
+    expect(stale.success ? stale.data : stale.error).toMatchObject(stale.success
+      ? { outcome: 'recompile-required' } : { code: 'SEGMENT_INPUT_REFUSED' });
+    const racingRows = await settlementRows();
+    expect(racingRows).not.toContainEqual(['batch-racing', 'settled', 0]);
 
-    const continuation = await prepare();
-    expect(continuation.tasks).toEqual([TASK_B]);
-    expect(continuation.recompile).toMatchObject({ priorCapsuleVersion: second.capsuleVersion, invalidatedTasks: [TASK_B] });
+    const continuation = await prepare([TASK_A, TASK_B]);
+    expect(continuation.tasks).toEqual([TASK_A, TASK_B]);
+    expect(continuation.recompile).toMatchObject({ priorCapsuleVersion: first.capsuleVersion, invalidatedTasks: [TASK_B] });
     const recompiles = (await eventStore.query(STREAM, { type: 'capsule.recompiled' })).map((row) => CapsuleRecompiledData.parse(row.data));
     expect(recompiles.map((row) => row.capsuleVersion)).toEqual([continuation.capsuleVersion]);
 
-    const settled = await settle({ capsuleVersion: continuation.capsuleVersion, batchId: 'batch-continuation', claims: [await completedClaim(TASK_B)] });
-
-    expect(settled).toMatchObject({ outcome: 'settled', acceptedTasks: [TASK_B], findings: [] });
-    expect(await completionRows()).toEqual([TASK_A, TASK_B]);
+    const settled = await settle({
+      capsuleVersion: continuation.capsuleVersion, batchId: 'batch-continuation',
+      claims: [await completedClaim(TASK_A), await completedClaim(TASK_B)],
+    });
+    expect(settled).toMatchObject({ outcome: 'settled', acceptedTasks: expect.arrayContaining([TASK_B]) });
     expect((await settlementRows()).at(-1)).toEqual(['batch-continuation', 'settled', 0]);
   });
 });

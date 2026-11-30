@@ -17,7 +17,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as path from 'node:path';
 
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { ExecutionSettledData } from '../../src/events/schemas.js';
 import { EventStore } from '../../src/events/store.js';
@@ -25,6 +25,8 @@ import type { ToolResult } from '../../src/format.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { execFileAsync, spawnAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
@@ -46,9 +48,9 @@ function nodeProject(scripts: Record<string, string>): Record<string, string> {
 }
 
 /** The green fixture of the integration branch: each script exits 0. */
-const GREEN_PROJECT = nodeProject({ lint: OK, typecheck: OK, 'quality-check': OK });
+const GREEN_PROJECT = nodeProject({ lint: OK, typecheck: OK, 'test:run': OK });
 /** The red work of the task: lint exits 1, so static analysis fails. */
-const RED_PROJECT = nodeProject({ lint: FAIL, typecheck: OK, 'quality-check': OK });
+const RED_PROJECT = nodeProject({ lint: FAIL, typecheck: OK, 'test:run': OK });
 /** The work of the task done again on a new branch: a source file, with the green scripts of the base. */
 const REDONE_WORK = { ...GREEN_PROJECT, 'src/work.js': 'export const work = 1;\n' };
 
@@ -61,7 +63,7 @@ beforeEach(async () => {
   stateDir = makeTempDir('correction-branch-acceptance-');
   eventStore = new EventStore(stateDir);
   await eventStore.initialize();
-  repository = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: GREEN_PROJECT });
+  repository = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: { ...GREEN_PROJECT, '.gitignore': '/approved-fixture-plan.md\n' } });
   scratchDirs.push(repository.root);
 });
 
@@ -77,7 +79,7 @@ function callerContext(): DispatchContext {
     stateDir,
     eventStore,
     enableTelemetry: false,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'correction-branch-acceptance' }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
     capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
   };
 }
@@ -98,14 +100,15 @@ function git(cwd: string, args: readonly string[]): Promise<string> {
 /** Seeds a feature workflow in `delegate` with one low-risk task and its integration branch. */
 async function seedDelegatingFeature(): Promise<void> {
   const tasks = [{ id: TASK, title: 'the work', status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }];
-  await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature' } });
+  await seedActivePhaseAttempt(eventStore, STREAM);
   await eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await eventStore.append(STREAM, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks } } });
 }
 
 /** Runs `prepare` and returns the capsule version of its receipt. */
 async function prepare(): Promise<number> {
-  const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+  const intent = await approvedPlanIntent(repository.checkout, [task(TASK, { files: ['package.json', 'src/work.js'] })], INTEGRATION_BRANCH);
+  const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const version = isRecord(prepared.data) ? prepared.data.capsuleVersion : undefined;
   if (typeof version !== 'number') throw new Error(`prepare returned no capsule version: ${JSON.stringify(prepared)}`);
@@ -173,7 +176,8 @@ describe('a correction after a static-analysis failure, through the dispatcher',
     expect(failed.success, JSON.stringify(failed)).toBe(true);
     expect(verdictOf(failed)).toEqual(FAILED_BATCH);
 
-    await repository.commitIn(TASK, GREEN_PROJECT);
+    await repository.commitIn(TASK, REDONE_WORK);
+    await repository.land(TASK);
     const corrected = await settle(capsuleVersion, 'batch-1-correction', worktree, TASK_BRANCH);
 
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
@@ -207,7 +211,8 @@ describe('a correction after a static-analysis failure, through the dispatcher',
     expect(refusedSwitch.stderr).toContain(path.posix.basename(earlier));
     await git(repository.checkout, ['worktree', 'remove', earlier]);
     await git(fixer, ['switch', '-q', TASK_BRANCH]);
-    await repository.commitIn('fixer', GREEN_PROJECT);
+    await repository.commitIn('fixer', REDONE_WORK);
+    await repository.land(TASK);
     expect((await git(fixer, ['symbolic-ref', '--short', 'HEAD'])).trim()).toBe(TASK_BRANCH);
 
     const corrected = await settle(capsuleVersion, 'batch-1-correction', fixer, TASK_BRANCH);
@@ -221,13 +226,8 @@ describe('a correction after a static-analysis failure, through the dispatcher',
     expect(await completionRows()).toEqual([TASK]);
   });
 
-  /**
-   * The fix is on a new branch in a new worktree. The rerun of the segment keys on the new branch, so the failing
-   * record of the earlier branch stays active. The completion leaf refuses the task and names that record, and the
-   * call records no settlement row and no completion. The named rerun of static analysis with the earlier branch on
-   * the new tree supersedes the failing record. A settle under a new batch id then settles.
-   */
-  it('CorrectionBranch_AFixOnANewBranch_HaltsAtTheCompletionLeafUntilTheNamedRerun', async () => {
+  /** A passing run on a new branch cannot supersede a failed gate on the original branch. */
+  it('CorrectionBranch_AFixOnANewBranch_LeavesTheOriginalFailureActive', async () => {
     await seedDelegatingFeature();
     const earlier = await repository.worktreeFor(TASK, RED_PROJECT);
     const capsuleVersion = await prepare();
@@ -236,38 +236,20 @@ describe('a correction after a static-analysis failure, through the dispatcher',
     expect(failed.success, JSON.stringify(failed)).toBe(true);
     expect(verdictOf(failed)).toEqual(FAILED_BATCH);
     const [failingRecord] = await staticAnalysisRows();
-    const failingEvidenceId = failingRecord?.[0];
-    if (typeof failingEvidenceId !== 'string') throw new Error('the failed batch left no static-analysis runner row');
 
     const retry = await repository.worktreeFor('retry', REDONE_WORK);
-    const retryBranch = 'task/retry';
-    const halted = await settle(capsuleVersion, 'batch-2', retry, retryBranch);
+    await repository.land('retry');
+    const corrected = await settle(capsuleVersion, 'batch-2', retry, 'task/retry');
 
-    expect(halted.success, JSON.stringify(halted)).toBe(false);
-    expect(halted.error?.message).toContain("halted on 'task_complete'");
-    expect(halted.error?.message).toContain(`evidence '${failingEvidenceId}'`);
+    expect(corrected).toMatchObject({ success: false, error: {
+      code: 'INTENT_SEGMENT_FAILED',
+      message: expect.stringContaining(`evidence '${failingRecord?.[0]}'`),
+    } });
     expect(await settlementRows()).toEqual([['batch-1', 'corrective-capsule']]);
     expect(await completionRows()).toEqual([]);
-
-    const rerun = await call('exarchos_orchestrate', {
-      action: 'check_static_analysis',
-      featureId: STREAM,
-      taskId: TASK,
-      branch: TASK_BRANCH,
-      repoRoot: 'auto',
-      worktreePath: retry,
-    });
-    expect(rerun.success, JSON.stringify(rerun)).toBe(true);
-    expect(isRecord(rerun.data) ? rerun.data.passed : undefined).toBe(true);
-
-    const settled = await settle(capsuleVersion, 'batch-3', retry, retryBranch);
-
-    expect(settled.success, JSON.stringify(settled)).toBe(true);
-    expect(verdictOf(settled)).toEqual(SETTLED_BATCH);
-    expect(await settlementRows()).toEqual([
-      ['batch-1', 'corrective-capsule'],
-      ['batch-3', 'settled'],
-    ]);
-    expect(await completionRows()).toEqual([TASK]);
+    const [original, rerun] = await staticAnalysisRows();
+    expect(original).toEqual(failingRecord);
+    expect(rerun?.[0]).not.toBe(original?.[0]);
+    expect([original?.[1], rerun?.[1]]).toEqual(['fail', 'pass']);
   });
 });
