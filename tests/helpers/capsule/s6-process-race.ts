@@ -12,10 +12,9 @@ import { STORE_DB_FILENAME } from '../../../src/utils/paths.js';
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { task, textOf } from './prepared-authority.js';
-import { runCli } from '../cli-runner.js';
+import { runCli, runCliAction } from '../cli-runner.js';
 import { releaseCheckDefinition } from '../definitions/user-definition.js';
 import { withHermeticEnv } from '../hermetic.js';
-import { runCliAction } from '../cli-action.js';
 import { scopedRepository } from '../scoped-repository.js';
 
 export const STREAM = 's6-process-race';

@@ -38,13 +38,3 @@ export type V1<T> = Branded<T, 'v1'>;
 
 /** `T`, marked as a value from the v2 SDK. */
 export type V2<T> = Branded<T, 'v2'>;
-
-/**
- * A typed hole: a surface that one generation has and the other does not. For example, v2
- * `2.0.0` has no Tasks store seam. No real value is assignable to this type, so a use of the
- * missing surface fails typecheck with `Reason` in the error. `never` is assignable to all
- * types, so it cannot do this.
- */
-export interface SdkSurfaceGap<Reason extends string> {
-  readonly __sdkSurfaceGap: Reason;
-}

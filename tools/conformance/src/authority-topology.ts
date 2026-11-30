@@ -315,7 +315,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
           'commands are projected from the registry descriptors + CLI hints, so a registry change moves them',
         ),
         authoritative(
-          "the 9 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
+          "the 8 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
         ),
       ]),
       enforceFrom: Object.freeze({
@@ -325,15 +325,9 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       }),
       provenance: Object.freeze({ kind: 'derived', from: 'declaration-kinds' }),
       measured:
-        'Re-measured 2026-08-08 (task 076): exactly 10 `.command(\'…\')` literals in ' +
-        '`adapters/cli/cli.ts` — doctor, version, feedback, schema, emissions, mcp, onboard, ' +
-        'init, install-skills. Was ELEVEN until task 076 deleted the hand-written ' +
-        '`merge-orchestrate` promotion and moved it onto the registry\'s `cli.topLevel` hint, ' +
-        'where it is now a BOUND representation rather than a second authoritative one. The row ' +
-        'stays CONTESTED: ten literals remain, each tracked debt with an owner and an enforced ' +
-        'expiry under G1\'s allowlist. They are a SECOND authoritative representation: nothing ' +
-        'derives them from the registry, and the registry does not derive them. DR-19 retires the ' +
-        'last of them, at which point this row goes single-authority.',
+        'Eight literals remain after the stdio cutover: doctor, version, feedback, schema, ' +
+        'emissions, onboard, init and install-skills. Each has an owner and expiry in the ' +
+        'CLI derivation allowlist. DR-19 retires the remaining literals.',
     }),
 
     'response-shape': Object.freeze({

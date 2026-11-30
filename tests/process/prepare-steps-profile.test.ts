@@ -17,7 +17,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
-import { runCliAction } from '../helpers/cli-action.js';
+import { runCliAction } from '../helpers/cli-runner.js';
 import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));

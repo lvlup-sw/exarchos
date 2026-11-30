@@ -1,10 +1,10 @@
-import { toEnvelope } from '../../src/format.js';
 /**
  * Historical pages authenticate immutable custody and retain every approved task exactly once.
  * @oracle-sources: authored fixture contexts, SQLite rows and claims, UTF-8 serialized carrier bytes
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
+import { toEnvelope } from '../../src/format.js';
 import { buildCli } from '../../src/adapters/cli/cli.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { findActionInRegistry, normalizeActionContract } from '../../src/registry.js';

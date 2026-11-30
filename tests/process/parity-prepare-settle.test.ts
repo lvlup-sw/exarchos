@@ -12,9 +12,8 @@ import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle
 import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
 import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { runCli } from '../helpers/cli-runner.js';
+import { runCli, runCliAction } from '../helpers/cli-runner.js';
 import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
-import { runCliAction } from '../helpers/cli-action.js';
 import { normalize } from '../helpers/normalizers.js';
 import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 import { scopedRepository, type FixtureFiles } from '../helpers/scoped-repository.js';

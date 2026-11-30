@@ -1405,16 +1405,3 @@ describe('DR-25: generated client addresses only compiled contract actions', () 
     expect(result).toMatchObject({ success: true, data: { mocked: true } });
   });
 });
-
-/**
- * The agreement proof in `contract/cli/differential-fixtures.test.ts` mocks `dispatch`, so it
- * shows only that two renderers agree on a value from the test. This block uses the real graph:
- * - the real `dispatch` over a real `EventStore`, with the registered `exarchos_workflow` handler
- * - the CLI through the real Commander tree and the production generated client
- * - the MCP side through the real `createMcpServer` over a real transport pair, so the
- *   output-schema check and `toMcpResult` also run
- * Both calls come from one compiled-contract descriptor.
- *
- * `vi.mock` is file-wide, so the block gets the real graph with `doUnmock`, `resetModules` and
- * dynamic imports. It is last in the file, because the reset must not disturb the earlier suites.
- */

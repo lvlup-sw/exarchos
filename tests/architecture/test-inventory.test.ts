@@ -137,6 +137,27 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
  * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
+  { path: 'tests/core/process/compiled-binary-mcp.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/integration/cli-parity.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/integration/mcp-reviewer-capability-grant.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/integration/tools-list-2020-12.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/integration/tools-list-golden.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/integration/tools-list.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/process/cli/mcp-start-stop.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/process/mcp-client-defaults.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/unit/adapters/mcp/mcp.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/unit/adapters/mcp/output-validation.bench.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/unit/mcp/notifications.test.ts', subject: 'src/mcp/notifications.ts' },
+  { path: 'tests/unit/projections/task-store/seam.test.ts', subject: 'src/projections/task-store/attach.ts' },
+  { path: 'tests/unit/registration-parity.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/unit/storage/lifecycle-atomic.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { path: 'tests/unit/storage/lifecycle-sqlite.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { path: 'tests/unit/storage/lifecycle.no-jsonl-comments.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { path: 'tests/unit/storage/lifecycle.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { path: 'tests/unit/storage/sidecar-merger.test.ts', subject: 'src/storage/sidecar-merger.ts' },
+  { path: 'tests/unit/storage/sidecar-scheduler.test.ts', subject: 'src/storage/sidecar-scheduler.ts' },
+  { path: 'tests/unit/workflow/index.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/unit/ndjson/heartbeat.test.ts', subject: 'src/ndjson/heartbeat.ts' },
   { path: 'tests/unit/ndjson/heartbeat.test.ts', subject: 'src/ndjson/heartbeat.ts' },
   { path: 'tests/unit/workflow/circuit-breaker.test.ts', subject: 'src/workflow/circuit-breaker.ts' },
   { path: 'tests/unit/workflow/phase-skip.test.ts', subject: 'src/workflow/phase-skip.ts' },
@@ -566,7 +587,7 @@ describe('test inventory', () => {
   it('TestInventory_MissingFile_NamesTheMissingSource', async () => {
     const dropped = unaccountedFor(
       Object.keys(inventory.files),
-      new Set(await trackedTestFiles()),
+      new Set([...await trackedTestFiles(), ...RETIRED_TEST_FILES.map((entry) => entry.path)]),
       inventory.relocations,
     );
 

@@ -31,7 +31,6 @@ const DEFAULT_SRC_ROOT = path.join(
 );
 
 const ALLOWLIST = new Set([
-  'index.ts',
   path.join('dispatch', 'core', 'context.ts'),
   /**
    * A process entry point. Claude Code starts it as a fresh `exarchos subagent-stop` process,

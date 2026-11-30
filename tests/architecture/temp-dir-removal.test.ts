@@ -48,10 +48,30 @@ const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'runs']);
 /** The scan reads at least this many files outside `tests/`. The scope held 66 when this was written. */
 const MIN_FILES_OUTSIDE_TESTS = 60;
 
-/** The phase-machine collection floor, including the two suites retired with their subjects. */
+/** The phase-machine collection floor, including the suites retired with their subjects. */
 const MIN_FILES_COLLECTED = 1033;
 
 const RETIRED_COLLECTION = [
+  { test: 'tests/integration/cli-parity.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/integration/mcp-reviewer-capability-grant.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/integration/tools-list-2020-12.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/integration/tools-list-golden.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/integration/tools-list.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/process/cli/mcp-start-stop.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/process/mcp-client-defaults.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/unit/adapters/mcp/mcp.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/unit/adapters/mcp/output-validation.bench.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/unit/mcp/notifications.test.ts', subject: 'src/mcp/notifications.ts' },
+  { test: 'tests/unit/projections/task-store/seam.test.ts', subject: 'src/projections/task-store/attach.ts' },
+  { test: 'tests/unit/registration-parity.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/unit/storage/lifecycle-atomic.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { test: 'tests/unit/storage/lifecycle-sqlite.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { test: 'tests/unit/storage/lifecycle.no-jsonl-comments.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { test: 'tests/unit/storage/lifecycle.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { test: 'tests/unit/storage/sidecar-merger.test.ts', subject: 'src/storage/sidecar-merger.ts' },
+  { test: 'tests/unit/storage/sidecar-scheduler.test.ts', subject: 'src/storage/sidecar-scheduler.ts' },
+  { test: 'tests/unit/workflow/index.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/unit/ndjson/heartbeat.test.ts', subject: 'src/ndjson/heartbeat.ts' },
   { test: 'tests/unit/ndjson/heartbeat.test.ts', subject: 'src/ndjson/heartbeat.ts' },
   { test: 'tests/unit/workflow/circuit-breaker.test.ts', subject: 'src/workflow/circuit-breaker.ts' },
 ] as const;

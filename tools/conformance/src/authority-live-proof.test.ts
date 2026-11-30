@@ -162,7 +162,6 @@ describe('authority census — the CLI-surface row, live', () => {
       'feedback',
       'init',
       'install-skills',
-      'mcp',
       'onboard',
       'schema',
       'version',
@@ -182,7 +181,7 @@ describe('authority census — the CLI-surface row, live', () => {
       cli.representations.filter((r) => r.binding.kind === 'authoritative').map((r) => r.id),
     ).toEqual([
       'registry action descriptor (TOOL_REGISTRY)',
-      "the 9 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
+      "the 8 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
     ]);
     expect(representation(cli, 'the registry-derived command tree').binding.kind).toBe('bound');
     expect(derivedSites(representation(cli, 'the registry-derived command tree'))).toHaveLength(2);

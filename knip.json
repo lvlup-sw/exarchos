@@ -59,7 +59,6 @@
     }
   },
   "ignore": [
-    "src/mcp/elicitation-method.ts",
     "tools/eslint-rules/__fixtures__/**"
   ],
   "ignoreFiles": [
