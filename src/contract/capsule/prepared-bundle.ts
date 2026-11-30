@@ -1,6 +1,6 @@
 /** Structural prepared-bundle codec. Semantic record validation belongs to the record reader. */
 import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
-import { hasImportedBundle } from './imported-compilers.js';
+import { hasImportedBundle } from '../../utils/imported-compilers.js';
 import { z } from 'zod';
 import { readDesignRecord } from '../../workflow/design-record/read.js';
 import { checkDefinitionDocument } from '../../workflow/definitions/extension.js';

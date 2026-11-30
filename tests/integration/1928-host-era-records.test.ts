@@ -7,7 +7,8 @@
  * A settlement bundle keeps only the digest of the signed suite evidence. A task segment keeps the verbatim host refusal of one leaf.
  * The host returned VERIFIER_NOT_PROVISIONED before any gate runner, record or event, so no stored record holds that code.
  */
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { Database } from 'bun:sqlite';
@@ -26,7 +27,7 @@ afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await c
 
 // The released fixtures are immutable. Read the two product-qualified payloads
 // from their pinned RC1 Git blob so their original signatures and hashes survive.
-const releaseSource = execFileSync('git', [
+const { stdout: releaseSource } = await promisify(execFile)('git', [
   'cat-file', 'blob', '79968b0dc46181eca8ff2cae61f6e9b8bdfecad2',
 ], { cwd: import.meta.dirname, encoding: 'utf8' });
 

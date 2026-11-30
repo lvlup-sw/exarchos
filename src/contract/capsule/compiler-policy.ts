@@ -6,7 +6,7 @@
  * Every other name keeps its historical meaning, and the decoder refuses no name.
  */
 
-import { importedNamespace } from './imported-compilers.js';
+import { importedNamespace } from '../../utils/imported-compilers.js';
 
 /** Imported compiler names are bound to the operator-selected source store. */
 export function compilerNamespace(version: string | undefined): string {

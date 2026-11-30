@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { currentCompilerName } from '../../../src/contract/capsule/compiler-policy.js';
-import { hasImportedBundle, importedNamespace, withImportedCompilers } from '../../../src/contract/capsule/imported-compilers.js';
+import { hasImportedBundle, importedNamespace, withImportedCompilers } from '../../../src/utils/imported-compilers.js';
 
 it('limits archived compiler identities and exact custody bytes to their selected store', async () => {
   const compiler = 'prior-prepare-8-vcs';

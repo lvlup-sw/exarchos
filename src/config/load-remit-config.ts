@@ -86,12 +86,9 @@ export type RemitConfigOutcome =
   | ({ readonly kind: 'invalid' } & RemitConfigLoadFailure);
 
 function localConfig(root: string): string | null {
-  const names = projectConfigFilenames;
-  for (const name of names) {
-    const file = resolve(root, name);
-    if (existsSync(file)) return file;
-  }
-  return null;
+  const files = projectConfigFilenames.map(name => resolve(root, name)).filter(file => existsSync(file));
+  if (files.length > 1) throw new Error(`Conflicting project configuration files in ${root}: ${files.map(file => basename(file)).join(', ')}`);
+  return files[0] ?? null;
 }
 
 /**

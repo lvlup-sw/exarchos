@@ -2,7 +2,7 @@ import type { Database } from 'bun:sqlite';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { withImportedCompilers } from '../contract/capsule/imported-compilers.js';
+import { withImportedCompilers } from '../utils/imported-compilers.js';
 import { z } from 'zod';
 
 const filename = 'imported-custody.json';
