@@ -4,7 +4,15 @@ All notable changes to Exarchos are documented in this file. Organized by semver
 
 ## [Unreleased]
 
-### Operator notes
+### v3.0.0-rc.1 upgrade
+
+- Close all older Exarchos processes and back up the state directory. Use the signed v3.0.0-rc.1 installer for your platform.
+- For an old plugin-managed store, run `exarchos doctor --migrate-store`. For a custom store, set `WORKFLOW_STATE_DIR` to that directory before using the CLI. The v3 store upgrade is one-way. Use the backup in a separate directory to return to v2.15.0.
+- Run `exarchos doctor --fix` in each affected project to remove old Exarchos and Testgen MCP registrations and old Exarchos hooks. Update the Exarchos plugin to get the shared skill stubs.
+- Historical prepare and settle receipts replay unchanged. `exarchos export` includes the original bundles. To resume an old workflow with new work, approve a typed plan and its verification profile, run `exarchos prepare` again, and settle a new batch.
+- The harness runs Git and lands work. The normal workflow uses one `prepare` and one `settle`. Install the optional matching Testgen helper with `exarchos testgen get`.
+
+### Earlier development notes
 
 - **The source-revert kill probe `check_test_adequacy` is removed.** This is a change of behavior (decision of 2026-11-25).
   - A call of `check_test_adequacy` gets `TEST_ADEQUACY_RETIRED` before dispatch, and nothing runs. The task-completion and task-fix runbooks do not run it, and no tier of the verification policy names it.

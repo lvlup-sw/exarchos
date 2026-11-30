@@ -1,6 +1,6 @@
 {
   "name": "@lvlup-sw/exarchos",
-  "version": "2.15.0",
+  "version": "3.0.0-rc.1",
   "description": "Structure for agentic development \u2014 durable SDLC workflows, convergence gates, agent teams, and audit trails for Claude Code",
   "type": "module",
   "main": "dist/index.js",
