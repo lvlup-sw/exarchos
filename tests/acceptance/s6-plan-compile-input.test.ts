@@ -16,7 +16,7 @@ import { foldGuardInput } from '../../src/projections/guard-input/fold.js';
 import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow/capsule/prepared-custody.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 
 const STREAM = 's6-typed-acceptance';
@@ -61,7 +61,7 @@ it('Acceptance_TypedFeature_PrepareAndSettleUsesApprovedPlan', async () => {
     const request = {
       repoRoot: checkout.checkout,
       intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: BASE, designRef: PLAN,
-        approval: { decision: 'approved', designDigest } },
+        approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout.checkout), designDigest } },
     };
     const invalid = text.replace('"version":1', '"version":1,"version":1');
     await writeFile(path.join(checkout.checkout, PLAN), invalid);

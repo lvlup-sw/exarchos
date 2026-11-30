@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
-import { capsuleDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
 import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
@@ -93,7 +93,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   capsule.contracts.taskResults = Object.fromEntries(Object.entries(dependencies).map(([id, parents]) => [id,
     [{ name: 'worktreePath', type: 'string', required: true }, ...(parents.length ? [{ name: 'forkCommit', type: 'string', required: true }] : [])]]));
   capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: Object.keys(dependencies), skipPhases: [],
-    verificationProfile: profile, verificationMode: 'immutable-task-diff-v1',
+    verificationProfile: profile, verificationProfileApproval: contentDigest(profile), verificationMode: 'immutable-task-diff-v1',
     scope: { repository: repository.repository, checkout: repo.checkout, configDigest: await configDigestAt(repo.checkout) },
     taskVerification: Object.fromEntries(Object.keys(dependencies).map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])) };
   await seedActivePhaseAttempt(events, capsule.identity.workflowId);

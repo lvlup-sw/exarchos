@@ -16,7 +16,7 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
 import { decodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../src/events/store.js';
 import { handlePrepare, type PrepareDeps } from '../../src/verbs/prepare/handler.js';
@@ -24,7 +24,7 @@ import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
 import { ContentDigestV1Schema } from '../../src/workflow/admission/types.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 
 const STREAM = 'full-graph';
@@ -68,11 +68,11 @@ async function fixture(text: string, user = false) {
     },
   };
   const call = (overrides: PrepareDeps = {}) => {
-    const identity = deriveMcpCallerIdentity({ sessionId: 'full-graph' });
+    const identity = deriveLocalOperatorIdentity(stateDir);
     const dispatch = mintDispatchContext(undefined, snapshotCallerAuthorization(identity,
       createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'])));
     return runWithDispatchContext(dispatch, () => handlePrepare({ featureId: STREAM, repoRoot: checkout, intent: {
-      mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', designDigest: digest(text) },
+      mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest: digest(text) },
     } }, stateDir, { stateDir, eventStore: events, enableTelemetry: false }, { ...deps, ...overrides }));
   };
   const prepare = async (overrides: PrepareDeps = {}) => {
@@ -128,14 +128,30 @@ describe('complete approved graph compilation', () => {
     expect(receipt.capsule.graph.dependencies).toHaveLength(4);
   });
 
+  it('Context_MissingDecision_RefusesBeforePublishing', async () => {
+    const knowledgeSlice = { invariantIds: [], adrRefs: ['ADR-missing'], symbols: [], files: [] };
+    const s = await fixture(textOf([task('root', { knowledgeSlice })]));
+    const rows = await s.events.query(STREAM);
+    expect(await s.call()).toMatchObject({
+      success: false,
+      error: { code: 'SCOPE_UNRESOLVED', message: expect.stringContaining('ADR-missing') },
+    });
+    expect(await s.events.query(STREAM)).toEqual(rows);
+  });
+
   it('Context_ApprovedBytesOnly_SurvivesAnEditedSource', async () => {
     const authored = task('root', { title: 'Approved title', instructions: 'Preserve the approved behavior.',
       acceptance: ['Keep exact acceptance.'], knowledgeSlice: { invariantIds: ['INV-1'], adrRefs: ['ADR-1'], symbols: ['compile'], files: ['src/a.ts'] } });
     const text = textOf([authored]);
     const s = await fixture(text);
+    await mkdir(path.join(s.checkout, '.exarchos', 'knowledge'), { recursive: true });
+    await writeFile(path.join(s.checkout, '.exarchos', 'knowledge', 'ADR-1.md'), 'Keep this component separate.\n');
     const receipt = await s.prepare({ catalogInvariants: () => {
       writeFileSync(path.join(s.checkout, 'plan.md'), textOf([task('replacement')]));
-      return [];
+      return [
+        { id: 'INV-1', summary: 'Keep the public contract.' },
+        { id: 'irrelevant', summary: 'Only applies to another component.', appliesTo: ['different/**'] },
+      ];
     } });
     const start = text.indexOf(JSON.stringify(authored));
     const end = start + JSON.stringify(authored).length;
@@ -145,8 +161,15 @@ describe('complete approved graph compilation', () => {
       files: ['root.ts'], testFiles: [], acceptance: ['Keep exact acceptance.'],
       riskTier: 'low', boundaryTouching: false, testLayer: 'unit', blockedBy: [], resultContractRef: 'root',
       knowledgeSlice: { invariantIds: ['INV-1'], adrRefs: ['ADR-1'], symbols: ['compile'], files: ['src/a.ts'] },
+      boundKnowledge: expect.objectContaining({
+        mustPreserve: expect.arrayContaining([{ id: 'INV-1', statement: 'Keep the public contract.' }]),
+        rationale: [{ id: 'DR-1', statement: 'DR-1: Requirement\nKeep all work.' }],
+        decisions: [{ reference: '.exarchos/knowledge/ADR-1.md', digest: expect.stringMatching(/^[a-f0-9]{64}$/), text: 'Keep this component separate.\n' }],
+      }),
       source: { reference: 'plan.md', digest: digest(text), span: { start, end, startLine: line, endLine: line } },
     });
+    expect(receipt.capsule.graph.tasks[0]?.taskContext?.boundKnowledge?.mustPreserve)
+      .not.toContainEqual(expect.objectContaining({ id: 'irrelevant' }));
     const ref = receipt.bundleRefs?.[0];
     if (ref === undefined) throw new Error('Missing prepared custody');
     const stored = decodePreparedBundle(await s.events.bundleStore.resolve(ContentDigestV1Schema.parse(ref.digest)));

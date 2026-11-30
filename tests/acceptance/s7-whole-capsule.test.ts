@@ -19,7 +19,7 @@ import { runAsTrustedCaller } from '../../tools/test-helpers/trusted-context.js'
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 
 function emissionAudit(row: WorkflowEvent): boolean { return row.type === 'gate.executed' && row.data?.gateName === 'event-emissions'; }
 
@@ -53,7 +53,7 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, mediu
     return result;
   };
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
-    approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   const prepare = async () => enforceResponseEconomy(await runAsTrustedCaller(stateDir,
     () => handlePrepare(args, stateDir, ctx, { compilerVersion: 'exarchos-prepare-8' })), 'exarchos_orchestrate', 'prepare');
   const preparedResult = await prepare(); expect(preparedResult.success, JSON.stringify(preparedResult)).toBe(true);

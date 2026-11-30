@@ -25,7 +25,7 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { runAsTrustedCaller } from '../../tools/test-helpers/trusted-context.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
@@ -122,7 +122,7 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
   cleanup.push(async () => { events.close(); await rmrfAsync(stateDir); });
   const stream = 'two-call-feature';
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
-    approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   calls.prepare += 1;
   const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events)));
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);

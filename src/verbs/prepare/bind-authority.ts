@@ -11,6 +11,7 @@ export interface CatalogInvariant {
   readonly id: string;
   readonly summary: string;
   readonly audit?: boolean;
+  readonly appliesTo?: readonly string[];
 }
 
 /**

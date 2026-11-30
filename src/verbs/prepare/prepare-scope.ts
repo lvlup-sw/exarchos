@@ -232,7 +232,7 @@ export function resolveCheckoutCatalog(
     };
   }
   return { ok: true, invariants: resolved.entries.map((entry) => ({
-    id: entry.id, summary: entry.summary, ...(entry.enforcement?.mode === 'audit' ? { audit: true } : {}),
+    id: entry.id, summary: entry.summary, appliesTo: entry.appliesTo, ...(entry.enforcement?.mode === 'audit' ? { audit: true } : {}),
   })) };
 }
 

@@ -17,6 +17,7 @@ import type { IrEdgeConditionNode } from '../ir/admission-ir.js';
 import type { ExarchosCapsuleV1 } from './exarchos-capsule.js';
 import { visitDeclaredObjects } from './kernel-derivation.js';
 import { compilerPolicy } from './compiler-policy.js';
+import { contentDigest } from './capsule-digest.js';
 
 /**
  * Every kind of reference-integrity violation that this pass reports. It is a runtime roster, not a
@@ -280,6 +281,11 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
     violations.push({ kind: 'compiler-semantics', ref, at, message });
   };
   const terms = capsule.settlementContract;
+  if (terms.verificationProfileApproval !== undefined && (terms.verificationProfile === undefined
+      || terms.verificationProfileApproval !== contentDigest(terms.verificationProfile))) {
+    fail(terms.verificationProfileApproval, 'settlementContract.verificationProfileApproval',
+      'The approval must name the digest of the exact verification profile.');
+  }
   const taskless = policy.workflowStages && capsule.graph.tasks.length === 0;
   if (!policy.workflowStages && (capsule.graph.tasks.length === 0 || terms.requiredResults.length === 0)) {
     fail(capsule.provenance.compilerVersion, 'graph.tasks', 'Only a compiler 10 capsule with no task stage has no task and requires no result.');
@@ -335,6 +341,15 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
     }
     const span = context.source.span;
     if (span.end <= span.start || span.endLine < span.startLine) fail(task.taskId, at, 'The source span must be nonempty and ordered.');
+    const guidance = context.boundKnowledge;
+    if (guidance !== undefined) {
+      const decisions = guidance.decisions.map(({ reference, digest, text }) => ({ reference, digest, text }));
+      const references = context.knowledgeSlice.adrRefs.map(id => `.exarchos/knowledge/${id}.md`);
+      if (JSON.stringify(decisions.map(({ reference }) => reference)) !== JSON.stringify(references)
+          || decisions.some(({ digest, text }) => digest !== contentDigest(text))) {
+        fail(task.taskId, at, 'The bound decisions must resolve the exact declared references and contents.');
+      }
+    }
     const byteTerms: readonly [readonly string[], number][] = [
       [[context.title], 256], [[context.instructions], 8192], [context.acceptance, 2048],
       [[...context.files, ...context.testFiles, context.source.reference,

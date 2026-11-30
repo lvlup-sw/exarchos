@@ -237,6 +237,7 @@ export interface CompileCapsuleInput {
    * A direct caller that passes none gets a capsule with no profile.
    */
   readonly verificationProfile?: VerificationProfile;
+  readonly verificationProfileApproval?: string;
   /**
    * The capabilities that a runtime must hold to run this batch through the plane.
    * The handler derives them from the registry. An empty list attaches no profile.
@@ -709,6 +710,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
         ? { skipPhases: [...(input.skipPhases ?? [])] }
         : {}),
       ...(input.verificationProfile !== undefined ? { verificationProfile: input.verificationProfile } : {}),
+      ...(input.verificationProfileApproval === undefined ? {} : { verificationProfileApproval: input.verificationProfileApproval }),
       ...(policy.integration && input.integrationRef !== undefined && batch.tasks.length > 0 ? { integration: { ref: input.integrationRef } } : {}),
     },
   };

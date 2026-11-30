@@ -1,7 +1,7 @@
 /** Builds and replays a bootstrap from the ledger. */
 import { z } from 'zod';
 import { isDeepStrictEqual } from 'node:util';
-import { capsuleDigest } from '../../contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../contract/capsule/capsule-digest.js';
 import { ExarchosCapsuleV1Schema, type ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { requestDigest } from '../../contract/request-context.js';
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
@@ -275,6 +275,12 @@ function readAcceptedBootstrap(
       || record.bundleRefs.length !== 1 || !isDeepStrictEqual(record.bundleRefs, receipt.bundleRefs)
       || ref?.artifactId !== preparedBundleArtifactId(streamId, record.capsuleVersion)) {
     integrity('The stored bootstrap receipt does not match its prepared row and approved source.');
+  }
+  const profileApproval = intent.approval.verificationProfileDigest;
+  if (settlementContract.verificationProfileApproval !== profileApproval
+      || (profileApproval !== undefined && (settlementContract.verificationProfile === undefined
+        || profileApproval !== contentDigest(settlementContract.verificationProfile)))) {
+    integrity('The stored bootstrap receipt does not match the approved verification profile.');
   }
   const patch = z.record(z.string(), z.unknown()).parse(rows[1]?.data?.patch);
   const phase = bootstrapTrailPhase(rows.slice(0, index), start, request, capsule);

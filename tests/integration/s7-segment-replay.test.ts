@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../src/contract/request-context.js';
-import { capsuleDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { profiledValidCapsule, } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
@@ -77,7 +77,7 @@ async function setup(unsafe = false, enforcement: 'block' | 'advisory' = 'block'
     id === 'child' ? [{ name: 'forkCommit', type: 'string' as const, required: true }] : [{ name: 'passed', type: 'boolean' as const, required: true }],
   ]));
   if (quiet && declarePath) capsule.contracts.taskResults.root = [{ name: 'passed', type: 'boolean', required: true }, { name: 'worktreePath', type: 'string', required: true }];
-  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['root'], skipPhases: [],
+  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['root'], skipPhases: [], verificationProfileApproval: contentDigest(profiledValidCapsule().settlementContract.verificationProfile),
     verificationMode: 'immutable-task-diff-v1', scope: { repository: repository.repository, checkout: repo.checkout, configDigest: pinnedConfig ? await configDigestAt(repo.checkout) : 'c'.repeat(64) },
     taskVerification: Object.fromEntries(['root'].map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])),
     ...(compilerVersion === 'exarchos-prepare-8-vcs' ? { integration: { ref: 'refs/heads/integration' } } : {}) };

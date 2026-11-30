@@ -36,7 +36,7 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { runAsTrustedCaller } from '../../tools/test-helpers/trusted-context.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 
@@ -126,7 +126,7 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, optio
   const stream = 'integration-capsule';
   const prepareCtx = () => fixtureWiring(stateDir, events);
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
-    approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, prepareCtx(), { compilerVersion, catalogInvariants: () => [] }));
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
@@ -510,7 +510,7 @@ describe('compiler 8-vcs settlement', () => {
     const stream = 'integration-unrecorded';
     await events.append(stream, { type: 'workflow.started', schemaVersion: '1.1', data: { featureId: stream, workflowType: 'feature', initialPhase: 'delegate' } });
     const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
-      approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
+      approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
     const prepare = () => runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events),
       { compilerVersion: 'exarchos-prepare-8-vcs', catalogInvariants: () => [] }));
     const before = await events.query(stream);

@@ -12,6 +12,8 @@ Feature: `add-email-validation` with two plan tasks:
 
 The first request starts the new feature from the approved checkout-relative record and the absolute checkout of its integration branch. Set `approvedFileSha256` to the bare lowercase SHA-256 hex of the entire approved file in raw bytes. The commit records both new tasks and the prepared record.
 
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit `verificationProfileDigest` on the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+
 ```json
 {
   "featureId": "add-email-validation",
@@ -19,7 +21,7 @@ The first request starts the new feature from the approved checkout-relative rec
   "intent": {
     "mode": "bootstrap", "workflowType": "feature", "baseRef": "feat/add-email-validation",
     "designDepth": "standard", "designRef": "docs/specs/2026-02-28-add-email-validation.md",
-    "approval": { "decision": "approved", "designDigest": "<approvedFileSha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approvedFileSha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 ```
@@ -36,7 +38,7 @@ To recover the first receipt, resend the identical saved bootstrap request, with
   "repoRoot": "/project",
   "intent": {
     "mode": "compile", "designDepth": "standard", "designRef": "docs/specs/2026-02-28-add-email-validation.md",
-    "approval": { "decision": "approved", "designDigest": "<approvedCurrentFileSha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approvedCurrentFileSha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 ```

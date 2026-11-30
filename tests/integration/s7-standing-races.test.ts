@@ -22,14 +22,14 @@ import { OrchestrateIntentExecutedData } from '../../src/events/schemas.js';
 import { DECIDE_ONCE_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
 import { recompiledSliceOf } from '../../src/verbs/prepare/recompiled-slice.js';
 import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
-import { capsuleDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
 import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
 import { deviationIdOf, handleSettle } from '../../src/verbs/settle/handler.js';
 import { productionExecuteDeps } from '../../src/verbs/execute/executor.js';
 import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
-import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
 import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
@@ -100,7 +100,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   capsule.contracts.taskResults = Object.fromEntries(Object.entries(dependencies).map(([id, parents]) => [id,
     [{ name: 'worktreePath', type: 'string', required: true }, ...(parents.length ? [{ name: 'forkCommit', type: 'string', required: true }] : [])]]));
   capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: Object.keys(dependencies), skipPhases: [],
-    verificationProfile: profile, verificationMode: 'immutable-task-diff-v1',
+    verificationProfile: profile, verificationProfileApproval: contentDigest(profile), verificationMode: 'immutable-task-diff-v1',
     scope: { repository: repository.repository, checkout: repo.checkout, configDigest: await configDigestAt(repo.checkout) },
     taskVerification: Object.fromEntries(Object.keys(dependencies).map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])) };
   await seedActivePhaseAttempt(events, capsule.identity.workflowId);
@@ -202,7 +202,7 @@ async function compiledFixture(dependencies: Readonly<Record<string, readonly st
     integration: { command: `${command} integration` } }, contract: { codegen: `${command} codegen`, diff: `${command} diff @baseCommit@ @headCommit@` }, typecheck: `${command} types` }));
   await writeFile(join(f.repo.checkout, 'plan.md'), f.text);
   const prepare = () => runAsTrustedCaller(f.stateDir, () => handlePrepare({ featureId: f.capsule.identity.workflowId, repoRoot: f.repo.checkout,
-    intent: { mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', designDigest: createHash('sha256').update(f.text).digest('hex') } } },
+    intent: { mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(f.repo.checkout), designDigest: createHash('sha256').update(f.text).digest('hex') } } },
     f.stateDir, f.ctx, { compilerVersion: 'exarchos-prepare-8', catalogInvariants: () => [] }));
   const result = await prepare(); expect(result.success, JSON.stringify(result)).toBe(true);
   const receipt = PreparedCapsuleReceiptData.parse(result.data); Object.assign(f.capsule, ExarchosCapsuleV1Schema.parse(receipt.capsule));

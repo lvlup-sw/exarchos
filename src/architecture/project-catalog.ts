@@ -64,7 +64,7 @@ export function projectCatalog(
  * True when one or more `appliesTo` patterns match one or more touched files. The matcher has no
  * dependency, because `minimatch` is not a declared dependency of this package.
  */
-function appliesToIntersects(appliesTo: string[], touchedFiles: string[]): boolean {
+export function appliesToIntersects(appliesTo: readonly string[], touchedFiles: readonly string[]): boolean {
   return appliesTo.some((pattern) => {
     const matches = patternMatcher(pattern);
     return touchedFiles.some(matches);

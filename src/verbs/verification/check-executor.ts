@@ -584,7 +584,7 @@ type AttemptTerms = Pick<ApprovedCheckRequest, 'plan' | 'workspace' | 'coordinat
 
 /**
  * The live run of one claimed attempt. It builds the workspace, runs the body and checks the live checkout after the run.
- * A direct call starts from a clean tree. A segment call checks the tree after the run when the tree was clean before it, so a leg that writes the checkout is seen.
+ * Each call starts from a clean tree and checks it again after the run.
  */
 async function runAttempt<T>(
   request: AttemptTerms, read: Extract<CheckoutRead, { kind: 'observed' }>, body: (session: CheckSession) => Promise<T>,
@@ -593,7 +593,6 @@ async function runAttempt<T>(
   const timeoutMs = legTimeout(request.legTimeoutMs);
   let value: T;
   let root = read.checkout;
-  const cleanBefore = request.coordinate === undefined || await cleanAt(read);
   if (request.workspace === 'disposable-copy') {
     const source = { checkout: read.checkout, gitDir: read.gitDir, repository: read.repository, head: read.head, reads: read.reads.observer.reads };
     value = await withDisposableCopy(source, (copy) => {
@@ -603,7 +602,7 @@ async function runAttempt<T>(
   } else {
     value = await body(liveSession(request.plan, read.checkout, read.checkout, timeoutMs, {}, legs));
   }
-  const unchanged = !cleanBefore || await cleanAt(read);
+  const unchanged = await cleanAt(read);
   return { value, observation: { version: 1, root, legs, tree: unchanged ? 'unchanged' : 'changed' } };
 }
 
@@ -625,7 +624,7 @@ export const runApprovedCheck: CheckExecutor = async <T>(request: ApprovedCheckR
   const read = await observeWorkingDirectory(request);
   if (read.kind === 'refused' && storedEvidenceReplay()) throw storedEvidenceWithoutObservation(`This operation has stored evidence, and no check observation of it can be read: ${read.reason}`);
   if (read.kind === 'refused') return read;
-  if (request.coordinate === undefined && !await cleanAt(read)) {
+  if (!await cleanAt(read)) {
     return { kind: 'refused', reason: 'The working directory has uncommitted changes. Commit them first, then run the check again.' };
   }
   const requestKey = verificationValueDigest({

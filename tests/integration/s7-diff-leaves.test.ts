@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ACTION_HANDLERS, adaptLadderGate } from '../../src/verbs/composite.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
-import { capsuleDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
 import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
@@ -148,7 +148,7 @@ describe('immutable diff leaves', () => {
     capsule.contracts.taskResults = { target: [{ name: 'worktreePath', type: 'string', required: true }] };
     const selected = await f.coordinate();
     capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['target'], skipPhases: [],
-      verificationProfile: f.ctx.verificationProfile?.profile,
+      verificationProfile: f.ctx.verificationProfile?.profile, verificationProfileApproval: contentDigest(f.ctx.verificationProfile?.profile),
       verificationMode: 'immutable-task-diff-v1', scope: { repository: selected.repository, checkout: f.repo.checkout, configDigest: await configDigestAt(f.repo.checkout) },
       taskVerification: { target: { riskTier: 'medium', boundaryTouching: true, baseRef: 'main', baseCommit: f.repo.baseCommit } } };
     const digest = await f.events.bundleStore.put(encodePreparedBundle(bundle)); const initial = prepared(bundle);
