@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { Database } from 'bun:sqlite';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
@@ -54,20 +55,53 @@ describe('SqliteBackend schema-identity freshness (P05-04)', () => {
     reopened.close();
   });
 
-  /**
-   * An older ledger version must pass. This proves that the guard compares with
-   * `>` and not with `!==`.
-   */
-  it('OlderSchemaStore_Opens_ForwardMigratePolicy', async () => {
+  /** Keep a real old connection and its previously prepared statements open across cutover. */
+  it('Upgrade_PreservesOldBytesAndFencesAnAlreadyOpenOldWriter', async () => {
     const dbPath = await tempDbPath('schema-older-');
     const first = new SqliteBackend(dbPath);
     first.initialize();
-    stampSchemaVersion(first, SCHEMA_VERSION - 1);
     first.close();
 
-    const reopened = new SqliteBackend(dbPath);
-    expect(() => reopened.initialize()).not.toThrow();
-    reopened.close();
+    const old = new Database(dbPath);
+    const timestamp = '2026-11-01T00:00:00.000Z';
+    const original = { streamId: 'archived', sequence: 1, type: 'team.spawned', timestamp, schemaVersion: '1.0' };
+    const payload = JSON.stringify(original, null, 1);
+    try {
+      old.exec(`
+        DROP TRIGGER require_event_writer_epoch;
+        DROP TRIGGER preserve_event_history;
+        ALTER TABLE events DROP COLUMN writer_epoch;
+        DELETE FROM schema_version WHERE version = 7;
+      `);
+      const legacyInsert = old.prepare('INSERT OR IGNORE INTO events (streamId, sequence, type, timestamp, payload) VALUES (?, ?, ?, ?, ?)');
+      const legacyPrune = old.prepare('DELETE FROM events WHERE streamId = ? AND timestamp < ?');
+      legacyInsert.run('archived', 1, original.type, timestamp, payload);
+      old.exec(`
+        CREATE TRIGGER fail_cutover BEFORE INSERT ON schema_version WHEN NEW.version = 7
+        BEGIN SELECT RAISE(ABORT, 'interrupted cutover'); END;
+      `);
+      const interrupted = new SqliteBackend(dbPath);
+      expect(() => interrupted.initialize()).toThrow('interrupted cutover');
+      expect(old.prepare('PRAGMA table_info(events)').all()).not.toContainEqual(expect.objectContaining({ name: 'writer_epoch' }));
+      expect(old.prepare('SELECT MAX(version) AS version FROM schema_version').get()).toEqual({ version: 6 });
+      old.exec('DROP TRIGGER fail_cutover');
+
+      const current = interrupted;
+      current.initialize();
+      try {
+        expect(old.prepare('SELECT payload FROM events WHERE streamId = ?').get('archived')).toEqual({ payload });
+        expect(current.queryEvents('archived')).toEqual([original]);
+        expect(() => legacyInsert.run('archived', 2, 'team.spawned', timestamp, payload)).toThrow('requires an Exarchos v3 writer');
+        expect(() => legacyPrune.run('archived', '2026-12-01T00:00:00.000Z')).toThrow('preserves event history');
+        expect(current.queryEvents('archived')).toEqual([original]);
+        current.appendEvent('archived', { ...original, sequence: 2, type: 'workflow.transition' });
+        expect(current.queryEvents('archived')).toHaveLength(2);
+      } finally {
+        current.close();
+      }
+    } finally {
+      old.close();
+    }
   });
 
   /**

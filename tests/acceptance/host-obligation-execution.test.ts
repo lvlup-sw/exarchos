@@ -186,14 +186,8 @@ describe('host-owned actions — execute vs return the obligation', () => {
     }
   });
 
-  /**
-   * The twin of the cases above in the shipped composition, which has an event store and telemetry
-   * on. The context of the cases above has no event store. With telemetry on, each call there that
-   * reaches its handler fails with `INTERNAL_ERROR`. Here an agent-spawn action runs its handler
-   * once, and the wrapper records the call. A blocking action returns its obligation before the
-   * wrapper, so it runs nothing and records nothing.
-   */
-  it('HostObligations_UnderTheShippedTelemetryDefault_RunOrReturnTheObligationAsBefore', async () => {
+  /** Dispatch runs authorized handlers without creating per-tool telemetry rows. */
+  it('HostObligations_DispatchDoesNotWritePerToolTelemetry', async () => {
     const eventStore = new EventStore(tmpDir);
     await eventStore.initialize();
     const shipped: DispatchContext = { ...ctx(), eventStore, enableTelemetry: true };
@@ -219,7 +213,7 @@ describe('host-owned actions — execute vs return the obligation', () => {
         } else {
           expect(result.data).toEqual({ ran: true });
           expect(handlerCalls.get(row.action) ?? 0, `${row.action} (${row.obligation}) must reach its handler`).toBe(1);
-          expect(recorded).toEqual(['tool.invoked', 'tool.completed']);
+          expect(recorded).toEqual([]);
         }
       }
     } finally {

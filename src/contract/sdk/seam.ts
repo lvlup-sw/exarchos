@@ -16,15 +16,14 @@ import {
   InMemoryTransport as SdkV2InMemoryTransport,
   LATEST_PROTOCOL_VERSION as SDK_V2_LATEST_PROTOCOL_VERSION,
 } from '@modelcontextprotocol/server';
-import { ToolSchema } from '@modelcontextprotocol/core';
 import type {
   Transport as SdkV2Transport,
   Task as SdkV2Task,
   Request as SdkV2Request,
-  RequestId as SdkV2RequestId,
   Result as SdkV2Result,
 } from '@modelcontextprotocol/server';
-import { StdioServerTransport as SdkV2StdioServerTransport } from '@modelcontextprotocol/server/stdio';
+import type { RequestIdSchema } from '@modelcontextprotocol/core';
+import type { z } from 'zod';
 
 import { Client as SdkV2Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport as SdkV2StdioClientTransport } from '@modelcontextprotocol/client/stdio';
@@ -39,8 +38,6 @@ export type V2Server = V2<SdkV2Server>;
 export type V2Client = V2<SdkV2Client>;
 /** Any v2 transport. */
 export type V2Transport = V2<SdkV2Transport>;
-/** A v2 stdio *server* transport. */
-export type V2StdioServerTransport = V2<SdkV2StdioServerTransport>;
 /** A v2 stdio *client* transport. */
 export type V2StdioClientTransport = V2<SdkV2StdioClientTransport>;
 /** A v2 in-memory transport (one half of a linked pair). */
@@ -49,12 +46,8 @@ export type V2InMemoryTransport = V2<SdkV2InMemoryTransport>;
 /** A v2 task payload. */
 export type V2Task = V2<SdkV2Task>;
 export type V2Request = V2<SdkV2Request>;
-export type V2RequestId = SdkV2RequestId;
+export type V2RequestId = z.infer<typeof RequestIdSchema>;
 export type V2Result = V2<SdkV2Result>;
-
-export function parseV2ToolDefinition(tool: unknown) {
-  return ToolSchema.parse(tool);
-}
 
 export function createV2Server(
   ...args: ConstructorParameters<typeof SdkV2Server>
@@ -66,12 +59,6 @@ export function createV2Client(
   ...args: ConstructorParameters<typeof SdkV2Client>
 ): V2Client {
   return new SdkV2Client(...args);
-}
-
-export function createV2StdioServerTransport(
-  ...args: ConstructorParameters<typeof SdkV2StdioServerTransport>
-): V2StdioServerTransport {
-  return new SdkV2StdioServerTransport(...args);
 }
 
 export function createV2StdioClientTransport(

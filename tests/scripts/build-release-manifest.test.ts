@@ -241,6 +241,7 @@ describe('DR-20 release manifest producer', () => {
   let expectedTreeDigest: string;
   let expectedContractDigest: string;
   let expectedAssetDigest: string;
+  let expectedHelperDigest: string;
 
   /**
    * Compiles the host target, copies the binary into an assets directory, and signs a manifest over it.
@@ -274,6 +275,9 @@ describe('DR-20 release manifest producer', () => {
     embedded = extractEmbeddedBuildIdentity(artifactBytes);
 
     copyFileSync(builtBinary, join(assetsDir, assetName));
+    const helper = assetName.replace(/^exarchos-/, 'testgen-');
+    copyFileSync(join(`${binDir}-testgen`, helper), join(assetsDir, helper));
+    expectedHelperDigest = independentRawDigest(join(assetsDir, helper));
 
     const { privateKey, publicKey } = generateKeyPairSync('ed25519');
     const privatePem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
@@ -324,6 +328,9 @@ describe('DR-20 release manifest producer', () => {
     expect(asset?.digest).toBe(expectedAssetDigest);
     expect(asset?.size).toBe(statSync(builtBinary).size);
     expect(asset?.size).toBeGreaterThan(1_000_000);
+    const helper = signed.manifest.assets.find((entry) => entry.name === assetName.replace(/^exarchos-/, 'testgen-'));
+    expect(helper?.digest).toBe(expectedHelperDigest);
+    expect(helper?.size).toBeGreaterThan(1_000_000);
 
     expect(signed.manifest.source.commit).toBe(expectedCommit);
     expect(signed.manifest.source.treeDigest).toBe(expectedTreeDigest);
@@ -624,22 +631,24 @@ describe('DR-20 release manifest producer', () => {
     const wf = yaml.load(raw) as {
       jobs?: Record<
         string,
-        { steps?: Array<{ run?: string; env?: Record<string, unknown>; uses?: string; with?: Record<string, unknown> }> }
+        { needs?: string | string[]; steps?: Array<{ run?: string; env?: Record<string, unknown>; uses?: string; with?: Record<string, unknown> }> }
       >;
     };
     const publish = wf.jobs?.['publish-release'];
     expect(publish, 'release.yml has no publish-release job').toBeDefined();
+    expect(publish?.needs).toBe('signed-native-proof');
+    expect(wf.jobs?.['release']?.needs).toBe('signed-native-proof');
+    expect(wf.jobs?.['signed-native-proof']?.needs).toBe('stage-signed-release');
 
-    const steps = publish?.steps ?? [];
-
-    const buildStep = steps.find((s) => (s.run ?? '').includes('tools/release/build-release-manifest.ts'));
-    expect(buildStep, 'publish-release does not invoke tools/release/build-release-manifest.ts').toBeDefined();
+    const stage = wf.jobs?.['stage-signed-release']?.steps ?? [];
+    const buildStep = stage.find((s) => (s.run ?? '').includes('tools/release/build-release-manifest.ts'));
+    expect(buildStep, 'stage-signed-release does not build the production-signed manifest').toBeDefined();
 
     const stepText = `${buildStep?.run ?? ''}\n${JSON.stringify(buildStep?.env ?? {})}`;
     expect(stepText).toContain('--private-key-env');
     expect(stepText).toMatch(/secrets\.[A-Z0-9_]*SIGNING_KEY/);
 
-    const ghStep = steps.find((s) => (s.uses ?? '').startsWith('softprops/action-gh-release@'));
+    const ghStep = publish?.steps?.find((s) => (s.uses ?? '').startsWith('softprops/action-gh-release@'));
     expect(ghStep, 'publish-release has no gh-release step').toBeDefined();
     const files = ghStep?.with?.['files'];
     const fileList =

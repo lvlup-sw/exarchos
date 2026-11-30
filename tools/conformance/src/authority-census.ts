@@ -266,7 +266,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
           /** `EVENT_EMISSION_REGISTRY` derives from the tier, so the oracle reads the tier facts where they are declared. */
           'src/events/event-annotations.ts',
           'src/registry/actions',
-          'src/workflow/definitions/phase-events.ts',
+          'tools/audit/core/phase-events.ts',
           'content',
         ]),
       }),
@@ -284,7 +284,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
           /** `EVENT_EMISSION_REGISTRY` derives from the tier, so the oracle reads the tier facts where they are declared. */
           'src/events/event-annotations.ts',
           'src/registry/actions',
-          'src/workflow/definitions/phase-events.ts',
+          'tools/audit/core/phase-events.ts',
           'content',
         ]),
       }),
@@ -307,8 +307,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
         module: 'tools/audit/core/authority-live-proof.ts',
         entrypoint: 'measurePhaseEvents',
         subjects: Object.freeze([
-          'src/workflow/definitions/phase-events.ts',
-          'src/verbs/gates/check-event-emissions.ts',
+          'tools/audit/core/phase-events.ts',
           'src/workflow/definitions/built-in.ts',
         ]),
       }),
@@ -322,8 +321,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
         module: 'tools/audit/core/authority-live-proof.ts',
         entrypoint: 'measurePhaseEvents',
         subjects: Object.freeze([
-          'src/workflow/definitions/phase-events.ts',
-          'src/verbs/gates/check-event-emissions.ts',
+          'tools/audit/core/phase-events.ts',
           'src/workflow/definitions/built-in.ts',
           'content/delivery/skills/delegate',
           'content/delivery/skills/git-worktrees',

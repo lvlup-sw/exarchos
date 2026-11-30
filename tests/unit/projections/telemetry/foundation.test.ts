@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { EventStore } from '../../../../src/events/store.js';
-import { TELEMETRY_STREAM } from '../../../../src/projections/telemetry/constants.js';
+import { TELEMETRY_STREAM } from '../../../../src/dispatch/core/infra-streams.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as os from 'node:os';

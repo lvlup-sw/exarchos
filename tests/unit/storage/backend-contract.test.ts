@@ -350,18 +350,6 @@ describe.each([
     expect(streams.sort()).toEqual(['stream-a', 'stream-b', 'stream-c']);
   });
 
-  it('deleteStream_ExistingStream_RemovesAllData', () => {
-    const b = setup();
-
-    b.appendEvent('stream-a', makeEvent({ sequence: 1 }));
-    b.appendEvent('stream-a', makeEvent({ sequence: 2 }));
-
-    b.deleteStream('stream-a');
-
-    const events = b.queryEvents('stream-a');
-    expect(events).toHaveLength(0);
-  });
-
   it('deleteState_ExistingState_RemovesEntry', () => {
     const b = setup();
 
@@ -371,22 +359,6 @@ describe.each([
     b.deleteState('feat-1');
 
     expect(b.getState('feat-1')).toBeNull();
-  });
-
-  it('pruneEvents_BeforeTimestamp_DeletesOlderEvents', () => {
-    const b = setup();
-
-    b.appendEvent('stream-a', makeEvent({ sequence: 1, timestamp: '2025-01-01T00:00:00.000Z' }));
-    b.appendEvent('stream-a', makeEvent({ sequence: 2, timestamp: '2025-01-10T00:00:00.000Z' }));
-    b.appendEvent('stream-a', makeEvent({ sequence: 3, timestamp: '2025-01-20T00:00:00.000Z' }));
-
-    const pruned = b.pruneEvents('stream-a', '2025-01-15T00:00:00.000Z');
-
-    expect(pruned).toBe(2);
-
-    const remaining = b.queryEvents('stream-a');
-    expect(remaining).toHaveLength(1);
-    expect(remaining[0].sequence).toBe(3);
   });
 
   it('setViewCache_NewEntry_StoresCorrectly', () => {

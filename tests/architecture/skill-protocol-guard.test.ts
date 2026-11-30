@@ -1,27 +1,27 @@
 /**
  * The skill text speaks only the two workflow verbs and the CLI reads beside them.
- * The guard reads every Markdown file of content/ and rendered/.
+ * The guard reads the authored skills, rendered instructions, and portable plugin stubs.
  * It refuses an Exarchos MCP tool call, a next_actions read, a playbook and a runbook lookup.
  * It also refuses an execute_intent call and a transition call recipe.
  *
  * It checks recipes, not the word transition: a sentence that says "there is no phase verb" passes.
- * Each exarchos command in a code span or a fenced block names one of the eight CLI verbs.
+ * Each exarchos command in a code span or a fenced block names a shipped CLI command.
  * The controls prove that each pattern refuses a sample recipe and that the scan reads the shipped skills.
  * The delegate cases bind the phase-move text of the settle receipt and the land order to the skill.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** The two trees of skill text: the authored source and its render. */
-const ROOTS: readonly string[] = ['content', 'rendered'];
+const ROOTS: readonly string[] = ['content', 'rendered', 'skills'];
 
-/** The eight CLI verbs that a skill can name after the exarchos command. */
-const CLI_VERBS: ReadonlySet<string> = new Set(['prepare', 'settle', 'capsule', 'describe', 'export', 'doctor', 'onboard', 'feedback']);
+/** The workflow, support, and installation commands that a skill can name. */
+const CLI_VERBS: ReadonlySet<string> = new Set(['prepare', 'settle', 'capsule', 'describe', 'export', 'doctor', 'onboard', 'feedback', 'skills', 'testgen']);
 
 /** Each refused recipe, with a sample text that the pattern refuses. */
 const REFUSED: readonly { readonly id: string; readonly pattern: RegExp; readonly sample: string }[] = [
@@ -58,7 +58,7 @@ function markdownFiles(root: string): string[] {
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
       if (statSync(full).isDirectory()) walk(full);
-      else if (entry.endsWith('.md')) out.push(relative(REPO_ROOT, full));
+      else if (entry.endsWith('.md')) out.push(relative(REPO_ROOT, full).split(sep).join('/'));
     }
   };
   walk(join(REPO_ROOT, root));
@@ -103,8 +103,8 @@ describe('the skill protocol guard', () => {
     expect(offenders).toEqual([]);
   });
 
-  /** Each exarchos command in code names one of the eight CLI verbs. */
-  it('SkillProtocolGuard_ExarchosCommands_NameOnlyTheEightVerbs', () => {
+  /** Each exarchos command in code names a shipped CLI command. */
+  it('SkillProtocolGuard_ExarchosCommands_NameOnlyShippedCommands', () => {
     const offenders = FILES.flatMap((file) => foreignCommandsOf(readFileSync(join(REPO_ROOT, file), 'utf8')).map((command) => `${file}: ${command}`));
     expect(offenders).toEqual([]);
   });
@@ -128,7 +128,7 @@ describe('the skill protocol guard', () => {
     expect(foreignCommandsOf(`Run \`exarchos settle --input settle-request.json\`, then \`{{EXARCHOS_CLI}} describe -f <id>\`.`)).toEqual([]);
   });
 
-  /** A command outside the eight verbs is refused in a code span and in a fenced block. */
+  /** A command outside the shipped commands is refused in a code span and in a fenced block. */
   it('SkillProtocolGuard_ForeignCommand_IsRefused', () => {
     expect(foreignCommandsOf('Run `exarchos wf transition --target review`.')).toEqual(['exarchos wf']);
     expect(foreignCommandsOf('```bash\n{{EXARCHOS_CLI}} schema\n```\n')).toEqual(['{{EXARCHOS_CLI}} schema']);
@@ -145,6 +145,7 @@ describe('the skill protocol guard', () => {
       'rendered/skills/standard/oneshot/SKILL.md',
       'rendered/skills/claude/delegate/SKILL.md',
       'rendered/commands/rehydrate.md',
+      'skills/rehydrate/SKILL.md',
     ]) {
       expect(FILES, file).toContain(file);
     }

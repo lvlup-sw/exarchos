@@ -24,9 +24,7 @@ export interface ReportCouplingSeedEntry {
   /** ISO date (YYYY-MM-DD) after which the entry is expired and the audit FAILS. */
   readonly expires: string;
   /**
-   * The issue that blocks the paydown of this entry, when one exists. Only `team.spawned` and
-   * `team.disbanded` carry it, because they cannot be re-coupled until #1473 lands. A test pins
-   * this exemption at the two team types, so a third `blockedBy` entry is a visible change.
+   * The issue that blocks the paydown of this entry, when one exists.
    */
   readonly blockedBy?: string;
 }
@@ -39,46 +37,9 @@ export interface ReportCouplingRetiredEntry {
   readonly retiredAt: string;
 }
 
-/**
- * The report-coupled population as measured at guard introduction. The explicit type gives each
- * value its contextual type with no `as const`, so it costs nothing from the type-assertion budget.
- * A type that the event-authority charter flipped to telemetry (`src/events/partition/demotions.ts`)
- * must not move to an `auto` tier. The partition then files it as governance again with no
- * witness. The flip is its paydown.
- */
-export const REPORT_COUPLING_SEED: Readonly<Record<string, ReportCouplingSeedEntry>> = Object.freeze(
-  {
-    'comment.posted': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'comment.resolved': { owner: 'workflow:feature', expires: '2027-02-28' },
-    /**
-     * The blocker recovery row. The normal harness landing appends no `merge.executed` row.
-     * The coordinator appends one only to record a blocker that landed by a squash or a rebase, and prepare reads it.
-     */
-    'merge.executed': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'merge.requested': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'remediation.attempted': { owner: 'gate:review-verdict', expires: '2027-02-28' },
-    'remediation.succeeded': { owner: 'gate:review-verdict', expires: '2027-02-28' },
-    'review.completed': { owner: 'gate:review-verdict', expires: '2027-02-28' },
-    'review.escalated': { owner: 'gate:review-verdict', expires: '2027-02-28' },
-    'review.finding': { owner: 'gate:review-verdict', expires: '2027-02-28' },
-    'session.tagged': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'shepherd.iteration': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'stack.submitted': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'task.progressed': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.disbanded': { owner: 'workflow:feature', expires: '2027-02-28', blockedBy: '#1473' },
-    'team.spawned': { owner: 'workflow:feature', expires: '2027-02-28', blockedBy: '#1473' },
-    'team.task.assigned': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.task.completed': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.task.failed': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.task.planned': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.teammate.dispatched': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'test.result': { owner: 'gate:test-adequacy', expires: '2027-02-28' },
-    'typecheck.result': { owner: 'gate:static-analysis', expires: '2027-02-28' },
-    'workflow.handoff_summarized': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'worktree.baseline': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'worktree.created': { owner: 'workflow:feature', expires: '2027-02-28' },
-  },
-);
+/** The v3 CLI has no model-owned event append path. */
+export const REPORT_COUPLING_SEED: Readonly<Record<string, ReportCouplingSeedEntry>> =
+  Object.freeze({});
 
 /**
  * Seed entries that left the seed: re-coupled, or removed with their event type. It gains one entry
@@ -93,6 +54,31 @@ export const REPORT_COUPLING_RETIRED: Readonly<Record<string, ReportCouplingReti
      * `prepare_delegation` appends it before the readiness fold. Its tier is `capability`.
      */
     'task.assigned': { owner: 'workflow:feature', retiredAt: '2026-09-14' },
+    'comment.posted': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'comment.resolved': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'merge.executed': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'merge.requested': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'remediation.attempted': { owner: 'gate:review-verdict', retiredAt: '2026-11-29' },
+    'remediation.succeeded': { owner: 'gate:review-verdict', retiredAt: '2026-11-29' },
+    'review.completed': { owner: 'gate:review-verdict', retiredAt: '2026-11-29' },
+    'review.escalated': { owner: 'gate:review-verdict', retiredAt: '2026-11-29' },
+    'review.finding': { owner: 'gate:review-verdict', retiredAt: '2026-11-29' },
+    'session.tagged': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'stack.submitted': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'task.progressed': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'test.result': { owner: 'gate:test-adequacy', retiredAt: '2026-11-29' },
+    'typecheck.result': { owner: 'gate:static-analysis', retiredAt: '2026-11-29' },
+    'workflow.handoff_summarized': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'worktree.baseline': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'worktree.created': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'shepherd.iteration': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.disbanded': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.spawned': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.task.assigned': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.task.completed': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.task.failed': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.task.planned': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.teammate.dispatched': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
   });
 
 /** Every seeded event type, sorted — the ratchet's population. */

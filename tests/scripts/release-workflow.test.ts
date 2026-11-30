@@ -26,6 +26,7 @@ const RELEASE_WORKFLOW_PATH = join(
   'workflows',
   'release.yml',
 );
+const NATIVE_PROOF_PATH = join(REPO_ROOT, '.github', 'workflows', 'signed-native-proof.yml');
 
 interface StepShape {
   uses?: string;
@@ -145,7 +146,7 @@ describe('Release workflow (task 2.7)', () => {
       ...TARGETS.flatMap((t) => {
         const ext = t.os === 'windows' ? '.exe' : '';
         const binary = `dist/release/exarchos-${t.os}-${t.arch}${ext}`;
-        return [binary, `${binary}.sha512`];
+        return [binary, `${binary}.sha512`, binary.replace('/exarchos-', '/testgen-')];
       }),
       'dist/release/exarchos-release-manifest.json',
     ];
@@ -177,15 +178,12 @@ describe('Release workflow (task 2.7)', () => {
     expect(tagPatterns).toContain('v*.*.*');
   });
 
-  /**
-   * The npm package ships the compiled binaries of `dist/bin`. The `release` job checks out the pushed tag
-   * with no other ref, and it runs the root build, which compiles the binaries, before it publishes.
-   * Thus the binaries in the npm package are release builds, and they pin the skills of their tag.
-   */
-  it('ReleaseWorkflow_NpmPublish_ShipsTheBinariesThatItBuildsAtTheTag', () => {
+  /** npm packages the binaries from the signed candidate that passed native proof. */
+  it('ReleaseWorkflow_NpmPublish_ShipsTheProvenBinaries', () => {
     const steps = loadReleaseWorkflow().jobs?.['release']?.steps ?? [];
     const checkouts = steps.filter((s) => (s.uses ?? '').startsWith('actions/checkout@'));
-    const buildIndex = steps.findIndex((s) => s.run?.trim() === 'npm run build');
+    const downloadIndex = steps.findIndex((step) => step.with?.['name'] === 'signed-release-candidate');
+    const copyIndex = steps.findIndex((step) => step.name === 'Carry the exact proven binaries in the npm package');
     const publishIndex = steps.findIndex((s) => (s.run ?? '').includes('npm publish'));
     const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf-8')) as {
       files?: string[];
@@ -194,11 +192,30 @@ describe('Release workflow (task 2.7)', () => {
 
     expect(checkouts).toHaveLength(1);
     expect(checkouts[0]?.with?.['ref']).toBeUndefined();
-    expect(buildIndex).toBeGreaterThanOrEqual(0);
-    expect(publishIndex).toBeGreaterThan(buildIndex);
+    expect(downloadIndex).toBeGreaterThanOrEqual(0);
+    expect(copyIndex).toBeGreaterThan(downloadIndex);
+    expect(publishIndex).toBeGreaterThan(copyIndex);
+    expect(steps[copyIndex]?.run).toContain("-name 'exarchos-*'");
+    expect(steps[copyIndex]?.run).not.toContain('testgen-');
     expect(pkg.scripts?.['build']).toContain('npm run build:binary');
     expect(pkg.scripts?.['build:binary']).toContain('tools/release/build-binary.ts');
     expect(pkg.files).toContain('dist/bin');
+  });
+
+  it('ReleaseWorkflow_NativeProof_CoversEveryReleaseTarget', () => {
+    const proof = yaml.load(readFileSync(NATIVE_PROOF_PATH, 'utf8')) as WorkflowShape;
+    const include = proof.jobs?.['native-proof']?.strategy?.matrix?.['include'];
+    expect(include).toEqual(expect.arrayContaining(TARGETS.map(({ os, arch }) =>
+      expect.objectContaining({ target: `${os}-${arch}` }))));
+    expect(include).toHaveLength(TARGETS.length);
+  });
+
+  it('ReleaseWorkflow_PublishesPrereleasesOutsideTheStableChannel', () => {
+    const step = loadReleaseWorkflow().jobs?.['publish-release']?.steps?.find(
+      ({ uses }) => uses?.startsWith('softprops/action-gh-release@'),
+    );
+    expect(step?.with?.['prerelease']).toContain("contains(github.ref_name, '-')");
+    expect(step?.with?.['make_latest']).toContain("&& 'false'");
   });
 
   /**

@@ -1,7 +1,8 @@
-import { Database } from 'bun:sqlite';
+import { Database, constants } from 'bun:sqlite';
 import { lstatSync, mkdirSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import type { ToolResult } from '../format.js';
+import { isSqliteBusy } from './sqlite/driver-predicates.js';
 import { resolveLegacyStateDir, STORE_DB_FILENAME, STORE_LOCATION_ENV_KEYS } from '../utils/paths.js';
 
 function statIfPresent(file: string) {
@@ -32,16 +33,28 @@ export function legacyStorePreflight(stateDir: string): ToolResult | undefined {
   );
 }
 
-/** SQLite recovers an abandoned WAL and removes its sidecars when the last connection closes. */
+/**
+ * The last connection can close with WAL sidecars still present, especially on macOS.
+ * Disable persistent WAL for the recovery connection so SQLite can remove the sidecars
+ * after a complete checkpoint. SQLite keeps the sidecars if another connection holds them.
+ */
 function legacyDatabaseClosed(database: string): boolean {
   if (!statIfPresent(`${database}-shm`) && !statIfPresent(`${database}-wal`)) return true;
   const connection = new Database(database, { readwrite: true, create: false });
   try {
-    connection.query('PRAGMA wal_checkpoint(TRUNCATE)').get();
+    const status = connection.fileControl?.(constants.SQLITE_FCNTL_PERSIST_WAL, 0);
+    if (status !== undefined && status !== 0) {
+      throw new Error(`SQLite could not disable persistent WAL (status ${status}).`);
+    }
+    const checkpoint = connection.query<{ busy: number }>('PRAGMA main.wal_checkpoint(TRUNCATE)').get();
+    if (checkpoint?.busy !== 0) return false;
+  } catch (error) {
+    if (isSqliteBusy(error)) return false;
+    throw error;
   } finally {
     connection.close();
   }
-  return statIfPresent(`${database}-shm`) === undefined;
+  return statIfPresent(`${database}-shm`) === undefined && statIfPresent(`${database}-wal`) === undefined;
 }
 
 /** Moves the database and all of its referenced files together in a single directory rename. */

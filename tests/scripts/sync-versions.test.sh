@@ -8,13 +8,13 @@ trap 'rm -rf "$fixture"' EXIT
 printf '%s\n' '{"version":"9.8.7"}' > "$fixture/package.json"
 printf '%s\n' '{"version":"0.0.0","metadata":{"compat":{"minBinaryVersion":"0.0.0"}}}' > "$fixture/plugin.json"
 printf '%s\n' '{"version":"0.0.0"}' > "$fixture/manifest.json"
-printf '%s\n' '{"version":"0.0.0"}' > "$fixture/additional-package.json"
+printf '%s\n' '{"version":"0.0.0"}' > "$fixture/portable-plugin.json"
 
 args=(
   --package-json "$fixture/package.json"
   --plugin-json "$fixture/plugin.json"
   --manifest-json "$fixture/manifest.json"
-  --mcp-package "$fixture/additional-package.json"
+  --portable-plugin-json "$fixture/portable-plugin.json"
 )
 
 if "$repo_root/tools/release/sync-versions.sh" "${args[@]}" --check; then
@@ -24,6 +24,6 @@ fi
 "$repo_root/tools/release/sync-versions.sh" "${args[@]}"
 "$repo_root/tools/release/sync-versions.sh" "${args[@]}" --check
 jq -e '.version == "9.8.7" and .metadata.compat.minBinaryVersion == "9.8.7"' "$fixture/plugin.json" > /dev/null
-for name in manifest additional-package; do
+for name in manifest portable-plugin; do
   jq -e '.version == "9.8.7"' "$fixture/$name.json" > /dev/null
 done

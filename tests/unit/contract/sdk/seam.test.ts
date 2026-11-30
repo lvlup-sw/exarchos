@@ -51,7 +51,6 @@ const importFrom = (specifier: string): string => `import * as m from '${specifi
 const SAME_GENERATION_FIXTURE = `
 import {
   createV2Server,
-  createV2StdioServerTransport,
   createV2Client,
   createV2LinkedTransportPair,
   connectV2Server,
@@ -59,9 +58,6 @@ import {
 } from '../src/contract/sdk/seam.js';
 
 export async function v2Only(): Promise<void> {
-  const server = createV2Server({ name: 'probe', version: '1.0.0' });
-  await connectV2Server(server, createV2StdioServerTransport());
-
   const [clientSide, serverSide] = createV2LinkedTransportPair();
   const client = createV2Client({ name: 'probe', version: '1.0.0' });
   await connectV2Client(client, clientSide);

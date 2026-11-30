@@ -18,7 +18,6 @@ import { readFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
-import { PHASE_EXPECTED_EVENTS } from '../../../src/verbs/gates/check-event-emissions.js';
 import { topologyRows, type AuthorityTopologyRow } from './authority-topology.js';
 import {
   runAuthorityCensus,
@@ -61,7 +60,6 @@ import {
   type MeasuredBoundary,
   type MeasuredRepresentation,
   type MeasuredSite,
-  GATE_TABLES,
   PHASE_EVENTS_PROSE_REPRESENTATION_ID,
   PHASE_EVENTS_REPRESENTATION_IDS,
   PHASE_EVENTS_SOURCES,
@@ -247,17 +245,13 @@ describe('authority census — the event-catalog row, live', () => {
       expect(liveEvents.has(event)).toBe(true);
       expect(liveEvents.get(event)).toBe(source);
     }
-    expect(catalog.modelEvents.size).toBeGreaterThan(0);
+    expect(catalog.modelEvents.size).toBe(0);
 
     const phase = representation(catalog, EVENT_CATALOG_REPRESENTATION_IDS.phaseExpectedEvents);
-    expect(phase.sites.length).toBeGreaterThan(5);
+    expect(phase.sites.length).toBeGreaterThanOrEqual(4);
     expect(derivedSites(phase)).toHaveLength(0);
     expect(literalSites(phase)).toHaveLength(phase.sites.length);
     expect(phase.binding.kind).toBe('unbound');
-    const declared = new Set(phase.sites.map((s) => s.subject));
-    for (const expected of Object.values(PHASE_EXPECTED_EVENTS).flat()) {
-      expect(declared.has(expected), `${expected} is a declared row`).toBe(true);
-    }
     const emissionRows = representation(catalog, EVENT_CATALOG_REPRESENTATION_IDS.emissions);
     expect(emissionRows.sites.length).toBeGreaterThan(0);
     expect(derivedSites(emissionRows)).toHaveLength(0);
@@ -265,9 +259,15 @@ describe('authority census — the event-catalog row, live', () => {
     expect(emissionRows.binding.kind).toBe('unbound');
 
     expect(catalog.representations.map((r) => r.id)).not.toContain(EVENT_CATALOG_REPRESENTATION_IDS.prose);
-    const returned = [...catalog.modelEvents][0] ?? '';
+    const returned = 'task.progressed';
+    const annotations = sources.annotations.replace(
+      "'task.progressed': { lifecycle: 'retired'",
+      "'task.progressed': { lifecycle: 'active'",
+    );
+    expect(annotations).not.toBe(sources.annotations);
     const named = measureEventCatalog({
       ...sources,
+      annotations,
       docs: [...sources.docs, { file: 'content/returned/SKILL.md', text: `Append \`${returned}\`.` }],
     });
     expect(representation(named, EVENT_CATALOG_REPRESENTATION_IDS.prose).sites).toHaveLength(1);
@@ -610,7 +610,7 @@ describe('authority census — the live proof fails closed', () => {
 
 describe('authority census — the phase-events row, live', () => {
   /**
-   * The contract and built-in definitions bind the gate tables and the phase-key validator.
+   * The contract and built-in definitions bind the phase-key validator.
    * The live scan finds no phase event in the prepare and settle skills.
    */
   it('AuthorityCensus_PhaseEventsRow_DerivedSurfacesAreBoundAndNoProseRepresentationIsMeasured', () => {
@@ -619,14 +619,9 @@ describe('authority census — the phase-events row, live', () => {
     expect(sources.docs.length).toBeGreaterThan(10);
 
     const authority = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.authority);
-    expect(authority.sites.length).toBeGreaterThan(5);
+    expect(authority.sites.length).toBeGreaterThanOrEqual(4);
     expect(derivedSites(authority)).toHaveLength(0);
     expect(authority.sites.map((site) => site.subject)).toContain('task.assigned');
-
-    const gate = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.gate);
-    expect(gate.sites.map((s) => s.subject).sort()).toEqual([...GATE_TABLES].sort());
-    expect(literalSites(gate)).toHaveLength(0);
-    expect(gate.binding.kind).toBe('bound');
 
     const validation = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.phaseValidation);
     expect(validation.sites.map((site) => site.subject)).toEqual(['assertContractPhasesAreRegistered']);
@@ -651,69 +646,14 @@ describe('authority census — the phase-events row, live', () => {
     ).toEqual([]);
   });
 
-  /**
-   * A gate table written back as a literal reopens the binding. A phase event name
-   * written back into a prepare and settle skill reopens the row too. A renamed gate table fails
-   * closed. It does not give an empty measurement.
-   */
-  it('AuthorityCensus_PhaseEventsRow_ASeededBakedRowIsNamed', () => {
+  it('AuthorityCensus_PhaseEventsRow_ASeededProseRowIsNamed', () => {
     const sources = readPhaseEventsSources();
-    const measured = measurePhaseEvents(sources);
-    const gate = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.gate);
-
     const prosed = measurePhaseEvents({
       ...sources,
       docs: [...sources.docs, { file: 'content/review/seeded.md', text: 'Append `gate.executed` here.' }],
     });
     expect(representation(prosed, PHASE_EVENTS_PROSE_REPRESENTATION_ID).sites).toHaveLength(1);
     expect(runAuthorityCensus(liveTopology([prosed])).closedBoundaries).not.toContain('phase-events');
-
-    const [gateSite] = gate.sites;
-    expect(gateSite).toBeDefined();
-    if (gateSite === undefined) return;
-    const bakedGate = spliceSites(sources.gate, [gateSite], () => "{ delegate: ['team.spawned'] }");
-    const seeded = measurePhaseEvents({ ...sources, gate: bakedGate });
-    expect(representation(seeded, PHASE_EVENTS_REPRESENTATION_IDS.gate).binding.kind).toBe('unbound');
-    expect(tuplesFor(runAuthorityCensus(liveTopology([seeded])), 'phase-events')).toContain(
-      `phase-events | binding | missing | ${PHASE_EVENTS_REPRESENTATION_IDS.gate}`,
-    );
-
-    expect(() =>
-      measurePhaseEvents({
-        ...sources,
-        gate: sources.gate.split('PHASE_EXPECTED_EVENTS').join('PHASE_EXPECTED_EVENTS_RENAMED'),
-      }),
-    ).toThrow(/exports no constant named PHASE_EXPECTED_EVENTS/);
-  });
-
-  /** A conditional, wrapper, spread or foreign import reopens the gate table binding. */
-  it('AuthorityCensus_PhaseEventsRow_ADerivedSiteNotComputedFromTheContractIsNamed', () => {
-    const sources = readPhaseEventsSources();
-    const gate = representation(measurePhaseEvents(sources), PHASE_EVENTS_REPRESENTATION_IDS.gate);
-    const gateSite = gate.sites.find((site) => site.subject === 'PHASE_EXPECTED_EVENTS');
-    expect(gateSite).toBeDefined();
-    if (gateSite === undefined) return;
-
-    const mutations = [
-      "process.env['SEEDED'] === '1' ? { delegate: ['team.spawned'] } : " +
-        'expectedEventsByPhase(PHASE_EVENT_CONTRACTS)',
-      "{ ...expectedEventsByPhase(PHASE_EVENT_CONTRACTS), delegate: ['team.spawned'] }",
-      'seededRows(PHASE_EVENT_CONTRACTS)',
-      'expectedEventsByPhase(OTHER_TABLE)',
-    ];
-    for (const expression of mutations) {
-      const mutated = spliceSites(sources.gate, [gateSite], () => expression);
-      const rows = representation(measurePhaseEvents({ ...sources, gate: mutated }), PHASE_EVENTS_REPRESENTATION_IDS.gate);
-      expect(rows.sites.filter((site) => site.kind === 'opaque').map((site) => site.subject), expression)
-        .toEqual([gateSite.subject]);
-      expect(rows.binding.kind, expression).toBe('unbound');
-    }
-
-    const elsewhere = sources.gate.replace('definitions/phase-events.js', 'definitions/phase-events-copy.js');
-    expect(elsewhere).not.toBe(sources.gate);
-    const foreign = representation(measurePhaseEvents({ ...sources, gate: elsewhere }), PHASE_EVENTS_REPRESENTATION_IDS.gate);
-    expect(foreign.sites.filter((site) => site.kind === 'opaque')).toHaveLength(GATE_TABLES.length);
-    expect(foreign.binding.kind).toBe('unbound');
   });
 
   /** A validator must read the live contract and the built-in step roster. */
@@ -738,7 +678,7 @@ describe('authority census — the phase-events row, live', () => {
       );
     }
 
-    const foreign = sources.contract.replace("from './built-in.js'", "from './built-in-copy.js'");
+    const foreign = sources.contract.replace("from '../../../src/workflow/definitions/built-in.js'", "from '../../../src/workflow/definitions/built-in-copy.js'");
     expect(foreign).not.toBe(sources.contract);
     expect(representation(measurePhaseEvents({ ...sources, contract: foreign }), id).binding.kind).toBe('unbound');
 
@@ -750,20 +690,5 @@ describe('authority census — the phase-events row, live', () => {
     expect(() => measurePhaseEvents({ ...sources, contract: omitted })).toThrow(/ZERO sites for phase-event authoring validation/);
   });
 
-  /** Each gate table binds only through its own projection. */
-  it('AuthorityCensus_PhaseEventsRow_AGateTableCallingTheOtherProjectionIsOpaque', () => {
-    const sources = readPhaseEventsSources();
-    const id = PHASE_EVENTS_REPRESENTATION_IDS.gate;
-    const gate = representation(measurePhaseEvents(sources), id);
-    expect(gate.sites).toHaveLength(2);
 
-    for (const site of gate.sites) {
-      const otherProjection = site.subject === 'PHASE_EXPECTED_EVENTS' ? 'hintDescriptions' : 'expectedEventsByPhase';
-      const alternate = spliceSites(sources.gate, [site], () => `${otherProjection}(PHASE_EVENT_CONTRACTS)`);
-      const rows = representation(measurePhaseEvents({ ...sources, gate: alternate }), id);
-      expect(rows.sites.filter((row) => row.kind === 'opaque').map((row) => row.subject), site.subject)
-        .toEqual([site.subject]);
-      expect(rows.binding.kind, site.subject).toBe('unbound');
-    }
-  });
 });

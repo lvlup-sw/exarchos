@@ -18,8 +18,6 @@
     "src/projections/views/lifecycle/inspect.ts": 1,
     "src/projections/views/workflow-state-projection.ts": 3,
     "src/projections/workflow-state/index.ts": 1,
-    "src/runtime/extensions/manifest.ts": 1,
-    "src/runtime/extensions/revocation.ts": 1,
     "src/verbs/composite.ts": 3,
     "src/verbs/resolve-state.ts": 1,
     "src/verbs/worktree/projections/index.ts": 1,

@@ -1,22 +1,22 @@
 # Generate native tests
 
-Use `testgen describe --json` from the installed package as the capability authority. Version 2 supports property, metamorphic, differential, and stateful methods on advertised TUnit, Vitest, Node test, and Bun test profiles. Older published packages may expose fewer methods. Requests without `contractVersion: 2` retain the [legacy integer-vector contract](legacy-vectors.md).
+Use `exarchos testgen describe --json` from the installed package as the capability authority. Version 2 supports property, metamorphic, differential, and stateful methods on advertised TUnit, Vitest, Node test, and Bun test profiles. Requests without `contractVersion: 2` retain the [legacy integer-vector contract](legacy-vectors.md).
 
-The CLI and optional `testgen-mcp` stdio server share validation, generation, and result schemas. They return create-only patches. They do not apply files, discover application semantics, execute tests, or start an execution service. Use the repository's existing runner and typecheck commands.
+Install the optional component with `exarchos testgen get` when the user asks to use it. Testgen returns create-only patches. Review the patch and use the repository's existing runner and typecheck commands.
 
 ## Select the native test project
 
-Run `testgen inspect --root . --json` in a Git checkout. Select one result by manifest or project path. Compare the resolved version, evidence files, commands, and unresolved fields against the repository’s CI and a neighboring test. A supported version qualifies the emitter, while project filters, setup, providers, and package scripts determine whether a new test runs. Use `testgen init <name> --inspect-project <path> --directory <native-test-directory>` for a resolved profile. Use explicit framework and version flags when static inspection cannot resolve the setup. An MCP client can submit the bounded metadata snapshot to `inspect_project`.
+Run `exarchos testgen inspect --root . --json` in a Git checkout. Select one result by manifest or project path. Compare the resolved version, evidence files, commands, and unresolved fields against the repository’s CI and a neighboring test. A supported version qualifies the emitter, while project filters, setup, providers, and package scripts determine whether a new test runs. Use `exarchos testgen init <name> --inspect-project <path> --directory <native-test-directory>` for a resolved profile. Use explicit framework and version flags when static inspection cannot resolve the setup.
 
 For Node tests, compile through the repository’s existing TypeScript test configuration and pass the compiled JavaScript to `node --test --test-isolation=none` when collecting replay logs. This preserves structured diagnostics emitted by the test process. For Bun tests, run `bun test <path>` and the repository’s native typecheck. Keep workspace selection, test environment, and file patterns from the owning project.
 
 ## Start a suite
 
 ```sh
-testgen describe --json
-testgen init Normalize --framework vitest --method metamorphic --property-ref text/normalization > scaffold.patch
+exarchos testgen describe --json
+exarchos testgen init Normalize --framework vitest --method metamorphic --property-ref text/normalization > scaffold.patch
 # C# alternative:
-testgen init Normalize --framework tunit --project tests/App.Tests/App.Tests.csproj --method metamorphic --property-ref text/normalization > scaffold.patch
+exarchos testgen init Normalize --framework tunit --project tests/App.Tests/App.Tests.csproj --method metamorphic --property-ref text/normalization > scaffold.patch
 git apply --check scaffold.patch
 git apply scaffold.patch
 ```
@@ -26,7 +26,7 @@ Choose one language command. The patch adds a request and binding stubs. Every s
 Review the property reference, assumptions, domain, budgets, and binding before generation. Do not replace throwing stubs with unconditional success. The acceptance rule must come from the application contract or an independent model, not from copied implementation behavior.
 
 ```sh
-testgen generate_metamorphic_tests --input tests/generated/Normalize.testgen.json > suite.patch
+exarchos testgen generate_metamorphic_tests --input tests/generated/Normalize.testgen.json > suite.patch
 git apply --check suite.patch
 git apply suite.patch
 npm exec --no -- vitest run tests/generated/Normalize.test.ts
@@ -95,9 +95,9 @@ These are sequential histories. They do not establish linearizability, concurren
 On an oracle mismatch the native test emits `TESTGEN_REPLAY` containing concrete values or the executed history, operation/domain definitions, property reference, signature, and reduction accounting. Reduction retains candidates only if they remain valid and fail with the original signature. If another candidate crashes, the reducer reports an abort and retains the known failure. Reduction is bounded and does not guarantee a globally minimal counterexample.
 
 ```sh
-testgen replay --input original.testgen.json --fixture failure.json > replay.patch
+exarchos testgen replay --input original.testgen.json --fixture failure.json > replay.patch
 # A native log may contain multiple records:
-testgen replay --input original.testgen.json --fixture native.log --case Case_1 > replay.patch
+exarchos testgen replay --input original.testgen.json --fixture native.log --case Case_1 > replay.patch
 ```
 
 Replay checks the property reference, domain or operation definitions, and supported failure signature; it removes random generation and disables further reduction. Apply its create-only patch to an absent destination in a scratch checkout, or change the request's target to a new test file before emission. Do not overwrite a maintained suite without review.

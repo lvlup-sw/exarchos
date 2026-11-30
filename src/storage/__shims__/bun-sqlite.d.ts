@@ -22,11 +22,14 @@ declare module 'bun:sqlite' {
     finalize(): void;
   }
 
+  export const constants: { readonly SQLITE_FCNTL_PERSIST_WAL: number };
+
   export class Database {
     constructor(filename?: string, options?: Record<string, unknown>);
     prepare<ReturnType = unknown>(sql: string): Statement<ReturnType>;
     query<ReturnType = unknown>(sql: string): Statement<ReturnType>;
     exec(sql: string, ...bindings: unknown[]): void;
+    fileControl?(command: number, value: number): number;
     transaction<Args extends unknown[]>(fn: (...args: Args) => void): (...args: Args) => void;
     close(): void;
   }

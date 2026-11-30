@@ -41,21 +41,6 @@ export const GOVERNANCE_WITNESSES: Readonly<Record<string, AuthorityWitness>> = 
       'folded result — dropping it changes both the state and the transition it gates.',
   },
 
-  'team.task.planned': {
-    arm: 'gate-expectation',
-    evidence: ['src/verbs/gates/check-event-emissions.ts'],
-    because:
-      'The emission gate expects this type in the delegate and review phases. It asks whether the stream ' +
-      'holds the type and reports a missing emission when it does not, so the type stays governance until ' +
-      'it leaves the expectation table.',
-  },
-  'team.teammate.dispatched': {
-    arm: 'gate-expectation',
-    evidence: ['src/verbs/gates/check-event-emissions.ts'],
-    because:
-      'The emission gate expects this type during delegation and review. Its absence produces ' +
-      'a missing-emission result even after the stop hook is retired.',
-  },
   'team.task.completed': {
     arm: 'raw-reader',
     evidence: ['src/events/schemas.ts'],
@@ -76,15 +61,6 @@ export const GOVERNANCE_WITNESSES: Readonly<Record<string, AuthorityWitness>> = 
     because:
       'Gate execution resolves its repository root by reading this event raw. Drop it and a gate ' +
       'runs against the wrong tree, or against none.',
-  },
-  'shepherd.iteration': {
-    arm: 'gate-expectation',
-    evidence: ['src/verbs/gates/check-event-emissions.ts'],
-    because:
-      'The emission gate expects this type in the synthesize phase. It asks whether the stream ' +
-      'holds the type and reports a missing emission when it does not. The ratified charter lists ' +
-      'the type among its telemetry examples, so the demotion waits until the type leaves the ' +
-      'expectation table.',
   },
 
   'task.progressed': {

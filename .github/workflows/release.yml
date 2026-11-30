@@ -2,34 +2,16 @@ name: Release
 
 # Tag-triggered release pipeline for the v2.9 install rewrite.
 #
-# Two parallel publish paths run on every `v*.*.*` tag:
-#   1. `release` job      — npm publish of the installer package.
-#   2. `binary-matrix` +
-#      `publish-release`   — cross-compiled native binaries (5 targets)
-#                            + SHA-512 checksum sidecars + an Ed25519-signed
-#                            release manifest attached to the
-#                            GitHub Release so the bootstrap scripts
-#                            (`tools/release/get-exarchos.sh` / `.ps1`) can
-#                            fetch them by predictable URL.
-#
-# The broader `v*` trigger remains alongside `v*.*.*` so historical
-# non-semver tags keep publishing to npm. The binary pipeline requires
-# a semver tag shape to derive the release version.
+# Build and sign the candidate before native install and upgrade proof. The two
+# publishers receive the same verified binaries after all platforms pass.
 
 on:
   push:
     tags:
-      - 'v*'
       - 'v*.*.*'
 
 permissions:
-  contents: write
-  # id-token: write is required by npm's trusted-publishing flow (OIDC).
-  # npm CLI 11.5.1+ exchanges the GitHub Actions OIDC token for a short-lived
-  # publish credential; no NPM_TOKEN secret needs to be configured. Trusted
-  # Publisher must be enrolled on npmjs.com for @lvlup-sw/exarchos pointing
-  # at this repo + workflow (lvlup-sw/exarchos / .github/workflows/release.yml).
-  id-token: write
+  contents: read
   # Resolves the @lvlup-sw scope from GitHub Packages (see .npmrc). This is a
   # READ grant for installing; the publish of this package still goes to
   # npmjs.org, pinned by publishConfig.registry in package.json.
@@ -63,8 +45,12 @@ jobs:
         run: node tools/release/pin-trust-root.mjs --check
 
   release:
-    name: Publish Release
-    needs: trust-root-gate
+    name: Publish npm package
+    needs: signed-native-proof
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
     # ubuntu-latest matches binary-matrix below — the self-hosted Azure Container
     # Apps Job runner (caj-github-runner-dev, 4 GiB / 8 GiB ephemeral) reproducibly
     # hangs on a plain `npm ci` for this workload (net RX dies
@@ -100,7 +86,27 @@ jobs:
       - run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
       - run: npm run typecheck
       - run: npm run test:run
-      - run: npm run build
+      - name: Build npm package files
+        run: |
+          npx --no-install tsc
+          npm run build:skills
+          npm run build:binding
+          npm run build:release-verifier
+
+      - name: Download the proven native assets for npm
+        uses: actions/download-artifact@v4
+        with:
+          name: signed-release-candidate
+          path: dist/release
+
+      - name: Carry the exact proven binaries in the npm package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/bin
+          find dist/release -maxdepth 1 -type f \
+            -name 'exarchos-*' ! -name '*.sha512' ! -name '*.json' \
+            -exec install -m 0755 {} dist/bin/ \;
 
       - name: Publish to npm
         # Prerelease tags (e.g. v2.9.0-rc.1) must NOT land under the default
@@ -118,7 +124,7 @@ jobs:
         # remove it once OIDC has shipped one stable release without incident.
         run: |
           npm --version
-          if [[ "${{ github.ref_name }}" == *-* ]]; then
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             npm publish --access public --tag rc
           else
             npm publish --access public
@@ -129,8 +135,8 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   # binary-matrix (release)
   # ─────────────────────────────────────────────────────────────────────
-  # Cross-compiles the Exarchos CLI + MCP server into a native single-file
-  # executable for every TARGET in `tools/release/build-binary.ts`, generates a
+  # Cross-compiles the Exarchos CLI and optional Testgen helper into native
+  # executables for every TARGET in `tools/release/build-binary.ts`, generates a
   # SHA-512 sidecar per binary, and uploads the pair as a workflow
   # artifact that `publish-release` then attaches to the GitHub Release.
   #
@@ -164,9 +170,8 @@ jobs:
   binary-matrix:
     name: Binary Matrix (${{ matrix.target }})
     needs: trust-root-gate
-    # Only run for semver-shaped tags (vN.N.N[-pre]) — historical
-    # non-semver `v*` tags continue to drive the npm-only `release` job
-    # but must not produce or mutate GitHub Release assets.
+    # Build only semver-shaped tags. A tag must match the package version
+    # before the stage job signs the resulting assets.
     if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '.')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -210,7 +215,7 @@ jobs:
       - name: Build binary for ${{ matrix.target }}
         run: bun run tools/release/build-binary.ts --target ${{ matrix.target }}
 
-      - name: Generate SHA-512 checksum
+      - name: Stage release files and generate SHA-512 checksum
         shell: bash
         run: |
           set -euo pipefail
@@ -231,6 +236,8 @@ jobs:
             exit 1
           fi
           sha512sum "$found" > "${found}.sha512"
+          helper="testgen-${found#exarchos-}"
+          cp "../testgen/$helper" "$helper"
           echo "Produced ${found} and ${found}.sha512"
 
       - name: Upload binary + checksum artifact
@@ -242,6 +249,8 @@ jobs:
             dist/bin/exarchos-${{ matrix.target }}.exe
             dist/bin/exarchos-${{ matrix.target }}.sha512
             dist/bin/exarchos-${{ matrix.target }}.exe.sha512
+            dist/bin/testgen-${{ matrix.target }}
+            dist/bin/testgen-${{ matrix.target }}.exe
           if-no-files-found: ignore
           retention-days: 7
 
@@ -250,7 +259,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   # Downloads every per-target artifact produced by `binary-matrix`,
   # builds + SIGNS the release manifest over those exact bytes, and
-  # attaches the collected assets (one binary + one sha512 sidecar per
+  # attaches the collected assets (one binary + one sha512 sidecar + Testgen helper per
   # `TARGETS` entry, plus the signed manifest) to the GitHub Release
   # associated with the current tag.
   #
@@ -269,12 +278,12 @@ jobs:
   # fail-closed — an absent or empty secret aborts the release rather than
   # publishing an unsigned or partially-verified one.
   # ─────────────────────────────────────────────────────────────────────
-  publish-release:
-    name: Publish GitHub Release assets
-    # Same semver guard as binary-matrix — non-semver `v*` tags must not
-    # publish GitHub Release artefacts.
-    if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '.')
+  stage-signed-release:
+    name: Stage publisher-signed release assets
     needs: [trust-root-gate, binary-matrix]
+    permissions:
+      contents: read
+      packages: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -299,6 +308,9 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             package-lock.json
+
+      - name: Match the tag to the package version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
 
       - name: Install dependencies
         run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
@@ -331,7 +343,7 @@ jobs:
             import('./tools/release/build-binary-targets.ts').then((m) => {
               const files = m.TARGETS.flatMap((t) => {
                 const base = \`exarchos-\${t.os}-\${t.arch}\${t.os === 'windows' ? '.exe' : ''}\`;
-                return [base, \`\${base}.sha512\`];
+                return [base, \`\${base}.sha512\`, base.replace(/^exarchos-/, 'testgen-')];
               });
               console.log(files.sort().join('\n'));
             })
@@ -368,13 +380,13 @@ jobs:
           ls -l dist/release/
           # Invariant: this count is taken BEFORE the signed manifest is
           # generated, so it is still the binary+sidecar assets the matrix
-          # produced (targets × {binary, .sha512}). If it is ever off, the
+          # produced (targets × {binary, .sha512, Testgen helper}). If it is ever off, the
           # matrix job or the `files:` list drifted from TARGETS.
           target_count=${{ steps.target-count.outputs.count }}
-          expected=$(( target_count * 2 ))
+          expected=$(( target_count * 3 ))
           actual=$(find dist/release -maxdepth 1 -type f | wc -l)
           if [[ "$actual" -ne "$expected" ]]; then
-            echo "::error::expected ${expected} matrix assets (${target_count} targets x {binary, .sha512}), found ${actual}"
+            echo "::error::expected ${expected} matrix assets (${target_count} targets x {binary, .sha512, Testgen helper}), found ${actual}"
             exit 1
           fi
 
@@ -414,22 +426,61 @@ jobs:
           # derived from TARGETS (via the `target-count` step above) rather
           # than a hard-coded literal.
           target_count=${{ steps.target-count.outputs.count }}
-          expected=$(( target_count * 2 + 1 ))
+          expected=$(( target_count * 3 + 1 ))
           actual=$(find dist/release -maxdepth 1 -type f | wc -l)
           if [[ "$actual" -ne "$expected" ]]; then
-            echo "::error::expected ${expected} release assets (${target_count} targets x {binary, .sha512} + 1 signed manifest), found ${actual}"
+            echo "::error::expected ${expected} release assets (${target_count} targets x {binary, .sha512, Testgen helper} + 1 signed manifest), found ${actual}"
             exit 1
           fi
           test -s dist/release/exarchos-release-manifest.json
 
+      - name: Upload the signed candidate for native proof and publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-release-candidate
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  signed-native-proof:
+    needs: stage-signed-release
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/signed-native-proof.yml
+    with:
+      signed-artifact: signed-release-candidate
+
+  publish-release:
+    name: Publish GitHub Release assets
+    needs: signed-native-proof
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the proven release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: signed-release-candidate
+          path: dist/release
+
+      - name: Count the verified native binaries
+        id: target-count
+        shell: bash
+        run: |
+          count=$(find dist/release -maxdepth 1 -name 'exarchos-*.sha512' | wc -l | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
       - name: Publish release assets
         # softprops/action-gh-release v1 is unmaintained and pre-Node-20.
         # v2 is the maintained line built for the current runner image.
-        # SHA-pinned (supply-chain hardening): runs in the signing-key job
-        # with `contents: write` — a mutable tag is not acceptable here.
+        # SHA-pinned because this job runs with `contents: write` — a mutable tag is not acceptable here.
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           fail_on_unmatched_files: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ contains(github.ref_name, '-') && 'false' || 'true' }}
           # Release body template — advertises the two bootstrap scripts
           # (`tools/release/get-exarchos.sh` / `.ps1`). The trailing auto-
           # generated asset list is produced by GitHub from the `files:`
@@ -439,22 +490,25 @@ jobs:
 
             **Unix (macOS / Linux):**
             ```bash
-            curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash
+            curl -fsSL https://raw.githubusercontent.com/lvlup-sw/exarchos/${{ github.ref_name }}/tools/release/get-exarchos.sh | bash -s -- --version ${{ github.ref_name }}
             ```
 
             **Windows (PowerShell):**
             ```powershell
-            irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
+            & ([scriptblock]::Create((irm https://raw.githubusercontent.com/lvlup-sw/exarchos/${{ github.ref_name }}/tools/release/get-exarchos.ps1))) -Version ${{ github.ref_name }}
             ```
+
+            Close old Exarchos processes and back up the state directory before upgrading.
+            See the [upgrade notes](https://github.com/lvlup-sw/exarchos/blob/${{ github.ref_name }}/CHANGELOG.md#v300-rc1-upgrade).
 
             ## Assets
 
             ${{ steps.target-count.outputs.count }} cross-compiled binaries with SHA-512 checksums
-            are attached below, plus `exarchos-release-manifest.json` — an
+            and their optional Testgen helpers are attached below, plus `exarchos-release-manifest.json` — an
             Ed25519-signed manifest pinning the source commit, source-tree
             digest, frozen contract authority and the raw-byte digest of
             every asset.
-          # The asset list below: one binary + one sha512 sidecar per
+          # The asset list below: one binary + one sha512 sidecar + Testgen helper per
           # `TARGETS` entry, plus the signed release manifest.
           #
           # Order is {binary, .sha512} per target, targets ordered to
@@ -478,6 +532,11 @@ jobs:
             dist/release/exarchos-darwin-arm64.sha512
             dist/release/exarchos-windows-x64.exe
             dist/release/exarchos-windows-x64.exe.sha512
+            dist/release/testgen-linux-x64
+            dist/release/testgen-linux-arm64
+            dist/release/testgen-darwin-x64
+            dist/release/testgen-darwin-arm64
+            dist/release/testgen-windows-x64.exe
             dist/release/exarchos-release-manifest.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

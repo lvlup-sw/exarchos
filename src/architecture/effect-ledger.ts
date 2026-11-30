@@ -6,10 +6,11 @@
  *
  * An occurrence that no rule claims fails as `INDETERMINATE_OWNER`. A rule that
  * claims no occurrence fails as `STALE_OWNERSHIP`. The census detects three
- * effect classes: `filesystem`, `process` and `network`. No rule owns a network
- * effect, so any network occurrence in the shipped tree fails. Process rules name
- * exact modules in three allowed classes: governor checks, install-time owners and
- * the testgen product. A module that calls a spawn entry of `utils/process.ts` is
+ * effect classes: `filesystem`, `process` and `network`. The optional Testgen installer owns
+ * the release download. Other network occurrences fail.
+ *
+ * Process rules name exact modules in three allowed classes: governor checks,
+ * install-time owners and the Testgen helper. A module that calls a spawn entry of `utils/process.ts` is
  * a process site too, so the census names each caller of the primitive.
  *
  * The lexer is a required port ({@link ModuleLexer}). Only the TypeScript
@@ -710,15 +711,14 @@ export const INSTALL_PROBE_OWNER_PREFIX = 'install-probe:';
 
 /**
  * The owner-name prefix of the third allowed process class: the testgen product.
- * Testgen is its own product, so the governor boundary does not cover it. Its inspection reads Git metadata only.
+ * Testgen is an optional helper. It starts Git to inspect tracked test metadata.
  */
 export const TESTGEN_OWNER_PREFIX = 'testgen:';
 
 /**
  * The effect ownership ledger, with one rule for each effect class and module or
  * layer. Process rules name exact measured modules. Filesystem rules work at
- * layer granularity. No rule owns a network effect. A new effect site without a
- * rule fails the census.
+ * layer granularity. A new effect site without a rule fails the census.
  */
 export const EFFECT_OWNERSHIP: readonly EffectOwnershipRule[] = registerLedger();
 
@@ -820,6 +820,21 @@ function registerLedger(): readonly EffectOwnershipRule[] {
       'none: a failed check reports the prerequisite as missing',
     ),
 
+    rule(
+      'network',
+      'install/testgen-component.ts',
+      'testgen-release-download',
+      'explicit get reads the exact release target pinned by the compiled binary',
+      'a rejected or failed download publishes nothing',
+    ),
+    rule(
+      'process',
+      'install/testgen-component.ts',
+      `${INSTALL_PROBE_OWNER_PREFIX}testgen-launch`,
+      'only an explicit Testgen command starts the verified helper by absolute path',
+      'the helper inherits process streams and returns its exit code',
+    ),
+
     rule('filesystem', 'index.ts', 'server-entry-fs', 'startup read-only', 'none'),
     rule('filesystem', 'testgen/adapters/cli.ts', 'testgen-request-fs', 'read-only request file', 'none'),
     rule('filesystem', 'testgen/inspection/collect.ts', 'testgen-inspection-fs', 'read-only tracked metadata', 'none'),
@@ -905,7 +920,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     rule('filesystem', 'runtime/lib/', 'lib-fs', 'pure fs helpers; caller owns idempotency', 'caller-owned'),
     rule('filesystem', 'runtime/agents/', 'agents-fs', 'agent definition reads; read-only', 'none'),
     rule('filesystem', 'runtime/', 'runtime-fs', 'runtime resource reads; read-only', 'none'),
-    rule('filesystem', 'projections/telemetry/', 'telemetry-fs', 'append-only telemetry; best-effort', 'none: telemetry is advisory'),
     rule('filesystem', 'adapters/', 'adapters-fs', 'adapter io; caller owns idempotency', 'caller-owned'),
     rule('filesystem', 'install/onramp/', 'onramp-fs', 'onboarding scaffold writes; idempotent', 'scaffold is re-runnable'),
     rule('filesystem', 'runtime/workspace/', 'workspace-fs', 'workspace reads/writes; idempotent by path', 'caller-owned'),
@@ -915,13 +929,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
       'contract-authority-fs',
       'authority digests recomputed from content; lock writes are whole-file replacements',
       'a failed lock write leaves the previous approved lock intact',
-    ),
-    rule(
-      'filesystem',
-      'runtime/extensions/',
-      'extension-trust-fs',
-      'version-ledger high-water marks advance monotonically; re-record is a no-op',
-      'a corrupt or failed ledger write fails closed and blocks admission',
     ),
     rule(
       'filesystem',

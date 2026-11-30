@@ -13,8 +13,9 @@
   },
   "seam": {
     "module": "src/projections/fold-at-tail.ts",
-    "entryPoint": "foldToTail",
-    "why": "It pins the durable tail, routes the behind/ahead/fresh decision through `planRehydrationSource`, folds or replays until the cursor reaches that tail, and returns the view bound to the sequence it covers. A caller that goes around it obtains a fold with no coverage evidence, which is the defect class itself.",
+    "readModule": "src/verbs/resolve-state.ts",
+    "entryPoint": "resolveWorkflowState",
+    "why": "The CLI resolver loads the durable event stream and folds it. The earlier cached fold remains covered by its own historical projection tests. The materializer and its cached-fold adapter may use their own members, and other callers must read through the durable fold.",
     "definitionModule": "src/projections/views/materializer.ts",
     "definitionWhy": "The class that OWNS these members. `materialize` delegates to `materializeAt` inside it, so the definition module necessarily calls its own members; exempting it is structural, not a concession."
   },

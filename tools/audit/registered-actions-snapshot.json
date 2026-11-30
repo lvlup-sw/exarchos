@@ -216,12 +216,12 @@
     },
     {
       "type": "comment.posted",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "comment.resolved",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -391,7 +391,7 @@
     },
     {
       "type": "merge.executed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -412,7 +412,7 @@
     },
     {
       "type": "merge.requested",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -612,7 +612,7 @@
     },
     {
       "type": "quality.hint.generated",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -630,27 +630,27 @@
     },
     {
       "type": "remediation.attempted",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "remediation.succeeded",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "review.completed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "review.escalated",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "review.finding",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
@@ -666,7 +666,7 @@
     },
     {
       "type": "session.tagged",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -686,7 +686,7 @@
     },
     {
       "type": "shepherd.iteration",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -719,7 +719,7 @@
     },
     {
       "type": "stack.submitted",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -787,7 +787,7 @@
     },
     {
       "type": "task.progressed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -798,83 +798,83 @@
     },
     {
       "type": "team.disbanded",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "team.spawned",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "team.task.assigned",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "team.task.completed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "team.task.failed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "team.task.planned",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "team.teammate.dispatched",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "test.result",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "tool.action_errored",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "tool.budget_exceeded",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "tool.completed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "tool.errored",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "tool.invoked",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "append-path"
     },
     {
       "type": "turn.completed",
-      "lifecycle": "planned",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "typecheck.result",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
@@ -975,7 +975,7 @@
     },
     {
       "type": "workflow.handoff_summarized",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -1045,7 +1045,7 @@
     },
     {
       "type": "worktree.baseline",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -1062,7 +1062,7 @@
     },
     {
       "type": "worktree.created",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -1398,6 +1398,36 @@
         "source": "#1929 and #1930, verification approval and bound task knowledge",
         "decision": "One-way application upgrade for new typed work. Prepared bundles add the optional verificationProfileApproval digest and task boundKnowledge. Existing capsules decode and replay with their original bytes and digests. Fresh immutable settlement requires the profile approval. Older binaries cannot read newly written capsules. The SQLite SCHEMA_VERSION stays 6.",
         "schemaVersion": 6,
+        "shapes": {
+          "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
+          "ExecutionSettledData": "sha256:a2da94c18682b751aa2f626d361925dc62272f4e7f0eb49823c41ad833c297f2",
+          "PreparedBundleV1Schema": "sha256:6b05ba5b54bba0a6846348fcdb90e553790c1370716d7a880e2dbfe314b09e97",
+          "SettlementBundleV1Schema": "sha256:92b6d04f0ac6c6e2a75b121d79cc419873278a34d745c0cef06d3533734acb6f",
+          "WorkflowStartedData": "sha256:fd2a08020c3475cefa6fd924d05684e70ace3c480af0a8f205967cd68372b41c",
+          "WorkflowStartedV11Data": "sha256:ef52bb4bbd2b169ab574426f472357826a69627881c538fbc1f6e0c0a3493278",
+          "WorkflowPreparedData": "sha256:96445f37b21a59b9b2a3b2d7b5286510dbf343f8e95006eb0d395163d0ef1604",
+          "WorkflowStateSchema": "sha256:648101496b6af667406904a226e7643b956001c1bbf91d4f35dc2803efc9d7c7",
+          "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
+          "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
+          "CapsuleSettlementContractSchema": "sha256:7a1b584a4d2d20a0212d7c5542a2bcde90b0272c6235fbb6c9d7bffd53c35ba8",
+          "ExarchosCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
+          "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
+          "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
+          "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
+          "SegmentInputBindingV1Schema": "sha256:9715620d94db0405f042db23d0967f91c10d424c8854bc3bd0b5da9ecd4f69fe",
+          "TaskVerificationCoordinateSchema": "sha256:78b8638faa070a827ae879eca7f7091497e6b2f910eae596fb699176169f0de4",
+          "CapsuleTaskContextSchema": "sha256:2cf07c08657817f2ca6aed804a6d799cca1672709603ea30c8d19ed17d223d75",
+          "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
+          "DesignTaskSchema": "sha256:2e96faec8fb9c904c7d6c46a3b8e666132e107375da8e724132199c34b7f02e5",
+          "IntegrationAttemptBindingV1Schema": "sha256:99cd0ebd1448888093ba17662237c3a832a980417d473c003330b3813538fbaf",
+          "LiveToolEnvelope": "sha256:3b1505ed17c172ef903ffe9a59f421347d4d800f2e5c51329e7569139571e0ed"
+        }
+      },
+      {
+        "date": "2026-11-29",
+        "source": "#1886, v3 canonical store write cutover",
+        "decision": "SQLite store schema advances to version 7. The cutover fences legacy appends and retention deletes, including statements from already-open connections. Existing event payloads, capsule bundles and settlement receipts keep their original shapes and bytes.",
+        "schemaVersion": 7,
         "shapes": {
           "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
           "ExecutionSettledData": "sha256:a2da94c18682b751aa2f626d361925dc62272f4e7f0eb49823c41ad833c297f2",

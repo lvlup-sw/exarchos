@@ -1,9 +1,9 @@
 /**
  * The parity contract. It declares, for each action, the envelope fields that must be
- * equal between the CLI transport and the MCP `tools/call` transport.
+ * equal across packaged CLI input routes.
  */
 
-/** How to compare the CLI result and the MCP result of one action. */
+/** How to compare two results of one action. */
 export type ParitySpec = {
   /** A logical key for the action, such as `view.inspect`. One key covers both transports. */
   action: string;
@@ -18,8 +18,8 @@ export type ParitySpec = {
 
 /**
  * The contract entries. Add an action when a parity test needs it.
- * `action` is a logical key, not always the action on the wire. The parity test for `view.inspect`
- * calls `exarchos_view.inspect` through MCP and `exarchos describe` through the CLI.
+ * The key names the logical action. Its CLI callers can use different spellings, such as
+ * 'view inspect' and the top-level 'describe' command.
  */
 export const PARITY_CONTRACT: ParitySpec[] = [
   {
@@ -38,7 +38,7 @@ export const PARITY_CONTRACT: ParitySpec[] = [
      * `data` is the prepare receipt with the whole capsule. A retry returns the recorded receipt,
      * so the receipt of the second transport must be equal to the receipt of the first.
      */
-    fieldsRequiringEquality: ['success', 'data', '_eventHints', '_meta'],
+    fieldsRequiringEquality: ['success', 'data', '_meta'],
     fieldsAllowedToDiffer: ['_transport.requestId', '_perf'],
   },
   {
@@ -47,7 +47,7 @@ export const PARITY_CONTRACT: ParitySpec[] = [
      * `data` is the settlement receipt. A duplicate settle of the same batch returns the recorded
      * decision, so the receipt must be equal on both transports.
      */
-    fieldsRequiringEquality: ['success', 'data', '_eventHints', '_meta'],
+    fieldsRequiringEquality: ['success', 'data', '_meta'],
     fieldsAllowedToDiffer: ['_transport.requestId', '_perf'],
   },
   {
@@ -81,8 +81,7 @@ function resolveDotPath(
 }
 
 /**
- * Throws if the two envelopes differ on a required path of `spec`. The usual pair is one
- * CLI envelope and one MCP envelope, but a caller can also pass two MCP envelopes.
+ * Throws if the two envelopes differ on a required path of the action's contract.
  * Each required path must exist on both sides. The comparison is on the JSON text of the
  * two values, so key order counts and the caller must normalize both envelopes first.
  * The error names the first path that is missing or different.

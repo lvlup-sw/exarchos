@@ -11,8 +11,6 @@ import { toEventAck, type ToolResult } from '../../format.js';
 import { resetMaterializerCache } from '../../projections/views/tools.js';
 import type { WorkflowState } from '../../workflow/types.js';
 import { logger } from '../../logger.js';
-import { getFullRegistry, withInternalSteps } from '../../registry.js';
-import { getDispatchContext } from '../../dispatch/dispatch-context.js';
 import {
   canonicalPath,
   normalizedPath,
@@ -85,19 +83,6 @@ export function resolveStreamIdentity(args: StreamIdentityArgs): StreamIdentity 
     };
   }
   return { ok: true, streamId };
-}
-
-/**
- * Whether `gateName` is a blocking gate, from the `action.gate` metadata of the registry and the internal step table, keyed by `gate.gateClass`.
- * The function fails closed: a gate class with no registration is blocking.
- */
-export function isBlockingGate(gateName: string): boolean {
-  for (const tool of withInternalSteps(getFullRegistry())) {
-    for (const action of tool.actions) {
-      if (action.gate?.gateClass === gateName) return action.gate.blocking;
-    }
-  }
-  return true;
 }
 
 /**
@@ -893,38 +878,13 @@ async function completionStanding(
   }
 }
 
-/**
- * The outcome of the gate check: a refusal, or a pass with the tree of the passing run.
- * `scanned` is the tree that the latest passing runner row names. It is undefined when the row names no tree,
- * and when caller evidence stands in for the gate.
- */
+/** The gate check returns the scanned tree on a pass. */
 type GateStanding =
   | { readonly kind: 'refused'; readonly result: ToolResult }
   | { readonly kind: 'passed'; readonly scanned: GateRunTree | undefined };
 
-/**
- * The `GATE_NOT_PASSED` refusal of the completion, or a pass with the tree of the passing run.
- * Caller evidence never satisfies a blocking gate. For an advisory gate, it needs passing output and an operator capability.
- * The transport puts that capability in the dispatch context, so the caller cannot assert it.
- * The generic append refuses `gate.executed`, so only a gate handler writes the row that the check reads.
- */
+/** Task completion requires the passing runner record even when the caller submits evidence. */
 async function gateRefusal(args: TaskCompleteArgs, streamId: string, store: EventStore): Promise<GateStanding> {
-  const evidenceIsSubstantive =
-    args.evidence?.passed === true && (args.evidence.output ?? '').trim().length > 0;
-
-  const authorization = getDispatchContext()?.authorization;
-  const hasOperatorCapability =
-    authorization !== undefined &&
-    authorization.identity.role === 'operator' &&
-    authorization.posture !== 'read-only';
-
-  const evidenceMaySatisfy = (gateName: string): boolean => {
-    if (!evidenceIsSubstantive) return false;
-    if (isBlockingGate(gateName)) return false;
-    return hasOperatorCapability;
-  };
-
-  if (args.authority === undefined && evidenceMaySatisfy(STATIC_ANALYSIS_GATE)) return { kind: 'passed', scanned: undefined };
   const prerequisite = await staticAnalysisPrerequisite(store, streamId, args.taskId, args.authority);
   return prerequisite.kind === 'pass'
     ? { kind: 'passed', scanned: prerequisite.signal.tree }

@@ -43,6 +43,8 @@ async function dryRunPublishTarget(): Promise<string | undefined> {
       'publish',
       '--dry-run',
       '--ignore-scripts',
+      '--tag',
+      'rc',
       '--userconfig',
       join(scratch, 'empty-user-npmrc'),
       '--globalconfig',

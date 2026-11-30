@@ -64,7 +64,7 @@ The CLI is the universal surface. Each runtime talks to it through whatever invo
 
 ## Install
 
-The CLI works everywhere. For Claude Code, the plugin is the recommended path.
+Install the Exarchos CLI first. Add the plugin to load its workflow skills in a supported agent.
 
 **Standalone CLI**
 
@@ -103,9 +103,9 @@ Onboarding detects the runtime and VCS, writes the CLI orientation into the proj
 
 To re-check without writing, run `exarchos doctor`. To re-apply just the remediable diff, run `exarchos doctor --fix`. If a step fails, `onboard` exits non-zero and leaves already-applied steps in place — fix the cause and re-run to pick up the residual diff.
 
-### Upgrade from the plugin server
+### Upgrade to v3
 
-Close older Exarchos sessions and run `exarchos doctor --migrate-store` to move the old plugin store and its evidence together. If the former server used a custom store, set `WORKFLOW_STATE_DIR` to that path before using the CLI. Run `exarchos doctor --fix` in each project that used an old registration to clean up its settings.
+Close older Exarchos sessions before upgrading the CLI and plugin. If you used the default plugin store, run `exarchos doctor --migrate-store` to move the store and its evidence together. If you used a custom store, set `WORKFLOW_STATE_DIR` to its path before running the CLI. Run `exarchos doctor --fix` in each project to remove recognized Exarchos and Testgen stdio registrations and retired hook bindings.
 
 ### Claude Code plugin
 
@@ -114,23 +114,32 @@ Close older Exarchos sessions and run `exarchos doctor --migrate-store` to move 
 /plugin install exarchos@lvlup-sw
 ```
 
-Same binary underneath. The plugin adds Claude Code slash commands, hooks, and rendered skills.
+The plugin registers shared Agent Skill stubs. Each stub reads its instructions and references from the locally installed CLI. The plugin has no hooks or MCP servers.
 
 For the two-step flow (download, inspect, then run), channel selection, validation, update, and uninstall, see the [full install guide](https://lvlup-sw.github.io/exarchos/guide/installation).
 
-### Test generation
+### Workflow skills and Testgen
 
-Install the Exarchos npm package to use `testgen` with Node.js 20 or later.
+Install the Exarchos plugin to load the same skill catalog in Claude Code and clients that support Agent Plugins 1.0. Install the Exarchos CLI separately. The plugin asks the CLI for skill instructions and references from its installed release.
 
 ```sh
-npm install --global @lvlup-sw/exarchos --@lvlup-sw:registry=https://registry.npmjs.org/
-testgen describe --json
-testgen inspect --root . --json
+exarchos skills list
+exarchos skills get test-campaign
+exarchos skills get test-campaign references/generation.md
+exarchos skills get _shared references/verification.md
 ```
 
-The command emits repository-native property, metamorphic, differential, and stateful tests. Use `describe` for the qualified TUnit, Vitest, Node test, and Bun test versions. Start with `testgen init`, supply a reviewed oracle or model, then generate and review the patch. Compile and run it with the repository's existing command.
+Testgen is an optional Exarchos component. Install it explicitly when your project uses a supported test framework.
 
-Use the packaged [test-campaign skill](rendered/skills/standard/test-campaign/SKILL.md) to select checks, run negative controls, and retain replay evidence. The npm package includes the skill and its references. Register that directory with your agent to use the workflow. `testgen-mcp` exposes the same generation operations to MCP clients.
+```sh
+exarchos testgen get
+exarchos testgen describe --json
+exarchos testgen inspect --root . --json
+```
+
+`get` uses the Testgen helper built for the same release and platform. For offline installation, pass `--from <path>` with that release asset. Later Testgen commands use the verified local helper.
+
+Testgen emits property, metamorphic, differential, and stateful tests. `describe` lists the qualified TUnit, Vitest, Node test, and Bun test versions. Start with `exarchos testgen init`, supply a reviewed oracle or model, and review the generated patch. Run the tests with the project's existing commands. Exarchos `settle` judges the evidence.
 
 ## What's different
 

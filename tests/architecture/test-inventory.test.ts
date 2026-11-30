@@ -137,6 +137,20 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
  * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
+  { path: 'tests/unit/projections/telemetry/middleware.test.ts', subject: 'src/projections/telemetry/middleware.ts' },
+  { path: 'tests/unit/projections/telemetry/trace-writer.test.ts', subject: 'src/projections/telemetry/trace-writer.ts' },
+  { path: 'tests/unit/projections/telemetry/auto-correction.test.ts', subject: 'src/projections/telemetry/auto-correction.ts' },
+  { path: 'tests/unit/projections/telemetry/benchmarks/integration.test.ts', subject: 'src/projections/telemetry/middleware.ts' },
+  { path: 'tests/unit/projections/telemetry/constants.test.ts', subject: 'src/projections/telemetry/constants.ts' },
+  { path: 'tests/unit/verbs/gates/check-event-emissions.test.ts', subject: 'src/verbs/gates/check-event-emissions.ts' },
+  { path: 'tests/unit/workflow/definitions/phase-events-derivations.test.ts', subject: 'src/verbs/gates/check-event-emissions.ts' },
+  { path: 'tests/unit/runtime/extensions/admission.test.ts', subject: 'src/runtime/extensions/admission.ts' },
+  { path: 'tests/unit/runtime/extensions/isolation.test.ts', subject: 'src/runtime/extensions/isolation.ts' },
+  { path: 'tests/unit/runtime/extensions/manifest.test.ts', subject: 'src/runtime/extensions/manifest.ts' },
+  { path: 'tests/unit/runtime/extensions/quota.test.ts', subject: 'src/runtime/extensions/quota.ts' },
+  { path: 'tests/unit/runtime/extensions/revocation.test.ts', subject: 'src/runtime/extensions/revocation.ts' },
+  { path: 'tests/unit/runtime/extensions/version-ledger.test.ts', subject: 'src/runtime/extensions/version-ledger.ts' },
+  { path: 'tests/unit/install/friction-signal.test.ts', subject: 'src/install/friction-signal.ts' },
   { path: 'tests/integration/elicitation-roundtrip.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { path: 'tests/unit/index.slim-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { path: 'tests/core/process/compiled-binary-mcp.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
@@ -167,6 +181,7 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/unit/storage/lifecycle-sqlite.test.ts', subject: 'src/storage/lifecycle.ts' },
   { path: 'tests/unit/storage/lifecycle.no-jsonl-comments.test.ts', subject: 'src/storage/lifecycle.ts' },
   { path: 'tests/unit/storage/lifecycle.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { path: 'tests/unit/testgen/transport-parity.test.ts', subject: 'src/testgen/adapters/mcp.ts' },
   { path: 'tests/unit/storage/sidecar-merger.test.ts', subject: 'src/storage/sidecar-merger.ts' },
   { path: 'tests/unit/storage/sidecar-scheduler.test.ts', subject: 'src/storage/sidecar-scheduler.ts' },
   { path: 'tests/unit/verbs/doctor/checks/agent-mcp-registered.test.ts', subject: 'src/verbs/doctor/checks/agent-mcp-registered.ts' },

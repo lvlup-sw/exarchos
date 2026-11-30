@@ -1,7 +1,7 @@
 {
   "name": "exarchos",
-  "description": "A local-first SDLC workflow harness — structured, durable state for coding agents, with convergence gates, agent teams, and full audit trail.",
-  "version": "2.15.0",
+  "description": "Local design verification and workflow skills for coding agents, through the separately installed Exarchos CLI.",
+  "version": "3.0.0-rc.1",
   "author": {
     "name": "LevelUp Software"
   },
@@ -10,13 +10,8 @@
   "license": "Apache-2.0",
   "keywords": [
     "workflow",
-    "sdlc",
-    "event-sourcing",
-    "quality-gates",
-    "agent-teams",
-    "durable-workflows",
-    "audit-trail",
-    "code-review"
+    "verification",
+    "agent-skills"
   ],
   "agents": [
     "./rendered/agents/implementer.md",
@@ -24,11 +19,10 @@
     "./rendered/agents/reviewer.md",
     "./rendered/agents/scaffolder.md"
   ],
-  "commands": "./rendered/commands/",
-  "skills": "./rendered/skills/",
+  "skills": "./skills/",
   "metadata": {
     "compat": {
-      "minBinaryVersion": "2.15.0"
+      "minBinaryVersion": "3.0.0-rc.1"
     }
   }
 }

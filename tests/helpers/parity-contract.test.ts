@@ -3,7 +3,7 @@ import { PARITY_CONTRACT, assertParity, type ParitySpec } from './parity-contrac
 
 /**
  * The contract is the one declaration of the envelope fields that must match between the
- * CLI and MCP transports. The `parity-` tests under `tests/process` find an entry by
+ * packaged CLI input routes. The `parity-` tests under `tests/process` find an entry by
  * `action` and pass it to `assertParity`.
  */
 describe('PARITY_CONTRACT', () => {
@@ -16,14 +16,13 @@ describe('PARITY_CONTRACT', () => {
     );
   });
 
-  /** A retry of `prepare` or `settle` returns the recorded receipt, so the whole receipt and its hints must match. */
+  /** A retry of `prepare` or `settle` returns the recorded receipt, so the whole receipt and its metadata must match. */
   it('paritySpec_orchestratePrepareAndSettle_listRequiredFields', () => {
     for (const action of ['orchestrate.prepare', 'orchestrate.settle']) {
       const spec = PARITY_CONTRACT.find((s) => s.action === action);
       expect(spec, action).toBeDefined();
-      expect(spec!.fieldsRequiringEquality).toEqual(
-        expect.arrayContaining(['success', 'data', '_eventHints']),
-      );
+      expect(spec!.fieldsRequiringEquality).toEqual(['success', 'data', '_meta']);
+      expect(spec!.fieldsAllowedToDiffer).not.toContain('_eventHints');
     }
   });
 

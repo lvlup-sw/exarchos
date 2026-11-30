@@ -16,7 +16,7 @@ export const SUMMARY_FIRST_PAGE_ITEMS = 10;
 
 /**
  * Estimate output tokens as `Math.ceil(byteLength / 4)` over `JSON.stringify(payload)`. It must stay
- * the same as the estimate in `projections/telemetry/middleware.ts`, so both agree on the threshold.
+ * the same as the local dispatch estimate, so both agree on the threshold.
  */
 export function estimateOutputTokens(payload: unknown): number {
   let text: string;

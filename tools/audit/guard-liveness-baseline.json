@@ -22,7 +22,7 @@
     },
     "codeowners:src/": {
       "kind": "ownership",
-      "matched": 600
+      "matched": 587
     },
     "codeowners:tools/": {
       "kind": "ownership",
@@ -60,20 +60,6 @@
       }
     },
     "package.files:dist/release-verify.js": {
-      "kind": "build-output",
-      "matched": 0,
-      "detail": {
-        "buildOutput": true
-      }
-    },
-    "package.files:dist/testgen-cli.js": {
-      "kind": "build-output",
-      "matched": 0,
-      "detail": {
-        "buildOutput": true
-      }
-    },
-    "package.files:dist/testgen-mcp.js": {
       "kind": "build-output",
       "matched": 0,
       "detail": {

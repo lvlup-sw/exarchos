@@ -4,13 +4,11 @@
  * The walk seeds a feature workflow with the seed helper, approves a three-task plan and prepares. It holds the first batch on a material deviation
  * that names a third planned task, and it accepts the deviation. Then it prepares the continuation and settles the third task.
  * That settle moves the phase to `review`.
- * It keeps the shipped defaults: the SQLite backend of the composition root, telemetry on and the default capability grant.
+ * It keeps the shipped SQLite backend, response timing and capability grant.
  *
- * Telemetry appends an emissions gate row after a call returns. So the walk waits for that row and a stable tail after each call.
  * The walk imports nothing from vitest, so a script can run it under `bun`. The caller removes the state directory and the repository.
  */
 import { readdir } from 'node:fs/promises';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identity.js';
@@ -18,8 +16,6 @@ import { initializeContext } from '../../../src/dispatch/core/context.js';
 import { dispatch, type DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import type { EventStore } from '../../../src/events/store.js';
 import { initializeBackend } from '../../../src/index.js';
-import { PHASE_EXPECTED_EVENTS } from '../../../src/verbs/gates/check-event-emissions.js';
-import { resolveWorkflowState } from '../../../src/verbs/resolve-state.js';
 import { deriveRepoKey } from '../../../src/utils/paths.js';
 import { SETTLEMENT_OUTCOMES, type SettlementOutcome } from '../../../src/verbs/settle/adjudicate.js';
 import { SettlementReceiptData } from '../../../src/verbs/settle/schemas.js';
@@ -28,7 +24,7 @@ import { scopedRepository, type ScopedRepository } from '../scoped-repository.js
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
 import { seedPatch, seedTransition, seedWorkflowStart } from '../seed-workflow.js';
 
-/** The stream of the walk. The emissions check refuses a stream id outside `/^[a-z0-9-]+$/`. */
+/** The stream of the walk. */
 const WALK_STREAM = 'feat-workflow-replay-walk';
 
 /** The branch that each task forks from. */
@@ -42,15 +38,6 @@ const STATE_DOCUMENT_SUFFIX = '.state.json';
 
 /** The cheapest npm script that exits 0. The static-analysis gate runs it in each task worktree. */
 const OK = 'node -e ""';
-
-/** The interval of each poll of the stream. */
-const POLL_MS = 25;
-
-/** One hint window of the telemetry wrapper. The tail must stay the same over it. */
-const HINT_WINDOW_MS = 150;
-
-/** The longest wait for the telemetry writer after one call. */
-const WAIT_LIMIT_MS = 10_000;
 
 /** The three planned tasks. Each one is low risk and off the boundary, so static analysis is its whole ladder. */
 const TASK_IDS: readonly [string, string, string] = ['task-a', 'task-b', 'task-c'];
@@ -123,8 +110,6 @@ export interface SettledFeatureWalk {
   readonly claimedTrees: ReadonlyMap<string, string>;
   /** Each name in the state directory that has the file form of the state document. */
   readonly stateDocumentFiles: readonly string[];
-  /** The count of calls that waited for an emission row. */
-  readonly emissionCalls: number;
   /** The tail of the stream when the walk returns. */
   readonly finalTail: number;
 }
@@ -147,28 +132,10 @@ export async function walkRepository(): Promise<ScopedRepository> {
   });
 }
 
-/** Whether a row is the emissions gate row that the telemetry wrapper appends. */
-function isEmissionRow(row: { readonly type: string; readonly data?: Readonly<Record<string, unknown>> | undefined }): boolean {
-  return row.type === 'gate.executed' && row.data?.gateName === 'event-emissions';
-}
-
-/** The count of emission rows of the stream. */
-async function emissionRowCount(store: EventStore, streamId: string): Promise<number> {
-  return (await store.query(streamId, { type: 'gate.executed' })).filter(isEmissionRow).length;
-}
-
 /** The sequence of the last row of the stream, or 0 for an empty stream. */
 async function tailOf(store: EventStore, streamId: string): Promise<number> {
   const rows = await store.query(streamId);
   return rows[rows.length - 1]?.sequence ?? 0;
-}
-
-/** Whether the phase of the stream lists expected events, so the emissions check appends a row in it. */
-async function phaseExpectsEvents(store: EventStore, streamId: string): Promise<boolean> {
-  const resolved = await resolveWorkflowState({ featureId: streamId, eventStore: store });
-  if ('error' in resolved) throw new Error(`the walk stream does not fold: ${resolved.error.error?.message ?? 'no message'}`);
-  const phase = resolved.state.phase;
-  return typeof phase === 'string' && PHASE_EXPECTED_EVENTS[phase] !== undefined;
 }
 
 /**
@@ -186,43 +153,11 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
   const store = context.eventStore;
   const streamId = WALK_STREAM;
   const [first, second, third] = TASK_IDS;
-  let emissionCalls = 0;
-
-  const waitForTelemetry = async (name: string, before: number): Promise<void> => {
-    let waited = 0;
-    let count = await emissionRowCount(store, streamId);
-    if (await phaseExpectsEvents(store, streamId)) {
-      emissionCalls += 1;
-      while (count < before + 1) {
-        if (waited >= WAIT_LIMIT_MS) {
-          throw new Error(`the emission row of the walk call '${name}' did not land: ${before} row(s) before it, ${count} after ${waited} ms`);
-        }
-        await sleep(POLL_MS);
-        waited += POLL_MS;
-        count = await emissionRowCount(store, streamId);
-      }
-    }
-    let tail = await tailOf(store, streamId);
-    for (;;) {
-      await sleep(HINT_WINDOW_MS);
-      waited += HINT_WINDOW_MS;
-      const next = await tailOf(store, streamId);
-      if (next === tail) return;
-      if (waited >= WAIT_LIMIT_MS) {
-        count = await emissionRowCount(store, streamId);
-        throw new Error(`the tail after the walk call '${name}' did not settle: ${before} emission row(s) before it, ${count} after ${waited} ms`);
-      }
-      tail = next;
-    }
-  };
-
-  const call = async (name: string, tool: string, args: Readonly<Record<string, unknown>>): Promise<unknown> => {
-    const before = await emissionRowCount(store, streamId);
+    const call = async (name: string, tool: string, args: Readonly<Record<string, unknown>>): Promise<unknown> => {
     const result = await dispatch(tool, { ...args, featureId: streamId }, context);
     if (!result.success) {
       throw new Error(`the walk call '${name}' failed with ${result.error?.code ?? 'no code'}: ${result.error?.message ?? 'no message'}`);
     }
-    await waitForTelemetry(name, before);
     return result.data;
   };
 
@@ -337,7 +272,6 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
     deviationTasks,
     claimedTrees,
     stateDocumentFiles,
-    emissionCalls,
     finalTail: await tailOf(store, streamId),
   };
 }

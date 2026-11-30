@@ -35,8 +35,7 @@ export const EventHintsSchema = z.object({
 });
 
 /**
- * Zod schema for the `_corrections` payload. Each `applied[]` entry is any object. The `Correction`
- * shape stays in `src/projections/telemetry/auto-correction.ts`, and a consumer can intersect with that type.
+ * Historical `_corrections` payload. Each `applied[]` entry is an object.
  */
 export const CorrectionsSchema = z.object({
   applied: z.array(z.unknown().refine((v) => v !== null && typeof v === 'object', {

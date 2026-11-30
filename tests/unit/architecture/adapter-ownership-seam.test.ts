@@ -79,16 +79,13 @@ describe('EXIT PROOF — live adapter ownership', () => {
     ).toBe(true);
   });
 
-  /**
-   * The network adapter has no owner, and the live tree has no network occurrence.
-   * So the bypass check above ranges over an empty class today, and each new network client fails it.
-   */
-  it('the network adapter has no owner and the live tree performs no network effect', async () => {
+  it('only the explicit Testgen installer owns network effects', async () => {
     const network = ADAPTER_OWNERSHIP.find((rule) => rule.effectClass === 'network');
-    expect(network?.owners).toEqual([]);
+    expect(network?.owners).toEqual(['install/testgen-component.ts']);
     const occurrences = await scanEffectOccurrences(SRC_ROOT, lexModule);
     expect(occurrences.length).toBeGreaterThan(0);
-    expect(occurrences.filter((o) => o.effectClass === 'network')).toEqual([]);
+    const networkModules = occurrences.filter((site) => site.effectClass === 'network').map((site) => site.module);
+    expect(networkModules).toEqual(['install/testgen-component.ts']);
   });
 
   it('every declared adapter owner performs the effect it owns (no phantom owner)', async () => {

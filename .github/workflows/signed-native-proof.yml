@@ -1,0 +1,108 @@
+name: Signed Native Candidate
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - '.github/workflows/signed-native-proof.yml'
+      - '.github/workflows/release.yml'
+      - 'tools/release/**'
+      - 'tests/process/rc-workflow-calls.test.ts'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      signed-artifact:
+        description: Immutable artifact containing the publisher-signed release assets
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  fixture-assets:
+    if: inputs.signed-artifact == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bash tools/release/npm-ci-retry.sh
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ github.token }}
+      - name: Sign binaries from this candidate with fixture trust
+        run: |
+          bun run tools/release/build-binary.ts --all
+          cp dist/testgen/testgen-* dist/bin/
+          bun tools/release/sign-native-fixture.ts dist/bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-native-fixture
+          path: dist/bin/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  native-proof:
+    name: Signed native proof (${{ matrix.target }})
+    needs: fixture-assets
+    if: >-
+      ${{ !cancelled() && (needs.fixture-assets.result == 'success' ||
+        (inputs.signed-artifact != '' && needs.fixture-assets.result == 'skipped')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, runner: ubuntu-24.04 }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm }
+          - { target: darwin-x64, runner: macos-15-intel }
+          - { target: darwin-arm64, runner: macos-15 }
+          - { target: windows-x64, runner: windows-2025 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ github.token }}
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.signed-artifact || 'signed-native-fixture' }}
+          path: ${{ runner.temp }}/candidate
+      - name: Prove signed native clean install and upgrade
+        env:
+          EXARCHOS_PROOF_TARGET: ${{ matrix.target }}
+          EXARCHOS_PROOF_ASSETS: ${{ runner.temp }}/candidate
+          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
+          EXARCHOS_PROOF_PUBLISHER: ${{ inputs.signed-artifact != '' }}
+        run: node tools/release/native-release-proof.mjs install
+      - name: Verify the installed CLI with networking disabled
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
+        run: bash tools/release/native-release-offline.sh
+      - name: Verify the installed CLI with networking disabled
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
+        run: pwsh -NoProfile -File tools/release/native-release-offline.ps1

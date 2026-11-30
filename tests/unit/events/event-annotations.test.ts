@@ -117,8 +117,6 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
     }
 
     const reportCoupled = reportCoupledEventTypes(EventTypes);
-    expect(reportCoupled.length, 'the report-coupled census is empty — it cannot discriminate')
-      .toBeGreaterThan(0);
     for (const eventType of LEDGER) expect(reportCoupled).not.toContain(eventType);
 
     expect(ANNOTATED_EVENTS.registrationOf('workflow.started')).toEqual({
@@ -156,8 +154,6 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
     expect(EVENT_EMISSION_REGISTRY['workflow.started']).toBe('auto');
 
     const reportCoupled = reportCoupledEventTypes(EventTypes);
-    expect(reportCoupled.length, 'the report-coupled census is empty — it cannot discriminate')
-      .toBeGreaterThan(0);
     expect(reportCoupled).not.toContain(PROMOTION);
 
     expect(ANNOTATED_EVENTS.registrationOf('workflow.started')).toEqual({
@@ -198,8 +194,6 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
     expect(EVENT_EMISSION_REGISTRY[VIOLATION]).toBe('auto');
 
     const reportCoupled = reportCoupledEventTypes(EventTypes);
-    expect(reportCoupled.length, 'the report-coupled census is empty — it cannot discriminate')
-      .toBeGreaterThan(0);
     expect(reportCoupled).not.toContain(VIOLATION);
 
     expect(ANNOTATED_EVENTS.registrationOf('workflow.started')).toEqual({
@@ -286,7 +280,7 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
    * is not the whole assertion. `harness` derives `auto`, because a harness composes its payload
    * in code.
    */
-  it('EventAnnotations_ReportCoupledCount_IsDerivedAtIntroduction', () => {
+  it('EventAnnotations_V3HasNoReportCoupledEvents', () => {
     const declaredModelEmitted = EventTypes.filter(
       (eventType) => EVENT_EMISSION_REGISTRY[eventType] === 'model',
     ).sort();
@@ -297,11 +291,6 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
     expect(seed).toBe(declaredModelEmitted.length);
     expect([...derivedReportCoupled]).toEqual([...declaredModelEmitted]);
 
-    expect(seed).toBeGreaterThan(0);
-
-    const tiersInPlay = new Set(
-      derivedReportCoupled.map((eventType) => EVENT_ANNOTATIONS[eventType]?.tier),
-    );
-    expect([...tiersInPlay].sort()).toEqual(['judgment', 'workflow-local']);
+    expect(derivedReportCoupled).toEqual([]);
   });
 });

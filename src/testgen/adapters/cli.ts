@@ -10,7 +10,7 @@ import { commandMetadata } from './cli-metadata.js';
 type Write = (text: string) => void;
 
 export async function runCli(args: string[], stdout: Write, stderr: Write, invoke = dispatch): Promise<number> {
-  const program = new Command('testgen')
+  const program = new Command('exarchos testgen')
     .exitOverride()
     .configureOutput({ writeOut: stdout, writeErr: stderr });
   let exitCode = 0;

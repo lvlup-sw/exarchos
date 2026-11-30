@@ -11,6 +11,8 @@ import BetterSqlite3, { type Statement as BetterSqlite3Statement } from 'better-
 
 import { trackedDatabases } from './open-database-registry.js';
 
+export const constants = Object.freeze({ SQLITE_FCNTL_PERSIST_WAL: 10 });
+
 type SqliteDb = InstanceType<typeof BetterSqlite3> & {
   query: (sql: string) => BetterSqlite3Statement;
 };

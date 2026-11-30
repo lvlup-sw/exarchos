@@ -190,9 +190,8 @@ export class SqliteBackend implements StorageBackend {
   }
 
   /**
-   * Opens and prepares the database. The backend registers itself right after
-   * the open, so a failed init still leaves a handle that {@link close} can
-   * release. The correlation indexes come after `migrateSchema()`, because a
+   * Opens and prepares the database. A failed initialization releases its
+   * connection so the caller can retry. The correlation indexes come after `migrateSchema()`, because a
    * legacy `events` table gets those columns only from the migration.
    *
    * If the file is corrupt, init closes the handle and throws
@@ -237,6 +236,7 @@ export class SqliteBackend implements StorageBackend {
           err instanceof Error ? err : new Error(String(err)),
         );
       }
+      this.releaseHandle();
       throw err;
     }
   }
@@ -259,6 +259,12 @@ export class SqliteBackend implements StorageBackend {
    */
   close(): void {
     if (this.closed) return;
+    this.closed = this.releaseHandle();
+  }
+
+  /** Release a failed connection without closing the backend to a later initialization. */
+  private releaseHandle(): boolean {
+    if (!SqliteBackend.openInstances.has(this)) return true;
     const prepared = this.stmts === undefined ? [] : Object.values(this.stmts);
     for (const statement of [...prepared, ...this.queryStmtCache.values()]) {
       if (hasFinalize(statement)) {
@@ -270,12 +276,12 @@ export class SqliteBackend implements StorageBackend {
     }
     this.queryStmtCache.clear();
     try {
-      this.db?.close();
+      this.db.close();
     } catch {
-      return;
+      return false;
     }
-    this.closed = true;
     SqliteBackend.openInstances.delete(this);
+    return true;
   }
 
   /**
@@ -374,6 +380,40 @@ export class SqliteBackend implements StorageBackend {
     if (!v6Existing) {
       this.migrateV5ToV6();
     }
+
+    this.migrateV6ToV7();
+  }
+
+  /**
+   * Fence the event ledger at the CLI cutover. The version stamp refuses a new connection
+   * from an older binary. The triggers also refuse append and retention statements from
+   * an older connection that already opened the store. Old event payloads stay untouched.
+   */
+  private migrateV6ToV7(): void {
+    const current = this.db.prepare('SELECT 1 FROM schema_version WHERE version = 7');
+    if (current.get()) return;
+
+    const migrate = this.db.transaction(() => {
+      if (current.get()) return;
+      this.db.exec(`
+        ALTER TABLE events ADD COLUMN writer_epoch INTEGER;
+        CREATE TRIGGER require_event_writer_epoch
+          BEFORE INSERT ON events
+          WHEN NEW.writer_epoch IS NOT 7
+          BEGIN
+            SELECT RAISE(ABORT, 'The event store requires an Exarchos v3 writer. Upgrade the older client.');
+          END;
+        CREATE TRIGGER preserve_event_history
+          BEFORE DELETE ON events
+          BEGIN
+            SELECT RAISE(ABORT, 'Exarchos v3 preserves event history. Close older clients.');
+          END;
+      `);
+      this.db.prepare('INSERT INTO schema_version (version, appliedAt) VALUES (7, ?)')
+        .run(new Date().toISOString());
+    });
+    if (!hasImmediateTransaction(migrate)) throw new SqliteImmediateUnsupportedError();
+    migrate.immediate();
   }
 
   /**
@@ -756,7 +796,7 @@ export class SqliteBackend implements StorageBackend {
   private prepareStatements(): Statements {
     return {
       insertEvent: this.db.prepare(
-        'INSERT OR IGNORE INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT OR IGNORE INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id, writer_epoch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 7)',
       ),
       upsertSequence: this.db.prepare(
         'INSERT INTO sequences (streamId, sequence) VALUES (?, ?) ON CONFLICT(streamId) DO UPDATE SET sequence = excluded.sequence',
@@ -800,7 +840,7 @@ export class SqliteBackend implements StorageBackend {
         'INSERT INTO idempotency_claims (streamId, idempotencyKey, eventIds, sequences, timestamps, events_json, claimedAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
       ),
       insertEventStrict: this.db.prepare(
-        'INSERT INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id, writer_epoch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 7)',
       ),
     };
   }
@@ -1720,36 +1760,8 @@ export class SqliteBackend implements StorageBackend {
     );
   }
 
-  /**
-   * Deletes a stream from every per-stream table in one transaction, so a
-   * recreated stream sees no stale claims, snapshots, outbox rows, or view
-   * cache. The `streams` row goes too, because `registerStream` never
-   * replaces an existing `workflow_type`.
-   */
-  deleteStream(streamId: string): void {
-    if (streamId === SEGMENT_INPUT_CLAIM_STREAM) throw new Error('Reserved input binding namespace');
-    const deleteFn = this.db.transaction(() => {
-      this.db.prepare('DELETE FROM events WHERE streamId = ?').run(streamId);
-      this.db.prepare('DELETE FROM sequences WHERE streamId = ?').run(streamId);
-      this.db.prepare('DELETE FROM idempotency_claims WHERE streamId = ?').run(streamId);
-      this.db.prepare('DELETE FROM outbox WHERE streamId = ?').run(streamId);
-      this.db.prepare('DELETE FROM view_cache WHERE streamId = ?').run(streamId);
-      this.db.prepare('DELETE FROM projection_snapshots WHERE stream_id = ?').run(streamId);
-      this.db.prepare('DELETE FROM streams WHERE streamId = ?').run(streamId);
-    });
-    deleteFn();
-  }
-
   deleteState(featureId: string): void {
     this.db.prepare('DELETE FROM workflow_state WHERE featureId = ?').run(featureId);
-  }
-
-  pruneEvents(streamId: string, beforeTimestamp: string): number {
-    if (streamId === SEGMENT_INPUT_CLAIM_STREAM) throw new Error('Reserved input binding namespace');
-    const result = this.db
-      .prepare('DELETE FROM events WHERE streamId = ? AND timestamp < ?')
-      .run(streamId, beforeTimestamp);
-    return result.changes;
   }
 
   /**

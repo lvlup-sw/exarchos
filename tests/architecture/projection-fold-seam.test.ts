@@ -1,9 +1,6 @@
 /**
- * The guard against a projection-derived answer that reaches a caller with no
- * evidence that its fold covers the durable event tail.
- *
- * `foldToTail` establishes coverage before any answer, and this guard stops a
- * caller that goes around it. The rule is data in
+ * Production workflow-state reads fold the durable stream. This guard stops
+ * a read from switching to an unverified cache cursor. The rule is data in
  * `tools/audit/projection-fold-seam.json`. Thus an exemption is an allowlist
  * entry with an owner and an expiry, and not a code change.
  *
@@ -35,6 +32,7 @@ interface Policy {
   readonly seam: {
     readonly module: string;
     readonly entryPoint: string;
+    readonly readModule: string;
     readonly definitionModule: string;
   };
   readonly forbiddenMembers: readonly { readonly member: string }[];
@@ -125,9 +123,8 @@ describe('projection fold seam', () => {
 
     expect(
       violations,
-      'a cached fold was obtained outside `foldToTail`, so its answer carries no ' +
-        'evidence that it covers the durable event tail. Route it through ' +
-        `${POLICY.seam.module}, or add an allowlist entry with an owner and an expiry.`,
+      'a cached fold has no evidence that it covers the durable event tail. Use the ' +
+        `event-store fold in ${POLICY.seam.readModule}, or add an allowlist entry with an owner and an expiry.`,
     ).toEqual([]);
   }, SOURCE_SCAN_TIMEOUT_MS);
 
@@ -139,7 +136,7 @@ describe('projection fold seam', () => {
         exclude: (relative) => !relative.startsWith('src/'),
       })
     ).filter((file) => {
-      if (file === POLICY.seam.module) return false;
+      if (file === POLICY.seam.readModule) return false;
       const { maskedSource } = lexModule(
         readFileSync(path.join(REPO_ROOT, file), 'utf8'),
         path.basename(file),

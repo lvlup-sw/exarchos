@@ -3,7 +3,7 @@
  * truth for the DDL and migration ledger. The install-freshness gate compares it
  * against the persisted identity of a store.
  */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /**
  * The DDL of the store. The outbox table has no writer and stays as inert DDL.

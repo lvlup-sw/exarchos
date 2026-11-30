@@ -6,7 +6,7 @@
     "Why this file exists. Before task 064 the policy lived in two places that",
     "had no way to notice each other: the hand-written expectations inside",
     "tools/audit/gates/validate-plugin.sh, and the assertions in src/install/plugin-validation.test.ts",
-    "/ src/hooks-validation.test.ts. They diverged, and the divergence was total —",
+    "/ src/hooks-validation.test.ts. They diverged, and the divergence was total \u2014",
     "on 2026-08-07 the shell gate demanded `.mcp.json` (deleted on purpose in",
     "2b62e1bf3), demanded a `hooks` field in plugin.json (removed on purpose in",
     "e334a392b), demanded a `SessionEnd` hook (dropped on purpose by DR-7 task 016)",
@@ -16,7 +16,7 @@
     "",
     "So the rule is: a change to the shipped package shape is a change to THIS",
     "file. Both the gate (tools/audit/gates/validate-plugin.mjs) and the test suite read it,",
-    "so they cannot disagree about the contract again — at worst they disagree",
+    "so they cannot disagree about the contract again \u2014 at worst they disagree",
     "with the tree, which is what a gate is for.",
     "",
     "Every entry carries `because` (why the rule holds) and, where a dated",
@@ -35,12 +35,8 @@
         "because": "Marketplace pin + `metadata.compat.minBinaryVersion` reconciliation both read it; src/install/plugin-validation.test.ts pins it equal to package.json's version."
       },
       {
-        "field": "commands",
-        "because": "Points at commands/, the slash-command surface. Absent, the plugin registers no commands and fails silently."
-      },
-      {
         "field": "skills",
-        "because": "Points at the rendered skills/ tree that `npm run build:skills` emits and `npm run skills:guard` pins."
+        "because": "Points at the standard Agent Skill stubs shared by both plugin manifests."
       }
     ],
     "forbiddenFields": [
@@ -53,23 +49,27 @@
         "field": "mcpServers",
         "because": "Exarchos runs as a local CLI.",
         "decidedIn": "#2219"
+      },
+      {
+        "field": "commands",
+        "because": "Claude Code discovers the shared skill stubs directly. Command aliases would register the same workflows twice."
       }
     ]
   },
   "requiredDirs": [
     {
-      "path": "rendered/commands",
-      "because": "The target of plugin.json's `commands` field. A dangling pointer registers zero commands and reports no error."
-    },
-    {
-      "path": "rendered/skills",
-      "because": "The target of plugin.json's `skills` field — the RENDERED tree, not content/."
+      "path": "skills",
+      "because": "Both plugin manifests discover this single set of Agent Skill stubs."
     }
   ],
   "requiredFiles": [
     {
       "path": "binding/standard/block.md",
       "because": "Onboarding uses this local CLI orientation block."
+    },
+    {
+      "path": "plugin.json",
+      "because": "The portable Agent Plugins 1.0 manifest identifies the same plugin."
     }
   ],
   "forbiddenFiles": [
@@ -87,6 +87,18 @@
       "path": "dist/exarchos-mcp.js",
       "because": "Retired Exarchos launch surface.",
       "decidedIn": "#2219"
+    },
+    {
+      "path": "mcp.json",
+      "because": "The plugin loads its workflows through the local Exarchos CLI."
+    },
+    {
+      "path": "dist/testgen-cli.js",
+      "because": "The plugin loads its workflows through the local Exarchos CLI."
+    },
+    {
+      "path": "dist/testgen-mcp.js",
+      "because": "The plugin loads its workflows through the local Exarchos CLI."
     }
   ]
 }
