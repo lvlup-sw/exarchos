@@ -1,4 +1,4 @@
-// @oracle-sources: ../../../../src/workflow/definitions/phase-events.ts, hand-authored event payloads and expected state in this test
+// @oracle-sources: ../../../../tools/audit/core/phase-events.ts, hand-authored event payloads and expected state in this test
 // Tests for the phase event contract.
 // They cover its load-time refusals on seeded rows, its derivations, and the fold of each expected event through the projections.
 
@@ -7,10 +7,8 @@ import {
   PHASE_EVENT_CONTRACTS,
   assertContractPhasesAreRegistered,
   assertPhaseEventContracts,
-  expectedEventsByPhase,
-  hintDescriptions,
   type PhaseEventContractOf,
-} from '../../../../src/workflow/definitions/phase-events.js';
+} from '../../../../tools/audit/core/phase-events.js';
 import {
   EVENT_DATA_SCHEMAS,
   EVENT_EMISSION_REGISTRY,
@@ -129,7 +127,7 @@ describe('assertPhaseEventContracts — seeded refusals', () => {
     ).toThrow(/lists 'seeded\.model' twice/);
   });
 
-  /** `hintDescriptions` keeps the first phrasing of a type and drops any other without an error. Thus the load-time check refuses a second phrasing. */
+  /** The same event must use the same description in every phase. */
   it('Refuses_OneTypePhrasedTwoWaysAcrossPhases', () => {
     const phrased = (second: string): Record<string, PhaseEventContractOf<string>> => ({
       first: contract({ expects: [{ type: 'seeded.model', when: 'After the first thing' }] }),
@@ -153,36 +151,6 @@ describe('assertPhaseEventContracts — seeded refusals', () => {
       ),
     ).toThrow(/names 1 phase\(s\) absent from the built-in definitions: seeded-phase/);
   });
-});
-
-describe('derivations', () => {
-  const SEEDED: Readonly<Record<string, PhaseEventContractOf<string>>> = {
-    first: contract({
-      expects: [
-        { type: 'seeded.other-model', when: 'Second in the alphabet, first in order' },
-        { type: 'seeded.model', when: 'After the other one', fields: ['a', 'b'] },
-      ],
-      runtimeEmits: [{ type: 'seeded.auto', when: 'Whenever', emittedBy: 'seeded runtime' }],
-    }),
-    'runtime-only': contract({
-      runtimeEmits: [{ type: 'seeded.auto', when: 'Whenever', emittedBy: 'seeded runtime' }],
-    }),
-  };
-
-  it('ExpectedEventsByPhase_KeepsOrderAndDropsPhasesExpectingNothing', () => {
-    expect(expectedEventsByPhase(SEEDED)).toEqual({
-      first: ['seeded.other-model', 'seeded.model'],
-    });
-  });
-
-  it('HintDescriptions_TotalOverExpectedTypesAndPhrasedFromWhen', () => {
-    expect(hintDescriptions(SEEDED)).toEqual({
-      'seeded.other-model':
-        'Emit seeded.other-model via exarchos_event — second in the alphabet, first in order',
-      'seeded.model': 'Emit seeded.model via exarchos_event — after the other one',
-    });
-  });
-
 });
 
 describe('every declared runtime event folds', () => {

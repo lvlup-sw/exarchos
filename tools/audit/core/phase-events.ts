@@ -1,19 +1,18 @@
 /**
- * Declares the model events that each phase expects and the events that the runtime emits.
- * The event emissions gate derives its expected types and its hints from these rows.
+ * Audits runtime emissions declared for built-in workflow phases.
  * The validators check each event against the catalog and each phase against the built-in definitions.
  */
-import type { EventType } from '../../events/schemas.js';
-import { EVENT_EMISSION_REGISTRY } from '../../events/schemas.js';
-import { builtInWorkflowStepIds } from './built-in.js';
+import type { EventType } from '../../../src/events/schemas.js';
+import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
+import { builtInWorkflowStepIds } from '../../../src/workflow/definitions/built-in.js';
 
 /**
- * A model-emitted event that the gate expects.
+ * An expected model-emitted event.
  * The type is generic over the event name, so a seeded test table needs no cast.
  */
 export interface PhaseEventRowOf<T extends string> {
   readonly type: T;
-  /** When the model emits it — one sentence, playbook and hint share it. */
+  /** When the model emits it — one sentence shared across phases. */
   readonly when: string;
   /** Payload fields that the instruction names. The schema stays authoritative. */
   readonly fields?: readonly string[];
@@ -31,7 +30,7 @@ export interface PhaseRuntimeEmissionRowOf<T extends string> {
 }
 
 export interface PhaseEventContractOf<T extends string> {
-  /** In emission order. The gate reports missing events in this order. */
+  /** Entries that require a model-owned emission. The built-in contracts keep this empty. */
   readonly expects: readonly PhaseEventRowOf<T>[];
   readonly runtimeEmits: readonly PhaseRuntimeEmissionRowOf<T>[];
 }
@@ -174,8 +173,8 @@ export function assertPhaseEventContracts<T extends string>(
       } else if (first.when !== row.when) {
         throw new Error(
           `PHASE_EVENT_CONTRACTS phrases '${row.type}' two ways — '${first.phase}' says ` +
-            `"${first.when}", '${phase}' says "${row.when}" — and the gate's hint is one sentence ` +
-            'per event. Share the row between the phases.',
+            `"${first.when}", '${phase}' says "${row.when}"` +
+            '. Share the row between the phases.',
         );
       }
     }
@@ -203,36 +202,3 @@ export function assertContractPhasesAreRegistered<T extends string>(
 }
 
 assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, builtInWorkflowStepIds());
-
-/** The gate's expectation table: phase → expected model events, in order. */
-export function expectedEventsByPhase<T extends string>(
-  contracts: PhaseEventContracts<T>,
-): Readonly<Record<string, readonly T[]>> {
-  return Object.freeze(
-    Object.fromEntries(
-      Object.entries(contracts)
-        .filter(([, contract]) => contract.expects.length > 0)
-        .map(([phase, contract]) => [phase, contract.expects.map((row) => row.type)]),
-    ),
-  );
-}
-
-/**
- * The gate hint for a missing event, phrased from `when`.
- * `assertPhaseEventContracts` refuses two phrasings of one type, so the first row is the only phrasing.
- */
-export function hintDescriptions<T extends string>(
-  contracts: PhaseEventContracts<T>,
-): Readonly<Record<string, string>> {
-  const descriptions: Record<string, string> = {};
-  for (const contract of Object.values(contracts)) {
-    for (const row of contract.expects) {
-      descriptions[row.type] ??= `Emit ${row.type} via exarchos_event — ${lowerFirst(row.when)}`;
-    }
-  }
-  return Object.freeze(descriptions);
-}
-
-function lowerFirst(sentence: string): string {
-  return sentence.charAt(0).toLowerCase() + sentence.slice(1);
-}

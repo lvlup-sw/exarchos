@@ -845,11 +845,12 @@ describe('gates carry no language code', () => {
     const gates = readdirSync(path.join(REPO_ROOT, 'src/verbs/gates')).filter((name) => name.endsWith('.ts') && !isTestFile(name));
     const pure = readdirSync(path.join(REPO_ROOT, 'src/verbs/pure')).filter((name) => name.endsWith('.ts') && !isTestFile(name));
 
-    expect(gates.length).toBeGreaterThanOrEqual(16);
+    expect(gates).not.toContain('check-event-emissions.ts');
+    expect(gates.length).toBeGreaterThanOrEqual(15);
     expect(pure.length).toBeGreaterThanOrEqual(4);
     for (const name of gates) expect(denominator.files).toContain(`src/verbs/gates/${name}`);
     for (const name of pure) expect(denominator.files).toContain(`src/verbs/pure/${name}`);
-    expect(denominator.files.length).toBeGreaterThanOrEqual(26);
+    expect(denominator.files.length).toBeGreaterThanOrEqual(25);
   });
 
   /** A gate imports a registry module too, so the exclusion of the registry is live and not vacuous. */

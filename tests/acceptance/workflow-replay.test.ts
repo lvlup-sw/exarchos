@@ -99,7 +99,7 @@ function withoutEventId(row: Readonly<Record<string, unknown>>): Record<string, 
   return fields;
 }
 
-/** Whether a row is the emissions gate row that the telemetry wrapper appends. */
+/** Recognizes the retired emissions-gate observation. */
 function isEmissionRow(row: WorkflowEvent): boolean {
   return row.type === 'gate.executed' && row.data?.gateName === 'event-emissions';
 }
@@ -214,7 +214,7 @@ function withReceipt(facts: readonly ComparedFacts[], receipt: number, change: (
   return facts.map((fact, index) => (index === receipt - 1 ? change(fact) : fact));
 }
 
-/** The custody sweep of one store over the walk stream alone. The source store also holds the telemetry stream. */
+/** The custody sweep over the walk stream. */
 function sweep(store: EventStore): ReturnType<typeof checkRunBundleIntegrity> {
   return checkRunBundleIntegrity({ listStreams: () => [walk.streamId], query: (streamId) => store.query(streamId) }, store.bundleStore);
 }
@@ -284,9 +284,8 @@ describe('WorkflowReplay', () => {
 
   /** The walk waits for the late writer, so the stream that the copy reads holds each emission row and no later row. */
   it('WorkflowReplay_TheWalk_ReturnsAfterTheEmissionRowOfEachCall', async () => {
-    expect(walk.emissionCalls).toBeGreaterThan(0);
     const rows = await source.query(walk.streamId);
-    expect(rows.filter(isEmissionRow)).toHaveLength(walk.emissionCalls);
+    expect(rows.filter(isEmissionRow)).toEqual([]);
     expect(rows[rows.length - 1]?.sequence).toBe(walk.finalTail);
   });
 

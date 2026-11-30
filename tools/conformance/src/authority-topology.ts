@@ -375,7 +375,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
             'emission row drifts from what it actually emits is invisible to any shipped check',
         ),
         unbound(
-          'the PHASE_EVENT_CONTRACTS rows (`workflow/definitions/phase-events.ts`)',
+          'the PHASE_EVENT_CONTRACTS rows (`tools/audit/core/phase-events.ts`)',
           'the contract DECLARES which phase expects which event — a workflow fact the registry ' +
             'does not hold — so every row is validated against the registry at load (registered, ' +
             '`model`-sourced for an expectation, `auto`-sourced for a disclosure) and none is ' +
@@ -389,29 +389,20 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       }),
       provenance: Object.freeze({ kind: 'derived', from: 'declaration-kinds' }),
       measured:
-        'Nominally single-authority; NOT bound. Re-measured 2026-09-07: the gate table that used to ' +
-        'be half-derived is now computed from `PHASE_EVENT_CONTRACTS` (the `phase-events` row), and ' +
-        'the contract itself is where the phase → event facts are declared — validated against the ' +
-        'registry at load, never computed from it.',
+        'The phase contract declares runtime event facts and validates them against the registry at load.',
     }),
 
     'phase-events': Object.freeze({
       boundary: 'phase-events',
       authority: Object.freeze({
         kind: 'single',
-        authority: 'PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)',
+        authority: 'PHASE_EVENT_CONTRACTS (`tools/audit/core/phase-events.ts`)',
       }),
       representations: Object.freeze([
-        authoritative('PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)'),
+        authoritative('PHASE_EVENT_CONTRACTS (`tools/audit/core/phase-events.ts`)'),
         bound(
-          'the gate tables `PHASE_EXPECTED_EVENTS` and `EVENT_DESCRIPTIONS` (`verbs/gates/check-event-emissions.ts`)',
-          'PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)',
-          'both tables are computed from the contract at load — `expectedEventsByPhase` and ' +
-            '`hintDescriptions` — and the gate module holds no phase or event literal of its own',
-        ),
-        bound(
-          'the authored phase-key validation (`workflow/definitions/phase-events.ts`)',
-          'PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)',
+          'the authored phase-key validation (`tools/audit/core/phase-events.ts`)',
+          'PHASE_EVENT_CONTRACTS (`tools/audit/core/phase-events.ts`)',
           'the load-time validator checks every contract phase against the authored built-in step roster',
         ),
       ]),
@@ -426,10 +417,10 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       provenance: Object.freeze({
         kind: 'declared',
         whyNotDerivable:
-          'The gate tables and load-time phase validator use independent source declarations.',
+          'The load-time phase validator checks the event declarations against the independent phase roster.',
       }),
       measured:
-        'The gate derives both tables from the contract. The contract checks its phase keys against ' +
+        'The contract checks its phase keys against ' +
         'the authored built-in steps. The delivery skills name no phase event.',
     }),
 
@@ -525,7 +516,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       representations: Object.freeze([
         authoritative('the workflow definitions pinned by prepare and read by settle (INV-9)'),
         unbound(
-          'the PHASE_EVENT_CONTRACTS rows (`workflow/definitions/phase-events.ts`)',
+          'the PHASE_EVENT_CONTRACTS rows (`tools/audit/core/phase-events.ts`)',
           'The contract authors each phase key. The validator checks it against the built-in definitions at load time.',
         ),
         unbound(

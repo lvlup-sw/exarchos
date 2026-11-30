@@ -334,47 +334,6 @@ export function measureDeclaredEventRows(source: string, file: string): readonly
 }
 
 /**
- * One site for each named constant: how its whole initializer is written. A call
- * is a derivation, and an object or array literal is a baked table. A missing
- * name throws, because the constant was renamed or moved.
- */
-export function measureExportedInitializers(
-  source: string,
-  file: string,
-  names: readonly string[],
-  bind?: DerivedSiteBinder,
-): readonly MeasuredSite[] {
-  const sourceFile = parseOrThrow(source, file, LABEL, true);
-  const sites: MeasuredSite[] = [];
-  const visit = (node: ts.Node): void => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && names.includes(node.name.text)) {
-      const init = unwrapObjectFreeze(node.initializer);
-      if (init !== undefined) {
-        sites.push({
-          file,
-          line: lineOf(sourceFile, node),
-          kind: bindDerived(init, node.name.text, bind),
-          subject: node.name.text,
-          expression: init.getText(sourceFile),
-          start: init.getStart(sourceFile),
-          end: init.getEnd(),
-        });
-      }
-    }
-    ts.forEachChild(node, visit);
-  };
-  ts.forEachChild(sourceFile, visit);
-  const missing = names.filter((name) => !sites.some((site) => site.subject === name));
-  if (missing.length > 0) {
-    throw new Error(
-      `${LABEL}: ${file} exports no constant named ${missing.join(', ')}. The table was renamed ` +
-        'or moved; refusing to report a measurement over a name that is not there.',
-    );
-  }
-  return sites;
-}
-
-/**
  * Maps each key of a named object literal to the emission source that its
  * `lifecycle` and `tier` derive. It imports `resolveEmissionSource` from the
  * shipped module, so it cannot drift from the derivation it measures. Zero
@@ -628,7 +587,7 @@ export const EVENT_CATALOG_SOURCES: {
    * measurement reads each emission row, not the property that carries it.
    */
   emissions: 'src/registry/actions',
-  phaseExpectedEvents: 'src/workflow/definitions/phase-events.ts',
+  phaseExpectedEvents: 'tools/audit/core/phase-events.ts',
   /**
    * The authored skills tree. The rendered trees come from it, so a scan of both
    * counts one representation more than once.
@@ -723,7 +682,7 @@ export const EVENT_CATALOG_REPRESENTATION_IDS: {
 } = Object.freeze({
   authority: 'EVENT_EMISSION_REGISTRY (`events/schemas.ts`)',
   emissions: 'the registry emission rows',
-  phaseExpectedEvents: 'the PHASE_EVENT_CONTRACTS rows (`workflow/definitions/phase-events.ts`)',
+  phaseExpectedEvents: 'the PHASE_EVENT_CONTRACTS rows (`tools/audit/core/phase-events.ts`)',
   prose: 'skill prose naming events to emit',
 });
 
@@ -845,12 +804,10 @@ export function measureEventCatalog(sources: EventCatalogSources): EventCatalogM
 /** Every source the phase-events measurement reads, repo-relative. */
 export const PHASE_EVENTS_SOURCES: {
   readonly contract: string;
-  readonly gate: string;
   readonly roster: string;
   readonly prose: readonly string[];
 } = Object.freeze({
-  contract: 'src/workflow/definitions/phase-events.ts',
-  gate: 'src/verbs/gates/check-event-emissions.ts',
+  contract: 'tools/audit/core/phase-events.ts',
   roster: 'src/workflow/definitions/built-in.ts',
   /**
    * The skill trees that speak prepare and settle. They name no phase event, and
@@ -866,7 +823,6 @@ export const PHASE_EVENTS_SOURCES: {
 
 export interface PhaseEventsSources {
   readonly contract: string;
-  readonly gate: string;
   readonly roster: string;
   readonly docs: readonly SkillDoc[];
 }
@@ -880,28 +836,14 @@ export const PHASE_EVENTS_PROSE_REPRESENTATION_ID = 'phase event names in the pr
 /** The representation ids the committed `phase-events` row uses. Matched exactly. */
 export const PHASE_EVENTS_REPRESENTATION_IDS: {
   readonly authority: string;
-  readonly gate: string;
   readonly phaseValidation: string;
 } = Object.freeze({
-  authority: 'PHASE_EVENT_CONTRACTS (`workflow/definitions/phase-events.ts`)',
-  gate: 'the gate tables `PHASE_EXPECTED_EVENTS` and `EVENT_DESCRIPTIONS` (`verbs/gates/check-event-emissions.ts`)',
-  phaseValidation: 'the authored phase-key validation (`workflow/definitions/phase-events.ts`)',
+  authority: 'PHASE_EVENT_CONTRACTS (`tools/audit/core/phase-events.ts`)',
+  phaseValidation: 'the authored phase-key validation (`tools/audit/core/phase-events.ts`)',
 });
 
-/** The module every consumer must import the contract's projections from. */
-export const CONTRACT_MODULE_SUFFIX = 'definitions/phase-events.js';
-
-/** The contract table. A gate projection takes only this argument. */
-export const CONTRACT_TABLE = 'PHASE_EVENT_CONTRACTS';
-
-/** Each gate table and the one contract projection that can compute it. */
-export const GATE_TABLE_PROJECTIONS: Readonly<Record<string, string>> = Object.freeze({
-  PHASE_EXPECTED_EVENTS: 'expectedEventsByPhase',
-  EVENT_DESCRIPTIONS: 'hintDescriptions',
-});
-
-/** The two gate tables that must be computed from the contract. */
-export const GATE_TABLES: readonly string[] = Object.freeze(Object.keys(GATE_TABLE_PROJECTIONS));
+/** The table validated against the built-in step roster. */
+const CONTRACT_TABLE = 'PHASE_EVENT_CONTRACTS';
 
 /** The names `file` imports, by name, from a module whose specifier ends with `moduleSuffix`. */
 export function namedImportsFrom(source: string, file: string, moduleSuffix: string): ReadonlySet<string> {
@@ -917,22 +859,6 @@ export function namedImportsFrom(source: string, file: string, moduleSuffix: str
   return names;
 }
 
-/** The required initializer call and the table it reads. */
-interface ProjectionShape {
-  readonly projections: ReadonlySet<string>;
-  readonly argument: string;
-}
-
-export function bindThroughProjection(initializer: ts.Expression, shape: ProjectionShape): SiteBinding {
-  const node = unwrapParentheses(initializer);
-  if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return 'opaque';
-  if (!shape.projections.has(node.expression.text) || node.arguments.length !== 1) return 'opaque';
-  const [argument] = node.arguments;
-  return argument !== undefined && ts.isIdentifier(argument) && argument.text === shape.argument
-    ? 'derived'
-    : 'opaque';
-}
-
 function unwrapParentheses(node: ts.Expression): ts.Expression {
   let inner = node;
   while (ts.isParenthesizedExpression(inner)) inner = inner.expression;
@@ -944,7 +870,7 @@ function measurePhaseKeyValidation(source: string, file: string, rosterSource: s
   const VALIDATOR = 'assertContractPhasesAreRegistered';
   const ROSTER = 'builtInWorkflowStepIds';
   const sourceFile = parseOrThrow(source, file, LABEL);
-  const rosterImport = namedImportsFrom(source, file, './built-in.js').has(ROSTER);
+  const rosterImport = namedImportsFrom(source, file, '../../../src/workflow/definitions/built-in.js').has(ROSTER);
   const rosterFile = parseOrThrow(rosterSource, PHASE_EVENTS_SOURCES.roster, LABEL);
   const rosterExport = rosterFile.statements.some((statement) =>
     ts.isFunctionDeclaration(statement) && statement.name?.text === ROSTER
@@ -979,9 +905,8 @@ function measurePhaseKeyValidation(source: string, file: string, rosterSource: s
 
 /**
  * Measures the phase-events boundary from source. `PHASE_EVENT_CONTRACTS`
- * declares the events that each phase expects and that the runtime emits. The
- * gate tables derive through their own imported projections. The contract also
- * checks its phase keys against the authored built-in step roster at load time.
+ * declares which events the runtime emits. The contract checks its phase keys
+ * against the authored built-in step roster at load time.
  * A phase event name in the prepare and settle skills is an unbound prose
  * representation that the committed row does not list.
  */
@@ -991,40 +916,12 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
     contractRows.filter((site) => site.kind === 'literal').map((site) => site.subject),
   );
   const proseSites = measureProseEventMentions(sources.docs, contractEvents);
-  const gateImports = namedImportsFrom(sources.gate, PHASE_EVENTS_SOURCES.gate, CONTRACT_MODULE_SUFFIX);
-  const gateSites = measureExportedInitializers(
-    sources.gate,
-    PHASE_EVENTS_SOURCES.gate,
-    GATE_TABLES,
-    (initializer, table) =>
-      bindThroughProjection(initializer, {
-        projections: new Set(
-          [GATE_TABLE_PROJECTIONS[table]].filter(
-            (name): name is string => name !== undefined && gateImports.has(name),
-          ),
-        ),
-        argument: gateImports.has(CONTRACT_TABLE) ? CONTRACT_TABLE : `${CONTRACT_TABLE} (not imported)`,
-      }),
-  );
   const phaseValidation = measurePhaseKeyValidation(sources.contract, PHASE_EVENTS_SOURCES.contract, sources.roster);
   const representations: MeasuredRepresentation[] = [
     {
       id: PHASE_EVENTS_REPRESENTATION_IDS.authority,
       binding: { kind: 'authoritative' },
       sites: contractRows,
-    },
-    {
-      id: PHASE_EVENTS_REPRESENTATION_IDS.gate,
-      binding: bindingFor(
-        gateSites,
-        PHASE_EVENTS_REPRESENTATION_IDS.authority,
-        'both tables are computed from the contract at load — `expectedEventsByPhase` and ' +
-          '`hintDescriptions`, each imported from the contract module and applied to the ' +
-          'contract table — and the gate module holds no phase or event literal of its own',
-        'a gate table written as a literal is a second copy of the phase → event facts, which is ' +
-          'the drift the contract exists to end.',
-      ),
-      sites: gateSites,
     },
     {
       id: PHASE_EVENTS_REPRESENTATION_IDS.phaseValidation,
@@ -1055,8 +952,7 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
     siteCount: present.reduce((total, r) => total + r.sites.length, 0),
     measured:
       `Measured LIVE from source by \`authority-live-proof.ts\`: the contract declares ` +
-      `${contractRows.length} event rows. Gate tables: ` +
-      `${gateSites.filter((s) => s.kind === 'derived').length}/${gateSites.length} initializers computed. ` +
+      `${contractRows.length} event rows. ` +
       `Phase-key validation: ${phaseValidation.filter((s) => s.kind === 'derived').length}/${phaseValidation.length} bound. ` +
       `Skill prose: ${proseSites.length} phase event names across ${sources.docs.length} documents.`,
   };
@@ -1066,7 +962,6 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
 export function readPhaseEventsSources(repoRoot: string = REPO_ROOT): PhaseEventsSources {
   return {
     contract: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.contract),
-    gate: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.gate),
     roster: readOrThrow(repoRoot, PHASE_EVENTS_SOURCES.roster),
     docs: PHASE_EVENTS_SOURCES.prose
       .flatMap((dir) => {

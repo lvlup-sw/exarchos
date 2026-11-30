@@ -2,7 +2,7 @@
  * Each event that a live declaration names must be a governance event.
  *
  * @oracle-sources: ../../src/registry/**, ../../src/events/partition/**,
- * ../../src/verbs/gates/check-event-emissions.ts
+ * ../../tools/audit/core/phase-events.ts
  *
  * The dispatcher verifies each `emissions` entry and each `event-append`
  * postcondition. A contract that names a telemetry event promises an event
@@ -25,7 +25,7 @@ import {
   contractEnsuredEventsOf,
 } from '../../src/registry.js';
 import { EventTypes } from '../../src/events/schemas.js';
-import { PHASE_EXPECTED_EVENTS } from '../../src/verbs/gates/check-event-emissions.js';
+import { PHASE_EVENT_CONTRACTS } from '../../tools/audit/core/phase-events.js';
 import {
   EVENT_AUTHORITY,
   TELEMETRY_EVENTS,
@@ -64,11 +64,11 @@ const DECLARED: readonly DeclaredEventName[] = [
       })),
     ]),
   ),
-  ...Object.entries(PHASE_EXPECTED_EVENTS).flatMap(([phase, expected]) =>
-    expected.map((event) => ({
-      site: `check-event-emissions.PHASE_EXPECTED_EVENTS.${phase}`,
+  ...Object.entries(PHASE_EVENT_CONTRACTS).flatMap(([phase, contract]) =>
+    contract.expects.map((row) => ({
+      site: `PHASE_EVENT_CONTRACTS.${phase}`,
       arm: 'phase-expectation' as const,
-      event,
+      event: row.type,
     })),
   ),
 ];
@@ -110,7 +110,7 @@ function staleGateExpectationWitnesses(
 }
 
 const EXPECTED_BY_SOME_PHASE: ReadonlySet<string> = new Set<string>(
-  Object.values(PHASE_EXPECTED_EVENTS).flat(),
+  Object.values(PHASE_EVENT_CONTRACTS).flatMap((contract) => contract.expects.map((row) => row.type)),
 );
 
 describe('ActionContractConjunct — a declared event is a governance event', () => {
@@ -150,7 +150,7 @@ describe('ActionContractConjunct — a declared event is a governance event', ()
       ...GOVERNANCE_WITNESSES,
       [seededType]: {
         arm: 'gate-expectation',
-        evidence: ['src/verbs/gates/check-event-emissions.ts'],
+        evidence: ['tools/audit/core/phase-events.ts'],
         because: 'A seeded witness whose row is gone.',
       },
     };
@@ -181,7 +181,7 @@ describe('ActionContractConjunct — a declared event is a governance event', ()
     expect(telemetryType).toBeDefined();
 
     const seededSite = 'exarchos_seeded.seeded_action';
-    const seededPhase = 'check-event-emissions.PHASE_EXPECTED_EVENTS.seeded_phase';
+    const seededPhase = 'PHASE_EVENT_CONTRACTS.seeded_phase';
     const seeded: readonly DeclaredEventName[] = [
       ...DECLARED,
       { site: seededSite, arm: 'emissions', event: telemetryType ?? '' },
