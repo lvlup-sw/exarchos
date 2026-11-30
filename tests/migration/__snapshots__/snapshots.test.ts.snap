@@ -605,6 +605,8 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+
 \`\`\`json
 {
   "featureId": "refactor-<slug>",
@@ -612,7 +614,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
   "intent": {
     "mode": "bootstrap", "workflowType": "refactor", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-refactor-<slug>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 \`\`\`
@@ -1285,6 +1287,8 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+
 \`\`\`json
 {
   "featureId": "refactor-<slug>",
@@ -1292,7 +1296,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
   "intent": {
     "mode": "bootstrap", "workflowType": "refactor", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-refactor-<slug>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 \`\`\`
@@ -1957,6 +1961,8 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+
 \`\`\`json
 {
   "featureId": "refactor-<slug>",
@@ -1964,7 +1970,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
   "intent": {
     "mode": "bootstrap", "workflowType": "refactor", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-refactor-<slug>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 \`\`\`
@@ -2639,6 +2645,8 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+
 \`\`\`json
 {
   "featureId": "refactor-<slug>",
@@ -2646,7 +2654,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
   "intent": {
     "mode": "bootstrap", "workflowType": "refactor", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-refactor-<slug>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 \`\`\`
@@ -3299,6 +3307,8 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+
 \`\`\`json
 {
   "featureId": "refactor-<slug>",
@@ -3306,7 +3316,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
   "intent": {
     "mode": "bootstrap", "workflowType": "refactor", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-refactor-<slug>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 \`\`\`
@@ -3979,6 +3989,8 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+
 \`\`\`json
 {
   "featureId": "refactor-<slug>",
@@ -3986,7 +3998,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
   "intent": {
     "mode": "bootstrap", "workflowType": "refactor", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-refactor-<slug>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 \`\`\`
@@ -4283,6 +4295,8 @@ Prepare refuses a thorough plan with no \`rcaPath\` or \`fixDesignPath\`, and th
 
 ## Step 5: Prepare
 
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+
 \`\`\`json
 {
   "featureId": "debug-<issue-slug>",
@@ -4290,7 +4304,7 @@ Prepare refuses a thorough plan with no \`rcaPath\` or \`fixDesignPath\`, and th
   "intent": {
     "mode": "bootstrap", "workflowType": "debug", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-debug-<issue-slug>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 \`\`\`
@@ -5071,7 +5085,7 @@ Explain warnings that affect the first run, especially unresolved verification c
 
 Pick a small real change the user wants. For a single-task change, follow \`@skills/oneshot/SKILL.md\` for the typed plan and request shapes. Use \`@skills/delegate/SKILL.md\` when the first change needs a larger approved plan. Offer a walkthrough when the user wants to see the steps before running them.
 
-1. Prepare from the approved typed design. Use its exact approved file digest, a fresh feature ID, the integration checkout as \`repoRoot\`, and the integration branch as \`baseRef\`. Send the request with \`exarchos prepare --input <prepare-request.json> --json\`.
+1. Prepare from the approved typed design. Use its exact approved file digest, a fresh feature ID, the integration checkout as \`repoRoot\`, and the integration branch as \`baseRef\`. Send the request with \`exarchos prepare --input <prepare-request.json> --json\`. If approval for the verification profile is pending, omit \`verificationProfileDigest\`. Review the profile from \`VERIFICATION_APPROVAL_REQUIRED\` with the operator, then send the approved digest.
 2. Save the capsule version, task ID, task base commit, and integration ref. Review the profile at \`data.capsule.settlementContract.verificationProfile\` when the full capsule is present. Compare its commands, resolution sources, and unresolved terms with the review above. If the receipt is capped, use its typed detail read for task terms and say which profile details the response exposed.
 3. Have the harness do the approved work in scope and land the committed task head on the pinned integration ref through the repository's normal Git process. Use the actual task worktree and branch as claim coordinates.
 4. Submit the claim with the prepared capsule version and a batch ID using \`exarchos settle --input <settle-request.json> --json\`. Read the outcome, accepted tasks, unresolved causes, and phase move. Retry an identical request with the same batch ID. Use a new batch ID after correcting the work or claim.
