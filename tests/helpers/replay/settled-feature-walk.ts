@@ -110,7 +110,6 @@ export interface SettledFeatureWalk {
   readonly claimedTrees: ReadonlyMap<string, string>;
   /** Each name in the state directory that has the file form of the state document. */
   readonly stateDocumentFiles: readonly string[];
-  /** The count of calls that waited for an emission row. */
   /** The tail of the stream when the walk returns. */
   readonly finalTail: number;
 }
