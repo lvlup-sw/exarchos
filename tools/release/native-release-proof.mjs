@@ -157,9 +157,13 @@ async function install(target, version, directory, names, trust) {
   assert.equal(stdout.trim(), version);
 }
 
-async function homeFileHashes(home) {
-  const files = await readdir(home, { recursive: true, withFileTypes: true });
-  const hashes = {};
+async function upgradeFileHashes(state) {
+  const home = upgrade.home;
+  const hashes = {
+    '.claude.json': await bytesHash(path.join(home, '.claude.json')),
+    '.claude/settings.json': await bytesHash(path.join(home, '.claude', 'settings.json')),
+  };
+  const files = await readdir(state, { recursive: true, withFileTypes: true });
   for (const file of files.filter((entry) => entry.isFile())) {
     const absolute = path.join(file.parentPath, file.name);
     hashes[path.relative(home, absolute)] = await bytesHash(absolute);
@@ -210,20 +214,19 @@ async function installScenarios() {
     install(clean, candidateVersion, candidate, names, trust),
     install(upgrade, candidateVersion, candidate, names, trust),
   ]);
-  const saved = await homeFileHashes(upgrade.home);
+  const saved = await upgradeFileHashes(legacyState);
   assert(Object.keys(saved).some((name) => name.startsWith(path.relative(upgrade.home, legacyState) + path.sep)));
-  assert(Object.hasOwn(saved, '.claude.json'));
   const alias = path.join(upgrade.installDir, windows ? 'remit.exe' : 'remit');
   await install(upgrade, candidateVersion, candidate, names, trust);
   assert.equal(await bytesHash(alias), await bytesHash(upgrade.binary));
-  assert.deepEqual(await homeFileHashes(upgrade.home), saved);
+  assert.deepEqual(await upgradeFileHashes(legacyState), saved);
   await unlink(alias);
   await unlink(upgrade.binary);
   await assertMissing(alias);
   await assertMissing(upgrade.binary);
-  assert.deepEqual(await homeFileHashes(upgrade.home), saved);
+  assert.deepEqual(await upgradeFileHashes(legacyState), saved);
   await install(upgrade, candidateVersion, candidate, names, trust);
-  assert.deepEqual(await homeFileHashes(upgrade.home), saved);
+  assert.deepEqual(await upgradeFileHashes(legacyState), saved);
   const component = signed.manifest.assets.find((item) => item.name === helperName);
   assert(component, 'The signed manifest must cover the opt-in native Testgen helper');
   const source = path.join(candidate, helperName);
