@@ -32,11 +32,6 @@ const DEFAULT_SRC_ROOT = path.join(
 
 const ALLOWLIST = new Set([
   path.join('dispatch', 'core', 'context.ts'),
-  /**
-   * A process entry point. Claude Code starts it as a fresh `exarchos subagent-stop` process,
-   * so no parent composition root can pass it a store. Tests inject `deps.eventStore`.
-   */
-  path.join('lifecycle', 'subagent-stop.ts'),
   /** Builds a throwaway `mkdtemp` store for a durability probe. It is not the app store. */
   path.join('verbs', 'gates', 'gate-ownership-census.ts'),
 ]);

@@ -478,6 +478,7 @@ describe('EventAuthority — the partition is derived, and telemetry means dropp
       'team.task.completed',
       'team.task.failed',
       'team.task.planned',
+      'team.teammate.dispatched',
     ]);
   });
 

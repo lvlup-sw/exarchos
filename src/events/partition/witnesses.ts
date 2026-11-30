@@ -49,6 +49,13 @@ export const GOVERNANCE_WITNESSES: Readonly<Record<string, AuthorityWitness>> = 
       'holds the type and reports a missing emission when it does not, so the type stays governance until ' +
       'it leaves the expectation table.',
   },
+  'team.teammate.dispatched': {
+    arm: 'gate-expectation',
+    evidence: ['src/verbs/gates/check-event-emissions.ts'],
+    because:
+      'The emission gate expects this type during delegation and review. Its absence produces ' +
+      'a missing-emission result even after the stop hook is retired.',
+  },
   'team.task.completed': {
     arm: 'raw-reader',
     evidence: ['src/events/schemas.ts'],

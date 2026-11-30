@@ -6,7 +6,7 @@
     "distinctEventsWithEdges": 22,
     "distinctOwners": 3,
     "registeredEvents": 186,
-    "moduleEmitterRows": 18
+    "moduleEmitterRows": 17
   },
   "keys": {
     "per-event-type/primary-edges": {
@@ -384,12 +384,6 @@
       "event": "session.machinery_consumed",
       "module": "dispatch/core/interceptors/session-machinery.ts",
       "trigger": "dispatch-interceptor",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "subagent.tokens_used",
-      "module": "lifecycle/subagent-stop.ts",
-      "trigger": "process-hook",
       "alsoDeclaredByAnAction": false
     },
     {
