@@ -121,8 +121,8 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
     const status = await f.json(['vw', 'inspect', '--feature-id', 'data-only'], checkout);
     expect(status.envelope).toMatchObject({ success: true });
     const hook = await f.cli(['session-start'], checkout, { stdin: '{}' });
-    expect(hook.exitCode).toBe(0);
-    expect(JSON.parse(hook.stdout)).toEqual({ continue: true });
+    expect(hook.exitCode).toBe(1);
+    expect(hook.stderr).toContain('unknown command');
     const runTests = await f.cli(['run-tests'], checkout);
     expect(runTests.exitCode).toBe(77);
     expect(runTests.stderr).toContain('not a registered branch checkout');

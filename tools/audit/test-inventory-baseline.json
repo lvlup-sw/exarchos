@@ -11488,12 +11488,12 @@
       "cases": [
         {
           "suite": "exarchos onboard --runtime claude (process-fidelity smoke)",
-          "name": "onboard_runtimeClaude_exitsZeroAndInstallsSubagentStopHook",
+          "name": "onboard_runtimeClaude_exitsZeroWithoutInstallingHooks",
           "dynamic": false
         },
         {
           "suite": "exarchos onboard --runtime claude (process-fidelity smoke)",
-          "name": "onboard_idempotent_secondRunRetiresSessionStartAndKeepsSubagentStop",
+          "name": "onboard_idempotent_retiresSessionStartAndSubagentStop",
           "dynamic": false
         }
       ]
