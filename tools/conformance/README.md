@@ -32,7 +32,7 @@ every tsconfig's `include` and go unchecked entirely.
 ## The subject root
 
 `src/subject-root.ts` resolves the repository root by searching upward for the
-sentinel `package.json` named `@lvlup-sw/exarchos`, once, and throws rather than
+sentinel `package.json` named `@lvlup-sw/remit`, once, and throws rather than
 guessing when it cannot be found. It replaces the
 `path.resolve(__dirname, '../../../..')` idiom these modules inherited, which
 fails silently across a move: a stale hop count still resolves to a real

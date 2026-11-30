@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** `name` of the repository's root manifest. The sentinel we search for. */
-const ROOT_PACKAGE_NAME = '@lvlup-sw/exarchos';
+const ROOT_PACKAGE_NAME = '@lvlup-sw/remit';
 
 /** The subject source tree, relative to the repository root. In this module, a move of the tree changes only this line. */
 export const SUBJECT_SRC_REL = 'src';

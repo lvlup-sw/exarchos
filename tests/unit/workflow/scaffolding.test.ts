@@ -13,7 +13,7 @@ describe('Package scaffold', () => {
       const raw = readFileSync(packageJsonPath, 'utf-8');
       const pkg = JSON.parse(raw);
 
-      expect(pkg.name).toBe('@lvlup-sw/exarchos');
+      expect(pkg.name).toBe('@lvlup-sw/remit');
       expect(pkg.version).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/);
       expect(pkg.type).toBe('module');
       expect(pkg.main).toBe('dist/index.js');

@@ -144,7 +144,7 @@ the wrong tree, finds nothing, and reports green — the guard goes vacuous rath
 than red.
 
 `tools/conformance/src/subject-root.ts` replaces it. The root is found by
-searching upward for the sentinel `package.json` named `@lvlup-sw/exarchos`, in
+searching upward for the sentinel `package.json` named `@lvlup-sw/remit`, in
 one place, and it throws rather than guessing when it cannot be found. Relocating
 the subject tree (task 019 folds `servers/exarchos-mcp/src/` up to `src/`) is a
 one-line change to `SUBJECT_SRC_REL`.

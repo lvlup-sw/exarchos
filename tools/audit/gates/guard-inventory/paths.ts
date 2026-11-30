@@ -16,7 +16,7 @@ export const REPO_ROOT = resolve(HERE, '..', '..', '..', '..');
 const ROOT_MANIFEST = resolve(REPO_ROOT, 'package.json');
 if (
   !existsSync(ROOT_MANIFEST) ||
-  !(JSON.parse(readFileSync(ROOT_MANIFEST, 'utf8')) as { name?: string }).name?.endsWith('/exarchos')
+  (JSON.parse(readFileSync(ROOT_MANIFEST, 'utf8')) as { name?: string }).name !== '@lvlup-sw/remit'
 ) {
   throw new Error(
     `guard-inventory: REPO_ROOT resolved to ${REPO_ROOT}, which is not the repository root. ` +
