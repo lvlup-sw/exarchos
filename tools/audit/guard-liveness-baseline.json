@@ -66,20 +66,6 @@
         "buildOutput": true
       }
     },
-    "package.files:dist/testgen-cli.js": {
-      "kind": "build-output",
-      "matched": 0,
-      "detail": {
-        "buildOutput": true
-      }
-    },
-    "package.files:dist/testgen-mcp.js": {
-      "kind": "build-output",
-      "matched": 0,
-      "detail": {
-        "buildOutput": true
-      }
-    },
     "package.files:rendered": {
       "kind": "packaging",
       "matched": 215,

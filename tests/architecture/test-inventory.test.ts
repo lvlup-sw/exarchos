@@ -167,6 +167,7 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/unit/storage/lifecycle-sqlite.test.ts', subject: 'src/storage/lifecycle.ts' },
   { path: 'tests/unit/storage/lifecycle.no-jsonl-comments.test.ts', subject: 'src/storage/lifecycle.ts' },
   { path: 'tests/unit/storage/lifecycle.test.ts', subject: 'src/storage/lifecycle.ts' },
+  { path: 'tests/unit/testgen/transport-parity.test.ts', subject: 'src/testgen/adapters/mcp.ts' },
   { path: 'tests/unit/storage/sidecar-merger.test.ts', subject: 'src/storage/sidecar-merger.ts' },
   { path: 'tests/unit/storage/sidecar-scheduler.test.ts', subject: 'src/storage/sidecar-scheduler.ts' },
   { path: 'tests/unit/verbs/doctor/checks/agent-mcp-registered.test.ts', subject: 'src/verbs/doctor/checks/agent-mcp-registered.ts' },

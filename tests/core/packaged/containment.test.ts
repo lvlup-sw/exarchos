@@ -196,7 +196,17 @@ describe('projection containment against packed bytes', () => {
       expect(frontmatter, name).not.toMatch(/^(hooks|mcpServers):/m);
     }
     const pkg = JSON.parse(fs.readFileSync(path.join(pristinePackageDir, 'package.json'), 'utf8'));
-    expect(pkg.bin['testgen-mcp']).toBe('dist/testgen-mcp.js');
+    expect(pkg.bin).not.toHaveProperty('testgen');
+    expect(pkg.bin).not.toHaveProperty('testgen-mcp');
+    expect(fs.existsSync(path.join(pristinePackageDir, 'dist/testgen'))).toBe(false);
+    const portable = JSON.parse(fs.readFileSync(path.join(pristinePackageDir, 'plugin.json'), 'utf8'));
+    expect(portable.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+    expect(portable.name).toBe(plugin.name);
+    expect(portable.version).toBe(plugin.version);
+    expect(plugin.skills).toBe('./skills/');
+    expect(fs.readFileSync(path.join(pristinePackageDir, 'skills/test-campaign/SKILL.md'), 'utf8'))
+      .toContain('exarchos skills get test-campaign');
+    expect(fs.existsSync(path.join(pristinePackageDir, 'mcp.json'))).toBe(false);
   });
 
   it('every authored projection is present in the tarball byte-for-byte', () => {

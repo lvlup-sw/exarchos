@@ -86,7 +86,7 @@ When the config disables `check_static_analysis`, settlement refuses at prepare 
 
 ## Subagent Not Responding
 If a spawned subagent does not respond:
-1. Check the task output through the result-collection primitive of the runtime (`[task output is the assistant's next message]`)
+1. Check the task output through the result-collection primitive of the runtime (`[Collect the native subagent result, or record the result in the current session.]`)
 2. If the subagent is stuck: stop it with the task-stop primitive of the runtime and dispatch it again
 
 ## The Synthesis Boundary Stays Open

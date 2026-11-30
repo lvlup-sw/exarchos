@@ -8,7 +8,7 @@
 #     .claude-plugin/plugin.json   .version
 #                                  .metadata.compat.minBinaryVersion
 #     manifest.json                .version
-#     the --mcp-package file       .version (no default)
+#     plugin.json                  .version (Agent Plugins manifest)
 #
 # Modes:
 #   default            patch every sink
@@ -33,10 +33,7 @@ fi
 PLUGIN_JSON="${REPO_ROOT}/.claude-plugin/plugin.json"
 MANIFEST_JSON="${REPO_ROOT}/manifest.json"
 PACKAGE_JSON="${REPO_ROOT}/package.json"
-# The repo has no second manifest sink, so this is empty and the -f guards
-# below skip it. It does not point at package.json, because then the check
-# compares the source of truth against itself and always passes.
-MCP_PACKAGE_JSON=""
+PORTABLE_PLUGIN_JSON="${REPO_ROOT}/plugin.json"
 CHECK_MODE=false
 
 require_arg() {
@@ -53,7 +50,7 @@ while [[ $# -gt 0 ]]; do
     --plugin-json)   require_arg "$1" "${2:-}"; PLUGIN_JSON="$2"; shift 2 ;;
     --manifest-json) require_arg "$1" "${2:-}"; MANIFEST_JSON="$2"; shift 2 ;;
     --package-json)  require_arg "$1" "${2:-}"; PACKAGE_JSON="$2"; shift 2 ;;
-    --mcp-package)   require_arg "$1" "${2:-}"; MCP_PACKAGE_JSON="$2"; shift 2 ;;
+    --portable-plugin-json)   require_arg "$1" "${2:-}"; PORTABLE_PLUGIN_JSON="$2"; shift 2 ;;
     --check) CHECK_MODE=true; shift ;;
     --help)
       cat <<HELP
@@ -66,7 +63,7 @@ Options:
   --plugin-json    PATH    Override .claude-plugin/plugin.json
   --manifest-json  PATH    Override manifest.json
   --package-json   PATH    Override the source-of-truth package.json
-  --mcp-package    PATH    Additional package.json sink (default: none)
+  --portable-plugin-json PATH    Override the root Agent Plugins manifest
   --check                  Verify all sinks; exit 1 on drift, do not modify.
   --help                   Show this message.
 
@@ -104,12 +101,10 @@ if [[ "$CHECK_MODE" == "true" ]]; then
     echo "MISMATCH: manifest.json version=${MANIFEST_VER}, expected=${VERSION}" >&2
     ERRORS=$((ERRORS + 1))
   fi
-  if [[ -f "$MCP_PACKAGE_JSON" ]]; then
-    MCP_VER=$(jq -r '.version' "$MCP_PACKAGE_JSON")
-    if [[ "$MCP_VER" != "$VERSION" ]]; then
-      echo "MISMATCH: package.json version=${MCP_VER}, expected=${VERSION}" >&2
-      ERRORS=$((ERRORS + 1))
-    fi
+  PORTABLE_VER=$(jq -r '.version' "$PORTABLE_PLUGIN_JSON")
+  if [[ "$PORTABLE_VER" != "$VERSION" ]]; then
+    echo "MISMATCH: portable plugin.json version=${PORTABLE_VER}, expected=${VERSION}" >&2
+    ERRORS=$((ERRORS + 1))
   fi
 
   if [[ $ERRORS -gt 0 ]]; then
@@ -138,12 +133,10 @@ mv "${PLUGIN_JSON}.tmp" "$PLUGIN_JSON"
 jq --arg v "$VERSION" '.version = $v' "$MANIFEST_JSON" > "${MANIFEST_JSON}.tmp"
 mv "${MANIFEST_JSON}.tmp" "$MANIFEST_JSON"
 
-if [[ -f "$MCP_PACKAGE_JSON" ]]; then
-  jq --arg v "$VERSION" '.version = $v' "$MCP_PACKAGE_JSON" > "${MCP_PACKAGE_JSON}.tmp"
-  mv "${MCP_PACKAGE_JSON}.tmp" "$MCP_PACKAGE_JSON"
-fi
+jq --arg v "$VERSION" '.version = $v' "$PORTABLE_PLUGIN_JSON" > "${PORTABLE_PLUGIN_JSON}.tmp"
+mv "${PORTABLE_PLUGIN_JSON}.tmp" "$PORTABLE_PLUGIN_JSON"
 
 echo "Synced version ${VERSION} to:"
 echo "  - ${PLUGIN_JSON#${REPO_ROOT}/} (.version, .metadata.compat.minBinaryVersion)"
 echo "  - ${MANIFEST_JSON#${REPO_ROOT}/} (.version)"
-if [[ -n "$MCP_PACKAGE_JSON" ]]; then echo "  - ${MCP_PACKAGE_JSON#${REPO_ROOT}/} (.version)"; fi
+echo "  - ${PORTABLE_PLUGIN_JSON#${REPO_ROOT}/} (.version)"

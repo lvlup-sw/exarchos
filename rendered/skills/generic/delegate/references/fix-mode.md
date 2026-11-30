@@ -20,7 +20,7 @@ The coordinator also starts a fix after a settle receipt that names unresolved w
 3. **Dispatch the fixers** through the spawn primitive of the runtime:
 
    ```typescript
-   Execute each task sequentially in the current session, one at a time, against the prepared worktrees.
+   Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available.
    ```
 
    

@@ -123,6 +123,18 @@ async function main() {
     return;
   }
 
+  if (process.argv[2] === 'skills') {
+    const { runSkillLibrary } = await import('./install/skill-library.js');
+    process.exitCode = runSkillLibrary(process.argv.slice(3));
+    return;
+  }
+
+  if (process.argv[2] === 'testgen') {
+    const { runTestgenComponent } = await import('./install/testgen-component.js');
+    process.exitCode = await runTestgenComponent(process.argv.slice(3));
+    return;
+  }
+
   if (process.argv[2] === 'run-tests') {
     const [{ handleRunTests }, { standaloneTestHost }] = await Promise.all([
       import('./lifecycle/run-tests.js'),

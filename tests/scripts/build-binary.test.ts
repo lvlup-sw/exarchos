@@ -4,7 +4,7 @@
  * The build takes about 30 seconds, and the 3-minute timeout allows for a cold bun cache.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { existsSync, statSync, readFileSync } from 'node:fs';
+import { closeSync, copyFileSync, existsSync, openSync, readSync, statSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRepoSandbox, type RepoSandbox } from '../../tools/test-helpers/repo-sandbox.js';
@@ -93,6 +93,49 @@ describe('tools/release/build-binary.ts', () => {
       expect(st.mode & 0o100).toBeGreaterThan(0);
     }
   });
+
+  it('reads skill resources offline and requires explicit verified Testgen installation', async () => {
+    const home = output!.path('home');
+    const state = output!.path('state');
+    const binaryOptions = { env: { ...process.env, HOME: home, USERPROFILE: home, EXARCHOS_STATE_DIR: state } };
+    const invoke = (args: string[]) => spawnAsync(builtBinary, args, binaryOptions);
+    const reference = await invoke(['skills', 'get', 'test-campaign', 'references/generation.md']);
+    expect(reference.status).toBe(0);
+    expect(reference.stdout).toBe(readFileSync(join(
+      REPO_ROOT, 'rendered/skills/standard/test-campaign/references/generation.md',
+    ), 'utf8'));
+    expect((await invoke(['skills', 'get', 'test-campaign', '../plan/SKILL.md'])).status).toBe(2);
+
+    const missing = await invoke(['testgen', 'describe', '--json']);
+    expect(missing.status).toBe(3);
+    expect(missing.stderr).toContain('exarchos testgen get');
+    expect(existsSync(home)).toBe(false);
+    const badHelper = output!.path('incorrect-helper');
+    writeFileSync(badHelper, 'incorrect bytes');
+    const refused = await invoke(['testgen', 'get', '--from', badHelper]);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain('does not match');
+    const suffix = hostOs() === 'windows' ? '.exe' : '';
+    const helper = output!.path(`dist/bin-testgen/testgen-${hostOs()}-${hostArch()}${suffix}`);
+    copyFileSync(helper, badHelper);
+    const damaged = openSync(badHelper, 'r+');
+    try {
+      const first = Buffer.alloc(1);
+      readSync(damaged, first, 0, 1, 0);
+      first[0] = first[0]! ^ 0xff;
+      writeSync(damaged, first, 0, 1, 0);
+    } finally {
+      closeSync(damaged);
+    }
+    expect((await invoke(['testgen', 'get', '--from', badHelper])).status).toBe(1);
+    const optedIn = await invoke(['testgen', 'get', '--from', helper]);
+    expect(optedIn.status).toBe(0);
+    expect((await invoke(['testgen', 'get'])).stdout).toBe(optedIn.stdout);
+    const description = await invoke(['testgen', 'describe', '--json']);
+    expect(description.status).toBe(0);
+    expect(JSON.parse(description.stdout).capabilities.frameworks).toContainEqual({ framework: 'vitest', version: '3.2.7' });
+    expect(existsSync(state)).toBe(false);
+  }, 30_000);
 
   /**
    * The binary must exit 0 and print text that starts with a `N.N.N` version.

@@ -127,7 +127,7 @@
     "startup-budget: Run cold-start budgets": "Cold-start budgets need a quiet host.",
     "testgen: npm ci --ignore-scripts": "Testgen needs five operating systems and .NET.",
     "testgen: bun tools/release/codegen-testgen.ts --check": "Testgen needs five operating systems and .NET.",
-    "testgen: npm run build:testgen": "Testgen needs five operating systems and .NET.",
+    "testgen: bun run tools/release/build-binary.ts": "Testgen needs five operating systems and .NET.",
     "testgen: npm run testgen:smoke": "Testgen needs five operating systems and .NET.",
     "testgen: Run generated tests against Exarchos bindings": "Testgen needs five operating systems and .NET."
   },
