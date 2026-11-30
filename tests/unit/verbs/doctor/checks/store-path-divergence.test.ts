@@ -11,7 +11,10 @@ describe('store-path-divergence (DR-11 B-5)', () => {
    * The test checks home-independent substrings of the message. A Warning must carry a fix to pass the schema.
    */
   it('doctor_DivergentStorePaths_DetectedAndReported', async () => {
-    const probes = makeStubProbes({ env: {} });
+    const probes = makeStubProbes({
+      env: {},
+      fs: { readFile: async () => '', stat: async () => ({ isDirectory: () => false }) },
+    });
 
     const result = await storePathDivergence(probes, signal);
 

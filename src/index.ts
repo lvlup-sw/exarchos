@@ -256,6 +256,21 @@ async function main() {
   if (await refuseRetiredCliCall(process.argv)) return;
 
   const stateDir = await resolveStateDir();
+  const { legacyStorePreflight, migrateLegacyState } = await import('./storage/legacy-state.js');
+  const args = process.argv.slice(2);
+  const migrationFlags = args[0] === 'doctor' && args.includes('--migrate-store')
+    && args.slice(1).every((arg) => arg === '--migrate-store' || arg === '--json');
+  const storeResult = migrationFlags ? migrateLegacyState(stateDir) : legacyStorePreflight(stateDir);
+  if (storeResult !== undefined) {
+    const [{ toCliResult }, { toEnvelope }, { exitCodeForResult }] = await Promise.all([
+      import('./adapters/cli/cli-format.js'),
+      import('./format.js'),
+      import('./contract/error-families.js'),
+    ]);
+    toCliResult(toEnvelope(storeResult), args.includes('--json') ? 'json' : 'tree');
+    process.exitCode = exitCodeForResult(storeResult);
+    return;
+  }
 
   fs.mkdirSync(stateDir, { recursive: true });
 

@@ -91,9 +91,9 @@ describe('resolveStateDir', () => {
     expect(resolveStateDir()).toBe('/home/testuser/my-state');
   });
 
-  it('returns Claude path when CLAUDE_PLUGIN_ROOT is set', () => {
+  it('keeps the canonical path when CLAUDE_PLUGIN_ROOT is set', () => {
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '/some/path');
-    expect(resolveStateDir()).toBe('/home/testuser/.claude/workflow-state');
+    expect(resolveStateDir()).toBe('/home/testuser/.exarchos/state');
   });
 
   it('returns XDG path when XDG_STATE_HOME is set', () => {
@@ -271,14 +271,11 @@ describe('deriveRepoKey', () => {
     }
   }, 20000);
 
-  /**
-   * The test assumes that the temp dir is outside a git repository. Then the git spawn
-   * fails, and the key is the real path of the input with POSIX separators.
-   */
+  /** A missing Git common directory leaves the normalized input path as the repository key. */
   it('DeriveRepoKey_NonGitPath_FallsBackToNormalizedPath', async () => {
     const nonGit = fs.mkdtempSync(path.join(os.tmpdir(), 'drk-nongit-'));
     try {
-      const key = await isolatedSync(() => deriveRepoKey(nonGit));
+      const key = deriveRepoKey(nonGit, { gitCommonDir: () => { throw new Error('No Git directory'); } });
       expect(key).toBe(fs.realpathSync.native(nonGit).replace(/\\/g, '/'));
       expect(key).not.toContain('\\');
     } finally {

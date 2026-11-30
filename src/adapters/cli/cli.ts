@@ -200,13 +200,22 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
   if (doctorAction) {
     const doctorCmd = program
       .command('doctor')
-      .description(doctorAction.description);
+      .description(doctorAction.description)
+      .option('--migrate-store', 'Move a closed legacy plugin store to the canonical state directory');
     addFlagsFromSchema(doctorCmd, doctorAction.schema, doctorAction.cli?.flags);
 
     doctorCmd.action(async (opts: Record<string, unknown>) => {
-      const { json, ...flagOpts } = opts;
+      const { json, migrateStore, ...flagOpts } = opts;
       const isJson = Boolean(json);
       const defaultFormat = doctorAction.cli?.format;
+      if (migrateStore) {
+        emitResult({
+          success: false,
+          error: buildInvalidInput('Use doctor --migrate-store with only the optional --json flag'),
+        }, isJson, defaultFormat);
+        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
+        return;
+      }
 
       const parsed = parseCliFlags(flagOpts, doctorAction, 'exarchos_orchestrate/doctor');
       if ('error' in parsed) {
