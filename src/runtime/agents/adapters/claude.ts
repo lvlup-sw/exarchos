@@ -7,38 +7,10 @@
  */
 
 import { stringify as stringifyYaml } from 'yaml';
-import type { AgentSpec, AgentValidationRule } from '../types.js';
+import type { AgentSpec } from '../types.js';
 import type { RuntimeAdapter, ValidationResult } from './types.js';
 import { buildSupportMap } from './support-levels.js';
 import { resolveCapabilities } from '../../../workflow/capabilities/posture-mapping.js';
-import {
-  ORCHESTRATOR_MCP_SERVER_NAME,
-  READONLY_MCP_ARGS,
-  READONLY_MCP_SERVER_NAME,
-  exarchosMcpServerFor,
-} from '../mcp-server-binding.js';
-
-/** The state directory of the plugin server entry. The inline read-only server must open the same store. */
-const CLAUDE_WORKFLOW_STATE_DIR = '~/.claude/workflow-state';
-
-/**
- * Returns the `mcpServers` entry of an agent file. A string entry shares the session connection of the
- * orchestrator, so only the full tier gets one. The readonly tier gets an inline server, which Claude
- * Code connects for that agent alone. That server starts without `--operator`, so it grants only reads.
- */
-function claudeMcpServersEntry(capabilities: ReadonlySet<string>): unknown[] | undefined {
-  const server = exarchosMcpServerFor(capabilities);
-  if (server === ORCHESTRATOR_MCP_SERVER_NAME) return [ORCHESTRATOR_MCP_SERVER_NAME];
-  if (server !== READONLY_MCP_SERVER_NAME) return undefined;
-  return [{
-    [READONLY_MCP_SERVER_NAME]: {
-      type: 'stdio',
-      command: 'exarchos',
-      args: [...READONLY_MCP_ARGS],
-      env: { WORKFLOW_STATE_DIR: CLAUDE_WORKFLOW_STATE_DIR },
-    },
-  }];
-}
 
 /**
  * Translates the capabilities that the posture of a spec resolves to into the flat Claude `tools` array.
@@ -63,58 +35,11 @@ export function deriveClaudeToolsFromCapabilities(spec: AgentSpec): readonly str
 }
 
 /**
- * Maps a validation-rule trigger to a Claude hook type and tool matcher. The rules in `definitions.ts`
- * use only `pre-write` and `post-test`.
- */
-const TRIGGER_MAP: Record<string, { hookType: string; matcher: string }> = {
-  /** Matches each file-write tool, so an agent cannot bypass the worktree-boundary guard with `MultiEdit` or `NotebookEdit`. */
-  'pre-write': { hookType: 'PreToolUse', matcher: 'Write|Edit|MultiEdit|NotebookEdit' },
-  'post-test': { hookType: 'PostToolUse', matcher: 'Bash' },
-};
-
-interface ClaudeHookEntry {
-  matcher: string;
-  hooks: Array<{ type: string; command: string }>;
-}
-
-/**
- * Maps validation rules to the Claude hook format.
- * Rules without a `command` property are skipped.
- */
-function buildHooksFromRules(
-  rules: readonly AgentValidationRule[],
-): Record<string, ClaudeHookEntry[]> {
-  const hooks: Record<string, ClaudeHookEntry[]> = {};
-
-  for (const rule of rules) {
-    if (!rule.command) continue;
-
-    const mapping = TRIGGER_MAP[rule.trigger];
-    if (!mapping) continue;
-
-    const { hookType, matcher } = mapping;
-
-    if (!hooks[hookType]) {
-      hooks[hookType] = [];
-    }
-
-    hooks[hookType].push({
-      matcher,
-      hooks: [{ type: 'command', command: rule.command }],
-    });
-  }
-
-  return hooks;
-}
-
-/**
  * Renders an `AgentSpec` as a Claude Code agent file. `yaml.stringify` serializes the frontmatter, so the
  * YAML library escapes quotes, colons, and `$(...)` in scalar values. The field order matches the snapshot
  * fixtures. `lineWidth: 0` stops the folding of long scalars, and `PLAIN` quotes only the scalars that need it.
  *
- * `isolation` and `mcpServers` come from the resolved capabilities, not from `spec.isolation`. The full tier
- * names the shared `exarchos` server. The readonly tier gets its own read-only server, and `enforceReadonlyGate`
- * in `dispatch/core/dispatch.ts` limits that session per action.
+ * Worktree isolation comes from the resolved capabilities.
  *
  * Production callers use `claudeAdapter.lowerSpec`. Tests call this function directly.
  */
@@ -148,18 +73,8 @@ export function generateClaudeAgentMarkdown(spec: AgentSpec): string {
     frontmatter.maxTurns = spec.maxTurns;
   }
 
-  const mcpServers = claudeMcpServersEntry(resolvedCaps);
-  if (mcpServers !== undefined) {
-    frontmatter.mcpServers = mcpServers;
-  }
-
   if (spec.skills.length > 0) {
     frontmatter.skills = spec.skills.map((s) => s.name);
-  }
-
-  const hooks = buildHooksFromRules(spec.validationRules);
-  if (Object.keys(hooks).length > 0) {
-    frontmatter.hooks = hooks;
   }
 
   const yamlText = stringifyYaml(frontmatter, {

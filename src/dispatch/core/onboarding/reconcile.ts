@@ -19,6 +19,7 @@ import { resolveVerificationRuntime } from '../../../config/test-runtime-resolve
 import { loadExarchosConfig } from '../../../config/load-exarchos-config.js';
 import { BLOCK_DRIFT_CHECK_NAME } from '../../../verbs/onboard/block-drift.js';
 import { RETIRED_HOOKS_CHECK_NAME } from '../../../verbs/onboard/hooks.js';
+import { RETIRED_MCP_CHECK_NAME } from '../../../verbs/onboard/legacy-wiring.js';
 import {
   detectAgentEnvironments,
   type AgentRuntimeName,
@@ -176,8 +177,7 @@ const CHECK_CLASSIFICATION: Readonly<Record<string, StepClassification>> = {
   variables: { kind: 'config', surface: 'any' },
   'git-available': { kind: 'install', surface: 'cli-only' },
   'agent-config-valid': { kind: 'generate', surface: 'any' },
-  'agent-mcp-registered': { kind: 'generate', surface: 'any' },
-  'session-start-hook': { kind: 'hook', surface: 'any' },
+  [RETIRED_MCP_CHECK_NAME]: { kind: 'hook', surface: 'any' },
   /**
    * The on-ramp block write. The writer writes `AGENTS.md` and the `CLAUDE.md` shim. `diff` puts
    * this step before the retired-hooks removal, so a failed block write keeps the hooks.
@@ -509,7 +509,8 @@ async function applyGenerateStep(
   for (const writer of writers) {
     try {
       const res = await writer.write(ctx.writerDeps, options);
-      if (res.status !== 'written' && res.status !== 'skipped') allConverged = false;
+      const unrelatedStub = step.key === BLOCK_DRIFT_CHECK_NAME && res.status === 'stub';
+      if (!unrelatedStub && res.status !== 'written' && res.status !== 'skipped') allConverged = false;
       if (step.key === BLOCK_DRIFT_CHECK_NAME && res.onrampFailed) allConverged = false;
     } catch {
       allConverged = false;

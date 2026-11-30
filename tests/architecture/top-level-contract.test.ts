@@ -27,7 +27,6 @@ const ALLOWED_DIRS: Record<string, string> = {
   tools: 'Repo automation: gates, build/publish scripts, conformance suite, lint rules.',
   docs: 'The two documents that describe the system, the mount point for the relocated ones, and the published site skeleton.',
   binding: 'Harness binding descriptors.',
-  hooks: 'Plugin-root hooks/, required at this path by the plugin contract.',
   scripts: 'The scripts/ci/ steps of the Buildkite pull request pipeline, at the path the lvlup-sw CI contract fixes.',
 };
 

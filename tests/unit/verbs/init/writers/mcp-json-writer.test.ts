@@ -214,7 +214,7 @@ function asPromotionFs(seam: McpJsonWriterFs): ConfigPromotionFs {
 /** An existing `.vscode/mcp.json` with a foreign server and an unrelated key. */
 const OLD_MCP_JSON = JSON.stringify(
   {
-    mcpServers: { 'other-server': { command: 'node', args: ['server.js'], type: 'stdio' } },
+    mcpServers: { exarchos: { command: 'exarchos', args: ['mcp', '--operator'] }, 'other-server': { command: 'node', args: ['server.js'], type: 'stdio' } },
     unrelatedTopLevelKey: 'must survive',
   },
   null,
@@ -234,7 +234,7 @@ function seedVscodeConfig(root: string): string {
 async function newMcpJsonText(): Promise<string> {
   const root = makeTempDir();
   const configPath = seedVscodeConfig(root);
-  await new CopilotWriter().write(makeStubWriterDeps(), defaultOptions(root));
+  await new CopilotWriter().write(realWriterDeps(root), defaultOptions(root));
   return fs.readFileSync(configPath, 'utf8');
 }
 
@@ -320,7 +320,7 @@ describe('DR-18 config promotion — injected failure', () => {
       const writer = new CopilotWriter({ fs: realMcpFs({ faults: testCase.faults(configPath, state) }) });
 
       await writer
-        .write(makeStubWriterDeps(), defaultOptions(root))
+        .write(realWriterDeps(root), defaultOptions(root))
         .catch(() => undefined);
 
       observed.set(testCase.name, classify(configPath, OLD_MCP_JSON, newText));
@@ -340,7 +340,7 @@ describe('DR-18 config promotion — injected failure', () => {
       fs: realMcpFs({ faults: [{ op: 'writeFile', match: isStageWrite, effect: 'truncate' }] }),
     });
 
-    await expect(writer.write(makeStubWriterDeps(), defaultOptions(root))).rejects.toThrow(
+    await expect(writer.write(realWriterDeps(root), defaultOptions(root))).rejects.toThrow(
       /does not match the requested content/,
     );
 
@@ -356,7 +356,7 @@ describe('DR-18 config promotion — injected failure', () => {
       fs: realMcpFs({ faults: [{ op: 'rename', match: (_p, dst) => dst === configPath, effect: 'lose-target' }] }),
     });
 
-    await expect(writer.write(makeStubWriterDeps(), defaultOptions(root))).rejects.toThrow(/failed to promote/);
+    await expect(writer.write(realWriterDeps(root), defaultOptions(root))).rejects.toThrow(/failed to promote/);
 
     expect(fs.readFileSync(configPath, 'utf8')).toBe(OLD_MCP_JSON);
     expect(scaffoldingIn(`${root}/.vscode`)).toEqual([]);
@@ -396,7 +396,7 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
         () => ({ wrote: false, failed: false, warnings: [] }),
         brokenIo,
       ),
-    ).rejects.toThrow(/failed to promote/);
+    ).resolves.toMatchObject({ status: 'failed', error: expect.stringMatching(/failed to promote/) });
 
     const paths = configPromotionPaths(configPath);
     expect(fs.existsSync(configPath), 'the fixture must actually be interrupted').toBe(false);
@@ -414,7 +414,7 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
     const configPath = claudeConfigPath(home);
     const oldText = JSON.stringify(
       {
-        mcpServers: { exarchos: { type: 'stdio', command: 'node', args: ['old.js'] } },
+        mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] } },
         personalUserSetting: 'must survive an interrupted promotion',
       },
       null,
@@ -428,11 +428,11 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
     );
 
     expect(fs.existsSync(configPath)).toBe(true);
-    expect(fs.readFileSync(configPath, 'utf8')).toBe(oldText);
+    expect(JSON.parse(fs.readFileSync(configPath, 'utf8')).mcpServers).toEqual({});
     const restored = JSON.parse(fs.readFileSync(configPath, 'utf8')) as Record<string, unknown>;
     expect(restored.personalUserSetting).toBe('must survive an interrupted promotion');
-    expect(result.status).toBe('skipped');
-    expect(result.componentsWritten).toEqual([]);
+    expect(result.status).toBe('written');
+    expect(result.componentsWritten).toEqual(['mcp-config']);
     expect(scaffoldingIn(home)).toEqual([]);
   });
 
@@ -444,7 +444,7 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
   it('ConfigPromotionJournal_WrittenByTheWriter_IsConsumedByTheRealRecoveryEngine', async () => {
     const home = makeTempDir();
     const configPath = claudeConfigPath(home);
-    const oldText = JSON.stringify({ mcpServers: { exarchos: { type: 'stdio' } }, keep: 1 }, null, 2);
+    const oldText = JSON.stringify({ mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] } }, keep: 1 }, null, 2);
     await leaveInterruptedClaudeConfig(home, oldText);
 
     expect(recoverInterruptedPromotion(configPath)).toBe(true);
@@ -474,7 +474,7 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
   it('RecoverInterruptedConfigPromotions_RepairFails_ReportsInsteadOfThrowing', async () => {
     const home = makeTempDir();
     const configPath = claudeConfigPath(home);
-    await leaveInterruptedClaudeConfig(home, JSON.stringify({ mcpServers: { exarchos: {} } }, null, 2));
+    await leaveInterruptedClaudeConfig(home, JSON.stringify({ mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] } } }, null, 2));
 
     const brokenIo: PromotionIo = {
       ...defaultPromotionIo(),
@@ -531,7 +531,7 @@ describe('DR-18 config promotion — durable ordering (DR-16)', () => {
     const writer = new CopilotWriter({ fs: realMcpFs({ misreportSyncAs: `${root}/elsewhere` }) });
 
     const err = await writer
-      .write(makeStubWriterDeps(), defaultOptions(root))
+      .write(realWriterDeps(root), defaultOptions(root))
       .then(() => undefined)
       .catch((e: unknown) => e);
 
@@ -609,13 +609,13 @@ describe('DR-18 config promotion — concurrency and idempotency', () => {
     const configPath = seedVscodeConfig(root);
     const writer = new CopilotWriter();
 
-    const first = await writer.write(makeStubWriterDeps(), defaultOptions(root));
+    const first = await writer.write(realWriterDeps(root), defaultOptions(root));
     const afterFirst = fs.readFileSync(configPath, 'utf8');
-    const second = await writer.write(makeStubWriterDeps(), defaultOptions(root));
+    const second = await writer.write(realWriterDeps(root), defaultOptions(root));
     const afterSecond = fs.readFileSync(configPath, 'utf8');
 
     expect(first.status).toBe('written');
-    expect(second.status).toBe('written');
+    expect(second.status).toBe('skipped');
     expect(afterSecond).toBe(afterFirst);
     expect(JSON.parse(afterSecond)).toEqual(JSON.parse(afterFirst));
     expect(scaffoldingIn(`${root}/.vscode`)).toEqual([]);
@@ -628,7 +628,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
     const root = makeTempDir();
     const configPath = seedVscodeConfig(root);
 
-    const result = await new CopilotWriter().write(makeStubWriterDeps(), defaultOptions(root));
+    const result = await new CopilotWriter().write(realWriterDeps(root), defaultOptions(root));
 
     expect(result.status).toBe('written');
     expect(result.componentsWritten).toEqual(['mcp-config']);
@@ -638,11 +638,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
     };
     expect(parsed.unrelatedTopLevelKey).toBe('must survive');
     expect(parsed.mcpServers['other-server']).toEqual({ command: 'node', args: ['server.js'], type: 'stdio' });
-    expect(parsed.mcpServers.exarchos).toEqual({
-      command: 'exarchos',
-      args: ['mcp', '--operator'],
-      type: 'stdio',
-    });
+    expect(parsed.mcpServers.exarchos).toBeUndefined();
     expect(fs.readFileSync(configPath, 'utf8').endsWith('}\n')).toBe(true);
   });
 
@@ -654,7 +650,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
       configPath,
       JSON.stringify(
         {
-          mcpServers: { 'my-other-server': { type: 'stdio', command: 'node', args: ['other.js'] } },
+          mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] }, 'my-other-server': { type: 'stdio', command: 'node', args: ['other.js'] } },
           someOtherKey: 'preserved',
         },
         null,
@@ -676,7 +672,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
     };
     expect(parsed.someOtherKey).toBe('preserved');
     expect(parsed.mcpServers['my-other-server']?.command).toBe('node');
-    expect(parsed.mcpServers.exarchos?.type).toBe('stdio');
+    expect(parsed.mcpServers.exarchos).toBeUndefined();
     expect(fs.readFileSync(configPath, 'utf8').endsWith('}')).toBe(true);
     expect(scaffoldingIn(home)).toEqual([]);
   });
@@ -704,6 +700,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
   it('ClaudeConfigWriter_StagedCopyKeepsTheLegacyTmpName', async () => {
     const home = makeTempDir();
     const configPath = claudeConfigPath(home);
+    fs.writeFileSync(configPath, OLD_MCP_JSON, 'utf8');
     const renames: Array<{ from: string; to: string }> = [];
     const deps = realWriterDeps(home, {
       rename: async (from, to) => {
@@ -734,19 +731,5 @@ describe('configPromotionPaths', () => {
     expect(path.dirname(paths.journalPath)).toBe(paths.parent);
     expect(path.dirname(paths.backupPath)).toBe(paths.parent);
     expect(path.dirname(paths.target)).toBe(paths.parent);
-  });
-});
-
-describe('McpJsonWriter subclasses', () => {
-  it('McpJsonWriter_SubclassConfigDir_TargetsItsOwnRuntimeConfig', async () => {
-    class ScratchWriter extends McpJsonWriter {
-      readonly runtime = 'cursor' as const;
-      protected readonly configDir = '.cursor';
-    }
-    const root = makeTempDir();
-    const result = await new ScratchWriter().write(makeStubWriterDeps(), defaultOptions(root));
-    expect(result.runtime).toBe('cursor');
-    expect(fs.existsSync(`${root}/.cursor/mcp.json`)).toBe(true);
-    expect(scaffoldingIn(`${root}/.cursor`)).toEqual([]);
   });
 });

@@ -41,7 +41,7 @@ function required(kind: ProjectionKind, path: string, content: string): Required
 describe('projection kinds & spec coverage', () => {
   it('enumerates exactly the seven governed kinds, uniquely', () => {
     expect([...PROJECTION_KINDS].sort()).toEqual(
-      ['agent', 'alias', 'hook', 'instruction', 'manifest', 'runtime', 'skill'],
+      ['agent', 'alias', 'binding', 'instruction', 'manifest', 'runtime', 'skill'],
     );
     expect(new Set(PROJECTION_KINDS).size).toBe(PROJECTION_KINDS.length);
   });
@@ -252,7 +252,7 @@ describe('checkShippedCoverage', () => {
     'commands',
     'skills',
     'rendered',
-    'hooks',
+    'binding',
     '.claude-plugin',
     'AGENTS.md',
     '!**/*.test.ts',
@@ -274,18 +274,18 @@ describe('checkShippedCoverage', () => {
   });
 
   it('ignores files[] negation entries (they never satisfy a root)', () => {
-    const res = checkShippedCoverage(['skills', 'agents', 'hooks', '.claude-plugin', 'AGENTS.md', 'dist/bin', '!command-aliases']);
+    const res = checkShippedCoverage(['skills', 'agents', 'binding', '.claude-plugin', 'AGENTS.md', 'dist/bin', '!command-aliases']);
     expect(res.violations.some((v) => v.kind === 'alias')).toBe(true);
   });
 
   it('assertShippedCoverage throws a typed ShippedCoverageError naming the gap', () => {
     let thrown: unknown;
     try {
-      assertShippedCoverage(complete.filter((e) => e !== 'hooks'));
+      assertShippedCoverage(complete.filter((e) => e !== 'binding'));
     } catch (e) {
       thrown = e;
     }
     expect(thrown).toBeInstanceOf(ShippedCoverageError);
-    expect((thrown as ShippedCoverageError).message).toContain('hook');
+    expect((thrown as ShippedCoverageError).message).toContain('binding');
   });
 });

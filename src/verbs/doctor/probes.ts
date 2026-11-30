@@ -132,6 +132,7 @@ export interface DoctorProbes {
    * the sweep from this value, so that its own verdict arrives before the composer timeout.
    */
   readonly checkBudgetMs: number;
+  readonly repoRoot?: string;
   readonly fs: DoctorFs;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly git: DoctorGit;
@@ -475,7 +476,8 @@ export function buildProbes(ctx: DispatchContext): DoctorProbes {
     bundles: {
       runIntegrityCheck: (opts) => ctx.eventStore.runBundleIntegrityCheck(opts),
     },
-    detector: (signal) => detectAgentEnvironments(undefined, signal),
+    repoRoot: ctx.cwd ?? process.cwd(),
+    detector: (signal) => detectAgentEnvironments({ cwd: () => ctx.cwd ?? process.cwd() }, signal),
     eventStore: ctx.eventStore,
     runtime: { nodeVersion: process.version },
     stateDir: ctx.stateDir,

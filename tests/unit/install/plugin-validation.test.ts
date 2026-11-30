@@ -8,11 +8,6 @@ const pkgVersion = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf-
 
 describe('Core Plugin Structure', () => {
   describe('plugin.json', () => {
-    /**
-     * Claude Code loads `hooks/hooks.json` automatically, so a `hooks` field in
-     * `plugin.json` registers each hook twice. The plugin bundles only the
-     * `exarchos` server.
-     */
     it('pluginManifest_requiredFields_containsAllFields', () => {
       const pluginPath = join(repoRoot, '.claude-plugin', 'plugin.json');
       expect(existsSync(pluginPath)).toBe(true);
@@ -23,27 +18,7 @@ describe('Core Plugin Structure', () => {
       expect(plugin.commands).toBe('./rendered/commands/');
       expect(plugin.skills).toBe('./rendered/skills/');
       expect(plugin.hooks).toBeUndefined();
-      expect(plugin.mcpServers).toBeDefined();
-      expect(plugin.mcpServers.exarchos).toBeDefined();
-      expect(Object.keys(plugin.mcpServers)).toEqual(['exarchos']);
-    });
-
-    it('PluginJson_McpServerEnv_IncludesExarchosPluginRoot', () => {
-      const pluginPath = join(repoRoot, '.claude-plugin', 'plugin.json');
-      const plugin = JSON.parse(readFileSync(pluginPath, 'utf-8'));
-      expect(plugin.mcpServers.exarchos.env).toHaveProperty(
-        'EXARCHOS_PLUGIN_ROOT',
-        '${CLAUDE_PLUGIN_ROOT}',
-      );
-    });
-
-    /** `plugin.json` must invoke the bare `exarchos` binary from `PATH`, not `node` with a bundled JS file. */
-    it('PluginJson_McpServerCommand_IsExarchosNotNode', () => {
-      const pluginPath = join(repoRoot, '.claude-plugin', 'plugin.json');
-      const plugin = JSON.parse(readFileSync(pluginPath, 'utf-8'));
-      expect(plugin.mcpServers.exarchos.command).toBe('exarchos');
-      expect(plugin.mcpServers.exarchos.args).toEqual(expect.arrayContaining(['mcp']));
-      expect(plugin.mcpServers.exarchos.command).not.toBe('node');
+      expect(plugin.mcpServers).toBeUndefined();
     });
 
     it('PluginJson_HasNoBundledJsFallbacks', () => {
@@ -79,43 +54,8 @@ describe('Core Plugin Structure', () => {
     });
   });
 
-  describe('hooks/hooks.json', () => {
-    /**
-     * The hook layer is observe-only. It declares exactly two hooks: `SessionStart`
-     * for binding and `SubagentStop` for token telemetry. No enforcement hook, no
-     * `SessionEnd` hook and no `PreCompact` hook is present. The raw text holds no
-     * unrendered `{{CLI_PATH}}` placeholder.
-     */
-    it('hooksConfig_declaredHooks_areObserverOnly', () => {
-      const hooksPath = join(repoRoot, 'hooks', 'hooks.json');
-      expect(existsSync(hooksPath)).toBe(true);
-      const raw = readFileSync(hooksPath, 'utf-8');
-      const hooks = JSON.parse(raw);
-
-      const hookTypes = Object.keys(hooks.hooks);
-      expect(hookTypes).toHaveLength(2);
-
-      expect(hookTypes).toContain('SessionStart');
-      expect(hookTypes).toContain('SubagentStop');
-      expect(hookTypes).not.toContain('SessionEnd');
-
-      expect(hookTypes).not.toContain('PreToolUse');
-      expect(hookTypes).not.toContain('TaskCompleted');
-      expect(hookTypes).not.toContain('TeammateIdle');
-      expect(hookTypes).not.toContain('SubagentStart');
-
-      expect(hookTypes).not.toContain('PreCompact');
-
-      expect(raw).not.toContain('{{CLI_PATH}}');
-    });
-
-    it('hooksConfig_matcherPatterns_preserved', () => {
-      const hooksPath = join(repoRoot, 'hooks', 'hooks.json');
-      const hooks = JSON.parse(readFileSync(hooksPath, 'utf-8'));
-
-      expect(hooks.hooks.SessionStart[0].matcher).toBe('startup|resume');
-      expect(hooks.hooks.SubagentStop[0].matcher).toBe('*');
-    });
+  it('Plugin_HasNoAutomaticHookFile', () => {
+    expect(existsSync(join(repoRoot, 'hooks', 'hooks.json'))).toBe(false);
   });
 
   describe('settings.json', () => {
@@ -146,7 +86,8 @@ describe('Core Plugin Structure', () => {
       const pkgPath = join(repoRoot, 'package.json');
       const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
       expect(pkg.files).toContain('.claude-plugin');
-      expect(pkg.files).toContain('hooks');
+      expect(pkg.files).not.toContain('hooks');
+      expect(pkg.files).toContain('binding');
     });
 
     /**
@@ -188,25 +129,14 @@ describe('Core Plugin Structure', () => {
       readFileSync(join(repoRoot, '.claude-plugin', 'packaging-policy.json'), 'utf-8'),
     );
 
-    it('PackagingPolicy_HookSet_AgreesWithThisSuite', () => {
-      const expected = policy.hooks.expected.map((h: { type: string }) => h.type).sort();
-      const retired = policy.hooks.retired.map((h: { type: string }) => h.type);
-      expect(expected).toEqual(['SessionStart', 'SubagentStop']);
-      for (const t of ['PreToolUse', 'TaskCompleted', 'TeammateIdle', 'SubagentStart', 'PreCompact', 'SessionEnd']) {
-        expect(retired, `${t} must stay recorded as retired`).toContain(t);
-      }
-      expect(policy.hooks.exact).toBe(true);
-    });
-
     it('PackagingPolicy_ManifestFields_AgreeWithThisSuite', () => {
       const required = policy.manifest.requiredFields.map((f: { field: string }) => f.field);
       const forbidden = policy.manifest.forbiddenFields.map((f: { field: string }) => f.field);
-      for (const f of ['name', 'version', 'commands', 'skills', 'mcpServers']) {
+      for (const f of ['name', 'version', 'commands', 'skills']) {
         expect(required, `${f} must stay required`).toContain(f);
       }
-      expect(forbidden, 'declaring `hooks` double-registers every hook').toContain('hooks');
-      expect(policy.manifest.mcpServers.expected.map((s: { name: string }) => s.name)).toEqual(['exarchos']);
-      expect(policy.manifest.mcpServers.exact).toBe(true);
+      expect(forbidden).toEqual(expect.arrayContaining(['hooks', 'mcpServers']));
+      expect(policy.forbiddenFiles.map((f: { path: string }) => f.path)).toContain('hooks/hooks.json');
     });
 
     /** A policy that forbids a file which the tree holds is a rule that nothing can satisfy. */

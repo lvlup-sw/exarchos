@@ -41,20 +41,6 @@ export const GOVERNANCE_WITNESSES: Readonly<Record<string, AuthorityWitness>> = 
       'folded result — dropping it changes both the state and the transition it gates.',
   },
 
-  'team.task.assigned': {
-    arm: 'raw-reader',
-    evidence: ['src/lifecycle/subagent-stop.ts'],
-    because:
-      'The subagent stop hook queries this type raw to resolve which teammate a stop belongs to, ' +
-      'matching on worktree path. Without the event the hook attributes the stop to nobody.',
-  },
-  'team.teammate.dispatched': {
-    arm: 'raw-reader',
-    evidence: ['src/lifecycle/subagent-stop.ts'],
-    because:
-      'Read raw by the stop hook for teammate attribution. Without the event the hook cannot ' +
-      'match a stop to the teammate that was dispatched.',
-  },
   'team.task.planned': {
     arm: 'gate-expectation',
     evidence: ['src/verbs/gates/check-event-emissions.ts'],

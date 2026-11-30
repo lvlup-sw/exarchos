@@ -30,8 +30,6 @@ tools:
   write: true
   edit: true
   bash: true
-mcp:
-  exarchos: true
 ---
 Use this agent for low-complexity scaffolding tasks — file creation, boilerplate generation, and structural setup.
 

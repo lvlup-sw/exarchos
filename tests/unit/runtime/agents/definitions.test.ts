@@ -18,7 +18,7 @@ import { TaskCompletedData } from '../../../../src/events/schemas.js';
 describe('AgentSpec capability declarations', () => {
   it('AgentSpec_DeclaresCapabilities_NotClaudeTools', () => {
     const caps = resolveCapabilities(IMPLEMENTER.posture, IMPLEMENTER.id);
-    for (const cap of ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'isolation:worktree'] as const) {
+    for (const cap of ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree'] as const) {
       expect(caps.has(cap)).toBe(true);
     }
 
@@ -34,7 +34,7 @@ describe('AgentSpec capability declarations', () => {
 
   it('AgentSpec_FixerCapabilities', () => {
     const caps = resolveCapabilities(FIXER.posture, FIXER.id);
-    for (const cap of ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'] as const) {
+    for (const cap of ['fs:read', 'fs:write', 'shell:exec'] as const) {
       expect(caps.has(cap)).toBe(true);
     }
   });
@@ -43,18 +43,8 @@ describe('AgentSpec capability declarations', () => {
   it('AgentSpec_ReviewerCapabilities_ReadOnly', () => {
     const caps = resolveCapabilities(REVIEWER.posture, REVIEWER.id);
     expect(caps.has('fs:read')).toBe(true);
-    expect(caps.has('mcp:exarchos:readonly')).toBe(true);
+    expect(caps.has('mcp:exarchos:readonly')).toBe(false);
     expect(caps.has('fs:write')).toBe(false);
-  });
-
-  /**
-   * The dispatch gate denies a mutating action only when the readonly tier is present and
-   * `mcp:exarchos` is absent.
-   */
-  it('REVIEWER_Capabilities_UsesReadonlyMCP', () => {
-    const caps = resolveCapabilities(REVIEWER.posture, REVIEWER.id);
-    expect(caps.has('mcp:exarchos:readonly')).toBe(true);
-    expect(caps.has('mcp:exarchos')).toBe(false);
   });
 
   /** The dispatch gate enforces the trust boundary, so the prompt holds no "Forbidden MCP Actions" block. */
@@ -86,7 +76,7 @@ describe('AgentSpec capability declarations', () => {
 
   it('AgentSpec_ScaffolderCapabilities', () => {
     const caps = resolveCapabilities(SCAFFOLDER.posture, SCAFFOLDER.id);
-    for (const cap of ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'] as const) {
+    for (const cap of ['fs:read', 'fs:write', 'shell:exec'] as const) {
       expect(caps.has(cap)).toBe(true);
     }
   });

@@ -144,7 +144,7 @@ describe('Agent Spec Definitions', () => {
     expect(implementerCaps.has('fs:read')).toBe(true);
     expect(implementerCaps.has('fs:write')).toBe(true);
     expect(implementerCaps.has('shell:exec')).toBe(true);
-    expect(implementerCaps.has('mcp:exarchos')).toBe(true);
+    expect(implementerCaps.has('mcp:exarchos')).toBe(false);
     expect(implementerCaps.has('isolation:worktree')).toBe(true);
     expect(implementerCaps.has('session:resume')).toBe(true);
     expect(IMPLEMENTER.disallowedTools).toContain('Agent');
@@ -156,7 +156,7 @@ describe('Agent Spec Definitions', () => {
     expect(IMPLEMENTER.systemPrompt).toContain('{{taskDescription}}');
     expect(IMPLEMENTER.systemPrompt).toContain('{{requirements}}');
     expect(IMPLEMENTER.systemPrompt).toContain('{{filePaths}}');
-    expect(IMPLEMENTER.mcpServers).toEqual(['exarchos']);
+    expect(IMPLEMENTER.mcpServers).toBeUndefined();
     expect(IMPLEMENTER.description).toBeTruthy();
   });
 
@@ -169,8 +169,8 @@ describe('Agent Spec Definitions', () => {
     expect(fixerCaps.has('fs:read')).toBe(true);
     expect(fixerCaps.has('fs:write')).toBe(true);
     expect(fixerCaps.has('shell:exec')).toBe(true);
-    expect(fixerCaps.has('mcp:exarchos')).toBe(true);
-    expect(FIXER.mcpServers).toEqual(['exarchos']);
+    expect(fixerCaps.has('mcp:exarchos')).toBe(false);
+    expect(FIXER.mcpServers).toBeUndefined();
   });
 
   /**
@@ -183,7 +183,7 @@ describe('Agent Spec Definitions', () => {
     expect(REVIEWER.resumable).toBe(false);
     const reviewerCaps = resolveCapabilities(REVIEWER.posture, REVIEWER.id);
     expect(reviewerCaps.has('fs:read')).toBe(true);
-    expect(reviewerCaps.has('mcp:exarchos:readonly')).toBe(true);
+    expect(reviewerCaps.has('mcp:exarchos:readonly')).toBe(false);
     expect(reviewerCaps.has('mcp:exarchos')).toBe(false);
     expect(reviewerCaps.has('shell:exec')).toBe(false);
     expect(reviewerCaps.has('fs:write')).toBe(false);
@@ -194,7 +194,7 @@ describe('Agent Spec Definitions', () => {
     expect(REVIEWER.systemPrompt).toContain('{{reviewScope}}');
     expect(REVIEWER.systemPrompt).toContain('{{designRequirements}}');
     expect(REVIEWER.systemPrompt).not.toContain('Forbidden MCP Actions');
-    expect(REVIEWER.mcpServers).toEqual(['exarchos-readonly']);
+    expect(REVIEWER.mcpServers).toBeUndefined();
   });
 
   /**
@@ -212,7 +212,7 @@ describe('Agent Spec Definitions', () => {
     expect(scaffolderCaps.has('fs:read')).toBe(true);
     expect(scaffolderCaps.has('fs:write')).toBe(true);
     expect(scaffolderCaps.has('shell:exec')).toBe(true);
-    expect(scaffolderCaps.has('mcp:exarchos')).toBe(true);
+    expect(scaffolderCaps.has('mcp:exarchos')).toBe(false);
 
     expect(SCAFFOLDER.disallowedTools).toContain('Agent');
 

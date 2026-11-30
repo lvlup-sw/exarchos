@@ -106,6 +106,8 @@ export function sizeGuardWarnings(params: {
   return warnings;
 }
 
+declare const EXARCHOS_EMBEDDED_BINDING: string;
+
 /** Injected reads for the canonical block loader (defaults to real `fs`). */
 export interface CanonicalBlockDeps {
   readonly readFileSync?: (p: string) => string;
@@ -123,6 +125,7 @@ export function resolveCanonicalBlockPath(existsSync: (p: string) => boolean = f
   const here = dirname(fileURLToPath(import.meta.url));
   const rel = ['binding', 'standard', 'block.md'];
   const candidates = [
+    resolve(here, '..', '..', '..', '..', ...rel),
     resolve(here, '..', '..', '..', '..', '..', '..', ...rel),
     resolve(here, '..', '..', '..', '..', '..', ...rel),
     resolve(process.cwd(), ...rel),
@@ -139,6 +142,11 @@ export function resolveCanonicalBlockPath(existsSync: (p: string) => boolean = f
  * copy of the content.
  */
 export function loadCanonicalBlockBody(deps: CanonicalBlockDeps = {}): string | null {
+  if (deps.blockPath === undefined && deps.readFileSync === undefined && deps.existsSync === undefined
+    && typeof EXARCHOS_EMBEDDED_BINDING === 'string') {
+    return stripBindingFences(EXARCHOS_EMBEDDED_BINDING);
+  }
+
   const readFileSync = deps.readFileSync ?? ((p: string) => fs.readFileSync(p, 'utf8'));
   const existsSync = deps.existsSync ?? fs.existsSync;
   const blockPath = deps.blockPath ?? resolveCanonicalBlockPath(existsSync);

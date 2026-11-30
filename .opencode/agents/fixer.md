@@ -30,8 +30,6 @@ tools:
   write: true
   edit: true
   bash: true
-mcp:
-  exarchos: true
 ---
 Use this agent when a task has failed and needs diagnosis and repair with adversarial verification.
 

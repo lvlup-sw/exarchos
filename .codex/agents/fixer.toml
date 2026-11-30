@@ -166,7 +166,5 @@ If a capsule assumption is wrong for your own task, report the status `blocked`,
 - fs:write
 - shell:exec
 - isolation:worktree
-- mcp:exarchos
 """
 sandbox_mode = "workspace-write"
-mcp_servers = ["exarchos"]

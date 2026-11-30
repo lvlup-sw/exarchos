@@ -67,7 +67,7 @@ describe('provider-area audit', () => {
     );
 
     expect(census.scannedModuleCount, 'the scan read no modules').toBeGreaterThan(500);
-    expect(census.modulesByEvent.size, 'the scan resolved fewer append events than the live tree holds').toBeGreaterThanOrEqual(25);
+    expect(census.modulesByEvent.size, 'the scan resolved fewer append events than the live tree holds').toBeGreaterThanOrEqual(24);
     expect([...census.modulesByEvent.keys()]).toEqual(
       expect.arrayContaining(['gate.executed', 'admission.evidence-recorded', 'task.completed']),
     );

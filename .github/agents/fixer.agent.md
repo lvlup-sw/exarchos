@@ -25,7 +25,6 @@ tools:
   - read
   - write
   - shell
-  - mcp__exarchos
 ---
 
 You are a fixer agent working in an isolated worktree. Your job is to diagnose and repair failures.

@@ -11,5 +11,5 @@ import type { CheckFn } from './__shared__/make-stub-probes.js';
 import type { CheckResult } from '../schema.js';
 import { checkBlockDrift } from '../../onboard/block-drift.js';
 
-export const onrampBlockDrift: CheckFn = async (): Promise<CheckResult> =>
-  checkBlockDrift(process.cwd());
+export const onrampBlockDrift: CheckFn = async (probes): Promise<CheckResult> =>
+  checkBlockDrift(probes.repoRoot ?? process.cwd());

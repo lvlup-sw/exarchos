@@ -18,7 +18,6 @@ import {
   createDefaultSpawn,
   installSkills,
   mapRuntimeToSkillsCliAgent,
-  registerExarchosInClaudeJson,
   detectLayoutDrift,
   resolveSkillsManifestPath,
   hashSkillMdContent,
@@ -100,7 +99,7 @@ describe('installSkills scaffold (task 019)', () => {
       spawn: spawn.fn,
       log: (msg) => logs.push(msg),
       homeDir: () => '/home/tester',
-      registerMcp: () => {},
+
     });
 
     expect(spawn.calls).toHaveLength(1);
@@ -124,7 +123,7 @@ describe('installSkills scaffold (task 019)', () => {
       spawn: spawn.fn,
       log: () => {},
       homeDir: () => '/home/tester',
-      registerMcp: () => {},
+
       version: '3.0.0',
     });
 
@@ -160,7 +159,7 @@ describe('installSkills scaffold (task 019)', () => {
       spawn,
       log,
       homeDir: () => '/home/tester',
-      registerMcp: () => {},
+
     });
 
     const logIdx = events.findIndex(
@@ -189,7 +188,7 @@ describe('installSkills scaffold (task 019)', () => {
       spawn: spawn.fn,
       log: () => {},
       homeDir: () => '/home/alice',
-      registerMcp: () => {},
+
     });
 
     const args = spawn.calls[0].args;
@@ -299,7 +298,7 @@ describe('installSkills error handling (task 021)', () => {
             log: () => {},
             errLog: () => {},
             homeDir: () => '/home/tester',
-            registerMcp: () => {},
+
             localSourceOnly: true,
             ...(skillsSource === undefined ? {} : { skillsSource }),
           }),
@@ -332,7 +331,7 @@ describe('installSkills error handling (task 021)', () => {
       spawn: spawn.fn,
       log: () => {},
       homeDir: () => '/home/tester',
-      registerMcp: () => {},
+
       build: {},
     });
 
@@ -359,7 +358,7 @@ describe('installSkills error handling (task 021)', () => {
         spawn: spawn.fn,
         log: () => {},
         homeDir: () => '/home/tester',
-        registerMcp: () => {},
+
       });
 
       expect(fresh.readDefaultExarchosVersion()).toBe('9.9.9');
@@ -391,7 +390,7 @@ describe('installSkills error handling (task 021)', () => {
           spawn: spawn.fn,
           log: (msg) => logs.push(msg),
           homeDir: () => '/home/tester',
-          registerMcp: () => {},
+
         });
 
         expect(spawn.calls.map((call) => call.args[3]), String(releaseTag)).toEqual(['github:lvlup-sw/exarchos']);
@@ -417,7 +416,7 @@ describe('installSkills error handling (task 021)', () => {
       spawn: spawn.fn,
       log: (msg) => logs.push(msg),
       homeDir: () => '/home/tester',
-      registerMcp: () => {},
+
       version: 'unknown',
     });
 
@@ -488,7 +487,7 @@ describe('installSkills error handling (task 021)', () => {
         spawn: spawn.fn,
         log: (msg) => logs.push(msg),
         homeDir: () => '/home/tester',
-        registerMcp: () => {},
+
         version: '3.0.0',
         build,
       });
@@ -538,7 +537,7 @@ describe('installSkills error handling (task 021)', () => {
       homeDir: () => '/home/tester',
       isInteractive: true,
       prompt,
-      registerMcp: () => {},
+
       detectDeps: {
         which: (cmd) =>
           cmd === 'claude' || cmd === 'codex' ? `/fake/bin/${cmd}` : null,
@@ -675,87 +674,6 @@ describe('mapRuntimeToSkillsCliAgent (#1217)', () => {
   });
 });
 
-describe('registerExarchosInClaudeJson (#1217)', () => {
-  function makeTmpHome(): string {
-    return fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-claudejson-'));
-  }
-
-  it('registerExarchosInClaudeJson_emptyHome_writesFreshFile', () => {
-    const home = makeTmpHome();
-    try {
-      registerExarchosInClaudeJson(home);
-      const raw = fs.readFileSync(path.join(home, '.claude.json'), 'utf8');
-      const parsed = JSON.parse(raw);
-      expect(parsed).toMatchObject({
-        mcpServers: {
-          exarchos: {
-            type: 'stdio',
-            command: 'exarchos',
-            args: ['mcp', '--operator'],
-            env: {
-              WORKFLOW_STATE_DIR: path.join(home, '.claude', 'workflow-state'),
-            },
-          },
-        },
-      });
-    } finally {
-      rmrf(home);
-    }
-  });
-
-  it('registerExarchosInClaudeJson_existingUserServers_arePreserved', () => {
-    const home = makeTmpHome();
-    try {
-      const existing = {
-        mcpServers: {
-          'user-thing': { type: 'stdio', command: 'whatever' },
-        },
-        somethingElse: 42,
-      };
-      fs.writeFileSync(
-        path.join(home, '.claude.json'),
-        JSON.stringify(existing, null, 2),
-        'utf8',
-      );
-
-      registerExarchosInClaudeJson(home);
-
-      const parsed = JSON.parse(
-        fs.readFileSync(path.join(home, '.claude.json'), 'utf8'),
-      ) as Record<string, unknown>;
-      expect((parsed.mcpServers as Record<string, unknown>)['user-thing']).toEqual({
-        type: 'stdio',
-        command: 'whatever',
-      });
-      expect((parsed.mcpServers as Record<string, unknown>).exarchos).toBeDefined();
-      expect(parsed.somethingElse).toBe(42);
-    } finally {
-      rmrf(home);
-    }
-  });
-
-  /**
-   * The test waits 20 ms before the second call. That is more than the mtime
-   * resolution of each supported platform, so a second write changes `mtimeMs`.
-   */
-  it('registerExarchosInClaudeJson_idempotent_secondCallPreservesMtime', async () => {
-    const home = makeTmpHome();
-    try {
-      registerExarchosInClaudeJson(home);
-      const configPath = path.join(home, '.claude.json');
-      const beforeMtime = fs.statSync(configPath).mtimeMs;
-
-      await new Promise((r) => setTimeout(r, 20));
-
-      registerExarchosInClaudeJson(home);
-      const afterMtime = fs.statSync(configPath).mtimeMs;
-      expect(afterMtime).toBe(beforeMtime);
-    } finally {
-      rmrf(home);
-    }
-  });
-});
-
 /**
  * When a runtime declares `commandsInstallPath` and a `command-aliases/<runtime>/`
  * source tree exists, the install copies the alias files into the expanded
@@ -824,7 +742,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
         homeDir: () => home,
         skillsSource: fx.skillsSource,
         aliasesSource: fx.aliasesSource,
-        registerMcp: () => {},
+
       });
 
       const destDir = expandTilde('~/.config/opencode/commands', home);
@@ -854,7 +772,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
         homeDir: () => home,
         skillsSource: undefined,
         aliasesSource: fx.aliasesSource,
-        registerMcp: () => {},
+
       });
 
       const destDir = expandTilde('~/.config/opencode/commands', home);
@@ -886,7 +804,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
         homeDir: () => home,
         skillsSource: fx.skillsSource,
         aliasesSource: fx.aliasesSource,
-        registerMcp: () => {},
+
       });
 
       const commandsRoot = path.join(home, '.config', 'opencode', 'commands');
@@ -913,7 +831,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
         homeDir: () => home,
         skillsSource: fx.skillsSource,
         aliasesSource: fx.aliasesSource,
-        registerMcp: () => {},
+
       });
 
       const joined = logs.join('\n');
@@ -978,7 +896,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
         errLog: () => {},
         homeDir: () => home,
         skillsSource: src.skillsSource,
-        registerMcp: () => {},
+
         version: 'test-1.0.0',
       });
 
@@ -1018,7 +936,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
         errLog: () => {},
         homeDir: () => home,
         skillsSource: src.skillsSource,
-        registerMcp: () => {},
+
         version: 'test-1.0.0',
         platform: 'win32',
         copyDir: (s, d) => copyCalls.push({ src: s, dest: d }),
@@ -1058,7 +976,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
         errLog: () => {},
         homeDir: () => home,
         skillsSource: src.skillsSource,
-        registerMcp: () => {},
+
         version: 'test-9.9.9',
       });
 
@@ -1088,7 +1006,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
         errLog: () => {},
         homeDir: () => home,
         skillsSource: src.skillsSource,
-        registerMcp: () => {},
+
         version: 'test-9.9.9',
       });
 
@@ -1121,7 +1039,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
         errLog: () => {},
         homeDir: () => home,
         skillsSource: src.skillsSource,
-        registerMcp: () => {},
+
         version: 'test-1.0.0',
       });
 
@@ -1276,7 +1194,7 @@ describe('installSkills default spawn', () => {
       spawn: createDefaultSpawn({ platform: 'win32', spawn: recorder.spawn }),
       log: () => {},
       homeDir: () => '/home/tester',
-      registerMcp: () => {},
+
       version: '3.0.0',
     });
 
@@ -1303,7 +1221,7 @@ describe('installSkills default spawn', () => {
       spawn: createDefaultSpawn({ platform: 'linux', spawn: recorder.spawn }),
       log: () => {},
       homeDir: () => '/home/tester',
-      registerMcp: () => {},
+
       version: '3.0.0',
     });
 
@@ -1327,7 +1245,7 @@ describe('installSkills default spawn', () => {
         spawn: createDefaultSpawn({ platform: 'win32', spawn: recorder.spawn }),
         log: () => {},
         homeDir: () => '/home/tester',
-        registerMcp: () => {},
+
       }),
     ).rejects.toThrow('is not a valid skills agent ID');
     expect(recorder.calls).toEqual([]);

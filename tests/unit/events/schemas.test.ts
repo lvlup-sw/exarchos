@@ -556,7 +556,7 @@ describe('EventTypes', () => {
    */
   it('eventSchemas_SubagentTokensUsed_ValidateAndRegister', () => {
     expect(EventTypes).toContain('subagent.tokens_used');
-    expect(EVENT_EMISSION_REGISTRY['subagent.tokens_used']).toBe('auto');
+    expect(EVENT_EMISSION_REGISTRY['subagent.tokens_used']).toBe('retired');
 
     const schema = EVENT_DATA_SCHEMAS['subagent.tokens_used'];
     expect(schema).toBeDefined();

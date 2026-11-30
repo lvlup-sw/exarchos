@@ -26,20 +26,6 @@
   ],
   "commands": "./rendered/commands/",
   "skills": "./rendered/skills/",
-  "mcpServers": {
-    "exarchos": {
-      "type": "stdio",
-      "command": "exarchos",
-      "args": [
-        "mcp",
-        "--operator"
-      ],
-      "env": {
-        "WORKFLOW_STATE_DIR": "~/.claude/workflow-state",
-        "EXARCHOS_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}"
-      }
-    }
-  },
   "metadata": {
     "compat": {
       "minBinaryVersion": "2.15.0"

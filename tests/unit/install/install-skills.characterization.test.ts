@@ -100,7 +100,7 @@ describe('install-skills characterization (DR-9, task 003)', () => {
    * also pins one MCP registration with the home dir. The copy order follows
    * `readdir`, so the test sorts the calls.
    */
-  it('InstallSkills_LocalCopyAndRegister_PinnedWrites', async () => {
+  it('InstallSkills_LocalCopy_PinnedWrites', async () => {
     const home = makeTmpHome();
     const normalizeHome = homeNormalizer(home);
     const { skillsSource, dispose } = makeSkillsSource('claude', [
@@ -116,10 +116,6 @@ describe('install-skills characterization (DR-9, task 003)', () => {
       });
     };
 
-    const registerCalls: string[] = [];
-    const registerMcp = (h: string): void => {
-      registerCalls.push(normalizeHome(h));
-    };
 
     try {
       await installSkills({
@@ -131,7 +127,6 @@ describe('install-skills characterization (DR-9, task 003)', () => {
         homeDir: () => home,
         skillsSource,
         copyDir,
-        registerMcp,
         platform: 'linux',
         symlink: () => {},
       });
@@ -154,7 +149,6 @@ describe('install-skills characterization (DR-9, task 003)', () => {
       },
     ]);
 
-    expect(registerCalls).toEqual(['<HOME>']);
   });
 
   it('InstallSkills_LocalCopyNonClaude_DoesNotRegisterMcp', async () => {
@@ -168,10 +162,6 @@ describe('install-skills characterization (DR-9, task 003)', () => {
         src: normalizeHome(src.slice(skillsSource.length)),
         dest: normalizeHome(dest),
       });
-    };
-    const registerCalls: string[] = [];
-    const registerMcp = (h: string): void => {
-      registerCalls.push(h);
     };
 
     try {
@@ -190,7 +180,6 @@ describe('install-skills characterization (DR-9, task 003)', () => {
         homeDir: () => home,
         skillsSource,
         copyDir,
-        registerMcp,
         platform: 'linux',
         symlink: () => {},
       });
@@ -205,88 +194,6 @@ describe('install-skills characterization (DR-9, task 003)', () => {
         dest: `<HOME>${path.sep}.codex${path.sep}skills${path.sep}only-skill`,
       },
     ]);
-    expect(registerCalls).toEqual([]);
   });
 
-  /**
-   * The test pins the full text that `registerExarchosInClaudeJson` writes into
-   * a new `~/.claude.json`: 2-space indent and a trailing newline. The file is
-   * JSON text, so `JSON.stringify` doubles each backslash of a Windows home path.
-   * The test escapes `home` in the same way before it replaces the path.
-   */
-  it('RegisterExarchosInClaudeJson_FreshHome_PinnedJsonShape', () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-char-cj-'));
-    try {
-      registerExarchosInClaudeJson(home);
-      const raw = fs.readFileSync(path.join(home, '.claude.json'), 'utf8');
-      const normalized = raw.split(home.replace(/\\/g, '\\\\')).join('<HOME>');
-
-      const expected =
-        JSON.stringify(
-          {
-            mcpServers: {
-              exarchos: {
-                type: 'stdio',
-                command: 'exarchos',
-                args: ['mcp', '--operator'],
-                env: {
-                  WORKFLOW_STATE_DIR: path.join(
-                    '<HOME>',
-                    '.claude',
-                    'workflow-state',
-                  ),
-                },
-              },
-            },
-          },
-          null,
-          2,
-        ) + '\n';
-
-      expect(normalized).toBe(expected);
-    } finally {
-      rmrf(home);
-    }
-  });
-
-  /**
-   * The merge keeps the existing top-level keys and the sibling `mcpServers`
-   * entries. It writes only `mcpServers.exarchos`.
-   */
-  it('RegisterExarchosInClaudeJson_ExistingConfig_MergesPreservingOthers', () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-char-cj2-'));
-    try {
-      const existing = {
-        numberOfStartups: 7,
-        mcpServers: {
-          'user-thing': { type: 'stdio', command: 'whatever' },
-        },
-      };
-      fs.writeFileSync(
-        path.join(home, '.claude.json'),
-        JSON.stringify(existing, null, 2),
-        'utf8',
-      );
-
-      registerExarchosInClaudeJson(home);
-
-      const parsed = JSON.parse(
-        fs.readFileSync(path.join(home, '.claude.json'), 'utf8'),
-      ) as Record<string, unknown>;
-      const mcp = parsed.mcpServers as Record<string, unknown>;
-
-      expect(parsed.numberOfStartups).toBe(7);
-      expect(mcp['user-thing']).toEqual({ type: 'stdio', command: 'whatever' });
-      expect(mcp.exarchos).toEqual({
-        type: 'stdio',
-        command: 'exarchos',
-        args: ['mcp', '--operator'],
-        env: {
-          WORKFLOW_STATE_DIR: path.join(home, '.claude', 'workflow-state'),
-        },
-      });
-    } finally {
-      rmrf(home);
-    }
-  });
 });

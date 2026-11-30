@@ -111,18 +111,18 @@ jobs:
       #
       # It copies the TRACKED content of HEAD into a scratch directory and runs the real
       # installer over it. Only this view shows a gitignored payload, an unflattened
-      # skill tree, or a hook registered twice. Every other check reads the working
+      # skill tree or a stale orientation block. Every other check reads the working
       # tree, where an untracked file resolves exactly like a shipped one.
       - run: npm run test:acceptance
 
       # render:guard — the single drift gate over everything the build
       # generates. Re-renders content/ and fails if any generated tree differs
       # from what is committed: the rendered/ artifact trees (skills, commands,
-      # rules, agents, command-aliases), the plugin-root hooks/ and binding/
+      # rules, agents, command-aliases), the binding/ block
       # output, the per-harness agent dot-directories, and the embedded runtime
       # module codegen'd from content/harness/runtimes/*.yaml.
       #
-      # It replaces skills:guard, hooks:guard and runtimes:guard, which each
+      # The former standalone guard commands each
       # covered one slice. Consolidating them also lets the guard assert its own
       # liveness: every declared scope must resolve to a non-empty tree, so a
       # guard that has stopped watching fails instead of reporting one confident

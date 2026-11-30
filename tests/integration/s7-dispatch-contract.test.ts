@@ -2,30 +2,30 @@
  * Historical pages authenticate immutable custody and retain every approved task exactly once.
  * @oracle-sources: authored fixture contexts, SQLite rows and claims, UTF-8 serialized carrier bytes
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
-import { toEnvelope } from '../../src/format.js';
-import { buildCli } from '../../src/adapters/cli/cli.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
-import { findActionInRegistry, normalizeActionContract } from '../../src/registry.js';
-import { ReadPreparedCapsuleArguments } from '../../src/verbs/prepare/schemas.js';
-import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
-import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
-import { EventSourcedTaskStore } from '../../src/projections/task-store/event-sourced-task-store.js';
 import { Database } from 'bun:sqlite';
-import { join } from 'node:path';
-import { rm, mkdir, writeFile } from 'node:fs/promises';
-import { nodeTestProfile } from '../helpers/verification-profile.js';
-import { WorkflowPreparedData } from '../../src/events/schemas.js';
+import { EventSourcedTaskStore } from '../../src/projections/task-store/event-sourced-task-store.js';
 import { EventStore } from '../../src/events/store.js';
-import { readDesignRecord } from '../../src/workflow/design-record/read.js';
-import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { fixture, task, textOf, prepared } from '../helpers/capsule/prepared-authority.js';
 import { PreparedDetailOutputSchema } from '../../src/registry/output-schemas.js';
-import { summarizePreparedCapsuleReceipt } from '../../src/verbs/prepare/economy.js';
+import { ReadPreparedCapsuleArguments } from '../../src/verbs/prepare/schemas.js';
+import { WorkflowPreparedData } from '../../src/events/schemas.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildCli } from '../../src/adapters/cli/cli.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
+import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
+import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { estimateOutputTokens } from '../../src/dispatch/core/economy.js';
+import { findActionInRegistry, normalizeActionContract } from '../../src/registry.js';
+import { fixture, task, textOf, prepared } from '../helpers/capsule/prepared-authority.js';
+import { join } from 'node:path';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { nodeTestProfile } from '../helpers/verification-profile.js';
+import { readDesignRecord } from '../../src/workflow/design-record/read.js';
+import { rm, mkdir, writeFile } from 'node:fs/promises';
+import { summarizePreparedCapsuleReceipt } from '../../src/verbs/prepare/economy.js';
+import { toEnvelope } from '../../src/format.js';
 
 const close: (() => Promise<void> | void)[] = [];
 afterEach(async () => { vi.restoreAllMocks(); vi.unstubAllEnvs(); for (const fn of close.splice(0).reverse()) await fn(); });

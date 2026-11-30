@@ -12,11 +12,7 @@ import { promises as nodeFs } from 'node:fs';
 import { toPosix } from '../../../utils/paths.js';
 import type { ConfigWriteResult } from '../schema.js';
 import type { AgentRuntimeName } from '../../../runtime/agent-environment-detector.js';
-import {
-  OPERATOR_MCP_ARGS,
-  READONLY_MCP_ARGS,
-  READONLY_MCP_SERVER_NAME,
-} from '../../../runtime/agents/mcp-server-binding.js';
+import { stripLegacyMcp } from '../../../runtime/legacy-host-config.js';
 import type { RuntimeConfigWriter, WriteOptions } from './writer.js';
 import type { WriterDeps } from '../probes.js';
 import {
@@ -57,27 +53,6 @@ export interface McpJsonWriterDeps {
    */
   readonly promotionIo?: PromotionIo;
 }
-
-/**
- * The project entry starts the `exarchos` binary on PATH as the orchestrator server, with the same arguments as `.claude-plugin/plugin.json`.
- * The editor runs this command when it loads the project, and the file is often committed.
- * Thus the entry must not fetch a registry package, and it holds no path from the home directory of this host.
- */
-const EXARCHOS_MCP_ENTRY = {
-  command: 'exarchos',
-  args: [...OPERATOR_MCP_ARGS],
-  type: 'stdio',
-} as const;
-
-/**
- * The project entry of the read-only server. Read-only agents, such as the reviewer, name it in their agent files.
- * It starts the same binary without `--operator`, so its sessions hold no write grant.
- */
-const READONLY_PROJECT_MCP_ENTRY = {
-  command: 'exarchos',
-  args: [...READONLY_MCP_ARGS],
-  type: 'stdio',
-};
 
 const DEFAULT_FS: McpJsonWriterFs = {
   readFile: (p, enc) => nodeFs.readFile(p, enc),
@@ -440,52 +415,42 @@ export abstract class McpJsonWriter implements RuntimeConfigWriter {
     this.promotionIo = deps?.promotionIo;
   }
 
-  /**
-   * Recovers an interrupted promotion before it reads the existing config, because a merge over an interrupted state uses the wrong base.
-   * It then sets the `exarchos` and `exarchos-readonly` entries in `mcpServers` and publishes through {@link promoteConfigFile}.
-   */
-  async write(_deps: WriterDeps, options: WriteOptions): Promise<ConfigWriteResult> {
-    const dirPath = toPosix(join(options.projectRoot, this.configDir));
-    const configPath = toPosix(join(dirPath, 'mcp.json'));
+  /** Removes registrations from an existing project config. */
+  async write(deps: WriterDeps, options: WriteOptions): Promise<ConfigWriteResult> {
+    const configPath = toPosix(join(options.projectRoot, this.configDir, 'mcp.json'));
 
     const recovery = recoverInterruptedConfigPromotions(
       [configPath],
       this.promotionIo,
     );
 
-    await this.fs.mkdir(dirPath, { recursive: true });
+    if (recovery.failures.length > 0) throw new Error(recovery.failures[0]!.error);
 
     let existing: Record<string, unknown> = {};
     try {
       const raw = await this.fs.readFile(configPath, 'utf8');
       const parsed: unknown = JSON.parse(raw);
-      if (typeof parsed === 'object' && parsed !== null) {
+      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
         existing = parsed as Record<string, unknown>;
       }
     } catch (err: unknown) {
       if (!isMissingPathError(err)) throw err;
     }
 
-    const mcpServers =
-      typeof existing.mcpServers === 'object' && existing.mcpServers !== null
-        ? { ...(existing.mcpServers as Record<string, unknown>) }
-        : {};
-    mcpServers.exarchos = { ...EXARCHOS_MCP_ENTRY };
-    mcpServers[READONLY_MCP_SERVER_NAME] = { ...READONLY_PROJECT_MCP_ENTRY };
-
-    const merged = { ...existing, mcpServers };
-    const content = JSON.stringify(merged, null, 2) + '\n';
+    const cleaned = stripLegacyMcp(existing, deps.home());
+    if (cleaned === existing) {
+      return { runtime: this.runtime, status: 'skipped', componentsWritten: [] };
+    }
+    const content = JSON.stringify(cleaned, null, 2) + '\n';
 
     await promoteConfigFile(configPath, content, adaptWriterFs(this.fs), {
       ...(this.promotionIo ? { io: this.promotionIo } : {}),
     });
 
-    const warnings = recovery.failures.map((f) => f.error);
     return {
       runtime: this.runtime,
       status: 'written',
       componentsWritten: ['mcp-config'],
-      ...(warnings.length > 0 ? { warnings } : {}),
     };
   }
 }

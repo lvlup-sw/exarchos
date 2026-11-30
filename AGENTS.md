@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Exarchos is local agent governance for Claude Code. It provides event-sourced SDLC workflows with agent-team coordination. Distribution is a Claude Code plugin (via the lvlup-sw marketplace) or a standalone single-file binary downloaded by the `tools/release/get-exarchos.{sh,ps1}` bootstrap; the plugin manifest registers commands, skills, rules and the MCP server. Workflows survive context compaction through persistent state and auto-resume on session start.
+Exarchos is local agent governance for Claude Code. It provides event-sourced SDLC workflows with agent-team coordination. The `tools/release/get-exarchos.{sh,ps1}` bootstrap installs the single-file CLI. The Claude Code plugin distributes commands, skills and agent profiles. Workflows survive context compaction through persistent state and auto-resume on session start.
 
 ## Tech Stack
 
@@ -27,9 +27,7 @@ stating what belongs in it and — more usefully — what does not.
 | `tools/` | Repo automation that never ships: `audit/` (gates and censuses), `release/` (build and publish), `conformance/` (contract censuses), plus lint rules and migrations. |
 | `docs/` | `system-design.html` and a README. The planning history — designs, plans, specs, guides, ADRs, RCAs — lives in the `lvlup-sw/docs` repository; `npm run docs:mount` brings it back locally. |
 
-Two directories remain at the top level without being structure: `binding/`
-(harness binding descriptors) and `hooks/` (required at the plugin root by the
-plugin contract). `manifest.json` is the package manifest the installer reads.
+The top-level `binding/` directory contains the generated CLI orientation block. `manifest.json` is the package manifest the installer reads.
 
 ## MCP Server Architecture
 

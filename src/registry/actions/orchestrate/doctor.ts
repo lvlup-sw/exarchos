@@ -35,12 +35,13 @@ export const doctorActions: readonly BuiltinToolAction[] = [
     },
     {
       requires: none('doctor diagnoses the local environment without an admission obligation'),
-      ensures: declared({ source: 'event-append', when: 'success', event: 'diagnostic.executed' }),
+      ensures: none('diagnostics and fix record different events on their respective streams'),
       needs: declared('fs:read', 'fs:write'),
       touches: {
         frame: 'single-machine',
         resources: declared(
           { kind: 'stream', selector: 'exarchos-doctor' },
+          { kind: 'stream', selector: 'exarchos-onboard' },
           { kind: 'path', selector: '.exarchos' },
         ),
       },

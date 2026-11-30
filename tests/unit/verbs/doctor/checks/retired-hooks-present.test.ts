@@ -85,7 +85,7 @@ describe('retired-hooks-present check (DR-7)', () => {
   it('retiredHooksCheck_CleanSettings_Pass', async () => {
     const settings = JSON.stringify({
       hooks: {
-        SubagentStop: [{ matcher: '*', hooks: [{ type: 'command', command: 'exarchos subagent-stop' }] }],
+        SubagentStop: [{ matcher: '*', hooks: [{ type: 'command', command: 'my-own-token-check' }] }],
         PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'my-own-linter' }] }],
       },
     });

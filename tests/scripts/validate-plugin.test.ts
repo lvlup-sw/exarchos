@@ -47,6 +47,28 @@ const shippedPolicy = (): Record<string, unknown> =>
     unknown
   >;
 
+/** Exercises the optional hook and server clauses with a synthetic policy. */
+function samplePolicy(): Record<string, unknown> {
+  return {
+    ...shippedPolicy(),
+    manifest: {
+      path: '.claude-plugin/plugin.json',
+      requiredFields: ['name', 'version', 'commands', 'skills'].map((field) => ({ field })),
+      forbiddenFields: [{ field: 'hooks', because: 'One location for hooks', decidedIn: 'e334a392b' }],
+      mcpServers: { expected: [{ name: 'exarchos' }], exact: true },
+    },
+    requiredFiles: [{ path: 'hooks/hooks.json' }],
+    forbiddenFiles: [{ path: '.mcp.json', because: 'One location for MCP registration', decidedIn: '2b62e1bf3' }],
+    hooks: {
+      path: 'hooks/hooks.json',
+      expected: [{ type: 'SessionStart' }, { type: 'SubagentStop' }],
+      retired: [{ type: 'PreToolUse' }, { type: 'SessionEnd' }],
+      exact: true,
+      forbiddenTokens: [{ token: '{{CLI_PATH}}' }],
+    },
+  };
+}
+
 /** Deep clone so a mutation in one test cannot leak into the next. */
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -63,6 +85,7 @@ function conformingFiles(): Record<string, string> {
       skills: './rendered/skills/',
       mcpServers: { exarchos: { type: 'stdio', command: 'exarchos', args: ['mcp'] } },
     }),
+    'binding/standard/block.md': 'Orientation',
     'hooks/hooks.json': JSON.stringify({
       hooks: {
         SessionStart: [{ matcher: 'startup|resume', hooks: [{ type: 'command', command: 'exarchos session-start' }] }],
@@ -101,7 +124,7 @@ const check = (report: Report, id: string): Check | undefined => report.checks.f
 
 describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
   it('ValidatePlugin_ConformingTree_PassesEveryCheck', () => {
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(conformingFiles()));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(conformingFiles()));
     expect(report.violations).toEqual([]);
     expect(report.checks.length).toBeGreaterThan(0);
     const failures = report.checks.filter((c) => !c.passed);
@@ -114,7 +137,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
     const manifest = JSON.parse(fileAt(files, '.claude-plugin/plugin.json')) as Record<string, unknown>;
     delete manifest.skills;
     files['.claude-plugin/plugin.json'] = JSON.stringify(manifest);
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'manifest.field.skills')?.passed).toBe(false);
     expect(isClean(report)).toBe(false);
   });
@@ -125,7 +148,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
     const manifest = JSON.parse(fileAt(files, '.claude-plugin/plugin.json')) as Record<string, unknown>;
     manifest.hooks = './hooks/hooks.json';
     files['.claude-plugin/plugin.json'] = JSON.stringify(manifest);
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     const failed = check(report, 'manifest.forbidden-field.hooks');
     expect(failed?.passed).toBe(false);
     expect(failed?.detail).toContain('e334a392b');
@@ -135,14 +158,14 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
   it('ValidatePlugin_ForbiddenFilePresent_Fails', () => {
     const files = conformingFiles();
     files['.mcp.json'] = JSON.stringify({ mcpServers: { exarchos: {} } });
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     const failed = check(report, 'forbidden-file..mcp.json');
     expect(failed?.passed).toBe(false);
     expect(failed?.detail).toContain('2b62e1bf3');
   });
 
   it('ValidatePlugin_MissingRequiredDirectory_Fails', () => {
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(conformingFiles(), ['rendered/commands']));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(conformingFiles(), ['rendered/commands']));
     expect(check(report, 'dir.rendered/skills')?.passed).toBe(false);
   });
 
@@ -152,7 +175,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
     const manifest = JSON.parse(fileAt(files, '.claude-plugin/plugin.json')) as Record<string, unknown>;
     (manifest.mcpServers as Record<string, unknown>).stowaway = { type: 'stdio' };
     files['.claude-plugin/plugin.json'] = JSON.stringify(manifest);
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'manifest.mcp-servers.exact')?.passed).toBe(false);
     expect(check(report, 'manifest.mcp-server.exarchos')?.passed).toBe(true);
   });
@@ -162,7 +185,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
     const hooks = JSON.parse(fileAt(files, 'hooks/hooks.json')) as { hooks: Record<string, unknown> };
     hooks.hooks.PreToolUse = [{ hooks: [{ type: 'command', command: 'exarchos guard' }] }];
     files['hooks/hooks.json'] = JSON.stringify(hooks);
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'hooks.retired.PreToolUse')?.passed).toBe(false);
     expect(check(report, 'hooks.exact')?.passed).toBe(false);
   });
@@ -176,7 +199,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
     const hooks = JSON.parse(fileAt(files, 'hooks/hooks.json')) as { hooks: Record<string, unknown> };
     hooks.hooks.Notification = [{ hooks: [{ type: 'command', command: 'exarchos whatever' }] }];
     files['hooks/hooks.json'] = JSON.stringify(hooks);
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'hooks.exact')?.passed).toBe(false);
     expect(check(report, 'hooks.exact')?.detail).toContain('Notification');
   });
@@ -186,7 +209,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
     const hooks = JSON.parse(fileAt(files, 'hooks/hooks.json')) as { hooks: Record<string, unknown> };
     delete hooks.hooks.SubagentStop;
     files['hooks/hooks.json'] = JSON.stringify(hooks);
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'hooks.expected.SubagentStop')?.passed).toBe(false);
   });
 
@@ -196,7 +219,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
       'exarchos session-start',
       'node "{{CLI_PATH}}" session-start',
     );
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'hooks.token.{{CLI_PATH}}')?.passed).toBe(false);
   });
 
@@ -208,7 +231,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
   it('ValidatePlugin_UnparseableHooksJson_FailsTheParseButStillSweepsTheText', () => {
     const files = conformingFiles();
     files['hooks/hooks.json'] = '{ not json';
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'hooks.parses')?.passed).toBe(false);
     expect(check(report, 'hooks.expected.SessionStart')?.passed).toBe(false);
     expect(check(report, 'hooks.exact')?.passed).toBe(false);
@@ -219,7 +242,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
   it('ValidatePlugin_MissingHooksFile_FailsTheTokenSweepRatherThanPassingIt', () => {
     const files = conformingFiles();
     delete files['hooks/hooks.json'];
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(files));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'file.hooks/hooks.json')?.passed).toBe(false);
     expect(check(report, 'hooks.token.{{CLI_PATH}}')?.passed).toBe(false);
   });
@@ -239,7 +262,7 @@ describe('validate-plugin — non-empty denominator (task 064, DR-24)', () => {
    * report must name the policy as the fault, not the package.
    */
   it('ValidatePlugin_SelfContradictoryHookPolicy_IsReportedAsAPolicyViolation', () => {
-    const policy = clone(shippedPolicy()) as { hooks: { retired: { type: string }[] } };
+    const policy = clone(samplePolicy()) as { hooks: { retired: { type: string }[] } };
     policy.hooks.retired.push({ type: 'SessionStart' });
     const report: Report = evaluatePackaging(policy, memoryTree(conformingFiles()));
     expect(report.violations.join('\n')).toContain('[policy-contradiction]');
@@ -261,7 +284,7 @@ describe('validate-plugin — non-empty denominator (task 064, DR-24)', () => {
  */
 describe('validate-plugin — the policy is validated before it is interpreted', () => {
   const baselineCheckCount = (): number =>
-    (evaluatePackaging(shippedPolicy(), memoryTree(conformingFiles())) as Report).checks.length;
+    (evaluatePackaging(samplePolicy(), memoryTree(conformingFiles())) as Report).checks.length;
 
   /**
    * The typo changes one character of `requiredFiles`. The test first proves that the
@@ -269,7 +292,7 @@ describe('validate-plugin — the policy is validated before it is interpreted',
    * harmless key.
    */
   it('ValidatePluginPolicy_UnknownTopLevelKey_IsReportedAsFinding', () => {
-    const policy = clone(shippedPolicy()) as Record<string, unknown>;
+    const policy = clone(samplePolicy()) as Record<string, unknown>;
     const before = baselineCheckCount();
 
     policy['requiredfiles'] = policy['requiredFiles'];
@@ -290,7 +313,7 @@ describe('validate-plugin — the policy is validated before it is interpreted',
    * rule stays silent, so only the three unknown-key violations fail the run.
    */
   it('ValidatePluginPolicy_ThreeDroppedFamilies_NoLongerExitZero', () => {
-    const policy = clone(shippedPolicy()) as Record<string, unknown>;
+    const policy = clone(samplePolicy()) as Record<string, unknown>;
     for (const [wrong, right] of [
       ['requiredfiles', 'requiredFiles'],
       ['requireddirs', 'requiredDirs'],
@@ -312,7 +335,7 @@ describe('validate-plugin — the policy is validated before it is interpreted',
    * and the keys of an array entry.
    */
   it('ValidatePluginPolicy_TypoOneLevelDown_IsAlsoReported', () => {
-    const nested = clone(shippedPolicy()) as { hooks: Record<string, unknown> };
+    const nested = clone(samplePolicy()) as { hooks: Record<string, unknown> };
     nested.hooks['retried'] = nested.hooks['retired'];
     delete nested.hooks['retired'];
     const hooksReport: Report = evaluatePackaging(nested, memoryTree(conformingFiles()));
@@ -320,7 +343,7 @@ describe('validate-plugin — the policy is validated before it is interpreted',
     expect(hooksReport.violations.join('\n')).toContain('hooks.retried');
     expect(hooksReport.checks.filter((c) => c.id.startsWith('hooks.retired.'))).toEqual([]);
 
-    const entry = clone(shippedPolicy()) as { requiredFiles: Record<string, unknown>[] };
+    const entry = clone(samplePolicy()) as { requiredFiles: Record<string, unknown>[] };
     entry.requiredFiles[0]!['pth'] = entry.requiredFiles[0]!['path'];
     delete entry.requiredFiles[0]!['path'];
     const entryReport: Report = evaluatePackaging(entry, memoryTree(conformingFiles()));
@@ -332,7 +355,7 @@ describe('validate-plugin — the policy is validated before it is interpreted',
 
   /** A family of the wrong type gives no checks, which looks the same as a family that passed. */
   it('ValidatePluginPolicy_FamilyOfTheWrongType_IsReported', () => {
-    const policy = clone(shippedPolicy()) as Record<string, unknown>;
+    const policy = clone(samplePolicy()) as Record<string, unknown>;
     policy['requiredFiles'] = {};
     const report: Report = evaluatePackaging(policy, memoryTree(conformingFiles()));
     expect(report.violations.join('\n')).toContain('[policy-type]');
@@ -341,7 +364,7 @@ describe('validate-plugin — the policy is validated before it is interpreted',
 
   /** The failure message prints `because` and `decidedIn` as the citation, so each must be a string. */
   it('ValidatePluginPolicy_NonStringProvenance_IsReported', () => {
-    const policy = clone(shippedPolicy()) as Record<string, unknown>;
+    const policy = clone(samplePolicy()) as Record<string, unknown>;
     (policy['requiredFiles'] as Record<string, unknown>[])[0] = {
       path: 'README.md',
       because: 1,
@@ -361,7 +384,7 @@ describe('validate-plugin — the policy is validated before it is interpreted',
    * interpret the valid entry of the same family.
    */
   it('ValidatePluginPolicy_MalformedFamilies_AccumulateRatherThanThrow', () => {
-    const policy = clone(shippedPolicy()) as Record<string, unknown>;
+    const policy = clone(samplePolicy()) as Record<string, unknown>;
     policy['requiredFiles'] = [null, { path: 'README.md' }];
     policy['hooks'] = null;
 
@@ -384,7 +407,7 @@ describe('validate-plugin — the policy is validated before it is interpreted',
    * schema accepts at the root.
    */
   it('ValidatePluginPolicy_ShippedPolicy_UsesOnlyKnownKeys', () => {
-    const report: Report = evaluatePackaging(shippedPolicy(), memoryTree(conformingFiles()));
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(conformingFiles()));
     expect(report.violations).toEqual([]);
     expect(report.checks.length).toBeGreaterThan(0);
     expect(Object.keys(shippedPolicy())).toContain('$comment');
@@ -405,45 +428,24 @@ describe('validate-plugin — the shipped policy vs the shipped tree (task 064, 
   it.each([
     ['.mcp.json stays absent (2b62e1bf3)', 'forbidden-file..mcp.json'],
     ['plugin.json does not declare `hooks` (e334a392b)', 'manifest.forbidden-field.hooks'],
-    ['hooks.json ships SessionStart (#1485)', 'hooks.expected.SessionStart'],
-    ['hooks.json does not ship SessionEnd (DR-7 / task 016)', 'hooks.retired.SessionEnd'],
+    ['hooks.json stays absent (#2219)', 'forbidden-file.hooks/hooks.json'],
+    ['plugin MCP servers stay absent (#2219)', 'manifest.forbidden-field.mcpServers'],
   ])('ValidatePlugin_FormerlyInvertedClause_%s', (_label, id) => {
     const result = check(report, id);
     expect(result, `${id} is not among the checks the policy produces`).toBeDefined();
     expect(result?.passed).toBe(true);
   });
 
-  /**
-   * The expected hook types of the policy must equal the hook types of the shipped
-   * `hooks/hooks.json`. `tests/unit/install/plugin-validation.test.ts` asserts the same
-   * two types.
-   */
-  it('ValidatePlugin_PolicyHookSet_MatchesTheAssertionsInPluginValidationTest', () => {
-    const policy = shippedPolicy() as { hooks: { expected: { type: string }[] } };
-    const declared = Object.keys(
-      (JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'hooks', 'hooks.json'), 'utf8')) as {
-        hooks: Record<string, unknown>;
-      }).hooks,
-    ).sort();
-    expect(policy.hooks.expected.map((h) => h.type).sort()).toEqual(declared);
-    expect(declared).toEqual(['SessionStart', 'SubagentStop']);
-  });
-
   /** With the `because` text, a reader can tell a package regression from a stale policy entry. */
   it('ValidatePlugin_EveryPolicyEntry_CarriesItsReason', () => {
     const policy = shippedPolicy() as Record<string, unknown>;
     const manifest = policy.manifest as Record<string, unknown>;
-    const hooks = policy.hooks as Record<string, unknown>;
     const entries: { where: string; entry: { because?: string } }[] = [
       ...(manifest.requiredFields as { because?: string }[]).map((e) => ({ where: 'manifest.requiredFields', entry: e })),
       ...(manifest.forbiddenFields as { because?: string }[]).map((e) => ({ where: 'manifest.forbiddenFields', entry: e })),
-      ...((manifest.mcpServers as { expected: { because?: string }[] }).expected).map((e) => ({ where: 'manifest.mcpServers.expected', entry: e })),
       ...(policy.requiredDirs as { because?: string }[]).map((e) => ({ where: 'requiredDirs', entry: e })),
       ...(policy.requiredFiles as { because?: string }[]).map((e) => ({ where: 'requiredFiles', entry: e })),
       ...(policy.forbiddenFiles as { because?: string }[]).map((e) => ({ where: 'forbiddenFiles', entry: e })),
-      ...(hooks.expected as { because?: string }[]).map((e) => ({ where: 'hooks.expected', entry: e })),
-      ...(hooks.retired as { because?: string }[]).map((e) => ({ where: 'hooks.retired', entry: e })),
-      ...(hooks.forbiddenTokens as { because?: string }[]).map((e) => ({ where: 'hooks.forbiddenTokens', entry: e })),
     ];
     expect(entries.length).toBeGreaterThan(0);
     const unexplained = entries
