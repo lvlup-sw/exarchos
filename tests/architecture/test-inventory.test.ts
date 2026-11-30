@@ -137,6 +137,13 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
  * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
+  { path: 'tests/unit/runtime/extensions/admission.test.ts', subject: 'src/runtime/extensions/admission.ts' },
+  { path: 'tests/unit/runtime/extensions/isolation.test.ts', subject: 'src/runtime/extensions/isolation.ts' },
+  { path: 'tests/unit/runtime/extensions/manifest.test.ts', subject: 'src/runtime/extensions/manifest.ts' },
+  { path: 'tests/unit/runtime/extensions/quota.test.ts', subject: 'src/runtime/extensions/quota.ts' },
+  { path: 'tests/unit/runtime/extensions/revocation.test.ts', subject: 'src/runtime/extensions/revocation.ts' },
+  { path: 'tests/unit/runtime/extensions/version-ledger.test.ts', subject: 'src/runtime/extensions/version-ledger.ts' },
+  { path: 'tests/unit/install/friction-signal.test.ts', subject: 'src/install/friction-signal.ts' },
   { path: 'tests/integration/elicitation-roundtrip.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { path: 'tests/unit/index.slim-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { path: 'tests/core/process/compiled-binary-mcp.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
