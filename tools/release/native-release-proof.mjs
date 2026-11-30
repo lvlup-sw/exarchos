@@ -202,6 +202,7 @@ async function installScenarios() {
   for (const target of [clean, upgrade]) {
     await cp(path.join(repo, 'rendered', 'skills'), path.join(target.packageRoot, 'rendered', 'skills'), { recursive: true });
     await cp(path.join(repo, '.claude-plugin'), path.join(target.packageRoot, '.claude-plugin'), { recursive: true });
+    await cp(path.join(repo, 'plugin.json'), path.join(target.packageRoot, 'plugin.json'));
     await cp(path.join(repo, 'skills'), path.join(target.packageRoot, 'skills'), { recursive: true });
   }
   console.log('Verified signed ' + nativeTarget + ' installs for ' + actualCommit + ', including an upgrade from v' + stableVersion);
@@ -213,10 +214,13 @@ async function assertMissing(file) {
 
 async function verifyPackagedRuntimes(target) {
   const manifest = JSON.parse(await readFile(path.join(target.packageRoot, '.claude-plugin', 'plugin.json'), 'utf8'));
-  assert.equal(Object.hasOwn(manifest, 'hooks'), false);
-  assert.equal(Object.hasOwn(manifest, 'mcpServers'), false);
-  assert.equal(manifest.name, 'exarchos');
-  assert.equal(manifest.version, candidateVersion);
+  const portable = JSON.parse(await readFile(path.join(target.packageRoot, 'plugin.json'), 'utf8'));
+  for (const entry of [manifest, portable]) {
+    assert.equal(Object.hasOwn(entry, 'hooks'), false);
+    assert.equal(Object.hasOwn(entry, 'mcpServers'), false);
+    assert.equal(entry.name, 'exarchos');
+    assert.equal(entry.version, candidateVersion);
+  }
   assert.equal(manifest.skills, './skills/');
   const stub = await readFile(path.join(target.packageRoot, 'skills', 'delegate', 'SKILL.md'), 'utf8');
   assert.match(stub, /exarchos skills get delegate/);
