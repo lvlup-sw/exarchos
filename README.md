@@ -105,7 +105,7 @@ To re-check without writing, run `exarchos doctor`. To re-apply just the remedia
 
 ### Upgrade from the plugin server
 
-Close older Exarchos sessions and run `exarchos doctor --migrate-store` to move the old plugin store and its evidence together. If the former server used a custom store, set `WORKFLOW_STATE_DIR` to that path before using the CLI. Run `exarchos doctor --fix` in each project that used an old registration to clean up its settings.
+Close older Exarchos sessions and run `exarchos doctor --migrate-store` to move the old plugin store and its evidence together. If the former server used a custom store, set `WORKFLOW_STATE_DIR` to that path before using the CLI. Run `exarchos doctor --fix` in each project to remove recognized Exarchos and Testgen stdio registrations from its settings.
 
 ### Claude Code plugin
 
