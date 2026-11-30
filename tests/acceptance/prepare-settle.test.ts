@@ -1766,6 +1766,7 @@ describe('prepare then settle, through the dispatcher', () => {
     const inCustody = decodePreparedBundle(await eventStore.bundleStore.resolve(pinned.digest)).capsule;
     expect(inCustody.identity.designVersion).toBe('design-v2');
     expect(inCustody.knowledge.rationale.map((entry) => entry.statement)).toEqual([
+      'The design of record is approved-fixture-plan.md.',
       'Design version 2 holds an accepted change. Decided by "human:reviewer". ' +
         'Proposed change: "the third task reads the cache through the adapter". ' +
         'Deviation: "the endpoint reads a cache that the design did not name".',
