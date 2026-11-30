@@ -41,18 +41,10 @@ describe('CLI resolveStateDir re-export', () => {
 });
 
 /**
- * `findHardcodedPaths` scans each production `.ts` file under `src/`, except `utils/paths.ts`
- * and the `CONFIG_WRITERS` modules. A config writer writes a path for another process to
- * read, so the literal is its payload. The map names each writer by file, because an
- * exclusion by directory misses a writer that lives in another directory.
+ * `findHardcodedPaths` scans production TypeScript outside the central path resolver.
  */
 describe('no hardcoded ~/.claude/ path constructions in production code', () => {
   const srcDir = path.resolve(__dirname, '../../../src');
-
-  const CONFIG_WRITERS: ReadonlyMap<string, string> = new Map([
-    ['verbs/init/writers/claude-code.ts', 'writes WORKFLOW_STATE_DIR into the generated Claude Code config'],
-    ['install/install-skills.ts', 'writes the MCP registration (with WORKFLOW_STATE_DIR) into ~/.claude.json'],
-  ]);
 
   function findHardcodedPaths(dir: string): Array<{ file: string; line: number; content: string }> {
     const violations: Array<{ file: string; line: number; content: string }> = [];
@@ -73,8 +65,7 @@ describe('no hardcoded ~/.claude/ path constructions in production code', () => 
           entry.name.endsWith('.ts') &&
           !entry.name.endsWith('.test.ts') &&
           !entry.name.endsWith('.d.ts') &&
-          fullPath !== path.resolve(srcDir, 'utils', 'paths.ts') &&
-          !CONFIG_WRITERS.has(path.relative(srcDir, fullPath).split(path.sep).join('/'))
+          fullPath !== path.resolve(srcDir, 'utils', 'paths.ts')
         ) {
           const content = fs.readFileSync(fullPath, 'utf-8');
           const lines = content.split('\n');
@@ -96,25 +87,6 @@ describe('no hardcoded ~/.claude/ path constructions in production code', () => 
     walk(dir);
     return violations;
   }
-
-  /**
-   * An exemption for a file that moved excludes nothing.
-   * So each exempted file must exist and must still construct such a path.
-   */
-  it('every config-writer exemption resolves and still spells a path out', () => {
-    expect(CONFIG_WRITERS.size).toBeGreaterThan(0);
-    for (const [rel, reason] of CONFIG_WRITERS) {
-      const abs = path.resolve(srcDir, rel);
-      expect(fs.existsSync(abs), `exempted config writer ${rel} does not exist (${reason})`).toBe(
-        true,
-      );
-      const content = fs.readFileSync(abs, 'utf-8');
-      expect(
-        /['"]\.claude['"],\s*['"](workflow-state|teams|tasks)['"]/.test(content),
-        `${rel} is exempted but no longer constructs such a path — drop the exemption`,
-      ).toBe(true);
-    }
-  });
 
   it('no hardcoded workflow-state path constructions remain', () => {
     const violations = findHardcodedPaths(srcDir);

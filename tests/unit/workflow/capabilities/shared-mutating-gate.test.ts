@@ -21,7 +21,6 @@ import * as resolverModule from '../../../../src/workflow/capabilities/resolver.
 import { capabilitiesForPosture } from '../../../../src/workflow/capabilities/posture-mapping.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { dispatch, READ_ONLY_ACTIONS, stubCompositeHandler } from '../../../../src/dispatch/core/dispatch.js';
-import { deriveLocalOperatorIdentity } from '../../../../src/dispatch/caller-identity.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
@@ -29,9 +28,6 @@ describe('shared-mutating posture gate — removed (INV-11)', () => {
   let tmpDir: string;
   let eventStore: EventStore;
   let ctx: DispatchContext;
-
-  const taskIsolatedCaps = [...capabilitiesForPosture('task-isolated')];
-  const readOnlyCaps = [...capabilitiesForPosture('read-only')];
 
   beforeEach(async () => {
     tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'shared-mutating-gate-'));
@@ -73,7 +69,10 @@ describe('shared-mutating posture gate — removed (INV-11)', () => {
    * mutating action. The code is the proof, because an unknown or retired action fails before the gate runs.
    */
   it('ReadOnlyCaller_Settle_IsRejected_ByTheReadonlyGate', async () => {
-    const resolver = createInMemoryResolver(readOnlyCaps);
+    const resolver = createInMemoryResolver([
+      ...capabilitiesForPosture('read-only'),
+      'mcp:exarchos:readonly',
+    ]);
     expect(resolver.has('mcp:exarchos:readonly')).toBe(true);
     expect(resolver.has('mcp:exarchos')).toBe(false);
     expect(READ_ONLY_ACTIONS.exarchos_orchestrate).not.toContain('settle');

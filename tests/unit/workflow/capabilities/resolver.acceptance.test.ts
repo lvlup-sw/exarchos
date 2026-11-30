@@ -20,7 +20,7 @@ describe('Capability_PostureSpec_ResolverDerivesEffectiveCapabilities (DR-6)', (
       posture: 'task-isolated' as const,
     };
     const runtime = {
-      capabilities: ['mcp:exarchos'] as readonly Capability[],
+      capabilities: ['subagent:spawn'] as readonly Capability[],
     };
 
     const effective = resolvePosture(spec, runtime);
@@ -29,12 +29,12 @@ describe('Capability_PostureSpec_ResolverDerivesEffectiveCapabilities (DR-6)', (
     expect(effective.has('fs:write')).toBe(true);
     expect(effective.has('isolation:worktree')).toBe(true);
 
-    expect(effective.has('mcp:exarchos')).toBe(true);
+    expect(effective.has('subagent:spawn')).toBe(true);
   });
 });
 
 /**
- * A `read-only` caller has `mcp:exarchos:readonly` and no `mcp:exarchos`.
+ * The runtime grants the caller `mcp:exarchos:readonly`. The posture grants filesystem reads.
  * Dispatch must reject its `settle` call at `enforceReadonlyGate`, before the composite handler runs.
  * The test makes a real `dispatch()` call with a spy as the composite handler.
  * The uncalled spy is the proof, because a handler that rejects internally still runs.
@@ -51,18 +51,20 @@ describe('Resolver_ReadOnlyCaller_RejectedBeforeMergeHandler (#1305 T14)', () =>
   });
 
   afterEach(async () => {
+    ctx.eventStore.close();
     await rmrfAsync(tmpDir);
   });
 
   /**
-   * The first assertions confirm that the `read-only` posture resolves to the readonly tier only.
-   * The payload is valid, so the call passes schema validation and the capability gate is what rejects it.
+   * The first assertions confirm the posture and runtime grant resolve to a read-only capability set.
+   * The settle action is registered, so the rejection exercises the capability gate.
    */
   it('rejects a read-only caller at the resolver gate without entering the merge handler', async () => {
     const readOnlyCaps = resolvePosture(
       { posture: 'read-only' },
-      {},
+      { capabilities: ['mcp:exarchos:readonly'] },
     );
+    expect(readOnlyCaps.has('fs:read')).toBe(true);
     expect(readOnlyCaps.has('mcp:exarchos:readonly')).toBe(true);
     expect(readOnlyCaps.has('mcp:exarchos')).toBe(false);
     expect(readOnlyCaps.has('fs:write')).toBe(false);
@@ -70,7 +72,7 @@ describe('Resolver_ReadOnlyCaller_RejectedBeforeMergeHandler (#1305 T14)', () =>
 
     const readonlyCtx: DispatchContext = {
       ...ctx,
-      capabilityResolver: createInMemoryResolver(['mcp:exarchos:readonly']),
+      capabilityResolver: createInMemoryResolver(readOnlyCaps),
     };
 
     const compositeSpy = vi.fn(async () => ({ success: true as const, data: {} }));
