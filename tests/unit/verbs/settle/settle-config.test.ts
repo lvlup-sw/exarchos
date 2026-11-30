@@ -5,7 +5,7 @@
  * A decision that rejects needs no segment, so neither check runs for it. A digest that matches runs the segments
  * under the config of the pinned checkout. Each case seeds its capsule through the production commit of `prepare`
  * and settles it on a real store. The observer seam finds each claimed path in scope, and the runbook is cut to the
- * leaves that decide in the process. A wrapper of `configDigestAt` records each digest that the code computes.
+ * leaves that decide in the process. A wrapper of `checkoutConfigSnapshot` records each snapshot settle reads.
  *
  * @oracle-sources: ../../../../src/verbs/settle/handler.ts, the rows of the real store after each call, the config that each gate leaf receives, and the checkouts that the digest wrapper records
  */
@@ -40,18 +40,22 @@ import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/sc
 import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
 
 /**
- * The checkout of each config digest that the code computes, in order. The mock of the prepare scope module wraps
- * `configDigestAt` and records its argument here. The wrapper returns the real digest.
+ * The mock records each real snapshot and can edit the config between capture and use.
  */
-const digestReads = vi.hoisted((): { readonly checkouts: string[] } => ({ checkouts: [] }));
+const snapshotReads = vi.hoisted((): {
+  readonly checkouts: string[];
+  afterCapture?: () => Promise<void>;
+} => ({ checkouts: [] }));
 
 vi.mock('../../../../src/verbs/prepare/prepare-scope.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../../src/verbs/prepare/prepare-scope.js')>();
   return {
     ...actual,
-    configDigestAt: async (checkout: string): Promise<string> => {
-      digestReads.checkouts.push(checkout);
-      return actual.configDigestAt(checkout);
+    checkoutConfigSnapshot: async (checkout: string) => {
+      snapshotReads.checkouts.push(checkout);
+      const snapshot = await actual.checkoutConfigSnapshot(checkout);
+      await snapshotReads.afterCapture?.();
+      return snapshot;
     },
   };
 });
@@ -298,6 +302,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  snapshotReads.afterCapture = undefined;
   store.close();
   await rmrfAsync(stateDir);
 });
@@ -449,17 +454,17 @@ describe('settle — a config that changed after prepare', () => {
    */
   it('Settle_TheConfigDigest_IsComputedOncePerCall', async () => {
     await prepareScoped();
-    digestReads.checkouts.splice(0);
+    snapshotReads.checkouts.splice(0);
     const gate = gateLeaf();
     const batch = { batchId: 'batch-two-segments', claims: [completedClaim(VERIFY), completedClaim(SECOND)] };
 
     const receipt = receiptOf(await settle(batch, gate));
     expect(receipt.acceptedTasks).toEqual([SECOND, VERIFY]);
     expect(gate.runs).toEqual([SECOND, VERIFY]);
-    expect(digestReads.checkouts).toEqual([scope.checkout]);
+    expect(snapshotReads.checkouts).toEqual([scope.checkout]);
 
     receiptOf(await settle(batch));
-    expect(digestReads.checkouts).toEqual([scope.checkout]);
+    expect(snapshotReads.checkouts).toEqual([scope.checkout]);
   });
 });
 
@@ -478,5 +483,19 @@ describe('settle — the config of the segments', () => {
     expect(receipt.outcome).toBe('settled');
     expect(gate.runs).toEqual([VERIFY]);
     expect(gate.configs.map((config) => config?.review.gates['check_test_adequacy']?.enabled)).toEqual([false]);
+  });
+
+  it('Settle_TheSegments_UseTheCapturedBytesAfterTheCheckoutConfigChanges', async () => {
+    await writeCheckoutConfig(DISABLING_CONFIG);
+    await prepareScoped();
+    snapshotReads.afterCapture = () => writeCheckoutConfig(EDITED_CONFIG);
+    const gate = gateLeaf();
+
+    const receipt = receiptOf(await settle({
+      batchId: 'batch-captured-config',
+      claims: [completedClaim(VERIFY), completedClaim(SECOND)],
+    }, gate, DEFAULTS));
+    expect(receipt.acceptedTasks).toEqual([SECOND, VERIFY]);
+    expect(gate.configs.map((config) => config?.review.gates['check_test_adequacy']?.enabled)).toEqual([false, false]);
   });
 });

@@ -23,7 +23,7 @@ import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-ca
 import { loadExarchosConfigOutcome, type ExarchosConfigOutcome } from '../../config/load-exarchos-config.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../config/resolve.js';
 import type { FullExarchosConfig } from '../../config/yaml-schema.js';
-import { loadProjectConfig } from '../../config/yaml-loader.js';
+import { loadProjectConfig, parseProjectConfig, PROJECT_CONFIG_FILENAMES } from '../../config/yaml-loader.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import type { CapsuleScope, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
@@ -48,9 +48,6 @@ import type { PrepareRefusal } from './types.js';
  * The action schema of prepare and the handler apply the same rule, because a direct handler call skips the schema.
  */
 export const ABSOLUTE_REPO_ROOT = /^(?:\/|[A-Za-z]:[\\/])/;
-
-/** The names of the config files whose bytes the config digest covers, in digest order. */
-const CONFIG_FILE_NAMES: readonly string[] = ['.exarchos.yml', '.exarchos.yaml'];
 
 /**
  * The prefix of the full name of a tag. prepare reads the tag of the name of the base with it.
@@ -114,28 +111,47 @@ function errorCodeOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/**
- * One entry of the config digest. A file that the checkout holds gives the sha256 of its bytes.
- * An absent file gives no digest. A file that cannot be read gives no digest and the code of the read error.
- */
-async function configEntryOf(checkout: string, name: string): Promise<Record<string, string | null>> {
+type ConfigEntry = {
+  readonly term: { readonly name: string; readonly digest: string | null; readonly unreadable?: string };
+  readonly bytes?: Buffer;
+};
+
+/** An unreadable file records the read error in its digest term. An absent file only records its name. */
+async function configEntryOf(checkout: string, name: string): Promise<ConfigEntry> {
   try {
     const bytes = await readFile(path.join(checkout, name));
-    return { name, digest: createHash('sha256').update(bytes).digest('hex') };
+    return { term: { name, digest: createHash('sha256').update(bytes).digest('hex') }, bytes };
   } catch (error) {
     const code = errorCodeOf(error);
-    return ABSENT_FILE_CODES.has(code) ? { name, digest: null } : { name, digest: null, unreadable: code };
+    const term = ABSENT_FILE_CODES.has(code) ? { name, digest: null } : { name, digest: null, unreadable: code };
+    return { term };
   }
 }
 
+type CheckoutConfigSnapshot = {
+  readonly digest: string;
+  readonly resolveProjectConfig: () => ResolvedProjectConfig;
+};
+
 /**
- * The digest of the config files at a checkout: the content digest of one entry for each name of {@link CONFIG_FILE_NAMES}, in that order.
- * The two config readers read both names, so an edit of either file changes the digest. A checkout with no config file gives the digest of two absent entries.
+ * Captures both config files in precedence order. A caller can compare the digest before parsing the
+ * captured bytes. The parser never reads the checkout again.
  */
+export async function checkoutConfigSnapshot(checkout: string): Promise<CheckoutConfigSnapshot> {
+  const entries: ConfigEntry[] = [];
+  for (const name of PROJECT_CONFIG_FILENAMES) entries.push(await configEntryOf(checkout, name));
+  const selected = entries.find(({ bytes, term }) => bytes !== undefined || term.unreadable !== undefined);
+  return {
+    digest: contentDigest(entries.map(({ term }) => term)),
+    resolveProjectConfig: () => resolveConfig(selected?.bytes === undefined
+      ? {}
+      : parseProjectConfig(selected.bytes.toString('utf8'), path.join(checkout, selected.term.name))),
+  };
+}
+
+/** The digest covers both config filenames, including files that are absent or unreadable. */
 export async function configDigestAt(checkout: string): Promise<string> {
-  const entries: Record<string, string | null>[] = [];
-  for (const name of CONFIG_FILE_NAMES) entries.push(await configEntryOf(checkout, name));
-  return contentDigest(entries);
+  return (await checkoutConfigSnapshot(checkout)).digest;
 }
 
 /**

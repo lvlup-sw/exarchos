@@ -7,7 +7,8 @@ import { logger } from '../logger.js';
 
 const configLogger = logger.child({ subsystem: 'config' });
 
-const YAML_FILENAMES = ['.exarchos.yml', '.exarchos.yaml'] as const;
+/** Project config names in load and digest order. */
+export const PROJECT_CONFIG_FILENAMES = ['.exarchos.yml', '.exarchos.yaml'] as const;
 
 /** Top-level sections that the fallback parser validates one at a time. */
 const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow', 'tools', 'hooks', 'plugins'] as const;
@@ -15,34 +16,13 @@ const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow', 'tools', 'hoo
 /**
  * Loads and validates `.exarchos.yml` (or `.exarchos.yaml`) from the project root.
  * It returns an empty config if no file is found, or if the file cannot be read or parsed.
- *
- * It validates against `FullExarchosConfigSchema`, not `ProjectConfigSchema`.
- * Two readers with `.strict()` schemas read the same file, and the merged schema accepts the keys of both.
- * The merge is also `.strict()`, so it rejects a typo.
- * If validation fails, it logs a warning and keeps only the sections that pass alone.
  */
 export function loadProjectConfig(projectRoot: string): ProjectConfig {
-  for (const filename of YAML_FILENAMES) {
+  for (const filename of PROJECT_CONFIG_FILENAMES) {
     const configPath = resolve(projectRoot, filename);
     if (existsSync(configPath)) {
       try {
-        const raw = readFileSync(configPath, 'utf-8');
-
-        let parsed: unknown;
-        try {
-          parsed = parseYaml(raw);
-        } catch (err) {
-          configLogger.warn({ error: err instanceof Error ? err.message : String(err), path: configPath }, 'Failed to parse YAML in .exarchos.yml — using defaults');
-          return {};
-        }
-
-        if (parsed === null || parsed === undefined) return {};
-
-        const result = FullExarchosConfigSchema.safeParse(parsed);
-        if (result.success) return projectSliceOf(result.data);
-
-        configLogger.warn({ issues: result.error.issues }, '.exarchos.yml validation errors');
-        return parseSections(parsed);
+        return parseProjectConfig(readFileSync(configPath, 'utf-8'), configPath);
       } catch (err) {
         configLogger.warn({ error: err instanceof Error ? err.message : String(err), path: configPath }, 'Failed to read .exarchos.yml');
         return {};
@@ -50,6 +30,28 @@ export function loadProjectConfig(projectRoot: string): ProjectConfig {
     }
   }
   return {};
+}
+
+/**
+ * Parses a captured config with the shared full schema for both config readers.
+ * If validation fails, keep only the project sections that pass alone.
+ */
+export function parseProjectConfig(raw: string, configPath: string): ProjectConfig {
+  let parsed: unknown;
+  try {
+    parsed = parseYaml(raw);
+  } catch (err) {
+    configLogger.warn({ error: err instanceof Error ? err.message : String(err), path: configPath }, 'Failed to parse YAML in .exarchos.yml — using defaults');
+    return {};
+  }
+
+  if (parsed === null || parsed === undefined) return {};
+
+  const result = FullExarchosConfigSchema.safeParse(parsed);
+  if (result.success) return projectSliceOf(result.data);
+
+  configLogger.warn({ issues: result.error.issues }, '.exarchos.yml validation errors');
+  return parseSections(parsed);
 }
 
 /**
@@ -100,7 +102,7 @@ export function discoverProjectRoot(cwd?: string): string {
 
   let dir = startDir;
   while (true) {
-    for (const filename of YAML_FILENAMES) {
+    for (const filename of PROJECT_CONFIG_FILENAMES) {
       if (existsSync(resolve(dir, filename))) return dir;
     }
     const parent = dirname(dir);
