@@ -8,6 +8,8 @@
  * Each rename returns a {@link DurabilityBarrier} after a parent-directory fsync, and the next step takes it as an argument.
  *
  * {@link recoverFromJournal} uses only the presence of `target`. It keeps the new tree, or it restores the backup. Thus one interruption never leaves a mix.
+ * A journal is untrusted input. Recovery ignores a journal that names a path other than the derived scaffolding of `target`.
+ *
  * A backup with an absent `target` and no usable journal is the last copy of the old tree. {@link assertNoOrphanBackup} refuses that state.
  *
  * {@link promoteTreeSync} recovers an old journal first, so a re-run converges. Each filesystem call goes through {@link PromotionIo}, so tests can inject faults.
@@ -216,6 +218,50 @@ function isPromotionJournal(value: unknown): value is PromotionJournal {
   );
 }
 
+/** The per-attempt suffix that a config promotion adds to the staging name: `<pid>.<hex>`. */
+const ATTEMPT_SUFFIX = /^\d+\.[0-9a-f]+$/;
+
+/**
+ * True when `name` is a staging name that the installer derives for `base`.
+ * The names are the tree stage, the tree stage with a per-attempt suffix, and `<base>.tmp`, which the Claude config uses.
+ */
+function isDerivedStagingName(base: string, name: string): boolean {
+  const tree = `.${base}.exarchos-stage`;
+  if (name === tree || name === `${base}.tmp`) return true;
+  return name.startsWith(`${tree}.`) && ATTEMPT_SUFFIX.test(name.slice(tree.length + 1));
+}
+
+function samePath(a: string, b: string): boolean {
+  return path.resolve(a) === path.resolve(b);
+}
+
+/**
+ * Bind a parsed journal to the plan of `target`. A journal is an ordinary file, so a repository can supply it.
+ * The target, backup, and journal paths must be the derived paths. The staging path must be a derived staging name in the parent of `target`.
+ * The result holds only paths that come from `target`, never a journal string. A journal that names any other path returns a reason.
+ */
+function bindJournal(plan: StagePlan, journal: PromotionJournal): StagePlan | string {
+  const fixed = [
+    ['target', journal.target, plan.target],
+    ['backupDir', journal.backupDir, plan.backupDir],
+    ['journalPath', journal.journalPath, plan.journalPath],
+  ] as const;
+  for (const [field, named, derived] of fixed) {
+    if (!samePath(named, derived)) {
+      return `${field} ${JSON.stringify(named)} is not the derived path ${derived}`;
+    }
+  }
+  const parent = path.dirname(plan.target);
+  const stagingName = path.basename(journal.stagingDir);
+  if (
+    !samePath(path.dirname(journal.stagingDir), parent) ||
+    !isDerivedStagingName(path.basename(plan.target), stagingName)
+  ) {
+    return `stagingDir ${JSON.stringify(journal.stagingDir)} is not a derived staging path in ${parent}`;
+  }
+  return { ...plan, stagingDir: path.join(parent, stagingName) };
+}
+
 /**
  * Write the journal with `atomicWriteFile`, not through the IO seam. A torn journal is as bad as a torn promotion, and the seam faults target the tree.
  * The directory fsync goes through the promotion seam, so tests can observe and fault the durability step of the journal too.
@@ -233,16 +279,21 @@ function writeJournal(plan: StagePlan, io: PromotionIo): DurabilityBarrier {
 }
 
 /**
- * The three dispositions of the on-disk journal. Recovery uses only `present`.
+ * The four dispositions of the on-disk journal. Recovery uses only `present`, which carries the plan that the journal was bound to.
  * `absent` is a clean first install. `unreadable` is a torn or wrong-shape journal, whose backup can be the last copy of the old tree.
+ * `untrusted` is a journal that names a path the installer does not derive for `target`, so recovery ignores it.
  * The split lets a refusal name the state that it found.
  */
 type JournalRead =
   | { readonly status: 'absent' }
   | { readonly status: 'unreadable'; readonly reason: string }
-  | { readonly status: 'present'; readonly journal: PromotionJournal };
+  | { readonly status: 'untrusted'; readonly reason: string }
+  | { readonly status: 'present'; readonly plan: StagePlan };
 
-/** Read the journal. A file that exists but does not parse, or that a read cannot open, is `unreadable`, not `absent`. */
+/**
+ * Read the journal once and bind it to `plan`. A file that exists but does not parse, or that a read cannot open, is `unreadable`, not `absent`.
+ * A journal that names a path other than the derived scaffolding is `untrusted`.
+ */
 function readJournal(plan: StagePlan, io: PromotionIo): JournalRead {
   if (!io.exists(plan.journalPath)) return { status: 'absent' };
   let parsed: unknown;
@@ -257,7 +308,9 @@ function readJournal(plan: StagePlan, io: PromotionIo): JournalRead {
       reason: 'parsed JSON is not a promotion journal (target/stagingDir/backupDir/journalPath)',
     };
   }
-  return { status: 'present', journal: parsed };
+  const bound = bindJournal(plan, parsed);
+  if (typeof bound === 'string') return { status: 'untrusted', reason: bound };
+  return { status: 'present', plan: bound };
 }
 
 /** One-line diagnosis of why a journal cannot drive recovery. */
@@ -267,6 +320,8 @@ function describeJournal(read: JournalRead, journalPath: string): string {
       return `its promotion journal ${journalPath} is ABSENT`;
     case 'unreadable':
       return `its promotion journal ${journalPath} is UNREADABLE (${read.reason})`;
+    case 'untrusted':
+      return `its promotion journal ${journalPath} is UNTRUSTED and was ignored (${read.reason})`;
     case 'present':
       return `its promotion journal ${journalPath} survived recovery UNCONSUMED`;
   }
@@ -280,18 +335,19 @@ function describeJournal(read: JournalRead, journalPath: string): string {
  *
  * The restore is the one step that is not best-effort. When it throws, the journal stays, so a later {@link promoteTreeSync} runs recovery again.
  * The restore is durable, because a second crash can lose a rename that is not on stable storage.
+ * `plan` is the derived scaffolding, or a journal that {@link bindJournal} accepted. It never holds a path that a journal supplied.
  */
-function recoverFromJournal(journal: PromotionJournal, io: PromotionIo): void {
-  if (io.exists(journal.target)) {
-    safeRemove(journal.backupDir, io);
-    safeRemove(journal.stagingDir, io);
-  } else if (io.exists(journal.backupDir)) {
-    renameDurable(journal.backupDir, journal.target, io);
-    safeRemove(journal.stagingDir, io);
+function recoverFromJournal(plan: StagePlan, io: PromotionIo): void {
+  if (io.exists(plan.target)) {
+    safeRemove(plan.backupDir, io);
+    safeRemove(plan.stagingDir, io);
+  } else if (io.exists(plan.backupDir)) {
+    renameDurable(plan.backupDir, plan.target, io);
+    safeRemove(plan.stagingDir, io);
   } else {
-    safeRemove(journal.stagingDir, io);
+    safeRemove(plan.stagingDir, io);
   }
-  safeRemove(journal.journalPath, io);
+  safeRemove(plan.journalPath, io);
 }
 
 /** Best-effort recursive remove — never throws, never masks a real failure. */
@@ -306,12 +362,13 @@ function safeRemove(target: string, io: PromotionIo): void {
  * If a journal from a prior interrupted promotion of `target` exists, recover it
  * (leaving the destination complete) and report `true`. The idempotent-retry
  * entry point: called at the start of every {@link promoteTreeSync}.
+ * A journal that names a path other than the derived scaffolding is ignored, and the call reports `false`.
  */
 export function recoverInterruptedPromotion(target: string, io: PromotionIo = defaultPromotionIo()): boolean {
   const plan = stagePlanFor(target);
   const read = readJournal(plan, io);
   if (read.status !== 'present') return false;
-  recoverFromJournal(read.journal, io);
+  recoverFromJournal(read.plan, io);
   return true;
 }
 
@@ -412,8 +469,7 @@ function commitPromotion(plan: StagePlan, io: PromotionIo): DirectorySyncOutcome
     committed = promoteStagedTree(plan, io, backupBarrier);
   } catch (err) {
     try {
-      const read = readJournal(plan, io);
-      recoverFromJournal(read.status === 'present' ? read.journal : journalFromPlan(plan), io);
+      recoverFromJournal(plan, io);
     } catch {
     }
     throw new PromotionError(
@@ -450,15 +506,6 @@ function promoteStagedTree(
 ): DurabilityBarrier {
   if (backup !== undefined) afterDurable(backup, path.dirname(plan.target));
   return renameDurable(plan.stagingDir, plan.target, io);
-}
-
-function journalFromPlan(plan: StagePlan): PromotionJournal {
-  return {
-    target: plan.target,
-    stagingDir: plan.stagingDir,
-    backupDir: plan.backupDir,
-    journalPath: plan.journalPath,
-  };
 }
 
 /**

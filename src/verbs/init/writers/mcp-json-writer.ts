@@ -103,7 +103,8 @@ const DEFAULT_FS: McpJsonWriterFs = {
 /**
  * Scaffolding paths for a single-file config promotion.
  * `journalPath` and `backupPath` must equal what the private `stagePlanFor` in `install/atomic-promotion.ts` derives.
- * The real `recoverInterruptedPromotion` reads this journal, and a test pins the coupling.
+ * `stagePath` must be a staging name that `install/atomic-promotion.ts` accepts, in the same parent.
+ * The real `recoverInterruptedPromotion` reads this journal and ignores it otherwise, and a test pins the coupling.
  *
  * `stagePath` is unique per attempt (`<pid>.<random>`). With a fixed name, two writers of the same config collide on the staged copy.
  * The paths use POSIX joins, so `dirname` of each path equals `parent` exactly. {@link afterDurable} compares those strings.
