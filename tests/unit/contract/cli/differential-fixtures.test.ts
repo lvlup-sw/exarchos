@@ -7,7 +7,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ToolResult } from '../../../../src/format.js';
 
-vi.mock('../../../../src/dispatch/core/dispatch.js', () => ({
+vi.mock('../../../../src/dispatch/core/dispatch.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/dispatch/core/dispatch.js')>(),
   dispatch: vi.fn<(tool: string, args: Record<string, unknown>, ctx: unknown) => Promise<ToolResult>>(
     async () => ({ success: true, data: {} }),
   ),
