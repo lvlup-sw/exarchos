@@ -1,22 +1,11 @@
-// Caller evidence on `task_complete` cannot replace a gate run.
-//
-// `handleTaskComplete` enforces one gate, `static-analysis`, which the registry declares as
-// blocking. The handler applies three rules:
-// - Caller evidence never satisfies a blocking gate. `isBlockingGate` reads the registry field
-//   `gate.blocking`, keyed by `gate.gateClass`.
-// - For an advisory gate, evidence counts only with an operator capability from the dispatch
-//   context. The transport sets `identity.role`, so a delegated agent cannot assert it.
-// - The handler records caller evidence on `task.completed` as `data.evidence`, and it sets
-//   `data.verified`.
-//
-// `task_complete` enforces no advisory gate, so no test in this file reaches the second rule.
+// Caller evidence is kept as provenance only. Completion requires a passing runner verdict.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as path from 'node:path';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { EventStore } from '../../../src/events/store.js';
-import { handleTaskComplete, isBlockingGate, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
+import { handleTaskComplete, resetModuleEventStore } from '../../../src/verbs/tasks/tools.js';
 import { resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
@@ -126,20 +115,14 @@ describe('DR-2: caller-supplied evidence cannot satisfy a blocking gate', () => 
     expect(result.error?.unmetGates).toContain('static-analysis');
   });
 
-  /**
-   * `static-analysis` is the one gate that `task_complete` enforces, and it is blocking. Thus
-   * the handler has no advisory path, and it refuses a delegated agent that holds write and
-   * shell capabilities. The last assertion pins that the gate is blocking. The handler tests that
-   * flag first, so the capability does not decide the result.
-   */
-  it('TaskComplete_EvidenceBypassOnAdvisoryGate_RequiresOperatorCapability', async () => {
-    const store = await seededStore('dr2-advisory', 'T-01');
+  it('TaskComplete_DelegatedAgentCannotReplaceRunnerEvidence', async () => {
+    const store = await seededStore('dr2-delegated', 'T-01');
 
     const result = await runAsDelegatedAgent('agent-session-1', () =>
       handleTaskComplete(
         {
           taskId: 'T-01',
-          streamId: 'dr2-advisory',
+          streamId: 'dr2-delegated',
           evidence: { type: 'test', output: 'green across the board', passed: true },
         },
         tempDir,
@@ -150,22 +133,7 @@ describe('DR-2: caller-supplied evidence cannot satisfy a blocking gate', () => 
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('GATE_NOT_PASSED');
 
-    expect(isBlockingGate('static-analysis')).toBe(true);
-  });
-
-  /**
-   * `isBlockingGate` fails closed: a gate class with no registration is blocking. Without this
-   * default, a gate name that `task_complete` adds with no registration opens a new bypass.
-   * The retired `pr-stack` class was blocking, so a stored `pr-stack` row keeps its blocking reading.
-   */
-  it('TaskComplete_UnknownGateClass_IsTreatedAsBlocking', () => {
-    expect(isBlockingGate('no-such-gate-class')).toBe(true);
-    expect(isBlockingGate('pr-stack')).toBe(true);
-  });
-
-  /** The registry declares `mock-boundary` with `blocking: false`, and the handler holds no list. */
-  it('TaskComplete_AdvisoryGateClass_IsReadFromRegistryNotHardcoded', () => {
-    expect(isBlockingGate('mock-boundary')).toBe(false);
+    expect(await store.query('dr2-delegated', { type: 'task.completed' })).toHaveLength(0);
   });
 });
 
