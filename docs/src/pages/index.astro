@@ -1,37 +1,37 @@
 ---
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import readme from '../../../README.md?raw';
+import GitHubStarLink from '../components/GitHubStarLink.astro';
+import InstallCommands from '../components/InstallCommands.astro';
 import ProductPage from '../layouts/ProductPage.astro';
+import { readmeExcerpt } from '../lib/readme';
 
+const intro = await readmeExcerpt('intro');
+const workflow = await readmeExcerpt('workflow');
 const published = process.env.REMIT_SITE_RELEASE === 'verified';
-const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
-async function excerpt(name: string) {
-  const start = `<!-- homepage:${name} -->`;
-  const end = `<!-- /homepage:${name} -->`;
-  const first = readme.indexOf(start);
-  const last = readme.indexOf(end, first + start.length);
-  if (first < 0 || last < 0) throw new Error(`Missing README homepage excerpt: ${name}`);
-  return (await markdown.render(readme.slice(first + start.length, last).trim())).code;
-}
-
-const intro = await excerpt('intro');
-const workflow = await excerpt('workflow');
-const install = published ? await excerpt('install') : '';
 ---
 <ProductPage title="Remit — Verify an agent’s work against your design" description={intro.replace(/<[^>]+>/g, '')} canonical={Astro.site}>
-  <a slot="navigation" href="#install">{published ? 'Install' : 'Installers'}</a>
+  <nav slot="navigation" aria-label="Primary navigation">
+    <a href="/docs/">Docs</a>
+    <a href="#install">{published ? 'Install' : 'Installers'}</a>
+  </nav>
   <div class="hero">
     <h1>Verify an agent’s work against your design.</h1>
     <div class="lead" set:html={intro} />
+    <div class="hero-actions">
+      <GitHubStarLink placement="home_hero" />
+      <a href="/docs/">Read the docs</a>
+    </div>
   </div>
   <section class="workflow" aria-label="Verification workflow" set:html={workflow} />
   <section class="installation" aria-labelledby="install">
     <h2 id="install">{published ? 'Install Remit' : 'Upcoming release'}</h2>
-    {published ? <div set:html={install} /> : <p>Preview the installer for <a href="/get-remit.sh">macOS and Linux</a> or <a href="/get-remit.ps1">Windows PowerShell</a>.</p>}
+    <InstallCommands />
   </section>
-  {published && <p><a href="https://github.com/lvlup-sw/remit">View the repository</a></p>}
+  <footer><a href="/docs/privacy/">Site analytics</a></footer>
 </ProductPage>
 <style>
+  nav, .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.25rem; }
+  .hero-actions { margin-block-start: 1.5rem; }
+  footer { margin-block-start: 3rem; }
   .hero { padding-block: clamp(3.5rem, 8vw, 7rem); }
   .hero h1 { max-width: 100%; margin: 0; font-size: clamp(2.6rem, 5.5vw, 4.25rem); font-weight: 400; line-height: 1.17; letter-spacing: -.015em; }
   .lead { max-width: 64ch; margin-top: clamp(2rem, 4vw, 3.25rem); font-size: 1.2rem; line-height: 1.65; }

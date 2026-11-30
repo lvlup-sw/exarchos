@@ -73,7 +73,8 @@
     "docs:unmount": "node tools/release/mount-docs.mjs --unmount",
     "docs:exodus:reconcile": "tsx tools/audit/prose-exodus-cli.ts reconcile",
     "docs:dev": "astro dev --root docs",
-    "docs:build": "astro build --root docs",
+    "docs:build": "astro build --root docs && node tools/audit/gates/check-site-output.mjs",
+    "docs:stars": "node tools/release/report-site-stars.mjs",
     "docs:preview": "astro preview --root docs",
     "render:guard": "node dist/install/render-guard.js && npm run runtimes:guard && (npm run lint:inv6 || true) && npm run lint:test-first-drift && bun run tools/release/build-plugin-stubs.ts --check",
     "build:binding": "node dist/install/build-binding.js"
@@ -103,6 +104,7 @@
   },
   "devDependencies": {
     "@astrojs/markdown-remark": "6.3.11",
+    "@astrojs/starlight": "0.37.7",
     "@fast-check/vitest": "^0.2.4",
     "@iarna/toml": "^2.2.5",
     "@lvlup-sw/strategos-contracts": "0.18.0",
@@ -120,6 +122,8 @@
     "eslint": "^9.39.4",
     "fast-check": "^4.5.3",
     "knip": "^6.6.2",
+    "parse5": "8.1.1",
+    "posthog-js": "1.456.2",
     "tsx": "^4.21.0",
     "typescript": "^5.5.0",
     "typescript-eslint": "^8.62.0",

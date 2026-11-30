@@ -11,6 +11,8 @@ Remit verifies **semantic design intent** by checking whether an implementation 
 
 <!-- /homepage:intro -->
 
+[Read the Remit docs](https://remit.lvlup.software/docs/)
+
 ## What is design verification?
 
 Imagine you ask an agent to add a **Download PDF** button to an invoice page.

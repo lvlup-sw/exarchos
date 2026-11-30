@@ -1,0 +1,22 @@
+---
+import DefaultPageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import GitHubStarLink from './GitHubStarLink.astro';
+---
+
+<div class="docs-title">
+  <DefaultPageTitle />
+  <GitHubStarLink placement="docs_title" />
+</div>
+
+<style>
+  .docs-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+  }
+  .docs-title :global(h1) {
+    flex: 1 1 auto;
+  }
+</style>

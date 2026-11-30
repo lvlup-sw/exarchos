@@ -1,0 +1,10 @@
+---
+import { readmeExcerpt } from '../lib/readme';
+
+const published = process.env.REMIT_SITE_RELEASE === 'verified';
+const install = published ? await readmeExcerpt('install') : '';
+---
+
+{published
+  ? <div set:html={install} />
+  : <p>Preview the installers for <a href="/get-remit.sh">macOS and Linux</a> or <a href="/get-remit.ps1">Windows PowerShell</a>.</p>}

@@ -285,6 +285,17 @@ describe('pull request lane selection', () => {
     expect(workerCount(SMALL, 3)).toBe(1);
   });
 
+  it('builds the site only for changes to site inputs', () => {
+    const docsBuild = (mode: 'selected' | 'full', changed: string[]) =>
+      staticPlan(MANIFEST, { base: 'b', mode, changed, limits: SMALL }).parallel
+        .find((step) => step.id === 'docs-build')?.run;
+    expect(docsBuild('selected', ['src/storage/import-store.ts'])).toBeUndefined();
+    expect(docsBuild('full', ['tsconfig.json'])).toBeUndefined();
+    for (const file of ['docs/src/content/docs/docs/install.mdx', 'tools/release/get-remit.sh', 'README.md', 'package-lock.json']) {
+      expect(docsBuild('selected', [file])).toBe('ASTRO_TELEMETRY_DISABLED=1 npm run docs:build');
+    }
+  });
+
   it('limits the comment lint to the changed files unless the diff changes a comment rule input', () => {
     const lint = (mode: 'selected' | 'full', changed: string[], present: string[] = changed) =>
       staticPlan(MANIFEST, { base: 'b', mode, changed, present, limits: SMALL }).exclusive.find((step) => step.id === 'lint-comments')?.run ?? '';

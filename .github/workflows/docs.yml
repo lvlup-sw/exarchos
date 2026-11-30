@@ -29,13 +29,35 @@ jobs:
           "$target/remit" --version
       - run: npm run docs:build
         env:
+          ASTRO_TELEMETRY_DISABLED: '1'
           REMIT_SITE_RELEASE: verified
-      - name: Compare installers to release source
-        run: |
-          for ext in sh ps1; do cmp "tools/release/get-remit.$ext" "docs/dist/get-remit.$ext"; done
+          PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.PUBLIC_POSTHOG_PROJECT_TOKEN }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
       - name: Publish static assets
         working-directory: docs
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npm exec --yes --package=cf@1.0.0-rc.2 -- cf deploy ./dist --mode production --tag "$GITHUB_SHA"
+      - name: Verify public pages and installer bytes
+        run: |
+          set -euo pipefail
+          check_url() {
+            curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 15 "https://remit.lvlup.software/$1"
+          }
+          check_url "" > "$RUNNER_TEMP/remit-home.html"
+          check_url "docs/" > "$RUNNER_TEMP/remit-docs.html"
+          grep -Fq "Star on GitHub" "$RUNNER_TEMP/remit-home.html"
+          grep -Fq "Star on GitHub" "$RUNNER_TEMP/remit-docs.html"
+          for ext in sh ps1; do
+            check_url "get-remit.$ext" | cmp "tools/release/get-remit.$ext" -
+          done
+      - name: Record GitHub star baseline
+        continue-on-error: true
+        run: |
+          {
+            echo '### GitHub repository stars'
+            echo '```json'
+            npm run -s docs:stars
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
