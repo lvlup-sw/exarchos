@@ -172,9 +172,4 @@ export const CONFORMANCE_EFFECT_PORTS: readonly EffectPortRule[] = Object.freeze
     ['filesystem'],
     'Read-only source-scan gate; reads files only — no process/network port.',
   ),
-  port(
-    'contract-seam.ts',
-    ['filesystem'],
-    'Read-only schema source-lint; reads files only — no process/network port.',
-  ),
 ]);
