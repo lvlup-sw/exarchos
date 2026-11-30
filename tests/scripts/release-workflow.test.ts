@@ -201,6 +201,21 @@ describe('Release workflow (task 2.7)', () => {
     expect(jobs?.['release']?.needs).toBe('signed-native-proof');
   });
 
+  it('ReleaseWorkflow_SigningDownloadsOnlyBinaryMatrixArtifacts', () => {
+    const jobs = loadReleaseWorkflow().jobs;
+    const uploads = jobs?.['binary-matrix']?.steps?.filter(
+      ({ uses }) => uses?.startsWith('actions/upload-artifact@'),
+    ) ?? [];
+    expect(uploads.map((step) => step.with?.['name'])).toEqual(['exarchos-${{ matrix.target }}']);
+
+    const downloads = jobs?.['stage-signed-release']?.steps?.filter(
+      ({ uses }) => uses?.startsWith('actions/download-artifact@'),
+    ) ?? [];
+    expect(downloads.map((step) => step.with)).toEqual([
+      { pattern: 'exarchos-*', path: 'release-assets' },
+    ]);
+  });
+
   /** npm packages the binaries from the signed candidate that passed native proof. */
   it('ReleaseWorkflow_NpmPublish_ShipsTheProvenBinaries', () => {
     const steps = loadReleaseWorkflow().jobs?.['release']?.steps ?? [];
