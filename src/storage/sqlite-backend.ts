@@ -190,9 +190,8 @@ export class SqliteBackend implements StorageBackend {
   }
 
   /**
-   * Opens and prepares the database. The backend registers itself right after
-   * the open, so a failed init still leaves a handle that {@link close} can
-   * release. The correlation indexes come after `migrateSchema()`, because a
+   * Opens and prepares the database. A failed initialization releases its
+   * connection so the caller can retry. The correlation indexes come after `migrateSchema()`, because a
    * legacy `events` table gets those columns only from the migration.
    *
    * If the file is corrupt, init closes the handle and throws
@@ -230,13 +229,14 @@ export class SqliteBackend implements StorageBackend {
 
       this.repairSequenceHighWaterMarks();
     } catch (err) {
-      this.close();
       if (isSqliteCorrupt(err)) {
+        this.close();
         throw new SqliteCorruptError(
           this.dbPath,
           err instanceof Error ? err : new Error(String(err)),
         );
       }
+      this.releaseHandle();
       throw err;
     }
   }
@@ -259,6 +259,12 @@ export class SqliteBackend implements StorageBackend {
    */
   close(): void {
     if (this.closed) return;
+    this.closed = this.releaseHandle();
+  }
+
+  /** Release a failed connection without closing the backend to a later initialization. */
+  private releaseHandle(): boolean {
+    if (!SqliteBackend.openInstances.has(this)) return true;
     const prepared = this.stmts === undefined ? [] : Object.values(this.stmts);
     for (const statement of [...prepared, ...this.queryStmtCache.values()]) {
       if (hasFinalize(statement)) {
@@ -270,12 +276,12 @@ export class SqliteBackend implements StorageBackend {
     }
     this.queryStmtCache.clear();
     try {
-      this.db?.close();
+      this.db.close();
     } catch {
-      return;
+      return false;
     }
-    this.closed = true;
     SqliteBackend.openInstances.delete(this);
+    return true;
   }
 
   /**
