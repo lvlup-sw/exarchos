@@ -1,6 +1,5 @@
 /** Resolves and captures the invariant policy a fresh prepare can authorize. */
 import { createHash } from 'node:crypto';
-import { open } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveCatalogSources } from '../../architecture/catalog-sources.js';
 import { isReservedUserId } from '../../architecture/catalog-merge.js';
@@ -26,26 +25,6 @@ type CapturedSources = {
 };
 
 const MAX_CATALOG_BYTES = 512 * 1024;
-
-async function capturedBytes(file: string): Promise<Buffer> {
-  const handle = await open(file);
-  try {
-    const state = await handle.stat();
-    if (!state.isFile() || state.size > MAX_CATALOG_BYTES) throw new Error(`Catalog '${file}' exceeds its file limits.`);
-    const buffer = Buffer.alloc(state.size + 1);
-    let offset = 0;
-    while (offset < buffer.length) {
-      const { bytesRead } = await handle.read(buffer, offset, buffer.length - offset, offset);
-      if (bytesRead === 0) break;
-      offset += bytesRead;
-    }
-    if (offset !== state.size) throw new Error(`Catalog '${file}' changed while it was read.`);
-    return buffer.subarray(0, offset);
-  } finally {
-    await handle.close();
-  }
-}
-
 export async function capturePolicySources(
   checkout: string, repository: string, tip: string, config: CheckoutConfig,
 ): Promise<CapturedSources> {
@@ -58,19 +37,16 @@ export async function capturePolicySources(
   const executable = processObservationalGitPath();
   if (executable === undefined) throw new Error('No Git observer can read the reviewed catalog revision.');
   const observer = await createGitObserver(executable);
-  const tree = await observer.treePaths({ checkout, repository }, tip);
-  if (tree.kind !== 'observed') {
-    throw new Error(`Cannot read registered catalogs ${sources.map(source => JSON.stringify(source.path)).join(', ')} from the reviewed Git tree. ${tree.reason}`);
+  const references = sources.map(source => path.relative(checkout, path.resolve(checkout, source.path)).split(path.sep).join('/'));
+  const files = await observer.treeFiles({ checkout, repository }, tip, references, MAX_CATALOG_BYTES);
+  if (files.kind !== 'observed') {
+    throw new Error(`Cannot read registered catalogs ${sources.map(source => JSON.stringify(source.path)).join(', ')} from the reviewed Git tree. ${files.reason}`);
   }
-  for (const source of sources) {
-    const fullPath = path.resolve(checkout, source.path);
-    const reference = path.relative(checkout, fullPath).split(path.sep).join('/');
-    const revision = tree.value.get(reference);
-    if (revision === undefined) throw new Error(`Catalog '${source.path}' must be a tracked regular file at ${tip}.`);
-    const bytes = await capturedBytes(fullPath);
-    const blobId = createHash(revision.length === 40 ? 'sha1' : 'sha256')
-      .update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
-    if (blobId !== revision) throw new Error(`Catalog '${source.path}' differs from the reviewed Git source at ${tip}.`);
+  for (const [index, source] of sources.entries()) {
+    const reference = references[index];
+    const file = reference === undefined ? undefined : files.value.get(reference);
+    if (file === undefined || reference === undefined) throw new Error(`Catalog '${source.path}' must be a tracked regular file at ${tip}.`);
+    const { bytes, objectId: revision } = file;
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     const digest = createHash('sha256').update(bytes).digest('hex');
     const catalog = parseInvariantCatalog(text, reference);

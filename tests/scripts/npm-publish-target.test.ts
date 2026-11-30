@@ -1,11 +1,7 @@
 /**
  * Proves that `npm publish` sends this package to npmjs.org.
  *
- * The repository `.npmrc` maps the `@lvlup-sw` scope to GitHub Packages, and a scope
- * registry outranks `publishConfig.registry`. As a result, `publishConfig` must also map
- * the scope to npmjs.org. Without that mapping, the publish goes to GitHub Packages and
- * fails there, and the GitHub Release still ships. The test reads the registry that an
- * npm dry run reports for a copy of `package.json` and `.npmrc`.
+ * The test reads the registry that an npm dry run reports with isolated npm config.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { copyFileSync, writeFileSync } from 'node:fs';
@@ -22,7 +18,6 @@ let scratch: string;
 beforeAll(() => {
   scratch = makeTempDir('npm-publish-target-');
   copyFileSync(join(REPO_ROOT, 'package.json'), join(scratch, 'package.json'));
-  copyFileSync(join(REPO_ROOT, '.npmrc'), join(scratch, '.npmrc'));
   writeFileSync(join(scratch, 'empty-user-npmrc'), '');
   writeFileSync(join(scratch, 'empty-global-npmrc'), '');
 });
@@ -43,6 +38,9 @@ async function dryRunPublishTarget(): Promise<string | undefined> {
       'publish',
       '--dry-run',
       '--ignore-scripts',
+      '--offline',
+      '--cache',
+      join(scratch, 'npm-cache'),
       '--tag',
       'rc',
       '--userconfig',
@@ -57,7 +55,7 @@ async function dryRunPublishTarget(): Promise<string | undefined> {
 }
 
 describe('npm publish target', () => {
-  it('NpmPublish_WithTheRepositoryNpmrc_TargetsNpmjs', async () => {
+  it('NpmPublish_WithoutRegistryCredentials_TargetsNpmjs', async () => {
     expect(await dryRunPublishTarget()).toBe(NPMJS);
   }, 90_000);
 });

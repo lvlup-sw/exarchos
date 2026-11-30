@@ -82,7 +82,7 @@ const COMMAND = [
 function reviewCatalog(id: string, mode: 'check' | 'audit' = 'check'): string {
   const enforcement = mode === 'audit'
     ? ['      mode: audit', '      audit-prompt: Verify the change matches the approved design.']
-    : ['      mode: check', '      check:', '        kind: grep', "        pattern: 'FORBIDDEN'", '        fileGlob: "src/**"'];
+    : ['      mode: check', '      check:', '        kind: grep', "        pattern: 'FORBIDDEN'", '        file-glob: "src/**"'];
   return ['---', 'schema-version: 3', 'invariants:', `  - id: ${id}`, '    dimension: lint', '    axis: substrate', '    cost-of-load: always-load',
     '    phase-affinity: [ review ]', '    applies-to:', '      - "**"', '    summary: The change matches the approved design.', '    references: []',
     '    severity:', '      default: blocking', '    enforcement:', ...enforcement, '---', ''].join('\n');

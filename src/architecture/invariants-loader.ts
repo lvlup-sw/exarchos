@@ -26,12 +26,6 @@ const SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [2, 3] as const;
 /** Values of the `cost-of-load` frontmatter field. The `core` scope keeps only `always-load` entries. */
 export type CostOfLoad = 'always-load' | 'reference-only' | 'archivable';
 
-const COST_OF_LOAD_VALUES: readonly CostOfLoad[] = [
-  'always-load',
-  'reference-only',
-  'archivable',
-] as const;
-
 /**
  * Values of the `scope` option of `loadInvariants`:
  *   - `core`: substrate-axis entries with `cost-of-load: always-load`.
@@ -53,8 +47,6 @@ const SCOPE_VALUES: readonly InvariantsScope[] = [
  * runtime property. An `authoring` entry describes a prose or documentation concern.
  */
 export type InvariantAxis = 'substrate' | 'authoring';
-
-const AXIS_VALUES: readonly InvariantAxis[] = ['substrate', 'authoring'] as const;
 
 export interface InvariantEntry {
   /** Stable identifier and primary key of the entry, such as `basileus-boundary`. */
@@ -80,8 +72,7 @@ export interface InvariantEntry {
   /** Workflow-state names this invariant applies to. `undefined` when `state-affinity` is absent. */
   stateAffinity?: NonNullable<InvariantEntryV3['state-affinity']>;
   /**
-   * Declarative enforcement directive, validated by the `.strict()` combinator DSL
-   * in `InvariantEntryV3Schema`. `undefined` when `enforcement` is absent.
+   * Declarative enforcement directive, validated by the generated strict combinator DSL. `undefined` when `enforcement` is absent.
    */
   enforcement?: Enforcement;
   /** Per-context severity overrides. `undefined` when `severity` is absent. */
@@ -99,19 +90,6 @@ export interface InvariantEntry {
   raw: Record<string, unknown>;
 }
 
-/** Untyped shape of one catalog entry from `gray-matter`. `parseEntry` validates it. */
-interface RawInvariantEntry {
-  id?: unknown;
-  dimension?: unknown;
-  axis?: unknown;
-  'cost-of-load'?: unknown;
-  'applies-to'?: unknown;
-  summary?: unknown;
-  references?: unknown;
-  citations?: unknown;
-  [key: string]: unknown;
-}
-
 /** Untyped shape of the file frontmatter from `gray-matter`. `loadInvariants` validates it. */
 interface RawFrontmatter {
   'schema-version'?: unknown;
@@ -119,122 +97,37 @@ interface RawFrontmatter {
   [key: string]: unknown;
 }
 
-/** Parses a YAML field as `string[]`. Throws with the entry id and field name on a shape mismatch. */
-function asStringArray(value: unknown, field: string, id: string): string[] {
-  if (!Array.isArray(value)) {
-    throw new Error(
-      `invariants-loader: entry "${id}" field "${field}" must be an array, got ${typeof value}`,
-    );
-  }
-  return value.map((v, i) => {
-    if (typeof v !== 'string') {
-      throw new Error(
-        `invariants-loader: entry "${id}" field "${field}"[${i}] must be a string`,
-      );
-    }
-    return v;
-  });
+/** Collapses whitespace from folded YAML strings while preserving the source under `raw`. */
+function normalizeText(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
 }
 
-/** Parses a YAML field as `string` and collapses folded-scalar whitespace. Throws on a mismatch. */
-function asString(value: unknown, field: string, id: string): string {
-  if (typeof value !== 'string') {
-    throw new Error(
-      `invariants-loader: entry "${id}" field "${field}" must be a string, got ${typeof value}`,
-    );
+/** Validates the complete generated shape and projects the authored fields. */
+function parseEntry(raw: Record<string, unknown>, index: number): InvariantEntry {
+  const parsed = InvariantEntryV3Schema.safeParse(raw);
+  if (!parsed.success) {
+    const subject = typeof raw.id === 'string' ? `'${raw.id}'` : `at index ${index}`;
+    throw new Error(`invariants-loader: invalid entry ${subject}: ${parsed.error.message}`);
   }
-  return value.replace(/\s+/g, ' ').trim();
-}
 
-/**
- * Parses and validates `axis`, with no default. A missing or invalid value throws.
- * The error names the entry, the field, and the allowed values, so an editor can fix
- * the catalog without the spec.
- */
-function parseAxis(value: unknown, id: string): InvariantAxis {
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new Error(
-      `Invariant entry '${id}' is missing required 'axis' field ` +
-        `(schema-version: 2 requires explicit ` +
-        `${AXIS_VALUES.join('|')})`,
-    );
-  }
-  if (!(AXIS_VALUES as readonly string[]).includes(value)) {
-    throw new Error(
-      `Invariant entry '${id}' has invalid 'axis' value '${value}'; ` +
-        `must be one of ${AXIS_VALUES.map((v) => `'${v}'`).join(', ')}`,
-    );
-  }
-  return value as InvariantAxis;
-}
-
-/** Parses and validates `cost-of-load`, with no default. A missing or invalid value throws. */
-function parseCostOfLoad(value: unknown, id: string): CostOfLoad {
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new Error(
-      `invariants-loader: entry "${id}" is missing required field "cost-of-load" ` +
-        `(must be one of ${COST_OF_LOAD_VALUES.map((v) => `'${v}'`).join(', ')})`,
-    );
-  }
-  if (!(COST_OF_LOAD_VALUES as readonly string[]).includes(value)) {
-    throw new Error(
-      `invariants-loader: entry "${id}" has invalid "cost-of-load" value '${value}'; ` +
-        `must be one of ${COST_OF_LOAD_VALUES.map((v) => `'${v}'`).join(', ')}`,
-    );
-  }
-  return value as CostOfLoad;
-}
-
-/** Validates one raw entry and projects it to `InvariantEntry`. A raw copy stays on `raw`. */
-function parseEntry(raw: RawInvariantEntry): InvariantEntry {
-  if (typeof raw.id !== 'string' || raw.id.length === 0) {
-    throw new Error('invariants-loader: entry is missing required field "id"');
-  }
-  const id = raw.id;
-  const entry: InvariantEntry = {
-    id,
-    dimension: asString(raw.dimension, 'dimension', id),
-    axis: parseAxis(raw.axis, id),
-    costOfLoad: parseCostOfLoad(raw['cost-of-load'], id),
-    appliesTo: asStringArray(raw['applies-to'], 'applies-to', id),
-    summary: asString(raw.summary, 'summary', id),
-    references: asStringArray(raw.references, 'references', id),
+  const entry = parsed.data;
+  return {
+    id: entry.id,
+    dimension: normalizeText(entry.dimension),
+    axis: entry.axis,
+    costOfLoad: entry['cost-of-load'],
+    appliesTo: entry['applies-to'],
+    summary: normalizeText(entry.summary),
+    references: entry.references,
     raw: { ...raw },
+    ...(entry.citations === undefined ? {} : { citations: entry.citations }),
+    ...(entry['phase-affinity'] === undefined ? {} : { phaseAffinity: entry['phase-affinity'] }),
+    ...(entry['workflow-affinity'] === undefined ? {} : { workflowAffinity: entry['workflow-affinity'] }),
+    ...(entry['state-affinity'] === undefined ? {} : { stateAffinity: entry['state-affinity'] }),
+    ...(entry.enforcement === undefined ? {} : { enforcement: entry.enforcement }),
+    ...(entry.severity === undefined ? {} : { severity: entry.severity }),
+    ...(entry['integrity-class'] === undefined ? {} : { integrityClass: entry['integrity-class'] }),
   };
-  if (raw.citations !== undefined) {
-    entry.citations = asStringArray(raw.citations, 'citations', id);
-  }
-  projectV3Fields(raw, entry);
-  return entry;
-}
-
-/**
- * The optional schema-v3 fields of `InvariantEntryV3Schema`. The pick leaves the v2
- * checks, with their tested error messages, as the authority for the v2 fields.
- */
-const V3_FIELD_SCHEMA = InvariantEntryV3Schema.pick({
-  'phase-affinity': true,
-  'workflow-affinity': true,
-  'state-affinity': true,
-  enforcement: true,
-  severity: true,
-  'integrity-class': true,
-});
-
-/**
- * Validates the optional v3 fields, including the `.strict()` enforcement DSL, and
- * copies each declared field onto `entry`. An absent field stays `undefined`.
- */
-function projectV3Fields(raw: RawInvariantEntry, entry: InvariantEntry): void {
-  const v3 = V3_FIELD_SCHEMA.parse(raw);
-  if (v3['phase-affinity'] !== undefined) entry.phaseAffinity = v3['phase-affinity'];
-  if (v3['workflow-affinity'] !== undefined) {
-    entry.workflowAffinity = v3['workflow-affinity'];
-  }
-  if (v3['state-affinity'] !== undefined) entry.stateAffinity = v3['state-affinity'];
-  if (v3.enforcement !== undefined) entry.enforcement = v3.enforcement;
-  if (v3.severity !== undefined) entry.severity = v3.severity;
-  if (v3['integrity-class'] !== undefined) entry.integrityClass = v3['integrity-class'];
 }
 
 /**
@@ -282,7 +175,7 @@ export function parseInvariantEntries(rawEntries: unknown): InvariantEntry[] {
         `invariants-loader: entry at index ${index} must be an object`,
       );
     }
-    return parseEntry(raw as RawInvariantEntry);
+    return parseEntry(raw as Record<string, unknown>, index);
   });
   const duplicate = findDuplicateInvariantId(entries.map((e) => e.id));
   if (duplicate !== undefined) {

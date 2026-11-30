@@ -397,6 +397,20 @@ export async function createGitObserver(executable: string) {
     catch (error) { return { kind: 'refused', reason: error instanceof Error ? error.message : String(error) }; }
   }
 
+  async function regularFiles(input: { readonly checkout: string; readonly repository: string }, head: string) {
+    commitId(head);
+    const located = await locate(input);
+    await reads.requireCommit(located.gitDir, located.checkout, head);
+    const listing = (await reads.treeListing(located.gitDir, located.checkout, head)).toString('utf8');
+    const files = new Map(listing.split('\0').filter(Boolean).flatMap((entry): [string, string][] => {
+      const tab = entry.indexOf('\t');
+      const [mode, type, objectId] = entry.slice(0, tab).split(' ');
+      const regular = mode === '100644' || mode === '100755';
+      return tab > 0 && regular && type === 'blob' && objectId !== undefined ? [[entry.slice(tab + 1), objectId]] : [];
+    }));
+    return { located, files };
+  }
+
   return {
     reads,
     current: (checkout: string) => observe(() => currentIdentity(checkout)),
@@ -435,16 +449,21 @@ export async function createGitObserver(executable: string) {
       }
       return diff;
     }),
-    treePaths: (input: { readonly checkout: string; readonly repository: string }, head: string) => observe(async () => {
-      commitId(head);
-      const located = await locate(input);
-      await reads.requireCommit(located.gitDir, located.checkout, head);
-      const listing = (await reads.treeListing(located.gitDir, located.checkout, head)).toString('utf8');
-      return new Map(listing.split('\0').filter(Boolean).flatMap((entry): [string, string][] => {
-        const tab = entry.indexOf('\t');
-        const [mode, type, objectId] = entry.slice(0, tab).split(' ');
-        const regular = mode === '100644' || mode === '100755';
-        return tab > 0 && regular && type === 'blob' && objectId !== undefined ? [[entry.slice(tab + 1), objectId]] : [];
+    treePaths: (input: { readonly checkout: string; readonly repository: string }, head: string) =>
+      observe(async () => (await regularFiles(input, head)).files),
+    treeFiles: (input: { readonly checkout: string; readonly repository: string }, head: string,
+      references: readonly string[], maxBytes: number) => observe(async () => {
+      const { located, files } = await regularFiles(input, head);
+      const requested = references.map(reference => {
+        const objectId = files.get(reference);
+        if (objectId === undefined) throw new Error(`'${reference}' is not a tracked regular file at ${head}`);
+        return { reference, objectId };
+      });
+      const blobs = await reads.blobs(located.gitDir, located.checkout, requested.map(file => file.objectId), maxBytes);
+      return new Map(requested.map(({ reference, objectId }) => {
+        const bytes = blobs.get(objectId);
+        if (bytes === undefined) throw new Error(`Missing Git blob for '${reference}'`);
+        return [reference, { objectId, bytes }];
       }));
     }),
     cleanliness: () => ({ kind: 'refused', reason: 'Hosted clean-tree evidence is required; this reader never runs status' }),

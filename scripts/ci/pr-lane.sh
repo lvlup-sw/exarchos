@@ -9,11 +9,7 @@
 # installs from the lockfile with no package scripts, then runs
 # `npm run ci:pr:<suite>` offline. tools/ci/pr-lane.mjs owns what each suite runs.
 #
-# The private packages in scripts/ci/npm-pins.json come from a directory in
-# EXARCHOS_STAGED_NPM, or else from the lvlup/packages/npm/ artifacts of the
-# admission build that triggered this build ($BUILDKITE_TRIGGERED_FROM_BUILD_ID).
-# That build stages them from the pins on trunk, so a pin change takes effect
-# once it merges. This build holds no registry credential.
+# The credential-free lane installs only from the public npm registry.
 set -euo pipefail
 
 suite="${1:-}"
@@ -27,11 +23,7 @@ esac
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
-pins=scripts/ci/npm-pins.json
 node_major=22
-private_registry=https://npm.pkg.github.com/
-npm_route='^https://npm\.pkg\.github\.com/download/@lvlup-sw/(strategos-contracts)/([0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.-]+)?)/[0-9a-f]{40}$'
-integrity_shape='^sha512-[A-Za-z0-9+/]{86}==$'
 
 fail() {
   echo "pr-lane: $*" >&2
@@ -91,53 +83,18 @@ while IFS= read -r -d '' path; do
 done <"$work/changed"
 echo "base ${base}, mode ${mode}"
 
-phase "Checking the private package pins"
-jq -e 'type == "object" and length >= 1 and length <= 4' "$pins" >/dev/null || fail "$pins is not a catalog of one to four pins"
-jq -r 'to_entries[] | [.key, .value] | @tsv' "$pins" >"$work/pins"
-while IFS=$'\t' read -r url integrity; do
-  [[ "$url" =~ $npm_route ]] || fail "pin ${url} is outside the enrolled package route"
-  [[ "$integrity" =~ $integrity_shape ]] || fail "pin ${url} has no sha512 integrity"
-done <"$work/pins"
-
+phase "Checking public lockfile sources"
 if [[ -L package-lock.json || ! -f package-lock.json ]]; then
   fail "package-lock.json is unavailable"
 fi
-jq -r --arg registry "$private_registry" --slurpfile pins "$pins" '
-  .packages | to_entries[] | .value | objects
-  | select((.resolved | type) == "string" and (.resolved | startswith($registry)))
-  | [.resolved, (.integrity // ""), ($pins[0][.resolved] // "")] | @tsv' package-lock.json >"$work/private"
-while IFS=$'\t' read -r url integrity pinned; do
-  if [[ -z "$pinned" || "$pinned" != "$integrity" ]]; then
-    fail "lockfile entry ${url} differs from ${pins}. Merge its pin first, then the lockfile change"
-  fi
-  [[ "$url" =~ $npm_route ]]
-  echo "${BASH_REMATCH[1]}-${BASH_REMATCH[2]}.tgz $integrity"
-done <"$work/private" | sort -u >"$work/used"
-
-tarballs=()
-if [[ -s "$work/used" ]]; then
-  staged="${EXARCHOS_STAGED_NPM:-}"
-  if [[ -z "$staged" ]]; then
-    [[ -n "${BUILDKITE_TRIGGERED_FROM_BUILD_ID:-}" ]] || fail "set EXARCHOS_STAGED_NPM to a directory that holds the packages in ${pins}"
-    mkdir "$work/staged"
-    (cd "$work/staged" && buildkite-agent artifact download 'lvlup/packages/npm/*' . --build "$BUILDKITE_TRIGGERED_FROM_BUILD_ID")
-    staged="$work/staged/lvlup/packages/npm"
-  fi
-  while read -r file integrity; do
-    tarball="$staged/$file"
-    [[ -f "$tarball" && ! -L "$tarball" ]] || fail "pinned private package ${file} was not staged"
-    digest="$(node -e 'const fs = require("fs"); const crypto = require("crypto"); process.stdout.write("sha512-" + crypto.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64"))' "$tarball")"
-    [[ "$digest" == "$integrity" ]] || fail "staged private package ${file} differs from its pin"
-    tarballs+=("$tarball")
-  done <"$work/used"
-fi
+jq -e '
+  .packages | type == "object" and all(to_entries[];
+    .key == "" or (.value.resolved | type == "string" and startswith("https://registry.npmjs.org/")))
+' package-lock.json >/dev/null || fail "the lockfile must resolve every dependency from npmjs.org"
 
 export CI=true DO_NOT_TRACK=1
 export npm_config_cache="$work/npm-cache" npm_config_update_notifier=false npm_config_fund=false npm_config_audit=false
-if ((${#tarballs[@]} > 0)); then
-  phase "Staging the private packages"
-  npm cache add "${tarballs[@]}"
-fi
+export npm_config_registry=https://registry.npmjs.org/
 phase "Installing"
 npm ci --ignore-scripts
 phase "Rebuilding better-sqlite3"

@@ -18,7 +18,6 @@ on:
 
 permissions:
   contents: read
-  packages: read
 
 jobs:
   fixture-assets:
@@ -38,8 +37,6 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bash tools/release/npm-ci-retry.sh
-        env:
-          GITHUB_PACKAGES_TOKEN: ${{ github.token }}
       - name: Sign binaries from this candidate with fixture trust
         run: |
           bun run tools/release/build-binary.ts --all
@@ -81,7 +78,6 @@ jobs:
           cache: npm
       - run: npm ci
         env:
-          GITHUB_PACKAGES_TOKEN: ${{ github.token }}
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - uses: actions/download-artifact@v4
         with:

@@ -195,7 +195,9 @@ const LOCK_NOTE =
   'closed retired-action table refuses a call of each before dispatch, with the code ACTION_RETIRED ' +
   'and the message of its successor. All other authority pins remain unchanged.' +
   ' PENDING Reed review for #2219: the CLI exit contract adds codes for storage and concurrency ' +
-  'retries, prepare refusals and settlement verdicts.';
+  'retries, prepare refusals and settlement verdicts.' +
+  ' Pending review for #1930: measure installed Strategos generated artifacts, package identity ' +
+  'and npm lock integrity. The catalog digest changes for three file-glob keys.';
 
 /**
  * The approver that the freeze records for the current snapshot. Change it at each new approval, so

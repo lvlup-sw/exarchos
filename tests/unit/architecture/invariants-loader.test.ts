@@ -813,7 +813,7 @@ invariants:
 
   /**
    * An entry with no `axis` field gets no default.
-   * The error names the entry id, the field, `schema-version: 2` and the allowed values.
+   * The error names the entry id, the field and the allowed values.
    */
   it('LoadInvariants_V1FixtureWithMissingAxisField_ThrowsLoudly', () => {
     const fixture = `---
@@ -840,10 +840,7 @@ invariants:
       );
       expect(() => loadInvariants(tmpFile, undefined, registeredConfig(tmpFile))).toThrow(/axis/);
       expect(() => loadInvariants(tmpFile, undefined, registeredConfig(tmpFile))).toThrow(
-        /schema-version: 2/,
-      );
-      expect(() => loadInvariants(tmpFile, undefined, registeredConfig(tmpFile))).toThrow(
-        /substrate.*authoring|authoring.*substrate/,
+        /substrate[\s\S]*authoring|authoring[\s\S]*substrate/,
       );
     } finally {
       rmrf(tmpDir);
@@ -881,7 +878,7 @@ invariants:
       check:
         kind: grep
         pattern: "TODO"
-        fileGlob: "**/*.ts"
+        file-glob: "**/*.ts"
 ---
 
 # Fixture

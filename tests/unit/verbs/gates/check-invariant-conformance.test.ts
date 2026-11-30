@@ -131,7 +131,7 @@ const DEV_CATALOG_SDLC3_BLOCKING = [
   '      check:',
   '        kind: grep',
   "        pattern: 'console\\.log'",
-  '        fileGlob: "*.ts"',
+  '        file-glob: "*.ts"',
   '---',
   '# Dev catalog body',
   '',
@@ -207,7 +207,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
         severity: { default: 'blocking' },
         enforcement: {
           mode: 'check',
-          check: { kind: 'grep', pattern: 'console\\.log', fileGlob: '*.ts' },
+          check: { kind: 'grep', pattern: 'console\\.log', 'file-glob': '*.ts' },
         },
       });
 
@@ -253,7 +253,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
         severity: { default: 'blocking' },
         enforcement: {
           mode: 'check',
-          check: { kind: 'grep', pattern: 'console\\.log', fileGlob: '*.ts' },
+          check: { kind: 'grep', pattern: 'console\\.log', 'file-glob': '*.ts' },
         },
       });
 
@@ -314,7 +314,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
         severity: { default: 'blocking' },
         enforcement: {
           mode: 'check',
-          check: { kind: 'grep', pattern: '(', fileGlob: '*.ts' },
+          check: { kind: 'grep', pattern: '(', 'file-glob': '*.ts' },
         },
       });
 
@@ -416,7 +416,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
           severity: { default: 'blocking' },
           enforcement: {
             mode: 'check',
-            check: { kind: 'grep', pattern: 'console\\.log', fileGlob: '*.ts' },
+            check: { kind: 'grep', pattern: 'console\\.log', 'file-glob': '*.ts' },
           },
         }),
       ];

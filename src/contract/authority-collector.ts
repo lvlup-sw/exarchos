@@ -8,7 +8,10 @@
  */
 
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+import { z } from 'zod';
 import { fileURLToPath } from 'node:url';
 import { V2_LATEST_PROTOCOL_VERSION } from './sdk/seam.js';
 import { TOOL_REGISTRY } from '../registry.js';
@@ -22,6 +25,7 @@ import {
   type AuthorityVerdict,
 } from './authority-pin.js';
 import { CONTRACT_SURFACE_VERSION } from './compatibility.js';
+import { isFloatingVersionSpec } from './authority-digest.js';
 import { serializeContractSurface } from './contract-surface.js';
 
 /**
@@ -31,11 +35,23 @@ import { serializeContractSurface } from './contract-surface.js';
 export const COMPATIBILITY_POLICY_VERSION = '1.0.0';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const STRATEGOS_PACKAGE = '@lvlup-sw/strategos-contracts';
+const StrategosIdentitySchema = z.object({ name: z.literal(STRATEGOS_PACKAGE), version: z.string() });
+const StrategosLockSchema = z.object({
+  packages: z.object({
+    [`node_modules/${STRATEGOS_PACKAGE}`]: z.object({
+      version: z.string(),
+      integrity: z.string().regex(/^sha512-[A-Za-z0-9+/]{86}==$/),
+    }),
+  }),
+});
 
 /** Resolvable source locations for every authority. Overridable for tests. */
 export interface AuthoritySourcePaths {
-  /** Hand-written Strategos.Contracts stand-in schema module. */
-  readonly strategosContractsFile: string;
+  /** Entry point resolved by consumers of the generated package. */
+  readonly strategosContractsEntryFile: string;
+  /** The dependency lock that records the package's exact artifact identity. */
+  readonly packageLockFile: string;
   /** Compatibility-policy implementation. */
   readonly compatibilityPolicyFile: string;
   /** This repo's package.json (the SDK and Strategos-contract dependency specs). */
@@ -49,7 +65,8 @@ export interface AuthoritySourcePaths {
 /** Default source paths, anchored to this module's on-disk location. */
 export function defaultSourcePaths(): AuthoritySourcePaths {
   return {
-    strategosContractsFile: path.resolve(HERE, '../architecture/invariant-schema.ts'),
+    strategosContractsEntryFile: createRequire(import.meta.url).resolve(STRATEGOS_PACKAGE),
+    packageLockFile: path.resolve(HERE, '../../package-lock.json'),
     compatibilityPolicyFile: path.resolve(HERE, '../runtime/lib/plugin-compat.ts'),
     packageJsonFile: path.resolve(HERE, '../../package.json'),
     invariantCatalogFile: path.resolve(HERE, '../../.exarchos/invariants.md'),
@@ -77,7 +94,7 @@ function readText(file: string): string {
  * the Exarchos package version, so a release of this repo does not change the authority.
  */
 function extractStrategosContractsSpec(packageJsonText: string): string {
-  return extractDependencySpec(packageJsonText, '@lvlup-sw/strategos-contracts');
+  return extractDependencySpec(packageJsonText, STRATEGOS_PACKAGE);
 }
 
 /** The package.json sections searched for a pinned spec, in order. */
@@ -125,15 +142,39 @@ function extractSchemaVersion(catalogText: string): string {
   return match?.[1] ?? '';
 }
 
+/** Collects the shipped TypeScript projection, including the modules loaded transitively. */
+function readStrategosContracts(paths: AuthoritySourcePaths, declaredVersion: string): string {
+  const dist = path.dirname(paths.strategosContractsEntryFile);
+  const identity = StrategosIdentitySchema.parse(JSON.parse(readText(path.resolve(dist, '../package.json'))));
+  const pin = StrategosLockSchema.parse(JSON.parse(readText(paths.packageLockFile)))
+    .packages[`node_modules/${STRATEGOS_PACKAGE}`];
+  if (!isFloatingVersionSpec(declaredVersion) && declaredVersion !== pin.version) {
+    throw new Error(`Declared ${STRATEGOS_PACKAGE} ${declaredVersion} differs from locked version ${pin.version}.`);
+  }
+  if (pin.version !== identity.version) {
+    throw new Error(`Installed ${STRATEGOS_PACKAGE} ${identity.version} differs from locked version ${pin.version}.`);
+  }
+
+  const files = fs.readdirSync(dist).filter((name) => /(?:\.js|\.d\.ts)$/.test(name)).sort();
+  if (!files.includes(path.basename(paths.strategosContractsEntryFile)) || !files.includes('index.d.ts')) {
+    throw new Error(`Generated ${STRATEGOS_PACKAGE} entry or declarations are missing from ${dist}.`);
+  }
+  const artifacts = files.map((name) => [
+    name, createHash('sha256').update(fs.readFileSync(path.join(dist, name))).digest('hex'),
+  ]);
+  return JSON.stringify({ ...identity, integrity: pin.integrity, artifacts });
+}
+
 /** Read every authority input from the tree at {@link AuthoritySourcePaths}. */
 export function collectAuthorityInputs(
   paths: AuthoritySourcePaths = defaultSourcePaths(),
 ): AuthorityInputs {
   const packageJsonText = readText(paths.packageJsonFile);
   const catalogText = readText(paths.invariantCatalogFile);
+  const strategosContractsVersion = extractStrategosContractsSpec(packageJsonText);
   return {
-    strategosContractsVersion: extractStrategosContractsSpec(packageJsonText),
-    strategosContractsSource: readText(paths.strategosContractsFile),
+    strategosContractsVersion,
+    strategosContractsSource: readStrategosContracts(paths, strategosContractsVersion),
     mcpProtocolVersion: V2_LATEST_PROTOCOL_VERSION,
     mcpSdkVersionSpec: extractSdkVersionSpec(packageJsonText),
     actionIds: flattenActionIds(),

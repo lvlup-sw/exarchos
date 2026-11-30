@@ -16,7 +16,7 @@ import { globToRegExp } from '../glob-to-regexp.js';
 /** The maximum number of characters in a check-leaf pattern. */
 export const MAX_CHECK_PATTERN_LENGTH = 1_000;
 
-/** The maximum number of characters in a check-leaf or scope `fileGlob`. */
+/** The maximum number of characters in a check-leaf or scope `file-glob`. */
 export const MAX_CHECK_GLOB_LENGTH = 1_000;
 
 /** The maximum number of instructions in the compiled program of a check-leaf pattern. */
@@ -116,11 +116,11 @@ export function compileCheckPattern(source: string, budget: MatchBudget): CheckP
   return wrap(re, source.length, budget);
 }
 
-/** Compiles a `fileGlob` with the glob rules of `globToRegExp`. */
+/** Compiles a `file-glob` with the glob rules of `globToRegExp`. */
 export function compileCheckGlob(glob: string, budget: MatchBudget): CheckPattern {
   if (glob.length > MAX_CHECK_GLOB_LENGTH) {
     throw new UnsafeCheckPatternError(
-      `fileGlob has ${glob.length} characters. The maximum is ${MAX_CHECK_GLOB_LENGTH}.`,
+      `file-glob has ${glob.length} characters. The maximum is ${MAX_CHECK_GLOB_LENGTH}.`,
     );
   }
   return wrap(RE2JS.compile(globToRegExp(glob).source), glob.length, budget);

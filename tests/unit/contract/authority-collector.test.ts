@@ -65,19 +65,25 @@ describe('collector — strategos-contracts pin location', () => {
   it('Collect_StrategosContractsInDevDependenciesOnly_ReadsThePin', () => {
     const file = editedPackageJson((pkg) => {
       delete pkg.dependencies![pkgName];
-      pkg.devDependencies![pkgName] = '9.8.7';
+      pkg.devDependencies![pkgName] = '0.17.0';
     });
     const inputs = collectAuthorityInputs({ ...defaultSourcePaths(), packageJsonFile: file });
-    expect(inputs.strategosContractsVersion).toBe('9.8.7');
+    expect(inputs.strategosContractsVersion).toBe('0.17.0');
   });
 
   it('Collect_StrategosContractsInDependenciesOnly_ReadsThePin', () => {
     const file = editedPackageJson((pkg) => {
       delete pkg.devDependencies![pkgName];
-      pkg.dependencies![pkgName] = '9.8.6';
+      pkg.dependencies![pkgName] = '0.17.0';
     });
     const inputs = collectAuthorityInputs({ ...defaultSourcePaths(), packageJsonFile: file });
-    expect(inputs.strategosContractsVersion).toBe('9.8.6');
+    expect(inputs.strategosContractsVersion).toBe('0.17.0');
+  });
+
+  it('Collect_DeclaredVersionDoesNotMatchLock_Refuses', () => {
+    const file = editedPackageJson((pkg) => { pkg.devDependencies![pkgName] = '9.8.7'; });
+    expect(() => collectAuthorityInputs({ ...defaultSourcePaths(), packageJsonFile: file }))
+      .toThrow(/differs from locked version/);
   });
 
   it('Verify_StrategosContractsInNeitherSection_BlocksAsFloating', () => {
