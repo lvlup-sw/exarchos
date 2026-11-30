@@ -35,6 +35,12 @@ const ARTIFACT_KINDS: readonly ArtifactKind[] = [
     producer: 'src/install/build-skills.ts',
   },
   {
+    name: 'plugin-skill-stubs',
+    classification: 'generated',
+    emittedTo: 'skills',
+    producer: 'tools/release/build-plugin-stubs.ts',
+  },
+  {
     name: 'commands',
     classification: 'authored',
     emittedTo: 'rendered/commands',

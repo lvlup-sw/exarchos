@@ -124,7 +124,7 @@ async function main() {
   }
 
   if (process.argv[2] === 'skills') {
-    const { runSkillLibrary } = await import('./install/skill-library.js');
+    const { runSkillLibrary } = await import('./install/build-skills/library.js');
     process.exitCode = runSkillLibrary(process.argv.slice(3));
     return;
   }
