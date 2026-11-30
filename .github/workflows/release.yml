@@ -382,9 +382,11 @@ jobs:
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 
-      - name: Download all binary-matrix artifacts
+      - name: Download binary-matrix artifacts
         uses: actions/download-artifact@v4
         with:
+          # Coverage reports are run artifacts, too.
+          pattern: exarchos-*
           path: release-assets
           # One directory per matrix target, flattened below.
 
@@ -394,8 +396,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist/release
           # Each artifact directory is named `exarchos-<os>-<arch>` and
-          # contains either a bare binary or a `.exe`, plus its
-          # corresponding `.sha512` sidecar.
+          # contains the CLI binary, its `.sha512` sidecar and the Testgen helper.
           shopt -s nullglob
           for dir in release-assets/*/; do
             for f in "${dir}"*; do

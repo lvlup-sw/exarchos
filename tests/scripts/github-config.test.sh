@@ -69,7 +69,7 @@ if [[ -f "$GITHUB_DIR/labels.yml" ]]; then
     fi
 fi
 
-# Test 3: Contains all 14 required labels
+# Test 3: Contains all 13 required labels
 if [[ -f "$GITHUB_DIR/labels.yml" ]]; then
     LABEL_COUNT=$(python3 -c "
 import yaml
@@ -77,10 +77,10 @@ with open('$GITHUB_DIR/labels.yml') as f:
     data = yaml.safe_load(f)
 print(len(data) if data else 0)
 " 2>/dev/null || echo "0")
-    if [[ "$LABEL_COUNT" -ge 14 ]]; then
-        pass "labels.yml contains $LABEL_COUNT labels (expected >= 14)"
+    if [[ "$LABEL_COUNT" -ge 13 ]]; then
+        pass "labels.yml contains $LABEL_COUNT labels (expected >= 13)"
     else
-        fail "labels.yml contains only $LABEL_COUNT labels (expected >= 14)"
+        fail "labels.yml contains only $LABEL_COUNT labels (expected >= 13)"
     fi
 fi
 
@@ -112,7 +112,7 @@ with open('$GITHUB_DIR/labels.yml') as f:
     data = yaml.safe_load(f)
 required = [
     'type:bug', 'type:feature', 'type:docs', 'type:chore', 'type:question',
-    'scope:workflow', 'scope:jules', 'scope:templates', 'scope:rules',
+    'scope:workflow', 'scope:templates', 'scope:rules',
     'status:triage', 'status:blocked', 'status:stale',
     'priority:high', 'priority:low'
 ]
@@ -122,7 +122,7 @@ print(' '.join(missing) if missing else '')
 " 2>/dev/null)
 
     if [[ -z "$MISSING" ]]; then
-        pass "All 14 required labels present"
+        pass "All 13 required labels present"
     else
         fail "Missing labels: $MISSING"
     fi
@@ -289,60 +289,15 @@ print('yes' if 'auto-merge-renovate' in jobs else 'no')
     fi
 fi
 
-# Test 19: Contains release job
+# Test 19: The signed release workflow owns tag publication.
 if [[ -f "$GITHUB_DIR/workflows/project-automation.yml" ]]; then
-    HAS_JOB=$(python3 -c "
-import yaml
-with open('$GITHUB_DIR/workflows/project-automation.yml') as f:
-    data = yaml.safe_load(f)
-jobs = data.get('jobs', {})
-print('yes' if 'release' in jobs else 'no')
-" 2>/dev/null)
-
-    if [[ "$HAS_JOB" == "yes" ]]; then
-        pass "project-automation.yml contains release job"
+    if yaml_get "$GITHUB_DIR/workflows/project-automation.yml" "
+push = data[True]['push']  # PyYAML interprets 'on' as True.
+raise SystemExit('tags' in push or 'release' in data['jobs'])
+"; then
+        pass "project-automation.yml omits the tag trigger and release job"
     else
-        fail "project-automation.yml missing release job"
-    fi
-fi
-
-# ============================================================
-# CHANGELOG CONFIG TESTS
-# ============================================================
-echo ""
-echo "=== Testing Changelog Configuration ==="
-
-# Test 20: cliff.toml exists
-if [[ -f "$GITHUB_DIR/cliff.toml" ]]; then
-    pass "cliff.toml exists"
-else
-    fail "cliff.toml does not exist"
-fi
-
-# Test 21: cliff.toml contains [changelog] section
-if [[ -f "$GITHUB_DIR/cliff.toml" ]]; then
-    if grep -q '\[changelog\]' "$GITHUB_DIR/cliff.toml"; then
-        pass "cliff.toml contains [changelog] section"
-    else
-        fail "cliff.toml missing [changelog] section"
-    fi
-fi
-
-# Test 22: cliff.toml contains [git] section
-if [[ -f "$GITHUB_DIR/cliff.toml" ]]; then
-    if grep -q '\[git\]' "$GITHUB_DIR/cliff.toml"; then
-        pass "cliff.toml contains [git] section"
-    else
-        fail "cliff.toml missing [git] section"
-    fi
-fi
-
-# Test 23: cliff.toml contains commit_parsers
-if [[ -f "$GITHUB_DIR/cliff.toml" ]]; then
-    if grep -q 'commit_parsers' "$GITHUB_DIR/cliff.toml"; then
-        pass "cliff.toml contains commit_parsers"
-    else
-        fail "cliff.toml missing commit_parsers"
+        fail "project-automation.yml must leave tag publication to release.yml"
     fi
 fi
 

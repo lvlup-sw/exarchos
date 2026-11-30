@@ -7,8 +7,6 @@ on:
     branches: [main]
     paths:
       - '.github/labels.yml'
-    tags:
-      - 'v*'
   schedule:
     - cron: '0 9 * * 1'  # Weekly stale check, Monday 9am UTC
 
@@ -491,38 +489,3 @@ jobs:
           days-before-stale: 60
           days-before-close: 14
           operations-per-run: 30
-
-  # ============================================================
-  # RELEASE AUTOMATION: Generate changelog and release
-  # ============================================================
-  release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install git-cliff
-        run: |
-          GIT_CLIFF_VERSION="2.7.0"
-          curl -fsSL "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
-            | tar xz -C /tmp
-          echo "/tmp/git-cliff-${GIT_CLIFF_VERSION}" >> "$GITHUB_PATH"
-
-      - name: Generate changelog
-        id: changelog
-        run: |
-          CHANGELOG=$(git-cliff --config .github/cliff.toml --latest --strip header 2>/dev/null || echo "")
-          echo "content<<CLIFF_EOF" >> "$GITHUB_OUTPUT"
-          echo "$CHANGELOG" >> "$GITHUB_OUTPUT"
-          echo "CLIFF_EOF" >> "$GITHUB_OUTPUT"
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          body: ${{ steps.changelog.outputs.content }}
-          generate_release_notes: false
