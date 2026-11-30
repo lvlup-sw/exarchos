@@ -142,6 +142,8 @@ async function walkToAPreparedBatch(context: DispatchContext): Promise<number> {
   await seedPatch(eventStore, STREAM, { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks });
   const intent = await approvedPlanIntent(repository.checkout, TASK_IDS.map(id => task(id)), INTEGRATION_BRANCH);
   const prepared = await succeed('exarchos_orchestrate', { action: 'prepare', repoRoot: repository.checkout, intent }, context);
+  for (const id of TASK_IDS) await repository.worktreeFor(id, { [`${id}.ts`]: 'export {};' });
+  for (const id of TASK_IDS) await repository.land(id);
   return PreparedView.parse(prepared.data).capsuleVersion;
 }
 
@@ -149,13 +151,8 @@ async function walkToAPreparedBatch(context: DispatchContext): Promise<number> {
 async function settle(context: DispatchContext, capsuleVersion: number): Promise<z.infer<typeof SettledView>> {
   const claims: Record<string, unknown>[] = [];
   for (const taskId of TASK_IDS) {
-    const files = { [`${taskId}.ts`]: 'export {};' };
     const worktreePath = await repository.worktreeFor(taskId);
-    if ((await eventStore.query(STREAM, { type: 'execution.settled' })).length === 0) await repository.commitIn(taskId, files);
     claims.push({ taskId, fields: { worktreePath }, evidence: [] });
-  }
-  if ((await eventStore.query(STREAM, { type: 'execution.settled' })).length === 0) {
-    for (const taskId of TASK_IDS) await repository.land(taskId);
   }
   const settled = await succeed('exarchos_orchestrate', { action: 'settle', capsuleVersion, batchId: 'batch-1', claims }, context);
   return SettledView.parse(settled.data);
