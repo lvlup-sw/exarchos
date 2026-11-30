@@ -129,6 +129,10 @@ describe('tasks-augmented dispatch branch (#1273 / T28)', () => {
       expect(extractTaskOptions({ ttl: 0 }).ttl).toBe(0);
     });
 
+    it('drops a fractional task lifetime', () => {
+      expect(extractTaskOptions({ ttl: 1.5 })).toEqual({});
+    });
+
     /** An array has the `typeof` value `object`, but it is not a task-options object. */
     it('ExtractTaskOptions_ArrayTaskValue_ReturnsEmpty', () => {
       expect(extractTaskOptions([])).toEqual({});

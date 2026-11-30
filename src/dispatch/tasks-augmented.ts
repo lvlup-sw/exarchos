@@ -41,18 +41,16 @@ export function isTaskAugmented(args: Record<string, unknown>): boolean {
   return true;
 }
 
-/** A type guard for a finite, non-negative number. */
-function isNonNegativeNumber(v: unknown): v is number {
-  return typeof v === 'number' && Number.isFinite(v) && v >= 0;
+function isNonNegativeInteger(v: unknown): v is number {
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 }
 
 /**
  * A type guard for a positive integer. It must match the `TaskCreatedData.pollInterval` schema,
- * `.int().positive()`. A looser check admits `0.5` or `0`, and the event append then fails without
- * a report.
+ * `.int().positive()`.
  */
 function isPositiveInteger(v: unknown): v is number {
-  return typeof v === 'number' && Number.isInteger(v) && v > 0;
+  return typeof v === 'number' && Number.isSafeInteger(v) && v > 0;
 }
 
 /**
@@ -65,7 +63,7 @@ export function extractTaskOptions(value: unknown): CreateTaskParams {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return {};
   const rec = value as Record<string, unknown>;
   return {
-    ...(isNonNegativeNumber(rec.ttl) ? { ttl: rec.ttl } : {}),
+    ...(isNonNegativeInteger(rec.ttl) ? { ttl: rec.ttl } : {}),
     ...(isPositiveInteger(rec.pollInterval) ? { pollInterval: rec.pollInterval } : {}),
   };
 }

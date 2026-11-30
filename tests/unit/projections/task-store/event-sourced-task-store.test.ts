@@ -73,6 +73,11 @@ describe('EventSourcedTaskStore (#1272)', () => {
     expect(fetched?.ttl).toBe(30_000);
   });
 
+  it('rejects invalid task-created data before it reaches the ledger', async () => {
+    await expect(store.createTask({ ttl: -5 }, 'req-invalid', sampleRequest)).rejects.toThrow();
+    await expect(eventStore.queryByType('task.created', { streamPrefix: 'task-store' })).resolves.toEqual([]);
+  });
+
   it('EventSourcedTaskStore_GetTaskResult_WaitsOnTaskResultEvent', async () => {
     const task = await store.createTask(
       { ttl: 60_000 },
