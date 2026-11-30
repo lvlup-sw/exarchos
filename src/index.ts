@@ -12,7 +12,6 @@ import * as fs from 'node:fs';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { applyRemitEnvironment } from './utils/remit-environment.js';
 import { logger } from './logger.js';
 import { resolveStateDir as resolveStateDirFromPaths, STORE_DB_FILENAME } from './utils/paths.js';
 
@@ -123,7 +122,6 @@ async function emitStoreResult(storeResult: import('./format.js').ToolResult, ar
  * Before the context starts, it primes the observational Git path from PATH only, with no process. It reads no provisioning file.
  */
 async function main() {
-  applyRemitEnvironment(process.env);
   const firstArg = process.argv[2];
   if (firstArg === '--version' || firstArg === '-V') {
     process.stdout.write(`${resolvePackageVersion()}\n`);
@@ -134,6 +132,9 @@ async function main() {
     process.stdout.write(`${resolvePackageVersion()}\n`);
     return;
   }
+
+  const { applyRemitEnvironment } = await import('./utils/remit-environment.js');
+  applyRemitEnvironment(process.env);
 
   if (firstArg === 'skills' || firstArg === 'testgen') {
     const { runComponentCommand } = await import('./adapters/cli/component-commands.js');

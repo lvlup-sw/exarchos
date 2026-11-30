@@ -17,15 +17,15 @@ describe('resolveStateDir fallback', () => {
     vi.unstubAllEnvs();
   });
 
-  it('should fall back to ~/.exarchos/state when no env vars are set', () => {
+  it('should fall back to ~/.remit/state when no env vars are set', () => {
     const dir = resolveStateDir();
-    expect(dir).toBe('/home/testuser/.exarchos/state');
+    expect(dir).toBe('/home/testuser/.remit/state');
   });
 
   it('keeps the canonical state path in plugin mode', () => {
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '/some/path');
     const dir = resolveStateDir();
-    expect(dir).toBe('/home/testuser/.exarchos/state');
+    expect(dir).toBe('/home/testuser/.remit/state');
   });
 
   it('should prefer WORKFLOW_STATE_DIR env var', () => {
