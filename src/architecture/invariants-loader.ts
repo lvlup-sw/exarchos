@@ -434,7 +434,23 @@ export function loadInvariants(
         `must be one of ${SCOPE_VALUES.map((v) => `'${v}'`).join(', ')}`,
     );
   }
-  const source = fs.readFileSync(filePath, 'utf8');
+  const entries = parseInvariantCatalog(fs.readFileSync(filePath, 'utf8'), filePath);
+  switch (scope) {
+    case 'core':
+      return entries.filter(
+        (e) => e.axis === 'substrate' && e.costOfLoad === 'always-load',
+      );
+    case 'substrate':
+      return entries.filter((e) => e.axis === 'substrate');
+    case 'authoring':
+      return entries.filter((e) => e.axis === 'authoring');
+    case 'all':
+      return entries;
+  }
+}
+
+/** Parses one captured catalog source through the same validation as the registered loader. */
+export function parseInvariantCatalog(source: string, filePath: string): InvariantEntry[] {
   const parsed = matter(source);
   const data = parsed.data as RawFrontmatter;
   const declaredVersion = data['schema-version'];
@@ -455,19 +471,7 @@ export function loadInvariants(
       `invariants-loader: ${filePath} frontmatter must declare an "invariants:" array`,
     );
   }
-  const entries = parseInvariantEntries(data.invariants);
-  switch (scope) {
-    case 'core':
-      return entries.filter(
-        (e) => e.axis === 'substrate' && e.costOfLoad === 'always-load',
-      );
-    case 'substrate':
-      return entries.filter((e) => e.axis === 'substrate');
-    case 'authoring':
-      return entries.filter((e) => e.axis === 'authoring');
-    case 'all':
-      return entries;
-  }
+  return parseInvariantEntries(data.invariants);
 }
 
 /** Returns the `core` scope: `loadInvariants(filePath, { scope: 'core' }, config)`. */

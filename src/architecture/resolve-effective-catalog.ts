@@ -47,6 +47,8 @@ export interface ResolveEffectiveCatalogContext {
   workflowType: string;
   /** The files that the current task touches. Only the delegate phase uses them. */
   touchedFiles?: string[] | undefined;
+  /** A prepare call can supply the entries read from its reviewed Git source. */
+  capturedCatalogs?: ReadonlyMap<string, InvariantEntry[]> | undefined;
 }
 
 /** One registered catalog source that did not resolve. Its warning is also in the `warnings` of the result. */
@@ -101,7 +103,7 @@ export function resolveEffectiveCatalog(
     const resolved = path.isAbsolute(source.path)
       ? source.path
       : path.join(repoRoot, source.path);
-    if (!fs.existsSync(resolved)) {
+    if (ctx.capturedCatalogs === undefined && !fs.existsSync(resolved)) {
       const warning =
         `${layerLabel} invariant catalog '${source.path}' was not found at ` +
         `'${resolved}' and was skipped; evaluated remaining layers only.`;
@@ -111,7 +113,12 @@ export function resolveEffectiveCatalog(
     }
     let loaded: InvariantEntry[];
     try {
-      loaded = loadInvariants(resolved, { configRoot: repoRoot }, config ?? {});
+      if (ctx.capturedCatalogs === undefined) loaded = loadInvariants(resolved, { configRoot: repoRoot }, config ?? {});
+      else {
+        const captured = ctx.capturedCatalogs.get(source.path);
+        if (captured === undefined) throw new Error('The reviewed Git source was not captured');
+        loaded = captured;
+      }
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
       const warning =

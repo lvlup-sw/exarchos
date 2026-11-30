@@ -6,7 +6,7 @@
  * @oracle-sources: ../../../../src/runbooks/definitions.ts, the review verdict rule and the security patterns that the cases restate by hand
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { CRITIC_STAGE } from '../../../../src/runbooks/definitions.js';
 import {
@@ -17,23 +17,10 @@ import {
 } from '../../../../src/verbs/settle/claim-codec.js';
 import type { CriticClaim } from '../../../../src/verbs/settle/critic.js';
 import { runCriticSegment, type CriticSegmentInput } from '../../../../src/verbs/settle/critic-segment.js';
-import { makeTempDir, rmrf } from '../../../../tools/test-helpers/temp-dir.js';
-
 const TIP = 'f'.repeat(40);
-const roots: string[] = [];
-afterEach(() => { for (const root of roots.splice(0)) rmrf(root); });
 
-/** An empty checkout with no config, so the invariant leaf resolves the shipped catalog only. */
-function emptyCheckout(): string {
-  const root = makeTempDir('critic-segment-');
-  roots.push(root);
-  return root;
-}
-
-/** The segment inputs for a claim and a diff in an empty checkout, with no pinned invariant. */
 function segment(claim: Partial<CriticClaim>, diff: string | undefined): CriticSegmentInput {
-  return { claim: { stageId: 'review', reviewedTip: TIP, high: 0, medium: 0, low: 0, ...claim }, tip: TIP, diff,
-    checkout: emptyCheckout(), workflowType: 'feature', phase: 'review', invariantIds: [], auditInvariantIds: [] };
+  return { claim: { stageId: 'review', reviewedTip: TIP, high: 0, medium: 0, low: 0, ...claim }, tip: TIP, diff };
 }
 
 /** A unified diff that adds one line to one file. */
@@ -94,22 +81,17 @@ describe('the critic segment', () => {
     expect(outcome.leaves.map((leaf) => leaf.leaf)).toEqual(['check_security_scan', 'check_invariant_conformance']);
   });
 
-  /** A pinned id that the effective catalog of the checkout does not hold fails the invariant leaf, so a removed entry cannot pass unchecked. */
-  it('CriticSegment_APinnedIdThatTheCatalogLacks_FailsTheInvariantLeaf', () => {
-    const outcome = runCriticSegment({ ...segment({}, addedLine('export const a = 1;')), invariantIds: ['TEAM-GONE'] });
+  it('CriticSegment_AnUnresolvedPolicyRule_StopsBeforeReview', () => {
+    const outcome = runCriticSegment({ ...segment({}, addedLine('export const a = 1;')),
+      invariantFailure: 'TEAM-AUDIT unresolved: reviewer approval missing' });
     expect(outcome.failedLeaf).toBe('check_invariant_conformance');
-    expect(outcome.message).toContain('1 HIGH finding');
+    expect(outcome.message).toContain('TEAM-AUDIT');
   });
 
-  /** The verdict accounts for the audit results pinned by the capsule. */
-  it('CriticSegment_PinnedAuditResult_IsRequired', () => {
-    const audited = segment({}, addedLine('export const a = 1;'));
-    const auditInvariantIds = ['TEAM-AUDIT'];
-    const outcome = runCriticSegment({ ...audited, auditInvariantIds });
-    expect(outcome.failedLeaf).toBe('check_review_verdict');
-    expect(outcome.message).toContain('TEAM-AUDIT');
-    const claim = { ...audited.claim, dimensionResults: { 'TEAM-AUDIT': { passed: true, findingCount: 0 } } };
-    expect(runCriticSegment({ ...audited, claim, auditInvariantIds }).failedLeaf).toBeUndefined();
+  it('CriticSegment_ACompletedPolicyRecord_StaysWithTheObservedTip', () => {
+    const invariantEvidence = { policyDigest: 'a'.repeat(64), base: 'e'.repeat(40), tip: TIP, paths: [], inputs: [], results: [] };
+    expect(runCriticSegment({ ...segment({}, addedLine('export const a = 1;')), invariantEvidence }).invariantEvidence)
+      .toEqual(invariantEvidence);
   });
 
   /** A HIGH finding, a blocked reason or a failed dimension in the claim fails the review verdict leaf. */

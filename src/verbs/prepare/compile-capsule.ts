@@ -1,3 +1,4 @@
+import type { CapsuleInvariantPolicy } from '../../contract/capsule/invariant-policy.js';
 /**
  * Compiles one delegation batch into a capsule. The module is pure: the handler reads state, resolves the catalog, and passes in the versions and the timestamp.
  *
@@ -238,6 +239,8 @@ export interface CompileCapsuleInput {
    */
   readonly verificationProfile?: VerificationProfile;
   readonly verificationProfileApproval?: string;
+  readonly invariantPolicy?: CapsuleInvariantPolicy;
+  readonly invariantPolicyApproval?: string;
   /**
    * The capabilities that a runtime must hold to run this batch through the plane.
    * The handler derives them from the registry. An empty list attaches no profile.
@@ -534,8 +537,11 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
       },
     };
   }
-  const criticCatalog = input.criticCatalogInvariants ?? [];
-  const authority = bindCatalogInvariants(bindCatalogInvariants(definitionAuthority.data, input.catalogInvariants), criticCatalog);
+  const criticCatalog = input.invariantPolicy === undefined ? input.criticCatalogInvariants ?? []
+    : input.invariantPolicy.rules.map(rule => ({ id: rule.id, summary: rule.summary,
+      audit: rule.enforcement.mode === 'audit' }));
+  const authority = bindCatalogInvariants(bindCatalogInvariants(definitionAuthority.data, input.catalogInvariants),
+    [...(input.criticCatalogInvariants ?? []), ...criticCatalog]);
 
   const condition = EdgeConditionNodeSchema.parse(TASKS_COMPLETE_CONDITION.node);
   const facts: { ref: string; at: string }[] = [];
@@ -710,6 +716,8 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
         ? { skipPhases: [...(input.skipPhases ?? [])] }
         : {}),
       ...(input.verificationProfile !== undefined ? { verificationProfile: input.verificationProfile } : {}),
+      ...(input.invariantPolicy === undefined ? {} : { invariantPolicy: input.invariantPolicy }),
+      ...(input.invariantPolicyApproval === undefined ? {} : { invariantPolicyApproval: input.invariantPolicyApproval }),
       ...(input.verificationProfileApproval === undefined ? {} : { verificationProfileApproval: input.verificationProfileApproval }),
       ...(policy.integration && input.integrationRef !== undefined && batch.tasks.length > 0 ? { integration: { ref: input.integrationRef } } : {}),
     },

@@ -102,7 +102,7 @@ Prepare refuses a thorough plan with no `rcaPath` or `fixDesignPath`, and the sy
 
 ## Step 5: Prepare
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit `verificationProfileDigest` from the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit `verificationProfileDigest` from the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as `intent.approval.invariantPolicyDigest`.
 
 ```json
 {

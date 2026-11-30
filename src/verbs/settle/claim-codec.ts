@@ -1,3 +1,4 @@
+import { InvariantAuditReviewSchema } from '../../contract/capsule/invariant-policy.js';
 /**
  * The claim codec: the one normal form of a settlement claim, and each conversion of it.
  * `claimOfRequest` reads one request entry into the normal form.
@@ -228,6 +229,7 @@ export const CriticClaimTraceSchema = z
     low: z.number().int().nonnegative(),
     blockedReason: z.string().min(1).optional(),
     dimensionResults: z.record(z.string(), z.object({ passed: z.boolean(), findingCount: z.number().int().nonnegative() }).strict()).optional(),
+    invariantAudit: InvariantAuditReviewSchema.optional(),
     pluginFindings: z.array(z.record(z.string(), z.unknown())).min(1).optional(),
   })
   .strict();
@@ -271,7 +273,7 @@ function dimensionsOfRequest(raw: unknown, at: string): Record<string, { passed:
  */
 export function criticClaimOfRequest(raw: unknown, at = 'critic'): CriticClaim | string {
   if (!isRecord(raw)) return `${at} must be an object`;
-  const allowed = new Set(['stageId', 'reviewedTip', 'high', 'medium', 'low', 'blockedReason', 'dimensionResults', 'pluginFindings']);
+  const allowed = new Set(['stageId', 'reviewedTip', 'high', 'medium', 'low', 'blockedReason', 'dimensionResults', 'invariantAudit', 'pluginFindings']);
   const unknown = Object.keys(raw).filter(key => !allowed.has(key));
   if (unknown.length > 0) return `${at} has fields that a critic claim does not declare: ${unknown.join(', ')}`;
   const stageId = textOf(raw, 'stageId');
@@ -293,6 +295,8 @@ export function criticClaimOfRequest(raw: unknown, at = 'critic'): CriticClaim |
   }
   const dimensionResults = dimensionsOfRequest(raw.dimensionResults, `${at}.dimensionResults`);
   if (typeof dimensionResults === 'string') return dimensionResults;
+  const audit = InvariantAuditReviewSchema.optional().safeParse(raw.invariantAudit);
+  if (!audit.success) return `${at}.invariantAudit does not name bounded policy review results and an approval digest`;
   const plugin = raw.pluginFindings;
   if (plugin !== undefined && (!Array.isArray(plugin) || plugin.length > MAX_CRITIC_PLUGIN_FINDINGS || !plugin.every(isRecord))) {
     return `${at}.pluginFindings must be a list of at most ${MAX_CRITIC_PLUGIN_FINDINGS} finding objects`;
@@ -302,17 +306,19 @@ export function criticClaimOfRequest(raw: unknown, at = 'critic'): CriticClaim |
     stageId, reviewedTip, high, medium, low,
     ...(blockedReason === undefined ? {} : { blockedReason }),
     ...(dimensionResults === undefined ? {} : { dimensionResults }),
+    ...(audit.data === undefined ? {} : { invariantAudit: audit.data }),
     ...(pluginFindings.length > 0 ? { pluginFindings } : {}),
   };
 }
 
 /** The critic claim of one stored trace. An absent optional field stays absent. */
 export function criticOfTrace(trace: z.infer<typeof CriticClaimTraceSchema>): CriticClaim {
-  const { stageId, reviewedTip, high, medium, low, blockedReason, dimensionResults, pluginFindings } = trace;
+  const { stageId, reviewedTip, high, medium, low, blockedReason, dimensionResults, invariantAudit, pluginFindings } = trace;
   return {
     stageId, reviewedTip, high, medium, low,
     ...(blockedReason === undefined ? {} : { blockedReason }),
     ...(dimensionResults === undefined ? {} : { dimensionResults }),
+    ...(invariantAudit === undefined ? {} : { invariantAudit }),
     ...(pluginFindings === undefined ? {} : { pluginFindings }),
   };
 }

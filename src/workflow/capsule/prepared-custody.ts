@@ -162,11 +162,13 @@ export function preparedTaskTerms(capsule: PreparedBundleV1['capsule'], snapshot
   if (task === undefined) return undefined;
   const { span: _span, ...terms } = task;
   const node = capsule.graph.tasks.find(entry => entry.taskId === taskId);
+  const policy = capsule.settlementContract.invariantPolicy?.rules
+    .filter(rule => rule.taskId === undefined || rule.taskId === taskId);
   return { terms, definitionVersion: capsule.identity.definitionVersion, stage: node?.stage, stepId: node?.stepId,
     verificationMode: capsule.settlementContract.verificationMode, skipPhases: capsule.settlementContract.skipPhases,
     verification: capsule.settlementContract.taskVerification?.[taskId], result: capsule.contracts.taskResults[taskId],
     scope: capsule.settlementContract.scope, profile: capsule.settlementContract.verificationProfile,
-    knowledge: node?.taskContext?.boundKnowledge };
+    knowledge: node?.taskContext?.boundKnowledge, policy };
 }
 
 /** The immutable segment identity is shared by accepted and provisional blocker references. */

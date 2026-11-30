@@ -415,6 +415,13 @@ export async function createGitObserver(executable: string) {
       for (const id of [base, head]) await reads.requireCommit(selected.gitDir, selected.checkout, id);
       return reads.diff(selected.gitDir, selected.checkout, base, head);
     }),
+    policyDiff: (input: Parameters<typeof identity>[0], base: string, head: string, paths: readonly string[]) => observe(async () => {
+      commitId(base); commitId(head);
+      const selected = await identity(input);
+      if (selected.head !== head) throw new Error('Reviewed tip moved during policy observation');
+      await reads.requireCommit(selected.gitDir, selected.checkout, base);
+      return reads.policyDiff(selected.gitDir, selected.checkout, base, head, paths);
+    }),
     nameStatus: (input: Parameters<typeof identity>[0], base: string, head: string) => observe(async () => {
       commitId(base); commitId(head);
       const selected = await identity(input);

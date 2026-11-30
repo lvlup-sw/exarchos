@@ -1,3 +1,4 @@
+import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 // @oracle-sources: real Git merges on the integration branch observed by the constrained observer, the local check executor that runs the suite at the observed tip, and the stored stream rows folded by the workflow-state projection
 /**
  * One typed feature workflow runs with two Exarchos calls: prepare, then settle.
@@ -99,6 +100,7 @@ interface FixtureOptions {
   readonly files?: Readonly<Record<string, string>>;
   readonly config?: string;
   readonly source?: string;
+  readonly policyChecks?: ReturnType<typeof task>['policyChecks'];
 }
 
 /**
@@ -108,7 +110,8 @@ interface FixtureOptions {
  */
 async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
   const calls: CallCount = { prepare: 0, settle: 0 };
-  const tasks = ids.map(id => task(id, { files: [`src/${id}.cjs`], testFiles: [`tests/${id}.test.cjs`] }));
+  const tasks = ids.map(id => task(id, { files: [`src/${id}.cjs`], testFiles: [`tests/${id}.test.cjs`],
+    ...(options.policyChecks === undefined ? {} : { policyChecks: options.policyChecks }) }));
   const text = textOf(tasks);
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND,
     '.exarchos.yml': options.config ?? CONFIG, ...(options.files ?? {}) } });
@@ -125,8 +128,17 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
   const stream = 'two-call-feature';
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
     approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
-  calls.prepare += 1;
-  const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events)));
+  const prepare = () => {
+    calls.prepare += 1;
+    return runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events)));
+  };
+  let prepared = await prepare();
+  if (prepared.error?.code === 'VERIFICATION_APPROVAL_REQUIRED') {
+    const match = /invariantPolicyDigest: ([a-f0-9]{64})/.exec(prepared.error.message);
+    if (match?.[1] === undefined) throw new Error('The policy preview returned no digest');
+    Object.assign(args.intent.approval, { invariantPolicyDigest: match[1] });
+    prepared = await prepare();
+  }
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
   const receipt = PreparedCapsuleReceiptData.parse(events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId)?.result);
@@ -388,6 +400,21 @@ describe('the two-call feature workflow', () => {
     expect(await f.phase()).toBe('review');
   }, 180000);
 
+  it('TwoCallFeature_ApprovedTaskPolicy_IsIndependentOfCatalogGuidance', async () => {
+    const f = await fixture(['alpha'], {
+      source: 'module.exports = "FORBIDDEN";',
+      policyChecks: [{ id: 'TASK-EXPORT', summary: 'Keep the export format.', enforcement: {
+        mode: 'check', check: { kind: 'grep', pattern: 'FORBIDDEN' },
+      } }],
+    });
+    const frozen = f.capsule.settlementContract.invariantPolicy?.rules.find(rule => rule.id === 'TASK-EXPORT');
+    expect(frozen).toMatchObject({ taskId: 'alpha', source: { kind: 'design' }, effect: 'blocking' });
+    const tip = await f.land('alpha');
+    const failed = await f.settle(['alpha'], 'task-policy', f.critic(tip));
+    expect(failed.data).toMatchObject({ outcome: 'corrective-capsule',
+      findings: expect.arrayContaining([expect.objectContaining({ message: expect.stringContaining('TASK-EXPORT failed') })]) });
+  }, 180000);
+
   /** Settlement holds an incomplete audit and completes after the reviewer submits the audit result. */
   it('TwoCallFeature_AuditInvariantRequiresAReviewResult', async () => {
     const files = { 'team-invariants.md': reviewCatalog('TEAM-AUDIT', 'audit') };
@@ -401,13 +428,14 @@ describe('the two-call feature workflow', () => {
       outcome: 'corrective-capsule',
       critic: { verdict: 'NEEDS_FIXES' },
       findings: expect.arrayContaining([expect.objectContaining({
-        at: 'critic.dimensionResults',
         message: expect.stringContaining('TEAM-AUDIT'),
       })]),
     });
     expect(await f.phase()).toBe('review');
 
-    const complete = await f.settle([], 'complete-review', f.critic(tip));
+    const results = [{ id: 'TEAM-AUDIT', verdict: 'satisfied', quote: '+module.exports = 1;' }];
+    const approvalDigest = contentDigest({ policyDigest: f.capsule.settlementContract.invariantPolicyApproval, tip, results });
+    const complete = await f.settle([], 'complete-review', { ...f.critic(tip), invariantAudit: { approvalDigest, results } });
     expect(complete.data).toMatchObject({ outcome: 'settled', critic: { verdict: 'APPROVED' }, boundary: { tip } });
     expect(await f.phase()).toBe('completed');
   }, 180000);
@@ -422,12 +450,20 @@ describe('the two-call feature workflow', () => {
     const tip = await f.land('alpha');
     const first = await f.settle(['alpha'], 'first', f.critic(tip, { high: 2 }));
     expect(first.data).toMatchObject({ outcome: 'corrective-capsule', critic: { verdict: 'NEEDS_FIXES' } });
-    const removed = await f.commitOnIntegration('team-invariants.md', reviewCatalog('TEAM-2'));
-    const second = await f.settle([], 'removed', f.critic(removed));
+    await writeFile(join(f.capsule.settlementContract.scope!.checkout, 'team-invariants.md'),
+      reviewCatalog('TEAM-1').replace('FORBIDDEN', 'module.exports'));
+    const frozen = await f.settle([], 'same-id-drift', f.critic(tip));
+    expect(frozen.data).toMatchObject({ outcome: 'settled', critic: { verdict: 'APPROVED' } });
+
+    const h = await fixture(['alpha'], { files, config: catalogConfig() });
+    const hTip = await h.land('alpha');
+    await h.settle(['alpha'], 'first', h.critic(hTip, { high: 2 }));
+    const removed = await h.commitOnIntegration('team-invariants.md', reviewCatalog('TEAM-2'));
+    const second = await h.settle([], 'removed', h.critic(removed));
     expect(second.success, JSON.stringify(second)).toBe(true);
     expect(second.data).toMatchObject({ outcome: 'corrective-capsule', unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }],
       critic: { verdict: 'NEEDS_FIXES', tip: removed } });
-    expect(await f.phase()).toBe('review');
+    expect(await h.phase()).toBe('review');
 
     const g = await fixture(['alpha'], { files, config: catalogConfig() });
     const gTip = await g.land('alpha');

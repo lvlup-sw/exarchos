@@ -8,6 +8,8 @@ const intentFields = {
   designRef: NonemptyText.describe('Relative path to the unified design record'),
   approval: z.object({
     decision: z.literal('approved'),
+    invariantPolicyDigest: z.string().regex(/^[0-9a-f]{64}$/).optional()
+      .describe('Operator-approved digest of applicable repository or task policy and its verification terms.'),
     designDigest: z.string().regex(/^[0-9a-f]{64}$/).describe('SHA-256 of the entire design file'),
     verificationProfileDigest: z.string().regex(/^[0-9a-f]{64}$/).optional()
       .describe('Operator-approved SHA-256 of the resolved verification profile. Required for a new typed capsule.'),
