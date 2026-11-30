@@ -224,6 +224,26 @@ describe('DR-17 — an orphan backup is refused, never destroyed', () => {
     expect(fs.readFileSync(journalFile(), 'utf8')).toBe('{"target":"C:\\\\part');
   });
 
+  it('keeps the backup and skips recovery when a journal does not describe the requested promotion', () => {
+    crashBetweenRenames();
+    const io = {
+      ...defaultPromotionIo(),
+      readFile: () => Buffer.from(JSON.stringify({
+        target,
+        stagingDir: stageDir(),
+        backupDir: backupDir(),
+        journalPath: 'unrelated-promotion.json',
+      })),
+    };
+
+    expect(recoverInterruptedPromotion(target, io)).toBe(false);
+    expect(() => assertNoOrphanBackup(target, io)).toThrow(/UNTRUSTED/);
+    expect(diskDigest(backupDir())).toBe(OLD_DIGEST);
+    expect(diskDigest(stageDir())).toBe(NEW_DIGEST);
+    expect(fs.existsSync(journalFile())).toBe(true);
+    expect(fs.existsSync(target)).toBe(false);
+  });
+
   /** The journal parses as JSON but is not a promotion journal. The error must say `UNREADABLE`, not `ABSENT`. */
   it('PromoteTree_OrphanBackupWrongShapeJournal_PreservesBackupAndReportsUnreadable', () => {
     crashBetweenRenames();
