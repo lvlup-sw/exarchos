@@ -15,6 +15,8 @@ Imagine you ask an agent to add a **Download PDF** button to an invoice page.
 - **Delegated choice.** The agent chooses the PDF library and page layout.
 - **Evidence.** An end-to-end test clicks the button on a known invoice, opens the downloaded PDF, and compares its contents with the expected values.
 
+![Invoice 104 and its downloaded PDF both total $30. The PDF omits the frame, so the line-item check fails.](docs/public/brand/remit/pdf-export-check.svg)
+
 ## How does Remit check the work?
 
 | Step | What happens |

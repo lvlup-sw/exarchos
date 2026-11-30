@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 232" role="img" aria-labelledby="title description">
+  <title id="title">Checking the contents of an exported invoice</title>
+  <desc id="description">Invoice 104 includes a print for $20 and a frame for $10. The downloaded PDF has the right invoice number and $30 total, but omits the frame. The line-item check fails.</desc>
+  <style>
+    svg { color: #58252e; --paper: #fdf5ea; --wash: #f7d8af; --line: #c5a69c; --accent: #752b39 }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #fae4c8; --paper: #342823; --wash: #503a2c; --line: #8d7261; --accent: #f3be65 }
+    }
+    text { font: 16px system-ui, sans-serif; fill: currentColor; font-variant-numeric: tabular-nums }
+    .heading { font-size: 19px; font-weight: 650 }
+    .amount { text-anchor: end }
+    .finding { fill: var(--accent); font-weight: 650 }
+    .scan { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .scan { animation: compare 3s ease-in-out 1 }
+      @keyframes compare {
+        0% { opacity: 0; transform: translateY(-63px) }
+        15%, 28% { opacity: .65; transform: translateY(-63px) }
+        42%, 55% { opacity: .65; transform: translateY(-32px) }
+        72%, 90% { opacity: .8; transform: translateY(0) }
+        100% { opacity: 0 }
+      }
+    }
+  </style>
+  <rect width="680" height="232" rx="10" fill="var(--paper)"/>
+  <path d="M340 19v149M24 173h632" fill="none" stroke="var(--line)"/>
+  <rect x="17" y="107" width="646" height="30" rx="4" fill="var(--wash)"/>
+  <g class="heading">
+    <text class="heading" x="28" y="33">Expected invoice</text>
+    <text class="heading" x="362" y="33">Downloaded PDF</text>
+  </g>
+  <text x="28" y="65">Invoice 104</text>
+  <text x="362" y="65">Invoice 104</text>
+  <text x="28" y="97">Print</text><text class="amount" x="316" y="97">$20</text>
+  <text x="362" y="97">Print</text><text class="amount" x="651" y="97">$20</text>
+  <text x="28" y="128">Frame</text><text class="amount" x="316" y="128">$10</text>
+  <text class="finding" x="362" y="128">— Missing item</text>
+  <text x="28" y="160">Total</text><text class="amount" x="316" y="160">$30</text>
+  <text x="362" y="160">Total</text><text class="amount" x="651" y="160">$30</text>
+  <rect class="scan" x="17" y="107" width="646" height="30" rx="4"/>
+  <text class="finding" x="28" y="205">Line-item check failed</text>
+  <text class="amount" x="651" y="205">1 of 2 items exported</text>
+</svg>
