@@ -1,3 +1,4 @@
+// @oracle-sources: real Git coordinates and ledger rows from a bulk settlement, independent ledger rows from separate settlement operations
 /**
  * An approved task can settle in a batch or on its own. Both paths must verify the same
  * immutable Git coordinates, record the same leaf facts, and advance the workflow once.
