@@ -44,18 +44,14 @@ import type { ChildSpawn } from '../../../src/utils/process.js';
 function makeRuntime(overrides: Partial<RuntimeMap> = {}): RuntimeMap {
   return {
     name: 'claude',
-    capabilities: {
-      hasSubagents: true,
-      hasSlashCommands: true,
-      hasSkillChaining: true,
-      mcpPrefix: 'mcp__plugin_remit_remit__',
-    },
+
+    capabilities: {},
     skillsInstallPath: '~/.claude/skills',
     detection: {
       binaries: ['claude'],
       envVars: ['CLAUDE_CODE_SESSION'],
     },
-    placeholders: {},
+
     ...overrides,
   };
 }
@@ -688,11 +684,8 @@ describe('mapRuntimeToSkillsCliAgent (#1217)', () => {
 describe('installSkills command aliases (T3, #1471/#1472)', () => {
   const OPENCODE = makeRuntime({
     name: 'opencode',
+
     capabilities: {
-      hasSubagents: true,
-      hasSlashCommands: true,
-      hasSkillChaining: false,
-      mcpPrefix: 'mcp__remit__',
       canonicalCommandAliases: true,
     },
     skillsInstallPath: '~/.config/opencode/skills',
@@ -710,7 +703,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
     const skillsSource = path.join(tmp, 'skills');
     const aliasesSource = path.join(tmp, 'command-aliases');
 
-    const skillDir = path.join(skillsSource, runtimeName, 'sample-skill');
+    const skillDir = path.join(skillsSource, 'standard', 'sample-skill');
     fs.mkdirSync(skillDir, { recursive: true });
     fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '# sample\n', 'utf8');
 
@@ -848,8 +841,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
 });
 
 /**
- * The canonical skill set is the procedural skills in `skills/standard/` and the
- * orchestration skills of the runtime in `skills/<runtime>/`. The install places
+ * The canonical skill set comes from the shared `skills/standard/` tree. The install places
  * the set at the cross-client path (`~/.agents/skills` for user scope) and in
  * the native dir of the harness. On `win32` the cross-client entry is a file
  * copy, never a symlink. Each install updates the provenance manifest of the
@@ -863,7 +855,6 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
 
   function makeSkillsTree(spec: {
     standard: string[];
-    runtimes: Record<string, string[]>;
   }): { skillsSource: string; dispose: () => void } {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-canon-src-'));
     const skillsSource = path.join(tmp, 'skills');
@@ -873,9 +864,6 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
       fs.writeFileSync(path.join(dir, 'SKILL.md'), `# ${name}\n`, 'utf8');
     };
     for (const p of spec.standard) writeSkill('standard', p);
-    for (const [rt, skills] of Object.entries(spec.runtimes)) {
-      for (const s of skills) writeSkill(rt, s);
-    }
     return { skillsSource, dispose: () => rmrf(tmp) };
   }
 
@@ -885,7 +873,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
 
   /** On POSIX each canonical entry is a symlink to the native copy. The win32 copy has its own test. */
   it('installSkills_CanonicalLayout_PlacesAgentsSkillsDir', async () => {
-    const src = makeSkillsTree({ standard: ['plan'], runtimes: { claude: ['ideate'] } });
+    const src = makeSkillsTree({ standard: ['plan', 'ideate'] });
     const home = makeTmpHome();
     try {
       await installSkills({
@@ -923,7 +911,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
    * show which one ran for each placement.
    */
   it('installSkills_Win32_UsesCopyNotSymlink', async () => {
-    const src = makeSkillsTree({ standard: ['plan'], runtimes: { claude: ['ideate'] } });
+    const src = makeSkillsTree({ standard: ['plan', 'ideate'] });
     const home = makeTmpHome();
     const copyCalls: Array<{ src: string; dest: string }> = [];
     const symlinkCalls: Array<{ target: string; link: string }> = [];
@@ -963,8 +951,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
    */
   it('installSkills_EveryInstall_WritesScopedProvenanceManifest', async () => {
     const src = makeSkillsTree({
-      standard: ['plan'],
-      runtimes: { claude: ['ideate'], codex: ['refactor'] },
+      standard: ['plan', 'ideate', 'refactor'],
     });
     const home = makeTmpHome();
     try {
@@ -993,7 +980,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
         (p) => p.harness === 'claude' && p.kind === 'native',
       );
       expect(claudeNative).toBeDefined();
-      expect(Object.keys(claudeNative!.hashes).sort()).toEqual(['ideate', 'plan']);
+      expect(Object.keys(claudeNative!.hashes).sort()).toEqual(['ideate', 'plan', 'refactor']);
       expect(m1.placements.some((p) => p.harness === 'claude' && p.kind === 'canonical')).toBe(
         true,
       );
@@ -1028,7 +1015,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
    * copy.
    */
   it('doctor_CanonicalCopyStale_ReportsDrift', async () => {
-    const src = makeSkillsTree({ standard: ['plan'], runtimes: { claude: ['ideate'] } });
+    const src = makeSkillsTree({ standard: ['plan', 'ideate'] });
     const home = makeTmpHome();
     try {
       await installSkills({

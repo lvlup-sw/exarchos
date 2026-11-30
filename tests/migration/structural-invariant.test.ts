@@ -1,16 +1,4 @@
-/**
- * Structural invariants of the rendered skills tree.
- *
- * - Skill sources are under `content/`. No `content/<runtime>/` directory exists, because render
- *   output goes only to `rendered/skills`.
- * - A procedural skill renders one time, to `rendered/skills/standard/<name>/SKILL.md`. There are
- *   15 procedural skills.
- * - An orchestration skill (`ideate`, `delegate`, `refactor`) renders for each of 6 runtimes, to
- *   `rendered/skills/<runtime>/<name>/SKILL.md`. That gives 18 files.
- * - The total is 33 rendered `SKILL.md` files.
- * - No skill directory is directly under `rendered/skills`.
- */
-
+/** One shared, host-neutral generated skill tree. */
 import { describe, it, expect } from 'vitest';
 import {
   existsSync,
@@ -35,11 +23,6 @@ const RUNTIME_NAMES = [
   'cursor',
 ];
 
-/**
- * The skill names. A skill name is also its directory name. The first 15 are procedural skills, and
- * the last 3 are orchestration skills. A directory with one of these names must not be directly
- * under `rendered/skills`.
- */
 const CANONICAL_SKILLS = [
   'cleanup',
   'debug',
@@ -47,11 +30,11 @@ const CANONICAL_SKILLS = [
   'dogfood',
   'git-worktrees',
   'invariants',
+  'decompose',
   'test-campaign',
   'onboard',
   'oneshot',
   'plan',
-  'prepare-design',
   'rehydrate',
   'review',
   'shepherd',
@@ -104,17 +87,11 @@ describe('task 018 — post-migration structural invariants', () => {
    * 15 + 18 = 33. The count leaves out each path under a `test-fixtures` directory.
    */
   it('PostMigration_SkillsTree_ContainsExpectedSkillMdFiles', () => {
-    const files = findAllSkillMdFiles(SKILLS_DIR, ['/test-fixtures/']);
-    expect(
-      files.length,
-      `expected 33 SKILL.md files under skills/ (15 standard + 18 per-runtime), found ${files.length}`,
-    ).toBe(33);
+    expect(readdirSync(SKILLS_DIR)).toEqual(['standard']);
+    expect(readdirSync(join(SKILLS_DIR, 'standard')).sort()).toEqual([...CANONICAL_SKILLS].sort());
+    expect(findAllSkillMdFiles(SKILLS_DIR)).toHaveLength(CANONICAL_SKILLS.length);
   });
 
-  /**
-   * A directory with a runtime name must not be directly under `content/`, because render output
-   * goes only to `rendered/skills`. The test does not look below the first level.
-   */
   it('PostMigration_SkillsSrcTree_ContainsNoCommittedGeneratedFiles', () => {
     expect(existsSync(SKILLS_SRC_DIR)).toBe(true);
     for (const rt of RUNTIME_NAMES) {

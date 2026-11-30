@@ -15,8 +15,8 @@ A workflow type for tasks whose deliverable is a **document, not code**. It has 
 
 The workflow makes two Remit calls:
 
-1. `{{REMIT_CLI}} prepare` starts the workflow from an approved typed plan and compiles one capsule with two document stages: `gathering` and `synthesizing`.
-2. `{{REMIT_CLI}} settle` judges one document claim for each stage. It checks that each claimed path is in the tree of the claimed commit, and it walks the workflow to `completed`.
+1. `remit prepare` starts the workflow from an approved typed plan and compiles one capsule with two document stages: `gathering` and `synthesizing`.
+2. `remit settle` judges one document claim for each stage. It checks that each claimed path is in the tree of the claimed commit, and it walks the workflow to `completed`.
 
 There is no phase verb, no integration ref and no integration suite.
 
@@ -60,7 +60,7 @@ Review the exact check commands and options with the operator. If you have no ap
 ```
 
 ```bash
-{{REMIT_CLI}} prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 ```
 
 Keep `capsuleVersion`. `graph.stages` lists `document:gathering` and `document:synthesizing`.
@@ -99,7 +99,7 @@ Write one document claim for each stage. Each claim names the paths that the sta
 ```
 
 ```bash
-{{REMIT_CLI}} settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 The settle walks `gathering` to `synthesizing` to `completed`. A path that is not in the tree of its commit leaves its stage unresolved. Commit the missing file, and settle a new `batchId` on the same capsule.

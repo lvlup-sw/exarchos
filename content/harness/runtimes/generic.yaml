@@ -1,49 +1,6 @@
-# Lowest-common-denominator runtime map.
-#
-# This map describes a hypothetical agent runtime with none of the
-# capabilities Remit likes to lean on (subagents, slash commands, hooks,
-# skill chaining). Any target runtime the installer does not explicitly
-# recognise falls back to this map.
-#
-# Design rationale:
-#   - `hasSubagents: false` → the renderer emits portable delegation prose.
-#     The agent chooses its native subagent tool if one is available.
-#   - `hasSlashCommands: false` → commands are referenced by name only,
-#     without a `/prefix:` sigil.
-#   - `hooks.profile: none` → no lifecycle-hook system; the Remit binding is
-#     carried by the AGENTS.md orientation block only (no executable hook).
-#   - `hasSkillChaining: false` → chain tokens are replaced with a plain
-#     "invoke the next skill" directive.
-#   - `mcpPrefix: "mcp__remit__"` → canonical stdio-MCP tool prefix used
-#     when remit is installed as a bare MCP server (no plugin wrapping).
 name: generic
-# preferredFacade: cli — unknown runtimes have no guaranteed MCP client, so
-# CLI is the safest lowest-common-denominator invocation surface.
-# See docs/architecture/facade-and-deployment.md for facade selection rationale
-# (relocated with the rest of the prose; `npm run docs:mount` puts it back).
-preferredFacade: cli
-capabilities:
-  hasSubagents: false
-  hasSlashCommands: false
-  hooks:
-    profile: none
-    canInjectContext: false
-    sessionStartEvent: null
-    sessionEndEvent: null
-  hasSkillChaining: false
-  mcpPrefix: "mcp__remit__"
-skillsInstallPath: "~/.agents/skills"
+capabilities: {}
+skillsInstallPath: ~/.agents/skills
 detection:
   binaries: []
   envVars: []
-placeholders:
-  MCP_PREFIX: "mcp__remit__"
-  COMMAND_PREFIX: ""
-  # `REMIT_CLI` is the command of the remit binary. Skills call the
-  # two verbs, prepare and settle, through it.
-  REMIT_CLI: "remit"
-  TASK_TOOL: "the agent's native subagent tool, or sequential execution when unavailable"
-  CHAIN: "[Invoke the remit:{{next}} skill with args: {{args}}]"
-  SPAWN_AGENT_CALL: "Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available."
-  SUBAGENT_COMPLETION_HOOK: "native subagent completion notification or in-session checkpoint"
-  SUBAGENT_RESULT_API: "[Collect the native subagent result, or record the result in the current session.]"

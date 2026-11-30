@@ -87,8 +87,8 @@ export interface InstallSkillsOpts {
    */
   prompt?: (question: string, choices: string[]) => Promise<string>;
   /**
-   * Path to the rendered skills tree, with `standard/` and `<runtime>/` subtrees.
-   * When it gives a non-empty skill set for the runtime, `installSkills()` copies
+   * Path to the rendered skills tree, with one shared `standard/` subtree.
+   * When it gives a non-empty skill set, `installSkills()` copies
    * the skills from local disk and does not run `npx skills add`. The upstream CLI installs only the
    * repo root level, and its home-dir mapping does not match `skillsInstallPath`.
    *
@@ -99,7 +99,7 @@ export interface InstallSkillsOpts {
   skillsSource?: string;
   /**
    * When true, `installSkills()` copies from `skillsSource` only and never runs `npx skills add`.
-   * A missing source, or a source with no skills for the runtime, then throws an `InstallSkillsError`.
+   * A missing or empty source then throws an `InstallSkillsError`.
    * The onboard step sets it, so the onboard step starts no process and makes no network call.
    */
   localSourceOnly?: boolean;
@@ -576,28 +576,20 @@ function listSkillDirs(parentDir: string): string[] {
     .map((e) => e.name);
 }
 
-/**
- * The canonical skill set for `runtimeName`: the procedural skills in
- * `<skillsSource>/standard/` and the orchestration skills in `<skillsSource>/<runtimeName>/`.
- * On a name collision, the procedural skill stays. Each item gives the source `dir`.
- */
+/** Collect the shared skill set before copying it to the harness's install path. */
 export function collectCanonicalSkillSet(
   skillsSource: string,
-  runtimeName: string,
   caseInsensitive = false,
 ): Array<{ name: string; dir: string }> {
   const set: Array<{ name: string; dir: string }> = [];
   const seen = new Set<string>();
-  const add = (parent: string, name: string): void => {
-    const key = foldDirKey(name, caseInsensitive);
-    if (seen.has(key)) return;
-    seen.add(key);
-    set.push({ name, dir: path.join(parent, name) });
-  };
   const standardDir = path.join(skillsSource, 'standard');
-  for (const name of listSkillDirs(standardDir)) add(standardDir, name);
-  const runtimeDir = path.join(skillsSource, runtimeName);
-  for (const name of listSkillDirs(runtimeDir)) add(runtimeDir, name);
+  for (const name of listSkillDirs(standardDir)) {
+    const key = foldDirKey(name, caseInsensitive);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    set.push({ name, dir: path.join(standardDir, name) });
+  }
   return set;
 }
 
@@ -1167,7 +1159,7 @@ export async function installSkills(opts: InstallSkillsOpts): Promise<void> {
     const platform = opts.platform ?? process.platform;
     const caseInsensitive =
       opts.caseInsensitiveFs ?? defaultCaseInsensitiveFs(platform);
-    const set = collectCanonicalSkillSet(skillsSource, runtime.name, caseInsensitive);
+    const set = collectCanonicalSkillSet(skillsSource, caseInsensitive);
     if (set.length > 0) {
       const home = homeDirFn();
       const scope = opts.scope ?? 'user';

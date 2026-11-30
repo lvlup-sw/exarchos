@@ -196,7 +196,7 @@ describe('standard artifacts agree — real repo (exit proof a)', () => {
     buildAllSkills({
       srcDir: join(REPO_ROOT, 'content'),
       outDir,
-      runtimesDir: join(REPO_ROOT, 'content/harness/runtimes'),
+
     });
 
     const source = readTree(outDir);

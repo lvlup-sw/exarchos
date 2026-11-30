@@ -1,50 +1,9 @@
-/**
- * Presence test for `content/harness/runtimes/claude.yaml`.
- * Claude Code is the reference runtime: it has subagents (`Task`), slash commands, hooks and skill chaining (`Skill`).
- * Remit ships as a Claude Code plugin, so `mcpPrefix` uses the plugin-scoped name.
- */
-
-import { describe, it, expect } from 'vitest';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { expect, it } from 'vitest';
+import { resolve } from 'node:path';
 import { loadRuntime } from '../../../../src/install/runtimes/load.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const RUNTIMES_DIR = resolve(__dirname, '../../../../content/harness/runtimes');
-const CLAUDE_YAML = resolve(RUNTIMES_DIR, 'claude.yaml');
-
-describe('content/harness/runtimes/claude.yaml presence', () => {
-  it('LoadAllRuntimes_ClaudeYamlPresent_HasClaudeCapabilities', () => {
-    const runtime = loadRuntime(CLAUDE_YAML);
-
-    expect(runtime.name).toBe('claude');
-    expect(runtime.capabilities.hasSubagents).toBe(true);
-    expect(runtime.capabilities.hasSlashCommands).toBe(true);
-    expect(runtime.capabilities.hasSkillChaining).toBe(true);
-  });
-
-  it('ClaudeYaml_HooksDescriptor_IsClaudeJsonInjecting', () => {
-    const runtime = loadRuntime(CLAUDE_YAML);
-    expect(runtime.capabilities.hooks?.profile).toBe('claude-json');
-    expect(runtime.capabilities.hooks?.canInjectContext).toBe(true);
-    expect(runtime.capabilities.hooks?.sessionStartEvent).toBe('SessionStart');
-    expect(runtime.capabilities.hooks?.sessionEndEvent).toBe('SessionEnd');
-  });
-
-  it('ClaudeYaml_McpPrefix_MatchesPluginNaming', () => {
-    const runtime = loadRuntime(CLAUDE_YAML);
-    expect(runtime.capabilities.mcpPrefix).toBe('mcp__plugin_remit_remit__');
-  });
-
-  it('ClaudeYaml_SpawnAgentCall_UsesTaskTool', () => {
-    const runtime = loadRuntime(CLAUDE_YAML);
-    expect(runtime.placeholders.SPAWN_AGENT_CALL).toContain('Task({');
-  });
-
-  it('ClaudeYaml_ChainToken_UsesSkillInvocation', () => {
-    const runtime = loadRuntime(CLAUDE_YAML);
-    expect(runtime.placeholders.CHAIN).toContain('Skill({');
-  });
+it('claude resolves the harness skill install directory', () => {
+  const runtime = loadRuntime(resolve(import.meta.dirname, '../../../../content/harness/runtimes/claude.yaml'));
+  expect(runtime.name).toBe('claude');
+  expect(runtime.skillsInstallPath).toBe('~/.claude/skills');
 });

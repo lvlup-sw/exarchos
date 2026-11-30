@@ -1,6 +1,6 @@
 /**
  * Each `@skills/<path>` citation in a shipped file resolves inside the skill tree that the runtime installs.
- * The installer makes the tree of a runtime from `rendered/skills/standard` and `rendered/skills/<runtime>`.
+ * The installer uses the shared `rendered/skills/standard` tree.
  * This check reads that tree through `collectCanonicalSkillSet`, the function that the installer uses.
  * A command, an agent or a rule ships with each runtime, so its citations must resolve in the tree of each runtime.
  * A citation that does not resolve fails, unless a register entry names it with a reason and an owner.
@@ -20,11 +20,8 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 /** The rendered tree, repo-relative. The package ships it. */
 const RENDERED = 'rendered';
 
-/** The rendered skill trees, repo-relative. Each runtime has a tree beside the shared `standard` tree. */
+/** The rendered skill trees, repo-relative. Every harness installs the shared `standard` tree. */
 const SKILLS_ROOT = 'rendered/skills';
-
-/** The tree of the skills that every runtime installs. It is not a runtime. */
-const STANDARD_TREE = 'standard';
 
 /** The rendered command aliases, repo-relative. Each runtime that declares aliases has its own directory. */
 const ALIASES_ROOT = 'rendered/command-aliases';
@@ -34,9 +31,9 @@ const CITATION = /@skills\/([A-Za-z0-9_][A-Za-z0-9._/-]*)/g;
 
 /**
  * The fewest runtime trees, shipped files and citations that the live check must read. A smaller count means a broken scan.
- * The scan read 212 files and 264 citations after the checkpoint and prune skills were deleted and the workflow skills were rewritten.
+ * The shared catalog and harness entry points accounted for 112 distinct files at the cutover.
  */
-const FLOOR = { runtimes: 6, files: 205, citations: 250 } as const;
+const FLOOR = { runtimes: 6, files: 112, citations: 250 } as const;
 
 /** A shipped file that an install of the runtime carries. */
 interface ShippedFile {
@@ -164,11 +161,11 @@ function shippedFile(repoPath: string, source: string): ShippedFile {
   return { path: repoPath, source, text: readFileSync(path.join(REPO_ROOT, repoPath), 'utf8') };
 }
 
-/** The runtimes of the live rendered tree: each skill tree other than `standard`. */
+/** The harnesses that install the shared tree. */
 function liveRuntimes(): readonly string[] {
-  return readdirSync(path.join(REPO_ROOT, SKILLS_ROOT), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && entry.name !== STANDARD_TREE)
-    .map((entry) => entry.name)
+  return readdirSync(path.join(REPO_ROOT, 'content/harness/runtimes'))
+    .filter((file) => file.endsWith('.yaml'))
+    .map((file) => path.basename(file, '.yaml'))
     .sort();
 }
 
@@ -182,7 +179,7 @@ function liveWorld(): CitationWorld {
     .map((file) => shippedFile(file, file.slice(RENDERED.length + 1)));
   const trees = liveRuntimes().map((runtime): RuntimeTree => {
     const skills = new Map(
-      collectCanonicalSkillSet(path.join(REPO_ROOT, SKILLS_ROOT), runtime).map(({ name, dir }) => [
+      collectCanonicalSkillSet(path.join(REPO_ROOT, SKILLS_ROOT)).map(({ name, dir }) => [
         name,
         path.relative(REPO_ROOT, dir).split(path.sep).join('/'),
       ]),

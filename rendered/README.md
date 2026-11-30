@@ -18,8 +18,7 @@ artifact is never the reviewed one.
 
 ## Layout
 
-- `skills/<runtime>/` — one variant per harness runtime, placeholders resolved
-  from `content/harness/runtimes/<name>.yaml`.
+- `skills/standard/` — the shared skill catalog and its referenced resources.
 - `commands/`, `rules/`, `agents/` — the same projection for the other artifact
   kinds.
 - `command-aliases/<runtime>/` — emitted only for runtimes that declare
@@ -28,5 +27,4 @@ artifact is never the reviewed one.
 ## To change something here
 
 Edit the source under `content/`, run `npm run build:skills`, and commit both.
-If the output surprises you, the renderer is `src/install/build-skills/` and
-the token table is the runtime YAML — not this tree.
+The skill projection lives in `src/install/build-skills/`.

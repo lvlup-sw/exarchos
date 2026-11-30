@@ -13,6 +13,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { RETIRED_RENDER_TESTS } from '../helpers/retired-render-tests.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
@@ -137,6 +138,7 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
  * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
+  ...RETIRED_RENDER_TESTS,
   { path: 'tests/acceptance/effect-carrier-compile-gate.test.ts', subject: 'src/dispatch/core/effect-carrier.ts' },
   { path: 'tests/acceptance/effect-plan-teeth-kill-probes.test.ts', subject: 'src/dispatch/core/effect-carrier.ts' },
   { path: 'tests/unit/dispatch/core/effect-carrier.test.ts', subject: 'src/dispatch/core/effect-carrier.ts' },

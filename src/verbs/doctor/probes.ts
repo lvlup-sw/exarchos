@@ -210,11 +210,7 @@ async function findRepoRoot(
 }
 
 /**
- * Marks a skill as drifted when a `rendered/skills/<runtime>/<name>/SKILL.md` is older than
- * its `content/<domain>/skills/<name>/SKILL.md`. An mtime compare fits the probe budget,
- * and a full re-render does not. The walk must include the domain level. A walk that skips
- * it finds no source file and reports sync. A missing tree, or a runtime that does not render
- * a skill, counts as in sync.
+ * Compare a source skill with its one shared projection. An mtime comparison fits the probe budget.
  */
 async function defaultSkillsGuardStatus(
   signal?: AbortSignal,
@@ -222,7 +218,7 @@ async function defaultSkillsGuardStatus(
   const root = await findRepoRoot('content');
   if (root === null) return { inSync: true };
   const srcRoot = join(root, 'content');
-  const outRoot = join(root, 'rendered', 'skills');
+  const outRoot = join(root, 'rendered', 'skills', 'standard');
   let srcSkills: Array<{ name: string; path: string }>;
   try {
     const domains = (await nodeFs.readdir(srcRoot, { withFileTypes: true }))
@@ -245,11 +241,8 @@ async function defaultSkillsGuardStatus(
   } catch {
     return { inSync: true };
   }
-  let runtimes: string[];
   try {
-    runtimes = (await nodeFs.readdir(outRoot, { withFileTypes: true }))
-      .filter((d) => d.isDirectory())
-      .map((d) => d.name);
+    if (!(await nodeFs.stat(outRoot)).isDirectory()) return { inSync: true };
   } catch {
     return { inSync: true };
   }
@@ -267,15 +260,11 @@ async function defaultSkillsGuardStatus(
     } catch {
       continue;
     }
-    for (const runtime of runtimes) {
-      const outPath = join(outRoot, runtime, skill.name, 'SKILL.md');
-      try {
-        const outMtime = (await nodeFs.stat(outPath)).mtimeMs;
-        if (outMtime < srcMtime) {
-          drifted.push(`rendered/skills/${runtime}/${skill.name}/SKILL.md`);
-        }
-      } catch {
-      }
+    const path = `rendered/skills/standard/${skill.name}/SKILL.md`;
+    try {
+      if ((await nodeFs.stat(join(outRoot, skill.name, 'SKILL.md'))).mtimeMs < srcMtime) drifted.push(path);
+    } catch {
+      drifted.push(path);
     }
   }
 

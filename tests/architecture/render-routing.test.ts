@@ -14,7 +14,6 @@ import { rmrf } from '../../tools/test-helpers/temp-dir.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../../');
-const RUNTIMES_DIR = join(REPO_ROOT, 'content/harness/runtimes');
 
 function makeSandbox(): string {
   return mkdtempSync(join(tmpdir(), 'render-routing-'));
@@ -39,7 +38,7 @@ describe('Render', () => {
       writeSkill(root, 'delivery', 'beta-skill');
 
       const outDir = join(root, 'rendered', 'skills');
-      buildAllSkills({ srcDir: join(root, 'content'), outDir, runtimesDir: RUNTIMES_DIR });
+      buildAllSkills({ srcDir: join(root, 'content'), outDir });
 
       const trees = readdirSync(outDir);
       expect(trees.length).toBeGreaterThan(0);
@@ -61,7 +60,7 @@ describe('Render', () => {
       try {
         writeSkill(root, domain, 'portable-skill');
         const outDir = join(root, 'rendered', 'skills');
-        buildAllSkills({ srcDir: join(root, 'content'), outDir, runtimesDir: RUNTIMES_DIR });
+        buildAllSkills({ srcDir: join(root, 'content'), outDir });
         const found: string[] = [];
         const walk = (dir: string, rel: string): void => {
           for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -96,7 +95,7 @@ describe('Render', () => {
         buildAllSkills({
           srcDir: join(root, 'content'),
           outDir: join(root, 'rendered', 'skills'),
-          runtimesDir: RUNTIMES_DIR,
+
         });
       } catch (e) {
         err = e as Error;
@@ -121,7 +120,7 @@ describe('Render', () => {
 
       const outDir = join(root, 'rendered', 'skills');
       expect(() =>
-        buildAllSkills({ srcDir: join(root, 'content'), outDir, runtimesDir: RUNTIMES_DIR }),
+        buildAllSkills({ srcDir: join(root, 'content'), outDir }),
       ).not.toThrow();
 
       const tree = readdirSync(outDir)[0]!;

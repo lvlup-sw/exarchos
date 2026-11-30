@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-11-30",
-  "trackedFiles": 2758,
-  "scannedFiles": 2625,
+  "trackedFiles": 2648,
+  "scannedFiles": 2508,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -12,16 +12,16 @@
     "docs/designs": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 20,
+      "externalReferrers": 19,
       "referrersByKind": {
         "code": 11,
         "config": 0,
-        "snapshot": 1,
+        "snapshot": 0,
         "markdownLive": 6,
         "markdownArchival": 1,
         "other": 1
       },
-      "liveReferrers": 19,
+      "liveReferrers": 18,
       "sampleReferrers": [
         ".remit/invariants.md",
         "CHANGELOG.md",
@@ -31,10 +31,10 @@
         "rendered/skills/standard/discover/SKILL.md",
         "src/config/artifacts.ts",
         "tests/architecture/artifact-dir-literals.test.ts",
-        "tests/migration/__snapshots__/snapshots.test.ts.snap",
         "tests/scripts/lib/comment-classifier.test.ts",
         "tests/scripts/validate-no-legacy.test.sh",
-        "tests/unit/architecture/doc-scanners-specs.test.ts"
+        "tests/unit/architecture/doc-scanners-specs.test.ts",
+        "tests/unit/architecture/vocabulary-lint.test.ts"
       ],
       "sampleLiveCodeReferrers": [
         "src/config/artifacts.ts",
@@ -84,16 +84,16 @@
     "docs/research": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 13,
+      "externalReferrers": 12,
       "referrersByKind": {
         "code": 3,
         "config": 0,
-        "snapshot": 1,
+        "snapshot": 0,
         "markdownLive": 9,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 13,
+      "liveReferrers": 12,
       "sampleReferrers": [
         ".remit/invariants.md",
         "CHANGELOG.md",
@@ -105,8 +105,8 @@
         "src/architecture/vocabulary-lint.ts",
         "src/workflow/design-record/exploration-depth.ts",
         "tests/integration/bootstrap-source-gates.test.ts",
-        "tests/migration/__snapshots__/snapshots.test.ts.snap",
-        "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md"
+        "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md",
+        "tools/audit/test-fixtures/measured-premises/rev3-internal-mechanics-overhaul.md"
       ],
       "sampleLiveCodeReferrers": [
         "src/architecture/vocabulary-lint.ts",
@@ -154,16 +154,16 @@
     "docs/rca": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 23,
+      "externalReferrers": 21,
       "referrersByKind": {
         "code": 3,
         "config": 4,
-        "snapshot": 1,
-        "markdownLive": 12,
+        "snapshot": 0,
+        "markdownLive": 11,
         "markdownArchival": 0,
         "other": 3
       },
-      "liveReferrers": 23,
+      "liveReferrers": 21,
       "sampleReferrers": [
         ".claude/scripts/workflow-state.sh",
         ".github/workflows/benchmark-gate.yml",
@@ -198,8 +198,8 @@
       },
       "liveReferrers": 12,
       "sampleReferrers": [
-        ".remit/invariants.md",
         ".github/workflows/ci.yml",
+        ".remit/invariants.md",
         "src/verbs/init/seed-remit-config.ts",
         "tests/evals/Building_resilient_prompts_using_an_evaluation_flywheel.md",
         "tests/evals/mcp_eval_notebook.md",
@@ -242,24 +242,19 @@
     "docs/proposals": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 8,
+      "externalReferrers": 3,
       "referrersByKind": {
         "code": 1,
         "config": 0,
         "snapshot": 0,
-        "markdownLive": 7,
+        "markdownLive": 2,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 8,
+      "liveReferrers": 3,
       "sampleReferrers": [
         "content/design/skills/ideate/references/constraint-anchoring.md",
-        "rendered/skills/claude/ideate/references/constraint-anchoring.md",
-        "rendered/skills/codex/ideate/references/constraint-anchoring.md",
-        "rendered/skills/copilot/ideate/references/constraint-anchoring.md",
-        "rendered/skills/cursor/ideate/references/constraint-anchoring.md",
-        "rendered/skills/generic/ideate/references/constraint-anchoring.md",
-        "rendered/skills/opencode/ideate/references/constraint-anchoring.md",
+        "rendered/skills/standard/ideate/references/constraint-anchoring.md",
         "src/architecture/vocabulary-lint.ts"
       ],
       "sampleLiveCodeReferrers": [
@@ -443,18 +438,17 @@
     "docs/assets": {
       "disposition": "re-home",
       "ownFiles": 0,
-      "externalReferrers": 2,
+      "externalReferrers": 1,
       "referrersByKind": {
         "code": 0,
         "config": 0,
         "snapshot": 0,
-        "markdownLive": 2,
+        "markdownLive": 1,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 2,
+      "liveReferrers": 1,
       "sampleReferrers": [
-        "README.md",
         "agent-principles.md"
       ],
       "sampleLiveCodeReferrers": []
@@ -462,39 +456,39 @@
     "docs/architecture": {
       "disposition": "re-home",
       "ownFiles": 0,
-      "externalReferrers": 48,
+      "externalReferrers": 18,
       "referrersByKind": {
-        "code": 10,
-        "config": 6,
-        "snapshot": 1,
-        "markdownLive": 31,
+        "code": 8,
+        "config": 0,
+        "snapshot": 0,
+        "markdownLive": 10,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 48,
+      "liveReferrers": 18,
       "sampleReferrers": [
         ".remit/invariants.md",
         "CHANGELOG.md",
-        "content/harness/runtimes/claude.yaml",
-        "content/harness/runtimes/codex.yaml",
-        "content/harness/runtimes/copilot.yaml",
-        "content/harness/runtimes/cursor.yaml",
-        "content/harness/runtimes/generic.yaml",
-        "content/harness/runtimes/opencode.yaml",
         "content/remediation/skills/refactor/SKILL.md",
         "content/remediation/skills/refactor/references/doc-update-checklist.md",
         "content/remediation/skills/refactor/references/overhaul-track.md",
-        "content/remediation/skills/refactor/references/polish-track.md"
+        "content/remediation/skills/refactor/references/polish-track.md",
+        "rendered/skills/standard/refactor/SKILL.md",
+        "rendered/skills/standard/refactor/references/doc-update-checklist.md",
+        "rendered/skills/standard/refactor/references/overhaul-track.md",
+        "rendered/skills/standard/refactor/references/polish-track.md",
+        "tests/scripts/docs-check.test.ts",
+        "tests/unit/architecture/invariant-schema.test.ts"
       ],
       "sampleLiveCodeReferrers": [
-        "src/architecture/invariant-schema.ts",
         "tests/scripts/docs-check.test.ts",
-        "tests/unit/architecture/contract-seam-doc.test.ts",
         "tests/unit/architecture/invariant-schema.test.ts",
         "tests/unit/architecture/invariants-loader.test.ts",
         "tests/unit/architecture/project-catalog.test.ts",
         "tests/unit/architecture/resolve-effective-catalog.test.ts",
-        "tests/unit/architecture/skill-retirement.test.ts"
+        "tests/unit/architecture/skill-retirement.test.ts",
+        "tests/unit/architecture/vocabulary-lint.test.ts",
+        "tests/unit/verbs/doctor/checks/invariants-catalog.test.ts"
       ]
     }
   }

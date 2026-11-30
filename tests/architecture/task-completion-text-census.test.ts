@@ -306,7 +306,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     expect(retiredActionOf('remit_workflow', { action: 'update' })?.code).toBe('ACTION_RETIRED');
 
     const delegation = readFileSync(join(REPO_ROOT, CONTENT_ROOT, 'delivery/skills/delegate/SKILL.md'), 'utf8');
-    expect(delegation).toContain('{{REMIT_CLI}} settle --input settle-request.json');
+    expect(delegation).toContain('remit settle --input settle-request.json');
   });
 
   /** Each payload shape has one seeded violation and one clean twin. */

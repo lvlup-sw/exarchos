@@ -50,6 +50,7 @@ export const KEEP_CLASS_AREAS = Object.freeze(['projections/views/parity', 'even
  * Files named one by one. This list covers the shared harness and the parity suites whose names differ from the suffix rules.
  */
 export const KEEP_CLASS_EXPLICIT = Object.freeze([
+  'install/build-skills.test.ts',
   'projections/views/materializer.property.test.ts',
   'parity-harness.ts',
   'parity.test.ts',

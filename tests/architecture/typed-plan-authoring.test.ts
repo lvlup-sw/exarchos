@@ -136,14 +136,14 @@ it('Authoring_AllReferencedPlanPaths_HaveZeroRemitCalls', () => {
     .filter((file) => file.endsWith('.yaml')).map((file) => path.basename(file, '.yaml'));
   expect(runtimeNames).toEqual(['claude', 'codex', 'copilot', 'cursor', 'generic', 'opencode']);
   for (const runtime of runtimeNames) {
-    const installed = collectCanonicalSkillSet(path.join(RENDERED, 'skills'), runtime);
+    const installed = collectCanonicalSkillSet(path.join(RENDERED, 'skills'));
     const skills = new Map(installed.map(({ name, dir }) => [name, dir]));
     const aliases = path.join(RENDERED, 'command-aliases', runtime);
     const roots = commandPaths(path.join(RENDERED, 'commands'));
     if (existsSync(aliases)) roots.push(...commandPaths(aliases));
     assertAuthoringGraph(roots, skills);
     const ideate = read(path.join(skills.get('ideate') ?? '', 'SKILL.md'));
-    expect(ideate).toMatch(/(?:args: "|with args: )\$SPEC_PATH \$DESIGN_DEPTH/);
+    expect(ideate).toMatch(/Load `@skills\/plan\/SKILL\.md` with the spec path and selected depth/);
     for (const file of AUTHORING_FILES.filter((file) => file.includes('/references/'))) {
       const [name, ...relative] = file.split('/');
       expect(read(path.join(skills.get(name ?? '') ?? '', ...relative))).toBe(

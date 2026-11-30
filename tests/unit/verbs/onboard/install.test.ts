@@ -117,12 +117,12 @@ function applyCtx(fx: Fixture, surface: ApplyCtx['surface'] = 'cli'): ApplyCtx {
 }
 
 /**
- * Writes a fake skills source at `<base>/skills/claude/ideate/` for the local-copy fast path.
+ * Writes a fake skills source at `<base>/skills/standard/ideate/` for the local-copy fast path.
  * Returns the parent `skills/` directory.
  */
 async function seedSkillsSource(fx: Fixture): Promise<string> {
   const skillsRoot = path.join(fx.base, 'skills');
-  const runtimeDir = path.join(skillsRoot, 'claude', 'ideate');
+  const runtimeDir = path.join(skillsRoot, 'standard', 'ideate');
   await mkdir(runtimeDir, { recursive: true });
   await writeFile(path.join(runtimeDir, 'SKILL.md'), '# ideate\n', 'utf8');
   return skillsRoot;

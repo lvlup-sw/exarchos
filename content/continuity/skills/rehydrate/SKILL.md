@@ -19,10 +19,10 @@ metadata:
 
 Restore the workflow context after a context break, from the stored record and git. The skill is **read-only**. It makes two kinds of read and no write:
 
-1. `{{REMIT_CLI}} describe -f <featureId>` reads one stored workflow: its phase, workflow type, tasks, artifacts and recent events.
-2. `{{REMIT_CLI}} capsule --stream-id <featureId> --capsule-version <n>` reads a page of the prepared capsule: the task contexts and the terms that settlement judges.
+1. `remit describe -f <featureId>` reads one stored workflow: its phase, workflow type, tasks, artifacts and recent events.
+2. `remit capsule --stream-id <featureId> --capsule-version <n>` reads a page of the prepared capsule: the task contexts and the terms that settlement judges.
 
-Only `{{REMIT_CLI}} prepare` and `{{REMIT_CLI}} settle` write workflow state. The harness owns the session itself.
+Only `remit prepare` and `remit settle` write workflow state. The harness owns the session itself.
 
 ## Triggers
 
@@ -35,12 +35,12 @@ Activate this skill when:
 
 The event store is the record of whether a workflow exists. A `<featureId>.state.json` file is not an existence signal: it can be absent for a workflow that exists.
 
-Read `workflowExists` in the result of `{{REMIT_CLI}} describe -f <featureId> --json`. A read of an unknown feature ID returns `workflowExists: false` and appends nothing. **Never infer existence from a file on disk.** If the user did not name a feature ID, ask for it.
+Read `workflowExists` in the result of `remit describe -f <featureId> --json`. A read of an unknown feature ID returns `workflowExists: false` and appends nothing. **Never infer existence from a file on disk.** If the user did not name a feature ID, ask for it.
 
 ## Step 1: Read the workflow
 
 ```bash
-{{REMIT_CLI}} describe -f <featureId> --json
+remit describe -f <featureId> --json
 ```
 
 Read from the result:
@@ -56,7 +56,7 @@ Use the saved prepare and settle receipts if available. If either receipt is mis
 When the workflow has a prepared capsule, read its task contexts and terms. Follow `data.continuation` until you hold every page:
 
 ```bash
-{{REMIT_CLI}} capsule --stream-id <featureId> --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id <featureId> --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 ```
 
 The read is read-only, and it reads the pinned custody of that exact capsule version.
@@ -93,7 +93,7 @@ Render a compact summary:
 
 | State | Next step |
 |-------|-----------|
-| `workflowExists: false` | No workflow. Start one with the skill of its type (the first call is `{{REMIT_CLI}} prepare`) |
+| `workflowExists: false` | No workflow. Start one with the skill of its type (the first call is `remit prepare`) |
 | Prepared, no settlement | Continue the work of the capsule, then settle the batch |
 | Last outcome `corrective-capsule` | Fix the unresolved tasks, then settle a new batch on the same capsule |
 | Last outcome `deviation-pending` with entries in `pendingDeviations` | Ask a person to decide each pending deviation, then settle the same batch with the decisions |
@@ -107,7 +107,7 @@ Keep the summary short. The full details stay in files and in the stored record.
 
 | Do not | Do instead |
 |--------|------------|
-| Infer existence from a `.state.json` file | Read `workflowExists` from `{{REMIT_CLI}} describe` |
+| Infer existence from a `.state.json` file | Read `workflowExists` from `remit describe` |
 | Remember state from before the break | Read it from the stored record and git |
 | Edit a state file to match git | Correct the work with git, then settle again |
 | Paste the current plan text in place of the capsule | Read the capsule pages of the prepared version |

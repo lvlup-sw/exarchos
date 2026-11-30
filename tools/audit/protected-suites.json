@@ -13,6 +13,7 @@
     "events/parity"
   ],
   "explicit": [
+    "install/build-skills.test.ts",
     "projections/views/materializer.property.test.ts",
     "parity-harness.ts",
     "parity.test.ts",
@@ -30,7 +31,7 @@
     "tests/unit/events/store.property.test.ts",
     "tests/unit/events/store.race.test.ts",
     "tests/unit/events/substrate-resilience.acceptance.test.ts",
-    "tests/unit/install/build-skills.acceptance.test.ts",
+    "tests/unit/install/build-skills.test.ts",
     "tests/unit/install/install-skills.characterization.test.ts",
     "tests/unit/parity-harness.ts",
     "tests/unit/parity.test.ts",

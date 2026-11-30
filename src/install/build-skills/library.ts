@@ -13,18 +13,14 @@ function readResources(root: string): Record<string, string> {
     .map((file) => [file.replaceAll('\\', '/'), readFileSync(join(root, file), 'utf8')]));
 }
 
-/** Reads the one standard projection, including the runtime-neutral render of orchestration skills. */
+/** Read the shared skill tree used by every harness. */
 export function readSkillLibrary(repoRoot: string): Library {
   const library: Record<string, Record<string, string>> = {};
-  const rendered = join(repoRoot, 'rendered', 'skills');
-  for (const tree of ['standard', 'generic']) {
-    const root = join(rendered, tree);
-    for (const entry of readdirSync(root, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      const skill = join(root, entry.name);
-      const files = readResources(skill);
-      if (files['SKILL.md'] !== undefined) library[entry.name] = files;
-    }
+  const root = join(repoRoot, 'rendered', 'skills', 'standard');
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const files = readResources(join(root, entry.name));
+    if (files['SKILL.md'] !== undefined) library[entry.name] = files;
   }
   const sharedResources = readResources(join(repoRoot, 'content', '_shared'));
   const usedSharedResources: Record<string, string> = {};

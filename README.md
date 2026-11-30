@@ -66,13 +66,13 @@ Run `remit --version` and `remit doctor` to check the installation. For an exist
 
 ## From your design to a capsule
 
-Start with a design: an issue, a sketch, a prototype, or a specification. Give it to your agent and ask it to **prepare this design**.
+Start with a design: an issue, a sketch, a prototype, or a specification. Give it to your agent and ask it to **prepare this design**. The plugin uses the `decompose` skill.
 
 1. **Extract the intent.** The agent identifies what users must be able to do and which decisions you leave open. If the artifact is ambiguous, it asks you to resolve the specific question.
 2. **Review the decomposition.** The agent proposes tasks and observable checks for the requirements. For the PDF button, one check clicks it, opens the download, and compares its contents with the invoice.
 3. **Prepare the capsule.** You approve that decomposition and its checks. The agent passes the approved typed plan to `remit prepare` and gives the resulting task packets to your harness.
 
-After execution, the coordinator calls `remit settle` with the capsule version, a batch ID, and the task results. The receipt records the outcome and any findings. The quality of the result depends on the approved checks and the evidence they examine.
+During execution, the agent uses the project’s own checks and can use opt-in Testgen when generated cases would improve the evidence. After execution, the coordinator calls `remit settle` with the capsule version, a batch ID, and the task results. The receipt records the outcome and any findings. The quality of the result depends on the approved checks and the evidence they examine.
 
 For a CLI integration, inspect the request and response schemas for your installed version:
 

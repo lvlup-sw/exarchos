@@ -34,6 +34,6 @@ describe('renderBindingBlock (#1485 T3; neutralized DR-5)', () => {
   it('RenderBindingBlock_StrayPlaceholder_ThrowsGuard', () => {
     expect(() =>
       renderBindingBlock('Route through `{{MCP_PREFIX}}remit_workflow`.'),
-    ).toThrow(/unknown placeholder/i);
+    ).toThrow(/harness-specific/i);
   });
 });

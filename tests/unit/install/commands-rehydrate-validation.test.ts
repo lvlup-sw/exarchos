@@ -16,12 +16,12 @@ describe('RehydrateSkill_ReadsOnly', () => {
 
   /** The stored workflow is read with the describe verb and a feature ID. */
   it('reads the workflow with remit describe and a featureId', () => {
-    expect(body).toMatch(/\{\{REMIT_CLI\}\} describe -f <featureId>/);
+    expect(body).toMatch(/remit describe -f <featureId>/);
   });
 
   /** The task contexts and the terms are read from the pinned capsule, page by page. */
   it('reads the capsule with remit capsule and follows the continuation', () => {
-    expect(body).toMatch(/\{\{REMIT_CLI\}\} capsule --stream-id <featureId> --capsule-version/);
+    expect(body).toMatch(/remit capsule --stream-id <featureId> --capsule-version/);
     expect(body).toContain('data.continuation');
   });
 
@@ -33,7 +33,7 @@ describe('RehydrateSkill_ReadsOnly', () => {
 
   /** The skill names no write: neither workflow verb is an instruction of this skill, and no state file is edited. */
   it('names no workflow write of its own', () => {
-    expect(body).not.toMatch(/\{\{REMIT_CLI\}\} (?:prepare|settle) --/);
+    expect(body).not.toMatch(/remit (?:prepare|settle) --/);
     expect(body).toMatch(/read-only/i);
   });
 });

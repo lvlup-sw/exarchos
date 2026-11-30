@@ -2,7 +2,10 @@
 
 The source of truth for every skill, command and rule the product ships. These
 are structured Markdown, not executable code: they instruct an agent, and the
-renderer projects them per harness runtime into `rendered/`.
+build copies the shared skill catalog into `rendered/skills/standard/`.
+
+Every harness uses the same skill text. Installation paths, command aliases, and
+native agent definitions follow harness conventions.
 
 Content is grouped by DOMAIN rather than by artifact kind — `design/`,
 `delivery/`, `review/`, `synthesis/`, `continuity/`, `governance/`,
@@ -12,13 +15,10 @@ workflow needs is in one place.
 
 ## What belongs here
 
-- `SKILL.md` entry points, with `{{TOKEN}}` placeholders the renderer
-  substitutes per runtime.
+- Shared `SKILL.md` entry points in plain Markdown.
 - `references/` beside a skill: the detail a skill points at rather than
   inlines.
 - Commands and rules, authored the same way.
-- A `SKILL.<runtime>.md` override where one runtime genuinely needs different
-  prose.
 
 ## What does not
 

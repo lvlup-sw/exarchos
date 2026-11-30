@@ -253,7 +253,7 @@ const CAVEAT =
   'It is a hypothesis baseline, not production evidence. The observed half, replayed from real transcripts, is not part of this file.';
 
 const METHOD: readonly string[] = [
-  'Call sites are located by spelling, never hand-listed: CLI verbs after the REMIT_CLI placeholder, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, harness-call placeholders, and fenced shell blocks.',
+  'Call sites are located by spelling, never hand-listed: CLI commands, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, portable skill handoffs, and fenced shell blocks.',
   'Tool names and the action roster come from the registry snapshot. A counted call the roster does not serve is refused, not counted.',
   'The unit is the workflow. One workflow model reads every skill that its path passes through, and each step names a site of one of those skills.',
   'Which path a located site belongs to is a recorded judgement anchored to text in its source. Every located site must be placed on a path or excluded with a reason, so a new call cannot be silently ignored and a removed one cannot silently count as zero.',

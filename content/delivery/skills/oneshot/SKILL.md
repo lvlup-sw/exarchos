@@ -13,8 +13,8 @@ metadata:
 
 A oneshot is a workflow with one task that the coordinator does in the session. It makes two Remit calls:
 
-1. `{{REMIT_CLI}} prepare` starts the workflow from the approved typed plan and compiles one capsule.
-2. `{{REMIT_CLI}} settle` judges the task claim, runs the integration suite at the integration tip, and moves the phase to `completed` in its commit.
+1. `remit prepare` starts the workflow from the approved typed plan and compiles one capsule.
+2. `remit settle` judges the task claim, runs the integration suite at the integration tip, and moves the phase to `completed` in its commit.
 
 The lifecycle is `plan`, `implementing`, an optional `synthesize`, and `completed`. Prepare walks `plan` to `implementing`. Settle walks the rest. There is no phase verb.
 
@@ -96,7 +96,7 @@ Review the exact check commands and options with the operator. If you have no ap
 ```
 
 ```bash
-{{REMIT_CLI}} prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 ```
 
 The receipt holds the capsule. `graph.stages` lists `single-agent:implementing`, and `boundary:synthesize` when the policy is `always`. Keep `capsuleVersion`, the `taskId` of the one task, its `baseCommit` and `settlementContract.integration.ref`. A refusal names its code and its recovery. The refusal table of `@skills/delegate/SKILL.md` applies.
@@ -133,7 +133,7 @@ Then write one claim for the task and settle it:
 ```
 
 ```bash
-{{REMIT_CLI}} settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 Settlement runs the gates of the task in its worktree and the integration suite at the integration tip. It then walks the stage path in one commit:
@@ -181,8 +181,8 @@ Tests: X pass | Build: 0 errors
 ## Completion criteria
 
 - [ ] Typed plan with `workflowType` `oneshot` in the prepare request and the synthesis policy in the workflow block
-- [ ] Plan approved by its digest, and `{{REMIT_CLI}} prepare` returned a capsule
+- [ ] Plan approved by its digest, and `remit prepare` returned a capsule
 - [ ] Task done in a linked worktree, verified to its risk tier, with atomic commits
 - [ ] Task head landed on the integration ref
-- [ ] `{{REMIT_CLI}} settle` moved the phase to `completed`
+- [ ] `remit settle` moved the phase to `completed`
 - [ ] For `always`: the PR opened through `@skills/synthesize/SKILL.md`

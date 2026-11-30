@@ -16,11 +16,11 @@ function at(source: string, call: string, needle: string): SiteRef {
   return { source, call, at: needle };
 }
 
-const PREPARE = at('delegate', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json');
-const SETTLE = at('delegate', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
+const PREPARE = at('delegate', `${O}.prepare`, 'remit prepare --input prepare-request.json');
+const SETTLE = at('delegate', `${O}.settle`, 'remit settle --input settle-request.json');
 const LAND = at('delegate', 'native:Bash', 'git -C <integration checkout> merge --no-edit <task branch>');
-const REVIEW_CHAIN = at('delegate', 'native:CHAIN', '{{CHAIN next="review"');
-const FIXER = at('delegate', 'native:SPAWN_AGENT_CALL', 'agent="fixer"');
+const REVIEW_CHAIN = at('delegate', 'native:load-skill:review', 'Load `@skills/review/SKILL.md`');
+const FIXER = { kind: 'mention', call: 'native:dispatch', cite: { source: 'delegate', needle: 'Give a fresh fixer the settlement finding' } } as const;
 
 /** A correction of a single-task workflow: the cause is fixed, and a new batch on the same capsule is settled. */
 function correction(source: string, settle: SiteRef, needle: string): ExceptionModel {
@@ -43,10 +43,10 @@ const FEATURE: WorkflowModel = {
     cite: { source: 'delegate', needle: 'The settle walked to `completed`.' },
   },
   normal: [
-    { kind: 'site', ref: at('ideate', 'native:CHAIN', '{{CHAIN next="plan"'), why: 'ideation writes the design record and chains to planning. It makes no Remit call' },
+    { kind: 'site', ref: at('ideate', 'native:load-skill:plan', 'Load `@skills/plan/SKILL.md`'), why: 'ideation writes the design record and chains to planning. It makes no Remit call' },
     {
       kind: 'mention',
-      call: 'native:SPAWN_AGENT_CALL',
+      call: 'native:dispatch',
       cite: { source: 'plan', needle: 'Dispatch fresh-context refuters with the harness subagent tool.' },
       why: 'planning dispatches independent refuters with the harness. The count represents one dispatch and is a lower bound. The approval of the file is a term of the first prepare',
     },
@@ -56,12 +56,12 @@ const FEATURE: WorkflowModel = {
       why: 'starts the workflow from the approved typed plan and compiles the capsule of the whole workflow, and announces its tasks in the same commit',
     },
     {
-      kind: 'site',
-      ref: at('delegate', 'native:SPAWN_AGENT_CALL', 'agent="implementer"'),
+      kind: 'mention', call: 'native:dispatch',
+      cite: { source: 'delegate', needle: 'Dispatch independent tasks together' },
       per: 'perTask',
       why: 'every independent task is dispatched, all in one message but one spawn each',
     },
-    { kind: 'site', ref: at('delegate', 'native:SUBAGENT_RESULT_API', '{{SUBAGENT_RESULT_API}}'), per: 'perTask', why: 'each background result is collected' },
+    { kind: 'mention', call: 'native:collect-result', cite: { source: 'delegate', needle: 'Collect the completed reports' }, per: 'perTask', why: 'each background result is collected' },
     { kind: 'site', ref: LAND, per: 'perTask', why: 'the harness lands each head on the integration ref with git before the settle' },
     {
       kind: 'site',
@@ -90,7 +90,7 @@ const FEATURE: WorkflowModel = {
       trigger: { source: 'delegate', needle: '**`corrective-capsule`.** The tasks that passed are complete' },
       through: `${O}.settle`,
       extra: [
-        { kind: 'site', ref: FIXER, why: 'fresh fixer dispatch to the worktree of the unresolved task' },
+        { ...FIXER, why: 'fresh fixer dispatch to the worktree of the unresolved task' },
         { kind: 'site', ref: LAND, why: 'the harness lands the new head' },
         { kind: 'site', ref: REVIEW_CHAIN, why: 'the review of the new integration tip, which returns a new critic claim' },
         { kind: 'site', ref: SETTLE, why: 'the correction: a new batch id on the same capsule that claims only the unresolved tasks, with the new critic claim' },
@@ -104,7 +104,7 @@ const FEATURE: WorkflowModel = {
       trigger: { source: 'delegate', needle: '### Fix critic findings' },
       through: `${O}.settle`,
       extra: [
-        { kind: 'site', ref: FIXER, why: 'a fixer for the HIGH findings, in a worktree from the integration tip' },
+        { ...FIXER, why: 'a fixer for the HIGH findings, in a worktree from the integration tip' },
         { kind: 'site', ref: LAND, why: 'the harness lands the fix on the integration ref' },
         { kind: 'site', ref: REVIEW_CHAIN, why: 'the review of the new tip' },
         { kind: 'site', ref: SETTLE, why: 'a critic-only batch on the same capsule. Settlement runs the integration gate over the accepted heads of every capsule task' },
@@ -182,7 +182,7 @@ const FEATURE: WorkflowModel = {
       label: 'context compacts mid-delegation, so the workflow is read before continuing',
       trigger: { source: 'delegate', needle: 'If context compaction occurs during delegation:' },
       through: null,
-      extra: [{ kind: 'site', ref: at('delegate', `${V}.inspect`, '1. Read the workflow with `{{REMIT_CLI}} describe'), why: 'one read of the stored workflow' }],
+      extra: [{ kind: 'site', ref: at('delegate', `${V}.inspect`, '1. Read the workflow with `remit describe'), why: 'one read of the stored workflow' }],
       reentersNormalPath: false,
       why: 'Counted as a recovery read added to a workflow that otherwise completes. Listing the worktrees is an unfenced shell step and is not counted.',
     },
@@ -190,28 +190,28 @@ const FEATURE: WorkflowModel = {
   conditional: [
     {
       kind: 'site',
-      ref: at('delegate', `${O}.read_prepared_capsule`, '{{REMIT_CLI}} capsule --stream-id'),
+      ref: at('delegate', `${O}.read_prepared_capsule`, 'remit capsule --stream-id'),
       per: 'perPage',
       why: 'read each page of a capsule whose prepare receipt was capped',
     },
     {
       kind: 'site',
-      ref: at('delegate', `${V}.inspect`, 'Read the stream with `{{REMIT_CLI}} describe -f <featureId>`, and report the phase'),
+      ref: at('delegate', `${V}.inspect`, 'Read the stream with `remit describe -f <featureId>`, and report the phase'),
       why: 'a read of the stream after a PHASE_NOT_PREPARABLE refusal',
     },
   ],
   excluded: [
-    { ref: at('delegate', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` compiles one immutable'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('delegate', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges one batch'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{REMIT_CLI}} settle`'), kind: 'restatement', why: 'the overview of the review skill names the settle that the delegate batch carries' },
+    { ref: at('delegate', `${O}.prepare`, '1. `remit prepare` compiles one immutable'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('delegate', `${O}.settle`, '2. `remit settle` judges one batch'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `remit settle`'), kind: 'restatement', why: 'the overview of the review skill names the settle that the delegate batch carries' },
     {
-      ref: at('review', `${O}.settle`, '{{REMIT_CLI}} settle --input critic-request.json'),
+      ref: at('review', `${O}.settle`, 'remit settle --input critic-request.json'),
       kind: 'alternate-mode',
       why: 'a critic-only batch when the review skill runs on its own. From the delegate skill, the claim goes into the delegate batch, and the review makes no call',
     },
-    { ref: at('delegate', 'native:CHAIN', '{{CHAIN next="synthesize"'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
+    { ref: at('delegate', 'native:load-skill:synthesize', 'Load `@skills/synthesize/SKILL.md`'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
     {
-      ref: at('synthesize', `${V}.inspect`, '{{REMIT_CLI}} describe -f <featureId> --json'),
+      ref: at('synthesize', `${V}.inspect`, 'remit describe -f <featureId> --json'),
       kind: 'beyond-boundary',
       why: 'a read of the completed workflow when the coordinator does not hold the last settle receipt',
     },
@@ -226,20 +226,20 @@ const FEATURE: WorkflowModel = {
       why: 'an optional push after a direct edit of a stack branch, outside the settled workflow',
     },
     {
-      ref: at('synthesize', `${O}.prepare`, 'start a new workflow for it with `{{REMIT_CLI}} prepare`'),
+      ref: at('synthesize', `${O}.prepare`, 'start a new workflow for it with `remit prepare`'),
       kind: 'beyond-boundary',
       why: 'a new workflow for work after the boundary tip',
     },
     {
-      ref: at('synthesize', `${O}.prepare`, 'A change that needs governance is a new workflow with `{{REMIT_CLI}} prepare`'),
+      ref: at('synthesize', `${O}.prepare`, 'A change that needs governance is a new workflow with `remit prepare`'),
       kind: 'beyond-boundary',
       why: 'a new workflow for an edit after the boundary tip',
     },
   ],
 };
 
-const DEBUG_PREPARE = at('debug', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json');
-const DEBUG_SETTLE = at('debug', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
+const DEBUG_PREPARE = at('debug', `${O}.prepare`, 'remit prepare --input prepare-request.json');
+const DEBUG_SETTLE = at('debug', `${O}.settle`, 'remit settle --input settle-request.json');
 
 const DEBUG: WorkflowModel = {
   id: 'debug',
@@ -259,7 +259,7 @@ const DEBUG: WorkflowModel = {
     { kind: 'site', ref: at('debug', 'native:Bash', 'git -C <integration checkout> merge --no-edit debug/<issue-slug>'), why: 'the harness lands the fix on the integration ref' },
     {
       kind: 'mention',
-      call: 'native:SPAWN_AGENT_CALL',
+      call: 'native:dispatch',
       cite: { source: 'debug', needle: 'Run `@skills/review/SKILL.md` on the integration tip.' },
       track: 'thorough',
       why: 'on the thorough track, the review skill dispatches one reviewer and returns the critic claim with no Remit call',
@@ -274,35 +274,35 @@ const DEBUG: WorkflowModel = {
   conditional: [
     {
       kind: 'site',
-      ref: at('debug', `${V}.inspect`, 'and `{{REMIT_CLI}} describe -f <featureId>` shows it'),
+      ref: at('debug', `${V}.inspect`, 'and `remit describe -f <featureId>` shows it'),
       why: 'a read of an abandoned workflow, which gets no later settlement',
     },
-    { kind: 'site', ref: at('debug', `${V}.inspect`, 'It reads the workflow with `{{REMIT_CLI}} describe`'), why: 'a recovery read after a context break' },
+    { kind: 'site', ref: at('debug', `${V}.inspect`, 'It reads the workflow with `remit describe`'), why: 'a recovery read after a context break' },
     {
       kind: 'site',
-      ref: at('debug', `${O}.read_prepared_capsule`, 'the capsule with `{{REMIT_CLI}} capsule`'),
+      ref: at('debug', `${O}.read_prepared_capsule`, 'the capsule with `remit capsule`'),
       why: 'a recovery read of the capsule after a context break',
     },
   ],
   excluded: [
     {
-      ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{REMIT_CLI}} settle`'),
+      ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `remit settle`'),
       kind: 'restatement',
       why: 'in thorough debug, the coordinator sends the critic claim in the debug batch',
     },
     {
-      ref: at('review', `${O}.settle`, '{{REMIT_CLI}} settle --input critic-request.json'),
+      ref: at('review', `${O}.settle`, 'remit settle --input critic-request.json'),
       kind: 'alternate-mode',
       why: 'the standalone review recipe does not run when thorough debug calls the skill for a claim',
     },
-    { ref: at('debug', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('debug', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges the fix claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('debug', `${O}.settle`, '- [ ] `{{REMIT_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion of the hotfix track' },
-    { ref: at('debug', `${O}.settle`, '- [ ] `{{REMIT_CLI}} settle` walked to `completed` at the synthesis boundary'), kind: 'restatement', why: 'a completion criterion of the thorough track' },
+    { ref: at('debug', `${O}.prepare`, '1. `remit prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('debug', `${O}.settle`, '2. `remit settle` judges the fix claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('debug', `${O}.settle`, '- [ ] `remit settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion of the hotfix track' },
+    { ref: at('debug', `${O}.settle`, '- [ ] `remit settle` walked to `completed` at the synthesis boundary'), kind: 'restatement', why: 'a completion criterion of the thorough track' },
   ],
 };
 
-const REFACTOR_SETTLE = at('refactor', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
+const REFACTOR_SETTLE = at('refactor', `${O}.settle`, 'remit settle --input settle-request.json');
 
 const REFACTOR: WorkflowModel = {
   id: 'refactor',
@@ -315,7 +315,7 @@ const REFACTOR: WorkflowModel = {
     { kind: 'site', ref: at('refactor', 'native:Bash', 'git diff <task base commit> <integration tip> -- tests/'), why: 'the oracle check of the characterization tests before the settle' },
     {
       kind: 'site',
-      ref: at('refactor', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json'),
+      ref: at('refactor', `${O}.prepare`, 'remit prepare --input prepare-request.json'),
       why: 'starts the polish workflow from the approved typed plan. The bootstrap records explore and brief, which are harness work before this call',
     },
     {
@@ -327,23 +327,23 @@ const REFACTOR: WorkflowModel = {
   exceptions: [correction('refactor', REFACTOR_SETTLE, 'A polish receipt that is not `settled` takes a correction')],
   conditional: [],
   excluded: [
-    { ref: at('refactor', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('refactor', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges the task claims'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('refactor', `${O}.prepare`, '1. `remit prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('refactor', `${O}.settle`, '2. `remit settle` judges the task claims'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
     {
-      ref: at('refactor', 'native:CHAIN', '{{CHAIN next="plan"'),
+      ref: at('refactor', 'native:load-skill:plan', 'Load `@skills/plan/SKILL.md`'),
       kind: 'alternate-mode',
       why: 'the overhaul track decomposes its brief with the plan skill, which makes no Remit call',
     },
     {
-      ref: at('refactor', 'native:CHAIN', '{{CHAIN next="delegate"'),
+      ref: at('refactor', 'native:load-skill:delegate', 'Load `@skills/delegate/SKILL.md`'),
       kind: 'alternate-mode',
       why: 'the overhaul track runs the delegate skill, whose prepare and settle are the 2 calls of the feature path',
     },
-    { ref: at('refactor', 'native:CHAIN', '{{CHAIN next="synthesize"'), kind: 'beyond-boundary', why: 'the overhaul track opens the PR with harness tools after the settle that completes the workflow' },
+    { ref: at('refactor', 'native:load-skill:synthesize', 'Load `@skills/synthesize/SKILL.md`'), kind: 'beyond-boundary', why: 'the overhaul track opens the PR with harness tools after the settle that completes the workflow' },
   ],
 };
 
-const ONESHOT_SETTLE = at('oneshot', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
+const ONESHOT_SETTLE = at('oneshot', `${O}.settle`, 'remit settle --input settle-request.json');
 
 const ONESHOT: WorkflowModel = {
   id: 'oneshot',
@@ -355,7 +355,7 @@ const ONESHOT: WorkflowModel = {
   normal: [
     {
       kind: 'site',
-      ref: at('oneshot', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json'),
+      ref: at('oneshot', `${O}.prepare`, 'remit prepare --input prepare-request.json'),
       why: 'starts the workflow from the approved typed plan with its synthesis policy, and walks plan to implementing',
     },
     { kind: 'site', ref: at('oneshot', 'native:Bash', 'git worktree add .worktrees/<taskId> -b oneshot/<taskId>'), why: 'the harness makes the worktree of the task' },
@@ -369,14 +369,14 @@ const ONESHOT: WorkflowModel = {
   exceptions: [correction('oneshot', ONESHOT_SETTLE, '- `corrective-capsule`: the task is unresolved.')],
   conditional: [],
   excluded: [
-    { ref: at('oneshot', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('oneshot', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges the task claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('oneshot', `${O}.prepare`, 'and `{{REMIT_CLI}} prepare` returned a capsule'), kind: 'restatement', why: 'a completion criterion' },
-    { ref: at('oneshot', `${O}.settle`, '- [ ] `{{REMIT_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion' },
+    { ref: at('oneshot', `${O}.prepare`, '1. `remit prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('oneshot', `${O}.settle`, '2. `remit settle` judges the task claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('oneshot', `${O}.prepare`, 'and `remit prepare` returned a capsule'), kind: 'restatement', why: 'a completion criterion' },
+    { ref: at('oneshot', `${O}.settle`, '- [ ] `remit settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion' },
   ],
 };
 
-const DISCOVERY_SETTLE = at('discover', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
+const DISCOVERY_SETTLE = at('discover', `${O}.settle`, 'remit settle --input settle-request.json');
 
 const DISCOVERY: WorkflowModel = {
   id: 'discovery',
@@ -388,7 +388,7 @@ const DISCOVERY: WorkflowModel = {
   normal: [
     {
       kind: 'site',
-      ref: at('discover', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json'),
+      ref: at('discover', `${O}.prepare`, 'remit prepare --input prepare-request.json'),
       why: 'starts the workflow from the approved typed plan and compiles the two document stages',
     },
     {
@@ -400,8 +400,8 @@ const DISCOVERY: WorkflowModel = {
   exceptions: [correction('discover', DISCOVERY_SETTLE, 'A path that is not in the tree of its commit leaves its stage unresolved.')],
   conditional: [],
   excluded: [
-    { ref: at('discover', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('discover', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges one document claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('discover', `${O}.prepare`, '1. `remit prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('discover', `${O}.settle`, '2. `remit settle` judges one document claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
   ],
 };
 

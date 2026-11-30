@@ -1,44 +1,44 @@
 {
   "capturedAt": "2026-11-30",
-  "trackedFiles": 2762,
+  "trackedFiles": 2648,
   "surfaces": {
     "depcruise:no-domain-core-to-io-adapters:from": {
       "kind": "module-set",
-      "matched": 104,
+      "matched": 103,
       "detail": {
         "pattern": "^src/(events|workflow)/"
       }
     },
     "depcruise:no-domain-core-to-io-adapters:to": {
       "kind": "module-set",
-      "matched": 8,
+      "matched": 9,
       "detail": {
         "pattern": "^src/adapters/"
       }
     },
     "codeowners:*": {
       "kind": "ownership",
-      "matched": 2762
+      "matched": 2648
     },
     "codeowners:src/": {
       "kind": "ownership",
-      "matched": 587
+      "matched": 582
     },
     "codeowners:tools/": {
       "kind": "ownership",
-      "matched": 369
+      "matched": 377
     },
     "codeowners:content/": {
       "kind": "ownership",
-      "matched": 108
+      "matched": 110
     },
     "codeowners:rendered/": {
       "kind": "ownership",
-      "matched": 215
+      "matched": 112
     },
     "codeowners:tests/": {
       "kind": "ownership",
-      "matched": 1368
+      "matched": 1335
     },
     "codeowners:.remit/": {
       "kind": "ownership",
@@ -68,7 +68,7 @@
     },
     "package.files:rendered": {
       "kind": "packaging",
-      "matched": 215,
+      "matched": 112,
       "detail": {
         "buildOutput": false
       }
@@ -90,6 +90,27 @@
     "package.files:.claude-plugin": {
       "kind": "packaging",
       "matched": 2,
+      "detail": {
+        "buildOutput": false
+      }
+    },
+    "package.files:.codex-plugin": {
+      "kind": "packaging",
+      "matched": 1,
+      "detail": {
+        "buildOutput": false
+      }
+    },
+    "package.files:plugin.json": {
+      "kind": "packaging",
+      "matched": 1,
+      "detail": {
+        "buildOutput": false
+      }
+    },
+    "package.files:skills": {
+      "kind": "packaging",
+      "matched": 18,
       "detail": {
         "buildOutput": false
       }
@@ -119,30 +140,30 @@
     },
     "lint:eslint-cli-glob": {
       "kind": "lint-scope",
-      "matched": 1970,
+      "matched": 1932,
       "detail": {
         "glob": "{src,tools,tests}/**/*.{ts,mts,cts,js,mjs,cjs} *.{ts,mts,cts,js,mjs,cjs}"
       }
     },
     "lint:inv6": {
       "kind": "lint-scope",
-      "matched": 100,
+      "matched": 102,
       "detail": {
         "glob": "content/"
       }
     },
     "lint:test-first-drift": {
       "kind": "lint-scope",
-      "matched": 104,
+      "matched": 106,
       "detail": {
         "glob": "content rendered/agents"
       }
     },
     "knip:workspace:.": {
       "kind": "dead-code",
-      "matched": 2312,
+      "matched": 2269,
       "detail": {
-        "glob": "src/**/*.ts tests/**/*.ts !tests/evals/**/runs/** tools/audit/**/*.ts tools/conformance/src/**/*.ts tools/evals/**/*.ts tools/evals-pkg/**/*.ts tools/git-hooks/**/*.ts tools/release/**/*.ts tools/test-helpers/**/*.ts docs/.vitepress/**/*.ts src/install/runtimes/load.js"
+        "glob": "src/**/*.ts tests/**/*.ts !tests/evals/**/runs/** tools/audit/**/*.ts tools/conformance/src/**/*.ts tools/evals/**/*.ts tools/evals-pkg/**/*.ts tools/git-hooks/**/*.ts tools/migrations/**/*.ts tools/release/**/*.ts tools/test-helpers/**/*.ts src/install/runtimes/load.js"
       }
     }
   }

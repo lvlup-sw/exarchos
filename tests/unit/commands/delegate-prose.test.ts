@@ -16,25 +16,22 @@ describe('delegate skill canonical event and CLI discipline', () => {
     expect(body).not.toContain('task.assigned');
   });
 
-  /** Every Remit call of the skill goes through the CLI placeholder: no MCP tool call and no MCP prefix. */
+  /** Every Remit call of the skill goes through the CLI: no MCP tool call and no MCP prefix. */
   it('DelegateSkill_CallsRemitThroughTheCliOnly', () => {
     const body = fs.readFileSync(DELEGATE_SKILL, 'utf8');
-    expect(body).toMatch(/\{\{REMIT_CLI\}\} prepare/);
-    expect(body).toMatch(/\{\{REMIT_CLI\}\} settle/);
-    expect(body).not.toMatch(/\{\{MCP_PREFIX\}\}/);
+    expect(body).toMatch(/remit prepare/);
+    expect(body).toMatch(/remit settle/);
+    expect(body).not.toMatch(/mcp__[^ ]+/);
     expect(body).not.toMatch(/remit_(?:workflow|event|orchestrate|view)\b/);
   });
 
-  /**
-   * The skill must chain with the `{{CHAIN}}` render token. The build expands the token
-   * into the invocation of each harness.
-   */
+  /** The skill names its handoffs with portable skill references. */
   it('DelegateCommand_AutoChain_UsesTransitionActionNotImplicitUpdate', () => {
     const body = fs.readFileSync(DELEGATE_SKILL, 'utf8');
     expect(
       body,
-      'delegate skill must auto-chain via the canonical `{{CHAIN}}` render token',
-    ).toMatch(/\{\{CHAIN\s+next=/);
+      'delegate skill must name a portable skill handoff',
+    ).toMatch(/Load `@skills\/[^/]+\/SKILL\.md` with the feature ID/);
   });
 
   /** `review` is the only chain target. The `shepherd` skill owns the PR feedback workflow. */
@@ -43,7 +40,7 @@ describe('delegate skill canonical event and CLI discipline', () => {
     expect(
       body,
       'delegate skill must auto-chain to the review phase',
-    ).toMatch(/\{\{CHAIN\s+next="review"/);
+    ).toMatch(/Load `@skills\/review\/SKILL\.md` with the feature ID/);
   });
 
   it('DelegateCommand_NoLegacy_UpdatesPhasePattern', () => {

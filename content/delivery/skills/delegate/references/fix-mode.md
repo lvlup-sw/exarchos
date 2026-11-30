@@ -1,11 +1,11 @@
 # Fix Mode (--fixes)
 
-A fix is harness work. Remit takes the result as another `{{REMIT_CLI}} settle` on the same capsule. There is no fix call, no runbook and no phase move by hand.
+A fix is harness work. Remit takes the result as another `remit settle` on the same capsule. There is no fix call, no runbook and no phase move by hand.
 
 ## Trigger
 
 ```bash
-{{COMMAND_PREFIX}}delegate --fixes <featureId>
+delegate --fixes <featureId>
 ```
 
 The coordinator also starts a fix after a settle receipt that names unresolved work:
@@ -17,15 +17,7 @@ The coordinator also starts a fix after a settle receipt that names unresolved w
 
 1. **Collect the findings.** For a task, take the finding message and the `failedLeaf` from the receipt. For the critic, take the HIGH findings that the reviewer returned with its critic claim.
 2. **Build one fix task for each finding.** Use `fixer-prompt.md`. Put the full issue context and the original task context into the prompt.
-3. **Dispatch the fixers** through the spawn primitive of the runtime:
-
-   ```typescript
-   {{SPAWN_AGENT_CALL agent="fixer" description="Fix: [issue summary]" prompt="[fixer-prompt template with issue details]"}}
-   ```
-
-   <!-- requires:native:session:resume -->
-   **Optimization (opt-in):** on runtimes with native session resume, you can resume the original agent, so it keeps its implementer context. A fresh dispatch stays correct and is the default.
-   <!-- /requires -->
+3. **Dispatch the fixers** with the harness's native tool or run the fixes in-session in their assigned worktrees. Use a fresh agent by default. Resume the original agent when the harness supports it and the operator prefers to keep its context.
 
 4. **Land each fix** on the integration ref with git, in dependency order.
 5. **Review the new integration tip** with the review skill. It returns a new critic claim.
@@ -64,7 +56,7 @@ Each fix task holds:
 ## After the Fixes
 
 ```text
-{{COMMAND_PREFIX}}delegate --fixes -> [fixes applied and landed] -> review of the new tip -> settle (new batchId, same capsule)
+delegate --fixes -> [fixes applied and landed] -> review of the new tip -> settle (new batchId, same capsule)
 ```
 
 The settle runs the gates of each claimed task again and the integration suite at the new tip. The coordinator runs no gate chain by hand.

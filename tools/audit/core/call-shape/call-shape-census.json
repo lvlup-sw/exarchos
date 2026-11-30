@@ -11,7 +11,7 @@
       "decision": "the settle that judges the synthesis boundary walks the workflow to completed",
       "flag": null,
       "kind": "boundary",
-      "line": 344,
+      "line": 328,
       "path": "boundary",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "boundary",
@@ -21,10 +21,10 @@
       "decision": "ideation writes the design record and chains to planning. It makes no Remit call",
       "flag": null,
       "kind": "site",
-      "line": 38,
+      "line": 37,
       "path": "normal",
       "source": "content/design/skills/ideate/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:plan",
       "workflow": "feature"
     },
     {
@@ -34,7 +34,7 @@
       "line": 24,
       "path": "normal",
       "source": "content/design/skills/plan/SKILL.md",
-      "subject": "native:SPAWN_AGENT_CALL",
+      "subject": "native:dispatch",
       "workflow": "feature"
     },
     {
@@ -50,28 +50,28 @@
     {
       "decision": "every independent task is dispatched, all in one message but one spawn each; counted perTask",
       "flag": null,
-      "kind": "site",
-      "line": 197,
+      "kind": "mention",
+      "line": 189,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:SPAWN_AGENT_CALL",
+      "subject": "native:dispatch",
       "workflow": "feature"
     },
     {
       "decision": "each background result is collected; counted perTask",
       "flag": null,
-      "kind": "site",
-      "line": 225,
+      "kind": "mention",
+      "line": 210,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:SUBAGENT_RESULT_API",
+      "subject": "native:collect-result",
       "workflow": "feature"
     },
     {
       "decision": "the harness lands each head on the integration ref with git before the settle; counted perTask",
       "flag": null,
       "kind": "site",
-      "line": 237,
+      "line": 221,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:Bash",
@@ -81,17 +81,17 @@
       "decision": "the review skill dispatches one reviewer on the integration tip and returns the critic claim. It makes no Remit call on this path",
       "flag": null,
       "kind": "site",
-      "line": 250,
+      "line": 234,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:review",
       "workflow": "feature"
     },
     {
       "decision": "one call submits every task claim and the critic claim. Settlement runs the gates of each task, the integration suite at the tip and the critic segment, and walks delegate, review, synthesize and completed in one commit",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -101,7 +101,7 @@
       "decision": "The recovery of a stayed or not-decided move is another settle, never a phase move by hand. Correcting a fact names no call.",
       "flag": null,
       "kind": "exception",
-      "line": 337,
+      "line": 321,
       "path": "exception:phase-not-moved",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "the settle receipt holds a stayed phaseMove, so the false facts are corrected and a new batch is settled",
@@ -111,7 +111,7 @@
       "decision": "a new batch on the same capsule after the false facts are corrected. There is no phase verb",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:phase-not-moved",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -121,7 +121,7 @@
       "decision": "Counted to the correction that settles. A blocked or skipped task takes another harness step, which the count does not show. Settlement compiles no capsule on this path, so no prepare follows. A second correction has no limit, so the count is a lower bound.",
       "flag": null,
       "kind": "exception",
-      "line": 349,
+      "line": 333,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a task is unresolved after settlement, so a fixer is dispatched and the task is settled in a new batch on the same capsule",
@@ -130,18 +130,18 @@
     {
       "decision": "fresh fixer dispatch to the worktree of the unresolved task",
       "flag": null,
-      "kind": "site",
-      "line": 408,
+      "kind": "mention",
+      "line": 389,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:SPAWN_AGENT_CALL",
+      "subject": "native:dispatch",
       "workflow": "feature"
     },
     {
       "decision": "the harness lands the new head",
       "flag": null,
       "kind": "site",
-      "line": 237,
+      "line": 221,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:Bash",
@@ -151,17 +151,17 @@
       "decision": "the review of the new integration tip, which returns a new critic claim",
       "flag": null,
       "kind": "site",
-      "line": 250,
+      "line": 234,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:review",
       "workflow": "feature"
     },
     {
       "decision": "the correction: a new batch id on the same capsule that claims only the unresolved tasks, with the new critic claim",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -171,7 +171,7 @@
       "decision": "The phase stays at review after the first settle. The critic-only batch walks review, synthesize and completed. Further rounds have the escalation bound of the review skill, so the count is a lower bound.",
       "flag": null,
       "kind": "exception",
-      "line": 419,
+      "line": 395,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "the critic finds HIGH findings, so the fixes land and a critic-only batch is settled",
@@ -180,18 +180,18 @@
     {
       "decision": "a fixer for the HIGH findings, in a worktree from the integration tip",
       "flag": null,
-      "kind": "site",
-      "line": 408,
+      "kind": "mention",
+      "line": 389,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:SPAWN_AGENT_CALL",
+      "subject": "native:dispatch",
       "workflow": "feature"
     },
     {
       "decision": "the harness lands the fix on the integration ref",
       "flag": null,
       "kind": "site",
-      "line": 237,
+      "line": 221,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:Bash",
@@ -201,17 +201,17 @@
       "decision": "the review of the new tip",
       "flag": null,
       "kind": "site",
-      "line": 250,
+      "line": 234,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:review",
       "workflow": "feature"
     },
     {
       "decision": "a critic-only batch on the same capsule. Settlement runs the integration gate over the accepted heads of every capsule task",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -221,7 +221,7 @@
       "decision": "A request error only. The correction is to the request, so no fixer is dispatched.",
       "flag": null,
       "kind": "exception",
-      "line": 362,
+      "line": 346,
       "path": "exception:settlement-rejected",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "settlement rejects the request for an error in a claim or a deviation, so the corrected request is settled in a new batch",
@@ -231,7 +231,7 @@
       "decision": "the corrected request, settled under a new batch id on the same capsule",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:settlement-rejected",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -241,7 +241,7 @@
       "decision": "An accepted decision verifies the held work on that call. A rejected one rejects the batch, which is the settlement-rejected path.",
       "flag": null,
       "kind": "exception",
-      "line": 370,
+      "line": 354,
       "path": "exception:deviation-pending",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a worker proposed a deviation, so the batch is held for a decision and settled again with it",
@@ -251,7 +251,7 @@
       "decision": "the same batch settled again with the decisions and no claims, through the same settle recipe",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:deviation-pending",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -261,7 +261,7 @@
       "decision": "The held critic batch takes no deviation decision. This branch reuses the current capsule.",
       "flag": null,
       "kind": "exception",
-      "line": 346,
+      "line": 330,
       "path": "exception:critic-blocked-retry",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a BLOCKED verdict holds the critic batch without a pending deviation, so a new critic claim goes into a new batch",
@@ -271,17 +271,17 @@
       "decision": "review yields the new critic claim",
       "flag": null,
       "kind": "site",
-      "line": 250,
+      "line": 234,
       "path": "exception:critic-blocked-retry",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:review",
       "workflow": "feature"
     },
     {
       "decision": "settle a new batch with the new critic claim",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:critic-blocked-retry",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -291,7 +291,7 @@
       "decision": "Counted through the new prepare. Later work depends on the capsule it returns.",
       "flag": null,
       "kind": "exception",
-      "line": 346,
+      "line": 330,
       "path": "exception:critic-blocked-reprepare",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a BLOCKED verdict holds the critic batch without a pending deviation, and the coordinator prepares again",
@@ -311,7 +311,7 @@
       "decision": "Nothing was verified under the stale batch. Dispatching a named task again is a harness call that the branch does not name, so the harness count is a lower bound.",
       "flag": null,
       "kind": "exception",
-      "line": 385,
+      "line": 369,
       "path": "exception:recompile-required",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns",
@@ -331,7 +331,7 @@
       "decision": "the settle under the capsule that prepare returned",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:recompile-required",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -341,7 +341,7 @@
       "decision": "The whole path of a material deviation with a human decision, counted to the settlement of the recompiled capsule.",
       "flag": null,
       "kind": "exception",
-      "line": 383,
+      "line": 367,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a receipt carries a design revision, so the next prepare is the continuation and the capsule it recompiles is settled",
@@ -351,7 +351,7 @@
       "decision": "the decision round that accepts a deviation of a material kind and records the revision",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -371,7 +371,7 @@
       "decision": "the settle of the recompiled capsule",
       "flag": null,
       "kind": "site",
-      "line": 308,
+      "line": 292,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_orchestrate.settle",
@@ -381,7 +381,7 @@
       "decision": "Counted as a recovery read added to a workflow that otherwise completes. Listing the worktrees is an unfenced shell step and is not counted.",
       "flag": null,
       "kind": "exception",
-      "line": 435,
+      "line": 411,
       "path": "exception:context-compaction",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "context compacts mid-delegation, so the workflow is read before continuing",
@@ -391,7 +391,7 @@
       "decision": "one read of the stored workflow",
       "flag": null,
       "kind": "site",
-      "line": 436,
+      "line": 412,
       "path": "exception:context-compaction",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "remit_view.inspect",
@@ -461,10 +461,10 @@
       "decision": "invokes the synthesize skill after the settle that completes the workflow",
       "flag": null,
       "kind": "beyond-boundary",
-      "line": 344,
+      "line": 328,
       "path": "excluded",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:synthesize",
       "workflow": "feature"
     },
     {
@@ -564,7 +564,7 @@
       "line": 148,
       "path": "normal:thorough",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "native:SPAWN_AGENT_CALL",
+      "subject": "native:dispatch",
       "workflow": "debug"
     },
     {
@@ -774,7 +774,7 @@
       "line": 78,
       "path": "excluded",
       "source": "content/remediation/skills/refactor/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:plan",
       "workflow": "refactor"
     },
     {
@@ -784,7 +784,7 @@
       "line": 144,
       "path": "excluded",
       "source": "content/remediation/skills/refactor/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:delegate",
       "workflow": "refactor"
     },
     {
@@ -794,7 +794,7 @@
       "line": 157,
       "path": "excluded",
       "source": "content/remediation/skills/refactor/SKILL.md",
-      "subject": "native:CHAIN",
+      "subject": "native:load-skill:synthesize",
       "workflow": "refactor"
     },
     {
@@ -985,7 +985,7 @@
     "tasks": "tasks dispatched in one workflow"
   },
   "method": [
-    "Call sites are located by spelling, never hand-listed: CLI verbs after the REMIT_CLI placeholder, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, harness-call placeholders, and fenced shell blocks.",
+    "Call sites are located by spelling, never hand-listed: CLI commands, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, portable skill handoffs, and fenced shell blocks.",
     "Tool names and the action roster come from the registry snapshot. A counted call the roster does not serve is refused, not counted.",
     "The unit is the workflow. One workflow model reads every skill that its path passes through, and each step names a site of one of those skills.",
     "Which path a located site belongs to is a recorded judgement anchored to text in its source. Every located site must be placed on a path or excluded with a reason, so a new call cannot be silently ignored and a removed one cannot silently count as zero.",
@@ -1001,19 +1001,19 @@
     "inputs": [
       {
         "file": "content/delivery/skills/delegate/SKILL.md",
-        "sha256": "a21ac8d204f3a7b4442df96cab7768686c7a780e8604ed8ef8c7626653fe8854"
+        "sha256": "581703192c4685a38a95189dd3b1a8e93129793e97a627e5cd90c99e56811fc7"
       },
       {
         "file": "content/delivery/skills/oneshot/SKILL.md",
-        "sha256": "9ccb02a869b89fef86fecb340b0aa65192c2aa61b541eab5bcb4244618e74a54"
+        "sha256": "c508666bebe39e75a18d8a4664804e674f79d4adbc398b511370064f3b6ef9d1"
       },
       {
         "file": "content/design/skills/discover/SKILL.md",
-        "sha256": "d266546e58c4f8999332dd10415d3ad40b8a46fe2fc8e44008f7e0ee4b1b1573"
+        "sha256": "1ea9066d523b465b6bb04730ab1c4a06d3a2b9c68df2190b30687ea7d216aeee"
       },
       {
         "file": "content/design/skills/ideate/SKILL.md",
-        "sha256": "86df54b10d5d16ce6f4de98b213b085e676d8624b4d18e9f87590b11d8320b83"
+        "sha256": "bc28798fa47ea7f0f1bba3f3b55fcf1049bbf23e21974bc55612d60793a79c92"
       },
       {
         "file": "content/design/skills/plan/SKILL.md",
@@ -1021,19 +1021,19 @@
       },
       {
         "file": "content/remediation/skills/debug/SKILL.md",
-        "sha256": "a700402428544ca139f14951de3c06f60d07913299e06c3c605759ca35902b15"
+        "sha256": "90b9571e9274671c57cfdba0d1bb8fd5fdaf2414abd65a1b8d3dd13a31d94d7d"
       },
       {
         "file": "content/remediation/skills/refactor/SKILL.md",
-        "sha256": "45fbfb8c266b8117968753f5e8a1088573eb534046d525cacd72dca6a318df19"
+        "sha256": "bb2016f07a6c4f29dea910ed444a9e85be2c3358ec2064394a4c6961d641dcba"
       },
       {
         "file": "content/review/skills/review/SKILL.md",
-        "sha256": "d810a8a86d5cfeb068904a1c8ec50b63b145c29a9f71c33ce06de82f66d4a951"
+        "sha256": "6af4374063ed2267ca92092a75ebf739ce1c1392e5babf424606e38981ed2bfb"
       },
       {
         "file": "content/synthesis/skills/synthesize/SKILL.md",
-        "sha256": "ced98c3bc15ba9deb7da538a1785f1bbd5c3693a100926fcd441f2b9c50ccd5d"
+        "sha256": "4e7ba01da1999a02376faabcfdc516901563bb7311d3d63b62db553793a44763"
       }
     ],
     "registry": {
@@ -1204,48 +1204,28 @@
         "status": "registered"
       },
       {
-        "call": "native:SPAWN_AGENT_CALL",
-        "dispositions": [
-          "feature:normal"
-        ],
-        "endLine": 197,
-        "line": 197,
-        "pattern": "harness-placeholder",
-        "status": "harness"
-      },
-      {
-        "call": "native:SUBAGENT_RESULT_API",
-        "dispositions": [
-          "feature:normal"
-        ],
-        "endLine": 225,
-        "line": 225,
-        "pattern": "harness-placeholder",
-        "status": "harness"
-      },
-      {
         "call": "native:Bash",
         "dispositions": [
           "feature:exception:corrective-capsule",
           "feature:exception:critic-needs-fixes",
           "feature:normal"
         ],
-        "endLine": 238,
-        "line": 236,
+        "endLine": 222,
+        "line": 220,
         "pattern": "shell-fence",
         "status": "harness"
       },
       {
-        "call": "native:CHAIN",
+        "call": "native:load-skill:review",
         "dispositions": [
           "feature:exception:corrective-capsule",
           "feature:exception:critic-blocked-retry",
           "feature:exception:critic-needs-fixes",
           "feature:normal"
         ],
-        "endLine": 250,
-        "line": 250,
-        "pattern": "harness-placeholder",
+        "endLine": 234,
+        "line": 234,
+        "pattern": "skill-handoff",
         "status": "harness"
       },
       {
@@ -1261,30 +1241,19 @@
           "feature:exception:settlement-rejected",
           "feature:normal"
         ],
-        "endLine": 308,
-        "line": 308,
+        "endLine": 292,
+        "line": 292,
         "pattern": "cli-verb",
         "status": "registered"
       },
       {
-        "call": "native:CHAIN",
+        "call": "native:load-skill:synthesize",
         "dispositions": [
           "feature:excluded:beyond-boundary"
         ],
-        "endLine": 344,
-        "line": 344,
-        "pattern": "harness-placeholder",
-        "status": "harness"
-      },
-      {
-        "call": "native:SPAWN_AGENT_CALL",
-        "dispositions": [
-          "feature:exception:corrective-capsule",
-          "feature:exception:critic-needs-fixes"
-        ],
-        "endLine": 408,
-        "line": 408,
-        "pattern": "harness-placeholder",
+        "endLine": 328,
+        "line": 328,
+        "pattern": "skill-handoff",
         "status": "harness"
       },
       {
@@ -1292,8 +1261,8 @@
         "dispositions": [
           "feature:exception:context-compaction"
         ],
-        "endLine": 436,
-        "line": 436,
+        "endLine": 412,
+        "line": 412,
         "pattern": "cli-verb",
         "status": "registered"
       }
@@ -1426,13 +1395,13 @@
     ],
     "content/design/skills/ideate/SKILL.md": [
       {
-        "call": "native:CHAIN",
+        "call": "native:load-skill:plan",
         "dispositions": [
           "feature:normal"
         ],
-        "endLine": 38,
-        "line": 38,
-        "pattern": "harness-placeholder",
+        "endLine": 37,
+        "line": 37,
+        "pattern": "skill-handoff",
         "status": "harness"
       }
     ],
@@ -1572,13 +1541,13 @@
         "status": "registered"
       },
       {
-        "call": "native:CHAIN",
+        "call": "native:load-skill:plan",
         "dispositions": [
           "refactor:excluded:alternate-mode"
         ],
         "endLine": 78,
         "line": 78,
-        "pattern": "harness-placeholder",
+        "pattern": "skill-handoff",
         "status": "harness"
       },
       {
@@ -1613,23 +1582,23 @@
         "status": "registered"
       },
       {
-        "call": "native:CHAIN",
+        "call": "native:load-skill:delegate",
         "dispositions": [
           "refactor:excluded:alternate-mode"
         ],
         "endLine": 144,
         "line": 144,
-        "pattern": "harness-placeholder",
+        "pattern": "skill-handoff",
         "status": "harness"
       },
       {
-        "call": "native:CHAIN",
+        "call": "native:load-skill:synthesize",
         "dispositions": [
           "refactor:excluded:beyond-boundary"
         ],
         "endLine": 157,
         "line": 157,
-        "pattern": "harness-placeholder",
+        "pattern": "skill-handoff",
         "status": "harness"
       }
     ],
@@ -1845,7 +1814,7 @@
     {
       "boundary": {
         "label": "the settle that judges the synthesis boundary walks the workflow to completed",
-        "line": 344,
+        "line": 328,
         "source": "content/delivery/skills/delegate/SKILL.md"
       },
       "conditional": [
@@ -1895,7 +1864,7 @@
           "extraCalls": [
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1907,7 +1876,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 337,
+            "line": 321,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -1938,24 +1907,24 @@
           },
           "extraCalls": [
             {
-              "call": "native:SPAWN_AGENT_CALL",
-              "line": 408,
+              "call": "native:dispatch",
+              "line": 389,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
-              "via": "site"
+              "via": "mention"
             },
             {
               "call": "native:Bash",
-              "line": 236,
+              "line": 220,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
               "via": "site"
             },
             {
-              "call": "native:CHAIN",
-              "line": 250,
+              "call": "native:load-skill:review",
+              "line": 234,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1963,7 +1932,7 @@
             },
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1975,7 +1944,7 @@
           "reentersNormalPath": false,
           "through": "remit_orchestrate.settle",
           "trigger": {
-            "line": 349,
+            "line": 333,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2010,24 +1979,24 @@
           },
           "extraCalls": [
             {
-              "call": "native:SPAWN_AGENT_CALL",
-              "line": 408,
+              "call": "native:dispatch",
+              "line": 389,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
-              "via": "site"
+              "via": "mention"
             },
             {
               "call": "native:Bash",
-              "line": 236,
+              "line": 220,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
               "via": "site"
             },
             {
-              "call": "native:CHAIN",
-              "line": 250,
+              "call": "native:load-skill:review",
+              "line": 234,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2035,7 +2004,7 @@
             },
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2047,7 +2016,7 @@
           "reentersNormalPath": false,
           "through": "remit_orchestrate.settle",
           "trigger": {
-            "line": 419,
+            "line": 395,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2079,7 +2048,7 @@
           "extraCalls": [
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2091,7 +2060,7 @@
           "reentersNormalPath": false,
           "through": "remit_orchestrate.settle",
           "trigger": {
-            "line": 362,
+            "line": 346,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2123,7 +2092,7 @@
           "extraCalls": [
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2135,7 +2104,7 @@
           "reentersNormalPath": false,
           "through": "remit_orchestrate.settle",
           "trigger": {
-            "line": 370,
+            "line": 354,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2166,8 +2135,8 @@
           },
           "extraCalls": [
             {
-              "call": "native:CHAIN",
-              "line": 250,
+              "call": "native:load-skill:review",
+              "line": 234,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2175,7 +2144,7 @@
             },
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2187,7 +2156,7 @@
           "reentersNormalPath": false,
           "through": "remit_orchestrate.settle",
           "trigger": {
-            "line": 346,
+            "line": 330,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2231,7 +2200,7 @@
           "reentersNormalPath": false,
           "through": "remit_orchestrate.settle",
           "trigger": {
-            "line": 346,
+            "line": 330,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2271,7 +2240,7 @@
             },
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2283,7 +2252,7 @@
           "reentersNormalPath": false,
           "through": "remit_orchestrate.settle",
           "trigger": {
-            "line": 385,
+            "line": 369,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2315,7 +2284,7 @@
           "extraCalls": [
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2331,7 +2300,7 @@
             },
             {
               "call": "remit_orchestrate.settle",
-              "line": 308,
+              "line": 292,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2343,7 +2312,7 @@
           "reentersNormalPath": false,
           "through": "remit_orchestrate.settle",
           "trigger": {
-            "line": 383,
+            "line": 367,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2375,7 +2344,7 @@
           "extraCalls": [
             {
               "call": "remit_view.inspect",
-              "line": 436,
+              "line": 412,
               "per": "once",
               "role": "describe",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2387,7 +2356,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 435,
+            "line": 411,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         }
@@ -2422,9 +2391,9 @@
           "why": "a critic-only batch when the review skill runs on its own. From the delegate skill, the claim goes into the delegate batch, and the review makes no call"
         },
         {
-          "call": "native:CHAIN",
+          "call": "native:load-skill:synthesize",
           "kind": "beyond-boundary",
-          "line": 344,
+          "line": 328,
           "source": "content/delivery/skills/delegate/SKILL.md",
           "why": "invokes the synthesize skill after the settle that completes the workflow"
         },
@@ -2468,15 +2437,15 @@
       "normal": {
         "calls": [
           {
-            "call": "native:CHAIN",
-            "line": 38,
+            "call": "native:load-skill:plan",
+            "line": 37,
             "per": "once",
             "role": "native",
             "source": "content/design/skills/ideate/SKILL.md",
             "via": "site"
           },
           {
-            "call": "native:SPAWN_AGENT_CALL",
+            "call": "native:dispatch",
             "line": 24,
             "per": "once",
             "role": "native",
@@ -2492,32 +2461,32 @@
             "via": "site"
           },
           {
-            "call": "native:SPAWN_AGENT_CALL",
-            "line": 197,
+            "call": "native:dispatch",
+            "line": 189,
             "per": "perTask",
             "role": "native",
             "source": "content/delivery/skills/delegate/SKILL.md",
-            "via": "site"
+            "via": "mention"
           },
           {
-            "call": "native:SUBAGENT_RESULT_API",
-            "line": 225,
+            "call": "native:collect-result",
+            "line": 210,
             "per": "perTask",
             "role": "native",
             "source": "content/delivery/skills/delegate/SKILL.md",
-            "via": "site"
+            "via": "mention"
           },
           {
             "call": "native:Bash",
-            "line": 236,
+            "line": 220,
             "per": "perTask",
             "role": "native",
             "source": "content/delivery/skills/delegate/SKILL.md",
             "via": "site"
           },
           {
-            "call": "native:CHAIN",
-            "line": 250,
+            "call": "native:load-skill:review",
+            "line": 234,
             "per": "once",
             "role": "native",
             "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2525,7 +2494,7 @@
           },
           {
             "call": "remit_orchestrate.settle",
-            "line": 308,
+            "line": 292,
             "per": "once",
             "role": "work",
             "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2837,7 +2806,7 @@
               "via": "site"
             },
             {
-              "call": "native:SPAWN_AGENT_CALL",
+              "call": "native:dispatch",
               "line": 148,
               "per": "once",
               "role": "native",
@@ -2948,21 +2917,21 @@
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "native:CHAIN",
+          "call": "native:load-skill:plan",
           "kind": "alternate-mode",
           "line": 78,
           "source": "content/remediation/skills/refactor/SKILL.md",
           "why": "the overhaul track decomposes its brief with the plan skill, which makes no Remit call"
         },
         {
-          "call": "native:CHAIN",
+          "call": "native:load-skill:delegate",
           "kind": "alternate-mode",
           "line": 144,
           "source": "content/remediation/skills/refactor/SKILL.md",
           "why": "the overhaul track runs the delegate skill, whose prepare and settle are the 2 calls of the feature path"
         },
         {
-          "call": "native:CHAIN",
+          "call": "native:load-skill:synthesize",
           "kind": "beyond-boundary",
           "line": 157,
           "source": "content/remediation/skills/refactor/SKILL.md",

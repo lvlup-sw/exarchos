@@ -123,12 +123,9 @@ describe('emitCommandAliases — stale cleanup across all runtimes', () => {
         join(runtimesDir, `${name}.yaml`),
         [
           `name: ${name}`,
-          'preferredFacade: cli',
+
           'capabilities:',
-          '  hasSubagents: true',
-          '  hasSlashCommands: true',
-          '  hasSkillChaining: false',
-          `  mcpPrefix: "mcp__${name}__"`,
+
           `  canonicalCommandAliases: ${enabled}`,
           `skillsInstallPath: "~/.${name}/skills"`,
           ...(name === 'opencode'
@@ -137,14 +134,6 @@ describe('emitCommandAliases — stale cleanup across all runtimes', () => {
           'detection:',
           '  binaries: []',
           '  envVars: []',
-          'placeholders:',
-          `  MCP_PREFIX: "mcp__${name}__"`,
-          '  COMMAND_PREFIX: "/"',
-          '  TASK_TOOL: "Task"',
-          '  CHAIN: "[invoke {{next}} with {{args}}]"',
-          "  SPAWN_AGENT_CALL: 'Task({ prompt: \"{{prompt}}\" })'",
-          '  SUBAGENT_COMPLETION_HOOK: "inline"',
-          '  SUBAGENT_RESULT_API: "inline"',
           '',
         ].join('\n'),
       );

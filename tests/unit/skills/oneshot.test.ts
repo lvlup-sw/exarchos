@@ -95,8 +95,8 @@ describe('oneshot skill — body content invariants', () => {
   it('oneshotSkill_bodyCallsPrepareThenSettle', () => {
     const raw = readSkill();
     const { body } = parseSkill(raw);
-    const prepare = body.indexOf('{{REMIT_CLI}} prepare --input');
-    const settle = body.indexOf('{{REMIT_CLI}} settle --input');
+    const prepare = body.indexOf('remit prepare --input');
+    const settle = body.indexOf('remit settle --input');
     expect(prepare).toBeGreaterThan(-1);
     expect(settle).toBeGreaterThan(prepare);
   });

@@ -143,7 +143,7 @@ describe('the skill protocol guard', () => {
       'content/remediation/skills/refactor/SKILL.md',
       'content/continuity/skills/rehydrate/SKILL.md',
       'rendered/skills/standard/oneshot/SKILL.md',
-      'rendered/skills/claude/delegate/SKILL.md',
+      'rendered/skills/standard/delegate/SKILL.md',
       'rendered/commands/rehydrate.md',
       'skills/rehydrate/SKILL.md',
     ]) {
@@ -175,7 +175,7 @@ describe('the delegate skill reads the phase move of the settle receipt', () => 
     expect(lineWith(skill, '| `moved` |')).toContain('phaseMove.to');
     expect(lineWith(skill, 'Settle records the phase move')).toContain('Read `phaseMove.to` for the new phase.');
     const recovery = skill.split('## Context Compaction Recovery\n')[1]?.split('\n## ')[0];
-    expect(recovery).toContain('`{{REMIT_CLI}} describe -f <featureId> --json`');
+    expect(recovery).toContain('`remit describe -f <featureId> --json`');
     expect(skill).not.toContain('PHASE_LEVEL_FAILED');
   });
 

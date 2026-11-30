@@ -22,7 +22,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const ALLOWED_DIRS: Record<string, string> = {
   src: 'The shipped product source.',
   content: 'Authored content: skills, commands and their references, by domain.',
-  rendered: 'Generated per-runtime projections of content/. Never edited by hand.',
+  rendered: 'Generated shared skills and host integration artifacts from content/.',
   tests: 'The single test tree (DR-5). Every tier lives here.',
   tools: 'Repo automation: gates, build/publish scripts, conformance suite, lint rules.',
   docs: 'The two documents that describe the system, the mount point for the relocated ones, and the published site skeleton.',

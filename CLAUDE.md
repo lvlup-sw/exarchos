@@ -54,14 +54,13 @@ them locally.
 - **Installer** — `tools/release/get-remit.{sh,ps1}` download the single-file binary from GitHub
   Releases; `.claude-plugin/` packaging registers commands/skills/rules/agents + the `remit`
   MCP server.
-- **Content layers** — Skills, commands and rules are authored under `content/<domain>/`
-  (`{{TOKEN}}` placeholders + `references/`) and rendered per-runtime into `rendered/`. Structured
-  Markdown, not executable code.
-- **Skills renderer** (`src/install/build-skills/`) — `npm run build:skills` substitutes
-  placeholders from `content/harness/runtimes/<name>.yaml`, copies `references/` verbatim into
-  every variant, honors `SKILL.<runtime>.md` overrides, and emits canonical command aliases for
-  runtimes declaring `canonicalCommandAliases`. `npm run render:guard` re-renders and fails CI on
-  any drift in `rendered/`.
+- **Content layers** — Author skills, commands and rules as structured Markdown under
+  `content/<domain>/`. The build puts the shared skill catalog and host integration artifacts in
+  `rendered/`.
+- **Skill catalog** (`src/install/build-skills/`) — `npm run build:skills` copies each shared
+  `SKILL.md` and its referenced files into `rendered/skills/standard/`. The runtime declarations
+  select install paths and optional command aliases. `npm run render:guard` checks generated files
+  for drift.
 - **Tool surface** — four composite tools, over
   `@modelcontextprotocol/sdk` + `zod` on stdio. Actions are DECLARED once in `src/registry/`;
   the MCP registration, the CLI verb tree, `describe` and the compiled contract are all

@@ -17,6 +17,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
+import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { scopedRepository } from '../helpers/scoped-repository.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 
@@ -183,22 +185,28 @@ describe('reference census', () => {
     }
   });
 
-  /**
-   * A scan that misses markdown, snapshots or named files reports a false zero.
-   * The census must reach each class at least one time.
-   */
-  it('ReferenceCensus_Scan_CoveredMarkdownSnapshotsAndNamedFiles', () => {
-    const totals = deletionCandidates.reduce(
-      (acc, [, s]) => ({
-        markdown: acc.markdown + s.referrersByKind.markdownLive + s.referrersByKind.markdownArchival,
-        snapshot: acc.snapshot + s.referrersByKind.snapshot,
-      }),
-      { markdown: 0, snapshot: 0 },
-    );
-
-    expect(totals.markdown, 'no markdown referrer found anywhere').toBeGreaterThan(0);
-    expect(totals.snapshot, 'no snapshot referrer found — the .snap glob is not reaching').toBeGreaterThan(0);
+  it('ReferenceCensus_Scan_CoveredMarkdownSnapshotsAndNamedFiles', async () => {
+    const markdownRefs = deletionCandidates.reduce((total, [, subtree]) =>
+      total + subtree.referrersByKind.markdownLive + subtree.referrersByKind.markdownArchival, 0);
+    expect(markdownRefs, 'no markdown referrer found anywhere').toBeGreaterThan(0);
     expect(census.namedFilesIncluded).toContain('.github/CODEOWNERS');
+
+    // A repository can legitimately have no snapshots that mention the measured paths.
+    const target = ['docs', 'designs'].join('/');
+    const repo = await scopedRepository({ integrationBranch: 'audit', files: { 'case.snap': `${target}/example.md` } });
+    try {
+      const env = { ...process.env };
+      delete env.GIT_INDEX_FILE;
+      delete env.GIT_DIR;
+      delete env.GIT_WORK_TREE;
+      delete env.GIT_COMMON_DIR;
+      delete env.GIT_OBJECT_DIRECTORY;
+      delete env.GIT_ALTERNATE_OBJECT_DIRECTORIES;
+      const fixture = JSON.parse(await execFileAsync(process.execPath, [path.join(REPO_ROOT, 'tools/audit/measure-reference-census.mjs')], { cwd: repo.checkout, env })) as Census;
+      expect(fixture.subtrees[target]?.referrersByKind.snapshot).toBe(1);
+    } finally {
+      await rmrfAsync(repo.root);
+    }
   });
 
   /**

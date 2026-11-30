@@ -351,11 +351,7 @@ If you did not complete the task, report the status and the reason in place of i
 
 ## Usage Example
 
-Build the prompt body (worktree path, task description, files, TDD phases, expected test, success criteria) following the template above, then dispatch via the runtime's spawn primitive. The macro expands to whichever invocation form your runtime uses (`Task({ description, prompt })` on Claude/Cursor/OpenCode, `spawn_agent({ message })` on Codex, `task --agent <name> '<message>'` on Copilot):
-
-```typescript
-{{SPAWN_AGENT_CALL agent="implementer" description="Implement user validation" prompt="<full prompt body — see template structure above>"}}
-```
+Build the prompt body with the worktree path, task description, files, verification steps and acceptance criteria. Pass it to the harness's native subagent tool when available, or use the prompt in-session in the assigned worktree.
 
 The prompt body itself is what makes the dispatch self-contained. A worked example payload follows:
 

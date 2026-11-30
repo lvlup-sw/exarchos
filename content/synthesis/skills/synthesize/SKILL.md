@@ -40,12 +40,12 @@ Activate this skill when:
 Read the last settle receipt. It must show `phaseMove.to: "completed"`, `critic.verdict: "APPROVED"` and a `boundary` with the integration ref and its tip. If you do not hold the receipt, read the workflow:
 
 ```bash
-{{REMIT_CLI}} describe -f <featureId> --json
+remit describe -f <featureId> --json
 ```
 
 The phase must be `completed`. If it is not, the boundary is open: go back to the delegate skill or the review skill, and settle again. Do not open a PR for an open boundary.
 
-Check that the branch to submit holds the boundary tip: `git merge-base --is-ancestor <boundary tip> <branch>`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with `{{REMIT_CLI}} prepare`.
+Check that the branch to submit holds the boundary tip: `git merge-base --is-ancestor <boundary tip> <branch>`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with `remit prepare`.
 
 ### Step 2: Write the PR descriptions
 
@@ -121,7 +121,7 @@ git push --force-with-lease=<ref>:<expected-sha>
 
 A bare lease anchors to the local remote-tracking ref, which can be stale, and it can overwrite a concurrent push. `<expected-sha>` is the remote SHA that you last read with `git ls-remote --heads origin <ref>`. Read it again before each push.
 
-An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with `{{REMIT_CLI}} prepare`.
+An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with `remit prepare`.
 
 ## Completion Output
 

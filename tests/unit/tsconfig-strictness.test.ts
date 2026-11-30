@@ -80,7 +80,8 @@ describe('DR-14: strict-flag ratchet (satellite projects)', () => {
  * `PACKAGE_ROOTS` holds the directories whose tsconfig projects the census roots must cover.
  */
 describe('DR-14: escape-hatch census', () => {
-  const BASELINE: CastCounts = { nonNull: 46, asCast: 822, asAny: 0 };
+  // Removing the per-harness renderer removed seven non-null assertions and five casts.
+  const BASELINE: CastCounts = { nonNull: 39, asCast: 818, asAny: 0 };
 
   const DELTA_BUDGET: CastCounts = { nonNull: 5, asCast: 5, asAny: 0 };
 

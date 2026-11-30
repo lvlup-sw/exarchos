@@ -28,7 +28,7 @@ export type SitePattern =
   | 'tool-verb-span'
   | 'tool-with-action-key'
   | 'bare-action-key'
-  | 'harness-placeholder'
+  | 'skill-handoff'
   | 'shell-fence'
   | 'cli-verb';
 
@@ -51,19 +51,7 @@ export interface Site {
 }
 
 /**
- * Placeholders that render as a harness call. The runtime yaml defines more tokens.
- * The others name a tool or a hook in prose (`TASK_TOOL`, `SUBAGENT_COMPLETION_HOOK`),
- * or are not calls (`COMMAND_PREFIX`). A count of them counts mentions.
- */
-const HARNESS_CALL_PLACEHOLDERS: ReadonlySet<string> = new Set([
-  'SPAWN_AGENT_CALL',
-  'SUBAGENT_RESULT_API',
-  'CHAIN',
-]);
-
-/**
  * The top-level verbs of the remit CLI, each with the registry action that the verb hoists.
- * A skill names a verb through the `REMIT_CLI` placeholder, so `{{REMIT_CLI}} settle` is a call of `remit_orchestrate.settle`.
  */
 const CLI_VERBS: Readonly<Record<string, string>> = {
   prepare: 'remit_orchestrate.prepare',
@@ -76,13 +64,13 @@ const CLI_VERBS: Readonly<Record<string, string>> = {
   feedback: 'remit_workflow.feedback',
 };
 
-/** A CLI call in skill source: the `REMIT_CLI` placeholder and the verb after it. */
-const CLI_VERB = /\{\{REMIT_CLI\}\}[ \t]+([a-z][\w-]*)/g;
+/** A CLI call at the start of a command line or inline code span. */
+const CLI_VERB = /(?:^|(?<=`))[ \t]*remit[ \t]+([a-z][\w-]*)/gm;
 
 const ACTION_KEY = /\baction\s*:\s*["']([\w-]+)["']/g;
 const SHELL_FENCE = /^[ \t]*(?:>[ \t]*)?```(?:bash|sh|shell)[ \t]*$/gm;
 const CLOSING_FENCE = /^[ \t]*(?:>[ \t]*)?```[ \t]*$/m;
-const PLACEHOLDER = /\{\{([A-Z][A-Z_]*)\b[^}]*\}\}/g;
+const SKILL_HANDOFF = /\b[Ll]oad `@skills\/([a-z][\w-]*)\/SKILL\.md`/g;
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -161,8 +149,8 @@ interface RawSite {
  * - A call expression `tool({ ... action: "x" ... })`, with any prefix before the tool name.
  * - A backtick span that names a tool: `tool verb`, `tool` `verb`, or `tool` and a later `action:` key on the line.
  * - An `action:` key with no tool beside it. It resolves only when exactly one tool serves the action.
- * - A placeholder in `HARNESS_CALL_PLACEHOLDERS`.
- * - A CLI verb after the `REMIT_CLI` placeholder, also inside a shell fence. A shell fence that holds a CLI verb is that call, not a harness call.
+ * - A portable skill handoff that explicitly loads another skill by name.
+ * - A CLI command, including inside a shell fence. A shell fence that holds a CLI verb is that call, not a harness call.
  */
 export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
   if (registry.tools.length === 0) {
@@ -284,14 +272,13 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
     });
   }
 
-  for (const m of execAll(PLACEHOLDER, text)) {
-    const name = m[1] ?? '';
-    if (!HARNESS_CALL_PLACEHOLDERS.has(name) || inShellFence(m.index)) continue;
+  for (const m of execAll(SKILL_HANDOFF, text)) {
+    if (inShellFence(m.index)) continue;
     raw.push({
       offset: m.index,
       endOffset: m.index + m[0].length - 1,
-      call: `native:${name}`,
-      pattern: 'harness-placeholder',
+      call: `native:load-skill:${m[1]}`,
+      pattern: 'skill-handoff',
       status: 'harness',
     });
   }

@@ -151,7 +151,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'The script must run only the files that it gets.',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/references/testing-patterns.md',
+      path: 'rendered/skills/standard/delegate/references/testing-patterns.md',
       phrases: [
         'When `package.json` has a `test:files` script, the probe runs',
         'The script must run only the files that it gets.',
@@ -173,7 +173,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when `settle` returns `CONCURRENCY_CONFLICT`',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/SKILL.md',
+      path: 'rendered/skills/standard/delegate/SKILL.md',
       phrases: [
         '`CONCURRENCY_CONFLICT`: the reads that decide the verdict changed before each of three commits',
         'Settle the same `batchId` again.',
@@ -185,7 +185,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when `prepare` returns `STATE_SYNC_FAILED` during bootstrap',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/SKILL.md',
+      path: 'rendered/skills/standard/delegate/SKILL.md',
       phrases: ['identical saved bootstrap request', 'original receipt'],
     },
   },
@@ -194,7 +194,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when a completion leaf halts the segment',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/SKILL.md',
+      path: 'rendered/skills/standard/delegate/SKILL.md',
       phrases: [
         'The completion leaf halts so when `task_complete` refuses the task, or after eight sequence conflicts in a row.',
         'settle the claims once under a new batch id',
@@ -216,7 +216,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when a batch of an earlier build gets this refusal',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/SKILL.md',
+      path: 'rendered/skills/standard/delegate/SKILL.md',
       phrases: [
         'A batch with no verdict whose segments an earlier build ran gets this code too',
         'Settle the claims of such a batch under a new batch id.',
@@ -248,7 +248,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when `prepare` refuses `SCOPE_UNRESOLVED` for a config or a catalog of the checkout',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/references/troubleshooting.md',
+      path: 'rendered/skills/standard/delegate/references/troubleshooting.md',
       phrases: ['Repair or remove the file.', 'or remove its registration.'],
     },
   },
@@ -257,7 +257,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when `prepare` refuses `SCOPE_UNRESOLVED` because the config makes `check_static_analysis` disabled',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/references/troubleshooting.md',
+      path: 'rendered/skills/standard/delegate/references/troubleshooting.md',
       phrases: ['makes `check_static_analysis` disabled or warning-only. Make it blocking'],
     },
   },
@@ -266,7 +266,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when settlement reports an accepted head absent from the integration ref',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/references/troubleshooting.md',
+      path: 'rendered/skills/standard/delegate/references/troubleshooting.md',
       phrases: ['Land that head with a fast-forward or a merge commit.', 'Review the new tip and settle a critic-only batch.'],
     },
   },
@@ -285,7 +285,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when a claim gets `worktree-out-of-scope`, do what its message says',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/SKILL.md',
+      path: 'rendered/skills/standard/delegate/SKILL.md',
       phrases: ['fork a worktree of its own from `baseRef` at `baseCommit`'],
     },
   },
@@ -304,7 +304,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when a linked `node_modules` gives `uncommitted-changes`',
     carrier: {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/references/troubleshooting.md',
+      path: 'rendered/skills/standard/delegate/references/troubleshooting.md',
       phrases: ['Add `node_modules`, without a trailing slash, to `.gitignore` or to the exclude file of the common dir.'],
     },
   },
@@ -691,12 +691,12 @@ describe('OperatorRecoveryCarriers — each recovery of the notes reaches a ship
 
     const shipped: Carrier = {
       kind: 'shipped-text',
-      path: 'rendered/skills/claude/delegate/SKILL.md',
+      path: 'rendered/skills/standard/delegate/SKILL.md',
       phrases: ['remit settle'],
     };
     expect(carrierProblems('seeded', shipped, world)).toEqual([]);
     expect(carrierProblems('seeded', { ...shipped, phrases: ['a phrase that no skill holds'] }, world)).toEqual([
-      'seeded: rendered/skills/claude/delegate/SKILL.md does not hold "a phrase that no skill holds"',
+      'seeded: rendered/skills/standard/delegate/SKILL.md does not hold "a phrase that no skill holds"',
     ]);
     expect(carrierProblems('seeded', { ...shipped, path: 'content/delivery/skills/delegate/SKILL.md' }, world)).toEqual([
       'seeded: no package ships content/delivery/skills/delegate/SKILL.md',

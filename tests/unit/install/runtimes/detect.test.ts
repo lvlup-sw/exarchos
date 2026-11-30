@@ -10,15 +10,11 @@ import { detectRuntime, AmbiguousRuntimeError } from '../../../../src/install/ru
 function makeRuntime(overrides: Partial<RuntimeMap> = {}): RuntimeMap {
   return {
     name: 'claude',
-    capabilities: {
-      hasSubagents: true,
-      hasSlashCommands: true,
-      hasSkillChaining: true,
-      mcpPrefix: 'mcp__plugin_remit_remit__',
-    },
+
+    capabilities: {},
     skillsInstallPath: '~/.claude/skills',
     detection: { binaries: ['claude'], envVars: ['CLAUDECODE'] },
-    placeholders: {},
+
     ...overrides,
   };
 }

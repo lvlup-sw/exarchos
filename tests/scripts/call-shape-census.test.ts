@@ -3,7 +3,7 @@
 // The live census shows only that the current skills resolve. These cases show that the census can fail.
 // The census gives an error for a counted action that the registry does not serve, and for a path with nothing to count.
 // It also gives an error when a path names a removed call, and when no path and no exclusion names a new call.
-// An Remit call in an authoring skill and a runbook fetch in any skill are errors too.
+// A Remit call in an authoring skill and a runbook fetch in any skill are errors too.
 
 import { describe, it, expect } from 'vitest';
 import { extractSites, type RegistrySnapshot } from '../../tools/audit/core/call-shape/extract.js';
@@ -37,7 +37,7 @@ const FIXTURE = [
   '})',
   '```',
   '',
-  'For each task, spawn: {{SPAWN_AGENT_CALL agent="implementer" prompt="x"}}',
+  'For each task, load `@skills/implementer/SKILL.md`.',
   '',
   'Record it via `remit_workflow update` with the result.',
   '',
@@ -61,7 +61,7 @@ const WORKFLOW: WorkflowModel = {
   boundary: { label: 'transition to done', cite: { source: 'fx', needle: 'target: "done"' } },
   normal: [
     { kind: 'site', ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "one"' } },
-    { kind: 'site', ref: { source: 'fx', call: 'native:SPAWN_AGENT_CALL', at: 'agent="implementer"' }, per: 'perTask' },
+    { kind: 'site', ref: { source: 'fx', call: 'native:load-skill:implementer', at: '@skills/implementer/' }, per: 'perTask' },
     { kind: 'site', ref: { source: 'fx', call: 'remit_workflow.update', at: '`remit_workflow update`' } },
     { kind: 'site', ref: { source: 'fx', call: 'remit_workflow.transition', at: 'action: "transition"' } },
   ],
@@ -106,7 +106,7 @@ describe('call-shape extractor', () => {
     expect(sites).toEqual([
       { line: 3, endLine: 3, call: 'remit_orchestrate.runbook', pattern: 'call-expression', status: 'registered' },
       { line: 6, endLine: 9, call: 'remit_orchestrate.check_gate', pattern: 'call-expression', status: 'registered' },
-      { line: 12, endLine: 12, call: 'native:SPAWN_AGENT_CALL', pattern: 'harness-placeholder', status: 'harness' },
+      { line: 12, endLine: 12, call: 'native:load-skill:implementer', pattern: 'skill-handoff', status: 'harness' },
       { line: 14, endLine: 14, call: 'remit_workflow.update', pattern: 'tool-verb-span', status: 'registered' },
       { line: 17, endLine: 17, call: 'remit_workflow.transition', pattern: 'bare-action-key', status: 'registered' },
       { line: 20, endLine: 20, call: 'remit_orchestrate.check_gate', pattern: 'call-expression', status: 'registered' },
@@ -122,14 +122,14 @@ describe('call-shape extractor', () => {
       '```bash',
       'git push',
       '```',
-      '{{TASK_TOOL}} is prose; {{SUBAGENT_RESULT_API}} is a call.',
+      'The coordinator can use a subagent. Load `@skills/review/SKILL.md` after execution.',
     ].join('\n');
     expect(extractSites(text, REGISTRY).map(({ line, endLine, call, status }) => ({ line, endLine, call, status }))).toEqual([
       { line: 1, endLine: 1, call: 'remit_workflow.transition', status: 'registered' },
       { line: 2, endLine: 2, call: 'remit_workflow.set', status: 'unregistered' },
       { line: 3, endLine: 3, call: '?.describe', status: 'ambiguous' },
       { line: 5, endLine: 7, call: 'native:Bash', status: 'harness' },
-      { line: 8, endLine: 8, call: 'native:SUBAGENT_RESULT_API', status: 'harness' },
+      { line: 8, endLine: 8, call: 'native:load-skill:review', status: 'harness' },
     ]);
   });
 });
@@ -139,7 +139,7 @@ describe('call-shape extractor inside fences', () => {
     const text = [
       '```bash',
       'echo \'remit_orchestrate({ action: "finish" })\'',
-      'echo \'action: "update"\' {{SPAWN_AGENT_CALL agent="x"}}',
+      'echo \'action: "update"\'',
       '```',
       '',
       '```typescript',
@@ -163,7 +163,7 @@ describe('call-shape census', () => {
     const [workflow] = census.workflows;
     expect(workflow?.normal.calls.map((call) => `${call.call}/${call.role}/${call.per}`)).toEqual([
       'remit_orchestrate.check_gate/work/once',
-      'native:SPAWN_AGENT_CALL/native/perTask',
+      'native:load-skill:implementer/native/perTask',
       'remit_workflow.update/work/once',
       'remit_workflow.transition/work/once',
     ]);
@@ -260,7 +260,7 @@ describe('call-shape census', () => {
       exceptions: [],
       excluded: [
         { ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "one"' }, kind: 'restatement', why: 'fixture' },
-        { ref: { source: 'fx', call: 'native:SPAWN_AGENT_CALL', at: 'agent="implementer"' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'native:load-skill:implementer', at: '@skills/implementer/' }, kind: 'restatement', why: 'fixture' },
         { ref: { source: 'fx', call: 'remit_workflow.update', at: '`remit_workflow update`' }, kind: 'restatement', why: 'fixture' },
         { ref: { source: 'fx', call: 'remit_workflow.transition', at: 'action: "transition"' }, kind: 'restatement', why: 'fixture' },
         { ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "two"' }, kind: 'restatement', why: 'fixture' },

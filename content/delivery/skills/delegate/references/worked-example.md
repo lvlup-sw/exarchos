@@ -27,7 +27,7 @@ Review the exact check commands and options with the operator. If you have no ap
 ```
 
 ```bash
-{{REMIT_CLI}} prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 ```
 
 To recover the first receipt, resend the identical saved bootstrap request, with its original approval and depth. If the plan changes later, ask the user to approve its new raw bytes, and use their digest as `approvedCurrentFileSha256` in a compile request:
@@ -78,11 +78,11 @@ git worktree add --detach .worktrees/task-002-domain 4f1c2e9a
 ```
 
 ```typescript
-{{SPAWN_AGENT_CALL agent="implementer" description="Implement task-001: Email format validator" prompt="<implementer prompt with the task-001 context and terms>"}}
-{{SPAWN_AGENT_CALL agent="implementer" description="Implement task-002: Domain MX check" prompt="<implementer prompt with the task-002 context and terms>"}}
+Dispatch task-001 (Email format validator) and task-002 (Domain MX check).
+Give each agent its own worktree and the corresponding implementer prompt with the pinned capsule terms.
 ```
 
-Each worker starts its own branch with `git switch -c task/task-001 4f1c2e9a` (and `task/task-002`). The workers make no Remit call.
+Each worker starts its own branch with `git switch -c task/task-001 4f1c2e9a` (and `task/task-002`). The coordinator owns the workflow calls.
 
 ## 3. Collect and land
 
@@ -116,7 +116,7 @@ The review skill dispatches one reviewer on the diff from the capsule base to `9
 ```
 
 ```bash
-{{REMIT_CLI}} settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 The receipt, abridged:

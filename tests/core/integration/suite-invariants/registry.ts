@@ -57,8 +57,8 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
  */
 export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: number }[] =
   Object.freeze([
-    /** Lower the count by one for the retired effect-carrier unit suite. The test inventory records its deletion. */
-    { root: 'tests/unit', floor: 629 },
+    /** The inventory records the seven unit files retired with the per-harness renderer. */
+    { root: 'tests/unit', floor: 622 },
     { root: 'tests/integration', floor: 11 },
     /**
      * The floor is the sum of the floors of the two trees that are now this

@@ -18,76 +18,13 @@ Group B (depends on Group A):
 
 Dispatch Group B only after the heads of Group A have landed on the integration ref.
 
-<!-- requires:subagent:spawn -->
-## Dispatching Parallel Tasks
+## Dispatch and collect results
 
-**Critical:** Use a single message with multiple subagent invocations. The spawn primitive of the runtime renders the parallel dispatch:
+Start independent tasks together when the harness supports parallel subagent calls. Each implementer works in its assigned Git worktree. If the harness has no subagent tool, keep the worktree isolation and execute the tasks in dependency order in-session.
 
-```typescript
-// CORRECT: Single message, parallel execution
-{{SPAWN_AGENT_CALL agent="implementer" description="Task 001" prompt="<full context for Task 001>"}}
-{{SPAWN_AGENT_CALL agent="implementer" description="Task 002" prompt="<full context for Task 002>"}}
+Give a read-only reviewer the exact revision and review context. Use a fresh anonymous subagent when the harness supports it. If review runs in-session, report that the reviewer shared the implementer's context. Reserve edits to the integration checkout for the coordinator.
 
-// WRONG: Separate messages = sequential
-```
-<!-- /requires -->
-
-## Dispatch Shape by Posture
-
-**What the agent can touch** decides the launch shape, not convenience. Each role has one posture, and each posture has one shape. The table below is that map. Where a runtime cannot launch a shape, the shape resolves to its fallback (below), not to an improvised form.
-
-<!-- requires:subagent:spawn -->
-The shapes:
-
-| Posture | Emitted launch shape | At the call site |
-|---------|----------------------|------------------|
-| `read-only` | `subagent: true`, `naming: "anonymous"`, `workspace: "inherited"` | Anonymous async subagent. **Omit `name`.** No worktree — nothing is mutated. |
-| `task-isolated` | `subagent: true`, `naming: "named"`, `workspace: "worktree"` | Named **and** worktree-isolated. Both, never one. |
-| `shared-mutating` | `subagent: false`, `naming: "anonymous"`, `workspace: "main-worktree"` | Not a subagent at all — run it in the main worktree. |
-
-### Read-Only Dispatch: Never Name It
-
-Reviewers, plan-review panels and researchers are `read-only`. Worktree isolation buys nothing, because they write nothing. The shape is a plain anonymous async subagent, and `naming: "anonymous"` is a prohibition, not a default:
-
-```typescript
-// CORRECT — anonymous fan-out of a read-only panel, no name on any spawn
-{{SPAWN_AGENT_CALL agent="reviewer" description="Plan review voter 1" prompt="<provisioned review prompt>"}}
-{{SPAWN_AGENT_CALL agent="reviewer" description="Plan review voter 2" prompt="<provisioned review prompt>"}}
-
-// WRONG — a name with no isolation. The spawn reports success and the agent
-// never runs the prompt. Only a fresh anonymous dispatch does the work.
-```
-
-You cannot see that WRONG form fail: the spawn succeeds, the agent looks alive, and nothing runs. A plan-review panel dispatched that way produced phantom agents and **zero verdicts**. Verify a read-only wave by its verdicts, never by its liveness.
-
-A `task-isolated` wave is the opposite case, and the two shapes must not be blended. It carries a name **because** it is worktree-isolated and the coordinator lands its branch. A name buys nothing without a worktree, and it costs the entire dispatch.
-<!-- /requires -->
-
-When a runtime does not support subagent spawn, each shape resolves to its fallback. Read-only work runs inline in the context of the caller. That is degraded, because it is no longer fresh-context, and the caller must say so. A `task-isolated` wave falls back to an **anonymous** dispatch into the shared checkout, one task at a time. A fallback is never named-without-isolation, because a fallback must still run the prompt.
-
-<!-- requires:subagent:spawn -->
-## Dispatch Properties
-
-| Property | Subagent Mode |
-|----------|------------------------------------------------------------------------|
-| Parallel dispatch | Multiple subagent invocations in one message (see example above) |
-| Waiting / monitoring | `{{SUBAGENT_RESULT_API}}` (no live visibility) |
-| Visibility | None (background) |
-| Cross-task deps | The coordinator dispatches a dependent task after its blockers land |
-| State updates | None. `settle` records the result of each task |
-| Quality gates | `settle` runs the gates of each claimed task and the integration suite at the tip |
-| Model control | The capsule term `taskVerification[taskId].riskTier` through `agents.tier-models` |
-| Max parallelism | Unlimited |
-| Resume on crash | The worktrees and their commits survive |
-
-## Waiting for Parallel Completion
-
-```text
-// Wait for all background tasks through the result-collection primitive of the runtime
-{{SUBAGENT_RESULT_API}}
-// (poll or await each task_id on poll-based runtimes; inline on runtimes that return replies in the dispatching turn)
-```
-<!-- /requires -->
+Collect each result before landing its head. A dependent task starts after its blockers have landed. Use the result tool of the harness for background work and record results directly for in-session work.
 
 ## Model Selection Guide
 

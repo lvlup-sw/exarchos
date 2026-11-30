@@ -42,7 +42,7 @@ Activate this skill when:
 Read the workflow, to confirm that it is `completed` and to list its tasks:
 
 ```bash
-{{REMIT_CLI}} describe -f <featureId> --json
+remit describe -f <featureId> --json
 ```
 
 If the phase is not `completed`, the boundary is open. Do not remove the worktrees: a correction needs them. Go back to the delegate skill or the review skill.
