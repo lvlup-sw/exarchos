@@ -1199,11 +1199,10 @@
 
 <section id="effects">
   <h2><span class="num">05</span> Effects</h2>
-  <p class="section-title">Two effect vocabularies, deliberately kept apart &mdash; and a third question neither answers.</p>
+  <p class="section-title">Effect ownership and event verification</p>
   <p class="lede">
-    Gates are the most effectful things in the system: they spawn compilers, run whole test suites, and in one case
-    revert the working tree and put it back. Two separate models describe that, and the code is explicit that folding
-    them together would break both.
+    Gates spawn compilers and run test suites. The static census checks ownership of those effects.
+    Dispatch checks which event records landed after an action.
   </p>
 
   <div class="cards">
@@ -1218,13 +1217,12 @@
       </ul>
     </div>
     <div class="card">
-      <p class="card-kicker">Model B &mdash; the effect carrier (runtime value)</p>
-      <p style="font-size:13.5px;margin-bottom:10px"><code>dispatch/core/effect-carrier.ts</code> &middot; <strong>6 classes</strong>: filesystem, process, vcs, install, network, compensation.</p>
+      <p class="card-kicker">Model B &mdash; the post-dispatch event check</p>
+      <p style="font-size:13.5px;margin-bottom:10px"><code>dispatch/core/interceptors/emission-verifier.ts</code></p>
       <ul>
-        <li>A discriminated union with a first-class <strong>dry-run</strong> arm that is structurally incapable of running the effect</li>
-        <li><code>EffectPlan.emits</code> is typed as <code>EventType</code> &mdash; an unregistered event name is a compile error</li>
-        <li>Emission resolves against <em>neither</em> class nor owner: the event catalog is its only authority</li>
-        <li>The header states outright that the two <code>EffectClass</code> types must stay distinct, and the layer table forbids the import edge that would merge them</li>
+        <li>The action contract declares the events dispatch expects.</li>
+        <li>The verifier compares unconditional declarations with the events that landed.</li>
+        <li>The installer uses its local installation journal to recover an interrupted tree promotion.</li>
       </ul>
     </div>
   </div>
@@ -1292,7 +1290,7 @@
     <p>
       <code>check_test_adequacy</code> is mutation-testing at N=1: it <em>reverts the task's source hunks</em>, keeps the
       tests, re-runs them, and asserts at least one goes red &mdash; proving the tests are not vacuous. It restores the
-      working tree unconditionally (INV-14). That is a compensation contract in the effect-carrier sense, implemented
+      working tree unconditionally (INV-14). That compensation is implemented
       inside the gate; the ledger records it only as an anonymous <code>verbs/</code> filesystem occurrence.
     </p>
   </div>

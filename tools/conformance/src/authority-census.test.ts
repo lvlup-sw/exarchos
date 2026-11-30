@@ -533,7 +533,7 @@ describe('authority census — vocabulary', () => {
     expect(report.checkedRows).toBe(CONTRACT_BOUNDARIES.length);
     expect(report.liveMeasured).toEqual(['cli-surface', 'effect-event', 'event-catalog', 'phase-events']);
     expect(report.declaredOnly).toHaveLength(5);
-    expect(report.byClass['live-measurement']).toBe(7);
+    expect(report.byClass['live-measurement']).toBe(8);
     expect(report.byClass['registered-instrument']).toBe(1);
 
     for (const boundary of liveMeasuredBoundaries()) {
@@ -553,12 +553,12 @@ describe('authority census — vocabulary', () => {
   });
 
   /**
-   * The authority hop measures the active carrier gate and verifies that the installer sink retired.
+   * Both hops measure the actual declaration reader and its caller.
    */
   it('AuthorityCensus_EffectEventRow_NoLongerADeclaredRow', () => {
     const evidence = rowEvidence('effect-event');
     expect(evidence.authority.evidence).toBe('live-measurement');
-    expect(evidence.binding.evidence).toBe('not-applicable');
+    expect(evidence.binding.evidence).toBe('live-measurement');
 
     const subjectsOf = (cell: AnyRowHopEvidence): readonly string[] =>
       cell.evidence === 'live-measurement' ? cell.oracle.subjects : [];

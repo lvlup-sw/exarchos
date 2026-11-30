@@ -36,13 +36,12 @@ import * as liveProof from '../../audit/core/authority-live-proof.js';
 import {
   EFFECT_EVENT_REPRESENTATION_IDS,
   EFFECT_EVENT_SOURCES,
-  EFFECT_PLAN_AUTHORITY,
+  EFFECT_EVENT_AUTHORITY,
   EVENT_CATALOG_REPRESENTATION_IDS,
   EVENT_CATALOG_SOURCES,
   bindingFor,
   measureActionEmissions,
   measureEffectEvent,
-  measureEmissionSinks,
   readEffectEventSources,
   derivedSites,
   literalSites,
@@ -465,7 +464,7 @@ describe('authority census — the live proof fails closed', () => {
     for (const boundary of topologyRows().map((r) => r.boundary)) {
       if (!LIVE.includes(boundary)) continue;
       expect(rowEvidence(boundary).authority.evidence).toBe('live-measurement');
-      expect(rowEvidence(boundary).binding.evidence).toBe(boundary === 'effect-event' ? 'not-applicable' : 'live-measurement');
+      expect(rowEvidence(boundary).binding.evidence).toBe('live-measurement');
     }
     const declaredOnly = topologyRows()
       .map((r) => r.boundary)
@@ -553,7 +552,7 @@ describe('authority census — the live proof fails closed', () => {
     expect(bindingFor([literal], 'A', 'how', 'why').kind).toBe('unbound');
   });
 
-  /** The carrier keeps its commit gate. A new installer emission sink must fail the measurement. */
+  /** The live verifier must read the selected contract. */
   it('AuthorityLiveProof_EffectEventRow_NamesItsOracleModule', () => {
     const cell = rowEvidence('effect-event').authority;
     if (cell.evidence !== 'live-measurement') throw new Error('The authority must have a live measurement');
@@ -563,37 +562,16 @@ describe('authority census — the live proof fails closed', () => {
 
     const sources = readEffectEventSources();
     const measured = measureEffectEvent(sources);
-
-    expect(measured.authority).toEqual({ kind: 'single', authority: EFFECT_PLAN_AUTHORITY });
+    expect(measured.authority).toEqual({ kind: 'single', authority: EFFECT_EVENT_AUTHORITY });
     const bindingById = new Map(measured.representations.map((r) => [r.id, r.binding.kind]));
-    expect(bindingById.get(EFFECT_EVENT_REPRESENTATION_IDS.plan)).toBe('authoritative');
-    expect(bindingById.size).toBe(1);
+    expect(bindingById.get(EFFECT_EVENT_REPRESENTATION_IDS.contract)).toBe('authoritative');
+    expect(bindingById.get(EFFECT_EVENT_REPRESENTATION_IDS.dispatch)).toBe('bound');
 
-    const plantedFile = 'planted/ledger-owner.ts';
-    const plantedLedger =
-      'export const sink = emissionRecorder(async (emission) => {\n' +
-      '  await store.append({ type: emission.event });\n' +
-      '});\n';
-    expect(() => measureEffectEvent({ ...sources, promotion: plantedLedger })).toThrow(/without an emission sink/);
-    const vcsSinks = measureEmissionSinks(plantedLedger, plantedFile);
-    expect(vcsSinks.length).toBe(1);
-    expect(literalSites({ id: 'x', binding: { kind: 'authoritative' }, sites: vcsSinks })).toEqual(
-      [],
-    );
-    const blinded = spliceSites(
-      plantedLedger,
-      vcsSinks,
-      () => 'emissionRecorder(async () => { await Promise.resolve(); })',
-    );
-    const blindedSinks = measureEmissionSinks(blinded, plantedFile);
-    expect(blindedSinks.every((s) => s.kind === 'literal')).toBe(true);
-    expect(bindingFor(blindedSinks, EFFECT_PLAN_AUTHORITY, 'how', 'why').kind).toBe('unbound');
-    expect(bindingFor(vcsSinks, EFFECT_PLAN_AUTHORITY, 'how', 'why').kind).toBe('bound');
+    const blinded = sources.dispatch.replace('declared: verifierDeclaredEmissions(dispatchedContract)', 'declared: []');
+    expect(measureEffectEvent({ ...sources, dispatch: blinded }).representations[1]?.binding.kind).toBe('unbound');
 
-    const gutted = sources.carrier.split('throw new UnrecordedEmissionError').join('void 0; //');
-    expect(() => measureEffectEvent({ ...sources, carrier: gutted })).toThrow(
-      /ZERO .*UnrecordedEmissionError/,
-    );
+    const missingReader = sources.verifier.replace('return contract.emissions.values;', 'return [];');
+    expect(() => measureEffectEvent({ ...sources, verifier: missingReader })).toThrow(/ZERO sites/);
   });
 });
 

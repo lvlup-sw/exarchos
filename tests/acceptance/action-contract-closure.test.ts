@@ -17,7 +17,6 @@ import {
   stubCompositeHandler,
   type DispatchContext,
 } from '../../src/dispatch/core/dispatch.js';
-import { replayedEvidence } from '../../src/dispatch/core/effect-carrier.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { getDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import type { EventStore } from '../../src/events/store.js';
@@ -376,7 +375,7 @@ describe('action-contract advertise / execute / ensure closure', () => {
       evidence: eventStore,
       streamId: featureId,
       operationId: 'operation.replayed-witness',
-      witnesses: [replayedEvidence('workflow.started', 'ledger fold of a prior run')],
+      witnesses: [{ event: 'workflow.started', source: 'ledger fold of a prior run' }],
     });
     expect(applicableEnsures(ensures, 'success')).toHaveLength(1);
     expect(observation.status).toBe('violated');

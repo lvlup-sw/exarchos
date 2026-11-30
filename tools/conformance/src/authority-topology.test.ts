@@ -315,7 +315,7 @@ describe('authority topology — the rows', () => {
       { boundary: 'action-contract', authoritative: 1, bound: 1, unbound: 0 },
       { boundary: 'capability-posture', authoritative: 1, bound: 1, unbound: 3 },
       { boundary: 'cli-surface', authoritative: 2, bound: 1, unbound: 0 },
-      { boundary: 'effect-event', authoritative: 1, bound: 0, unbound: 0 },
+      { boundary: 'effect-event', authoritative: 1, bound: 1, unbound: 0 },
       { boundary: 'event-catalog', authoritative: 1, bound: 0, unbound: 2 },
       { boundary: 'phase-events', authoritative: 1, bound: 1, unbound: 0 },
       { boundary: 'phase-sequencing', authoritative: 1, bound: 0, unbound: 2 },
@@ -345,12 +345,12 @@ describe('authority topology — the rows', () => {
     expect(Number(idCount)).toBe(scanGovernedSources().literals.length);
   });
 
-  /** The carrier keeps its commit gate after the installer retires its ledger sink. */
+  /** The post-dispatch check derives its input from the live action contract. */
   it('AuthorityTopology_EffectEventRow_RecordsTheCarrierCoupling', () => {
     const row = AUTHORITY_TOPOLOGY['effect-event'];
     expect(row.authority.kind).toBe('single');
     expect(authoritativeRepresentations(row).length).toBe(1);
-    expect(row.representations.filter((r) => r.binding.kind === 'bound')).toEqual([]);
+    expect(row.representations.filter((r) => r.binding.kind === 'bound')).toHaveLength(1);
     expect(unboundRepresentations(row)).toEqual([]);
 
     const live = measureEffectEvent(readEffectEventSources());

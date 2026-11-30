@@ -426,27 +426,20 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
 
     'effect-event': Object.freeze({
       boundary: 'effect-event',
-      /**
-       * The declared emission set is the authority, because the carrier makes it one. The carrier
-       * refuses the effect to a plan that declares an emission and has no sink. The plan commits
-       * only with one minted receipt for each declared emission. The type on
-       * `EffectEmission.event` is not the reason: that guarantee belongs to the catalog and
-       * cannot fail at this boundary.
-       */
-      authority: Object.freeze({ kind: 'single', authority: 'EffectPlan.emits' }),
+      authority: Object.freeze({ kind: 'single', authority: 'ActionContract.emissions' }),
       representations: Object.freeze([
-        authoritative('EffectPlan `emits` (`dispatch/core/effect-carrier.ts`)'),
+        authoritative('the action contract emission declarations'),
+        bound('the post-dispatch emission verifier input', 'ActionContract.emissions',
+          'Dispatch passes the emission declarations from the selected live action contract to the verifier.'),
       ]),
       enforceFrom: Object.freeze({
-        kind: 'wave',
-        wave: 'wave-2',
-        driver: 'DR-7 made a recorded emission a precondition of committing an effect plan.',
+        kind: 'wave', wave: 'wave-2', driver: 'DR-7 couples an action to its declared event records.',
       }),
       provenance: Object.freeze({
         kind: 'declared',
-        whyNotDerivable: 'The carrier owns the plan contract. The installer journal owns tree promotion recovery.',
+        whyNotDerivable: 'The declaration and post-dispatch check form a runtime boundary with no enumeration that generates both.',
       }),
-      measured: 'The carrier still requires each declared record at commit. The installer has no ledger sink.',
+      measured: 'Dispatch checks the events that landed using the live action contract emission declarations.',
     }),
 
     'capability-posture': Object.freeze({

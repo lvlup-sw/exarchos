@@ -980,191 +980,67 @@ export function measurePhaseEventsLive(repoRoot: string = REPO_ROOT): MeasuredBo
   return measurePhaseEvents(readPhaseEventsSources(repoRoot));
 }
 
-/** Every source the effect-event measurement reads, repo-relative. */
-export const EFFECT_EVENT_SOURCES: {
-  readonly carrier: string;
-  readonly promotion: string;
-} = Object.freeze({
-  /** The carrier. It declares `EffectPlan.emits` and throws the commit gate. */
-  carrier: 'src/dispatch/core/effect-carrier.ts',
-  /** The retired promotion owner. The install journal now owns recovery. */
-  promotion: 'src/install/atomic-promotion.ts',
+/** The live event declaration reader and its caller. */
+export const EFFECT_EVENT_SOURCES = Object.freeze({
+  verifier: 'src/dispatch/core/interceptors/emission-verifier.ts',
+  dispatch: 'src/dispatch/core/dispatch.ts',
 });
 
-/** The representation ID that the committed row uses. */
 export const EFFECT_EVENT_REPRESENTATION_IDS = Object.freeze({
-  plan: 'EffectPlan `emits` (`dispatch/core/effect-carrier.ts`)',
+  contract: 'the action contract emission declarations',
+  dispatch: 'the post-dispatch emission verifier input',
 });
 
-/**
- * The authority id the committed row uses, and the `boundTo` a bound
- * representation must name to resolve.
- */
-export const EFFECT_PLAN_AUTHORITY = 'EffectPlan.emits';
+export const EFFECT_EVENT_AUTHORITY = 'ActionContract.emissions';
 
 export interface EffectEventSources {
-  readonly carrier: string;
-  readonly promotion: string;
+  readonly verifier: string;
+  readonly dispatch: string;
 }
 
-/** Read every effect-event source off disk. The only IO in the measurement. */
 export function readEffectEventSources(repoRoot: string = REPO_ROOT): EffectEventSources {
   return {
-    carrier: readOrThrow(repoRoot, EFFECT_EVENT_SOURCES.carrier),
-    promotion: readOrThrow(repoRoot, EFFECT_EVENT_SOURCES.promotion),
+    verifier: readOrThrow(repoRoot, EFFECT_EVENT_SOURCES.verifier),
+    dispatch: readOrThrow(repoRoot, EFFECT_EVENT_SOURCES.dispatch),
   };
 }
 
-/**
- * The property that names the identity of a plan-declared emission in a sink.
- * `emission.when` selects the condition, and `emission.event` selects the
- * identity. Only a sink that reads the identity records a fact that follows the
- * plan.
- */
-const EMISSION_IDENTITY_PROPERTY = 'event';
-
-/** The factory every declaring owner builds its sink with. */
-const EMISSION_SINK_FACTORY = 'emissionRecorder';
-
-/** Does this sink body name `<param>.event`, or destructure `event` off the param? */
-function sinkReadsEmissionIdentity(
-  fn: ts.ArrowFunction | ts.FunctionExpression,
-  sourceFile: ts.SourceFile,
-): { readonly derived: boolean; readonly subject: string } {
-  const param = fn.parameters[0];
-  if (param === undefined) {
-    return { derived: false, subject: 'sink takes no emission parameter' };
-  }
-  if (ts.isObjectBindingPattern(param.name)) {
-    const binds = param.name.elements.some((el) =>
-      el.propertyName === undefined
-        ? ts.isIdentifier(el.name) && el.name.text === EMISSION_IDENTITY_PROPERTY
-        : propertyName(el.propertyName) === EMISSION_IDENTITY_PROPERTY,
-    );
-    return binds
-      ? { derived: true, subject: `{ ${EMISSION_IDENTITY_PROPERTY} } destructured from the emission` }
-      : { derived: false, subject: 'sink destructures the emission without binding its identity' };
-  }
-  if (!ts.isIdentifier(param.name)) {
-    return { derived: false, subject: 'sink parameter is not a name this walk can follow' };
-  }
-  const paramName = param.name.text;
-  let found: string | undefined;
-  const visit = (node: ts.Node): void => {
-    if (
-      found === undefined &&
-      ts.isPropertyAccessExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === paramName &&
-      node.name.text === EMISSION_IDENTITY_PROPERTY
-    ) {
-      found = node.getText(sourceFile);
-    }
-    ts.forEachChild(node, visit);
-  };
-  ts.forEachChild(fn, visit);
-  return found === undefined
-    ? {
-        derived: false,
-        subject: `sink binds \`${paramName}\` but never reads \`${paramName}.${EMISSION_IDENTITY_PROPERTY}\``,
-      }
-    : { derived: true, subject: found };
-}
-
-/**
- * Each emission sink that an owner builds, classified by whether the plan names
- * the fact that it records. A sink that appends `emission.event` follows the
- * plan. A sink that ignores the emission bakes its record. The commit gate
- * cannot tell them apart, because both mint a receipt. The measurement reads the
- * sink, not the append call, because an owner can append through a private
- * helper.
- */
-export function measureEmissionSinks(source: string, file: string): readonly MeasuredSite[] {
-  const sourceFile = parseOrThrow(source, file, LABEL);
-  const sites: MeasuredSite[] = [];
-  const visit = (node: ts.Node): void => {
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === EMISSION_SINK_FACTORY
-    ) {
-      const arg = node.arguments[0];
-      const fn =
-        arg !== undefined && (ts.isArrowFunction(arg) || ts.isFunctionExpression(arg))
-          ? arg
-          : undefined;
-      const verdict =
-        fn === undefined
-          ? { derived: false, subject: 'sink is not a function literal this walk can read' }
-          : sinkReadsEmissionIdentity(fn, sourceFile);
-      sites.push({
-        file,
-        line: lineOf(sourceFile, node),
-        kind: verdict.derived ? 'derived' : 'literal',
-        subject: verdict.subject,
-        expression: node.getText(sourceFile).slice(0, 200),
-        start: node.getStart(sourceFile),
-        end: node.getEnd(),
+/** Resolve the actual declaration reader and the contract value passed by dispatch. */
+export function measureEffectEvent(sources: EffectEventSources): MeasuredBoundary {
+  const verifier = parseOrThrow(sources.verifier, EFFECT_EVENT_SOURCES.verifier, LABEL, true);
+  const reader = verifier.statements.find(statement =>
+    ts.isFunctionDeclaration(statement) && statement.name?.text === 'verifierDeclaredEmissions',
+  );
+  const authoritySites: MeasuredSite[] = [];
+  const findReader = (node: ts.Node): void => {
+    if (ts.isReturnStatement(node) && node.expression?.getText(verifier) === 'contract.emissions.values') {
+      authoritySites.push({
+        file: EFFECT_EVENT_SOURCES.verifier, line: lineOf(verifier, node), kind: 'derived',
+        subject: 'contract.emissions.values', expression: node.getText(verifier),
+        start: node.getStart(verifier), end: node.getEnd(),
       });
     }
-    ts.forEachChild(node, visit);
+    ts.forEachChild(node, findReader);
   };
-  ts.forEachChild(sourceFile, visit);
-  return sites;
-}
+  if (reader) findReader(reader);
+  requireSites(authoritySites, 'the return of the action contract emission declarations');
 
-/**
- * Counts the `throw new UnrecordedEmissionError` sites in the carrier. This
- * commit gate makes `EffectPlan.emits` an authority: a plan cannot commit a value
- * without a receipt for each declared emission. Zero sites throw, so a removal of
- * the gate also removes the authority claim.
- */
-function requireCommitGate(source: string, file: string): number {
-  const sourceFile = parseOrThrow(source, file, LABEL);
-  let throws = 0;
-  const visit = (node: ts.Node): void => {
-    if (
-      ts.isThrowStatement(node) &&
-      node.expression !== undefined &&
-      ts.isNewExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === 'UnrecordedEmissionError'
-    ) {
-      throws += 1;
-    }
-    ts.forEachChild(node, visit);
-  };
-  ts.forEachChild(sourceFile, visit);
-  if (throws === 0) {
-    throw new Error(
-      `${LABEL}: found ZERO \`throw new UnrecordedEmissionError\` sites in ${file}. The commit ` +
-        'gate is what makes a plan\'s declared emission authoritative over the record; with it ' +
-        'gone the field is a comment, and reporting the boundary as authoritative anyway would ' +
-        'be the census certifying a binding that no longer exists.',
-    );
-  }
-  return throws;
-}
-
-/** Checks the carrier gate and the absence of a ledger sink at the installer. */
-export function measureEffectEvent(sources: EffectEventSources): MeasuredBoundary {
-  const gates = requireCommitGate(sources.carrier, EFFECT_EVENT_SOURCES.carrier);
-  const planSites = measurePropertyAssignments(sources.carrier, EFFECT_EVENT_SOURCES.carrier, 'emits');
-  if (measureEmissionSinks(sources.promotion, EFFECT_EVENT_SOURCES.promotion).length > 0) {
-    throw new Error(`${LABEL}: installer promotion must recover through its journal without an emission sink.`);
-  }
-
+  const dispatchSites = measurePropertyAssignments(sources.dispatch, EFFECT_EVENT_SOURCES.dispatch, 'declared',
+    expression => expression.getText() === 'verifierDeclaredEmissions(dispatchedContract)' ? 'derived' : 'opaque');
+  const representations: MeasuredRepresentation[] = [
+    { id: EFFECT_EVENT_REPRESENTATION_IDS.contract, binding: { kind: 'authoritative' }, sites: authoritySites },
+    {
+      id: EFFECT_EVENT_REPRESENTATION_IDS.dispatch,
+      binding: bindingFor(dispatchSites, EFFECT_EVENT_AUTHORITY,
+        'dispatch passes the live contract emission declarations to its verifier',
+        'the post-dispatch verifier input does not derive from the live action contract'),
+      sites: dispatchSites,
+    },
+  ];
   return {
-    boundary: 'effect-event',
-    authority: { kind: 'single', authority: EFFECT_PLAN_AUTHORITY },
-    representations: [{
-      id: EFFECT_EVENT_REPRESENTATION_IDS.plan,
-      binding: { kind: 'authoritative' },
-      sites: planSites,
-    }],
-    siteCount: planSites.length,
-    measured: `The carrier refuses an unrecorded declared emission at ${gates} commit gate site(s). ` +
-      'The retired installer wrapper has no emission sink. The installation journal owns recovery.',
+    boundary: 'effect-event', authority: { kind: 'single', authority: EFFECT_EVENT_AUTHORITY },
+    representations, siteCount: authoritySites.length + dispatchSites.length,
+    measured: 'Dispatch checks the events that landed using the live action contract emission declarations.',
   };
 }
 

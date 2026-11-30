@@ -20,15 +20,6 @@ import {
   deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
 } from '../../src/dispatch/caller-identity.js';
-import {
-  effectIdempotencyKey,
-  effectPlanFromContract,
-  idempotentFromReplay,
-  recordsNothing,
-  replayIdentityFromEffectKey,
-  type EffectPlanInput,
-} from '../../src/dispatch/core/effect-carrier.js';
-
 function ctxFor(stateDir: string): AuthenticatedRequestContext {
   const identity = deriveLocalOperatorIdentity(stateDir);
   return deriveRequestContext(
@@ -36,28 +27,16 @@ function ctxFor(stateDir: string): AuthenticatedRequestContext {
   );
 }
 
-const PLAN_FIELDS: EffectPlanInput = {
-  effectClass: 'filesystem',
-  owner: 'replay-binding',
-  description: 'write a marker',
-  emits: recordsNothing('scratch marker; nothing durable follows'),
-};
-
 describe('action replay binding', () => {
   it('Replay_ClaimRequired_UsesExistingIdentity', () => {
     const ctx = ctxFor('C:/state-claim');
     const payload = { action: 'write', path: '/tmp/marker' };
-    const effectKey = effectIdempotencyKey('workflow-stream', 'write-marker');
-    const identity = replayIdentityFromEffectKey(ctx, effectKey, payload);
-    const existing = deriveReplayIdentity(ctx, effectKey.value, payload);
+    const identity = deriveReplayIdentity(ctx, 'workflow-stream:write-marker', payload);
 
     expect(Object.keys(identity).sort()).toEqual(['idempotencyKey', 'requestDigest', 'subjectId']);
-    expect(identity).toEqual(existing);
-    expect(identity.idempotencyKey).toBe(effectKey.value);
+    expect(identity.idempotencyKey).toBe('workflow-stream:write-marker');
     expect(identity.subjectId).toBe(contextSubjectId(ctx));
     expect(identity.requestDigest).toBe(requestDigest(payload));
-    expect(effectKey.stream).toBe('workflow-stream');
-    expect(effectKey.value).toBe('workflow-stream:write-marker');
 
     const ledger = new ReplayLedger<string>();
     const exec = vi.fn(() => 'first');
@@ -68,46 +47,13 @@ describe('action replay binding', () => {
     expect(first).toEqual({ status: 'executed', result: 'first' });
     expect(second).toEqual({ status: 'replayed', result: 'first' });
     expect(exec).toHaveBeenCalledTimes(1);
-    expect(ledger.has(effectKey.value)).toBe(true);
     expect(ledger.has(identity.idempotencyKey)).toBe(true);
-  });
-
-  it('Replay_EffectPlanIdempotent_DerivesFromContract', () => {
-    expect(idempotentFromReplay({ kind: 'safe-repeat' })).toBe(true);
-    expect(
-      idempotentFromReplay({ kind: 'claim-required', scope: 'stream-subject-request' }),
-    ).toBe(false);
-    expect(
-      idempotentFromReplay({ kind: 'reject-replay', because: 'external side effect' }),
-    ).toBe(false);
-
-    expect(
-      effectPlanFromContract(PLAN_FIELDS, { replay: { kind: 'safe-repeat' } }).idempotent,
-    ).toBe(true);
-    expect(
-      effectPlanFromContract(PLAN_FIELDS, {
-        replay: { kind: 'claim-required', scope: 'stream-subject-request' },
-      }).idempotent,
-    ).toBe(false);
-    expect(
-      effectPlanFromContract(PLAN_FIELDS, {
-        replay: { kind: 'reject-replay', because: 'external side effect' },
-      }).idempotent,
-    ).toBe(false);
-
-    const siblingAttempt = { ...PLAN_FIELDS, idempotent: true };
-    expect(
-      effectPlanFromContract(siblingAttempt, {
-        replay: { kind: 'reject-replay', because: 'must not disagree' },
-      }).idempotent,
-    ).toBe(false);
   });
 
   it('Replay_RejectPolicy_NeverExecutesTwice', () => {
     const ctx = ctxFor('C:/state-reject');
     const payload = { action: 'merge' };
-    const effectKey = effectIdempotencyKey('merge-stream', 'execute-merge');
-    const identity = replayIdentityFromEffectKey(ctx, effectKey, payload);
+    const identity = deriveReplayIdentity(ctx, 'merge-stream:execute-merge', payload);
     const ledger = new ReplayLedger<string>();
     const replay = { kind: 'reject-replay' as const, because: 'merge is not safe to repeat' };
     const firstExec = vi.fn(() => 'merged');

@@ -225,17 +225,25 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
         module: 'tools/audit/core/authority-live-proof.ts',
         entrypoint: 'measureEffectEvent',
         subjects: Object.freeze([
-          'src/dispatch/core/effect-carrier.ts',
-          'src/install/atomic-promotion.ts',
+          'src/dispatch/core/interceptors/emission-verifier.ts',
+          'src/dispatch/core/dispatch.ts',
         ]),
       }),
-      why: 'the oracle refuses to report at all unless the carrier still throws its unrecorded-emission error, so the single authority rests on the gate being in the tree rather than on the row asserting it.',
+      why: 'the live verifier reads the declared emission values from the action contract.',
     }),
     binding: Object.freeze({
       boundary: 'effect-event',
       hop: 'binding',
-      evidence: 'not-applicable',
-      why: 'the installer journal owns recovery and no promotion sink consumes a declared event.',
+      evidence: 'live-measurement',
+      oracle: Object.freeze({
+        module: 'tools/audit/core/authority-live-proof.ts',
+        entrypoint: 'measureEffectEvent',
+        subjects: Object.freeze([
+          'src/dispatch/core/interceptors/emission-verifier.ts',
+          'src/dispatch/core/dispatch.ts',
+        ]),
+      }),
+      why: 'the oracle verifies that dispatch passes the selected live action contract to the declaration reader.',
     }),
     enforcement: Object.freeze({
       boundary: 'effect-event',
