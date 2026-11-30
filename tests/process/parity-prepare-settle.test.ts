@@ -99,6 +99,8 @@ async function cli(env: HermeticEnv, args: readonly string[]): Promise<{ exitCod
 function expectParity(cliEnvelope: Envelope, stdinEnvelope: Envelope, action: string): void {
   const spec = PARITY_CONTRACT.find((entry) => entry.action === action);
   if (spec === undefined) throw new Error(`PARITY_CONTRACT has no entry for ${action}`);
+  expect(cliEnvelope).not.toHaveProperty('_eventHints');
+  expect(stdinEnvelope).not.toHaveProperty('_eventHints');
   const named = new Set([...spec.fieldsRequiringEquality, ...spec.fieldsAllowedToDiffer].map((field) => field.split('.')[0]));
   const unnamed = [...Object.keys(cliEnvelope), ...Object.keys(stdinEnvelope)].filter((key) => !named.has(key));
   expect(unnamed, `envelope keys that ${action} does not name`).toEqual([]);
