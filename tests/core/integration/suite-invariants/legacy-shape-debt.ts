@@ -29,7 +29,6 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   // list, which is the one edit this baseline exists to prevent.
   'tests/unit/workflow/events.test.ts',
   'tests/unit/adapters/cli/cli.test.ts',
-  'tests/unit/adapters/cli/hooks.test.ts',
   'tests/unit/adapters/cli/schema-to-flags.test.ts',
   'tests/unit/runtime/agents/generate-agents.test.ts',
   'tests/unit/runtime/agents/generated-drift.test.ts',
@@ -201,7 +200,6 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/install/build-skills.test.ts',
   'tests/unit/install/cleanup-validation.test.ts',
   'tests/unit/install/config/canonical-skills.test.ts',
-  'tests/unit/install/hooks-validation.test.ts',
   'tests/unit/install/install-skills.test.ts',
   'tests/unit/install/namespacing-validation.test.ts',
   'tests/unit/install/operations/atomic-json.test.ts',
