@@ -335,8 +335,9 @@ describe('settle races, through the dispatcher', () => {
     expect(decided.map((receipt) => receipt.designRevision?.nextDesignVersion)).toEqual([2]);
     const revisions = (await eventStore.query(STREAM, { type: 'design.revised' })).map((row) => DesignRevisedData.parse(row.data));
     expect(revisions.map((row) => [row.batchId, row.affectedTasks])).toEqual([['batch-held', [TASK_B]]]);
-    expect(stale.success ? stale.data : stale.error).toMatchObject(stale.success
-      ? { outcome: 'recompile-required' } : { code: 'SEGMENT_INPUT_REFUSED' });
+    expect(stale, JSON.stringify(stale)).toMatchObject({
+      success: true, data: { outcome: 'recompile-required' },
+    });
     const racingRows = await settlementRows();
     expect(racingRows).not.toContainEqual(['batch-racing', 'settled', 0]);
 
