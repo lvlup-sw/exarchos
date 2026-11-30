@@ -483,7 +483,7 @@ async function observeWorkingDirectory(request: WorkingDirectoryTerms): Promise<
   }
   const coordinate = request.coordinate;
   if (coordinate !== undefined) {
-    if (value.repository !== coordinate.repository || value.head !== coordinate.observedHeadCommit) {
+    if (value.head !== coordinate.observedHeadCommit || !await samePath(value.repository, coordinate.repository)) {
       return { kind: 'refused', reason: 'The working directory is not the checkout of the bound coordinate.' };
     }
   } else {
