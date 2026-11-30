@@ -210,7 +210,7 @@ jobs:
       - name: Build binary for ${{ matrix.target }}
         run: bun run tools/release/build-binary.ts --target ${{ matrix.target }}
 
-      - name: Generate SHA-512 checksum
+      - name: Stage release files and generate SHA-512 checksum
         shell: bash
         run: |
           set -euo pipefail
@@ -231,6 +231,8 @@ jobs:
             exit 1
           fi
           sha512sum "$found" > "${found}.sha512"
+          helper="testgen-${found#exarchos-}"
+          cp "../testgen/$helper" "$helper"
           echo "Produced ${found} and ${found}.sha512"
 
       - name: Upload binary + checksum artifact
@@ -242,8 +244,8 @@ jobs:
             dist/bin/exarchos-${{ matrix.target }}.exe
             dist/bin/exarchos-${{ matrix.target }}.sha512
             dist/bin/exarchos-${{ matrix.target }}.exe.sha512
-            dist/testgen/testgen-${{ matrix.target }}
-            dist/testgen/testgen-${{ matrix.target }}.exe
+            dist/bin/testgen-${{ matrix.target }}
+            dist/bin/testgen-${{ matrix.target }}.exe
           if-no-files-found: ignore
           retention-days: 7
 

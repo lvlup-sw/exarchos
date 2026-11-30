@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1088,
-    "parsedFiles": 1044,
+    "testFiles": 1089,
+    "parsedFiles": 1045,
     "shellFiles": 44,
-    "cases": 11213,
+    "cases": 11215,
     "dynamicTitles": 233,
     "unparseableFiles": 0
   },
@@ -65144,6 +65144,22 @@
         {
           "suite": "",
           "name": "constructs the required file and public test declaration metadata",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/testgen/cli.test.ts": {
+      "file": "tests/unit/testgen/cli.test.ts",
+      "runner": "vitest",
+      "cases": [
+        {
+          "suite": "",
+          "name": "derives CLI commands and errors from all operation definitions",
+          "dynamic": false
+        },
+        {
+          "suite": "",
+          "name": "preserves generation and inspection results through the CLI",
           "dynamic": false
         }
       ]
