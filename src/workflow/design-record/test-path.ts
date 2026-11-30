@@ -1,11 +1,11 @@
 /** Syntax checks for declared test paths. */
-import { globToRegExp } from '../../glob-to-regexp.js';
+import { compileGlob } from '../../glob-to-regexp.js';
 
 const WHITESPACE = /\s/;
 
 /** True when a glob of `globs` matches the repo-relative path. */
 export function matchesAnyGlob(file: string, globs: readonly string[]): boolean {
-  return globs.some((glob) => globToRegExp(glob).test(file));
+  return globs.some((glob) => compileGlob(glob)(file));
 }
 
 /**
