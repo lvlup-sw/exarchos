@@ -3,48 +3,19 @@
   "components": {
     "core": [
       {
-        "id": "commands",
-        "source": "rendered/commands",
-        "target": "commands",
-        "type": "directory"
-      },
-      {
         "id": "skills",
         "source": "skills",
         "target": "skills",
         "type": "directory"
       }
     ],
-    "mcpServers": [
-      {
-        "id": "microsoft-learn",
-        "name": "Microsoft Learn",
-        "description": "Official Azure/.NET documentation",
-        "required": false,
-        "type": "remote",
-        "url": "https://learn.microsoft.com/api/mcp"
-      }
-    ],
+    "mcpServers": [],
     "plugins": [
       {
         "id": "exarchos@lvlup-sw",
         "name": "Exarchos",
-        "description": "Workflow orchestration, event sourcing, team coordination (self)",
+        "description": "Local design verification and workflow skills",
         "required": true,
-        "default": true
-      },
-      {
-        "id": "serena@claude-plugins-official",
-        "name": "Serena",
-        "description": "Semantic code analysis",
-        "required": false,
-        "default": true
-      },
-      {
-        "id": "context7@claude-plugins-official",
-        "name": "Context7",
-        "description": "Library documentation",
-        "required": false,
         "default": true
       }
     ],
