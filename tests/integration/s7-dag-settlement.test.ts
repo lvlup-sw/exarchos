@@ -410,9 +410,12 @@ describe('partial DAG settlement', () => {
     expect(await f.rows()).toEqual(before); expect((await f.standing('a')).kind).not.toBe('accepted');
     const legacy = await fixture({ a: [] }, true);
     await legacy.events.append(legacy.capsule.identity.workflowId, { type: 'task.completed', schemaVersion: '1.0', data: { taskId: 'a' } });
-    const old = await legacy.call([legacy.claim('a')]); expect(old.success, JSON.stringify(old)).toBe(true);
-    expect(old.data).toMatchObject({ verification: [{ taskId: 'a', outcome: 'already-complete' }] });
-    expect((await legacy.rows()).filter(row => row.type === 'orchestrate.intent_executed')).toEqual([]);
+    const legacyRows = await legacy.rows();
+    const old = await legacy.call([legacy.claim('a')]);
+    expect(old).toMatchObject({ success: false, error: {
+      code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy'),
+    } });
+    expect(await legacy.rows()).toEqual(legacyRows);
   });
 
   /** Outer custody failure preserves committed segment claims and their exact input across a cold continuation. */
