@@ -1,5 +1,3 @@
-/** The live CLI is a client of the invocation contract (INV-2). */
-import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 
 const SOURCE = new URL('../../../src/', import.meta.url);
