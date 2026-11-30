@@ -8,7 +8,7 @@
       "kind": "schema",
       "version": "0.18.0",
       "versionSpec": "0.18.0",
-      "digest": "sha256:a919f6469ba434b3959e793b8aa2334e61f3b34ddec03b764a453b1120bda6dd",
+      "digest": "sha256:668db34696c6be4300d7b5a6d7f927bd480f6571591a08d7021d0a7918a60ed3",
       "source": "@lvlup-sw/strategos-contracts generated JavaScript and declarations, package identity, and package-lock integrity. Version: exact package.json dependency spec.",
       "approved": true
     },
