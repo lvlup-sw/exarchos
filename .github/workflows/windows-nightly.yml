@@ -1,9 +1,7 @@
 name: Windows Nightly
 
-# Runs the `core` vitest project on windows-latest each night. The same suite runs
-# in ci.yml `test-windows` on each push to main and on each manual dispatch. This run
-# catches runner-image drift on days with no merge. Keep the setup below in step with
-# `test-windows` in ci.yml.
+# Runs the core suite on windows-latest to catch runner-image drift. Keep the
+# setup in step with the Windows core job in the manual CI diagnostics workflow.
 on:
   schedule:
     - cron: '0 6 * * *'

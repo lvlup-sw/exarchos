@@ -3,7 +3,7 @@
  * the workflow with `js-yaml`.
  *
  *   1. Hosts. The `ci-gate` dependencies must run the `core` and `unit` projects.
- *      No gated job carries a path filter. The workflow runs only on a push to main and on dispatch.
+ *      The workflow runs on dispatch. Each gated job runs without a path filter.
  *   2. Completeness. Each top-level job is in `ci-gate.needs` or in the non-blocking allowlist.
  *   3. Execution policy. `ci-gate` is an inline verdict that fails unless every needed job succeeded.
  *
@@ -23,9 +23,6 @@ const REPO_ROOT = resolve(__dirname, '../..');
 const CI_WORKFLOW_PATH = join(REPO_ROOT, '.github', 'workflows', 'ci.yml');
 /** The nightly workflow that runs the `core` project on Windows. */
 const WINDOWS_NIGHTLY_PATH = join(REPO_ROOT, '.github', 'workflows', 'windows-nightly.yml');
-/** The condition of the Windows `core` job in `ci.yml`: every non-PR event, and a PR with the `ci:windows` label. */
-const WINDOWS_CORE_IF =
-  "github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:windows')";
 const FIXTURES_DIR = join(__dirname, '__fixtures__', 'ci-topology');
 
 /** The aggregator job. The completeness scan skips it, because it cannot be in its own `needs:` list. */
@@ -72,16 +69,16 @@ interface AllowlistEntry {
 const NON_BLOCKING_ALLOWLIST: Record<string, AllowlistEntry> = {
   'startup-budget': {
     rationale:
-      'Wall-clock cold-start budgets of the compiled binary. Soaking: no measured failure rate yet against the 2% blocking threshold. Runs on non-PR events only.',
+      'Wall-clock cold-start budgets of the compiled binary. Soaking: no measured failure rate yet against the 2% blocking threshold.',
   },
   'binary-matrix': {
     rationale:
-      'Release-lane compile evidence, not a per-PR gate (standing reason the --minify A/B was dropped). Runs on non-PR events only.',
+      'On-demand compile evidence for the release targets.',
     issue: '#1703',
   },
   'test-windows': {
     rationale:
-      'The Windows core suite takes about 15 minutes. It runs on pushes to main, on dispatch, on a PR with the ci:windows label, and each night in windows-nightly.yml.',
+      'The Windows core suite takes about 15 minutes. It runs on dispatch and in windows-nightly.yml.',
   },
 };
 
@@ -197,7 +194,7 @@ function isUnitProjectScript(scripts: Record<string, string>, name: string, hops
 }
 
 describe('CI path-filter & guard coverage (DR-22)', () => {
-  /** The workflow runs only on a push to main and on dispatch. A gated job that skips reads as passed. */
+  /** A gated job that skips reads as passed. */
   it('GatedJobs_RunUnfiltered', () => {
     const workflow = loadWorkflow(CI_WORKFLOW_PATH);
     for (const jobName of GATED_JOBS) {
@@ -211,7 +208,7 @@ describe('CI path-filter & guard coverage (DR-22)', () => {
   /**
    * The `core` vitest project collects `auditLayerBoundaries`. Linux hosts that
    * project as `test:coverage`, on a job that `ci-gate` needs. Windows hosts it as
-   * `test:core`, on a `ci.yml` job that runs on every push to main, and in the nightly workflow.
+   * `test:core`, on demand in CI Diagnostics and in the nightly workflow.
    *
    * The decoys prove the matchers. An echo of the script name, a soft-fail step
    * and a suffixed script name are not hosts. An expression in `continue-on-error`
@@ -244,8 +241,8 @@ describe('CI path-filter & guard coverage (DR-22)', () => {
     );
     expect(windowsHosts, 'Windows does not host the layer census in ci.yml').not.toEqual([]);
     expect(
-      windowsHosts.some((job) => job.needs === undefined && String(job.if ?? '').trim() === WINDOWS_CORE_IF),
-      'the Windows layer census must run on every push to main',
+      windowsHosts.some((job) => job.needs === undefined && String(job.if ?? '').trim() === '${{ !cancelled() }}'),
+      'the Windows layer census must run on dispatch',
     ).toBe(true);
 
     const nightly = loadWorkflow(WINDOWS_NIGHTLY_PATH);
@@ -389,6 +386,10 @@ describe('CI path-filter & guard coverage (DR-22)', () => {
 });
 
 describe('CI-topology conformance (DR-2)', () => {
+  it('runs GitHub CI Diagnostics only when dispatched', () => {
+    expect(Object.keys(loadWorkflow(CI_WORKFLOW_PATH).on ?? {})).toEqual(['workflow_dispatch']);
+  });
+
   it('Topology_CurrentWorkflow_Passes', () => {
     const workflow = loadWorkflow(CI_WORKFLOW_PATH);
 

@@ -106,13 +106,13 @@
     "repoReaderPattern": "\\bREPO_ROOT\\b|git ls-files|'ls-files'",
     "processFloor": 23,
     "networkOnly": {
-      "tests/scripts/npm-publish-target.test.ts": "npm publish --dry-run asks registry.npmjs.org for the package, and the lane runs with no network. The push-to-main run of ci.yml runs it."
+      "tests/scripts/npm-publish-target.test.ts": "npm publish --dry-run asks registry.npmjs.org for the package, and the lane runs with no network. CI Diagnostics and the tag workflow run it."
     }
   },
-  "postMerge": {
-    "ci-gate: Require every gated job to succeed": "The push-run verdict. On a pull request, the Buildkite aggregate status plays this role.",
-    "test-mcp: npm run test:coverage": "The coverage run stays on the push-to-main run of ci.yml.",
-    "test-mcp: node tools/audit/gates/check-coverage-ratchet.mjs": "The coverage ratchet reads the coverage run, so it runs after merge.",
+  "diagnosticsOnly": {
+    "ci-gate: Require every gated job to succeed": "The diagnostic workflow reports its own verdict. Buildkite owns the required PR status.",
+    "test-mcp: npm run test:coverage": "Measure full-core coverage on demand and on the release tag.",
+    "test-mcp: node tools/audit/gates/check-coverage-ratchet.mjs": "Enforce the same coverage baseline in diagnostics and on the release tag.",
     "test-mcp: vitest run tools/evals/evals/harness.test.ts tools/evals/evals/graders/llm-rubric.test.ts": "The eval lane needs model credentials.",
     "test-windows: bash tools/release/npm-ci-retry.sh": "Windows runs on Actions.",
     "test-windows: npm run test:core": "Windows runs on Actions.",
@@ -120,8 +120,8 @@
     "test-windows: DR-8 — named win32-fragile tests (spawn + path containment)": "Windows runs on Actions.",
     "test-windows-root: bash tools/release/npm-ci-retry.sh": "Windows runs on Actions.",
     "test-windows-root: npm run test:run": "Windows runs on Actions.",
-    "binary-matrix: bash tools/release/npm-ci-retry.sh": "The five-target binary build runs after merge.",
-    "binary-matrix: bun run tools/release/build-binary.ts --target ${{ matrix.target }}": "The five-target binary build runs after merge.",
+    "binary-matrix: bash tools/release/npm-ci-retry.sh": "Build all five targets on demand and for the release tag.",
+    "binary-matrix: bun run tools/release/build-binary.ts --target ${{ matrix.target }}": "Build all five targets on demand and for the release tag.",
     "startup-budget: bash tools/release/npm-ci-retry.sh": "Cold-start budgets need a quiet host.",
     "startup-budget: bun run tools/release/build-binary.ts --target linux-x64": "Cold-start budgets need a quiet host.",
     "startup-budget: Run cold-start budgets": "Cold-start budgets need a quiet host.",

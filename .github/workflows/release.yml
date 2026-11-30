@@ -2,8 +2,8 @@ name: Release
 
 # Tag-triggered release pipeline for the v2.9 install rewrite.
 #
-# Build and sign the candidate before native install and upgrade proof. The two
-# publishers receive the same verified binaries after all platforms pass.
+# Check coverage on the release source, then sign and verify the native assets.
+# Both publishers receive the same verified binaries after all platforms pass.
 
 on:
   push:
@@ -34,6 +34,43 @@ jobs:
 
       - name: Refuse to release while an installer is unpinned
         run: node tools/release/pin-trust-root.mjs --check
+
+  candidate-coverage:
+    name: Candidate coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      npm_config_build_from_source: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          # The full core suite uses Node 22 in CI Diagnostics.
+          node-version: '22'
+          cache: npm
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - run: bash tools/release/npm-ci-retry.sh
+
+      - name: Measure coverage on the release source
+        run: npm run test:coverage
+
+      - name: Enforce the coverage baseline
+        run: node tools/audit/gates/check-coverage-ratchet.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage-summary
+          path: coverage/coverage-summary.json
+          if-no-files-found: error
 
   release:
     name: Publish npm package
@@ -135,7 +172,7 @@ jobs:
   #
   #   1. `TARGETS` tuple         — tools/release/build-binary.ts (canonical)
   #   2. `matrix.target` here    — release.yml binary-matrix (this job)
-  #   3. `matrix.target`         — ci.yml binary-matrix (PR gate)
+  #   3. `matrix.target`         — ci.yml binary-matrix (diagnostics)
   #   4. `files:` list           — publish-release step below
   #      (must enumerate each target's binary + .sha512 sidecar, plus the
   #      signed release manifest; the asset counts below (list 4's shape
@@ -270,7 +307,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   stage-signed-release:
     name: Stage publisher-signed release assets
-    needs: [trust-root-gate, binary-matrix]
+    needs: [trust-root-gate, binary-matrix, candidate-coverage]
     permissions:
       contents: read
     runs-on: ubuntu-latest
