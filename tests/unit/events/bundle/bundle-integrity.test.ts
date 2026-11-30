@@ -136,11 +136,11 @@ describe('checkRunBundleIntegrity', () => {
       const result = await checkRunBundleIntegrity(source, store);
 
       expect(
-        result.ok === true || result.ok === false ? result.referenceCount : -1,
+        'referenceCount' in result ? result.referenceCount : -1,
         'the sweep checked a different number of references than were seeded',
       ).toBe(3);
       expect(
-        result.ok === true || result.ok === false ? result.scannedStreamCount : -1,
+        'scannedStreamCount' in result ? result.scannedStreamCount : -1,
         'the sweep did not enumerate both seeded streams',
       ).toBe(2);
       expect(result.ok, 'every seeded blob resolves, so the verdict must be clear').toBe(true);
@@ -171,7 +171,7 @@ describe('checkRunBundleIntegrity', () => {
       const result = await checkRunBundleIntegrity(source, store);
 
       expect(
-        result.ok === true || result.ok === false ? result.referenceCount : -1,
+        'referenceCount' in result ? result.referenceCount : -1,
         'memoization must not collapse the reference denominator',
       ).toBe(4);
       expect(result.ok, 'every seeded blob resolves, so the verdict must be clear').toBe(true);
@@ -200,7 +200,7 @@ describe('checkRunBundleIntegrity', () => {
       const result = await checkRunBundleIntegrity(source, store);
 
       expect(result.ok).toBe(false);
-      if (result.ok !== false) return;
+      if (result.ok !== false || result.incomplete) throw new Error('Expected a complete sweep with violations');
       expect(result.referenceCount).toBe(3);
       expect(result.violations).toHaveLength(1);
       expect(result.violations[0]?.kind).toBe('blob-missing');
@@ -227,7 +227,7 @@ describe('checkRunBundleIntegrity', () => {
       const result = await checkRunBundleIntegrity(source, store);
 
       expect(result.ok).toBe(false);
-      if (result.ok !== false) return;
+      if (result.ok !== false || result.incomplete) throw new Error('Expected a complete sweep with violations');
       expect(result.referenceCount).toBe(1);
       expect(result.violations).toHaveLength(1);
       expect(result.violations[0]?.kind).toBe('digest-mismatch');
@@ -253,7 +253,7 @@ describe('checkRunBundleIntegrity', () => {
       const result = await checkRunBundleIntegrity(source, store);
 
       expect(result.ok).toBe(false);
-      if (result.ok !== false) return;
+      if (result.ok !== false || result.incomplete) throw new Error('Expected a complete sweep with violations');
       expect(result.referenceCount).toBe(0);
       expect(result.violations).toHaveLength(1);
       expect(result.violations[0]?.kind).toBe('settlement-without-references');
@@ -329,7 +329,7 @@ describe('checkRunBundleIntegrity', () => {
       const result = await checkRunBundleIntegrity(source, store);
 
       expect(result.ok).toBe(false);
-      if (result.ok !== false) return;
+      if (result.ok !== false || result.incomplete) throw new Error('Expected a complete sweep with violations');
       expect(result.referenceCount).toBe(1);
       expect(result.violations.map((v) => [v.kind, v.sequence])).toEqual([
         ['settlement-without-references', 2],
@@ -401,7 +401,7 @@ describe('checkRunBundleIntegrity', () => {
       const result = await checkRunBundleIntegrity(source, faulting);
 
       expect(result.ok).toBe(false);
-      if (result.ok !== false) return;
+      if (result.ok !== false || result.incomplete) throw new Error('Expected a complete sweep with violations');
       expect(result.incomplete).toBeUndefined();
       expect(result.referenceCount).toBe(3);
       expect(result.violations.map((v) => [v.kind, v.sequence])).toEqual([
@@ -426,7 +426,7 @@ describe('checkRunBundleIntegrity', () => {
     const result = await checkRunBundleIntegrity(source, store);
 
     expect(result.ok).toBe(false);
-    if (result.ok !== false) return;
+    if (result.ok !== false || result.incomplete) throw new Error('Expected a complete sweep with violations');
     expect(result.referenceCount).toBe(0);
     expect(result.violations).toHaveLength(1);
     expect(result.violations[0]?.kind).toBe('malformed-reference');
@@ -464,7 +464,7 @@ describe('checkRunBundleIntegrity', () => {
       const result = await checkRunBundleIntegrity(source, store);
 
       expect(result.ok).toBe(false);
-      if (result.ok !== false) return;
+      if (result.ok !== false || result.incomplete) throw new Error('Expected a complete sweep with violations');
       expect(result.referenceCount).toBe(0);
       expect([...result.violations].map((v) => v.kind).sort()).toEqual([
         'malformed-reference',

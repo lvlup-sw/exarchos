@@ -82,7 +82,7 @@ describe('EventStore.runBundleIntegrityCheck', () => {
       const result = await store.runBundleIntegrityCheck();
 
       expect(
-        result.ok === true || result.ok === false ? result.referenceCount : -1,
+        'referenceCount' in result ? result.referenceCount : -1,
         'the sweep did not check the one reference that was seeded',
       ).toBe(1);
       expect(result.ok).toBe(true);
@@ -132,7 +132,7 @@ describe('EventStore.runBundleIntegrityCheck', () => {
 
       const result = await store.runBundleIntegrityCheck();
       expect(result.ok).toBe(false);
-      if (result.ok !== false) return;
+      if (result.ok !== false || result.incomplete) throw new Error('Expected a complete sweep with violations');
       expect(result.referenceCount).toBe(1);
       expect(result.violations.map((v) => v.kind)).toEqual(['blob-missing']);
       expect(result.violations[0]?.digest).toBe(`sha256:${digest.value}`);

@@ -578,7 +578,7 @@
     },
     {
       "type": "promotion.executed",
-      "lifecycle": "planned",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },

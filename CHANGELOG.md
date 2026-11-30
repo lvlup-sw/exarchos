@@ -11,6 +11,7 @@ All notable changes to Exarchos are documented in this file. Organized by semver
 - Run `exarchos doctor --fix` in each affected project to remove old Exarchos and Testgen MCP registrations and old Exarchos hooks. Update the Exarchos plugin to get the shared skill stubs.
 - Catalog check rules use the Strategos Contracts 0.17.0 key `file-glob`. In a source checkout, run `node --import tsx tools/migrations/strategos-catalog.ts --check <catalog.md>` to find old keys. Review the changes, then use `--write` to convert the catalog.
 - Historical prepare and settle receipts replay unchanged. `exarchos export` includes the original bundles. To resume an old workflow with new work, approve a typed plan and its verification profile, run `exarchos prepare` again, and settle a new batch.
+- An independent check needs the exact approved rule, evaluator version, Git subject, and input that the receipt records. Use the saved result for older receipts that lack those inputs. Record new judgments separately from the original receipt.
 - The harness runs Git and lands work. The normal workflow uses one `prepare` and one `settle`. Install the optional matching Testgen helper with `exarchos testgen get`.
 
 ### Earlier development notes

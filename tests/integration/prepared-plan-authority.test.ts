@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { foldGuardInput } from '../../src/projections/guard-input/fold.js';
+import { foldGuardInput, type GuardInputOptions } from '../../src/projections/guard-input/fold.js';
 import { loadPreparedCustody, recheckPreparedAuthority, selectPreparedAuthority, verifyPreparedCustody } from '../../src/workflow/capsule/prepared-custody.js';
 import { projectStateToFacts } from '../../src/workflow/admission/legacy-state-translation.js';
 import { fixture, prepared, row, task, textOf } from '../helpers/capsule/prepared-authority.js';
@@ -24,7 +24,7 @@ describe('prepared plan authority', () => {
     const pin = authority();
     const rows = [prepared(), row(2, 'task.completed', { taskId: 'task-compile' }),
       row(3, 'state.patched', { patch: { tasks: [{ id: 'task-compile', status: 'complete' }] } })];
-    const cleanup = vi.fn(() => false);
+    const cleanup = vi.fn<NonNullable<GuardInputOptions['cleanupEvidence']>>(() => false);
     const input = foldGuardInput(rows, { authoritativeTasks: pin.snapshot.tasks, cleanupEvidence: cleanup });
     expect(input.tasks).toMatchObject([{ id: 'task-compile', status: 'complete' }, { id: 'task-verify', status: 'pending' }, { id: 'later', status: 'pending' }]);
     expect(cleanup.mock.calls[0]?.[0]).toEqual(input);

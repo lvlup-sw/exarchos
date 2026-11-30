@@ -279,7 +279,7 @@ describe('authority topology — the rows', () => {
   });
 
   /**
-   * Pins the measured state. `action-contract` and `phase-events` are the closed rows.
+   * Pins the measured state of the closed rows.
    * Each other row has no single authority or has an unbound representation.
    */
   it('AuthorityTopology_ContestedAndUnboundRows_AreTheOpenOnes', () => {
@@ -288,11 +288,10 @@ describe('authority topology — the rows', () => {
     );
     const closed = topologyRows().filter((row) => !open.includes(row));
 
-    expect(closed.map((r) => r.boundary)).toEqual(['action-contract', 'phase-events']);
+    expect(closed.map((r) => r.boundary)).toEqual(['action-contract', 'effect-event', 'phase-events']);
     expect(open.map((r) => r.boundary).sort()).toEqual([
       'capability-posture',
       'cli-surface',
-      'effect-event',
       'event-catalog',
       'phase-sequencing',
       'response-shape',
@@ -316,7 +315,7 @@ describe('authority topology — the rows', () => {
       { boundary: 'action-contract', authoritative: 1, bound: 1, unbound: 0 },
       { boundary: 'capability-posture', authoritative: 1, bound: 1, unbound: 3 },
       { boundary: 'cli-surface', authoritative: 2, bound: 1, unbound: 0 },
-      { boundary: 'effect-event', authoritative: 1, bound: 0, unbound: 1 },
+      { boundary: 'effect-event', authoritative: 1, bound: 1, unbound: 0 },
       { boundary: 'event-catalog', authoritative: 1, bound: 0, unbound: 2 },
       { boundary: 'phase-events', authoritative: 1, bound: 1, unbound: 0 },
       { boundary: 'phase-sequencing', authoritative: 1, bound: 0, unbound: 2 },
@@ -346,18 +345,13 @@ describe('authority topology — the rows', () => {
     expect(Number(idCount)).toBe(scanGovernedSources().literals.length);
   });
 
-  /**
-   * The carrier gives this row its authority. A plan that declares an emission cannot reach a committed value without a receipt.
-   * The VCS ledger owner is deleted, so no representation is bound.
-   * The row stays open, because the one remaining owner hands its record to a destination that the caller owns.
-   * The committed binding kinds must match the live measurement.
-   */
+  /** The post-dispatch check derives its input from the live action contract. */
   it('AuthorityTopology_EffectEventRow_RecordsTheCarrierCoupling', () => {
     const row = AUTHORITY_TOPOLOGY['effect-event'];
     expect(row.authority.kind).toBe('single');
     expect(authoritativeRepresentations(row).length).toBe(1);
-    expect(row.representations.filter((r) => r.binding.kind === 'bound')).toEqual([]);
-    expect(unboundRepresentations(row).length).toBe(1);
+    expect(row.representations.filter((r) => r.binding.kind === 'bound')).toHaveLength(1);
+    expect(unboundRepresentations(row)).toEqual([]);
 
     const live = measureEffectEvent(readEffectEventSources());
     const kindById = new Map(live.representations.map((r) => [r.id, r.binding.kind]));

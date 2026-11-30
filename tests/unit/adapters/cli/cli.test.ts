@@ -378,7 +378,7 @@ describe('version subcommand', () => {
  */
 describe('init command (DR-5 rename stub)', () => {
   let ctx: DispatchContext;
-  let originalExitCode: number | string | undefined;
+  let originalExitCode: typeof process.exitCode;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -447,7 +447,7 @@ describe('init command (DR-5 rename stub)', () => {
  */
 describe('CLI exit-code mapping (DR-3)', () => {
   let ctx: DispatchContext;
-  let originalExitCode: number | string | undefined;
+  let originalExitCode: typeof process.exitCode;
 
   beforeEach(() => {
     vi.clearAllMocks();

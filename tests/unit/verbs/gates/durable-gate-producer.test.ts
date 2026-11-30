@@ -13,7 +13,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { mkdtempSync, realpathSync } from 'node:fs';
 import { chmod, readFile, utimes, writeFile } from 'node:fs/promises';
-import { devNull, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
 import { EventStore } from '../../../../src/events/store.js';
@@ -195,7 +195,7 @@ describe('readGateEvidenceRecords', () => {
 
 /** The fixture Git environment: no global or system configuration and a fixed identity. */
 const GIT_ENV: NodeJS.ProcessEnv = {
-  ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: devNull,
+  ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
   GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
 };

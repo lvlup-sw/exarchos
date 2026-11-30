@@ -35,7 +35,6 @@ import { TOOL_REGISTRY, withInternalSteps } from './src/registry.js';
 import { contractEmissionsOf } from './src/registry/action-contract.js';
 import { EVENT_ANNOTATIONS } from './src/events/event-annotations.js';
 import { MODULE_EMISSIONS } from './src/events/module-emissions.js';
-import { PROMOTION_EXECUTED } from './src/install/atomic-promotion.js';
 
 const edges = [];
 for (const tool of withInternalSteps(TOOL_REGISTRY)) {
@@ -58,13 +57,6 @@ for (const [event, registration] of Object.entries(EVENT_ANNOTATIONS)) {
   annotations[event] = { tier: registration.tier, lifecycle: registration.lifecycle };
 }
 
-// The events an EffectPlan names. Derived from the two live plan sites rather
-// than transcribed, so a third sink appearing shows up here instead of going
-// unnoticed.
-const planDeclared = [
-  PROMOTION_EXECUTED,
-];
-
 process.stdout.write(
   '${CENSUS_MARKER}' +
     JSON.stringify({
@@ -75,7 +67,6 @@ process.stdout.write(
         module: m.module,
         trigger: m.trigger,
       })),
-      planDeclared,
     }) +
     '${CENSUS_MARKER}',
 );
@@ -274,7 +265,6 @@ function measure(raw) {
     .sort((a, b) => byName(a.tier, b.tier));
 
   const declaredEvents = new Set(edges.map((e) => e.event));
-  const planDeclared = [...new Set(raw.planDeclared)].sort(byName);
 
   return {
     totals: {
@@ -304,13 +294,6 @@ function measure(raw) {
     },
 
     perTier,
-
-    planDeclaredPopulation: {
-      events: planDeclared,
-      coveredByAutoEmits: planDeclared.filter((e) => declaredEvents.has(e)).sort(byName),
-      uncoveredByAutoEmits: planDeclared.filter((e) => !declaredEvents.has(e)).sort(byName),
-      registeredInCatalog: planDeclared.filter((e) => raw.annotations[e] !== undefined).sort(byName),
-    },
 
     moduleEmitters: [...raw.moduleEmissions]
       .map((m) => ({

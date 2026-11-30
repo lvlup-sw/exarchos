@@ -1,32 +1,15 @@
 name: Fresh Install Smoke
 
-# End-to-end bootstrap smoke for the install script.
-#
-# Spawns minimal Ubuntu + Alpine docker containers that have nothing
-# beyond curl/ca-certificates, runs the real `tools/release/get-exarchos.sh`
-# against a pinned release tag, and verifies `exarchos --version` and
-# checks that the binary is on PATH.
-#
-# Intentionally NOT on pull_request/push — docker-in-docker is slow and
-# flaky under branch-preview load, and the gate here is "did the install
-# story regress" which is fine to observe weekly rather than per-PR.
-#
-# When the release asset is missing, the download step of the bootstrap
-# script gets a 404. The test treats that case as a skip with an INFO log,
-# not as a failure (see `tests/e2e/fresh-install-bootstrap.test.ts`).
-# The default version, v2.9.0, is released, so the `pass` branch asserts.
-#
-# To re-target the smoke at a specific release (e.g. an rc tag), dispatch
-# with the `version` input:
-#   gh workflow run fresh-install-smoke.yml -f version=v2.9.0-rc1
+# Weekly smoke for the public signed installer. The glibc and musl containers
+# share one runner and one test dependency install.
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release tag to smoke-test (default v2.9.0)'
+        description: 'Published release tag to smoke-test'
         required: false
-        default: 'v2.9.0'
+        default: 'v2.15.0'
         type: string
   schedule:
     # Weekly Monday 04:00 UTC — off-peak for both the release pipeline
@@ -40,15 +23,9 @@ permissions:
 
 jobs:
   smoke:
-    name: Fresh install (${{ matrix.image }})
+    name: Fresh install and unsupported libc check
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        image:
-          - 'ubuntu:24.04'
-          - 'alpine:latest'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -67,6 +44,5 @@ jobs:
       - name: Run fresh-install smoke
         env:
           ENABLE_E2E_SMOKE: '1'
-          EXARCHOS_SMOKE_VERSION: ${{ github.event.inputs.version || 'v2.9.0' }}
-          DOCKER_IMAGE: ${{ matrix.image }}
+          EXARCHOS_SMOKE_VERSION: ${{ inputs.version || 'v2.15.0' }}
         run: npx vitest run tests/e2e/fresh-install-bootstrap.test.ts

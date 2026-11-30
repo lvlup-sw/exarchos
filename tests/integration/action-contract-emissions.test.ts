@@ -8,13 +8,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { collectReachabilityInputs } from '../../src/contract/reachability/collect.js';
-import {
-  declaredEmissions,
-  effectPlanFromContract,
-  records,
-  recordsNothing,
-  type EffectPlanInput,
-} from '../../src/dispatch/core/effect-carrier.js';
 import { verifierDeclaredEmissions } from '../../src/dispatch/core/interceptors/emission-verifier.js';
 import { declaredEmissionEdges } from '../../src/events/registration-validate.js';
 import {
@@ -54,13 +47,6 @@ const NESTED_STARTED: ActionEmission = {
   condition: 'always',
   owner: 'workflow',
   role: 'primary',
-};
-
-const PLAN_FIELDS: EffectPlanInput = {
-  effectClass: 'filesystem',
-  owner: 'effect-owner',
-  description: 'emission-authority probe',
-  emits: records({ event: 'gate.executed', when: 'on-success', owner: 'sibling', role: 'recovery' }),
 };
 
 function probeRegistry(emissions: ActionContract['emissions']): readonly CompositeTool[] {
@@ -114,50 +100,6 @@ describe('action-contract emission authority', () => {
     ]);
   });
 
-  it('EffectPlanEmits_DerivesFromActionContract', () => {
-    const plan = effectPlanFromContract(PLAN_FIELDS, {
-      replay: { kind: 'safe-repeat' },
-      emissions: declared(NESTED_STARTED),
-    });
-    expect(declaredEmissions(plan).map((emission) => emission.event)).toEqual(['workflow.started']);
-    expect(declaredEmissions(plan).some((emission) => emission.event === 'gate.executed')).toBe(
-      false,
-    );
-  });
-
-  it('EffectPlanWhen_StaysPerEffect', () => {
-    const plan = effectPlanFromContract(
-      {
-        ...PLAN_FIELDS,
-        emits: records({ event: 'workflow.started', when: 'before' }),
-      },
-      {
-        replay: { kind: 'safe-repeat' },
-        emissions: declared({
-          ...NESTED_STARTED,
-          condition: 'always',
-        }),
-      },
-    );
-    expect(declaredEmissions(plan)).toEqual([
-      { event: 'workflow.started', when: 'before', owner: 'workflow', role: 'primary' },
-    ]);
-    expect(declaredEmissions(plan)[0]?.when).not.toBe(NESTED_STARTED.condition);
-  });
-
-  it('EmissionOwners_DeriveFromActionContract', () => {
-    const plan = effectPlanFromContract(PLAN_FIELDS, {
-      replay: { kind: 'safe-repeat' },
-      emissions: declared(NESTED_STARTED),
-    });
-    expect(declaredEmissions(plan)).toEqual([
-      { event: 'workflow.started', when: 'on-success', owner: 'workflow', role: 'primary' },
-    ]);
-    expect(plan.owner).toBe('effect-owner');
-    expect(declaredEmissions(plan)[0]?.owner).not.toBe('sibling');
-    expect(declaredEmissions(plan)[0]?.role).not.toBe('recovery');
-  });
-
   it('Reachability_EventHop_UsesNestedEmissions', () => {
     const registry = [
       {
@@ -187,11 +129,4 @@ describe('action-contract emission authority', () => {
     expect(probe.some((row) => row.actionId === 'exarchos_probe.silent')).toBe(false);
   });
 
-  it('reasoned none is not filled from sibling records on the plan', () => {
-    const plan = effectPlanFromContract(PLAN_FIELDS, {
-      replay: { kind: 'safe-repeat' },
-      emissions: REASONED_NONE,
-    });
-    expect(plan.emits).toEqual(recordsNothing(REASONED_NONE.because));
-  });
 });

@@ -426,47 +426,20 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
 
     'effect-event': Object.freeze({
       boundary: 'effect-event',
-      /**
-       * The declared emission set is the authority, because the carrier makes it one. The carrier
-       * refuses the effect to a plan that declares an emission and has no sink. The plan commits
-       * only with one minted receipt for each declared emission. The type on
-       * `EffectEmission.event` is not the reason: that guarantee belongs to the catalog and
-       * cannot fail at this boundary.
-       */
-      authority: Object.freeze({ kind: 'single', authority: 'EffectPlan.emits' }),
+      authority: Object.freeze({ kind: 'single', authority: 'ActionContract.emissions' }),
       representations: Object.freeze([
-        authoritative('EffectPlan `emits` (`dispatch/core/effect-carrier.ts`)'),
-        unbound(
-          'the promotion record sink (`install/atomic-promotion.ts`)',
-          'the promoter owns the PAYLOAD and the caller owns the DESTINATION, so the sink discards ' +
-            'the emission it is handed and passes a typed record to a caller-supplied callback. The ' +
-            'commit gate still holds — a live promotion without a sink is refused — but a gate proves ' +
-            'that some record was taken, never that it is the one the plan named',
-        ),
+        authoritative('the action contract emission declarations'),
+        bound('the post-dispatch emission verifier input', 'ActionContract.emissions',
+          'Dispatch passes the emission declarations from the selected live action contract to the verifier.'),
       ]),
       enforceFrom: Object.freeze({
-        kind: 'wave',
-        wave: 'wave-2',
-        driver:
-          'DR-7 landed the EffectPlan ↔ event coupling. The ledger owner that it closed is deleted, ' +
-          'and the row closes when the promotion sink names its record from the emission it is handed',
+        kind: 'wave', wave: 'wave-2', driver: 'DR-7 couples an action to its declared event records.',
       }),
       provenance: Object.freeze({
         kind: 'declared',
-        whyNotDerivable:
-          'The representations are the carrier plus one sink per declaring owner, and no enumerable ' +
-          'domain generates that set. `EffectClass` (`dispatch/core/effect-carrier.ts`) is a union, but it ' +
-          'enumerates effect KINDS, not representations of this boundary. `emits` is REQUIRED on a plan ' +
-          'now, which narrows the gap without closing it: every plan must say what records it, but a ' +
-          'plan may still say `records-nothing`, and nothing enumerates the owners that build plans — ' +
-          'so no type obliges an owner to appear here. Deriving the row from either would still be ' +
-          'a fabricated bridge that reports a totality it does not have.',
+        whyNotDerivable: 'The declaration and post-dispatch check form a runtime boundary with no enumeration that generates both.',
       }),
-      measured:
-        'Single authority, unbound. One owner declares emissions on a plan: the promoter hands its ' +
-        'record to a caller-supplied destination and does not follow the plan. The VCS ledger owner ' +
-        'is deleted, because Exarchos performs no git mutation. Measured live rather than ' +
-        'transcribed — see the oracle named on this row’s evidence.',
+      measured: 'Dispatch checks the events that landed using the live action contract emission declarations.',
     }),
 
     'capability-posture': Object.freeze({

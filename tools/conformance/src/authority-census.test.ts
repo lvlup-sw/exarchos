@@ -553,9 +553,7 @@ describe('authority census — vocabulary', () => {
   });
 
   /**
-   * The authority and binding hops of `effect-event` rest on a live measurement, and both measure
-   * the same existing paths. The enforcement hop stays `not-applicable`, because the row enforces
-   * from a wave. The row stays open, because one representation is still unbound.
+   * Both hops measure the actual declaration reader and its caller.
    */
   it('AuthorityCensus_EffectEventRow_NoLongerADeclaredRow', () => {
     const evidence = rowEvidence('effect-event');
@@ -566,7 +564,6 @@ describe('authority census — vocabulary', () => {
       cell.evidence === 'live-measurement' ? cell.oracle.subjects : [];
     const authoritySubjects = subjectsOf(evidence.authority);
     expect(authoritySubjects.length).toBeGreaterThan(0);
-    expect(subjectsOf(evidence.binding)).toEqual(authoritySubjects);
     for (const subject of authoritySubjects) {
       expect(existsSync(fromSubjectPackage(subject)), `${subject} exists`).toBe(true);
     }
@@ -574,8 +571,8 @@ describe('authority census — vocabulary', () => {
     expect(evidence.enforcement.evidence).toBe('not-applicable');
 
     const closure = runAuthorityCensus().boundaries.find((b) => b.boundary === 'effect-event');
-    expect(closure?.closed).toBe(false);
-    expect(closure?.findings.map((f) => `${f.hop} | ${f.kind}`)).toEqual(['binding | missing']);
+    expect(closure?.closed).toBe(true);
+    expect(closure?.findings).toEqual([]);
   });
 
   /**
@@ -722,8 +719,7 @@ describe('authority census — vocabulary', () => {
 describe('authority census — the live topology', () => {
   /**
    * Pins the full finding tuples of the live census, not counts. The tree is not closed. A removed
-   * finding, a finding on another boundary or a changed kind fails the test. Only `action-contract`
-   * and `phase-events` are closed. The denominators derive from `topologyRows()` and `bindingSubjects()`, not from
+   * finding, a finding on another boundary or a changed kind fails the test. The closed boundaries have no unresolved findings. The denominators derive from `topologyRows()` and `bindingSubjects()`, not from
    * transcribed numbers.
    */
   it('AuthorityCensus_LiveTopology_ReportsTheMeasuredFindingPopulation', () => {
@@ -733,7 +729,6 @@ describe('authority census — the live topology', () => {
       'capability-posture | binding | missing | delegate skill prose',
       'capability-posture | binding | missing | the INV-11 invariants-catalog text',
       'cli-surface | authority | ambiguous | cli-surface',
-      'effect-event | binding | missing | the promotion record sink (`install/atomic-promotion.ts`)',
       'event-catalog | binding | missing | the PHASE_EVENT_CONTRACTS rows (`tools/audit/core/phase-events.ts`)',
       'event-catalog | binding | missing | the registry emission rows',
       'phase-sequencing | binding | missing | the PHASE_EVENT_CONTRACTS rows (`tools/audit/core/phase-events.ts`)',
@@ -746,8 +741,8 @@ describe('authority census — the live topology', () => {
     expect(tuplesOf(report)).toEqual(expected);
     expect(report.ok).toBe(false);
 
-    expect(report.closedBoundaries).toEqual(['action-contract', 'phase-events']);
-    expect(report.openBoundaries).toHaveLength(7);
+    expect(report.closedBoundaries).toEqual(['action-contract', 'effect-event', 'phase-events']);
+    expect(report.openBoundaries).toHaveLength(6);
 
     const rows = topologyRows();
     expect(report.rowCount).toBe(rows.length);
@@ -768,7 +763,7 @@ describe('authority census — the live topology', () => {
    */
   it('AuthorityCensus_LiveTopology_BlocksPerRowFromItsOwnEnforceFromWave', () => {
     const perWave = ENFORCEMENT_WAVES.map((wave) => runAuthorityCensus(undefined, { atWave: wave }));
-    expect(perWave.map((r) => r.blocking.length)).toEqual([4, 5, 8, 10, 12]);
+    expect(perWave.map((r) => r.blocking.length)).toEqual([4, 4, 7, 9, 11]);
     expect(perWave.map((r) => r.ok)).toEqual([false, false, false, false, false]);
 
     const wave1 = perWave[0];

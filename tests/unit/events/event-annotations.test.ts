@@ -126,30 +126,20 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
     });
   });
 
-  /**
-   * `promotion.executed` records the atomic tree promotion in `install/atomic-promotion.ts`.
-   * The tier claims only that the promoting code owns the record, with no provider, consumer or
-   * gate. The lifecycle is `planned` because no production caller appends the event.
-   *
-   * The lifecycle resolves before the tier, so the derived source is `planned`. `workflow.started`
-   * is a substrate event with the source `auto`, so the tier did not give `planned`.
-   * Two rows make the rationale falsifiable. `workflow.started` has a different rationale, and
-   * `admission.cutover-ready` has the `capability` tier.
-   */
-  it('PromotionEvent_SubstrateTier_CarriesOperationRecordRationale', () => {
+  it('PromotionEvent_Retired_WithHistoricalOperationRecord', () => {
     const PROMOTION = 'promotion.executed';
 
     const registration = ANNOTATED_EVENTS.registrationOf(PROMOTION);
     expect(registration, `${PROMOTION} carries no annotation`).toBeDefined();
     expect(registration).toEqual({
-      lifecycle: 'planned',
+      lifecycle: 'retired',
       tier: 'substrate',
       rationale: 'operation-record',
     });
 
     expect(weldReferenceOf(registration!).ref.trim().length).toBeGreaterThan(0);
 
-    expect(EVENT_EMISSION_REGISTRY[PROMOTION]).toBe('planned');
+    expect(EVENT_EMISSION_REGISTRY[PROMOTION]).toBe('retired');
 
     expect(EVENT_EMISSION_REGISTRY['workflow.started']).toBe('auto');
 

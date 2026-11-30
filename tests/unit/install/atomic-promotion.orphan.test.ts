@@ -20,15 +20,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { digestTree, type DigestEntry } from '../../../src/install/install-identity.js';
-import { LIVE, isError } from '../../../src/dispatch/core/effect-carrier.js';
 import {
   PromotionError,
   assertNoOrphanBackup,
   defaultPromotionIo,
-  promoteTree,
   promoteTreeSync,
   recoverInterruptedPromotion,
-  type PromotionExecutedRecord,
   type PromotionIo,
 } from '../../../src/install/atomic-promotion.js';
 
@@ -266,36 +263,6 @@ describe('DR-17 — an orphan backup is refused, never destroyed', () => {
     expect(recoverInterruptedPromotion(target)).toBe(false);
     expect(diskDigest(backupDir())).toBe(OLD_DIGEST);
     expect(fs.existsSync(journalFile())).toBe(true);
-  });
-
-  /**
-   * Through the effect carrier, a refusal must arrive as an error outcome, not as a throw. The
-   * recorder gets no call, because the run promoted nothing. The `cause` keeps the typed
-   * `ORPHAN_BACKUP` error, so a caller can tell it from any other install failure.
-   */
-  it('PromoteTree_OrphanBackup_SurfacesRefusalThroughTheEffectCarrier', async () => {
-    crashBetweenRenames();
-    fs.rmSync(journalFile());
-
-    const recorded: PromotionExecutedRecord[] = [];
-    const outcome = await promoteTree(
-      { target, entries: NEW_TREE },
-      LIVE,
-      defaultPromotionIo(),
-      (record) => {
-        recorded.push(record);
-      },
-    );
-
-    expect(isError(outcome)).toBe(true);
-    expect(recorded).toEqual([]);
-    if (isError(outcome)) {
-      expect(outcome.error.code).toBe('INSTALL_EFFECT_FAILED');
-      expect(outcome.error.message).toContain(backupDir());
-      expect(outcome.error.cause).toBeInstanceOf(PromotionError);
-      expect((outcome.error.cause as PromotionError).code).toBe('ORPHAN_BACKUP');
-    }
-    expect(diskDigest(backupDir())).toBe(OLD_DIGEST);
   });
 
   /** The operator renames the orphan backup to `target`, as the error says. The next run then promotes the new tree. */

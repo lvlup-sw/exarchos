@@ -19,7 +19,6 @@ import { EventStore as DurableEventStore } from '../../src/events/store.js';
 import { HostedAdequacyPending, hostedPendingResult } from '../../src/verbs/gates/gate-runner.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { getDispatchContext } from '../../src/dispatch/dispatch-context.js';
-import { replayedEvidence } from '../../src/dispatch/core/effect-carrier.js';
 import { ContentAddressedStore } from '../../src/storage/artifacts/content-addressed-store.js';
 import type { EventStore } from '../../src/events/store.js';
 import type { WorkflowEvent } from '../../src/events/schemas.js';
@@ -258,7 +257,7 @@ describe('durable action postcondition observation', () => {
       evidence: memorySource([]),
       streamId: STREAM,
       operationId: OPERATION,
-      witnesses: [replayedEvidence('workflow.started', 'ledger fold of a prior run')],
+      witnesses: [{ event: 'workflow.started', source: 'ledger fold of a prior run' }],
     });
 
     expect(observation.status).toBe('violated');

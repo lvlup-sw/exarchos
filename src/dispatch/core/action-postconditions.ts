@@ -100,8 +100,7 @@ export interface ObserveActionPostconditionsInput {
   readonly outcome?: PostconditionOutcome;
   /**
    * In-memory witnesses offered as if they were observation. They are not.
-   * Accepted so a caller cannot satisfy an ensure by handing a branded
-   * `replayedEvidence` value across the seam.
+   * A caller cannot satisfy an ensure by supplying a purported replay witness.
    */
   readonly witnesses?: readonly unknown[];
   /**

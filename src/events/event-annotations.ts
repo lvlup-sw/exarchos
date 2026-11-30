@@ -417,12 +417,8 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'vcs.requested': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'vcs.executed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'vcs.compensated': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /**
-   * The atomic tree-promotion record. `promoteTree` declares this emission, but only tests call
-   * it. Production calls `promoteTreeSync`, which declares nothing. The entry stays `planned`
-   * until a production caller reaches `promoteTree`.
-   */
-  'promotion.executed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
+  /** The installer recovers through its own journal. Keep this event schema for existing logs. */
+  'promotion.executed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /**
    * The post-dispatch verifier finds a missed emission and appends this record in the same pass.
    * People read the record, but no code folds it.

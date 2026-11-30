@@ -10,7 +10,7 @@
  *   - finalize: the removal of the backup after the commit fails
  *
  * After each failure, the destination must be the complete old tree or the complete new tree,
- * by {@link digestTree}. A retry must converge, and a dry run must change nothing.
+ * by {@link digestTree}. A retry must converge.
  */
 
 import { fileURLToPath } from 'node:url';
@@ -21,21 +21,16 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { digestTree, type DigestEntry } from '../../../src/install/install-identity.js';
-import { DRY_RUN, LIVE, isDryRun, isError, isSuccess } from '../../../src/dispatch/core/effect-carrier.js';
+
 import {
-  PROMOTION_EXECUTED,
   PromotionError,
   atomicCopyTreeSync,
   defaultPromotionIo,
-  promoteTree,
   promoteTreeSync,
-  promotionPlan,
   recoverInterruptedPromotion,
-  type PromotionExecutedRecord,
   type PromotionIo,
-  type PromotionRecorder,
 } from '../../../src/install/atomic-promotion.js';
-import { PromotionExecutedData } from '../../../src/events/schemas.js';
+
 
 const OLD_TREE: DigestEntry[] = [
   { path: 'a.md', content: 'OLD alpha\n' },
@@ -367,158 +362,6 @@ describe('promoteTreeSync — hard crash + idempotent recovery (EFF-012)', () =>
     expectNoScaffolding();
 
     expect(recoverInterruptedPromotion(target)).toBe(false);
-  });
-});
-
-/**
- * `collectingRecorder` is a stand-in for the durable store that a production caller supplies.
- * It keeps each record in call order.
- */
-describe('promoteTree — effect carrier', () => {
-  function collectingRecorder(): {
-    recorder: (record: PromotionExecutedRecord) => void;
-    records: PromotionExecutedRecord[];
-  } {
-    const records: PromotionExecutedRecord[] = [];
-    return {
-      recorder: (record) => {
-        records.push(record);
-      },
-      records,
-    };
-  }
-
-  /** The IO seam gets no call, the target does not change, and the recorder gets no record. */
-  it('dry-run performs NO promotion, returns the withheld plan, and records NOTHING', async () => {
-    writeTree(target, OLD_TREE);
-    let touched = false;
-    const io = wrapIo(defaultPromotionIo(), () => { touched = true; });
-    const { recorder, records } = collectingRecorder();
-
-    const outcome = await promoteTree({ target, entries: NEW_TREE }, DRY_RUN, io, recorder);
-
-    expect(isDryRun(outcome)).toBe(true);
-    if (isDryRun(outcome)) {
-      expect(outcome.plan.effectClass).toBe('install');
-      expect(outcome.plan.idempotent).toBe(true);
-      expect(outcome.plan.compensation).toContain('roll back');
-    }
-    expect(touched).toBe(false);
-    expect(diskDigest(target)).toBe(OLD_DIGEST);
-    expectNoScaffolding();
-    expect(records).toEqual([]);
-  });
-
-  it('live success returns a success carrier with the promotion report', async () => {
-    const { recorder } = collectingRecorder();
-    const outcome = await promoteTree({ target, entries: NEW_TREE }, LIVE, defaultPromotionIo(), recorder);
-    expect(isSuccess(outcome)).toBe(true);
-    if (isSuccess(outcome)) {
-      expect(outcome.value.promoted).toBe(true);
-      expect(outcome.value.treeDigest).toBe(NEW_DIGEST);
-    }
-    expect(diskDigest(target)).toBe(NEW_DIGEST);
-  });
-
-  /**
-   * The engine rolls back to the complete old tree. A rollback records nothing, because the
-   * plan declares only a success emission.
-   */
-  it('live failure is captured into a structured error carrier (no throw)', async () => {
-    writeTree(target, OLD_TREE);
-    const io = wrapIo(defaultPromotionIo(), (op, from) => {
-      if (op === 'rename' && from.includes('.exarchos-stage')) throw new InjectedFault('boom');
-    });
-    const { recorder, records } = collectingRecorder();
-    const outcome = await promoteTree({ target, entries: NEW_TREE }, LIVE, io, recorder);
-    expect(isError(outcome)).toBe(true);
-    if (isError(outcome)) {
-      expect(outcome.error.code).toBe('INSTALL_EFFECT_FAILED');
-      expect(typeof outcome.error.message).toBe('string');
-    }
-    expect(diskDigest(target)).toBe(OLD_DIGEST);
-    expect(records).toEqual([]);
-  });
-
-  /**
-   * The recorder blocks, so the test can see whether the promotion promise settles while its
-   * record is in flight. A fire-and-forget append lets the promise settle first. One log gets
-   * an entry from the recorder and an entry from the promise continuation, so it gives their
-   * order. The two event-loop turns after `entered` give an early settle the time to show.
-   * The record must parse with the catalog schema, and its owner must be the plan owner.
-   */
-  it('PromoteTree_LiveMode_CommitsItsEventBeforeReturning', async () => {
-    let releaseRecorder!: () => void;
-    let recorderEntered!: () => void;
-    const held = new Promise<void>((resolve) => { releaseRecorder = resolve; });
-    const entered = new Promise<void>((resolve) => { recorderEntered = resolve; });
-
-    const order: string[] = [];
-    const recorded: PromotionExecutedRecord[] = [];
-
-    const settling = promoteTree(
-      { target, entries: NEW_TREE },
-      LIVE,
-      defaultPromotionIo(),
-      async (record) => {
-        recorderEntered();
-        await held;
-        recorded.push(record);
-        order.push('committed');
-      },
-    ).then((outcome) => {
-      order.push('returned');
-      return outcome;
-    });
-
-    await entered;
-    await new Promise((resolve) => { setImmediate(resolve); });
-    await new Promise((resolve) => { setTimeout(resolve, 0); });
-    expect(order, 'the promotion returned while its record was still in flight').toEqual([]);
-
-    releaseRecorder();
-    const outcome = await settling;
-
-    expect(order).toEqual(['committed', 'returned']);
-    expect(isSuccess(outcome)).toBe(true);
-
-    expect(recorded).toHaveLength(1);
-    const record = recorded[0];
-    expect(PromotionExecutedData.parse(record)).toEqual(record);
-    expect(record?.target).toBe(target);
-    expect(record?.treeDigest).toBe(NEW_DIGEST);
-    expect(record?.recoveredPriorAttempt).toBe(false);
-    expect(record?.owner).toBe(promotionPlan('install/atomic-promotion', target).owner);
-    expect(promotionPlan('install/atomic-promotion', target).emits).toEqual({
-      kind: 'records',
-      emissions: [{ event: PROMOTION_EXECUTED, when: 'on-success' }],
-    });
-    expect(diskDigest(target)).toBe(NEW_DIGEST);
-  });
-
-  /**
-   * The plan declares an emission, so a live call with no recorder throws before any IO. The
-   * refusal is a throw and not an error carrier, because a missing recorder is a wiring fault
-   * in the caller. `promoteTree` makes the check itself. The carrier sees a wrapper around the
-   * recorder, so its own check fires only after the tree moves.
-   */
-  it('PromoteTree_LiveModeWithNoRecorder_RefusesBeforeTouchingTheTree', async () => {
-    writeTree(target, OLD_TREE);
-    let touched = false;
-    const io = wrapIo(defaultPromotionIo(), () => { touched = true; });
-
-    await expect(
-      promoteTree(
-        { target, entries: NEW_TREE },
-        LIVE,
-        io,
-        undefined as unknown as PromotionRecorder,
-      ),
-    ).rejects.toThrow(/requires a recorder|EMISSION_NOT_RECORDED/);
-
-    expect(touched).toBe(false);
-    expect(diskDigest(target)).toBe(OLD_DIGEST);
-    expectNoScaffolding();
   });
 });
 

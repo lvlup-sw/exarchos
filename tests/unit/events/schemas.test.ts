@@ -100,13 +100,8 @@ import {
 } from '../../../src/events/schemas.js';
 import { registerEventType, unregisterEventType } from '../../../tools/test-helpers/events/registry-fixture.js';
 import { SETTLEMENT_OUTCOMES } from '../../../src/verbs/settle/adjudicate.js';
-import { promoteTree, promotionPlan, defaultPromotionIo } from '../../../src/install/atomic-promotion.js';
-import { digestTree } from '../../../src/install/install-identity.js';
-import { DRY_RUN, isDryRun } from '../../../src/dispatch/core/effect-carrier.js';
 import { workflowStateProjection } from '../../../src/projections/views/workflow-state-projection.js';
 import { randomUUID } from 'node:crypto';
-import { tmpdir } from 'node:os';
-import * as nodePath from 'node:path';
 
 describe('EVENT_EMISSION_REGISTRY', () => {
   /** A type with the `retired` source keeps its schema for replay, and no emitter writes it. */
@@ -3885,46 +3880,22 @@ describe('WLM operational-core merge lease schemas', () => {
     expect(() => VcsRequestedData.parse({ ...head, epoch: 1.5 })).toThrow();
   });
 
-  /**
-   * The plan, the owner and the digest come from the production functions, so a promoter rename fails here.
-   * A dry run must not write a file or record an event.
-   * The recorder throws, so a dry run that records an event fails here.
-   * The source is `planned`: the type has a schema and no emitter.
-   * `recoveredPriorAttempt` is required, because a default of `false` hides a recovered run.
-   * `admission.cutover-ready` says that a cutover can proceed, and its schema rejects this payload.
-   */
-  it('PromotionEvent_AtomicPromotionSite_HasARegisteredName', async () => {
-    const entries = [
-      { path: 'SKILL.md', content: '# promote me\n' },
-      { path: 'references/one.md', content: 'reference body\n' },
-    ];
-    const target = nodePath.join(tmpdir(), `exarchos-promotion-${randomUUID()}`, 'skills');
-
-    const outcome = await promoteTree({ target, entries }, DRY_RUN, defaultPromotionIo(), () => {
-      throw new Error('a dry-run promotion must never record');
-    });
-    expect(isDryRun(outcome), 'the promotion site did not withhold the effect').toBe(true);
-    if (!isDryRun(outcome)) return;
-    const plan = outcome.plan;
-    expect(plan.effectClass).toBe('install');
-    expect(plan.description).toContain(target);
-    expect(plan).toEqual(promotionPlan(plan.owner, target));
-
+  it('PromotionEvent_RetiredPayload_RemainsReadable', () => {
     const PROMOTION = 'promotion.executed';
     expect(EventTypes).toContain(PROMOTION);
     expect(isBuiltInEventType(PROMOTION), `${PROMOTION} is not a built-in event type`).toBe(true);
     expect(getValidEventTypes()).toContain(PROMOTION);
     expect(EVENT_DATA_SCHEMAS[PROMOTION], `${PROMOTION} has no data schema`).toBeDefined();
     expect(serializeEventCatalog().types[PROMOTION]).toEqual({
-      source: 'planned',
+      source: 'retired',
       isBuiltIn: true,
       hasSchema: true,
     });
 
     const payload = {
-      target,
-      treeDigest: digestTree(entries),
-      owner: plan.owner,
+      target: '/install/skills',
+      treeDigest: 'a'.repeat(64),
+      owner: 'install/atomic-promotion',
       recoveredPriorAttempt: false,
     };
     expect(PromotionExecutedData.parse(payload)).toEqual(payload);

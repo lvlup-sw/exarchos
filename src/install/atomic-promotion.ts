@@ -13,8 +13,6 @@
  * A backup with an absent `target` and no usable journal is the last copy of the old tree. {@link assertNoOrphanBackup} refuses that state.
  *
  * {@link promoteTreeSync} recovers an old journal first, so a re-run converges. Each filesystem call goes through {@link PromotionIo}, so tests can inject faults.
- * {@link promoteTree} wraps the engine in the effect carrier. A dry run does not touch the disk.
- * A live run needs a {@link PromotionRecorder}, and it records `promotion.executed` on success. The module supports UTF-8 text trees only.
  */
 
 import * as fs from 'node:fs';
@@ -32,16 +30,6 @@ import {
   digestTree,
   type DigestEntry,
 } from './install-identity.js';
-import {
-  LIVE,
-  emissionRecorder,
-  runEffect,
-  records,
-  type EffectMode,
-  type EffectOutcome,
-  type EffectPlan,
-} from '../dispatch/core/effect-carrier.js';
-
 /**
  * Promotion failure codes. `ORPHAN_BACKUP` means that `target` is absent, the backup holds the only copy of the old tree,
  * and no usable journal exists. See {@link assertNoOrphanBackup}.
@@ -403,8 +391,6 @@ export interface TreePromotionRequest {
   readonly target: string;
   /** The complete new tree, as POSIX-relative path / UTF-8 content entries. */
   readonly entries: readonly DigestEntry[];
-  /** Effect owner recorded in the {@link EffectPlan} (defaults to this module). */
-  readonly owner?: string;
 }
 
 /** The result of a completed promotion. */
@@ -561,96 +547,6 @@ export function promoteTreeSync(
   };
 }
 
-/** The name the catalog registers for the durable tree-promotion record. */
-export const PROMOTION_EXECUTED = 'promotion.executed';
-
-/**
- * One emission, on success only. No intent event, because the promoter already writes an on-disk journal before the commit rename and reads it for recovery.
- * No failure terminal, because a failed promotion rolls back to the previous complete tree. No partial outcome exists to describe.
- */
-const PROMOTION_EMISSIONS = records({ event: PROMOTION_EXECUTED, when: 'on-success' });
-
-/**
- * The fact that a completed promotion records: the target, the tree digest, the owner, and whether the run recovered an earlier attempt.
- * It copies the fields of the catalog `PromotionExecutedData`. This module is below the event layer, so it does not infer the type from the Zod schema.
- */
-export interface PromotionExecutedRecord {
-  readonly target: string;
-  readonly treeDigest: string;
-  readonly owner: string;
-  readonly recoveredPriorAttempt: boolean;
-}
-
-/**
- * Where a promotion's record lands — the caller's business, not this module's.
- *
- * The promoter owns the PAYLOAD (it is the only thing that knows the digest it
- * verified the stage against) and the caller owns the DESTINATION. Awaited, so
- * a recorder backed by a durable store gates the promotion's return on the
- * append actually completing.
- */
-export type PromotionRecorder = (record: PromotionExecutedRecord) => void | Promise<void>;
-
-/** The typed {@link EffectPlan} a tree promotion executes (or withholds in dry-run). */
-export function promotionPlan(owner: string, target: string): EffectPlan {
-  return {
-    effectClass: 'install',
-    owner,
-    description: `atomically promote a staged tree into ${target}`,
-    idempotent: true,
-    compensation: 'roll back to the previous complete tree via the promotion journal',
-    emits: PROMOTION_EMISSIONS,
-  };
-}
-
-/**
- * Promote a tree through the typed effect carrier. In `dry-run` mode, {@link runEffect} returns the {@link EffectPlan} and calls neither the engine nor the `recorder`.
- * In `live` mode, a thrown {@link PromotionError} becomes an `error` carrier.
- * A live call without a `recorder` function throws a `TypeError` before any IO. The carrier sees a wrapper, so its own check fires only after the promotion.
- *
- * The carrier does not give the report to its sink. Thus the engine result goes to the sink through a local variable.
- * The success carrier returns only after the recorder completes, so its record is already committed.
- * The sink throws when no report exists, because a sink that returns still mints a receipt for a record that nobody wrote.
- */
-export async function promoteTree(
-  request: TreePromotionRequest,
-  mode: EffectMode = LIVE,
-  io: PromotionIo = defaultPromotionIo(),
-  recorder: PromotionRecorder,
-): Promise<EffectOutcome<PromotionReport>> {
-  if (mode.kind === 'live' && typeof recorder !== 'function') {
-    throw new TypeError(
-      'promoteTree requires a recorder in live mode: the plan declares a promotion ' +
-        'record, and a promotion that cannot be recorded must not run at all.',
-    );
-  }
-
-  const owner = request.owner ?? 'install/atomic-promotion';
-  const plan = promotionPlan(owner, request.target);
-
-  let report: PromotionReport | undefined;
-  const promoted = (): Promise<PromotionReport> => {
-    report = promoteTreeSync(request, io);
-    return Promise.resolve(report);
-  };
-
-  const ledger = emissionRecorder(async () => {
-    if (report === undefined) {
-      throw new Error(
-        `promotion of ${request.target} reached its success terminal with no report to record`,
-      );
-    }
-    await recorder({
-      target: report.target,
-      treeDigest: report.treeDigest,
-      owner,
-      recoveredPriorAttempt: report.recoveredPriorAttempt,
-    });
-  });
-
-  return runEffect(mode, plan, promoted, ledger);
-}
-
 /**
  * Atomically copy the tree at `src` into `dest`. It is a drop-in for the `copyDir(src, dest)` seam of `installSkills` in `install-skills.ts`.
  * The default there is `fs.cpSync` after the caller removes `dest`, so a failed copy can leave `dest` half full.
@@ -665,5 +561,5 @@ export function atomicCopyTreeSync(
     path: rel,
     content: io.readFile(path.join(src, ...rel.split('/'))).toString('utf8'),
   }));
-  promoteTreeSync({ target: dest, entries, owner: 'install/atomic-promotion:copyDir' }, io);
+  promoteTreeSync({ target: dest, entries }, io);
 }
