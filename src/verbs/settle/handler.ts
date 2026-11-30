@@ -67,7 +67,7 @@ import type { IntentReceipt } from '../execute/types.js';
 import { readGateRowMarks, SKIPPED_BY_POLICY } from '../gates/gate-utils.js';
 import { DESIGN_REVISED_TYPE, designVersionOf } from '../prepare/design-version.js';
 import { readPlannedTask } from '../prepare/partition-tasks.js';
-import { checkoutProjectConfig, configDigestAt, GIT_SCOPE } from '../prepare/prepare-scope.js';
+import { checkoutConfigSnapshot, GIT_SCOPE } from '../prepare/prepare-scope.js';
 import { preparedRecordOf } from '../prepare/prepared-record.js';
 import { currentStandingProofs, loadPreparedCustody, recheckPreparedAuthority, selectPreparedAuthority, type PreparedAuthority } from '../../workflow/capsule/prepared-custody.js';
 import { SettlementReceiptData } from './schemas.js';
@@ -1316,20 +1316,18 @@ async function readCheckout(
   call: SettlementCall, scope: CapsuleScope, profile: VerificationProfile, refresh = false,
 ): Promise<CheckoutReading> {
   if (!refresh && call.checkout !== undefined) return call.checkout;
-  let digest = await configDigestAt(scope.checkout);
-  const projectConfig = digest === scope.configDigest ? checkoutProjectConfig(scope.checkout) : undefined;
-  if (projectConfig !== undefined) digest = await configDigestAt(scope.checkout);
+  const snapshot = await checkoutConfigSnapshot(scope.checkout);
   const reading: CheckoutReading =
-    digest === scope.configDigest && projectConfig !== undefined
+    snapshot.digest === scope.configDigest
       ? {
           kind: 'pinned',
           ctx: {
             ...call.ctx,
-            projectConfig,
+            projectConfig: snapshot.resolveProjectConfig(),
             verificationProfile: { capsuleVersion: call.identity.capsuleVersion, profile },
           },
         }
-      : { kind: 'changed', checkout: scope.checkout, digest, pinned: scope.configDigest };
+      : { kind: 'changed', checkout: scope.checkout, digest: snapshot.digest, pinned: scope.configDigest };
   call.checkout = reading;
   return reading;
 }
