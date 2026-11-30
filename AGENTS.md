@@ -9,8 +9,8 @@ Exarchos is local agent governance for Claude Code. It provides event-sourced SD
 - **Languages:** TypeScript (strict mode, ESM), Bash, Markdown (structured with YAML frontmatter)
 - **Runtime:** Node.js >= 20, Bun (bundler)
 - **Testing:** Vitest `*.test.ts` and bash `*.test.sh`, all under `tests/` in one tier per kind — never beside their subject. Tiers: `acceptance`, `architecture`, `benchmarks`, `core`, `e2e`, `evals`, `helpers`, `integration`, `migration`, `outcome`, `process`, `scripts`, `smoke`, `support`, `unit`
-- **MCP Framework:** `@modelcontextprotocol/sdk` + `zod`
-- **Build:** `tsc` for type checking, `bun build` for bundling the MCP server and CLI
+- **Request contract:** the linked MCP SDK transport and `zod`
+- **Build:** `tsc` for type checking, `bun build` for bundling the CLI
 - **Tools:** Claude Code CLI, GitHub CLI (`gh`) for PRs
 
 ## Code Organization
@@ -29,28 +29,18 @@ stating what belongs in it and — more usefully — what does not.
 
 The top-level `binding/` directory contains the generated CLI orientation block. `manifest.json` is the package manifest the installer reads.
 
-## MCP Server Architecture
+## CLI Architecture
 
-The server lives in `src/` alongside the CLI — they are two front-ends over one
-dispatch core. Four composite tools are registered.
+The CLI sends validated requests through the linked transport to the dispatch core inside its own process. Stable action IDs remain in historical records.
 
-- **exarchos_workflow** — workflow feedback
-- **exarchos_event** — event schema descriptions
-- **exarchos_orchestrate** — prepare and settle workflows, read prepared capsules, onboard, and diagnose the installation
-- **exarchos_view** — inspect and export workflows
-
-Actions are DECLARED in one place, `src/registry/`. Every other description of
-the action surface — the MCP registration, the CLI verb tree, `describe`, the
-compiled contract — is a projection of those declarations. Adding an action
-there and nowhere else is correct and sufficient.
+`src/registry/` declares actions. The CLI verb tree, `describe` schemas, and the compiled contract are projections of those declarations. Define new actions there.
 
 ## Security Considerations
 
 - No secrets stored in the repository
 - Configuration templates use environment variables
-- The MCP server communicates over stdio only (no network listeners)
+- Exarchos opens no network listener
 - Workflow state persists to a local SQLite event store (local filesystem only)
-- The hook CLI validates tool calls against phase/role guardrails
 
 ## Known Tech Debt
 
