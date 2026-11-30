@@ -12,12 +12,11 @@
  * re-export it, because it belongs to no SDK generation.
  */
 import {
-  McpServer as SdkV2McpServer,
   Server as SdkV2Server,
   InMemoryTransport as SdkV2InMemoryTransport,
   LATEST_PROTOCOL_VERSION as SDK_V2_LATEST_PROTOCOL_VERSION,
 } from '@modelcontextprotocol/server';
-import { TaskStatusSchema as SdkV2TaskStatusSchema, ToolSchema } from '@modelcontextprotocol/core';
+import { ToolSchema } from '@modelcontextprotocol/core';
 import type {
   Transport as SdkV2Transport,
   Task as SdkV2Task,
@@ -34,8 +33,6 @@ import type { V2 } from './brand.js';
 
 export type { SdkGeneration, V1, V2 } from './brand.js';
 
-/** A v2 `McpServer` instance. */
-export type V2McpServer = V2<SdkV2McpServer>;
 /** A v2 low-level `Server` instance. */
 export type V2Server = V2<SdkV2Server>;
 /** A v2 `Client` instance. */
@@ -54,12 +51,6 @@ export type V2Task = V2<SdkV2Task>;
 export type V2Request = V2<SdkV2Request>;
 export type V2RequestId = SdkV2RequestId;
 export type V2Result = V2<SdkV2Result>;
-
-export function createV2McpServer(
-  ...args: ConstructorParameters<typeof SdkV2McpServer>
-): V2McpServer {
-  return new SdkV2McpServer(...args);
-}
 
 export function parseV2ToolDefinition(tool: unknown) {
   return ToolSchema.parse(tool);
@@ -105,7 +96,7 @@ export function createV2LinkedTransportPair(): readonly [
  * direct call accepts a transport of the other generation. This function makes that a compile error.
  */
 export async function connectV2Server(
-  server: V2McpServer | V2Server,
+  server: V2Server,
   transport: V2Transport,
 ): Promise<void> {
   await server.connect(transport);
@@ -125,34 +116,5 @@ type DropFirst<T extends readonly unknown[]> = T extends readonly [unknown, ...i
   ? Rest
   : [];
 
-/**
- * The v2 task status values, read from the runtime `TaskStatusSchema` enum of
- * `@modelcontextprotocol/core`. A test compares them with `TERMINAL_TASK_STATUSES` in
- * `projections/task-store/port.ts`, so a v2 release that adds or renames a status fails that test.
- *
- * The type is `readonly string[]` because callers test arbitrary strings from durable events.
- * A literal union forces a cast at each call site.
- */
-export const V2_TASK_STATUS_VALUES: readonly string[] = SdkV2TaskStatusSchema.options;
-
-/**
- * The v2 `McpServer` class object, for prototype instrumentation such as
- * `vi.spyOn(McpServer.prototype, 'registerTool')`. Use the factories to build an instance.
- * `new V2_MCP_SERVER_CLASS(...)` gives an unbranded instance. The pairing functions still reject
- * a transport of the other generation.
- */
-export const V2_MCP_SERVER_CLASS: typeof SdkV2McpServer = SdkV2McpServer;
-
-/** The low-level v2 `Server` class object. @see V2_MCP_SERVER_CLASS */
-export const V2_SERVER_CLASS: typeof SdkV2Server = SdkV2Server;
-
 /** The protocol version the v2 SDK advertises. */
 export const V2_LATEST_PROTOCOL_VERSION: string = SDK_V2_LATEST_PROTOCOL_VERSION;
-
-/**
- * A v2 notification method name. v2 `setNotificationHandler` takes the method string, not a
- * Zod schema. One constant per method name keeps the string in one place, because a typo
- * gives a handler that never fires.
- */
-export const V2_ROOTS_LIST_CHANGED_NOTIFICATION_METHOD = 'notifications/roots/list_changed';
-export const V2_ELICIT_REQUEST_METHOD = 'elicitation/create';
