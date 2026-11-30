@@ -248,7 +248,7 @@ describe('Event Migration', () => {
 
       const db = (backend as unknown as { db: Database }).db;
       db.prepare(
-        'INSERT INTO events (streamId, sequence, type, timestamp, data, payload) VALUES (?, ?, ?, ?, ?, ?)',
+        'INSERT INTO events (streamId, sequence, type, timestamp, data, payload, writer_epoch) VALUES (?, ?, ?, ?, ?, ?, 7)',
       ).run(
         v2Event.streamId,
         v2Event.sequence,

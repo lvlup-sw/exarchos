@@ -4,7 +4,7 @@ import { mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
-import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
+import { SCHEMA_VERSION, SqliteBackend } from '../../../src/storage/sqlite-backend.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 function makeEvent(overrides: Partial<WorkflowEvent> = {}): WorkflowEvent {
@@ -727,7 +727,7 @@ describe('SqliteBackend Schema Migration V1->V2', () => {
   });
 
   /** Each correlation column is TEXT and accepts NULL (`notnull` is 0). */
-  it('SqliteBackend_FreshDb_SchemaV6_HasCorrelationColumnsAndIndexes', () => {
+  it('SqliteBackend_FreshDb_HasCorrelationColumnsAndIndexes', () => {
     const dbPath = createTempDb();
 
     const backend = trackBackend(new SqliteBackend(dbPath));
@@ -772,7 +772,7 @@ describe('SqliteBackend Schema Migration V1->V2', () => {
       .prepare('SELECT version FROM schema_version ORDER BY version DESC')
       .all() as Array<{ version: number }>;
     expect(versionRows.length).toBeGreaterThanOrEqual(1);
-    expect(versionRows[0].version).toBe(6);
+    expect(versionRows[0].version).toBe(SCHEMA_VERSION);
   });
 
   /**

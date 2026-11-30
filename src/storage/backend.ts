@@ -182,9 +182,7 @@ export interface StorageBackend {
   getViewCache(streamId: string, viewName: string): ViewCacheEntry | null;
   setViewCache(streamId: string, viewName: string, state: unknown, hwm: number): void;
 
-  deleteStream(streamId: string): void;
   deleteState(featureId: string): void;
-  pruneEvents(streamId: string, beforeTimestamp: string): number;
 
   initialize(): void;
   close(): void;
