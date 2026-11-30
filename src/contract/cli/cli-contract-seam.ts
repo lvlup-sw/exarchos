@@ -1,6 +1,6 @@
 /**
  * The CLI contract seam generates the client surface and checks which module can call dispatch.
- * The in-process CLI and the stdio adapter reach the same action request handler.
+ * The in-process CLI calls the shared action request handler.
  *
  * The census has three collectors over the rule that API actions have no direct CLI-to-dispatch
  * path: dispatch-seam containment, CLI command classification, and the deviation ledger. This
@@ -49,7 +49,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * The shared MCP contract-handler seam. Both projections (CLI + MCP) route
+ * The linked request handler and generated CLI route
  * API-action execution through the runtime `dispatch` VALUE exported here.
  */
 export const DISPATCH_SEAM_MODULE = 'dispatch/core/dispatch.ts';

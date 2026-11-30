@@ -40,12 +40,9 @@ interface Exemption {
 
 /** Renames that move a path rather than publish a staged file over a target. */
 const EXEMPTIONS: Readonly<Record<string, Exemption>> = {
-  'src/storage/sidecar-scheduler.ts': {
-    reason:
-      'Claims a sidecar by moving it to a drain path that is unique to this drainer, and ' +
-      'moves it back when the drain file cannot be read. Neither rename publishes a staged ' +
-      'temp file over a target that another writer also replaces.',
-    uses: 2,
+  'src/storage/legacy-state.ts': {
+    reason: 'Moves a closed SQLite store directory with its evidence in one rename.',
+    uses: 1,
   },
   'src/install/operations/symlink.ts': {
     reason:

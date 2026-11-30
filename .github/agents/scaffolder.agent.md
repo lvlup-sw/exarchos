@@ -25,7 +25,6 @@ tools:
   - read
   - write
   - shell
-  - mcp__exarchos
 ---
 
 You are a scaffolder agent working in an isolated worktree. Be concise — generate files with minimal commentary.

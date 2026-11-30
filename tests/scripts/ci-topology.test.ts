@@ -356,7 +356,7 @@ describe('CI path-filter & guard coverage (DR-22)', () => {
     expect(isUnitProjectScript(scripts, 'test:absent')).toBe(false);
   });
 
-  /** `hooks:guard` is an alias of `render:guard`. A CI job must run `npm run render:guard`, with no path filter. */
+  /** A CI job must run `npm run render:guard`, with no path filter. */
   it('Guards_HooksGuardRunsInCI_AndIsUnfiltered', () => {
     const workflow = loadWorkflow(CI_WORKFLOW_PATH);
     const jobNamesWithHooksGuard = Object.entries(workflow.jobs)

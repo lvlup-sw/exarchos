@@ -5,7 +5,7 @@ name: Fresh Install Smoke
 # Spawns minimal Ubuntu + Alpine docker containers that have nothing
 # beyond curl/ca-certificates, runs the real `tools/release/get-exarchos.sh`
 # against a pinned release tag, and verifies `exarchos --version` and
-# `exarchos mcp` both work from zero-state.
+# checks that the binary is on PATH.
 #
 # Intentionally NOT on pull_request/push — docker-in-docker is slow and
 # flaky under branch-preview load, and the gate here is "did the install

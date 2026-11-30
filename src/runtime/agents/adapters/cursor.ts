@@ -16,7 +16,6 @@ import type { Capability } from '../capabilities.js';
 import type { RuntimeAdapter, ValidationResult } from './types.js';
 import { buildSupportMap } from './support-levels.js';
 import { resolveCapabilities } from '../../../workflow/capabilities/posture-mapping.js';
-import { exarchosMcpServerFor } from '../mcp-server-binding.js';
 
 /**
  * Cursor supports the file, shell, subagent-spawn, and MCP capabilities natively. `isolation:worktree` is
@@ -45,7 +44,6 @@ interface CursorFrontmatter {
   model: 'inherit';
   readonly: boolean;
   is_background: boolean;
-  mcp?: Record<string, true>;
 }
 
 /**
@@ -79,10 +77,6 @@ function lowerSpec(spec: AgentSpec): { path: string; contents: string } {
     is_background: false,
   };
 
-  const mcpServer = exarchosMcpServerFor(resolved);
-  if (mcpServer !== undefined) {
-    frontmatter.mcp = { [mcpServer]: true };
-  }
 
   const renderedPrompt =
     CURSOR_SUPPORT_LEVELS['isolation:worktree'] === 'advisory'

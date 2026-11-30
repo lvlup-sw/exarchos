@@ -49,28 +49,10 @@ assert_exit() {
 seed_conforming_tree() {
   local root="$1"
   mkdir -p "$root/.claude-plugin" "$root/rendered/commands" "$root/rendered/skills" "$root/hooks"
+  mkdir -p "$root/binding/standard"
+  echo "Exarchos orientation" > "$root/binding/standard/block.md"
   cat > "$root/.claude-plugin/plugin.json" << 'JSON'
-{
-  "name": "exarchos",
-  "version": "9.9.9",
-  "commands": "./rendered/commands/",
-  "skills": "./rendered/skills/",
-  "mcpServers": {
-    "exarchos": { "type": "stdio", "command": "exarchos", "args": ["mcp"] }
-  }
-}
-JSON
-  cat > "$root/hooks/hooks.json" << 'JSON'
-{
-  "hooks": {
-    "SessionStart": [
-      { "matcher": "startup|resume", "hooks": [{ "type": "command", "command": "exarchos session-start", "timeout": 10 }] }
-    ],
-    "SubagentStop": [
-      { "matcher": "*", "hooks": [{ "type": "command", "command": "exarchos subagent-stop", "timeout": 30 }] }
-    ]
-  }
-}
+{"name":"exarchos","version":"9.9.9","commands":"./rendered/commands/","skills":"./rendered/skills/"}
 JSON
 }
 

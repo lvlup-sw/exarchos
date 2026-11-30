@@ -26,7 +26,6 @@ import { standaloneTestHost } from '../../src/verbs/verification/lifecycle-check
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
 import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { deriveRepoKey, resetRepoKeyMemo } from '../../src/utils/paths.js';
-import { handleVerifyWorktreeBoundary } from '../../src/lifecycle/verify-worktree-boundary.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { parseModuleSpecifiers } from '../../tools/test-helpers/module-specifier-parser.js';
 import { PATH_BINARY_PREFLIGHT } from '../../vitest.config.js';
@@ -556,19 +555,6 @@ describe('process-free repository walks', () => {
       resetRepoKeyMemo();
       expect(deriveRepoKey(dir), dir).toBe(key);
     }
-    expect(await shimCalls()).toHaveLength(0);
-  });
-
-  /** The worktree boundary guard finds the linked worktree root from a subdirectory with no process, so a write into the main checkout is denied. */
-  it('VerifyWorktreeBoundary_UnderPathShim_FindsTheLinkedRoot', async () => {
-    const root = await tempRoot('observational-boundary-');
-    const dirs = await layouts(root);
-    const shimCalls = await pathShim(root);
-    const decide = (file: string) => handleVerifyWorktreeBoundary(
-      JSON.stringify({ cwd: dirs.linkedSub, tool_input: { file_path: file } }), { stderr: () => undefined });
-
-    expect(decide(join(dirs.linked, 'README.md'))).toBe(0);
-    expect(decide(join(dirs.main, 'src', 'a.ts'))).toBe(2);
     expect(await shimCalls()).toHaveLength(0);
   });
 });

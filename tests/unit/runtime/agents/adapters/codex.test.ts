@@ -67,7 +67,7 @@ describe('CodexAdapter', () => {
     expect(contents).toContain('fs:read');
     expect(contents).toContain('fs:write');
     expect(contents).toContain('shell:exec');
-    expect(contents).toContain('mcp:exarchos');
+    expect(contents).not.toContain('mcp:exarchos');
     expect(contents).toContain('isolation:worktree');
   });
 
@@ -83,32 +83,6 @@ describe('CodexAdapter', () => {
 
   it('CodexAdapter_FallbackFlag_DefaultsToFalse', () => {
     expect(codexAdapter.customAgentResolutionWorks).toBe(false);
-  });
-
-  /**
-   * The readonly tier must lower to `mcp_servers = ["exarchos-readonly"]`, also when the spec names `exarchos`.
-   * The `exarchos` server holds the operator grant, so a read-only agent must not share it.
-   * The dispatch layer limits the read-only server per action.
-   */
-  it('CodexAdapter_LowerSpec_Readonly_GrantsReadonlyServerOnly', () => {
-    forceCapabilities(['fs:read', 'mcp:exarchos:readonly', 'isolation:worktree']);
-    const readonlySpec: AgentSpec = {
-      ...baseSpec,
-      mcpServers: ['exarchos'],
-    };
-    const { contents } = codexAdapter.lowerSpec(readonlySpec);
-
-    expect(contents).toMatch(/^mcp_servers\s*=\s*\["exarchos-readonly"\]\s*$/m);
-  });
-
-  /** The `task-isolated` posture of `baseSpec` resolves to `mcp:exarchos`, which gives the same `mcp_servers` line. */
-  it('CodexAdapter_LowerSpec_FullCap_BehaviorUnchanged', () => {
-    const fullSpec: AgentSpec = {
-      ...baseSpec,
-      mcpServers: undefined,
-    };
-    const { contents } = codexAdapter.lowerSpec(fullSpec);
-    expect(contents).toMatch(/^mcp_servers\s*=\s*\["exarchos"\]\s*$/m);
   });
 
   /** The support level of the readonly tier is not `unsupported`, so a spec with that tier passes validation. */

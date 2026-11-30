@@ -228,7 +228,7 @@ export const EventTypes = [
    */
   'turn.completed',
   /**
-   * The output-token total of one subagent. The SubagentStop hook (`lifecycle/subagent-stop.ts`)
+   * The output-token total of one subagent. The retired SubagentStop hook
    * sums it from the subagent transcript and matches the subagent cwd to a dispatched worktree.
    */
   'subagent.tokens_used',

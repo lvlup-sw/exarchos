@@ -2,7 +2,7 @@
 
 /**
  * The entry point of the Exarchos CLI.
- * The top-level imports are light, because Claude Code runs a hook command on every session event and every subagent write.
+ * The top-level imports are light, to keep CLI startup fast.
  * The store, the registry, the dispatch context and the CLI builder load with a dynamic import after the fast-path checks.
  * `tests/architecture/entry-static-imports.test.ts` keeps them out of the static import graph.
  */
@@ -18,7 +18,6 @@ import { resolveStateDir as resolveStateDirFromPaths, STORE_DB_FILENAME } from '
 import type { StorageBackend } from './storage/backend.js';
 
 import { resolvePackageVersion } from './adapters/cli/version.js';
-import { isHookCommand, handleHookCommand } from './adapters/cli/hooks.js';
 import type { DispatchContext } from './dispatch/core/dispatch.js';
 
 /**
@@ -100,43 +99,12 @@ export async function resolveStateDir(): Promise<string> {
 }
 
 /**
- * Parses hook stdin as a JSON object, and returns `{}` for empty input.
- * It throws a `TypeError` when the JSON value is not an object.
- */
-function hookParseStdinJson(input: string): Record<string, unknown> {
-  const trimmed = input.trim();
-  if (trimmed.length === 0) return {};
-  const parsed: unknown = JSON.parse(trimmed);
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new TypeError('Expected JSON object, received ' + (Array.isArray(parsed) ? 'array' : typeof parsed));
-  }
-  return parsed as Record<string, unknown>;
-}
-
-function hookOutputJson(obj: unknown): void {
-  process.stdout.write(JSON.stringify(obj) + '\n');
-}
-
-function hookReadStdin(): Promise<string> {
-  return new Promise((resolve, reject) => {
-    if (process.stdin.isTTY) { resolve(''); return; }
-    const chunks: Buffer[] = [];
-    process.stdin.on('data', (chunk: Buffer) => chunks.push(chunk));
-    process.stdin.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')));
-    process.stdin.on('error', reject);
-  });
-}
-
-/**
  * Runs the binary. Some commands take a fast path and never open the SQLite backend.
  *
- * Hook commands run with tight timeouts and need only the state directory.
  * `--version`, `-V` and a plain `version` print the version with no backend, because concurrent backend opens can race on WAL recovery and fail with SQLITE_BUSY_RECOVERY.
  *
- * `run-tests` runs the consumer test command for the PostToolUse hook. It is not a hook command, because hook commands only observe.
+ * `run-tests` runs the consumer test command.
  * It runs the command in the local approved-check executor with no store.
- *
- * `verify-worktree-boundary` is the PreToolUse guard. It denies a write outside the worktree with exit code 2, and allows when stdin is a TTY.
  *
  * A call of a retired action gets its refusal before the backend opens or configuration loads.
  *
@@ -144,21 +112,6 @@ function hookReadStdin(): Promise<string> {
  * Before the context starts, it primes the observational Git path from PATH only, with no process. It reads no provisioning file.
  */
 async function main() {
-  const hookCommand = process.argv[2];
-  if (hookCommand !== undefined && isHookCommand(hookCommand)) {
-    const result = await handleHookCommand(
-      hookCommand,
-      process.argv,
-      hookReadStdin,
-      hookParseStdinJson,
-      hookOutputJson,
-    );
-    if (result.handled && result.exitCode) {
-      process.exitCode = result.exitCode;
-    }
-    return;
-  }
-
   const versionArg = process.argv[2];
   if (versionArg === '--version' || versionArg === '-V') {
     process.stdout.write(`${resolvePackageVersion()}\n`);
@@ -176,15 +129,6 @@ async function main() {
       import('./verbs/verification/lifecycle-check.js'),
     ]);
     process.exitCode = await handleRunTests(process.argv.slice(3), { cwd: process.cwd(), host: standaloneTestHost() });
-    return;
-  }
-
-  if (process.argv[2] === 'verify-worktree-boundary') {
-    const { handleVerifyWorktreeBoundary } = await import(
-      './lifecycle/verify-worktree-boundary.js'
-    );
-    const stdin = process.stdin.isTTY ? '' : fs.readFileSync(0, 'utf8');
-    process.exitCode = handleVerifyWorktreeBoundary(stdin);
     return;
   }
 

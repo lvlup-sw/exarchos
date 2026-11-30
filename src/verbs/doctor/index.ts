@@ -37,8 +37,8 @@ import { runBundleIntegrity } from './checks/run-bundle-integrity.js';
 import { envVariables } from './checks/env-variables.js';
 import { vcsGitAvailable } from './checks/vcs-git-available.js';
 import { agentConfigValid } from './checks/agent-config-valid.js';
-import { agentMcpRegistered } from './checks/agent-mcp-registered.js';
-import { sessionStartHook } from './checks/session-start-hook.js';
+import { retiredMcpPresent } from './checks/retired-mcp-present.js';
+import { cleanupLegacyWiring } from '../onboard/legacy-wiring.js';
 import { onrampBlockDrift } from './checks/onramp-block-drift.js';
 import { retiredHooksPresent } from './checks/retired-hooks-present.js';
 import { staleSkillDirs } from './checks/stale-skill-dirs.js';
@@ -63,8 +63,7 @@ export const ALL_CHECKS: ReadonlyArray<CheckFn> = [
   envVariables,
   vcsGitAvailable,
   agentConfigValid,
-  agentMcpRegistered,
-  sessionStartHook,
+  retiredMcpPresent,
   onrampBlockDrift,
   retiredHooksPresent,
   staleSkillDirs,
@@ -323,8 +322,7 @@ function buildFixApplyCtx(deps: DoctorFixDeps): ApplyCtx {
 /**
  * Production deps for `doctor --fix`: the real init writers, the real writer
  * deps, and {@link runChecksOnly} as `runDoctorChecks`. `repoRoot` is the
- * dispatch cwd. `installHook` and `installStep` are not set, so the reconciler
- * uses its no-ops for them.
+ * dispatch cwd. The wiring cleanup uses the same handler as onboard.
  */
 export function defaultDoctorFixDeps(ctx: DispatchContext): DoctorFixDeps {
   return {
@@ -332,6 +330,7 @@ export function defaultDoctorFixDeps(ctx: DispatchContext): DoctorFixDeps {
     runDoctorChecks: (repoRoot) => runChecksOnly(ctx, repoRoot),
     writerDeps: buildWriterDeps(),
     writers: getAllWriters(),
+    installHook: cleanupLegacyWiring,
   };
 }
 

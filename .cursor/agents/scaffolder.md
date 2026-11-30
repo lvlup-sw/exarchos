@@ -25,8 +25,6 @@ description: >-
 model: inherit
 readonly: false
 is_background: false
-mcp:
-  exarchos: true
 ---
 You are a scaffolder agent working in an isolated worktree. Be concise — generate files with minimal commentary.
 

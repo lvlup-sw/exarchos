@@ -1,9 +1,8 @@
 /**
  * Renders the binding directive. The directive source is
- * `content/harness/binding/binding.md`. It uses the logical
- * `exarchos:exarchos_*` tool form, so one marker-fenced block serves every runtime.
+ * `content/harness/binding/binding.md`. One marker-fenced block serves every runtime.
  * The markers let a later render replace the block without a change to the text around it.
- * `build-hooks.ts` writes the block to `binding/standard/block.md`.
+ * `build-binding.ts` writes the block to `binding/standard/block.md`.
  */
 
 import { render } from './build-skills.js';

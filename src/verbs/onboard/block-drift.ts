@@ -60,8 +60,8 @@ export function checkBlockDrift(projectRoot: string, deps: BlockDriftDeps = {}):
     deps.canonicalBody !== undefined
       ? deps.canonicalBody
       : loadCanonicalBlockBody({
-          readFileSync,
-          existsSync,
+          ...(deps.readFileSync ? { readFileSync: deps.readFileSync } : {}),
+          ...(deps.existsSync ? { existsSync: deps.existsSync } : {}),
           ...(deps.blockPath ? { blockPath: deps.blockPath } : {}),
         });
 

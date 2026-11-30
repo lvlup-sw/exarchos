@@ -8,7 +8,6 @@
  * signature drifts on the next SDK update. No factory uses an `as` assertion to brand its handle.
  *
  * v2 serves no `tasks/*` method. Each one answers `-32601`, and that wire loss is accepted.
- * `describeTaskWireGap` in `projections/task-store/attach.ts` reports the loss for each server.
  * The owned store contract is in `projections/task-store/port.ts`, and this module does not
  * re-export it, because it belongs to no SDK generation.
  */
@@ -59,9 +58,8 @@ export type V2Result = V2<SdkV2Result>;
 /**
  * A typed hole for the missing v2 `ServerOptions.taskStore`. A v2 server drops that option with
  * no error, and each `tasks/*` request then answers `-32601`. The v2 attachment type in
- * `projections/task-store/attach.ts` has no `serverOptions` member, so no code can pass the option.
  */
-export type V2TaskStoreServerOption = SdkSurfaceGap<'v2 2.0.0 deleted ServerOptions.taskStore and every tasks/* handler, and a v2 server IGNORES the option silently — the store contract lives at ../task-store/port.ts and the attach seam at ../task-store/attach.ts'>;
+export type V2TaskStoreServerOption = SdkSurfaceGap<'v2 2.0.0 deleted ServerOptions.taskStore and every tasks/* handler, and a v2 server IGNORES the option silently — the store contract lives at ../task-store/port.ts'>;
 
 export function createV2McpServer(
   ...args: ConstructorParameters<typeof SdkV2McpServer>

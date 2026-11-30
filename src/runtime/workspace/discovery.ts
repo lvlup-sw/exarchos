@@ -7,7 +7,7 @@
  * `INVALID_INPUT` with `validTargets`. Zero matches fall back to a cwd walk.
  *
  * The roots list is cached on the {@link CapabilityResolver}. On
- * `notifications/roots/list_changed`, `mcp/notifications.ts` calls
+ * a workspace-root change, the client can call
  * `resolver.invalidateRootsCache()`, so the next call fetches the list again.
  */
 

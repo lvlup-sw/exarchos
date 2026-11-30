@@ -12,11 +12,6 @@ import type { AgentSpec } from '../types.js';
 import type { RuntimeAdapter, ValidationResult } from './types.js';
 import { buildSupportMap } from './support-levels.js';
 import { resolveCapabilities } from '../../../workflow/capabilities/posture-mapping.js';
-import {
-  ORCHESTRATOR_MCP_SERVER_NAME,
-  READONLY_MCP_SERVER_NAME,
-  exarchosMcpServerFor,
-} from '../mcp-server-binding.js';
 
 /**
  * Codex support levels. `isolation:worktree` and `session:resume` are advisory.
@@ -92,9 +87,7 @@ function renderDeveloperInstructions(spec: AgentSpec): string {
 /**
  * Lower `spec` into the Codex TOML file. The capability-derived `sandbox_mode` keeps
  * Codex off a session default that gives more access than the spec allows.
- * The Exarchos entry of `mcp_servers` comes from the capabilities, not from `spec.mcpServers`.
- * The readonly tier names the read-only server, so a read-only agent never shares the operator connection.
- * Other names in `spec.mcpServers` follow it unchanged.
+ * Explicit external servers come from `spec.mcpServers`.
  */
 function lowerSpec(spec: AgentSpec): { path: string; contents: string } {
   const path = `.codex/agents/${spec.id}.toml`;
@@ -108,12 +101,7 @@ function lowerSpec(spec: AgentSpec): { path: string; contents: string } {
 
   lines.push(`sandbox_mode = ${tomlBasicString(deriveCodexSandboxMode(spec))}`);
 
-  const resolved = resolveCapabilities(spec.posture, spec.id);
-  const exarchosServer = exarchosMcpServerFor(resolved);
-  const otherServers = (spec.mcpServers ?? []).filter(
-    (name) => name !== ORCHESTRATOR_MCP_SERVER_NAME && name !== READONLY_MCP_SERVER_NAME,
-  );
-  const servers = exarchosServer === undefined ? otherServers : [exarchosServer, ...otherServers];
+  const servers = spec.mcpServers ?? [];
   if (servers.length > 0) {
     lines.push(`mcp_servers = ${tomlStringArray(servers)}`);
   }

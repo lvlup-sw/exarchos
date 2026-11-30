@@ -14,7 +14,8 @@ import type { ToolResult } from '../../format.js';
 import type { CheckResult } from '../doctor/schema.js';
 import { runChecksOnly } from '../doctor/index.js';
 import { getAllWriters } from '../init/index.js';
-import { installHook as defaultInstallHook } from './hooks.js';
+import { RETIRED_HOOKS_CHECK_NAME } from './hooks.js';
+import { cleanupLegacyWiring } from './legacy-wiring.js';
 import { installStep as defaultInstallStep } from './install.js';
 import { scaffoldNewRepo, type ScaffoldNewResult, type ScaffoldError as ScaffoldNewError } from './new.js';
 import { buildWriterDeps } from '../init/probes.js';
@@ -29,7 +30,7 @@ import {
   type ReconcileEventInput,
 } from '../../dispatch/core/onboarding/reconcile.js';
 import { buildOnboardEventCtx } from '../../dispatch/core/onboarding/event-ctx.js';
-import type { ReconcilePlan, ReconcileResult, Surface } from '../../dispatch/core/onboarding/types.js';
+import type { PlanStep, ReconcilePlan, ReconcileResult, Surface } from '../../dispatch/core/onboarding/types.js';
 
 /** The `onboard` action arguments. The registry schema of the action must match this shape. */
 export interface HandleOnboardArgs {
@@ -43,7 +44,7 @@ export interface HandleOnboardArgs {
   readonly dryRun?: boolean;
   /** Overwrite hand-edited config. Without it, the run keeps that config. */
   readonly force?: boolean;
-  /** Skip the SessionStart hook step. */
+  /** Skip cleanup of legacy hook bindings. */
   readonly noHooks?: boolean;
   /** Output projection hint (the carrier is shape-stable across both). */
   readonly format?: 'table' | 'json';
@@ -146,9 +147,12 @@ async function verify(
 
 /** Builds the {@link ApplyCtx} for a run. `--no-hooks` replaces the hook installer with a no-op. */
 function buildApplyCtx(deps: OnboardDeps, args: HandleOnboardArgs): ApplyCtx {
-  const installHook = args.noHooks
-    ? async (): Promise<void> => undefined
-    : deps.installHook;
+  const cleanup = deps.installHook;
+  const installHook = cleanup
+    ? async (step: PlanStep, ctx: ApplyCtx) => {
+        if (step.key !== RETIRED_HOOKS_CHECK_NAME || !args.noHooks) await cleanup(step, ctx);
+      }
+    : undefined;
   const ctx: ApplyCtx = {
     repoRoot: deps.repoRoot,
     surface: args.surface ?? 'any',
@@ -308,9 +312,7 @@ function defaultRunDoctorChecks(
 }
 
 /**
- * Production deps: the init writers, the real doctor checks, the SessionStart hook installer and
- * the local skills copy. A missing SessionStart binding gives a `hook` step, which `apply`
- * routes to `installHook`. `apply` routes an `install` step to `installStep` on the CLI surface
+ * Production deps include the init writers, doctor checks, legacy wiring cleanup, and local skills copy. `apply` routes an `install` step to `installStep` on the CLI surface
  * only. `repoRoot` is the dispatch cwd.
  */
 export function defaultOnboardDeps(
@@ -327,7 +329,7 @@ export function defaultOnboardDeps(
     writers: getAllWriters(),
     runDoctorChecks: defaultRunDoctorChecks(ctx),
     installStep: defaultInstallStep,
-    installHook: defaultInstallHook,
+    installHook: cleanupLegacyWiring,
     ...(Object.keys(detectOptions).length > 0 ? { detectOptions } : {}),
   };
 }

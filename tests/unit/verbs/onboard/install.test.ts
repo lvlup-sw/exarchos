@@ -154,7 +154,7 @@ describe('installStep (local skills copy)', () => {
         ],
         homeDir: () => fx.home,
         copyDir,
-        registerMcp: () => {},
+
         log: () => {},
         errLog: () => {},
       };
@@ -212,7 +212,7 @@ describe('installStep (local skills copy)', () => {
         ],
         homeDir: () => fx.home,
         copyDir: () => { order.push('copy'); },
-        registerMcp: () => {},
+
         log: () => {},
         errLog: () => {},
         runMigrate: () => { order.push('migrate'); },
@@ -232,50 +232,6 @@ describe('installStep (local skills copy)', () => {
       expect(order.length).toBeGreaterThan(1);
     } finally {
       vi.unstubAllEnvs();
-      await cleanup(fx);
-    }
-  });
-
-  /**
-   * The GENERATE step of the reconciler owns MCP registration. The default `registerMcp` of
-   * `installSkills` writes `~/.claude.json`, so the install step must pass a no-op, or claude
-   * repos register twice. The test injects no `registerMcp`. It captures the function that the
-   * step forwards and calls it to prove that it writes nothing.
-   */
-  it('Install_DoesNotRegisterMcp_SingleRegistrationInGenerate', async () => {
-    const fx = await createFixture();
-    try {
-      const skillsSource = await seedSkillsSource(fx);
-
-      let capturedRegisterMcp: ((home: string) => void) | undefined;
-      const runSkillsInstall = vi.fn(async (opts: { registerMcp?: (home: string) => void }) => {
-        capturedRegisterMcp = opts.registerMcp;
-      });
-
-      const deps: InstallStepDeps = {
-        agent: 'claude',
-        resolveSkillsSource: () => skillsSource,
-        runtimes: [
-          { name: 'claude', skillsInstallPath: path.join(fx.home, '.claude', 'skills') } as never,
-        ],
-        homeDir: () => fx.home,
-        runSkillsInstall,
-      };
-
-      const step = installPlanStep();
-      const ctx = applyCtx(fx);
-      const installStep = makeInstallStep(deps);
-      await installStep(step, ctx);
-
-      expect(runSkillsInstall).toHaveBeenCalledTimes(1);
-      expect(typeof capturedRegisterMcp).toBe('function');
-
-      const claudeJson = path.join(fx.home, '.claude.json');
-      capturedRegisterMcp!(fx.home);
-      const homeEntries = await readdir(fx.home).catch(() => [] as string[]);
-      expect(homeEntries).not.toContain('.claude.json');
-      await expect(readFile(claudeJson, 'utf8')).rejects.toThrow();
-    } finally {
       await cleanup(fx);
     }
   });

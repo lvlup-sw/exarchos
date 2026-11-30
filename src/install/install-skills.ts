@@ -10,7 +10,6 @@
  * Without `--yes` and explicit `--skill` and `--agent` flags, a closed stdin gives
  * "no selection", and the command exits 0 with no files written.
  *
- * For the `claude` runtime, `installSkills()` also merges `mcpServers.exarchos` into `~/.claude.json`.
  * All side effects are injected, so unit tests do not touch the host system.
  */
 
@@ -37,7 +36,6 @@ import {
 } from './install-skills-messages.js';
 import { atomicWriteFile } from '../utils/atomic-write.js';
 import { spawnCommand, type SpawnCommandDeps } from '../utils/process.js';
-import { OPERATOR_MCP_ARGS } from '../runtime/agents/mcp-server-binding.js';
 
 /**
  * Result of the injected spawn function: the exit code, and stderr to show
@@ -88,11 +86,6 @@ export interface InstallSkillsOpts {
    * one runtime. The default wraps `@inquirer/prompts.select`.
    */
   prompt?: (question: string, choices: string[]) => Promise<string>;
-  /**
-   * Register the Exarchos MCP server in `~/.claude.json`, for the `claude` runtime only.
-   * The default is `registerExarchosInClaudeJson`, which writes the real file.
-   */
-  registerMcp?: (home: string) => void;
   /**
    * Path to the rendered skills tree, with `standard/` and `<runtime>/` subtrees.
    * When it gives a non-empty skill set for the runtime, `installSkills()` copies
@@ -1120,7 +1113,6 @@ export async function installSkills(opts: InstallSkillsOpts): Promise<void> {
   const errLog = opts.errLog ?? ((msg: string) => console.error(msg));
   const spawnChild = opts.spawn ?? defaultSpawn;
   const homeDirFn = opts.homeDir ?? (() => homedir());
-  const registerMcp = opts.registerMcp ?? registerExarchosInClaudeJson;
   const isInteractive =
     opts.isInteractive ??
     (Boolean(process.stdout.isTTY) && !process.env.NON_INTERACTIVE);
@@ -1206,17 +1198,6 @@ export async function installSkills(opts: InstallSkillsOpts): Promise<void> {
 
       const commandsDest = installCommandAliases(runtime, opts, home, log);
 
-      if (runtime.name === 'claude') {
-        try {
-          registerMcp(home);
-        } catch (err) {
-          errLog(
-            `install-skills: skills installed, but failed to register MCP server in ~/.claude.json: ${
-              err instanceof Error ? err.message : String(err)
-            }`,
-          );
-        }
-      }
 
       printInstallSummary(log, nativeDir, commandsDest, runtime.name);
       return;
@@ -1275,17 +1256,6 @@ export async function installSkills(opts: InstallSkillsOpts): Promise<void> {
     throw error;
   }
 
-  if (runtime.name === 'claude') {
-    try {
-      registerMcp(home);
-    } catch (err) {
-      errLog(
-        `install-skills: skills installed, but failed to register MCP server in ~/.claude.json: ${
-          err instanceof Error ? err.message : String(err)
-        }`,
-      );
-    }
-  }
 
   const commandsDest = installCommandAliases(runtime, opts, home, log);
   printInstallSummary(log, skillsDest, commandsDest, runtime.name);
@@ -1305,59 +1275,3 @@ const defaultPrompt = async (
     choices: choices.map((c) => ({ name: c, value: c })),
   });
 };
-
-/**
- * Merge the `mcpServers.exarchos` entry into `~/.claude.json`. Other MCP servers stay.
- * When the existing entry is the same, the function does not write, so the mtime stays.
- * The entry follows `.claude-plugin/plugin.json`: `command: 'exarchos'`, `args: ['mcp', '--operator']`,
- * and a `WORKFLOW_STATE_DIR` under the home directory. A missing file starts empty.
- */
-export function registerExarchosInClaudeJson(home: string): void {
-  const configPath = path.join(home, '.claude.json');
-  const workflowStateDir = path.join(home, '.claude', 'workflow-state');
-
-  let config: Record<string, unknown> = {};
-  try {
-    const raw = fs.readFileSync(configPath, 'utf8');
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      config = parsed as Record<string, unknown>;
-    }
-  } catch (err: unknown) {
-    const code = (err as NodeJS.ErrnoException).code;
-    if (code !== 'ENOENT') throw err;
-  }
-
-  const existingMcp =
-    config.mcpServers && typeof config.mcpServers === 'object'
-      ? (config.mcpServers as Record<string, unknown>)
-      : {};
-
-  const exarchosEntry = {
-    type: 'stdio',
-    command: 'exarchos',
-    args: [...OPERATOR_MCP_ARGS],
-    env: {
-      WORKFLOW_STATE_DIR: workflowStateDir,
-    },
-  };
-
-  const existingEntry = existingMcp.exarchos;
-  if (
-    existingEntry &&
-    JSON.stringify(existingEntry) === JSON.stringify(exarchosEntry)
-  ) {
-    return;
-  }
-
-  const merged = {
-    ...config,
-    mcpServers: {
-      ...existingMcp,
-      exarchos: exarchosEntry,
-    },
-  };
-
-  fs.mkdirSync(path.dirname(configPath), { recursive: true });
-  fs.writeFileSync(configPath, JSON.stringify(merged, null, 2) + '\n', 'utf8');
-}

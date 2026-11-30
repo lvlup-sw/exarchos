@@ -122,68 +122,6 @@ describe('ClaudeAdapter_GenerateMarkdown_HandlesYamlSpecialChars', () => {
     expect(parsed.description).toBe(description);
   });
 
-  /** The hook command holds a `$(...)` substitution and embedded double quotes. */
-  it('HookCommand_WithSubshellAndQuotes_RoundTripsThroughYamlParse', () => {
-    const command = 'cd "$(git rev-parse --show-toplevel)" && npm run test:run';
-    const spec = withOverrides(IMPLEMENTER, {
-      validationRules: [
-        { trigger: 'post-test', rule: 'run tests', command },
-      ],
-    });
-    const md = generateClaudeAgentMarkdown(spec);
-    const parsed = parseYaml(extractFrontmatter(md)) as Record<string, unknown>;
-    const hooks = parsed.hooks as Record<string, Array<{
-      matcher: string;
-      hooks: Array<{ type: string; command: string }>;
-    }>>;
-    expect(hooks).toBeDefined();
-    expect(hooks.PostToolUse).toBeDefined();
-    expect(hooks.PostToolUse[0].hooks[0].command).toBe(command);
-  });
-
-  /**
-   * The command anchors to the git toplevel, so it puts a `$(...)` substitution inside embedded double quotes.
-   * The frontmatter must parse, and the one PostToolUse hook must hold the same command string.
-   */
-  it('ClaudeAdapter_HookCommand_WithSubshell_RendersValidYaml', () => {
-    const command = 'npm --prefix "$(git rev-parse --show-toplevel)" run test:run';
-    const spec = withOverrides(IMPLEMENTER, {
-      validationRules: [
-        { trigger: 'post-test', rule: 'All tests must pass', command },
-      ],
-    });
-    const md = generateClaudeAgentMarkdown(spec);
-    const parsed = parseYaml(extractFrontmatter(md)) as Record<string, unknown>;
-    const hooks = parsed.hooks as Record<string, Array<{
-      matcher: string;
-      hooks: Array<{ type: string; command: string }>;
-    }>>;
-    expect(hooks).toBeDefined();
-    expect(hooks.PostToolUse).toBeDefined();
-    expect(hooks.PostToolUse).toHaveLength(1);
-    expect(hooks.PostToolUse[0].hooks[0].command).toBe(command);
-  });
-
-  /**
-   * A `pre-write` rule with a command renders a PreToolUse hook that matches each file-write tool.
-   * Thus an agent cannot bypass the worktree-boundary guard with `MultiEdit` or `NotebookEdit`.
-   */
-  it('ClaudeAdapter_PreWriteRuleWithCommand_RendersWorktreeBoundaryDenyHook', () => {
-    const command = 'exarchos verify-worktree-boundary';
-    const spec = withOverrides(IMPLEMENTER, {
-      validationRules: [{ trigger: 'pre-write', rule: 'Writes must stay in the worktree', command }],
-    });
-    const md = generateClaudeAgentMarkdown(spec);
-    const parsed = parseYaml(extractFrontmatter(md)) as Record<string, unknown>;
-    const hooks = parsed.hooks as Record<string, Array<{
-      matcher: string;
-      hooks: Array<{ type: string; command: string }>;
-    }>>;
-    expect(hooks.PreToolUse).toBeDefined();
-    expect(hooks.PreToolUse[0].matcher).toBe('Write|Edit|MultiEdit|NotebookEdit');
-    expect(hooks.PreToolUse[0].hooks[0].command).toBe(command);
-  });
-
   /** A rule without a command is guidance only, so it must not render a hook. */
   it('ClaudeAdapter_PreWriteRuleWithoutCommand_RendersNoHook', () => {
     const spec = withOverrides(IMPLEMENTER, {
@@ -202,53 +140,6 @@ describe('ClaudeAdapter_GenerateMarkdown_HandlesYamlSpecialChars', () => {
     const md = generateClaudeAgentMarkdown(spec);
     const parsed = parseYaml(extractFrontmatter(md)) as Record<string, unknown>;
     expect(parsed.disallowedTools).toEqual(['Agent', 'Server:Restart']);
-  });
-});
-
-/**
- * A string `mcpServers` entry shares the connection of the orchestrator, and that connection holds the operator grant.
- * Thus a spec whose only MCP tier is `mcp:exarchos:readonly` gets an inline `exarchos-readonly` server instead.
- * That server starts without `--operator`, and `enforceReadonlyGate` limits its sessions to the read-only actions.
- */
-describe('ClaudeAdapter_LowerSpec_McpReadonlyTier', () => {
-  it('ClaudeAdapter_LowerSpec_ReadonlyMaps_To_InlineReadonlyServer', () => {
-    forceCapabilities(['fs:read', 'mcp:exarchos:readonly']);
-    const md = generateClaudeAgentMarkdown(IMPLEMENTER);
-    const fm = parseYaml(extractFrontmatter(md)) as Record<string, unknown>;
-    expect(fm.mcpServers).toEqual([
-      {
-        'exarchos-readonly': {
-          type: 'stdio',
-          command: 'exarchos',
-          args: ['mcp'],
-          env: { WORKFLOW_STATE_DIR: '~/.claude/workflow-state' },
-        },
-      },
-    ]);
-  });
-
-  it('ClaudeAdapter_LowerSpec_FullMcpCap_StillEmitsExarchosServerGrant', () => {
-    forceCapabilities(['fs:read', 'mcp:exarchos']);
-    const md = generateClaudeAgentMarkdown(IMPLEMENTER);
-    const fm = parseYaml(extractFrontmatter(md)) as Record<string, unknown>;
-    expect(fm.mcpServers).toEqual(['exarchos']);
-  });
-
-  /** With no MCP tier, the frontmatter has no `mcpServers` field. This proves that the grant depends on the capability. */
-  it('ClaudeAdapter_LowerSpec_NoMcpCap_OmitsMcpServersField', () => {
-    forceCapabilities(['fs:read']);
-    const md = generateClaudeAgentMarkdown(IMPLEMENTER);
-    const fm = parseYaml(extractFrontmatter(md)) as Record<string, unknown>;
-    expect(fm.mcpServers).toBeUndefined();
-  });
-
-  /**
-   * Each capability is `native` in the Claude support map. `validateSupport` rejects only an `unsupported` capability, so it accepts the readonly tier.
-   * The assertion does not tell `native` from `advisory`.
-   */
-  it('ClaudeAdapter_ValidateSupport_ReadonlyTier_IsNative', () => {
-    forceCapabilities(['fs:read', 'mcp:exarchos:readonly']);
-    expect(claudeAdapter.validateSupport(IMPLEMENTER)).toEqual({ ok: true });
   });
 });
 

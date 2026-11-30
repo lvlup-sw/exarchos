@@ -20,7 +20,7 @@ export const onboardingActions: readonly BuiltinToolAction[] = [
     {
       name: 'onboard',
       description:
-        'Onboard (or re-onboard) the current repo: detect runtimes + VCS, write/reconcile agent config, install skills, then verify against doctor — driving the repo to a green doctor. Idempotent; re-running reconciles drift only. Use --dry-run to preview the plan without writing, --new <name> to scaffold a fresh project first, --force to overwrite hand-edited config, and --no-hooks to skip the SessionStart binding. Do not use to re-run individual diagnostics — use doctor for that. Emits onboard.requested then onboard.executed (skipped under --dry-run).',
+        'Onboard (or re-onboard) the current repo: detect runtimes + VCS, write/reconcile agent config, install skills, then verify against doctor — driving the repo to a green doctor. Idempotent; re-running reconciles drift only. Use --dry-run to preview the plan without writing, --new <name> to scaffold a fresh project first, --force to overwrite hand-edited config, and --no-hooks to skip removal of legacy hook bindings. Do not use to re-run individual diagnostics — use doctor for that. Emits onboard.requested then onboard.executed (skipped under --dry-run).',
       schema: z.object({
         /** Scaffolds a project with this name, then runs the same pipeline. */
         new: z.string().optional(),
@@ -32,7 +32,7 @@ export const onboardingActions: readonly BuiltinToolAction[] = [
         dryRun: z.boolean().optional(),
         /** Overwrites hand-edited config. Without it, onboard keeps that config. */
         force: z.boolean().optional(),
-        /** Skips the SessionStart hook step. */
+        /** Skips removal of legacy hook bindings. */
         noHooks: z.boolean().optional(),
         /** The output projection. The carrier has the same shape for both values. */
         format: z.enum(['table', 'json']).optional(),

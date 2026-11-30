@@ -1,13 +1,4 @@
-/**
- * The Claude Code runtime config writer. It deploys the exarchos MCP server config, the commands, and the skills to `~/.claude/`.
- * First it recovers an interrupted config promotion. Then it runs four phases:
- *   1. MCP config: a read-modify-write of `~/.claude.json` with merge semantics, through {@link promoteConfigFile}.
- *   2. Commands: a copy of the project `commands/` to `~/.claude/commands/`.
- *   3. Skills: a copy of the project `skills/claude-code/` to `~/.claude/skills/`.
- *   4. On-ramp: the `AGENTS.md` block and the `CLAUDE.md` shim in the project.
- *
- * A skipped MCP config does not block the content phases.
- */
+/** Removes legacy Claude Code server registrations and deploys local CLI orientation. */
 
 import { join, dirname } from 'node:path';
 import { existsSync as fsExistsSync, promises as nodeFs } from 'node:fs';
@@ -18,29 +9,14 @@ import type { RuntimeConfigWriter, WriteOptions } from './writer.js';
 import { deployOnrampBlocks } from './onramp-block.js';
 import { fsyncDir, publishTempFile } from '../../../utils/atomic-write.js';
 import type { PromotionIo } from '../../../install/atomic-promotion.js';
-import { isStaleBundleEntry, probeExarchosPluginInstall } from '../../../runtime/agent-environment-detector.js';
-import {
-  OPERATOR_MCP_ARGS,
-  READONLY_MCP_ARGS,
-} from '../../../runtime/agents/mcp-server-binding.js';
+import { stripLegacyClaudeMcp, stripLegacyMcp } from '../../../runtime/legacy-host-config.js';
 import {
   promoteConfigFile,
   recoverInterruptedConfigPromotions,
   type ConfigPromotionFs,
 } from './mcp-json-writer.js';
 
-/** MCP server entry shape in ~/.claude.json */
-interface McpServerEntry {
-  readonly type: string;
-  readonly command?: string;
-  readonly args?: readonly string[];
-  readonly env?: Readonly<Record<string, string>>;
-}
-
-interface ClaudeConfig {
-  mcpServers?: Record<string, McpServerEntry>;
-  [key: string]: unknown;
-}
+type ClaudeConfig = Record<string, unknown>;
 
 /**
  * Writes JSON to `${path}.tmp` and renames it to `${path}`.
@@ -129,7 +105,7 @@ async function readExistingConfig(
   }
   try {
     const parsed = JSON.parse(raw) as unknown;
-    if (typeof parsed !== 'object' || parsed === null) {
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       return { config: null, error: `${configPath} does not contain a JSON object` };
     }
     return { config: parsed as ClaudeConfig };
@@ -139,44 +115,6 @@ async function readExistingConfig(
       error: `Failed to parse JSON in ${configPath}`,
     };
   }
-}
-
-/**
- * The user-scope entry. Its command and arguments are the same as `mcpServers.exarchos` in `.claude-plugin/plugin.json`.
- * The entry starts the `exarchos` binary on PATH as the orchestrator server, with the operator grant.
- */
-function buildExarchosEntry(home: string): McpServerEntry {
-  return {
-    type: 'stdio',
-    command: 'exarchos',
-    args: [...OPERATOR_MCP_ARGS],
-    env: {
-      WORKFLOW_STATE_DIR: toPosix(join(home, '.claude', 'workflow-state')),
-    },
-  };
-}
-
-/**
- * True when the entry is the one that earlier versions wrote: `exarchos` with the arguments `['mcp']` only.
- * That server now gives each session a read-only grant, so the orchestrator entry must be replaced.
- */
-function isReadOnlyLegacyEntry(entry: unknown): boolean {
-  if (typeof entry !== 'object' || entry === null) return false;
-  if (!('command' in entry) || !('args' in entry)) return false;
-  const { command, args } = entry;
-  return command === 'exarchos'
-    && Array.isArray(args)
-    && args.length === READONLY_MCP_ARGS.length
-    && args.every((arg, index) => arg === READONLY_MCP_ARGS[index]);
-}
-
-/**
- * Returns a read-only legacy entry with the orchestrator arguments. The other fields stay, so a custom
- * `env.WORKFLOW_STATE_DIR` still points the restarted server at the same store.
- */
-function upgradedLegacyEntry(entry: unknown): McpServerEntry {
-  const fields = typeof entry === 'object' && entry !== null ? entry : {};
-  return { type: 'stdio', ...fields, command: 'exarchos', args: [...OPERATOR_MCP_ARGS] };
 }
 
 /** Check if a directory exists at the given path. */
@@ -225,78 +163,33 @@ async function copyDirRecursive(
 }
 
 /**
- * The outcome of the MCP phase. `skipped` names the reason when the phase writes nothing and has no error.
- * `removedStaleEntry` is true when the phase removed a stale bundle entry, because the exarchos plugin serves the project.
+ * Removes owned legacy registrations with the same verified promotion as earlier config writes.
+ * User, workspace and other server settings stay in the config.
  */
-interface McpDeployResult {
-  readonly wrote: boolean;
-  readonly error?: string;
-  readonly skipped?: 'plugin' | 'registered';
-  readonly removedStaleEntry?: boolean;
-}
-
-/**
- * Merges the exarchos entry into `~/.claude.json` and promotes the result: stage, verify, journal, backup, and commit.
- * When an enabled exarchos plugin serves the project and wires the server, the phase adds no entry, because a second server is a duplicate.
- * In that case it removes a stale bundle entry ({@link isStaleBundleEntry}) and keeps each other entry, also with `forceOverwrite`.
- * It also writes nothing when it cannot read the config, because the plugin already starts the server.
- *
- * Without that plugin, the phase replaces a stale bundle entry. It sets the orchestrator arguments on a read-only legacy entry and keeps the other fields of that entry.
- * Any other existing entry stays unless `forceOverwrite` is set.
- *
- * `stagePath` pins the staged copy at `<target>.tmp`, because `claude-code.test.ts` asserts that path.
- * The verify comes before the publish. So a concurrent writer that clobbers the staged copy makes the verify refuse.
- * The live config is then old-complete or new-complete in every interleaving. The only loss is the guarantee that both writers succeed.
- */
-async function deployMcpConfig(
+export async function cleanupClaudeMcp(
   deps: WriterDeps,
-  options: WriteOptions,
+  projectRoot: string,
   promotionIo?: PromotionIo,
-): Promise<McpDeployResult> {
+): Promise<boolean> {
   const home = deps.home();
-  const configPath = claudeConfigPath(home);
+  const userConfig = home ? claudeConfigPath(home) : undefined;
+  const projectConfig = toPosix(join(projectRoot, '.mcp.json'));
+  const paths = userConfig ? [userConfig, projectConfig] : [projectConfig];
+  const recovery = recoverInterruptedConfigPromotions(paths, promotionIo);
+  if (recovery.failures.length > 0) throw new Error(recovery.failures[0]!.error);
 
-  const pluginServes = await probeExarchosPluginInstall(deps.fs, home, options.projectRoot);
-
-  const { config, error } = await readExistingConfig(deps, configPath);
-  if (config === null) {
-    if (pluginServes) return { wrote: false, skipped: 'plugin' };
-    return { wrote: false, error: error ?? 'Unknown error reading config' };
+  let wrote = false;
+  for (const configPath of paths) {
+    const { config, error } = await readExistingConfig(deps, configPath);
+    if (!config) throw new Error(error ?? 'Unknown error reading config');
+    const next = configPath === userConfig
+      ? stripLegacyClaudeMcp(config, home, projectRoot)
+      : stripLegacyMcp(config, home);
+    if (next === config) continue;
+    await promoteClaudeConfig(deps, configPath, next, promotionIo);
+    wrote = true;
   }
-
-  const rawServers = config.mcpServers;
-  const existingServers = typeof rawServers === 'object' && rawServers !== null && !Array.isArray(rawServers)
-    ? rawServers as Record<string, unknown>
-    : {};
-  const alreadyRegistered = 'exarchos' in existingServers;
-  const stale = alreadyRegistered && isStaleBundleEntry(existingServers.exarchos, home);
-  const legacyReadOnly = alreadyRegistered && isReadOnlyLegacyEntry(existingServers.exarchos);
-
-  if (pluginServes) {
-    if (!stale) return { wrote: false, skipped: 'plugin' };
-    const otherServers = Object.fromEntries(Object.entries(existingServers).filter(([name]) => name !== 'exarchos'));
-    await promoteClaudeConfig(deps, configPath, { ...config, mcpServers: otherServers }, promotionIo);
-    return { wrote: true, removedStaleEntry: true };
-  }
-
-  if (alreadyRegistered && !stale && !legacyReadOnly && !options.forceOverwrite) {
-    return { wrote: false, skipped: 'registered' };
-  }
-
-  const entry = legacyReadOnly && !options.forceOverwrite
-    ? upgradedLegacyEntry(existingServers.exarchos)
-    : buildExarchosEntry(home);
-  const mergedConfig: ClaudeConfig = {
-    ...config,
-    mcpServers: {
-      ...existingServers,
-      exarchos: entry,
-    },
-  };
-
-  await promoteClaudeConfig(deps, configPath, mergedConfig, promotionIo);
-
-  return { wrote: true };
+  return wrote;
 }
 
 /** Promotes `config` to `configPath` through {@link promoteConfigFile}, with the staged copy at `<target>.tmp`. */
@@ -370,14 +263,7 @@ export const defaultOnrampSeam: OnrampSeam = (projectRoot) => {
   return deployOnrampBlocks({ projectRoot });
 };
 
-/**
- * Runs the recovery and the four phases, and reports the components it wrote.
- * Recovery of an interrupted promotion runs first. An interruption can leave `~/.claude.json` absent with the old config in the backup.
- * A read-modify-write of that state merges into an empty base, and turns a recoverable interruption into data loss.
- * Recovery also runs before the already-registered skip, which returns before any write.
- *
- * On-ramp warnings never fail the overall write. A failed on-ramp sets `onrampFailed`, so the onboard gate keeps the retired hooks in place.
- */
+/** Cleans older registrations and writes commands, skills and CLI orientation. */
 export async function writeClaudeCode(
   deps: WriterDeps,
   options: WriteOptions,
@@ -389,28 +275,18 @@ export async function writeClaudeCode(
   const componentsWritten: string[] = [];
   const warnings: string[] = [];
 
-  const recovery = recoverInterruptedConfigPromotions([configPath], promotionIo);
-  warnings.push(...recovery.failures.map((f) => f.error));
-
-  const mcpResult = await deployMcpConfig(deps, options, promotionIo);
-  if (mcpResult.error) {
+  try {
+    if (await cleanupClaudeMcp(deps, options.projectRoot, promotionIo)) {
+      componentsWritten.push('mcp-config');
+    }
+  } catch (err) {
     return {
       runtime: 'claude-code',
       path: configPath,
       status: 'failed',
       componentsWritten: [],
-      error: mcpResult.error,
+      error: err instanceof Error ? err.message : String(err),
     };
-  }
-  if (mcpResult.removedStaleEntry) {
-    componentsWritten.push('mcp-config');
-    warnings.push('removed the stale exarchos entry from ~/.claude.json, because the exarchos plugin registers the MCP server');
-  } else if (mcpResult.wrote) {
-    componentsWritten.push('mcp-config');
-  } else if (mcpResult.skipped === 'plugin') {
-    warnings.push('exarchos MCP server is registered by the exarchos plugin; ~/.claude.json is unchanged');
-  } else {
-    warnings.push('exarchos MCP server already registered; use forceOverwrite to update');
   }
 
   const commandsDeployed = await deployCommands(deps, options);
