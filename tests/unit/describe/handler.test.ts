@@ -153,9 +153,18 @@ describe('handleEventTypeDescribe', () => {
     const data = result.data as Record<string, Record<string, unknown>>;
     expect(data).toHaveProperty('shepherd.iteration');
     const desc = data['shepherd.iteration'];
-    expect(desc.schema).not.toBeNull();
-    expect(desc.source).toBe('model');
-    expect(desc.isBuiltIn).toBe(true);
+    expect(desc).toMatchObject({
+      source: 'retired',
+      isBuiltIn: true,
+      schema: {
+        properties: {
+          iteration: { type: 'integer' },
+          prsAssessed: { type: 'integer' },
+          fixesApplied: { type: 'integer' },
+          status: { type: 'string' },
+        },
+      },
+    });
   });
 
   it('EventTypeDescribe_MultipleTypes_ReturnsAll', async () => {
@@ -351,7 +360,7 @@ describe('handleEventDescribe output schema', () => {
    * The control reply holds one event type, and it parses.
    */
   it('EventDescribe_EmptyOrUnrelatedTopLevel_FailsTheDeclaredSchema', () => {
-    const eventTypes = { 'task.assigned': { schema: null, source: 'model', isBuiltIn: true } };
+    const eventTypes = { 'task.assigned': { schema: null, source: 'auto', isBuiltIn: true } };
     expect(eventDescribeVerdict({ success: true, data: { eventTypes } })).toBe('ok');
 
     const wrongReplies: readonly unknown[] = [

@@ -92,8 +92,8 @@ async function commitPlan(s: Fixture): Promise<void> {
   await execFileAsync('git', ['commit', '-q', '-m', 'approve the edited plan', '--', PLAN], { cwd: s.repository.checkout });
 }
 
-function caller(store: EventStore, telemetry = false) {
-  const context = { eventStore: store, stateDir: store.dir, enableTelemetry: telemetry, callerIdentity: deriveLocalOperatorIdentity(store.dir) };
+function caller(store: EventStore, responseTiming = false) {
+  const context = { eventStore: store, stateDir: store.dir, enableTelemetry: responseTiming, callerIdentity: deriveLocalOperatorIdentity(store.dir) };
   return (tool: string, action: string, args: Record<string, unknown>) => dispatch(tool, { action, ...args }, context);
 }
 
@@ -139,10 +139,6 @@ async function blobs(store: EventStore): Promise<string[]> {
   );
 }
 
-function telemetryRow(row: WorkflowEvent): boolean {
-  return row.type === 'gate.executed' && row.data?.gateName === 'event-emissions';
-}
-
 function withoutId(row: WorkflowEvent) {
   const copy = { ...row };
   delete copy.eventId;
@@ -183,8 +179,7 @@ describe('registered prepare', () => {
     expect(first.capsule.graph.tasks.map(({ taskId, stepId }) => [taskId, stepId])).toEqual([[TASK, 'delegate']]);
     expect(first.capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
     expect(first.capsule.settlementContract.integration).toEqual({ ref: `refs/heads/${BASE}` });
-    await vi.waitFor(async () => expect((await s.store.query(stream)).filter(telemetryRow)).toHaveLength(1));
-    const before = (await s.store.query(stream)).filter(row => !telemetryRow(row));
+    const before = await s.store.query(stream);
     expect(before.map(({ type }) => type)).toEqual(PREFIX);
     expect(before[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'plan' } });
     const planGates = ['check_task_decomposition', 'check_plan_coverage', 'spec_coverage_check',
@@ -204,8 +199,7 @@ describe('registered prepare', () => {
 
     const replay = receipt(await call('exarchos_orchestrate', 'prepare', args));
     expect(replay).toEqual(first);
-    await vi.waitFor(async () => expect((await s.store.query(stream)).filter(telemetryRow)).toHaveLength(2));
-    expect((await s.store.query(stream)).filter(row => !telemetryRow(row))).toEqual(before);
+    expect(await s.store.query(stream)).toEqual(before);
     expect(operations(s.store, stream)).toEqual([first.operationId]);
     expect(await blobs(s.store)).toEqual(custody);
   }, 30_000);
