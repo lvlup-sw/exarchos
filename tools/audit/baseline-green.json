@@ -7,7 +7,7 @@
     "workflow": "CI Gate",
     "headSha": "355ffd63",
     "conclusion": "success",
-    "url": "https://github.com/lvlup-sw/exarchos/actions/runs/31446406465",
+    "url": "https://github.com/lvlup-sw/remit/actions/runs/31446406465",
     "note": "The two runs before this one also succeeded, so the green result is not a single lucky pass."
   },
   "rootSuite": {
@@ -22,10 +22,10 @@
   "typecheck": {
     "root": "clean",
     "nested": "clean",
-    "note": "The nested typecheck requires `cd servers/exarchos-mcp && npm install` in a fresh worktree; without it four module-resolution errors appear that are environmental, not real."
+    "note": "The nested typecheck requires `cd servers/remit-mcp && npm install` in a fresh worktree; without it four module-resolution errors appear that are environmental, not real."
   },
   "nestedSuite": {
-    "runner": "cd servers/exarchos-mcp && npm run test:run",
+    "runner": "cd servers/remit-mcp && npm run test:run",
     "files": 914,
     "tests": 11662,
     "passed": 11611,

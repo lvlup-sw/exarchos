@@ -63,10 +63,10 @@ describe('oneshot skill — frontmatter', () => {
     expect(stripped.length).toBeLessThanOrEqual(1024);
   });
 
-  it('oneshotSkill_metadataIncludesMcpServerExarchos', () => {
+  it('oneshotSkill_metadataIncludesMcpServerRemit', () => {
     const raw = readSkill();
     const parsed = parseSkill(raw);
-    expect(parsed.frontmatter).toMatch(/mcp-server:\s*exarchos/);
+    expect(parsed.frontmatter).toMatch(/mcp-server:\s*remit/);
   });
 });
 
@@ -91,12 +91,12 @@ describe('oneshot skill — body content invariants', () => {
     expect(body).toMatch(/synthesisPolicy/);
   });
 
-  /** The workflow makes two Exarchos calls: prepare starts it from the typed plan, and settle judges the task. */
+  /** The workflow makes two Remit calls: prepare starts it from the typed plan, and settle judges the task. */
   it('oneshotSkill_bodyCallsPrepareThenSettle', () => {
     const raw = readSkill();
     const { body } = parseSkill(raw);
-    const prepare = body.indexOf('{{EXARCHOS_CLI}} prepare --input');
-    const settle = body.indexOf('{{EXARCHOS_CLI}} settle --input');
+    const prepare = body.indexOf('remit prepare --input');
+    const settle = body.indexOf('remit settle --input');
     expect(prepare).toBeGreaterThan(-1);
     expect(settle).toBeGreaterThan(prepare);
   });

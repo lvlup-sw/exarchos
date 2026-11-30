@@ -58,7 +58,7 @@ describe('equivalent concurrent gate executions (EFF-003)', () => {
     const identity = deriveMcpCallerIdentity({ sessionId });
     const authorization = snapshotCallerAuthorization(
       identity,
-      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos']),
+      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:remit']),
       () => FIXED_TIME,
     );
     return mintDispatchContext(undefined, authorization);
@@ -86,7 +86,7 @@ describe('equivalent concurrent gate executions (EFF-003)', () => {
   }
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'exarchos-eff003-'));
+    root = await mkdtemp(join(tmpdir(), 'remit-eff003-'));
     eventStore = new EventStore(join(root, 'events'));
     await eventStore.initialize();
     artifactStore = new ContentAddressedStore(join(root, 'artifacts'));

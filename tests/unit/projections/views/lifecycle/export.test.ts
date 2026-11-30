@@ -447,16 +447,16 @@ async function seedViewOnlyRows(streamId: string): Promise<void> {
     type: 'worktree.created',
     data: { taskId: 't1', path: '/tmp/wt-t1', branch: 'feat/t1' },
   });
-  await eventStore.append(streamId, { type: 'tool.invoked', data: { tool: 'exarchos_view' } });
+  await eventStore.append(streamId, { type: 'tool.invoked', data: { tool: 'remit_view' } });
   await eventStore.append(streamId, {
     type: 'tool.completed',
-    data: { tool: 'exarchos_view', durationMs: 4, responseBytes: 120, tokenEstimate: 30 },
+    data: { tool: 'remit_view', durationMs: 4, responseBytes: 120, tokenEstimate: 30 },
   });
 }
 
 /**
  * An old log keeps rows that only the retired workflow views read. The workflow views are gone, so
- * `exarchos export` and `exarchos describe` must read these rows as data and fold the same state.
+ * `remit export` and `remit describe` must read these rows as data and fold the same state.
  */
 describe('export and describe of an old log with view-only rows', () => {
   it('ExportAndDescribe_OldLogWithViewOnlyRows_ReadTheRowsAsDataAndTheSameState', async () => {

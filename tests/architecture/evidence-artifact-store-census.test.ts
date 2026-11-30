@@ -112,7 +112,7 @@ describe('EvidenceStoreConstructionCensus — one root for evidence artifacts', 
   });
 
   async function seededTree(modules: Readonly<Record<string, string>>): Promise<string> {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'exarchos-evidence-census-'));
+    const root = await mkdtemp(path.join(os.tmpdir(), 'remit-evidence-census-'));
     const artifactsDir = path.join(root, 'src', 'storage', 'artifacts');
     await mkdir(artifactsDir, { recursive: true });
     await writeFile(

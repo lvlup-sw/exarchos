@@ -17,7 +17,7 @@ import {
 } from '../../../tools/audit/lib/comment-ste.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
-const policy = loadPolicy(path.join(REPO_ROOT, '.exarchos/comment-policy.json'));
+const policy = loadPolicy(path.join(REPO_ROOT, '.remit/comment-policy.json'));
 const checks = policy.prose!.steChecks;
 
 /** The ids of the STE checks that a comment breaks. */

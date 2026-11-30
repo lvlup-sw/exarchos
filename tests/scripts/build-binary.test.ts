@@ -39,7 +39,7 @@ function expectedBinaryPath(): string {
   const o = hostOs();
   const a = hostArch();
   const ext = o === 'windows' ? '.exe' : '';
-  return join(DIST_BIN_DIR, `exarchos-${o}-${a}${ext}`);
+  return join(DIST_BIN_DIR, `remit-${o}-${a}${ext}`);
 }
 
 describe('tools/release/build-binary.ts', () => {
@@ -97,7 +97,7 @@ describe('tools/release/build-binary.ts', () => {
   it('reads skill resources offline and requires explicit verified Testgen installation', async () => {
     const home = output!.path('home');
     const state = output!.path('state');
-    const binaryOptions = { env: { ...process.env, HOME: home, USERPROFILE: home, EXARCHOS_STATE_DIR: state } };
+    const binaryOptions = { env: { ...process.env, HOME: home, USERPROFILE: home, REMIT_STATE_DIR: state } };
     const invoke = (args: string[]) => spawnAsync(builtBinary, args, binaryOptions);
     const reference = await invoke(['skills', 'get', 'test-campaign', 'references/generation.md']);
     expect(reference.status).toBe(0);
@@ -112,7 +112,7 @@ describe('tools/release/build-binary.ts', () => {
 
     const missing = await invoke(['testgen', 'describe', '--json']);
     expect(missing.status).toBe(3);
-    expect(missing.stderr).toContain('exarchos testgen get');
+    expect(missing.stderr).toContain('remit testgen get');
     expect(existsSync(home)).toBe(false);
     const badHelper = output!.path('incorrect-helper');
     writeFileSync(badHelper, 'incorrect bytes');

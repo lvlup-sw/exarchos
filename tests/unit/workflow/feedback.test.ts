@@ -24,7 +24,7 @@ let stateDir: string;
 let store: EventStore;
 
 beforeEach(async () => {
-  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), 'exarchos-feedback-'));
+  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), 'remit-feedback-'));
   store = new EventStore(stateDir);
 });
 
@@ -102,7 +102,7 @@ describe('handleFeedback — input validation (M-A discipline)', () => {
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('INVALID_INPUT');
     expect(result.error?.suggestedFix).toEqual({
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       params: { action: 'feedback', message: '<your report>' },
     });
     const events = await store.query(FEEDBACK_STREAM_ID);

@@ -12,7 +12,7 @@ export interface ViewDefinition {
   readonly handler: string;
 }
 
-export interface ExarchosConfig {
+export interface RemitConfig {
   readonly events?: Record<string, EventDefinition>;
   readonly views?: Record<string, ViewDefinition>;
 }
@@ -40,13 +40,13 @@ export interface GuardDefinition {
 }
 
 /**
- * Identity function providing type-safety for Exarchos configuration files.
- * Use in `exarchos.config.ts`:
+ * Identity function providing type-safety for Remit configuration files.
+ * Use in `remit.config.ts`:
  *
  * ```ts
  * export default defineConfig({ events: { ... } });
  * ```
  */
-export function defineConfig(config: ExarchosConfig): ExarchosConfig {
+export function defineConfig(config: RemitConfig): RemitConfig {
   return config;
 }

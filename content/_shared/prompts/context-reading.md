@@ -2,7 +2,7 @@
 
 ## For Subagents
 
-You are a subagent with isolated context. Your dispatch prompt holds your full task context: the task description, the acceptance criteria, the file and test paths, and the capsule terms. A subagent makes no Exarchos call.
+You are a subagent with isolated context. Your dispatch prompt holds your full task context: the task description, the acceptance criteria, the file and test paths, and the capsule terms. A subagent makes no Remit call.
 
 ## Reading Task Details
 
@@ -12,7 +12,7 @@ Read the task context from your dispatch prompt. If the prompt names the design 
 Read({ file_path: "<design-record-path>" })
 ```
 
-Your task is the entry of the `exarchos-plan-v1` block whose `id` is `<task-id>`. The capsule terms in your prompt win over the current plan text.
+Your task is the entry of the `remit-plan-v1` block whose `id` is `<task-id>`. The capsule terms in your prompt win over the current plan text.
 
 ## Reading for Review
 

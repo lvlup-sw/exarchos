@@ -42,7 +42,7 @@ describe('WorkflowEventBase', () => {
       causationId: 'cause-456',
       agentId: 'agent-1',
       agentRole: 'orchestrator',
-      source: 'exarchos',
+      source: 'remit',
       schemaVersion: '1.0',
       data: { featureId: 'my-feature' },
     };
@@ -55,7 +55,7 @@ describe('WorkflowEventBase', () => {
     expect(parsed.causationId).toBe('cause-456');
     expect(parsed.agentId).toBe('agent-1');
     expect(parsed.agentRole).toBe('orchestrator');
-    expect(parsed.source).toBe('exarchos');
+    expect(parsed.source).toBe('remit');
     expect(parsed.schemaVersion).toBe('1.0');
     expect(parsed.data).toEqual({ featureId: 'my-feature' });
   });

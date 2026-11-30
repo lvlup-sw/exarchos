@@ -38,7 +38,7 @@ const LOCAL_MUTATION: ActionAnnotations = {
 
 function customTool(contract: unknown): CompositeTool {
   return {
-    name: 'exarchos_contract_probe',
+    name: 'remit_contract_probe',
     description: 'Registration-boundary contract probe',
     actions: [
       {
@@ -74,7 +74,7 @@ describe('action-contract registration boundary', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ActionContractError);
       expect((error as ActionContractError).code).toBe('UNKNOWN_CAPABILITY');
-      expect((error as Error).message).toMatch(/exarchos_contract_probe\.run/);
+      expect((error as Error).message).toMatch(/remit_contract_probe\.run/);
     }
     expect(() => admitExtensionTool(customTool(undefined))).toThrow(ActionContractError);
   });
@@ -89,7 +89,7 @@ describe('action-contract registration boundary', () => {
           annotations: LOCAL_MUTATION,
           actionContract: accepted,
         },
-        'exarchos_contract_probe',
+        'remit_contract_probe',
         'registration',
       ),
     ).not.toThrow();
@@ -111,7 +111,7 @@ describe('action-contract registration boundary', () => {
           annotations: LOCAL_MUTATION,
           actionContract: invalid,
         },
-        'exarchos_contract_probe',
+        'remit_contract_probe',
         'registration',
       );
     } catch (error) {

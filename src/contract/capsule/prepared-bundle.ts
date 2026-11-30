@@ -1,5 +1,6 @@
 /** Structural prepared-bundle codec. Semantic record validation belongs to the record reader. */
 import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
+import { hasImportedBundle } from '../../utils/imported-compilers.js';
 import { z } from 'zod';
 import { readDesignRecord } from '../../workflow/design-record/read.js';
 import { checkDefinitionDocument } from '../../workflow/definitions/extension.js';
@@ -7,9 +8,9 @@ import { classifyStep, locateStages, locateWorkflowStages, stageKindOf } from '.
 import { workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
 import { validateDesignRecord } from '../../workflow/design-record/validate.js';
 import { resolveCapsuleReferences } from './capsule-references.js';
-import { ExarchosCapsuleV1Schema, type ExarchosCapsuleV1 } from './exarchos-capsule.js';
+import { RemitCapsuleV1Schema, type RemitCapsuleV1 } from './remit-capsule.js';
 import { canonicalJson } from '../request-context.js';
-import { compilerPolicy } from './compiler-policy.js';
+import { compilerNamespace, compilerPolicy } from './compiler-policy.js';
 
 /** The `kind` discriminator every prepared bundle carries. */
 export const PREPARED_BUNDLE_KIND = 'prepared-capsule';
@@ -21,7 +22,7 @@ export const PreparedBundleV1Schema = z
   .object({
     bundleVersion: z.literal(PREPARED_BUNDLE_VERSION),
     kind: z.literal(PREPARED_BUNDLE_KIND),
-    capsule: ExarchosCapsuleV1Schema,
+    capsule: RemitCapsuleV1Schema,
     /** Validated against the published kernel on decode, not trusted as an opaque record. */
     definition: z.record(z.string(), z.unknown()),
     designRecord: z.object({ reference: z.string(), text: z.string() }).strict().optional(),
@@ -29,13 +30,25 @@ export const PreparedBundleV1Schema = z
   .strict();
 
 export interface PreparedBundleV1 {
-  readonly capsule: ExarchosCapsuleV1;
+  readonly capsule: RemitCapsuleV1;
   readonly definition: WorkflowDefinitionV1;
+  readonly sourceDefinition?: Record<string, unknown>;
   readonly designRecord?: { readonly reference: string; readonly text: string };
 }
 
-/** The prefix of the name of a built-in definition. The rest of the name is the workflow type. */
-const BUILT_IN_NAME_PREFIX = 'exarchos.';
+/**
+ * Normalize the extension of an archived definition for validation. The untouched wire document
+ * remains the source of the definition digest and every export.
+ */
+export function checkedStoredDefinition(bundle: PreparedBundleV1) {
+  const namespace = compilerNamespace(bundle.capsule.provenance.compilerVersion);
+  const document = bundle.definition;
+  if (namespace === 'remit' || !Object.hasOwn(document, namespace) || Object.hasOwn(document, 'remit')) {
+    return checkDefinitionDocument(document, () => []);
+  }
+  const { [namespace]: extension, ...kernel } = document;
+  return checkDefinitionDocument({ ...kernel, remit: extension }, () => []);
+}
 
 /**
  * New compiler custody requires the complete semantic contract and its approved source bytes.
@@ -49,7 +62,7 @@ function requireCompilerCustody(bundle: PreparedBundleV1): void {
   const verdict = resolveCapsuleReferences(bundle.capsule, { definition: bundle.definition });
   if (!verdict.ok) throw new Error(`Incomplete compiler-8 custody: ${JSON.stringify(verdict.violations)}`);
   if (bundle.designRecord === undefined) throw new Error('Compiler-8 custody requires the approved design record');
-  const definition = checkDefinitionDocument(bundle.definition, () => []);
+  const definition = checkedStoredDefinition(bundle);
   const taskKind = policy.workflowStages ? bundle.capsule.graph.stages?.[0]?.kind : 'task-batch';
   if (!definition.ok || bundle.capsule.graph.tasks.some(task => task.stepId === undefined
       || (policy.workflowStages ? stageKindOf(definition.definition, task.stepId)?.kind : classifyStep(definition.definition, task.stepId)) !== taskKind)) {
@@ -57,13 +70,14 @@ function requireCompilerCustody(bundle: PreparedBundleV1): void {
   }
   const text = bundle.designRecord.text;
   if (Buffer.from(text, 'utf8').toString('utf8') !== text) throw new Error('Invalid UTF-8 source text');
-  const read = readDesignRecord(Buffer.from(text, 'utf8'), bundle.designRecord.reference);
+  const read = readDesignRecord(Buffer.from(text, 'utf8'), bundle.designRecord.reference, {}, compilerNamespace(bundle.capsule.provenance.compilerVersion));
   if (read.kind !== 'typed' || !validateDesignRecord(read.snapshot).passed) throw new Error('Invalid compiler-8 approved plan');
   if (policy.stages) {
     const pinned = (bundle.capsule.graph.stages ?? []).map(stage => ({ kind: stage.kind, stepId: stage.stepId,
       ...(stage.kind === 'document' ? { fact: stage.fact } : {}) }));
     const name = definition.definition.name;
-    const workflowType = name.startsWith(BUILT_IN_NAME_PREFIX) ? name.slice(BUILT_IN_NAME_PREFIX.length) : name;
+    const prefix = compilerNamespace(bundle.capsule.provenance.compilerVersion) + '.';
+    const workflowType = name.startsWith(prefix) ? name.slice(prefix.length) : name;
     const path = policy.workflowStages
       ? locateWorkflowStages(definition.definition, pinned[0]?.stepId ?? '', workflowPlanFactsOf(workflowType, read.snapshot.workflow), read.snapshot.tasks.length)
       : { ok: true as const, stages: locateStages(definition.definition, bundle.capsule.graph.tasks[0]?.stepId ?? '') };
@@ -109,7 +123,18 @@ export function encodePreparedBundle(bundle: PreparedBundleV1): Uint8Array {
 /** Decode bytes recovered from custody. Throws on anything either contract refuses. */
 export function decodePreparedBundle(bytes: Uint8Array): PreparedBundleV1 {
   const parsed = PreparedBundleV1Schema.parse(JSON.parse(Buffer.from(bytes).toString('utf8')));
-  const bundle = { capsule: parsed.capsule, definition: WorkflowDefinitionV1Schema.parse(parsed.definition),
+  const compiler = parsed.capsule.provenance.compilerVersion;
+  const namespace = compilerNamespace(compiler);
+  let kernel = parsed.definition;
+  if (namespace !== 'remit') {
+    if (compiler === undefined || !hasImportedBundle(compiler, bytes)) throw new Error('Unregistered historic bundle');
+    const step = z.object({ runtime: z.unknown().optional() }).passthrough();
+    const steps = z.array(step).parse(kernel.steps).map(value =>
+      value.runtime === namespace ? { ...value, runtime: 'remit' } : value);
+    kernel = { ...kernel, steps };
+  }
+  const bundle = { capsule: parsed.capsule, definition: WorkflowDefinitionV1Schema.parse(kernel),
+    ...(namespace === 'remit' ? {} : { sourceDefinition: parsed.definition }),
     ...(parsed.designRecord !== undefined ? { designRecord: parsed.designRecord } : {}),
   };
   if (compilerPolicy(bundle.capsule.provenance.compilerVersion).immutable

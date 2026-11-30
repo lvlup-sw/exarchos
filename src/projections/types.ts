@@ -1,5 +1,5 @@
 /**
- * The reducer contract for every projection over the Exarchos event store.
+ * The reducer contract for every projection over the Remit event store.
  */
 
 /**

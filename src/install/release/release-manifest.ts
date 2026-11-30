@@ -36,7 +36,7 @@ export function digestAssetBytes(bytes: Uint8Array): string {
   return `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 }
 
-/** One published release asset. `name` is the release filename, for example `exarchos-linux-x64` or `exarchos-windows-x64.exe`. */
+/** One published release asset. `name` is the release filename, for example `remit-linux-x64` or `remit-windows-x64.exe`. */
 export const ReleaseAssetSchema = z
   .object({
     name: z.string().min(1),

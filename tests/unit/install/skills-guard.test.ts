@@ -8,7 +8,7 @@
 
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { runSkillsGuard } from '../../../src/install/skills-guard.js';
-import { buildAllSkills, clearRegistryLookup } from '../../../src/install/build-skills.js';
+import { buildAllSkills } from '../../../src/install/build-skills.js';
 import { buildCommandAliases } from '../../../src/install/build-command-aliases.js';
 import { loadAllRuntimes } from '../../../src/install/runtimes/load.js';
 import { COMMAND_TO_SKILL } from '../../../src/install/config/canonical-skills.js';
@@ -46,7 +46,6 @@ afterEach(() => {
 
 /**
  * Write a minimal valid runtime YAML for each runtime that the loader requires.
- * Each YAML declares every `RuntimeTokenKey` placeholder, because the build rejects a runtime that omits one.
  * `AGENT_LABEL` is not a canonical token. The fixture skill sources reference it.
  */
 function writeRuntimeFixtures(runtimesDir: string): void {
@@ -57,25 +56,14 @@ function writeRuntimeFixtures(runtimesDir: string): void {
       join(runtimesDir, `${name}.yaml`),
       [
         `name: ${name}`,
-        `preferredFacade: mcp`,
-        `capabilities:`,
-        `  hasSubagents: true`,
-        `  hasSlashCommands: true`,
-        `  hasSkillChaining: true`,
-        `  mcpPrefix: "mcp__${name}__"`,
+
+        `capabilities: {}`,
+
         `skillsInstallPath: "~/.${name}/skills"`,
         `detection:`,
         `  binaries: []`,
         `  envVars: []`,
-        `placeholders:`,
-        `  AGENT_LABEL: "agent"`,
-        `  MCP_PREFIX: "mcp__${name}__"`,
-        `  COMMAND_PREFIX: "/"`,
-        `  TASK_TOOL: "Task"`,
-        `  CHAIN: "[invoke {{next}} with {{args}}]"`,
-        `  SPAWN_AGENT_CALL: 'Task({ prompt: \"{{prompt}}\" })'`,
-        `  SUBAGENT_COMPLETION_HOOK: "subagent completion signal (poll-based)"`,
-        `  SUBAGENT_RESULT_API: "[poll subagent result]"`,
+
         ``,
       ].join('\n'),
     );
@@ -84,69 +72,24 @@ function writeRuntimeFixtures(runtimesDir: string): void {
 
 /**
  * Provision a temp git repository that looks like a project root.
- * One commit holds the `content/foo/SKILL.md` source, the runtime fixtures, and the `rendered/skills/` tree, so `git diff` starts clean.
+ * One commit holds the `content/design/skills/foo/SKILL.md` source, the runtime fixtures, and the `rendered/skills/` tree, so `git diff` starts clean.
  * The git identity comes from environment variables, so the commit does not depend on the ambient git config.
  *
- * `{{TASK_TOOL}}` is an orchestration token, so `foo` renders once for each runtime under `rendered/skills/<runtime>/foo/`.
- * The drift tests assert those paths. A procedural skill renders only to `rendered/skills/standard/foo/`.
  */
 async function provisionProject(): Promise<string> {
   const root = makeTempDir();
 
-  mkdirSync(join(root, 'content', 'foo'), { recursive: true });
+  mkdirSync(join(root, 'content', 'design', 'skills', 'foo'), { recursive: true });
   writeFileSync(
-    join(root, 'content', 'foo', 'SKILL.md'),
-    'Hello {{AGENT_LABEL}} {{TASK_TOOL}}\n',
+    join(root, 'content', 'design', 'skills', 'foo', 'SKILL.md'),
+    'Shared skill instructions.\n',
   );
   writeRuntimeFixtures(join(root, 'content/harness/runtimes'));
 
   buildAllSkills({
     srcDir: join(root, 'content'),
     outDir: join(root, 'rendered', 'skills'),
-    runtimesDir: join(root, 'content/harness/runtimes'),
-  });
 
-  const gitEnv = {
-    ...process.env,
-    GIT_AUTHOR_NAME: 'test',
-    GIT_AUTHOR_EMAIL: 'test@example.com',
-    GIT_COMMITTER_NAME: 'test',
-    GIT_COMMITTER_EMAIL: 'test@example.com',
-  };
-  await execFileAsync('git', ['init', '-q', '-b', 'main'], { cwd: root, env: gitEnv });
-  await execFileAsync('git', ['add', '-A'], { cwd: root, env: gitEnv });
-  await execFileAsync('git', ['commit', '-q', '-m', 'seed'], { cwd: root, env: gitEnv });
-
-  return root;
-}
-
-/**
- * Provision a temp project like `provisionProject`, with a `{{CALL exarchos_workflow set {...}}}` macro in the skill source.
- * `exarchos_workflow` is a known tool name, so `parseCallMacro` accepts the macro.
- * The macro has three arg keys, so an unstable key order changes the rendered bytes.
- * `{{TASK_TOOL}}` keeps `foo` an orchestration skill, and the determinism test reads its claude render.
- */
-async function provisionProjectWithCallMacro(): Promise<string> {
-  const root = makeTempDir();
-
-  mkdirSync(join(root, 'content', 'foo'), { recursive: true });
-  writeFileSync(
-    join(root, 'content', 'foo', 'SKILL.md'),
-    [
-      'Hello {{AGENT_LABEL}} {{TASK_TOOL}}',
-      '',
-      'Invoke the workflow:',
-      '',
-      '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan","stage":"begin"}}}',
-      '',
-    ].join('\n'),
-  );
-  writeRuntimeFixtures(join(root, 'content/harness/runtimes'));
-
-  buildAllSkills({
-    srcDir: join(root, 'content'),
-    outDir: join(root, 'rendered', 'skills'),
-    runtimesDir: join(root, 'content/harness/runtimes'),
   });
 
   const gitEnv = {
@@ -171,7 +114,7 @@ describe('skills-guard — task 023', () => {
 
     expect(result.ok).toBe(true);
     expect(result.exitCode).toBe(0);
-    expect(existsSync(join(root, 'rendered', 'skills', 'claude', 'foo', 'SKILL.md'))).toBe(
+    expect(existsSync(join(root, 'rendered', 'skills', 'standard', 'foo', 'SKILL.md'))).toBe(
       true,
     );
   });
@@ -184,7 +127,7 @@ describe('skills-guard — task 023', () => {
     const root = await provisionProject();
 
     writeFileSync(
-      join(root, 'content', 'foo', 'SKILL.md'),
+      join(root, 'content', 'design', 'skills', 'foo', 'SKILL.md'),
       'Hello {{AGENT_LABEL}} — updated\n',
     );
 
@@ -203,7 +146,7 @@ describe('skills-guard — task 023', () => {
     const root = await provisionProject();
 
     writeFileSync(
-      join(root, 'content', 'foo', 'SKILL.md'),
+      join(root, 'content', 'design', 'skills', 'foo', 'SKILL.md'),
       'Hello {{AGENT_LABEL}} — changed\n',
     );
 
@@ -221,7 +164,7 @@ describe('skills-guard — task 023', () => {
   it('SkillsGuard_DirectSkillEdit_Detected', async () => {
     const root = await provisionProject();
 
-    const generated = join(root, 'rendered', 'skills', 'claude', 'foo', 'SKILL.md');
+    const generated = join(root, 'rendered', 'skills', 'standard', 'foo', 'SKILL.md');
     const before = readFileSync(generated, 'utf8');
     writeFileSync(generated, before + '\n<!-- hand edit -->\n');
 
@@ -242,7 +185,7 @@ describe('skills-guard — task 023', () => {
 
     expect(result.ok).toBe(false);
     expect(result.exitCode).not.toBe(0);
-    expect(result.message).toMatch(/skills\/claude\/foo\/SKILL\.md/);
+    expect(result.message).toMatch(/skills\/standard\/foo\/SKILL\.md/);
   });
 });
 
@@ -332,50 +275,6 @@ describe('skills-guard — task 13 agents/ drift', () => {
   });
 });
 
-/**
- * The guard must report no drift on a tree that holds rendered `{{CALL}}` macro output.
- * The MCP render of a macro is `JSON.stringify` output, and the arg keys keep their source order.
- * If the render gives different bytes on a rebuild, the guard reports drift on an unchanged source.
- */
-describe('skills-guard — task 011 CALL macro determinism', () => {
-  /** With no registry lookup, `renderCallMacros` skips schema validation, so the test does not need the MCP schemas. */
-  beforeEach(() => {
-    clearRegistryLookup();
-  });
-
-  /**
-   * The first guard run rebuilds the tree and diffs it against the seed commit.
-   * The second run comes after one more build from the same source, and it must also find no diff.
-   * Between the runs, the test reads the claude render to prove that the build expanded the macro.
-   */
-  it('SkillsGuard_AfterCallMacroRender_NoDrift', async () => {
-    const root = await provisionProjectWithCallMacro();
-
-    const firstResult = await isolatedSync(() => runSkillsGuard({ cwd: root, regenerateAgents: noopRegenerateAgents }));
-    expect(firstResult.ok).toBe(true);
-    expect(firstResult.exitCode).toBe(0);
-
-    const rendered = readFileSync(
-      join(root, 'rendered', 'skills', 'claude', 'foo', 'SKILL.md'),
-      'utf8',
-    );
-    expect(rendered).toContain(
-      'mcp__claude__exarchos_workflow(',
-    );
-    expect(rendered).toContain('"action": "set"');
-
-    buildAllSkills({
-      srcDir: join(root, 'content'),
-      outDir: join(root, 'rendered', 'skills'),
-      runtimesDir: join(root, 'content/harness/runtimes'),
-    });
-
-    const secondResult = await isolatedSync(() => runSkillsGuard({ cwd: root, regenerateAgents: noopRegenerateAgents }));
-    expect(secondResult.ok).toBe(true);
-    expect(secondResult.exitCode).toBe(0);
-  });
-});
-
 /** The one alias tree that the alias fixtures emit, relative to the project root. */
 const ALIASES_OPENCODE_DIR = join('rendered', 'command-aliases', 'opencode');
 
@@ -391,26 +290,15 @@ function writeAliasRuntimeFixtures(runtimesDir: string): void {
       join(runtimesDir, `${name}.yaml`),
       [
         `name: ${name}`,
-        `preferredFacade: mcp`,
+
         `capabilities:`,
-        `  hasSubagents: true`,
-        `  hasSlashCommands: true`,
-        `  hasSkillChaining: true`,
-        `  mcpPrefix: "mcp__${name}__"`,
+
         `  canonicalCommandAliases: ${name === 'opencode' ? 'true' : 'false'}`,
         `skillsInstallPath: "~/.${name}/skills"`,
         `detection:`,
         `  binaries: []`,
         `  envVars: []`,
-        `placeholders:`,
-        `  AGENT_LABEL: "agent"`,
-        `  MCP_PREFIX: "mcp__${name}__"`,
-        `  COMMAND_PREFIX: "/"`,
-        `  TASK_TOOL: "Task"`,
-        `  CHAIN: "[invoke {{next}} with {{args}}]"`,
-        `  SPAWN_AGENT_CALL: 'Task({ prompt: \"{{prompt}}\" })'`,
-        `  SUBAGENT_COMPLETION_HOOK: "subagent completion signal (poll-based)"`,
-        `  SUBAGENT_RESULT_API: "[poll subagent result]"`,
+
         ``,
       ].join('\n'),
     );
@@ -425,10 +313,10 @@ function writeAliasRuntimeFixtures(runtimesDir: string): void {
 async function provisionProjectWithAliases(): Promise<string> {
   const root = makeTempDir();
 
-  mkdirSync(join(root, 'content', 'foo'), { recursive: true });
+  mkdirSync(join(root, 'content', 'design', 'skills', 'foo'), { recursive: true });
   writeFileSync(
-    join(root, 'content', 'foo', 'SKILL.md'),
-    'Hello {{AGENT_LABEL}} {{TASK_TOOL}}\n',
+    join(root, 'content', 'design', 'skills', 'foo', 'SKILL.md'),
+    'Shared skill instructions.\n',
   );
   writeAliasRuntimeFixtures(join(root, 'content/harness/runtimes'));
 
@@ -446,7 +334,7 @@ async function provisionProjectWithAliases(): Promise<string> {
   buildAllSkills({
     srcDir: join(root, 'content'),
     outDir: join(root, 'rendered', 'skills'),
-    runtimesDir: join(root, 'content/harness/runtimes'),
+
   });
 
   buildCommandAliases({

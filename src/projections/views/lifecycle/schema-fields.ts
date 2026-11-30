@@ -2,12 +2,12 @@
  * Shared field shapes of the lifecycle verbs `ps`, `wait`, `inspect` and `export`.
  *
  * Each verb imports its field shapes from here, so the verbs cannot drift apart.
- * `buildRegistrationSchema` flattens the actions of `exarchos_view` into one strict object.
+ * `buildRegistrationSchema` flattens the actions of `remit_view` into one strict object.
  * It throws at module load when two actions give one field name a different contract: a
  * different base kind, enum value set or default. Optionality and refinements such as `.min()`
  * do not count, because the handler schema checks them again through dispatch.
  *
- * Where a name also exists on another `exarchos_view` action, the shape here matches that
+ * Where a name also exists on another `remit_view` action, the shape here matches that
  * contract exactly. `registry.construction.test.ts` pins this.
  */
 import { z } from 'zod';
@@ -41,13 +41,13 @@ export const workflowTypeField = z.string();
 
 /**
  * `all` — boolean "include completed/cancelled" (unfiltered) flag. Base type
- * `z.boolean()`. No existing `exarchos_view` field collision.
+ * `z.boolean()`. No existing `remit_view` field collision.
  */
 export const allField = z.boolean();
 
 /**
  * `follow` — boolean `--follow` streaming flag (`inspect`). Base type
- * `z.boolean()`. No existing `exarchos_view` field collision.
+ * `z.boolean()`. No existing `remit_view` field collision.
  */
 export const followField = z.boolean();
 

@@ -33,8 +33,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DRIVER = path.join(__dirname, 'multi-process-append.driver.mjs');
 
-const READY_PREFIX = 'EXARCHOS_DRIVER_READY ';
-const RESULT_PREFIX = 'EXARCHOS_DRIVER_RESULT ';
+const READY_PREFIX = 'REMIT_DRIVER_READY ';
+const RESULT_PREFIX = 'REMIT_DRIVER_RESULT ';
 
 /** The writers. Each one is a real child process, and the proof needs at least three. */
 const WRITERS = ['alpha', 'bravo', 'charlie'] as const;
@@ -178,7 +178,7 @@ describe('EFF-001 multi-process append (DR-19)', () => {
     'MultiProcessAppend_ThreeProcesses_ProducesDenseUniqueSequences',
     async () => {
       const dir = await makeStoreDir();
-      const dbPath = path.join(dir, 'exarchos.db');
+      const dbPath = path.join(dir, 'remit.db');
       const streamId = 'eff001-shared-stream';
 
       const startAt = Date.now() + 5_000;
@@ -260,7 +260,7 @@ describe('EFF-001 multi-process append (DR-19)', () => {
     'StartupRepair_GateTailDivergence_RepairsBeforeAcceptingWrites',
     async () => {
       const dir = await makeStoreDir();
-      const dbPath = path.join(dir, 'exarchos.db');
+      const dbPath = path.join(dir, 'remit.db');
       const streamId = 'eff001-repair-stream';
       const SEEDED = 10;
       const DIVERGED_GATE = 4;

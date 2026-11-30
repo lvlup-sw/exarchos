@@ -15,7 +15,7 @@ function task(id: string, patch: Partial<DesignTask> = {}): DesignTask {
     instructions: 'Build the change.', parallelizable: false, ...patch };
 }
 function snapshot(tasks: DesignTask[], requirements = ['DR-1'], headings = '### DR-1: Required'): DesignRecordSnapshot {
-  const raw = `## Design & Rationale\n${headings}\n## Tasks\n\`\`\`exarchos-plan-v1\n${JSON.stringify({ version: 1, requirements, tasks })}\n\`\`\`\n`;
+  const raw = `## Design & Rationale\n${headings}\n## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify({ version: 1, requirements, tasks })}\n\`\`\`\n`;
   const result = readDesignRecord(Buffer.from(raw), 'plan.md');
   if (result.kind !== 'typed') throw new Error(JSON.stringify(result));
   return result.snapshot;

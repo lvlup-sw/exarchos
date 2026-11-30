@@ -110,7 +110,7 @@ Select thorough when ANY of these apply:
 
 ### Escalation Criteria
 
-Escalate to `/exarchos:ideate` when:
+Escalate to `/remit:ideate` when:
 - [ ] Fix requires architectural changes
 - [ ] Multiple systems/teams need coordination
 - [ ] Issue exposes design flaw requiring redesign

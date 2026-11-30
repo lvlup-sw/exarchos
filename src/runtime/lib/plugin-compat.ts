@@ -1,31 +1,4 @@
-// ─── Plugin-Root Compatibility Library ─────────────────────────────────────
-//
-// Sole call site:
-//   - `exarchos version --check-plugin-root <path>` — standalone CI
-//     diagnostic that exits 1 on detected drift.
-//
-// The compat policy (what counts as incompatible vs. non-fatal warning vs.
-// error) lives here so the call site only decides exit code and
-// stderr/stdout formatting from the returned `CompatResult`; this module
-// does not print. (A previous per-session consumer was removed in the
-// rehydration-machinery refactor; the policy stays centralized so any
-// future caller inherits the same behavior.)
-//
-// Non-fatal policy (returns `compatible: true, minRequired: null`):
-//   - plugin root directory does not exist
-//   - `.claude-plugin/plugin.json` is missing or unreadable
-//   - `plugin.json` is not valid JSON
-//   - `metadata.compat.minBinaryVersion` is absent or not a string
-//
-// Fatal drift (returns `compatible: false`):
-//   - declared `minBinaryVersion` is strictly greater than the running
-//     binary's version, per semver precedence.
-//
-// The module has ZERO runtime dependencies — reads `plugin.json`
-// synchronously via `fs.readFileSync` so the CLI subcommand can call it
-// without blowing the 250ms cold-start budget. Synchronous I/O is safe
-// here: the file is small (< 4KB) and sits in the plugin root, which is
-// always local disk.
+/** Check the minimum binary version required by a local plugin. */
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -52,35 +25,7 @@ export interface CompatResult {
 
 // ─── Semver Comparison ──────────────────────────────────────────────────────
 
-/**
- * Compare two semver strings.
- *
- * Returns:
- *   - negative if `a < b`
- *   - 0       if `a === b`
- *   - positive if `a > b`
- *
- * Normalizations applied to both inputs:
- *   - leading `v` prefix stripped (`"v2.9.0"` → `"2.9.0"`)
- *   - missing minor/patch segments default to `0` (`"2.9"` → `"2.9.0"`)
- *
- * Prerelease handling follows semver §11 precedence:
- *   - a version with a prerelease tag (`2.9.0-beta.1`) compares LESS than
- *     the same version without one (`2.9.0`).
- *   - prerelease identifiers are compared field-by-field. Numeric
- *     identifiers compare numerically; alphanumeric compare
- *     lexicographically. Numeric identifiers have lower precedence than
- *     alphanumeric ones of the same position.
- *
- * Build metadata (`+build.123`) is ignored per semver §10.
- *
- * Inputs that are not parseable as semver (e.g. `""` or `"not-a-version"`)
- * yield a best-effort comparison: after `v`-prefix strip and segment
- * normalization they are treated as `NaN` components, which compare equal
- * to each other and less than any numeric component. This library is not
- * a general-purpose semver parser; it is scoped to compare Exarchos binary
- * and plugin versions, which are controlled by our own release process.
- */
+/** Compare binary and plugin versions using semver precedence. Missing minor or patch numbers default to zero. */
 export function compareSemver(a: string, b: string): number {
   const left = parseSemver(a);
   const right = parseSemver(b);
@@ -147,10 +92,6 @@ function parseSemver(raw: string): ParsedSemver {
   const coreStr = coreStrRaw ?? '';
   const prerelease = preParts.length > 0 ? preParts.join('-').split('.') : [];
 
-  // Pad missing segments with 0. `parseInt` with a non-numeric segment
-  // yields NaN; we normalize NaN to 0 so invalid tails compare equal
-  // rather than throwing. (Real Exarchos releases always include all
-  // three segments; this is defensive.)
   const segments = coreStr.split('.');
   const major = toInt(segments[0]);
   const minor = toInt(segments[1]);
@@ -170,45 +111,7 @@ function toInt(s: string | undefined): number {
 
 // ─── Plugin Compat Check ────────────────────────────────────────────────────
 
-/**
- * Check whether a plugin root's declared `metadata.compat.minBinaryVersion`
- * is satisfied by the running binary.
- *
- * ## Non-fatal-vs-fatal policy
- *
- * This is the single source of truth for what counts as drift vs. an
- * advisory. The sole call site (`exarchos version --check-plugin-root`)
- * responds to the structured `CompatResult` rather than duplicating the
- * policy, and any future caller is expected to do the same.
- *
- * | Condition                                      | compatible | minRequired | Treat as      |
- * | ---------------------------------------------- | :--------: | :---------: | ------------- |
- * | plugin root directory does not exist           |   `true`   |   `null`    | advisory      |
- * | `.claude-plugin/plugin.json` missing           |   `true`   |   `null`    | advisory      |
- * | plugin.json is not valid JSON                  |   `true`   |   `null`    | advisory      |
- * | `metadata.compat.minBinaryVersion` absent      |   `true`   |   `null`    | advisory      |
- * | binary `>=` declared `minBinaryVersion`        |   `true`   |   string    | OK            |
- * | binary `<` declared `minBinaryVersion`         |   `false`  |   string    | drift (fatal) |
- *
- * "Advisory" = the version subcommand exits 0 but may emit an explanatory
- * stderr line — appropriate when the plugin root simply lacks compat
- * metadata (nothing to enforce).
- *
- * "Drift" = the version subcommand exits 1 (CI should fail) — the running
- * binary is older than what the plugin declares it needs.
- *
- * Callers are expected to:
- *   - render `message` to stderr in CLI contexts;
- *   - gate exit code on `compatible` when they care about blocking (the
- *     `version --check-plugin-root` subcommand maps `compatible: false`
- *     to exit 1 so CI catches drift);
- *   - treat `minRequired: null` as an advisory, not a failure.
- *
- * @param pluginRoot absolute path to a plugin root directory (the one
- *                   containing `.claude-plugin/plugin.json`).
- * @param binaryVersion the running binary's semver, typically
- *                      `SERVER_VERSION` from `src/index.ts`.
- */
+/** Report drift when the installed binary is older than the minimum version declared by the plugin. Missing compatibility metadata yields an advisory. */
 export function checkPluginRootCompatibility(
   pluginRoot: string,
   binaryVersion: string,
@@ -268,7 +171,7 @@ export function checkPluginRootCompatibility(
     actual: binaryVersion,
     message:
       `binary ${binaryVersion} is older than plugin minBinaryVersion ${minRequired} — ` +
-      `upgrade the Exarchos binary or pin to a plugin version that supports ${binaryVersion}`,
+      `upgrade the Remit binary or pin to a plugin version that supports ${binaryVersion}`,
   };
 }
 

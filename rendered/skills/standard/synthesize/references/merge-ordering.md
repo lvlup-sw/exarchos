@@ -23,7 +23,7 @@ main
 
 ## Order Tracking
 
-Exarchos records no merge order and no PR URL. The PR chain on the provider is the record: read it with `gh pr list --state all --json number,url,headRefName,baseRefName`.
+Remit records no merge order and no PR URL. The PR chain on the provider is the record: read it with `gh pr list --state all --json number,url,headRefName,baseRefName`.
 
 ## Handling Merge Failures
 

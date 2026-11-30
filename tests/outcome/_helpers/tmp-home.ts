@@ -9,7 +9,7 @@ import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
  * prior `HOME` value is restored. Returns whatever `fn` returns.
  */
 export async function withTmpHome<T>(fn: (home: string) => Promise<T>): Promise<T> {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-outcome-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-outcome-'));
   const priorHome = process.env.HOME;
   process.env.HOME = tmp;
   try {

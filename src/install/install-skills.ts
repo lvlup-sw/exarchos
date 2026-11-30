@@ -1,8 +1,8 @@
 /**
- * `installSkills()` is the programmatic entry point for `exarchos install-skills`.
+ * `installSkills()` is the programmatic entry point for `remit install-skills`.
  * It resolves the runtime map for the target agent, or detects the agent.
  * Then it copies the rendered skills from a local source tree, or it runs
- * `npx skills@1 add github:lvlup-sw/exarchos#v<version> --skill '*' --agent <id> -y -g --copy`.
+ * `npx skills@1 add github:lvlup-sw/remit#v<version> --skill '*' --agent <id> -y -g --copy`.
  * The ref pins the skills to the release of this build, and `skills@1` pins the major version of the CLI.
  * A compiled binary that the build did not make at its release tag installs from the default branch.
  *
@@ -87,8 +87,8 @@ export interface InstallSkillsOpts {
    */
   prompt?: (question: string, choices: string[]) => Promise<string>;
   /**
-   * Path to the rendered skills tree, with `standard/` and `<runtime>/` subtrees.
-   * When it gives a non-empty skill set for the runtime, `installSkills()` copies
+   * Path to the rendered skills tree, with one shared `standard/` subtree.
+   * When it gives a non-empty skill set, `installSkills()` copies
    * the skills from local disk and does not run `npx skills add`. The upstream CLI installs only the
    * repo root level, and its home-dir mapping does not match `skillsInstallPath`.
    *
@@ -99,7 +99,7 @@ export interface InstallSkillsOpts {
   skillsSource?: string;
   /**
    * When true, `installSkills()` copies from `skillsSource` only and never runs `npx skills add`.
-   * A missing source, or a source with no skills for the runtime, then throws an `InstallSkillsError`.
+   * A missing or empty source then throws an `InstallSkillsError`.
    * The onboard step sets it, so the onboard step starts no process and makes no network call.
    */
   localSourceOnly?: boolean;
@@ -149,15 +149,15 @@ export interface InstallSkillsOpts {
    */
   projectRoot?: string;
   /**
-   * Exarchos version for the provenance manifest and the git tag of `npx skills add`.
-   * Defaults to the version in `build`, then to {@link readDefaultExarchosVersion}.
+   * Remit version for the provenance manifest and the git tag of `npx skills add`.
+   * Defaults to the version in `build`, then to {@link readDefaultRemitVersion}.
    */
   version?: string;
   /**
    * The facts that a compiled build inlines, which decide if `npx skills add` pins the release tag.
-   * Defaults to {@link readExarchosBuildFacts}. Tests inject them, so a result does not depend on how the test runs.
+   * Defaults to {@link readRemitBuildFacts}. Tests inject them, so a result does not depend on how the test runs.
    */
-  build?: ExarchosBuildFacts;
+  build?: RemitBuildFacts;
   /**
    * Override case-insensitive-filesystem detection for manifest directory-name
    * key folding. Defaults to a platform heuristic (see {@link defaultCaseInsensitiveFs}).
@@ -413,7 +413,7 @@ function findRuntime(runtimes: RuntimeMap[], name: string): RuntimeMap | undefin
 }
 
 /**
- * Map an Exarchos runtime name to the agent id of the upstream `skills` CLI:
+ * Map a Remit runtime name to the agent id of the upstream `skills` CLI:
  * `claude` to `claude-code`, `copilot` to `github-copilot`, and `generic` to `universal`.
  * Other names pass through unchanged.
  */
@@ -438,7 +438,7 @@ export function mapRuntimeToSkillsCliAgent(runtimeName: string): string {
 const SKILLS_AGENT_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 /** The repository that `npx skills add` installs the skills from. */
-const SKILLS_REPOSITORY = 'github:lvlup-sw/exarchos';
+const SKILLS_REPOSITORY = 'github:lvlup-sw/remit';
 
 /**
  * The package spec of the `skills` CLI for `npx`. npm reads the range `1` as `^1`, so a major
@@ -456,7 +456,7 @@ const RELEASE_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
  * A version that is not of release form names no tag. A compiled build names the tag only when
  * the build ran at the tag `v<version>`, which its release define records.
  */
-function unpinnedSkillsSourceCause(version: string, build: ExarchosBuildFacts): UnpinnedSkillsSourceCause | undefined {
+function unpinnedSkillsSourceCause(version: string, build: RemitBuildFacts): UnpinnedSkillsSourceCause | undefined {
   if (!RELEASE_VERSION.test(version)) return 'not-a-release-version';
   if (build.version !== undefined && build.releaseTag !== `v${version}`) return 'not-a-release-build';
   return undefined;
@@ -473,7 +473,7 @@ function unpinnedSkillsSourceCause(version: string, build: ExarchosBuildFacts): 
  * A git checkout normally copies its local skills and does not reach this path.
  * Any other version, such as `unknown`, gives the repository with no ref, which is its default branch.
  */
-export function skillsInstallSource(version: string, build: ExarchosBuildFacts = {}): string {
+export function skillsInstallSource(version: string, build: RemitBuildFacts = {}): string {
   return unpinnedSkillsSourceCause(version, build) === undefined
     ? `${SKILLS_REPOSITORY}#v${version}`
     : SKILLS_REPOSITORY;
@@ -490,10 +490,10 @@ export type SkillsInstallScope = 'user' | 'project';
 export type SkillPlacementKind = 'canonical' | 'native';
 
 /** Filename of the per-scope provenance manifest, at the `.agents/` root. */
-export const SKILLS_MANIFEST_FILENAME = '.exarchos-skills.json';
+export const SKILLS_MANIFEST_FILENAME = '.remit-skills.json';
 
 /** Schema tag in each manifest, so a reader can check the version. */
-export const SKILLS_MANIFEST_SCHEMA = 'exarchos-skills-provenance/v1';
+export const SKILLS_MANIFEST_SCHEMA = 'remit-skills-provenance/v1';
 
 /**
  * One placed skill tree for one harness. `path` is the POSIX-normalized destination
@@ -576,28 +576,20 @@ function listSkillDirs(parentDir: string): string[] {
     .map((e) => e.name);
 }
 
-/**
- * The canonical skill set for `runtimeName`: the procedural skills in
- * `<skillsSource>/standard/` and the orchestration skills in `<skillsSource>/<runtimeName>/`.
- * On a name collision, the procedural skill stays. Each item gives the source `dir`.
- */
+/** Collect the shared skill set before copying it to the harness's install path. */
 export function collectCanonicalSkillSet(
   skillsSource: string,
-  runtimeName: string,
   caseInsensitive = false,
 ): Array<{ name: string; dir: string }> {
   const set: Array<{ name: string; dir: string }> = [];
   const seen = new Set<string>();
-  const add = (parent: string, name: string): void => {
-    const key = foldDirKey(name, caseInsensitive);
-    if (seen.has(key)) return;
-    seen.add(key);
-    set.push({ name, dir: path.join(parent, name) });
-  };
   const standardDir = path.join(skillsSource, 'standard');
-  for (const name of listSkillDirs(standardDir)) add(standardDir, name);
-  const runtimeDir = path.join(skillsSource, runtimeName);
-  for (const name of listSkillDirs(runtimeDir)) add(runtimeDir, name);
+  for (const name of listSkillDirs(standardDir)) {
+    const key = foldDirKey(name, caseInsensitive);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    set.push({ name, dir: path.join(standardDir, name) });
+  }
   return set;
 }
 
@@ -612,7 +604,7 @@ function resolveCanonicalSkillsDir(
     : path.join(projectRoot, '.agents', 'skills');
 }
 
-/** Resolve the per-scope provenance manifest path (`<.agents-root>/.exarchos-skills.json`). */
+/** Resolve the per-scope provenance manifest path (`<.agents-root>/.remit-skills.json`). */
 export function resolveSkillsManifestPath(
   scope: SkillsInstallScope,
   home: string,
@@ -869,7 +861,7 @@ export function detectLayoutDrift(
  * Filename of the committed legacy-render hash manifest under `tools/migrations/`.
  * Its entries are the newline-normalized SHA-256 of each per-runtime `SKILL.md` render
  * across past releases. The onboard rename migration deletes a stale old-name skill dir
- * only when this manifest or the install provenance manifest proves that Exarchos placed it.
+ * only when this manifest or the install provenance manifest proves that Remit placed it.
  */
 export const LEGACY_HASH_MANIFEST_FILENAME = 'legacy-skill-render-hashes.json';
 
@@ -1010,7 +1002,7 @@ export function loadLegacyHashIndex(
 
 /**
  * Return `true` when a placement in `manifests` records `dirHash` for `skillName`.
- * A match proves that the dir on disk is an unchanged copy of what Exarchos placed.
+ * A match proves that the dir on disk is an unchanged copy of what Remit placed.
  * When `caseInsensitive` is set, skill names compare in lowercase.
  */
 export function installManifestVouchesForDir(
@@ -1035,19 +1027,19 @@ export function installManifestVouchesForDir(
  * The version that `tools/release/build-binary.ts` inlines into the compiled binary with `--define`.
  * It is `undefined` when the module runs from source.
  */
-declare const EXARCHOS_BUILD_VERSION: string | undefined;
+declare const REMIT_BUILD_VERSION: string | undefined;
 
 /**
  * The release tag that `tools/release/build-binary.ts` inlines into the compiled binary with `--define`.
  * It is `v<version>` when the build ran at that tag, and empty when it did not. It is `undefined` from source.
  */
-declare const EXARCHOS_BUILD_RELEASE_TAG: string | undefined;
+declare const REMIT_BUILD_RELEASE_TAG: string | undefined;
 
 /** The facts that a compiled build inlines. From source, both fields are absent. */
-export interface ExarchosBuildFacts {
-  /** The version of the build, from `EXARCHOS_BUILD_VERSION`. */
+export interface RemitBuildFacts {
+  /** The version of the build, from `REMIT_BUILD_VERSION`. */
   readonly version?: string;
-  /** The release tag of the build, from `EXARCHOS_BUILD_RELEASE_TAG`. Empty when the build did not run at the tag. */
+  /** The release tag of the build, from `REMIT_BUILD_RELEASE_TAG`. Empty when the build did not run at the tag. */
   readonly releaseTag?: string;
 }
 
@@ -1055,43 +1047,43 @@ export interface ExarchosBuildFacts {
  * Read the facts that the build inlined. A compiled binary that has a version and no release tag
  * define is not a release build, so it does not pin the skills.
  */
-export function readExarchosBuildFacts(): ExarchosBuildFacts {
+export function readRemitBuildFacts(): RemitBuildFacts {
   const version =
-    typeof EXARCHOS_BUILD_VERSION === 'string' && EXARCHOS_BUILD_VERSION.length > 0
-      ? EXARCHOS_BUILD_VERSION
+    typeof REMIT_BUILD_VERSION === 'string' && REMIT_BUILD_VERSION.length > 0
+      ? REMIT_BUILD_VERSION
       : undefined;
-  const releaseTag = typeof EXARCHOS_BUILD_RELEASE_TAG === 'string' ? EXARCHOS_BUILD_RELEASE_TAG : undefined;
+  const releaseTag = typeof REMIT_BUILD_RELEASE_TAG === 'string' ? REMIT_BUILD_RELEASE_TAG : undefined;
   return {
     ...(version !== undefined ? { version } : {}),
     ...(releaseTag !== undefined ? { releaseTag } : {}),
   };
 }
 
-let cachedExarchosVersion: string | undefined;
+let cachedRemitVersion: string | undefined;
 /**
- * Resolve the Exarchos version for the provenance manifest and the skills ref.
+ * Resolve the Remit version for the provenance manifest and the skills ref.
  * The compiled binary has no `package.json` on disk, so the version inlined at build time comes first.
  * From source, the version is the one in the root `package.json`.
  * Return `'unknown'` when neither is available. The result is cached after the first call.
  */
-export function readDefaultExarchosVersion(): string {
-  if (cachedExarchosVersion !== undefined) return cachedExarchosVersion;
-  const builtVersion = readExarchosBuildFacts().version;
+export function readDefaultRemitVersion(): string {
+  if (cachedRemitVersion !== undefined) return cachedRemitVersion;
+  const builtVersion = readRemitBuildFacts().version;
   if (builtVersion !== undefined) {
-    cachedExarchosVersion = builtVersion;
-    return cachedExarchosVersion;
+    cachedRemitVersion = builtVersion;
+    return cachedRemitVersion;
   }
-  cachedExarchosVersion = 'unknown';
+  cachedRemitVersion = 'unknown';
   try {
     if (import.meta.url.startsWith('file:')) {
       const here = path.dirname(fileURLToPath(import.meta.url));
       const raw = fs.readFileSync(path.resolve(here, '../../package.json'), 'utf8');
       const parsed = JSON.parse(raw) as { version?: unknown };
-      if (typeof parsed.version === 'string') cachedExarchosVersion = parsed.version;
+      if (typeof parsed.version === 'string') cachedRemitVersion = parsed.version;
     }
   } catch {
   }
-  return cachedExarchosVersion;
+  return cachedRemitVersion;
 }
 
 /**
@@ -1167,12 +1159,12 @@ export async function installSkills(opts: InstallSkillsOpts): Promise<void> {
     const platform = opts.platform ?? process.platform;
     const caseInsensitive =
       opts.caseInsensitiveFs ?? defaultCaseInsensitiveFs(platform);
-    const set = collectCanonicalSkillSet(skillsSource, runtime.name, caseInsensitive);
+    const set = collectCanonicalSkillSet(skillsSource, caseInsensitive);
     if (set.length > 0) {
       const home = homeDirFn();
       const scope = opts.scope ?? 'user';
       const projectRoot = opts.projectRoot ?? process.cwd();
-      const version = opts.version ?? readDefaultExarchosVersion();
+      const version = opts.version ?? readDefaultRemitVersion();
       const copyDir = opts.copyDir ?? defaultCopyDir;
       const symlink = opts.symlink ?? defaultSymlink;
 
@@ -1221,8 +1213,8 @@ export async function installSkills(opts: InstallSkillsOpts): Promise<void> {
         'Use letters, digits, ".", "_" and "-" only.',
     );
   }
-  const build = opts.build ?? readExarchosBuildFacts();
-  const releaseVersion = opts.version ?? build.version ?? readDefaultExarchosVersion();
+  const build = opts.build ?? readRemitBuildFacts();
+  const releaseVersion = opts.version ?? build.version ?? readDefaultRemitVersion();
   const source = skillsInstallSource(releaseVersion, build);
   const unpinnedCause = unpinnedSkillsSourceCause(releaseVersion, build);
   if (unpinnedCause !== undefined) log(unpinnedSkillsSourceMessage(releaseVersion, unpinnedCause));

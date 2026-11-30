@@ -15,8 +15,8 @@ import { writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { CapsuleScope, RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -101,7 +101,7 @@ const VERIFY = 'task-verify';
 /** The version of the capsule of each case. Each case prepares one capsule. */
 const VERSION = 7;
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 /** The gates that the mocks of this file wrap, in the order of the shipped runbook. */
 const WRAPPED_GATES = [
   'check_contract_drift',
@@ -118,7 +118,7 @@ const EDITED_CONFIG = '# an edit after prepare\n';
  * Base result and deviation terms for one low-tier task.
  * Its envelope lists `invalidated-assumption` as material and requires approval, so a batch with that deviation is held.
  */
-function batchCapsule(): ExarchosCapsuleV1 {
+function batchCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -213,7 +213,7 @@ function completedClaim(): Record<string, unknown> {
 async function settle(raw: Record<string, unknown>, runs: LeafRun[] = []): Promise<ToolResult> {
   return runWithDispatchContext(correlation(), () =>
     handleSettle({ featureId: STREAM, capsuleVersion: VERSION, ...raw }, stateDir, wiring(), {
-      execute: productionExecuteDeps(recordingTable(runs), 'exarchos_orchestrate'),
+      execute: productionExecuteDeps(recordingTable(runs), 'remit_orchestrate'),
     }),
   );
 }
@@ -295,7 +295,7 @@ describe('settle — missing verification profile approval', () => {
       message: expect.stringContaining('Prepare again with the approved profile digest'),
     });
 
-    await writeFile(path.join(scope.checkout, '.exarchos.yml'), EDITED_CONFIG, 'utf-8');
+    await writeFile(path.join(scope.checkout, '.remit.yml'), EDITED_CONFIG, 'utf-8');
     expect(refusalOf(await settle(batch, runs))).toEqual(refused);
     expect(runs).toEqual([]);
     expect(await rowCount()).toBe(before);

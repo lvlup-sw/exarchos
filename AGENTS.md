@@ -2,7 +2,9 @@
 
 ## Project Overview
 
-Exarchos is local agent governance for Claude Code. It provides event-sourced SDLC workflows with agent-team coordination. The `tools/release/get-exarchos.{sh,ps1}` bootstrap installs the single-file CLI. The Claude Code plugin distributes commands, skills and agent profiles. Workflows survive context compaction through persistent state and auto-resume on session start.
+Remit verifies a coding agent’s implementation against a design. The local CLI prepares a versioned capsule and settles claims against Git evidence. The plugin connects the CLI to the coding app. Preserve the Remit command and persisted identifiers for existing workflows.
+
+For changes to product visuals, use the root DESIGN.md in the source checkout and apply its review checklist.
 
 ## Tech Stack
 
@@ -39,7 +41,7 @@ The CLI sends validated requests through the linked transport to the dispatch co
 
 - No secrets stored in the repository
 - Configuration templates use environment variables
-- Exarchos opens no network listener
+- Remit opens no network listener
 - Workflow state persists to a local SQLite event store (local filesystem only)
 
 ## Known Tech Debt

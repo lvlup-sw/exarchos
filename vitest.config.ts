@@ -1,7 +1,7 @@
 /**
  * Vitest configuration for the root suite and its tier projects.
  *
- * The vitest host mints `EXARCHOS_TEST_RUN_ID` once, and every forked worker inherits it.
+ * The vitest host mints `REMIT_TEST_RUN_ID` once, and every forked worker inherits it.
  * `tests/helpers/hermetic-install-identity.ts` names its per-run scratch state with it. A host pid
  * cannot name a run, because a later host can get the same pid and reuse stale scratch state. Tests
  * in workers also import this file, so the assignment uses `??=` and the inherited value wins.
@@ -45,7 +45,7 @@ export const CLOSE_SQLITE = './tests/helpers/close-sqlite.ts';
 const HERMETIC_INSTALL_IDENTITY = './tests/helpers/hermetic-install-identity.ts';
 
 /**
- * The setup file that checks the `exarchos` binary on PATH before the first test. The `test:files` script builds the binary
+ * The setup file that checks the `remit` binary on PATH before the first test. The `test:files` script builds the binary
  * of the working tree for each project with this setup. `tests/architecture/vitest-config.test.ts` checks that the script
  * holds the include globs of each such project.
  */
@@ -61,7 +61,7 @@ export const PATH_BINARY_PREFLIGHT = './tests/helpers/global.ts';
 export const WIN32_SPAWN_HEADROOM = process.platform === 'win32' ? 6 : 1;
 const tierTimeout = (linuxBudgetMs: number): number => linuxBudgetMs * WIN32_SPAWN_HEADROOM;
 
-process.env['EXARCHOS_TEST_RUN_ID'] ??= `${Date.now().toString(36)}${randomBytes(4).toString('hex')}`;
+process.env['REMIT_TEST_RUN_ID'] ??= `${Date.now().toString(36)}${randomBytes(4).toString('hex')}`;
 
 /**
  * Loaded by every project. It yields to the event loop before and after each

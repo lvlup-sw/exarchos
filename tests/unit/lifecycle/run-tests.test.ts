@@ -44,7 +44,7 @@ describe('handleRunTests', () => {
   /** The skip is visible because its reason goes to stderr. */
   it('RunTests_Unresolved_SkipsVisiblyAndExitsZero', async () => {
     const { deps, rec } = makeDeps(
-      RESOLVED(null, { remediation: 'No project markers detected. Add a .exarchos.yml.' }),
+      RESOLVED(null, { remediation: 'No project markers detected. Add a .remit.yml.' }),
     );
 
     const code = await handleRunTests([], deps);
@@ -55,12 +55,12 @@ describe('handleRunTests', () => {
   });
 
   it('RunTests_MalformedConfig_SurfacesErrorAndExitsNonZero', async () => {
-    const { deps, rec } = makeDeps(new Error('Failed to parse .exarchos.yml at /repo/.exarchos.yml'));
+    const { deps, rec } = makeDeps(new Error('Failed to parse .remit.yml at /repo/.remit.yml'));
 
     const code = await handleRunTests([], deps);
 
     expect(code).toBe(1);
-    expect(rec.err.join('\n')).toContain('.exarchos.yml');
+    expect(rec.err.join('\n')).toContain('.remit.yml');
   });
 
   it('RunTests_DryRun_PrintsResolvedCommandWithoutExecuting', async () => {
@@ -107,7 +107,7 @@ describe('handleRunTests', () => {
     const { host, calls } = hostOf({ kind: 'exited', exitCode: 0, stdout: '', stderr: '' });
 
     expect(await handleRunTests([], makeDeps(RESOLVED(null, { remediation: 'No project markers detected.' }), { host }).deps)).toBe(0);
-    expect(await handleRunTests([], makeDeps(new Error('Failed to parse .exarchos.yml'), { host }).deps)).toBe(1);
+    expect(await handleRunTests([], makeDeps(new Error('Failed to parse .remit.yml'), { host }).deps)).toBe(1);
     const dry = makeDeps(RESOLVED('node test.cjs'), { host });
     expect(await handleRunTests(['--dry-run'], dry.deps)).toBe(0);
     expect(dry.rec.out).toEqual(['node test.cjs']);

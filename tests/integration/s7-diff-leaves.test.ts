@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ACTION_HANDLERS, adaptLadderGate } from '../../src/verbs/composite.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
@@ -16,7 +16,7 @@ import { productionExecuteDeps } from '../../src/verbs/execute/executor.js';
 import { decodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
 import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
 import { resolveConfig } from '../../src/config/resolve.js';
 import { observeRepository } from '../../src/utils/git-tree.js';
@@ -135,7 +135,7 @@ describe('immutable diff leaves', () => {
     const bundle = preparedFixture(text); const capsule = bundle.capsule;
     const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
     if (read.kind !== 'typed') throw new Error('Invalid approved fixture');
-    capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+    capsule.provenance.compilerVersion = 'remit-prepare-8';
     capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
       stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: {
         taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles],
@@ -158,7 +158,7 @@ describe('immutable diff leaves', () => {
     await writeFile(hook, '#!/bin/sh\nprintf invoked > "$0.invoked"\nprintf "token\\0"\n'); await chmod(hook, 0o700);
     await git(f.tree, 'config', 'core.fsmonitor', hook);
     const refs = await git(f.tree, 'show-ref');
-    const execute = productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate');
+    const execute = productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate');
     const result = await runAsTrustedCaller(f.stateDir, () => handleSettle({ featureId: capsule.identity.workflowId, capsuleVersion: capsule.identity.capsuleVersion,
       batchId: 'bound', claims: [{ taskId: 'target', fields: { worktreePath: f.tree }, evidence: [] }] }, f.stateDir, fixtureWiring(f.stateDir, f.events), { execute }));
     expect(result.success, JSON.stringify(result)).toBe(true);

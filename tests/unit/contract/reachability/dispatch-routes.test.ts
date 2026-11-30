@@ -37,12 +37,12 @@ describe('router-source resolution — the tool → shipped router map', () => {
   });
 
   it('THROWS when the dispatch loader map and the provider map disagree on the tool set', () => {
-    const providers = EFFECT_PROVIDERS.filter((p) => p.tool !== 'exarchos_view');
+    const providers = EFFECT_PROVIDERS.filter((p) => p.tool !== 'remit_view');
     expect(() => resolveRouterSources(providers, COMPOSITE_HANDLER_LOADERS)).toThrow(
       DispatchRouteScanError,
     );
     expect(() =>
-      resolveRouterSources(EFFECT_PROVIDERS, { ...COMPOSITE_HANDLER_LOADERS, exarchos_ghost: () => null }),
+      resolveRouterSources(EFFECT_PROVIDERS, { ...COMPOSITE_HANDLER_LOADERS, remit_ghost: () => null }),
     ).toThrow(/no provider/);
   });
 });
@@ -73,7 +73,7 @@ describe('the shipped route table covers the live public action surface', () => 
     const { ACTION_HANDLER_KEYS } = await import('../../../../src/verbs/composite.js');
     const scanned = new Set(
       collectDispatchRoutes()
-        .filter((r) => r.tool === 'exarchos_orchestrate')
+        .filter((r) => r.tool === 'remit_orchestrate')
         .map((r) => r.action),
     );
     expect(ACTION_HANDLER_KEYS.length).toBeGreaterThan(0);
@@ -164,13 +164,13 @@ describe('the scanner reads code, not prose — comments and strings are inert',
 
 describe('the scanner FAILS LOUD rather than under-reporting', () => {
   it('throws when a composite router module is missing', () => {
-    expect(() => readRouterRoutes({ tool: 'exarchos_ghost', file: `${SOURCE_ROOT}/ghost/composite.ts` })).toThrow(
+    expect(() => readRouterRoutes({ tool: 'remit_ghost', file: `${SOURCE_ROOT}/ghost/composite.ts` })).toThrow(
       /not found/,
     );
   });
 
   it('throws when a router carries no recognizable routing construct', () => {
-    expect(() => readRouterRoutes({ tool: 'exarchos_workflow', file: `${SOURCE_ROOT}/registry.ts` })).toThrow(
+    expect(() => readRouterRoutes({ tool: 'remit_workflow', file: `${SOURCE_ROOT}/registry.ts` })).toThrow(
       /no recognizable routing construct/,
     );
   });

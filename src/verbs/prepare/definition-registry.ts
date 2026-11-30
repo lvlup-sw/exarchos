@@ -4,7 +4,7 @@
  *
  * The five built-in definitions and each user file go through one add path, `registerDefinition`.
  * The add path keeps one entry for the same type and digest, and it refuses the same type with another digest.
- * A user file lives under `.exarchos/workflows/` at the root of the work tree of the caller.
+ * A user file lives under `.remit/workflows/` at the root of the work tree of the caller.
  * The registry reads that directory again on each call, so it holds no state across calls.
  *
  * The read follows no link. A link or a file in place of a directory refuses, and so does each read error.
@@ -20,12 +20,12 @@ import path from 'node:path';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import type { RepositoryObservation } from '../../utils/git-tree.js';
 import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition } from '../../workflow/definitions/built-in.js';
-import type { ExarchosDefinition } from '../../workflow/definitions/extension.js';
+import type { RemitDefinition } from '../../workflow/definitions/extension.js';
 import { checkUserDefinition } from '../../workflow/definitions/user.js';
 import type { PrepareRefusal } from './types.js';
 
-/** The directory of the checkout that holds the Exarchos files. */
-const DOT_DIRECTORY = '.exarchos';
+/** The directory of the checkout that holds the Remit files. */
+const DOT_DIRECTORY = '.remit';
 
 /** The directory under {@link DOT_DIRECTORY} that holds the user definition files. */
 const WORKFLOWS_DIRECTORY = 'workflows';
@@ -58,7 +58,7 @@ export interface RegisteredDefinition {
   readonly source: DefinitionSource;
   /** The content digest of the whole definition, with its extension. */
   readonly digest: string;
-  readonly definition: ExarchosDefinition;
+  readonly definition: RemitDefinition;
 }
 
 /** One finding of the read of a checkout. */
@@ -230,7 +230,7 @@ async function readDefinitionFile(
   checkout: string,
   name: string,
   reads: DefinitionReads,
-): Promise<{ readonly ok: true; readonly definition: ExarchosDefinition } | { readonly ok: false; readonly findings: readonly RegistryFinding[] }> {
+): Promise<{ readonly ok: true; readonly definition: RemitDefinition } | { readonly ok: false; readonly findings: readonly RegistryFinding[] }> {
   const file = `${DEFINITIONS_FILE}/${name}`;
   const full = path.join(checkout, DOT_DIRECTORY, WORKFLOWS_DIRECTORY, name);
   let bytes: Buffer;
@@ -255,9 +255,9 @@ async function readDefinitionFile(
 }
 
 /**
- * Reads the user definitions of a checkout from `.exarchos/workflows/`. It reads each top-level `*.json` entry in code-unit name order.
+ * Reads the user definitions of a checkout from `.remit/workflows/`. It reads each top-level `*.json` entry in code-unit name order.
  * It checks each file with the user rules, then it registers each valid file through the add path.
- * A checkout with no `.exarchos` or no `workflows` directory gives no entry and no finding.
+ * A checkout with no `.remit` or no `workflows` directory gives no entry and no finding.
  */
 export async function readCheckoutDefinitions(
   checkout: string,

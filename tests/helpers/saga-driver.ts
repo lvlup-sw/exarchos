@@ -2,7 +2,7 @@ import type { SpawnedMcpClient } from './mcp-client.js';
 
 /** One MCP tool call in a saga script. */
 export interface SagaCall {
-  /** The MCP tool name, for example `exarchos_workflow`. */
+  /** The MCP tool name, for example `remit_workflow`. */
   readonly tool: string;
   readonly arguments: Record<string, unknown>;
 }

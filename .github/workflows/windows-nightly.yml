@@ -16,7 +16,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 35
     env:
-      EXARCHOS_PREFLIGHT_DEBUG: '1'
+      REMIT_PREFLIGHT_DEBUG: '1'
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       # Allow the Node 22 win32 better-sqlite3 prebuild. A source rebuild cannot
       # succeed without a C++ toolchain on this runner.
@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@v6

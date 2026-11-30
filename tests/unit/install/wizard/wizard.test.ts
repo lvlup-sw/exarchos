@@ -16,7 +16,7 @@ import * as fs from 'node:fs';
 import { MockPromptAdapter } from '../../../../src/install/wizard/prompts.js';
 import { runWizard, runNonInteractive } from '../../../../src/install/wizard/wizard.js';
 import type { Manifest } from '../../../../src/install/manifest/types.js';
-import type { ExarchosConfig } from '../../../../src/install/operations/config.js';
+import type { RemitConfig } from '../../../../src/install/operations/config.js';
 
 const mockReadFileSync = vi.mocked(fs.readFileSync);
 
@@ -32,12 +32,12 @@ function createTestManifest(): Manifest {
       core: [],
       mcpServers: [
         {
-          id: 'exarchos',
-          name: 'Exarchos',
+          id: 'remit',
+          name: 'Remit',
           description: 'Core workflow server',
           required: true,
           type: 'bundled',
-          bundlePath: 'dist/exarchos-mcp.js',
+          bundlePath: 'dist/remit-mcp.js',
         },
         {
           id: 'context7',
@@ -115,7 +115,7 @@ describe('runWizard', () => {
 
     expect(result.mode).toBe('standard');
     expect(result.selections.mcpServers).toContain('context7');
-    expect(result.selections.mcpServers).toContain('exarchos');
+    expect(result.selections.mcpServers).toContain('remit');
   });
 
   it('returns dev mode selections', async () => {
@@ -146,7 +146,7 @@ describe('runWizard', () => {
 
     const result = await runWizard(manifest, prompts);
 
-    expect(result.selections.mcpServers).toContain('exarchos');
+    expect(result.selections.mcpServers).toContain('remit');
     expect(result.selections.plugins).toContain('github');
   });
 
@@ -187,7 +187,7 @@ describe('runWizard', () => {
    */
   it('uses existing config as defaults', async () => {
     const manifest = createTestManifest();
-    const existingConfig: ExarchosConfig = {
+    const existingConfig: RemitConfig = {
       version: '1.0.0',
       installedAt: '2025-01-01T00:00:00Z',
       mode: 'dev',
@@ -212,7 +212,7 @@ describe('runWizard', () => {
 
     expect(result.mode).toBe('dev');
     expect(result.selections.mcpServers).toContain('context7');
-    expect(result.selections.mcpServers).toContain('exarchos');
+    expect(result.selections.mcpServers).toContain('remit');
   });
 });
 
@@ -225,7 +225,7 @@ describe('runNonInteractive', () => {
 
     expect(result.mode).toBe('standard');
     expect(result.selections.model).toBe('claude-opus-4-6');
-    expect(result.selections.mcpServers).toContain('exarchos');
+    expect(result.selections.mcpServers).toContain('remit');
     expect(result.selections.plugins).toContain('github');
     expect(result.selections.plugins).toContain('serena');
     expect(result.selections.ruleSets).toContain('coding-standards');
@@ -233,7 +233,7 @@ describe('runNonInteractive', () => {
 
   it('uses previous selections with useDefaults and existing config', () => {
     const manifest = createTestManifest();
-    const existingConfig: ExarchosConfig = {
+    const existingConfig: RemitConfig = {
       version: '1.0.0',
       installedAt: '2025-01-01T00:00:00Z',
       mode: 'dev',
@@ -254,7 +254,7 @@ describe('runNonInteractive', () => {
     expect(result.mode).toBe('dev');
     expect(result.selections.model).toBe('claude-sonnet-4-20250514');
     expect(result.selections.mcpServers).toContain('context7');
-    expect(result.selections.mcpServers).toContain('exarchos');
+    expect(result.selections.mcpServers).toContain('remit');
     expect(result.selections.plugins).toContain('github');
     expect(result.selections.plugins).toContain('serena');
     expect(result.selections.ruleSets).toContain('pr-descriptions');
@@ -284,7 +284,7 @@ describe('runNonInteractive', () => {
 
     expect(result.mode).toBe('dev');
     expect(result.selections.mcpServers).toContain('microsoft-learn');
-    expect(result.selections.mcpServers).toContain('exarchos');
+    expect(result.selections.mcpServers).toContain('remit');
     expect(result.selections.plugins).toContain('serena');
     expect(result.selections.plugins).toContain('github');
     expect(result.selections.ruleSets).toContain('tdd');

@@ -20,7 +20,7 @@ import { z } from 'zod';
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
 import { resolveConfig } from '../../src/config/resolve.js';
 import { loadProjectConfig } from '../../src/config/yaml-loader.js';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
@@ -74,7 +74,7 @@ function callerContext(): DispatchContext {
     eventStore,
     enableTelemetry: true,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']),
   };
 }
 
@@ -87,11 +87,11 @@ const CallResultSchema = z.object({
 type CallResult = z.infer<typeof CallResultSchema>;
 
 async function call(args: Record<string, unknown>, context: DispatchContext = callerContext()): Promise<CallResult> {
-  return CallResultSchema.parse(await dispatch('exarchos_orchestrate', { action: 'prepare', intent, ...args }, context));
+  return CallResultSchema.parse(await dispatch('remit_orchestrate', { action: 'prepare', intent, ...args }, context));
 }
 
 /** The fields of a receipt that the cases read. The parse checks them, so no case trusts the shape of the data. */
-const ReceiptView = z.object({ capsuleVersion: z.number().int(), capsule: ExarchosCapsuleV1Schema });
+const ReceiptView = z.object({ capsuleVersion: z.number().int(), capsule: RemitCapsuleV1Schema });
 
 type Receipt = z.infer<typeof ReceiptView>;
 
@@ -176,7 +176,7 @@ describe('prepare pins the scope of repoRoot', () => {
     await seed();
     const foreign = await scopedRepository({
       integrationBranch: 'feature/foreign',
-      files: { ...FIXTURE, '.exarchos.yml': FOREIGN_CONFIG },
+      files: { ...FIXTURE, '.remit.yml': FOREIGN_CONFIG },
     });
     scratchDirs.push(foreign.root);
     vi.spyOn(process, 'cwd').mockReturnValue(foreign.checkout);
@@ -187,14 +187,14 @@ describe('prepare pins the scope of repoRoot', () => {
     expect(settlementContract.scope).toStrictEqual({
       repository: `${repository.checkout}/.git`,
       checkout: repository.checkout,
-      configDigest: sha256('[{"digest":null,"name":".exarchos.yml"},{"digest":null,"name":".exarchos.yaml"}]'),
+      configDigest: sha256('[{"digest":null,"name":".remit.yml"},{"digest":null,"name":".remit.yaml"}]'),
     });
     expect(settlementContract.taskVerification?.['task-a']?.baseCommit).toBe(repository.baseCommit);
     expect(knowledge.patterns.map((pattern) => pattern.statement)).toStrictEqual([
       'A task at riskTier=low, boundaryTouching=false is verified at settlement by: check_static_analysis.',
       `Each task forks from ${INTEGRATION_BRANCH} at ${repository.baseCommit}. Settlement refuses a worktree that does not hold ${repository.baseCommit}.`,
     ]);
-    expect(receipt.capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
+    expect(receipt.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
   }, CASE_TIMEOUT_MS);
 
   /**

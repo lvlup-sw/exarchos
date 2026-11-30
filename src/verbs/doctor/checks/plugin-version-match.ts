@@ -22,7 +22,7 @@ export const pluginVersionMatch: CheckFn = async (probes, _signal) => {
       ...base,
       status: 'Warning',
       message: `Installed plugin v${installed}; unable to determine running plugin version`,
-      fix: 'Ensure repository package.json is readable, then rerun exarchos doctor',
+      fix: 'Ensure repository package.json is readable, then rerun remit doctor',
       durationMs: Date.now() - start,
     };
   }
@@ -34,7 +34,7 @@ export const pluginVersionMatch: CheckFn = async (probes, _signal) => {
       durationMs: Date.now() - start,
     };
   }
-  const fix = 'Reinstall exarchos plugin to match running version';
+  const fix = 'Reinstall remit plugin to match running version';
   return {
     ...base,
     status: 'Warning',

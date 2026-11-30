@@ -13,7 +13,7 @@ import { Database } from 'bun:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { ExarchosCapsuleV1Schema, type ExarchosCapsuleV1 } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema, type RemitCapsuleV1 } from '../../src/contract/capsule/remit-capsule.js';
 import { canonicalJson } from '../../src/contract/request-context.js';
 import {
   VerificationRequest, verificationDigest, verificationJson, verificationKey, verificationValueDigest, type VerificationRequestTerms,
@@ -59,7 +59,7 @@ const cleanup: (() => Promise<void> | void)[] = [];
 /** The dispatch context of the fixture: a trusted caller with the capabilities that prepare, settle and the segment leaves need. */
 function fixtureWiring(stateDir: string, eventStore: EventStore): DispatchContext {
   return { stateDir, eventStore, enableTelemetry: true, callerIdentity: deriveMcpCallerIdentity({ sessionId: '1928-settle-integration' }),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos', 'admission:issue-gate-evidence']) };
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit', 'admission:issue-gate-evidence']) };
 }
 afterEach(async () => {
   crash.afterSuite = false;
@@ -109,10 +109,10 @@ const COMMAND = [
  */
 async function fixture(edges: Readonly<Record<string, readonly string[]>>, options: { readonly suite?: boolean; readonly compilerVersion?: string } = {}) {
   const suite = options.suite ?? true;
-  const compilerVersion = options.compilerVersion ?? 'exarchos-prepare-8-vcs';
+  const compilerVersion = options.compilerVersion ?? 'remit-prepare-8-vcs';
   const tasks = Object.entries(edges).map(([id, parents]) => task(id, { blockedBy: [...parents], files: [`src/${id}.cjs`], testFiles: [`tests/${id}.test.cjs`] }));
   const text = textOf(tasks);
-  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': config(suite) } });
+  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.remit.yml': config(suite) } });
   cleanup.push(() => rmrfAsync(repo.root));
   const stateDir = makeTempDir('1928-settle-integration-');
   const outside = makeTempDir('1928-settle-integration-log-');
@@ -131,7 +131,7 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, optio
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
   const receipt = PreparedCapsuleReceiptData.parse(events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId)?.result);
-  const capsule: ExarchosCapsuleV1 = ExarchosCapsuleV1Schema.parse(receipt.capsule);
+  const capsule: RemitCapsuleV1 = RemitCapsuleV1Schema.parse(receipt.capsule);
   const scope = capsule.settlementContract.scope;
   const profile = capsule.settlementContract.verificationProfile;
   if (scope === undefined || profile === undefined) throw new Error('The prepared capsule lacks its scope or profile');
@@ -148,7 +148,7 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, optio
       claims: ids.map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}`,
         ...((edges[taskId]?.length ?? 0) > 0 ? { forkCommit: forks.get(taskId) } : {}) }, evidence: [] })) },
     stateDir, fixtureWiring(stateDir, events),
-    { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+    { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
   const land = async (...ids: string[]) => {
     for (const id of ids) await git(scope.checkout, 'merge', '--no-edit', `task/${id}`);
     return git(scope.checkout, 'rev-parse', 'HEAD');
@@ -191,7 +191,7 @@ function settled(rows: readonly { readonly type: string }[]) { return rows.filte
 
 /** Every durable row and claim of a store, with its exact serialized payload. */
 function durableSnapshot(stateDir: string): { readonly events: unknown[]; readonly claims: unknown[] } {
-  const db = new Database(join(stateDir, 'exarchos.db'));
+  const db = new Database(join(stateDir, 'remit.db'));
   try {
     return { events: db.prepare('SELECT * FROM events ORDER BY streamId,sequence').all(),
       claims: db.prepare('SELECT * FROM idempotency_claims ORDER BY streamId,idempotencyKey').all() };
@@ -224,7 +224,7 @@ async function toHostEra(f: Awaited<ReturnType<typeof fixture>>, local: { readon
   const localBundle = await f.bundleOf(local);
   const integration = localBundle.integration;
   if (integration === undefined) throw new Error('The local settlement has no integration record');
-  const signed = { signature: `${'A'.repeat(86)}==`, evidence: { version: 1, hostVersion: 'exarchos-verifier/1', signerId: '5'.repeat(64), request,
+  const signed = { signature: `${'A'.repeat(86)}==`, evidence: { version: 1, hostVersion: 'remit-verifier/1', signerId: '5'.repeat(64), request,
     requestDigest: verificationDigest(request), hostPolicyDigest: '6'.repeat(64), completedAt: integration.observedAt,
     resources: [{ path: f.scope.checkout, device: '64768', inode: '1835041' }, { path: f.scope.repository, device: '64768', inode: '1835044' }],
     outcome: { status: 'passed', exitCode: 0, reason: '', stdoutBase64: '', stderrBase64: '', check: { operation: 'integration-suite',
@@ -238,7 +238,7 @@ async function toHostEra(f: Awaited<ReturnType<typeof fixture>>, local: { readon
   const localRef = z.object({ bundleRefs: z.array(z.object({ digest: z.object({ value: z.string() }) })).min(1) }).parse(local.data).bundleRefs[0];
   const localDigest = localRef?.digest.value ?? '';
   const localEvidence = integration.suiteEvidenceDigest ?? '';
-  const db = new Database(join(f.stateDir, 'exarchos.db'));
+  const db = new Database(join(f.stateDir, 'remit.db'));
   try {
     const result = z.object({ idempotencyKey: z.string() }).parse(db.prepare('SELECT idempotencyKey FROM idempotency_claims WHERE streamId=? AND events_json=?')
       .get(SEGMENT_INPUT_CLAIM_STREAM, canonicalJson({ version: 1, digest: { algorithm: 'sha256', value: localEvidence } })));
@@ -262,7 +262,7 @@ describe('compiler 8-vcs settlement', () => {
    */
   it('SettleIntegration_HarnessLanding_AcceptsAtTheTipAndReplaysTerminally', async () => {
     const f = await fixture({ root: [] });
-    expect(f.capsule.provenance.compilerVersion).toBe('exarchos-prepare-8-vcs');
+    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-8-vcs');
     expect(f.capsule.settlementContract.integration).toEqual({ ref: 'refs/heads/integration' });
     const tip = await f.land('root');
     const result = await f.settle(['root'], 'landed');
@@ -452,8 +452,8 @@ describe('compiler 8-vcs settlement', () => {
 
   /** A terminal receipt of compiler 8 replays unchanged, and its capsule pins no integration term, so no suite runs at a tip. */
   it('SettleIntegration_OldCompilerEightReceipt_ReplaysUnchanged', async () => {
-    const f = await fixture({ root: [] }, { compilerVersion: 'exarchos-prepare-8' });
-    expect(f.capsule.provenance.compilerVersion).toBe('exarchos-prepare-8');
+    const f = await fixture({ root: [] }, { compilerVersion: 'remit-prepare-8' });
+    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
     expect(f.capsule.settlementContract.integration).toBeUndefined();
     const original = await f.settle(['root'], 'history');
     expect(original.success, JSON.stringify(original)).toBe(true);
@@ -502,7 +502,7 @@ describe('compiler 8-vcs settlement', () => {
   it('SettleIntegration_PrepareWithoutRecordedIntegrationBranch_RefusesBeforeAnyRecord', async () => {
     const tasks = [task('root', { files: ['src/root.cjs'], testFiles: ['tests/root.test.cjs'] })];
     const text = textOf(tasks);
-    const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': config(true) } });
+    const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.remit.yml': config(true) } });
     cleanup.push(() => rmrfAsync(repo.root));
     const stateDir = makeTempDir('1928-settle-integration-prepare-');
     const events = new EventStore(stateDir); await events.initialize();
@@ -512,7 +512,7 @@ describe('compiler 8-vcs settlement', () => {
     const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
       approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
     const prepare = () => runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events),
-      { compilerVersion: 'exarchos-prepare-8-vcs', catalogInvariants: () => [] }));
+      { compilerVersion: 'remit-prepare-8-vcs', catalogInvariants: () => [] }));
     const before = await events.query(stream);
     const refused = await prepare();
     expect(refused, JSON.stringify(refused)).toMatchObject({ success: false, error: { code: 'BASE_UNRESOLVED' } });
@@ -522,8 +522,8 @@ describe('compiler 8-vcs settlement', () => {
     await events.append(stream, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': 'integration' } } });
     const accepted = await prepare();
     expect(accepted.success, JSON.stringify(accepted)).toBe(true);
-    const capsule = ExarchosCapsuleV1Schema.parse(PreparedCapsuleReceiptData.parse(accepted.data).capsule);
-    expect(capsule.provenance.compilerVersion).toBe('exarchos-prepare-8-vcs');
+    const capsule = RemitCapsuleV1Schema.parse(PreparedCapsuleReceiptData.parse(accepted.data).capsule);
+    expect(capsule.provenance.compilerVersion).toBe('remit-prepare-8-vcs');
     expect(capsule.settlementContract.integration).toEqual({ ref: 'refs/heads/integration' });
   }, 120000);
 

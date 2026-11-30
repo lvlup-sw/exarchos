@@ -8,7 +8,7 @@ case "$(uname -s)" in
     node_bin=$(command -v node)
     sudo unshare --net -- \
       setpriv --reuid "$root_uid" --regid "$root_gid" --clear-groups --no-new-privs \
-      env "EXARCHOS_PROOF_ROOT=$EXARCHOS_PROOF_ROOT" "PATH=$PATH" "$node_bin" tools/release/native-release-proof.mjs verify
+      env "REMIT_PROOF_ROOT=$REMIT_PROOF_ROOT" "PATH=$PATH" "$node_bin" tools/release/native-release-proof.mjs verify
     ;;
   Darwin)
     sandbox-exec -p '(version 1) (allow default) (deny network*)' \

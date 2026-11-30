@@ -130,11 +130,11 @@ describe('packaged-proof denominators are derived from the live registry', () =>
   it('Denominators_GrowWhenARegisteredActionIsAdded', () => {
     const base = derivePackagedDenominators();
     const seeded = derivePackagedDenominators(
-      withSeededAction('exarchos_event', 'proof_seeded_probe'),
+      withSeededAction('remit_event', 'proof_seeded_probe'),
     );
     expect(seeded.actions.length).toBe(base.actions.length + 1);
-    expect(seeded.actions).toContain('exarchos_event.proof_seeded_probe');
-    expect(base.actions).not.toContain('exarchos_event.proof_seeded_probe');
+    expect(seeded.actions).toContain('remit_event.proof_seeded_probe');
+    expect(base.actions).not.toContain('remit_event.proof_seeded_probe');
   });
 
   /**
@@ -145,11 +145,11 @@ describe('packaged-proof denominators are derived from the live registry', () =>
     const plan = derivePackagedCliPlan();
     const byId = new Map(plan.map((p) => [p.actionId, p]));
 
-    expect(byId.get('exarchos_workflow.feedback')?.toolCliName).toBe('wf');
-    expect(byId.get('exarchos_view.inspect')?.topLevel).toBe('describe');
-    expect(byId.get('exarchos_view.export')?.topLevel).toBe('export');
-    expect(byId.has('exarchos_view.pipeline')).toBe(false);
-    expect(byId.get('exarchos_orchestrate.doctor')?.actionCliName).toBe('doctor');
+    expect(byId.get('remit_workflow.feedback')?.toolCliName).toBe('wf');
+    expect(byId.get('remit_view.inspect')?.topLevel).toBe('describe');
+    expect(byId.get('remit_view.export')?.topLevel).toBe('export');
+    expect(byId.has('remit_view.pipeline')).toBe(false);
+    expect(byId.get('remit_orchestrate.doctor')?.actionCliName).toBe('doctor');
   });
 });
 
@@ -212,14 +212,14 @@ describe('checkRatchet', () => {
     const baseline = reportToBaseline(computeCoverage(baselineDen, fullLedger(baselineDen)));
 
     const grownDen = derivePackagedDenominators(
-      withSeededAction('exarchos_event', 'proof_seeded_probe'),
+      withSeededAction('remit_event', 'proof_seeded_probe'),
     );
     const ledgerMissingSeed = fullLedger(baselineDen);
     const report = computeCoverage(grownDen, ledgerMissingSeed);
 
     const actions = coverageFor(report, 'actions');
     expect(actions.total).toBe(baselineDen.actions.length + 1);
-    expect(actions.missing).toContain('exarchos_event.proof_seeded_probe');
+    expect(actions.missing).toContain('remit_event.proof_seeded_probe');
 
     const result = checkRatchet(report, baseline);
     expect(result.ok).toBe(false);
@@ -227,7 +227,7 @@ describe('checkRatchet', () => {
       (r) => r.dimension === 'actions' && r.kind === 'new-gap',
     );
     expect(newGap, 'a new registered+unexercised action must trip a new-gap regression').toBeDefined();
-    expect(newGap!.detail).toContain('exarchos_event.proof_seeded_probe');
+    expect(newGap!.detail).toContain('remit_event.proof_seeded_probe');
   });
 
   it('Ratchet_FailsWhenAPreviouslyCoveredItemIsNoLongerExercised', () => {
@@ -263,7 +263,7 @@ describe('checkRatchet', () => {
     const baseline = reportToBaseline(computeCoverage(full, fullLedger(full)));
 
     const shrunkRegistry = TOOL_REGISTRY.map((t) =>
-      t.name === 'exarchos_event' ? { ...t, actions: t.actions.slice(1) } : t,
+      t.name === 'remit_event' ? { ...t, actions: t.actions.slice(1) } : t,
     );
     const shrunkDen = derivePackagedDenominators(shrunkRegistry);
     const report = computeCoverage(shrunkDen, fullLedger(shrunkDen));
@@ -373,7 +373,7 @@ describe('checked-in packaged-proof baseline', () => {
 
   /** It guards the alias-id contract that the compiled-process ledger keys on. */
   it('Baseline_PresentationAliasesUseTheCanonicalAliasId', () => {
-    expect(aliasId('exarchos_view.pipeline', 'ls')).toBe('exarchos_view.pipeline::ls');
+    expect(aliasId('remit_view.pipeline', 'ls')).toBe('remit_view.pipeline::ls');
     expect(den.presentationAliases).toEqual([]);
   });
 });

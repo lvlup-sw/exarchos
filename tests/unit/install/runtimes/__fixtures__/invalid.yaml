@@ -1,13 +1,7 @@
 name: claude
 capabilities:
-  hasSubagents: true
-  hasSlashCommands: true
-  hasSkillChaining: true
-skillsInstallPath: "~/.claude/skills"
+  canonicalCommandAliases: bad
+skillsInstallPath: ~/.claude/skills
 detection:
-  binaries:
-    - claude
-  envVars:
-    - CLAUDE_CODE_SESSION
-placeholders:
-  agentLabel: subagent
+  binaries: [claude]
+  envVars: [CLAUDE_CODE_SESSION]

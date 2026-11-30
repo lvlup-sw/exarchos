@@ -19,12 +19,12 @@ export const durableRenameRewritten = true;
 // A durable external reference: resolvable by any reader, outside this
 // repository's planning cycle, and permitted even though its fragment looks
 // like an ordinal.
-// background: https://github.com/lvlup-sw/exarchos/blob/main/docs/x.md#DR-7
+// background: https://github.com/lvlup-sw/remit/blob/main/docs/x.md#DR-7
 export const urlCitation = true;
 
 // A fully-qualified issue reference names a durable record in a system that
 // keeps it, which is the remedy for an unqualified epic citation.
-// fixed upstream in lvlup-sw/exarchos#1755
+// fixed upstream in lvlup-sw/remit#1755
 export const issueCitation = true;
 
 // mitigates CVE-2026-11111

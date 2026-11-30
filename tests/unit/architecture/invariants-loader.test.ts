@@ -12,12 +12,12 @@ import {
 } from '../../../src/architecture/invariants-loader.js';
 import { resolveCatalogSources } from '../../../src/architecture/catalog-sources.js';
 import { scanFile } from '../../../src/architecture/vocabulary-lint.js';
-import type { ExarchosConfigInput } from '../../../src/config/exarchos-config-schema.js';
+import type { RemitConfigInput } from '../../../src/config/remit-config-schema.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../../..');
-const INVARIANTS_DOC = path.join(REPO_ROOT, '.exarchos/invariants.md');
+const INVARIANTS_DOC = path.join(REPO_ROOT, '.remit/invariants.md');
 
 /** Entry ids that the live catalog must hold. */
 const REQUIRED_INVARIANT_IDS = [
@@ -47,11 +47,11 @@ const EXPECTED_CATALOG_SIZE = 21;
 /**
  * Builds a config that registers each given catalog path for the `dev` tier.
  * The loader returns no entries for a file that the config does not register.
- * Most tests inject this config, so they do not depend on the `.exarchos.yml` of the repository.
+ * Most tests inject this config, so they do not depend on the `.remit.yml` of the repository.
  */
 function registeredConfig(
   ...catalogPaths: string[]
-): ExarchosConfigInput {
+): RemitConfigInput {
   return {
     invariants: {
       catalogs: catalogPaths.map((p) => ({ path: p, tier: 'dev' as const })),
@@ -235,7 +235,7 @@ describe('invariants-loader', () => {
    * When the config registers a different file, the loader returns no entries for this catalog.
    */
   it('InvariantsLoader_NoDevCatalogFlag_ResolvesViaCatalogSources', () => {
-    const registered: ExarchosConfigInput = {
+    const registered: RemitConfigInput = {
       invariants: {
         catalogs: [{ path: INVARIANTS_DOC, tier: 'dev' }],
       },
@@ -253,10 +253,10 @@ describe('invariants-loader', () => {
     const discovered = resolveCatalogSources(registered);
     expect(discovered).toEqual([{ path: INVARIANTS_DOC, tier: 'dev' }]);
 
-    const elsewhere: ExarchosConfigInput = {
+    const elsewhere: RemitConfigInput = {
       invariants: {
         catalogs: [
-          { path: path.join(REPO_ROOT, '.exarchos/some-other-catalog.md'), tier: 'dev' },
+          { path: path.join(REPO_ROOT, '.remit/some-other-catalog.md'), tier: 'dev' },
         ],
       },
     };
@@ -297,17 +297,17 @@ describe('invariants-loader', () => {
    */
   it('LoadInvariants_WhenRegistered_DevCatalogBooleanIsInert', () => {
     const base = [{ path: INVARIANTS_DOC, tier: 'dev' as const }];
-    const absent: ExarchosConfigInput = { invariants: { catalogs: base } };
-    const enabled: ExarchosConfigInput = {
+    const absent: RemitConfigInput = { invariants: { catalogs: base } };
+    const enabled: RemitConfigInput = {
       invariants: { devCatalog: 'enabled', catalogs: base },
     };
-    const disabled: ExarchosConfigInput = {
+    const disabled: RemitConfigInput = {
       invariants: { devCatalog: 'disabled', catalogs: base },
     };
     expect(absent).not.toEqual(enabled);
     expect(enabled).not.toEqual(disabled);
 
-    const ids = (config: ExarchosConfigInput): string[] =>
+    const ids = (config: RemitConfigInput): string[] =>
       loadInvariants(INVARIANTS_DOC, { scope: 'all' }, config).map((e) => e.id);
 
     expect(ids(absent).length).toBeGreaterThanOrEqual(18);
@@ -324,12 +324,12 @@ describe('invariants-loader', () => {
    * A relative registration resolves against `configRoot`.
    * Without `configRoot`, it matches a segment-aligned path suffix.
    * A wrong `configRoot` gives no match.
-   * The registration `exarchos/invariants.md` is a character suffix of the target but not a segment suffix.
+   * The registration `remit/invariants.md` is a character suffix of the target but not a segment suffix.
    * Thus it matches in neither mode.
    */
   it('LoadInvariants_RelativeRegistration_MatchesOnWholeSegmentsOnly', () => {
-    const relative: ExarchosConfigInput = {
-      invariants: { catalogs: [{ path: '.exarchos/invariants.md', tier: 'dev' }] },
+    const relative: RemitConfigInput = {
+      invariants: { catalogs: [{ path: '.remit/invariants.md', tier: 'dev' }] },
     };
     expect(
       loadInvariants(INVARIANTS_DOC, { scope: 'all', configRoot: REPO_ROOT }, relative)
@@ -345,8 +345,8 @@ describe('invariants-loader', () => {
         relative,
       ),
     ).toEqual([]);
-    const nearMiss: ExarchosConfigInput = {
-      invariants: { catalogs: [{ path: 'exarchos/invariants.md', tier: 'dev' }] },
+    const nearMiss: RemitConfigInput = {
+      invariants: { catalogs: [{ path: 'remit/invariants.md', tier: 'dev' }] },
     };
     expect(loadInvariants(INVARIANTS_DOC, { scope: 'all' }, nearMiss)).toEqual([]);
     expect(
@@ -356,7 +356,7 @@ describe('invariants-loader', () => {
 
   /**
    * `vocabulary-lint.ts` gets the catalog ids from `loadInvariantIds`, with no injected config.
-   * That call must resolve the catalog through the real `.exarchos.yml`.
+   * That call must resolve the catalog through the real `.remit.yml`.
    * It must return the same ids as the injected registration.
    * `scanFile` must then accept a known id and report an unknown id.
    */

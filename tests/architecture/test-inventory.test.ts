@@ -13,6 +13,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { RETIRED_RENDER_TESTS } from '../helpers/retired-render-tests.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
@@ -137,6 +138,7 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
  * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
+  ...RETIRED_RENDER_TESTS,
   { path: 'tests/acceptance/effect-carrier-compile-gate.test.ts', subject: 'src/dispatch/core/effect-carrier.ts' },
   { path: 'tests/acceptance/effect-plan-teeth-kill-probes.test.ts', subject: 'src/dispatch/core/effect-carrier.ts' },
   { path: 'tests/unit/dispatch/core/effect-carrier.test.ts', subject: 'src/dispatch/core/effect-carrier.ts' },
@@ -439,7 +441,7 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/unit/verbs/gates/cutover-readiness.test.ts', subject: 'src/verbs/gates/cutover-readiness.ts' },
   { path: 'tests/unit/verbs/invariants/add.test.ts', subject: 'src/verbs/invariants/add.ts' },
   { path: 'tests/unit/verbs/invariants/amend.test.ts', subject: 'src/verbs/invariants/amend.ts' },
-  { path: 'tests/unit/verbs/invariants/exarchos-yml-writer.test.ts', subject: 'src/verbs/invariants/exarchos-yml-writer.ts' },
+  { path: 'tests/unit/verbs/invariants/remit-yml-writer.test.ts', subject: 'src/verbs/invariants/remit-yml-writer.ts' },
   { path: 'tests/unit/verbs/invariants/id-uniqueness.test.ts', subject: 'src/verbs/invariants/catalog-file.ts' },
   { path: 'tests/unit/verbs/invariants/parity.test.ts', subject: 'src/registry/actions/orchestrate/invariants.ts' },
   { path: 'tests/unit/verbs/invariants/reserved-tier-guard.test.ts', subject: 'src/verbs/invariants/reserved-tier-guard.ts' },

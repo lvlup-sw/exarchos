@@ -1,6 +1,6 @@
 // @oracle-sources: ../../../src/events/event-name.ts, the distinct `events.type` values read on 2026-08-10 from two
-// real on-disk SQLite stores outside this repo (~/.claude/workflow-state/exarchos.db and
-// ~/.exarchos/state/exarchos.db)
+// real on-disk SQLite stores outside this repo (~/.claude/workflow-state/remit.db and
+// ~/.remit/state/remit.db)
 //
 // These tests ask one question: does one event-name authority orphan a name that is already on disk?
 //
@@ -25,8 +25,8 @@ import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 /**
  * Each distinct event name on disk in the two measured stores, sorted.
  *
- * Provenance: `SELECT DISTINCT type FROM events` over `~/.claude/workflow-state/exarchos.db`
- * (12,383 rows) and `~/.exarchos/state/exarchos.db` (507 rows), read on 2026-08-10.
+ * Provenance: `SELECT DISTINCT type FROM events` over `~/.claude/workflow-state/remit.db`
+ * (12,383 rows) and `~/.remit/state/remit.db` (507 rows), read on 2026-08-10.
  * The stores hold emitted names and not declared names, so this list and `EventTypes` are two
  * populations.
  */
@@ -194,7 +194,7 @@ describe('EventNamePersistedReplay_OrphanedName_StillReplays', () => {
     expect(RETIRED_PATTERN.test(orphaned)).toBe(true);
     expect(classifyEventName(orphaned).ok).toBe(false);
 
-    const backend = new SqliteBackend(path.join(tempDir, 'exarchos.db'));
+    const backend = new SqliteBackend(path.join(tempDir, 'remit.db'));
     backend.initialize();
     try {
       const persisted = [

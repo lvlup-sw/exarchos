@@ -52,15 +52,15 @@ describe('doctor check — action-contract closure', () => {
       closed: false,
       subjectCount: 124,
       findings: [
-        { actionId: 'exarchos_event.append', code: 'PROJECTION_DRIFT' },
-        { actionId: 'exarchos_view.pipeline', code: 'OMITTED_DIMENSION' },
+        { actionId: 'remit_event.append', code: 'PROJECTION_DRIFT' },
+        { actionId: 'remit_view.pipeline', code: 'OMITTED_DIMENSION' },
       ],
     });
 
     const result = await actionContractClosure(probes, signal);
 
     expect(result.status).toBe('Warning');
-    expect(result.message).toContain('exarchos_event.append');
+    expect(result.message).toContain('remit_event.append');
     expect(result.message).toContain('PROJECTION_DRIFT');
     expect(result.message).toContain('2 of 124');
   });

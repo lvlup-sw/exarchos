@@ -1,5 +1,5 @@
 {
-  "$comment": "The language-specific literals that the gate sources hold today. tests/architecture/gates-carry-no-language-code.test.ts measures the live hits, and the sum of the counts of each file and rule must equal them. A change that removes a hit removes or lowers its row in the same commit. A false positive is fixed in the matcher with a clean-twin line, never with a row. The owner is the issue that removes the row, or self-scan for a scan of the Exarchos source itself.",
+  "$comment": "The language-specific literals that the gate sources hold today. tests/architecture/gates-carry-no-language-code.test.ts measures the live hits, and the sum of the counts of each file and rule must equal them. A change that removes a hit removes or lowers its row in the same commit. A false positive is fixed in the matcher with a clean-twin line, never with a row. The owner is the issue that removes the row, or self-scan for a scan of the Remit source itself.",
   "rows": [
     {
       "file": "src/review/check-catalog.ts",
@@ -13,7 +13,7 @@
       "rule": "R3",
       "count": 4,
       "owner": "self-scan",
-      "reason": "The census walks the TypeScript source of Exarchos itself, not the repository under verification. Its .ts, .test.ts, .bench.ts and .d.ts suffix tests are right for that tree, so the row is permanent."
+      "reason": "The census walks the TypeScript source of Remit itself, not the repository under verification. Its .ts, .test.ts, .bench.ts and .d.ts suffix tests are right for that tree, so the row is permanent."
     }
   ]
 }

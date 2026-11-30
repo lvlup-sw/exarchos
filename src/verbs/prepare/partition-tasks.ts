@@ -6,7 +6,7 @@
  */
 
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
-import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
 import type { DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
 import type { RiskTier } from '../../workflow/verification-policy.js';
@@ -36,7 +36,7 @@ export interface BatchTask {
   readonly title: string;
   readonly stepId: string;
   readonly verification: BatchTaskVerification;
-  readonly taskContext?: ExarchosCapsuleV1['graph']['tasks'][number]['taskContext'];
+  readonly taskContext?: RemitCapsuleV1['graph']['tasks'][number]['taskContext'];
 }
 
 export interface DelegationBatch {

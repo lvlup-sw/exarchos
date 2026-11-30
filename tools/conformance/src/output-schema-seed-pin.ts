@@ -16,11 +16,11 @@
 
 /**
  * The `sha256` digest of the 112 declaration ids that `censusOutputSchemas().vacuous` returned on
- * 2026-08-07. The ids are sorted, deduplicated and joined by newlines. Each audit recomputes it
+ * 2026-08-07, with the same 112 declarations under the Remit namespace. The ids are sorted, deduplicated and joined by newlines. Each audit recomputes it
  * with `vacuitySeedDigest` over `VACUITY_ALLOWLIST_IDS` and `VACUITY_RETIRED_IDS`.
  */
 export const VACUITY_SEED_KEY_SET_DIGEST =
-  'c8f27fced9112278e2bfb62cf6df60476aad4e2635a91c761012607f3e1aab0c';
+  'df9a8e800bbdc71fcb8ff64752ffedc29a2deed94dc11708623cc4a2608fd51e';
 
 /**
  * The hash algorithm of the digest. A change of hash is thus an explicit edit, not a new reading

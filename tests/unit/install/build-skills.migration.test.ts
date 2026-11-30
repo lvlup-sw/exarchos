@@ -1,7 +1,7 @@
 /**
- * Regression test for the claude skill renders. It renders the real `content/` tree into a
- * temp directory with `buildAllSkills()`. Then it compares each new claude `SKILL.md` with the
- * committed copy under `rendered/skills/claude`. A different file set or a different byte is
+ * Regression test for the shared skill renders. It renders the real `content/` tree into a
+ * temp directory with `buildAllSkills()`. Then it compares each new shared `SKILL.md` with the
+ * committed copy under `rendered/skills/standard`. A different file set or a different byte is
  * a failure. To correct a failure, run `npm run build:skills` and commit the output.
  */
 
@@ -19,7 +19,7 @@ const __dirname = dirname(__filename);
 const REPO_ROOT = resolve(__dirname, '../../..');
 const REPO_SKILLS_SRC = join(REPO_ROOT, 'content');
 const REPO_RUNTIMES = join(REPO_ROOT, 'content/harness/runtimes');
-const REPO_SKILLS_CLAUDE = join(REPO_ROOT, 'rendered', 'skills', 'claude');
+const REPO_SHARED_SKILLS = join(REPO_ROOT, 'rendered', 'skills', 'standard');
 
 const tempDirs: string[] = [];
 
@@ -97,21 +97,21 @@ function firstDiffContext(
   return { line: 0, expected: '<unknown>', actual: '<unknown>' };
 }
 
-describe('ExistingClaudeCodeInstall_AfterMigration_RendersIdenticalOutput', () => {
+describe('SharedSkillCatalog_DeterministicProjection', () => {
   /**
    * The committed tree must exist and hold a `SKILL.md`, or the comparison is vacuous.
-   * `buildAllSkills` writes to `<outDir>/<runtime>`, so the new claude tree is `<tempOut>/claude`.
+   * `buildAllSkills` writes to `<outDir>/<runtime>`, so the new shared tree is `<tempOut>/claude`.
    * The two file sets must be equal, and each file must be byte-identical.
    */
-  it('re-rendering content produces byte-identical skills/claude output', () => {
-    expect(existsSync(REPO_SKILLS_CLAUDE)).toBe(true);
+  it('re-rendering content produces byte-identical skills/standard output', () => {
+    expect(existsSync(REPO_SHARED_SKILLS)).toBe(true);
 
-    const committedPaths = collectSkillMdPaths(REPO_SKILLS_CLAUDE);
+    const committedPaths = collectSkillMdPaths(REPO_SHARED_SKILLS);
     expect(committedPaths.length).toBeGreaterThan(0);
 
     const committedByRel = new Map<string, string>();
     for (const p of committedPaths) {
-      const rel = relative(REPO_SKILLS_CLAUDE, p);
+      const rel = relative(REPO_SHARED_SKILLS, p);
       committedByRel.set(rel, readFileSync(p, 'utf8'));
     }
 
@@ -119,16 +119,16 @@ describe('ExistingClaudeCodeInstall_AfterMigration_RendersIdenticalOutput', () =
     buildAllSkills({
       srcDir: REPO_SKILLS_SRC,
       outDir: tempOut,
-      runtimesDir: REPO_RUNTIMES,
+
     });
 
-    const freshClaude = join(tempOut, 'claude');
-    expect(existsSync(freshClaude)).toBe(true);
+    const freshShared = join(tempOut, 'standard');
+    expect(existsSync(freshShared)).toBe(true);
 
-    const freshPaths = collectSkillMdPaths(freshClaude);
+    const freshPaths = collectSkillMdPaths(freshShared);
     const freshByRel = new Map<string, string>();
     for (const p of freshPaths) {
-      const rel = relative(freshClaude, p);
+      const rel = relative(freshShared, p);
       freshByRel.set(rel, readFileSync(p, 'utf8'));
     }
 
@@ -154,7 +154,7 @@ describe('ExistingClaudeCodeInstall_AfterMigration_RendersIdenticalOutput', () =
           `    actual:   ${JSON.stringify(m.actual)}`,
       );
       throw new Error(
-        `Migration regression: ${mismatches.length} claude skill(s) drifted after re-render.\n` +
+        `Migration regression: ${mismatches.length} shared skill(s) drifted after re-render.\n` +
           `Run 'npm run build:skills' locally and commit the regenerated tree.\n` +
           lines.join('\n'),
       );

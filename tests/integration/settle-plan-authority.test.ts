@@ -38,7 +38,7 @@ afterEach(async () => {
 async function store() {
   const stateDir = makeTempDir('settle-authority-');
   cleanup.push(() => rmrfAsync(stateDir));
-  const backend = new SqliteBackend(path.join(stateDir, 'exarchos.db'));
+  const backend = new SqliteBackend(path.join(stateDir, 'remit.db'));
   backend.initialize();
   cleanup.push(() => backend.close());
   const events = new EventStore(stateDir, { backend });
@@ -92,7 +92,7 @@ function args(s: Store, tasks = [A, B]) {
 }
 function settle(s: Store, overrides: Record<string, unknown> = {}, ctx = s.ctx) {
   return runAsTrustedCaller(s.stateDir, () => handleSettle({ ...args(s), ...overrides }, s.stateDir, ctx,
-    { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+    { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
 }
 async function receipt(s: Store, overrides: Record<string, unknown> = {}) {
   const result = await settle(s, overrides);

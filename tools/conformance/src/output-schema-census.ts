@@ -77,7 +77,7 @@ export type VacuityReason =
 
 /** One enumerated action declaration and its verdict. */
 export interface OutputSchemaRecord {
-  /** Composite tool name, for example `exarchos_view`. */
+  /** Composite tool name, for example `remit_view`. */
   readonly tool: string;
   /** Action name within that tool, for example `telemetry`. */
   readonly action: string;

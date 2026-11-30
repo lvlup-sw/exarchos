@@ -16,7 +16,7 @@ export const REPO_ROOT = resolve(HERE, '..', '..', '..', '..');
 const ROOT_MANIFEST = resolve(REPO_ROOT, 'package.json');
 if (
   !existsSync(ROOT_MANIFEST) ||
-  !(JSON.parse(readFileSync(ROOT_MANIFEST, 'utf8')) as { name?: string }).name?.endsWith('/exarchos')
+  (JSON.parse(readFileSync(ROOT_MANIFEST, 'utf8')) as { name?: string }).name !== '@lvlup-sw/remit'
 ) {
   throw new Error(
     `guard-inventory: REPO_ROOT resolved to ${REPO_ROOT}, which is not the repository root. ` +
@@ -64,16 +64,16 @@ export const GUARD_SUITE_ROOTS: readonly string[] = Object.freeze([
  * `GuardInventory_HistoricalPathRewrites_AllResolve` checks that each target exists.
  */
 export const HISTORICAL_PATH_REWRITES: readonly (readonly [string, string])[] = Object.freeze([
-  ['servers/exarchos-mcp/src/agents/', 'src/runtime/agents/'],
-  ['servers/exarchos-mcp/src/workspace/', 'src/runtime/workspace/'],
-  ['servers/exarchos-mcp/src/capabilities/', 'src/workflow/capabilities/'],
-  ['servers/exarchos-mcp/src/channel/', 'src/adapters/channel/'],
-  ['servers/exarchos-mcp/src/test-helpers/', 'tools/test-helpers/'],
-  ['servers/exarchos-mcp/src/evals/', 'tools/evals/'],
-  ['servers/exarchos-mcp/scripts/', 'tools/audit/core/'],
-  ['servers/exarchos-mcp/test/', 'tests/core/'],
-  ['servers/exarchos-mcp/src/', 'src/'],
-  ['servers/exarchos-mcp/', ''],
+  ['servers/remit-mcp/src/agents/', 'src/runtime/agents/'],
+  ['servers/remit-mcp/src/workspace/', 'src/runtime/workspace/'],
+  ['servers/remit-mcp/src/capabilities/', 'src/workflow/capabilities/'],
+  ['servers/remit-mcp/src/channel/', 'src/adapters/channel/'],
+  ['servers/remit-mcp/src/test-helpers/', 'tools/test-helpers/'],
+  ['servers/remit-mcp/src/evals/', 'tools/evals/'],
+  ['servers/remit-mcp/scripts/', 'tools/audit/core/'],
+  ['servers/remit-mcp/test/', 'tests/core/'],
+  ['servers/remit-mcp/src/', 'src/'],
+  ['servers/remit-mcp/', ''],
   ['scripts/core/', 'tools/audit/core/'],
   ['scripts/lib/', 'tools/audit/lib/'],
   ['scripts/audit/', 'tools/audit/'],

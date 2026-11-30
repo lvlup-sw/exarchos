@@ -71,20 +71,20 @@ describe('shared-mutating posture gate — removed (INV-11)', () => {
   it('ReadOnlyCaller_Settle_IsRejected_ByTheReadonlyGate', async () => {
     const resolver = createInMemoryResolver([
       ...capabilitiesForPosture('read-only'),
-      'mcp:exarchos:readonly',
+      'mcp:remit:readonly',
     ]);
-    expect(resolver.has('mcp:exarchos:readonly')).toBe(true);
-    expect(resolver.has('mcp:exarchos')).toBe(false);
-    expect(READ_ONLY_ACTIONS.exarchos_orchestrate).not.toContain('settle');
+    expect(resolver.has('mcp:remit:readonly')).toBe(true);
+    expect(resolver.has('mcp:remit')).toBe(false);
+    expect(READ_ONLY_ACTIONS.remit_orchestrate).not.toContain('settle');
 
     const readOnlyCtx: DispatchContext = { ...ctx, capabilityResolver: resolver };
     const streamsBefore = eventStore.listStreams();
 
     const compositeSpy = vi.fn(async () => ({ success: true as const, data: {} }));
-    const restore = stubCompositeHandler('exarchos_orchestrate', compositeSpy);
+    const restore = stubCompositeHandler('remit_orchestrate', compositeSpy);
     try {
       const result = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'settle', featureId: 'readonly-gate', batchId: 'batch-a' },
         readOnlyCtx,
       );

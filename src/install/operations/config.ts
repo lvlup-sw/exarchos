@@ -1,7 +1,7 @@
 /**
- * ExarchosConfig types and persistence for the installer.
+ * RemitConfig types and persistence for the installer.
  *
- * The config file (`~/.claude/exarchos.json`) records what was installed,
+ * The config file (`~/.claude/remit.json`) records what was installed,
  * which selections the user made, and content hashes for drift detection.
  */
 
@@ -29,17 +29,17 @@ export interface WizardSelections {
 /**
  * Persisted installer configuration.
  *
- * Written to `~/.claude/exarchos.json` after each install or update.
+ * Written to `~/.claude/remit.json` after each install or update.
  * Used for drift detection, upgrade diffing, and uninstall tracking.
  */
-export interface ExarchosConfig {
+export interface RemitConfig {
   /** Config schema version (semver). */
   readonly version: string;
   /** ISO-8601 timestamp of the last install/update. */
   readonly installedAt: string;
   /** Installation mode: standard (copy) or dev (symlink). */
   readonly mode: 'standard' | 'dev';
-  /** Absolute path to the Exarchos repo (only set in dev mode). */
+  /** Absolute path to the Remit repo (only set in dev mode). */
   readonly repoPath?: string;
   /** The user's component selections. */
   readonly selections: WizardSelections;
@@ -48,18 +48,18 @@ export interface ExarchosConfig {
 }
 
 /**
- * Read the Exarchos config file from disk.
+ * Read the Remit config file from disk.
  *
  * @param filePath - Absolute path to the config JSON file.
  * @returns The parsed config, or `null` if the file does not exist.
  * @throws If the file exists but contains invalid JSON.
  */
-export function readConfig(filePath: string): ExarchosConfig | null {
-  return readJsonConfig<ExarchosConfig>(filePath);
+export function readConfig(filePath: string): RemitConfig | null {
+  return readJsonConfig<RemitConfig>(filePath);
 }
 
 /**
- * Write the Exarchos config file to disk.
+ * Write the Remit config file to disk.
  *
  * Creates parent directories if they do not exist. The replacement is atomic
  * (EFF-008): a failed write leaves the previous configuration intact rather
@@ -68,6 +68,6 @@ export function readConfig(filePath: string): ExarchosConfig | null {
  * @param filePath - Absolute path to the config JSON file.
  * @param config - The config to persist.
  */
-export function writeConfig(filePath: string, config: ExarchosConfig): void {
+export function writeConfig(filePath: string, config: RemitConfig): void {
   writeJsonConfigAtomic(filePath, config);
 }

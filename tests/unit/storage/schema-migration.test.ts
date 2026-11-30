@@ -111,7 +111,7 @@ describe('SqliteBackend Schema Migration V1->V2', () => {
   const backends: SqliteBackend[] = [];
 
   function createTempDb(): string {
-    tempDir = mkdtempSync(join(tmpdir(), 'exarchos-migration-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'remit-migration-'));
     return join(tempDir, 'test.db');
   }
 

@@ -25,10 +25,10 @@ The verification profile resolves the probe command of the test files that the
 plan declares. Run each declared file with it, one file at a time, and each run
 must pass. The probe selects its command in this order:
 
-1. When `.exarchos.yml` sets `verification.tests.probe`, the probe runs its `command`.
+1. When `.remit.yml` sets `verification.tests.probe`, the probe runs its `command`.
 2. When `package.json` has a `test:files` script, the probe runs
    `npm run test:files -- <files>`. A pnpm, yarn or bun project uses its own
-   `run test:files` form. The script comes first, also when `.exarchos.yml` sets `test`.
+   `run test:files` form. The script comes first, also when `.remit.yml` sets `test`.
 3. Without the script, the probe runs the resolved `test` command.
 
 The script must run only the files that it gets. Add the script when the `test`

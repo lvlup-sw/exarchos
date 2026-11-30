@@ -67,7 +67,7 @@ export interface CapabilityResolver {
   invalidateRootsCache(): void;
 }
 
-export const CAPABILITY_RESOLVER_ID = 'exarchos-capability-resolver' as const;
+export const CAPABILITY_RESOLVER_ID = 'remit-capability-resolver' as const;
 export const CAPABILITY_RESOLVER_VERSION = '1' as const;
 
 export interface CapabilityAuthorization {
@@ -116,11 +116,11 @@ export const LOCAL_OPERATOR_POSTURE: AgentPosture = 'shared-mutating';
 
 /**
  * The capabilities that the local process holds beyond its posture tier.
- * The process is the Exarchos tool surface, and it is the host that spawns agents for the `agent-spawn` obligation.
+ * The process is the Remit tool surface, and it is the host that spawns agents for the `agent-spawn` obligation.
  * The posture table is for agents, so a wider `shared-mutating` tier widens every agent. Thus these grants are listed here.
  * Many contracts need them, such as the gate checks and the task lifecycle.
  */
-const PROCESS_HELD_CAPABILITIES: readonly Capability[] = ['mcp:exarchos', 'subagent:spawn'];
+const PROCESS_HELD_CAPABILITIES: readonly Capability[] = ['mcp:remit', 'subagent:spawn'];
 
 /**
  * The full grant of the local operator: its posture tier plus the process-held capabilities.
@@ -196,11 +196,11 @@ export const ANTHROPIC_NATIVE_CACHING = 'anthropic_native_caching' as const;
 /**
  * Returns the capabilities that the local process holds. The CLI and the MCP server run on the machine that they govern.
  * Handshake hints are not the need set of an action.
- * The list keeps `anthropic_native_caching` for envelope consumers, unless `EXARCHOS_DISABLE_CACHE_HINTS` is `1`.
+ * The list keeps `anthropic_native_caching` for envelope consumers, unless `REMIT_DISABLE_CACHE_HINTS` is `1`.
  */
 export function defaultProcessCapabilityIds(): readonly string[] {
   const capabilities: string[] = [...localOperatorCapabilities()];
-  if (process.env.EXARCHOS_DISABLE_CACHE_HINTS !== '1') {
+  if (process.env.REMIT_DISABLE_CACHE_HINTS !== '1') {
     capabilities.push(ANTHROPIC_NATIVE_CACHING);
   }
   return Object.freeze(capabilities);
@@ -208,14 +208,14 @@ export function defaultProcessCapabilityIds(): readonly string[] {
 
 /**
  * Returns whether a held capability set satisfies one declared need.
- * The full `mcp:exarchos` tier also satisfies a `mcp:exarchos:readonly` need.
+ * The full `mcp:remit` tier also satisfies a `mcp:remit:readonly` need.
  */
 export function capabilityNeedSatisfied(
   held: ReadonlySet<string>,
   needed: string,
 ): boolean {
   if (held.has(needed)) return true;
-  return needed === 'mcp:exarchos:readonly' && held.has('mcp:exarchos');
+  return needed === 'mcp:remit:readonly' && held.has('mcp:remit');
 }
 
 export function buildDefaultProcessResolver(): CapabilityResolver {
@@ -230,12 +230,12 @@ export const OUTPUT_TOKENS_PER_TURN_CAP = 32000;
 
 /**
  * Default threshold fraction (`0.8` = 80% of `OUTPUT_TOKENS_PER_TURN_CAP`).
- * Overridden by `.exarchos.yml` → `qualityHints.outputTokenThreshold`.
+ * Overridden by `.remit.yml` → `qualityHints.outputTokenThreshold`.
  */
 export const DEFAULT_OUTPUT_TOKEN_THRESHOLD_FRACTION = 0.8;
 
 /**
- * The part of `.exarchos.yml` that {@link getQualityHintThreshold} reads.
+ * The part of `.remit.yml` that {@link getQualityHintThreshold} reads.
  * The structural type avoids an import cycle with the config schema.
  */
 export interface QualityHintsConfig {
@@ -260,30 +260,30 @@ export function getQualityHintThreshold(
   return OUTPUT_TOKENS_PER_TURN_CAP * fraction;
 }
 
-/** The tiered `mcp:exarchos` family. One tier wins, so an agent never holds the full and the readonly tier together. */
-const MCP_EXARCHOS_FAMILY: ReadonlySet<Capability> = new Set<Capability>([
-  'mcp:exarchos',
-  'mcp:exarchos:readonly',
+/** The tiered `mcp:remit` family. One tier wins, so an agent never holds the full and the readonly tier together. */
+const MCP_REMIT_FAMILY: ReadonlySet<Capability> = new Set<Capability>([
+  'mcp:remit',
+  'mcp:remit:readonly',
 ]);
 
-function isMcpExarchosFamily(cap: Capability): boolean {
-  return MCP_EXARCHOS_FAMILY.has(cap);
+function isMcpRemitFamily(cap: Capability): boolean {
+  return MCP_REMIT_FAMILY.has(cap);
 }
 
 function uniqueMcpTiers(caps: readonly Capability[]): Capability[] {
   const seen = new Set<Capability>();
   for (const c of caps) {
-    if (isMcpExarchosFamily(c)) seen.add(c);
+    if (isMcpRemitFamily(c)) seen.add(c);
   }
   return [...seen];
 }
 
 /**
  * Merges the YAML capabilities with the handshake capabilities. The handshake is the authority.
- * For the `mcp:exarchos` family, the handshake tier wins over the YAML tier, also when it is narrower.
+ * For the `mcp:remit` family, the handshake tier wins over the YAML tier, also when it is narrower.
  * Thus a stale YAML default cannot widen trust at runtime. Other families merge by union.
  *
- * A source that declares two `mcp:exarchos` tiers throws, because a pick by array order can grant too much.
+ * A source that declares two `mcp:remit` tiers throws, because a pick by array order can grant too much.
  * The returned set is frozen.
  */
 export function resolveEffectiveCapabilities(
@@ -293,22 +293,22 @@ export function resolveEffectiveCapabilities(
   const effective = new Set<Capability>();
 
   for (const c of yamlCaps) {
-    if (!isMcpExarchosFamily(c)) effective.add(c);
+    if (!isMcpRemitFamily(c)) effective.add(c);
   }
   for (const c of handshakeCaps) {
-    if (!isMcpExarchosFamily(c)) effective.add(c);
+    if (!isMcpRemitFamily(c)) effective.add(c);
   }
 
   const handshakeMcpTiers = uniqueMcpTiers(handshakeCaps);
   if (handshakeMcpTiers.length > 1) {
     throw new Error(
-      `Capability resolution failed: handshake declares conflicting mcp:exarchos tiers (${handshakeMcpTiers.join(', ')}). Pick exactly one.`,
+      `Capability resolution failed: handshake declares conflicting mcp:remit tiers (${handshakeMcpTiers.join(', ')}). Pick exactly one.`,
     );
   }
   const yamlMcpTiers = uniqueMcpTiers(yamlCaps);
   if (yamlMcpTiers.length > 1) {
     throw new Error(
-      `Capability resolution failed: runtime YAML declares conflicting mcp:exarchos tiers (${yamlMcpTiers.join(', ')}). Pick exactly one.`,
+      `Capability resolution failed: runtime YAML declares conflicting mcp:remit tiers (${yamlMcpTiers.join(', ')}). Pick exactly one.`,
     );
   }
   const soleMcpTier = handshakeMcpTiers.length === 1 ? handshakeMcpTiers[0] : yamlMcpTiers.length === 1 ? yamlMcpTiers[0] : undefined;

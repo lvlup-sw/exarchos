@@ -1,4 +1,4 @@
-// @oracle-sources: the packaged exarchos binary on PATH, PATH shims that log each program start, a loopback listener, and generated CLI discovery
+// @oracle-sources: the packaged remit binary on PATH, PATH shims that log each program start, a loopback listener, and generated CLI discovery
 /**
  * Prove through the packaged binary that the governor is a local CLI on its normal path: prepare, a harness landing, settle and feedback.
  * The binary gets a PATH that holds only shims. The shims for git and node log and run the real program. The other shims log and fail.
@@ -155,7 +155,7 @@ function callOf(result: { readonly exitCode: number; readonly stdout: string; re
 /** The environment of each packaged call: the state directory, the shim PATH and proxy variables that name `proxy`. */
 function boundaryEnv(f: RaceRepository, shimDir: string, proxy: string): Record<string, string> {
   return {
-    WORKFLOW_STATE_DIR: f.stateDir, EXARCHOS_STATE_DIR: f.stateDir, EXARCHOS_TELEMETRY: 'false', PATH: shimDir,
+    WORKFLOW_STATE_DIR: f.stateDir, REMIT_STATE_DIR: f.stateDir, REMIT_TELEMETRY: 'false', PATH: shimDir,
     HTTP_PROXY: proxy, HTTPS_PROXY: proxy, ALL_PROXY: proxy, http_proxy: proxy, https_proxy: proxy, all_proxy: proxy, NO_PROXY: '', no_proxy: '',
   };
 }
@@ -217,13 +217,13 @@ describe('packaged CLI-only governor boundary', () => {
         const shimDir = path.join(f.controls, 'shim');
         const log = path.join(f.controls, 'starts.log');
         await writeShims(shimDir, log);
-        const binary = await onPath('exarchos');
+        const binary = await onPath('remit');
         const env = boundaryEnv(f, shimDir, listener.url);
         const launch: Launch = async args => callOf(await runCli({ command: binary, args: [...args, '--json'], cwd: f.repository.checkout, env, timeout: 60_000 }));
         await normalPath(f, launch);
         expect(listener.connections()).toBe(0);
         expectOnlyApprovedStarts(await readStarts(log));
-      }, { files: { 'command.cjs': COMMAND, '.exarchos.yml': configWith(`${listener.url}/report`) } });
+      }, { files: { 'command.cjs': COMMAND, '.remit.yml': configWith(`${listener.url}/report`) } });
     } finally {
       await new Promise<void>(resolve => listener.server.close(() => resolve()));
     }

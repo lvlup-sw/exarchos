@@ -9,8 +9,8 @@ import { toEnvelope, type ToolResult } from '../../../src/format.js';
 import { estimateOutputTokens } from '../../../src/dispatch/core/economy.js';
 import { enforceResponseEconomy } from '../../../src/dispatch/core/response-economy.js';
 
-const workflowTool = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow')!;
-const eventTool = TOOL_REGISTRY.find(t => t.name === 'exarchos_event')!;
+const workflowTool = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!;
+const eventTool = TOOL_REGISTRY.find(t => t.name === 'remit_event')!;
 const workflowActions = workflowTool.actions;
 
 describe('handleDescribe', () => {
@@ -286,12 +286,12 @@ describe('handleEventDescribe emissionGuide', () => {
 });
 
 /**
- * Parses a reply against the `outputSchema` of `exarchos_event.describe`, after the same wrap that
+ * Parses a reply against the `outputSchema` of `remit_event.describe`, after the same wrap that
  * the composite and the MCP adapter apply. It returns `ok`, or the issues as JSON.
  */
 function eventDescribeVerdict(result: ToolResult): string {
   const action = eventTool.actions.find((candidate) => candidate.name === 'describe');
-  if (action === undefined) throw new Error('exarchos_event.describe is not registered');
+  if (action === undefined) throw new Error('remit_event.describe is not registered');
   const parsed = action.outputSchema.safeParse(toEnvelope(envelopeWrap(result, Date.now())));
   return parsed.success ? 'ok' : JSON.stringify(parsed.error.issues);
 }
@@ -389,7 +389,7 @@ describe('handleEventDescribe economy budget', () => {
    */
   it('EventDescribe_TypicalRequests_StayWithinTheEconomyBudget', async () => {
     const action = eventTool.actions.find((candidate) => candidate.name === 'describe');
-    if (action === undefined) throw new Error('exarchos_event.describe is not registered');
+    if (action === undefined) throw new Error('remit_event.describe is not registered');
     expect(resolveEconomyBudget(action)).toBe(EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS);
 
     const actionNames = eventTool.actions.map((candidate) => candidate.name);
@@ -406,7 +406,7 @@ describe('handleEventDescribe economy budget', () => {
       expect(estimateOutputTokens(result.data), label).toBeLessThanOrEqual(
         EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS,
       );
-      expect(enforceResponseEconomy(result, 'exarchos_event', 'describe'), label).toBe(result);
+      expect(enforceResponseEconomy(result, 'remit_event', 'describe'), label).toBe(result);
     }
   });
 });

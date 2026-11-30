@@ -28,7 +28,7 @@ import {
 } from '../../src/registry/action-contract.js';
 import { LOCAL_MUTATION } from '../../src/registry/annotations.js';
 
-const PROBE_TOOL = 'exarchos_observation_probe';
+const PROBE_TOOL = 'remit_observation_probe';
 const NESTED_EVENT = 'workflow.started';
 const SIBLING_EVENT = 'task.completed';
 

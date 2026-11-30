@@ -244,7 +244,7 @@ describe('packaged bootstrap replay and historical reads', () => {
 
   /**
    * The historical start already carries its recorded type, so it needs no executable configuration.
-   * The checkout then holds an `exarchos.config.js` that registers the type and writes a marker when it runs.
+   * The checkout then holds an `remit.config.js` that registers the type and writes a marker when it runs.
    * The packaged binary decodes the old stream cold, refuses the retired generic append of a new start, and never evaluates the file.
    */
   it('Acceptance_PackagedHistoricalConstructor_DecodesColdAndRefusesGenericStarts', async () => {
@@ -265,7 +265,7 @@ describe('packaged bootstrap replay and historical reads', () => {
       }
       expect(fixture.ledger(legacy).rows).toMatchObject([{ schemaVersion: '1.0', data: event.data }]);
       const marker = path.join(fixture.controls, 'config-evaluated');
-      await writeFile(path.join(checkout, 'exarchos.config.js'), `import { writeFileSync } from 'node:fs';\n`
+      await writeFile(path.join(checkout, 'remit.config.js'), `import { writeFileSync } from 'node:fs';\n`
         + `writeFileSync(${JSON.stringify(marker)}, 'evaluated');\n`
         + `export default { workflows: { ['constructor']: ${JSON.stringify(constructor)} } };\n`);
       const append = (stream: string) => ['event', 'append', '--stream', stream, '--event', JSON.stringify({

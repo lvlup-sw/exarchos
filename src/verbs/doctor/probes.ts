@@ -18,8 +18,8 @@ import {
   type AgentEnvironment,
   type DetectorFs,
 } from '../../runtime/agent-environment-detector.js';
-import { loadExarchosConfig } from '../../config/load-exarchos-config.js';
-import type { ConfigDeprecation } from '../../config/exarchos-config-schema.js';
+import { loadRemitConfig } from '../../config/load-remit-config.js';
+import type { ConfigDeprecation } from '../../config/remit-config-schema.js';
 import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-catalog.js';
 import { resolveCatalogSources } from '../../architecture/catalog-sources.js';
 import { ReservedNamespaceError } from '../../architecture/catalog-merge.js';
@@ -84,7 +84,7 @@ export interface DoctorPlugin {
 
 export interface DoctorInvariantsCatalog {
   /**
-   * Resolves the invariant catalog from `.exarchos.yml`. `configured` is true when a catalog
+   * Resolves the invariant catalog from `.remit.yml`. `configured` is true when a catalog
    * source is registered, for any phase. The built-in baseline does not count. One or more
    * warnings make the check give one doctor Warning. Must honor `signal` and finish within the
    * probe budget.
@@ -187,7 +187,7 @@ const DEFAULT_GIT: DoctorGit = {
 /**
  * Returns the first directory, from `startDir` upward, that holds `marker`. It checks at most
  * eight directories, `startDir` included. `startDir` defaults to this module directory, which
- * finds the artifacts of the plugin. For a consumer artifact such as `.exarchos.yml`, pass
+ * finds the artifacts of the plugin. For a consumer artifact such as `.remit.yml`, pass
  * `process.cwd()`. In plugin mode the module is in the plugin cache, which has no consumer
  * ancestor.
  */
@@ -210,11 +210,7 @@ async function findRepoRoot(
 }
 
 /**
- * Marks a skill as drifted when a `rendered/skills/<runtime>/<name>/SKILL.md` is older than
- * its `content/<domain>/skills/<name>/SKILL.md`. An mtime compare fits the probe budget,
- * and a full re-render does not. The walk must include the domain level. A walk that skips
- * it finds no source file and reports sync. A missing tree, or a runtime that does not render
- * a skill, counts as in sync.
+ * Compare a source skill with its one shared projection. An mtime comparison fits the probe budget.
  */
 async function defaultSkillsGuardStatus(
   signal?: AbortSignal,
@@ -222,7 +218,7 @@ async function defaultSkillsGuardStatus(
   const root = await findRepoRoot('content');
   if (root === null) return { inSync: true };
   const srcRoot = join(root, 'content');
-  const outRoot = join(root, 'rendered', 'skills');
+  const outRoot = join(root, 'rendered', 'skills', 'standard');
   let srcSkills: Array<{ name: string; path: string }>;
   try {
     const domains = (await nodeFs.readdir(srcRoot, { withFileTypes: true }))
@@ -245,11 +241,8 @@ async function defaultSkillsGuardStatus(
   } catch {
     return { inSync: true };
   }
-  let runtimes: string[];
   try {
-    runtimes = (await nodeFs.readdir(outRoot, { withFileTypes: true }))
-      .filter((d) => d.isDirectory())
-      .map((d) => d.name);
+    if (!(await nodeFs.stat(outRoot)).isDirectory()) return { inSync: true };
   } catch {
     return { inSync: true };
   }
@@ -267,15 +260,11 @@ async function defaultSkillsGuardStatus(
     } catch {
       continue;
     }
-    for (const runtime of runtimes) {
-      const outPath = join(outRoot, runtime, skill.name, 'SKILL.md');
-      try {
-        const outMtime = (await nodeFs.stat(outPath)).mtimeMs;
-        if (outMtime < srcMtime) {
-          drifted.push(`rendered/skills/${runtime}/${skill.name}/SKILL.md`);
-        }
-      } catch {
-      }
+    const path = `rendered/skills/standard/${skill.name}/SKILL.md`;
+    try {
+      if ((await nodeFs.stat(join(outRoot, skill.name, 'SKILL.md'))).mtimeMs < srcMtime) drifted.push(path);
+    } catch {
+      drifted.push(path);
     }
   }
 
@@ -299,7 +288,7 @@ async function readPackageVersion(path: string): Promise<string | null> {
 async function defaultInstalledPluginVersion(): Promise<string | null> {
   const home = process.env.HOME ?? process.env.USERPROFILE;
   if (!home) return null;
-  const cacheRoot = join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', 'exarchos');
+  const cacheRoot = join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', 'remit');
   let versions: string[];
   try {
     versions = (await nodeFs.readdir(cacheRoot, { withFileTypes: true }))
@@ -325,7 +314,7 @@ async function defaultRunningVersion(): Promise<string | null> {
 }
 
 /**
- * Resolves the invariant catalog from the `.exarchos.yml` above `process.cwd()`.
+ * Resolves the invariant catalog from the `.remit.yml` above `process.cwd()`.
  * `configured` is true when `resolveCatalogSources` finds a registered source, for any phase.
  * Deprecated config keys and resolver warnings come back as `warnings`. A config load failure
  * returns a warning, not a throw.
@@ -342,20 +331,20 @@ export async function resolveInvariantsCatalog(
   warnings: string[];
 }> {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-  const root = await findRepoRoot('.exarchos.yml', process.cwd());
+  const root = await findRepoRoot('.remit.yml', process.cwd());
   if (root === null) return { configured: false, warnings: [] };
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   let config;
   let deprecations: ConfigDeprecation[] = [];
   try {
-    const loaded = loadExarchosConfig(root, { findRepoRoot: () => root });
+    const loaded = loadRemitConfig(root, { findRepoRoot: () => root });
     config = loaded?.config;
     deprecations = loaded?.deprecations ?? [];
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     return {
       configured: false,
-      warnings: [`Failed to load .exarchos.yml at '${root}': ${reason}`],
+      warnings: [`Failed to load .remit.yml at '${root}': ${reason}`],
     };
   }
   const configured = resolveCatalogSources(config).length > 0;
@@ -397,7 +386,7 @@ const POLICY_CELLS: ReadonlyArray<{ riskTier: RiskTier; boundaryTouching: boolea
 
 /**
  * Resolves the verification ladder for the verification-toolchain doctor check.
- * It anchors at the nearest `.exarchos.yml` from `process.cwd()` upward. Without one, it uses the
+ * It anchors at the nearest `.remit.yml` from `process.cwd()` upward. Without one, it uses the
  * nearest `.git`, then `process.cwd()`. Thus the runtime resolver and the config load use the
  * same root from a nested directory.
  *
@@ -409,18 +398,18 @@ export async function resolveVerificationToolchain(
   signal?: AbortSignal,
   deps: {
     resolveRuntime?: typeof resolveVerificationRuntime;
-    loadConfig?: typeof loadExarchosConfig;
+    loadConfig?: typeof loadRemitConfig;
     resolvePolicy?: typeof resolveVerificationPolicy;
   } = {},
 ): Promise<VerificationToolchainResolution> {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   const resolveRuntime = deps.resolveRuntime ?? resolveVerificationRuntime;
-  const loadConfig = deps.loadConfig ?? loadExarchosConfig;
+  const loadConfig = deps.loadConfig ?? loadRemitConfig;
   const resolvePolicy = deps.resolvePolicy ?? resolveVerificationPolicy;
 
   const cwd = process.cwd();
   const repoRoot =
-    (await findRepoRoot('.exarchos.yml', cwd)) ?? (await findRepoRoot('.git', cwd)) ?? cwd;
+    (await findRepoRoot('.remit.yml', cwd)) ?? (await findRepoRoot('.git', cwd)) ?? cwd;
 
   const runtime = resolveRuntime(repoRoot);
 

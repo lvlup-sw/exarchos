@@ -517,10 +517,10 @@ describe('handleStaticAnalysis', () => {
       }
     });
 
-    /** The handler reads `ownership.firstParty` from the `.exarchos.yml` of the analyzed tree. */
+    /** The handler reads `ownership.firstParty` from the `.remit.yml` of the analyzed tree. */
     it('handleStaticAnalysis_ProjectConfig_PassesItsFirstPartyGlobs', async () => {
       fs.writeFileSync(
-        path.join(configDir, '.exarchos.yml'),
+        path.join(configDir, '.remit.yml'),
         'ownership:\n  firstParty:\n    - lib/**\n    - packages/*/src/**\n',
         'utf-8',
       );
@@ -559,7 +559,7 @@ describe('handleStaticAnalysis', () => {
      * globs, so the boundary leg fails and names them. It does not scan the default roots.
      */
     it('handleStaticAnalysis_ProjectConfigThatDoesNotLoad_PassesTheLoadFailure', async () => {
-      const file = path.join(configDir, '.exarchos.yml');
+      const file = path.join(configDir, '.remit.yml');
       fs.writeFileSync(file, "ownership:\n  firstParty:\n    - 'lib/**'\nnotARealKey: true\n", 'utf-8');
       mockRunStaticAnalysis.mockReturnValue(makePassingResult());
 
@@ -575,7 +575,7 @@ describe('handleStaticAnalysis', () => {
       };
       expect(callArgs.firstPartyGlobs).toBeUndefined();
       expect(callArgs.projectConfigError?.source).toBe(path.resolve(file));
-      expect(callArgs.projectConfigError?.message).toMatch(/Invalid \.exarchos\.yml at .*notARealKey/s);
+      expect(callArgs.projectConfigError?.message).toMatch(/Invalid \.remit\.yml at .*notARealKey/s);
     });
 
     /**
@@ -583,7 +583,7 @@ describe('handleStaticAnalysis', () => {
      * boundary leg fails on it as on an invalid file.
      */
     it('handleStaticAnalysis_ProjectConfigThatCannotBeRead_PassesTheReadError', async () => {
-      const file = path.join(configDir, '.exarchos.yml');
+      const file = path.join(configDir, '.remit.yml');
       fs.mkdirSync(file, { recursive: true });
       mockRunStaticAnalysis.mockReturnValue(makePassingResult());
 
@@ -599,7 +599,7 @@ describe('handleStaticAnalysis', () => {
       };
       expect(callArgs.firstPartyGlobs).toBeUndefined();
       expect(callArgs.projectConfigError?.source).toBe(path.resolve(file));
-      expect(callArgs.projectConfigError?.message).toMatch(/^Failed to read \.exarchos\.yml at /);
+      expect(callArgs.projectConfigError?.message).toMatch(/^Failed to read \.remit\.yml at /);
     });
   });
 });
@@ -636,7 +636,7 @@ describe('execCommandRunner — the production runner of the static-analysis leg
 
   it('ExecCommandRunner_MissingCommand_CarriesTheSpawnError', async () => {
     const result = await isolatedSync(() =>
-      execCommandRunner('exarchos-no-such-command-for-this-test', [], { cwd: process.cwd() }),
+      execCommandRunner('remit-no-such-command-for-this-test', [], { cwd: process.cwd() }),
     );
 
     expect(result.exitCode).toBe(1);
@@ -987,8 +987,8 @@ describe('runBoundaryLint — import-boundary leg (SIV-3 Layer A, task 027)', ()
     const repoRoot = makeBoundaryFixture({ withConfig: true, withViolation: false });
     const runner: RunCommandFn = vi.fn(() => ({ exitCode: 0, stdout: cruiseReport(0), stderr: '' }));
     const projectConfigError = {
-      source: path.join(repoRoot, '.exarchos.yml'),
-      message: `Invalid .exarchos.yml at ${path.join(repoRoot, '.exarchos.yml')}: <root>: Unrecognized key: "notARealKey"`,
+      source: path.join(repoRoot, '.remit.yml'),
+      message: `Invalid .remit.yml at ${path.join(repoRoot, '.remit.yml')}: <root>: Unrecognized key: "notARealKey"`,
     };
 
     const result = runBoundaryLint({ repoRoot, runCommand: runner, projectConfigError });
@@ -1013,10 +1013,10 @@ describe('runBoundaryLint — import-boundary leg (SIV-3 Layer A, task 027)', ()
   it('BoundaryLint_ProjectConfigThatCannotBeRead_FailsWithTheReadError', () => {
     const repoRoot = makeBoundaryFixture({ withConfig: true, withViolation: false });
     const runner: RunCommandFn = vi.fn(() => ({ exitCode: 0, stdout: cruiseReport(0), stderr: '' }));
-    const source = path.join(repoRoot, '.exarchos.yml');
+    const source = path.join(repoRoot, '.remit.yml');
     const projectConfigError = {
       source,
-      message: `Failed to read .exarchos.yml at ${source}: EIO: i/o error, read`,
+      message: `Failed to read .remit.yml at ${source}: EIO: i/o error, read`,
     };
 
     const result = runBoundaryLint({ repoRoot, runCommand: runner, projectConfigError });
@@ -1363,12 +1363,12 @@ describe('runBoundaryLint — import-boundary leg (SIV-3 Layer A, task 027)', ()
       stdout: isDepcruise(cmd) ? cruiseReport(0) : '',
       stderr: '',
     }));
-    const source = path.join(repoRoot, '.exarchos.yml');
+    const source = path.join(repoRoot, '.remit.yml');
 
     const result = realRunStaticAnalysis({
       repoRoot,
       runCommand: runner,
-      projectConfigError: { source, message: `Failed to parse .exarchos.yml at ${source}: bad indentation` },
+      projectConfigError: { source, message: `Failed to parse .remit.yml at ${source}: bad indentation` },
     });
 
     expect(result.status).toBe('fail');
@@ -1436,7 +1436,7 @@ describe('runRawIoTaint — boundary-parse taint leg (SIV-3 Layer B, #1529)', ()
     );
     realRunStaticAnalysis = actual.runStaticAnalysis;
     missingSemgrepResult = await isolatedSync(() =>
-      execCommandRunner('exarchos-no-such-semgrep-for-this-test', [], { cwd: process.cwd() }),
+      execCommandRunner('remit-no-such-semgrep-for-this-test', [], { cwd: process.cwd() }),
     );
   });
 

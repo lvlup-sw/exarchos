@@ -42,7 +42,7 @@ async function captureCli(
   try {
     const program = buildCli(ctx);
     program.exitOverride();
-    await program.parseAsync(['node', 'exarchos', ...argv]);
+    await program.parseAsync(['node', 'remit', ...argv]);
   } finally {
     stdoutSpy.mockRestore();
     stderrSpy.mockRestore();

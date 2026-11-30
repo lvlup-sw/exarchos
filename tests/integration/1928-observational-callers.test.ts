@@ -23,8 +23,8 @@ import type { ToolResult } from '../../src/format.js';
 import { handleOrchestrate } from '../../src/verbs/composite.js';
 import { resetMaterializerCache } from '../../src/projections/views/tools.js';
 import { standaloneTestHost } from '../../src/verbs/verification/lifecycle-check.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
+import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveRepoKey, resetRepoKeyMemo } from '../../src/utils/paths.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { parseModuleSpecifiers } from '../../tools/test-helpers/module-specifier-parser.js';
@@ -575,11 +575,11 @@ describe('the home directory of spawned test children', () => {
       .rejects.toThrow();
 
     expect(scrubbed.stdout).not.toBe(homedir());
-    expect(scrubbed.stdout).toContain('exarchos-cli-home-');
+    expect(scrubbed.stdout).toContain('remit-cli-home-');
     expect(chosen.stdout).toBe(root);
     const mcpHome = await readFile(seen, 'utf8');
     expect(mcpHome).not.toBe(homedir());
-    expect(mcpHome).toContain('exarchos-mcp-home-');
+    expect(mcpHome).toContain('remit-mcp-home-');
   });
 
   /**

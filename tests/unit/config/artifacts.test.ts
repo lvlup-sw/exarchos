@@ -34,7 +34,7 @@ const CHARACTERIZATION_CORPUS: ReadonlyArray<{
   { name: 'no artifacts at all (fresh init)', artifacts: {}, expected: 'unified' },
   {
     name: 'explicit spec key, collapsed flow',
-    artifacts: { spec: 'docs/specs/2026-08-11-exarchos-repo-structure-cleanup.md' },
+    artifacts: { spec: 'docs/specs/2026-08-11-remit-repo-structure-cleanup.md' },
     expected: 'unified',
   },
   {
@@ -82,7 +82,7 @@ const CHARACTERIZATION_CORPUS: ReadonlyArray<{
     name: 'PR url alongside a spec does not disturb classification',
     artifacts: {
       spec: 'docs/specs/2026-08-01-x.md',
-      pr: 'https://github.com/lvlup-sw/exarchos/pull/1',
+      pr: 'https://github.com/lvlup-sw/remit/pull/1',
     },
     expected: 'unified',
   },

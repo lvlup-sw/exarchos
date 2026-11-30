@@ -16,10 +16,10 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   baseValidCapsule as corpusCapsule,
-} from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+} from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import {
   deriveMcpCallerIdentity,
   snapshotCallerAuthorization,
@@ -62,7 +62,7 @@ function baseValidCapsule() {
   return { ...capsule, identity: { ...capsule.identity, workflowId: STREAM } };
 }
 const CAPSULE_VERSION = 9;
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 /** The cheapest npm script that exits 0. */
 const OK = 'node -e ""';
 
@@ -94,7 +94,7 @@ function failingTaskWorktree(): Promise<string> {
  * The base capsule, with its one required task stamped high-tier so the integration
  * suite runs, measured from the branch the task worktree forked from.
  */
-function highTierCapsule(): ExarchosCapsuleV1 {
+function highTierCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -106,7 +106,7 @@ function highTierCapsule(): ExarchosCapsuleV1 {
   };
 }
 
-async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+async function seedPrepared(capsule: RemitCapsuleV1): Promise<void> {
   const profile = nodeTestProfile();
   const terms = capsule.settlementContract.taskVerification?.['task-verify'];
   if (terms === undefined) throw new Error('Fixture has no task terms');
@@ -134,7 +134,7 @@ async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
 async function settle(raw: Record<string, unknown>): Promise<ToolResult> {
   return runWithDispatchContext(correlation(), () =>
     handleSettle(raw, stateDir, wiring(), {
-      execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate'),
+      execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
     }),
   );
 }

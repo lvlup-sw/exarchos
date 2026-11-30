@@ -2,7 +2,7 @@
 
 ## Why Verify?
 
-Exarchos reads no PR and records no merge. The coordinator verifies the merge with its own tools before it removes a worktree, because a worktree can still hold work for a correction.
+Remit reads no PR and records no merge. The coordinator verifies the merge with its own tools before it removes a worktree, because a worktree can still hold work for a correction.
 
 ## Verification Methods
 

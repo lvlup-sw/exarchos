@@ -22,7 +22,7 @@ function git(repo: string, args: readonly string[]): Promise<string> {
  * not throw, so a leaked directory is visible.
  */
 export async function withTmpGit<T>(fn: (repoPath: string) => Promise<T>): Promise<T> {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-outcome-git-'));
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-outcome-git-'));
   const siblings: string[] = [];
   const originalPush = siblings.push.bind(siblings);
   const tracker = {

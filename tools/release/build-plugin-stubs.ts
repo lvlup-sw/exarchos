@@ -24,10 +24,10 @@ for (const [name, files] of Object.entries(library)) {
     `description: ${JSON.stringify(data.description)}`,
     '---',
     '',
-    `Run \`exarchos skills get ${name}\` and follow the returned skill.`,
-    `Read its relative references with \`exarchos skills get ${name} <relative-path>\`, for example \`references/example.md\`.`,
-    'For a path like `@skills/<skill>/<path>`, run `exarchos skills get <skill> <path>`. Use `_shared` as the skill name for shared references.',
-    'If the CLI is unavailable, use the Exarchos installation instructions before continuing.',
+    `Run \`remit skills get ${name}\` and follow the returned skill.`,
+    `Read its relative references with \`remit skills get ${name} <relative-path>\`, for example \`references/example.md\`.`,
+    'For a path like `@skills/<skill>/<path>`, run `remit skills get <skill> <path>`. Use `_shared` as the skill name for shared references.',
+    'If the CLI is unavailable, use the Remit installation instructions before continuing.',
     '',
   ].join('\n');
   const path = join(output, name, 'SKILL.md');

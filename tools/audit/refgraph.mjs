@@ -11,7 +11,7 @@ function walk(d,a){let es;try{es=readdirSync(d,{withFileTypes:true})}catch{retur
 const files = walk(ROOT, []).map(f=>resolve(f));
 const isTest = f=>TEST.test(f);
 /** Entry points: `index.ts`, `*-cli.ts`, a fixed list of script names, and `.d.ts` files. */
-const ENTRY = /([\\/]index\.ts$)|(-cli\.ts$)|([\\/](build-skills|install-skills|skills-guard|placeholder-lint|generate-agents|fingerprint-cli|prose-lint-cli)\.ts$)|(\.d\.ts$)/;
+const ENTRY = /([\\/]index\.ts$)|(-cli\.ts$)|([\\/](build-skills|install-skills|skills-guard|generate-agents|fingerprint-cli|prose-lint-cli)\.ts$)|(\.d\.ts$)/;
 const isEntry = f=>ENTRY.test(f);
 
 /**

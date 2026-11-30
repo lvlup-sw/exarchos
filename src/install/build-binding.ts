@@ -1,4 +1,4 @@
-/** Generates the local CLI orientation block shipped with Exarchos. */
+/** Generates the local CLI orientation block shipped with Remit. */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

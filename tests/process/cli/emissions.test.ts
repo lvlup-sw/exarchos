@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { withHermeticEnv } from '../../helpers/hermetic.js';
 import { runCli } from '../../helpers/cli-runner.js';
 
-describe('exarchos emissions', () => {
+describe('remit emissions', () => {
   /**
    * `emissions` prints the event emission catalog as JSON.
    * Its `types` record has one entry for each event type, so an empty record shows a broken registry.

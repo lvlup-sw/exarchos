@@ -43,13 +43,13 @@ describe('verifyBindings — exit proof: missing/duplicate/stale/non-function fa
 
   /** The table omits the handler of one tool, so every action of that tool has no binding. */
   it('MissingBinding_Fails', () => {
-    const broken = BINDING_TABLE.filter((b) => b.tool !== 'exarchos_workflow');
+    const broken = BINDING_TABLE.filter((b) => b.tool !== 'remit_workflow');
     const verdict = verifyBindings(liveContract(), broken);
     expect(verdict.ok).toBe(false);
     const missing = verdict.violations.filter((v) => v.kind === 'missing');
     expect(missing.length).toBeGreaterThan(0);
-    expect(missing.every((v) => v.tool === 'exarchos_workflow')).toBe(true);
-    expect(missing.some((v) => v.actionId?.startsWith('exarchos_workflow.'))).toBe(true);
+    expect(missing.every((v) => v.tool === 'remit_workflow')).toBe(true);
+    expect(missing.some((v) => v.actionId?.startsWith('remit_workflow.'))).toBe(true);
     expect(() => assertBindingsAtStartup(broken)).toThrow(BindingVerificationError);
   });
 
@@ -67,11 +67,11 @@ describe('verifyBindings — exit proof: missing/duplicate/stale/non-function fa
   });
 
   it('StaleBinding_Fails', () => {
-    const staleTable = [...BINDING_TABLE, implementationBinding('exarchos_ghost', noopLoader)];
+    const staleTable = [...BINDING_TABLE, implementationBinding('remit_ghost', noopLoader)];
     const verdict = verifyBindings(liveContract(), staleTable);
     expect(verdict.ok).toBe(false);
     expect(
-      verdict.violations.some((v) => v.kind === 'stale' && v.tool === 'exarchos_ghost'),
+      verdict.violations.some((v) => v.kind === 'stale' && v.tool === 'remit_ghost'),
     ).toBe(true);
     expect(() => assertBindingsAtStartup(staleTable)).toThrow(BindingVerificationError);
   });

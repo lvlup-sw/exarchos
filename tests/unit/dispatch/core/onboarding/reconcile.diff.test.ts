@@ -1,7 +1,7 @@
 /**
  * Tests for `diff`, which turns doctor check results into an executable `ReconcilePlan`. Each
  * remediable check gives one `PlanStep`, and a passing check gives none. `diff` also adds a
- * `config` step for each resolved `lint` command that `.exarchos.yml` does not declare.
+ * `config` step for each resolved `lint` command that `.remit.yml` does not declare.
  *
  * `diff` is pure. It takes the `CheckResult[]` that the doctor roster produces, so each test builds
  * the results by hand and runs no probe.
@@ -162,7 +162,7 @@ describe('diff', () => {
 
   /**
    * `diff` adds a `config` step for a `lint` command that the resolver resolved and
-   * `.exarchos.yml` does not declare. The third argument holds the declared commands, and a
+   * `.remit.yml` does not declare. The third argument holds the declared commands, and a
    * declared field gives no step. No step seeds a `mutation` command.
    *
    * `ALL_PASS` keeps the check path empty. `DESIRED_WITH_VERIFICATION` resolves `lint`.

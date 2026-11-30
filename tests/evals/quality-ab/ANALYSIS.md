@@ -20,7 +20,7 @@ generates code under two regimes and measures the result.
 Same task, same environment, same model. The **only** variable is the
 verification regime the agent is dispatched under:
 
-- **Arm E (exarchos):** the verbatim production `renderImplementerPrompt`
+- **Arm E (remit):** the verbatim production `renderImplementerPrompt`
   tier-selected verification note — "cover the behavior with focused tests that
   can actually fail; kill-probe mindset; (high tier) exercise the seam; (boundary)
   hermetic fixtures."
@@ -82,7 +82,7 @@ of the initial implementation.
 
 This lines up with the deterministic arm's findings on the *other* dimensions:
 
-- **Model selection** (Phase 0): exarchos routes 99/100 corpus tasks to the same
+- **Model selection** (Phase 0): remit routes 99/100 corpus tasks to the same
   `implementer/opus` a native flat run would use — ≈0 differentiation, and the one
   downgrade was miscalibrated (a high-tier task sent to cheap haiku). No evidence
   it helps.

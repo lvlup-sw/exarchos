@@ -13,8 +13,8 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -55,7 +55,7 @@ function baseValidCapsule() {
 }
 const TASK = 'task-verify';
 const CAPSULE_VERSION = 9;
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 /** The cheapest npm script that exits 0. */
 const OK = 'node -e ""';
 /** Each case runs the real probe, and the suite or static analysis, through npm. */
@@ -107,7 +107,7 @@ async function taskWorktree(breaksTheSuite: boolean): Promise<string> {
 }
 
 /** The base capsule, with its one required task at `riskTier`, and the given profile. */
-function capsuleOf(riskTier: RiskTier, verificationProfile: VerificationProfile): ExarchosCapsuleV1 {
+function capsuleOf(riskTier: RiskTier, verificationProfile: VerificationProfile): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -121,7 +121,7 @@ function capsuleOf(riskTier: RiskTier, verificationProfile: VerificationProfile)
 }
 
 /** Records the capsule as prepared, through the production commit. */
-async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+async function seedPrepared(capsule: RemitCapsuleV1): Promise<void> {
   const profile = capsule.settlementContract.verificationProfile;
   if (profile === undefined) throw new Error('Fixture has no profile');
   const terms = capsule.settlementContract.taskVerification?.[TASK];
@@ -171,7 +171,7 @@ async function settle(worktreePath: string): Promise<ToolResult> {
       },
       stateDir,
       wiring(),
-      { execute: productionExecuteDeps(recordingTable(), 'exarchos_orchestrate') },
+      { execute: productionExecuteDeps(recordingTable(), 'remit_orchestrate') },
     ),
   );
 }

@@ -78,13 +78,13 @@ const GOVERNANCE_STATE = foldExcluding(TELEMETRY_EVENTS);
 
 const A_GOVERNANCE_WITNESS: AuthorityWitness = {
   arm: 'charter-pin',
-  evidence: ['lvlup-sw/exarchos#1876 ratified event-authority decision record'],
+  evidence: ['lvlup-sw/remit#1876 ratified event-authority decision record'],
   because: 'A seeded witness, standing in for a real promotion.',
 };
 
 const A_CHARTER_DEMOTION: CharterDemotion = {
-  act: 'https://github.com/lvlup-sw/exarchos/issues/1599#issuecomment-1',
-  record: 'https://github.com/lvlup-sw/exarchos/issues/1876#issuecomment-1',
+  act: 'https://github.com/lvlup-sw/remit/issues/1599#issuecomment-1',
+  record: 'https://github.com/lvlup-sw/remit/issues/1876#issuecomment-1',
   because: 'A seeded demotion, standing in for a real charter act.',
 };
 
@@ -235,8 +235,8 @@ describe('EventAuthority — the partition is derived, and telemetry means dropp
     expect(() =>
       assertCharterCitations({
         'seeded.record': {
-          act: 'https://github.com/lvlup-sw/exarchos/issues/1599#issuecomment-CHARTER_ACT_COMMENT_ID',
-          record: 'https://github.com/lvlup-sw/exarchos/issues/1876#issuecomment-5465417502',
+          act: 'https://github.com/lvlup-sw/remit/issues/1599#issuecomment-CHARTER_ACT_COMMENT_ID',
+          record: 'https://github.com/lvlup-sw/remit/issues/1876#issuecomment-5465417502',
           because: 'A row that never had its placeholder filled in.',
         },
       }),
@@ -244,8 +244,8 @@ describe('EventAuthority — the partition is derived, and telemetry means dropp
     expect(() =>
       assertCharterCitations({
         'seeded.record': {
-          act: 'https://github.com/lvlup-sw/exarchos/issues/1599#issuecomment-5555387087',
-          record: 'https://github.com/lvlup-sw/exarchos/issues/1876',
+          act: 'https://github.com/lvlup-sw/remit/issues/1599#issuecomment-5555387087',
+          record: 'https://github.com/lvlup-sw/remit/issues/1876',
           because: 'A row citing the issue rather than the comment that ratified the record.',
         },
       }),

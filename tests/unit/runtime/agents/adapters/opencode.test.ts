@@ -74,7 +74,7 @@ describe('OpenCodeAdapter', () => {
       'fs:read',
       'fs:write',
       'shell:exec',
-      'mcp:exarchos',
+      'mcp:remit',
       'isolation:worktree',
       'session:resume',
       'subagent:completion-signal',

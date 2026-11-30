@@ -36,28 +36,28 @@ describe('effect-provider map — drift detection (two-way ratchet)', () => {
   };
 
   it('an UNBACKED provider (owner not in the ledger) is flagged', () => {
-    const bogus: EffectProvider = { ...ownerFor('exarchos_workflow'), owner: 'ghost-owner' };
+    const bogus: EffectProvider = { ...ownerFor('remit_workflow'), owner: 'ghost-owner' };
     const verdict = validateEffectProviders([bogus]);
     expect(verdict.ok).toBe(false);
     expect(verdict.diagnostics[0]?.code).toBe('UNBACKED_PROVIDER');
-    expect(verdict.diagnostics[0]?.tool).toBe('exarchos_workflow');
+    expect(verdict.diagnostics[0]?.tool).toBe('remit_workflow');
   });
 
   it('a provider whose area no longer matches a ledger rule is UNBACKED', () => {
-    const moved: EffectProvider = { ...ownerFor('exarchos_workflow'), area: 'nowhere/' };
+    const moved: EffectProvider = { ...ownerFor('remit_workflow'), area: 'nowhere/' };
     const verdict = validateEffectProviders([moved]);
     expect(verdict.ok).toBe(false);
     expect(verdict.diagnostics[0]?.code).toBe('UNBACKED_PROVIDER');
   });
 
   it('a DUPLICATE provider for one tool is flagged (ambiguous ownership)', () => {
-    const workflow = ownerFor('exarchos_workflow');
+    const workflow = ownerFor('remit_workflow');
     const verdict = validateEffectProviders([workflow, workflow]);
     expect(verdict.diagnostics.some((d) => d.code === 'DUPLICATE_PROVIDER')).toBe(true);
   });
 
   it('assertValidProviders throws ProviderValidationError on drift', () => {
-    const bogus: EffectProvider = { ...ownerFor('exarchos_event'), owner: 'ghost' };
+    const bogus: EffectProvider = { ...ownerFor('remit_event'), owner: 'ghost' };
     expect(() => assertValidProviders([bogus])).toThrow(ProviderValidationError);
   });
 });
@@ -71,7 +71,7 @@ describe('ruleBacksProvider — the backing predicate', () => {
     compensation: 'y',
   };
   const provider: EffectProvider = {
-    tool: 'exarchos_workflow',
+    tool: 'remit_workflow',
     area: 'workflow/',
     owner: 'workflow-fs',
     effectClass: 'filesystem',

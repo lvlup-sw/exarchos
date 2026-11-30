@@ -44,18 +44,14 @@ import type { ChildSpawn } from '../../../src/utils/process.js';
 function makeRuntime(overrides: Partial<RuntimeMap> = {}): RuntimeMap {
   return {
     name: 'claude',
-    capabilities: {
-      hasSubagents: true,
-      hasSlashCommands: true,
-      hasSkillChaining: true,
-      mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
-    },
+
+    capabilities: {},
     skillsInstallPath: '~/.claude/skills',
     detection: {
       binaries: ['claude'],
       envVars: ['CLAUDE_CODE_SESSION'],
     },
-    placeholders: {},
+
     ...overrides,
   };
 }
@@ -134,7 +130,7 @@ describe('installSkills scaffold (task 019)', () => {
       '--yes',
       'skills@1',
       'add',
-      'github:lvlup-sw/exarchos#v3.0.0',
+      'github:lvlup-sw/remit#v3.0.0',
       '--skill',
       '*',
       '--agent',
@@ -277,13 +273,13 @@ describe('installSkills error handling (task 021)', () => {
     }
     const joined = errLines.join('\n');
     expect(joined).toContain(
-      'npx --yes skills@1 add github:lvlup-sw/exarchos#v3.0.0 --skill * --agent claude-code -y -g --copy',
+      'npx --yes skills@1 add github:lvlup-sw/remit#v3.0.0 --skill * --agent claude-code -y -g --copy',
     );
   });
 
   /**
    * With `localSourceOnly`, a missing source and a source with no skills for the runtime both refuse.
-   * The refusal names the plugin and `exarchos skills get`, and the spawn is never called, so no `npx skills add` runs.
+   * The refusal names the plugin and `remit skills get`, and the spawn is never called, so no `npx skills add` runs.
    */
   it('InstallSkills_LocalSourceOnlyWithNoLocalSkills_RefusesAndSpawnsNothing', async () => {
     const emptySource = fs.mkdtempSync(path.join(os.tmpdir(), 'install-skills-empty-source-'));
@@ -302,7 +298,7 @@ describe('installSkills error handling (task 021)', () => {
             localSourceOnly: true,
             ...(skillsSource === undefined ? {} : { skillsSource }),
           }),
-        ).rejects.toThrow(/for runtime "claude"[\s\S]*Exarchos plugin[\s\S]*`exarchos skills get`/);
+        ).rejects.toThrow(/for runtime "claude"[\s\S]*Remit plugin[\s\S]*`remit skills get`/);
         expect(spawn.calls).toEqual([]);
       }
     } finally {
@@ -335,19 +331,19 @@ describe('installSkills error handling (task 021)', () => {
       build: {},
     });
 
-    expect(spawn.calls.map((call) => call.args[3])).toEqual([`github:lvlup-sw/exarchos#v${version}`]);
+    expect(spawn.calls.map((call) => call.args[3])).toEqual([`github:lvlup-sw/remit#v${version}`]);
   });
 
   /**
    * The compiled binary has no `package.json`, and no caller gives a version option.
-   * The version that the build inlines as `EXARCHOS_BUILD_VERSION` comes before the root `package.json`.
-   * The build ran at the tag, which `EXARCHOS_BUILD_RELEASE_TAG` records, so the source pins that tag.
+   * The version that the build inlines as `REMIT_BUILD_VERSION` comes before the root `package.json`.
+   * The build ran at the tag, which `REMIT_BUILD_RELEASE_TAG` records, so the source pins that tag.
    * A fresh module instance reads the globals, because the version is cached after the first read.
    */
   it('InstallSkills_NoVersionOptionInTheCompiledBinary_PinsTheBuildTimeVersion', async () => {
     const spawn = fakeSpawn();
-    vi.stubGlobal('EXARCHOS_BUILD_VERSION', '9.9.9');
-    vi.stubGlobal('EXARCHOS_BUILD_RELEASE_TAG', 'v9.9.9');
+    vi.stubGlobal('REMIT_BUILD_VERSION', '9.9.9');
+    vi.stubGlobal('REMIT_BUILD_RELEASE_TAG', 'v9.9.9');
     vi.resetModules();
     try {
       const fresh = await import('../../../src/install/install-skills.js');
@@ -361,8 +357,8 @@ describe('installSkills error handling (task 021)', () => {
 
       });
 
-      expect(fresh.readDefaultExarchosVersion()).toBe('9.9.9');
-      expect(spawn.calls.map((call) => call.args[3])).toEqual(['github:lvlup-sw/exarchos#v9.9.9']);
+      expect(fresh.readDefaultRemitVersion()).toBe('9.9.9');
+      expect(spawn.calls.map((call) => call.args[3])).toEqual(['github:lvlup-sw/remit#v9.9.9']);
     } finally {
       vi.unstubAllGlobals();
       vi.resetModules();
@@ -378,8 +374,8 @@ describe('installSkills error handling (task 021)', () => {
     for (const releaseTag of ['', undefined]) {
       const spawn = fakeSpawn();
       const logs: string[] = [];
-      vi.stubGlobal('EXARCHOS_BUILD_VERSION', '9.9.9');
-      if (releaseTag !== undefined) vi.stubGlobal('EXARCHOS_BUILD_RELEASE_TAG', releaseTag);
+      vi.stubGlobal('REMIT_BUILD_VERSION', '9.9.9');
+      if (releaseTag !== undefined) vi.stubGlobal('REMIT_BUILD_RELEASE_TAG', releaseTag);
       vi.resetModules();
       try {
         const fresh = await import('../../../src/install/install-skills.js');
@@ -393,7 +389,7 @@ describe('installSkills error handling (task 021)', () => {
 
         });
 
-        expect(spawn.calls.map((call) => call.args[3]), String(releaseTag)).toEqual(['github:lvlup-sw/exarchos']);
+        expect(spawn.calls.map((call) => call.args[3]), String(releaseTag)).toEqual(['github:lvlup-sw/remit']);
         expect(logs[0], String(releaseTag)).toContain('9.9.9 is not a release build');
       } finally {
         vi.unstubAllGlobals();
@@ -420,10 +416,10 @@ describe('installSkills error handling (task 021)', () => {
       version: 'unknown',
     });
 
-    expect(spawn.calls.map((call) => call.args[3])).toEqual(['github:lvlup-sw/exarchos']);
+    expect(spawn.calls.map((call) => call.args[3])).toEqual(['github:lvlup-sw/remit']);
     expect(logs[0]).toContain('names no release tag');
     expect(logs[1]).toBe(
-      'Running: npx --yes skills@1 add github:lvlup-sw/exarchos --skill * --agent claude-code -y -g --copy',
+      'Running: npx --yes skills@1 add github:lvlup-sw/remit --skill * --agent claude-code -y -g --copy',
     );
   });
 
@@ -437,14 +433,14 @@ describe('installSkills error handling (task 021)', () => {
         (version) => skillsInstallSource(version),
       ),
     ).toEqual([
-      'github:lvlup-sw/exarchos#v2.12.1',
-      'github:lvlup-sw/exarchos#v3.0.0',
-      'github:lvlup-sw/exarchos#v3.0.0-preview.1',
-      'github:lvlup-sw/exarchos',
-      'github:lvlup-sw/exarchos',
-      'github:lvlup-sw/exarchos',
-      'github:lvlup-sw/exarchos',
-      'github:lvlup-sw/exarchos',
+      'github:lvlup-sw/remit#v2.12.1',
+      'github:lvlup-sw/remit#v3.0.0',
+      'github:lvlup-sw/remit#v3.0.0-preview.1',
+      'github:lvlup-sw/remit',
+      'github:lvlup-sw/remit',
+      'github:lvlup-sw/remit',
+      'github:lvlup-sw/remit',
+      'github:lvlup-sw/remit',
     ]);
   });
 
@@ -463,12 +459,12 @@ describe('installSkills error handling (task 021)', () => {
         skillsInstallSource('unknown', { version: 'unknown', releaseTag: 'vunknown' }),
       ],
     ).toEqual([
-      'github:lvlup-sw/exarchos#v2.12.1',
-      'github:lvlup-sw/exarchos',
-      'github:lvlup-sw/exarchos',
-      'github:lvlup-sw/exarchos',
-      'github:lvlup-sw/exarchos#v2.12.1',
-      'github:lvlup-sw/exarchos',
+      'github:lvlup-sw/remit#v2.12.1',
+      'github:lvlup-sw/remit',
+      'github:lvlup-sw/remit',
+      'github:lvlup-sw/remit',
+      'github:lvlup-sw/remit#v2.12.1',
+      'github:lvlup-sw/remit',
     ]);
   });
 
@@ -496,25 +492,25 @@ describe('installSkills error handling (task 021)', () => {
 
     expect(await runFor({ version: '3.0.0', releaseTag: 'v3.0.0' })).toEqual({
       logs: [
-        'Running: npx --yes skills@1 add github:lvlup-sw/exarchos#v3.0.0 --skill * --agent claude-code -y -g --copy',
+        'Running: npx --yes skills@1 add github:lvlup-sw/remit#v3.0.0 --skill * --agent claude-code -y -g --copy',
         expect.any(String),
       ],
-      args: ['github:lvlup-sw/exarchos#v3.0.0'],
+      args: ['github:lvlup-sw/remit#v3.0.0'],
     });
     expect(await runFor({ version: '3.0.0', releaseTag: '' })).toEqual({
       logs: [
-        'This build of Exarchos 3.0.0 is not a release build, so it names no release tag. ' +
+        'This build of Remit 3.0.0 is not a release build, so it names no release tag. ' +
           'Installing skills from the default branch, which can differ from this build.',
-        'Running: npx --yes skills@1 add github:lvlup-sw/exarchos --skill * --agent claude-code -y -g --copy',
+        'Running: npx --yes skills@1 add github:lvlup-sw/remit --skill * --agent claude-code -y -g --copy',
       ],
-      args: ['github:lvlup-sw/exarchos'],
+      args: ['github:lvlup-sw/remit'],
     });
     expect(await runFor({})).toEqual({
       logs: [
-        'Running: npx --yes skills@1 add github:lvlup-sw/exarchos#v3.0.0 --skill * --agent claude-code -y -g --copy',
+        'Running: npx --yes skills@1 add github:lvlup-sw/remit#v3.0.0 --skill * --agent claude-code -y -g --copy',
         expect.any(String),
       ],
-      args: ['github:lvlup-sw/exarchos#v3.0.0'],
+      args: ['github:lvlup-sw/remit#v3.0.0'],
     });
   });
 
@@ -688,11 +684,8 @@ describe('mapRuntimeToSkillsCliAgent (#1217)', () => {
 describe('installSkills command aliases (T3, #1471/#1472)', () => {
   const OPENCODE = makeRuntime({
     name: 'opencode',
+
     capabilities: {
-      hasSubagents: true,
-      hasSlashCommands: true,
-      hasSkillChaining: false,
-      mcpPrefix: 'mcp__exarchos__',
       canonicalCommandAliases: true,
     },
     skillsInstallPath: '~/.config/opencode/skills',
@@ -706,11 +699,11 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
     aliasFiles: string[];
     dispose: () => void;
   } {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-aliases-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-aliases-'));
     const skillsSource = path.join(tmp, 'skills');
     const aliasesSource = path.join(tmp, 'command-aliases');
 
-    const skillDir = path.join(skillsSource, runtimeName, 'sample-skill');
+    const skillDir = path.join(skillsSource, 'standard', 'sample-skill');
     fs.mkdirSync(skillDir, { recursive: true });
     fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '# sample\n', 'utf8');
 
@@ -731,7 +724,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
 
   it('InstallSkills_OpencodeWithCommandsPath_CopiesAliasFiles', async () => {
     const fx = makeAliasFixture('opencode');
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-home-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-home-'));
     try {
       await installSkills({
         agent: 'opencode',
@@ -761,7 +754,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
    */
   it('InstallSkills_OpencodeShellOutPath_StillCopiesAliasFiles', async () => {
     const fx = makeAliasFixture('opencode');
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-home-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-home-'));
     try {
       await installSkills({
         agent: 'opencode',
@@ -788,7 +781,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
   /** The runtime has no `commandsInstallPath`, so the install must not copy the alias tree for `generic`. */
   it('InstallSkills_RuntimeWithoutCommandsPath_WritesNoAliasFiles', async () => {
     const fx = makeAliasFixture('generic');
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-home-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-home-'));
     const GENERIC_NO_CMDS = makeRuntime({
       name: 'generic',
       skillsInstallPath: '~/.agents/skills',
@@ -819,7 +812,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
 
   it('InstallSkills_Opencode_PrintsDestinationsAndRestartHint', async () => {
     const fx = makeAliasFixture('opencode');
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-home-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-home-'));
     const logs: string[] = [];
     try {
       await installSkills({
@@ -848,8 +841,7 @@ describe('installSkills command aliases (T3, #1471/#1472)', () => {
 });
 
 /**
- * The canonical skill set is the procedural skills in `skills/standard/` and the
- * orchestration skills of the runtime in `skills/<runtime>/`. The install places
+ * The canonical skill set comes from the shared `skills/standard/` tree. The install places
  * the set at the cross-client path (`~/.agents/skills` for user scope) and in
  * the native dir of the harness. On `win32` the cross-client entry is a file
  * copy, never a symlink. Each install updates the provenance manifest of the
@@ -863,9 +855,8 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
 
   function makeSkillsTree(spec: {
     standard: string[];
-    runtimes: Record<string, string[]>;
   }): { skillsSource: string; dispose: () => void } {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-canon-src-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-canon-src-'));
     const skillsSource = path.join(tmp, 'skills');
     const writeSkill = (parent: string, name: string): void => {
       const dir = path.join(skillsSource, parent, name);
@@ -873,19 +864,16 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
       fs.writeFileSync(path.join(dir, 'SKILL.md'), `# ${name}\n`, 'utf8');
     };
     for (const p of spec.standard) writeSkill('standard', p);
-    for (const [rt, skills] of Object.entries(spec.runtimes)) {
-      for (const s of skills) writeSkill(rt, s);
-    }
     return { skillsSource, dispose: () => rmrf(tmp) };
   }
 
   function makeTmpHome(): string {
-    return fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-canon-home-'));
+    return fs.mkdtempSync(path.join(os.tmpdir(), 'remit-canon-home-'));
   }
 
   /** On POSIX each canonical entry is a symlink to the native copy. The win32 copy has its own test. */
   it('installSkills_CanonicalLayout_PlacesAgentsSkillsDir', async () => {
-    const src = makeSkillsTree({ standard: ['plan'], runtimes: { claude: ['ideate'] } });
+    const src = makeSkillsTree({ standard: ['plan', 'ideate'] });
     const home = makeTmpHome();
     try {
       await installSkills({
@@ -923,7 +911,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
    * show which one ran for each placement.
    */
   it('installSkills_Win32_UsesCopyNotSymlink', async () => {
-    const src = makeSkillsTree({ standard: ['plan'], runtimes: { claude: ['ideate'] } });
+    const src = makeSkillsTree({ standard: ['plan', 'ideate'] });
     const home = makeTmpHome();
     const copyCalls: Array<{ src: string; dest: string }> = [];
     const symlinkCalls: Array<{ target: string; link: string }> = [];
@@ -963,8 +951,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
    */
   it('installSkills_EveryInstall_WritesScopedProvenanceManifest', async () => {
     const src = makeSkillsTree({
-      standard: ['plan'],
-      runtimes: { claude: ['ideate'], codex: ['refactor'] },
+      standard: ['plan', 'ideate', 'refactor'],
     });
     const home = makeTmpHome();
     try {
@@ -984,7 +971,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
       expect(fs.existsSync(manifestPath)).toBe(true);
       const m1 = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as SkillsProvenanceManifest;
 
-      expect(m1.schema).toBe('exarchos-skills-provenance/v1');
+      expect(m1.schema).toBe('remit-skills-provenance/v1');
       expect(m1.version).toBe('test-9.9.9');
       expect(m1.scope).toBe('user');
       expect(m1.skills).toEqual(expect.arrayContaining(['ideate', 'plan']));
@@ -993,7 +980,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
         (p) => p.harness === 'claude' && p.kind === 'native',
       );
       expect(claudeNative).toBeDefined();
-      expect(Object.keys(claudeNative!.hashes).sort()).toEqual(['ideate', 'plan']);
+      expect(Object.keys(claudeNative!.hashes).sort()).toEqual(['ideate', 'plan', 'refactor']);
       expect(m1.placements.some((p) => p.harness === 'claude' && p.kind === 'canonical')).toBe(
         true,
       );
@@ -1028,7 +1015,7 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
    * copy.
    */
   it('doctor_CanonicalCopyStale_ReportsDrift', async () => {
-    const src = makeSkillsTree({ standard: ['plan'], runtimes: { claude: ['ideate'] } });
+    const src = makeSkillsTree({ standard: ['plan', 'ideate'] });
     const home = makeTmpHome();
     try {
       await installSkills({
@@ -1143,7 +1130,7 @@ describe('legacy-render + install-manifest provenance helpers', () => {
       const dirHash = hashSkillDirContent(path.join(dir, 'synthesis'));
 
       const manifest: SkillsProvenanceManifest = {
-        schema: 'exarchos-skills-provenance/v1',
+        schema: 'remit-skills-provenance/v1',
         version: '2.11.0',
         scope: 'user',
         generatedAt: new Date().toISOString(),
@@ -1201,7 +1188,7 @@ describe('installSkills default spawn', () => {
     expect(recorder.calls).toEqual([
       {
         command: 'npx',
-        args: expect.arrayContaining(['github:lvlup-sw/exarchos#v3.0.0']),
+        args: expect.arrayContaining(['github:lvlup-sw/remit#v3.0.0']),
         options: expect.objectContaining({
           shell: true,
           stdio: ['inherit', 'inherit', 'pipe'],
@@ -1227,7 +1214,7 @@ describe('installSkills default spawn', () => {
 
     expect(recorder.calls.map((call) => call.command)).toEqual(['npx']);
     expect(recorder.calls.map((call) => call.options.shell)).toEqual([undefined]);
-    expect(recorder.calls.flatMap((call) => call.args)).toContain('github:lvlup-sw/exarchos#v3.0.0');
+    expect(recorder.calls.flatMap((call) => call.args)).toContain('github:lvlup-sw/remit#v3.0.0');
   });
 
   /**

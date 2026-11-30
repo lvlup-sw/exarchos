@@ -336,11 +336,11 @@ describe('DR-24 — real handlers are invoked through the real binding table', (
   it('RealRegistryActionsAreObservedThroughTheShippedBindings', async () => {
     const probed = realHandlers.subjects.map((subject) => subject.declaration.actionId).sort();
     expect(probed).toEqual([
-      'exarchos_event.describe',
-      'exarchos_orchestrate.describe',
-      'exarchos_view.describe',
-      'exarchos_view.inspect',
-      'exarchos_workflow.describe',
+      'remit_event.describe',
+      'remit_orchestrate.describe',
+      'remit_view.describe',
+      'remit_view.inspect',
+      'remit_workflow.describe',
     ]);
     for (const entry of realHandlers.notProbed) {
       expect(entry.reason.length).toBeGreaterThan(0);
@@ -569,7 +569,7 @@ describe('DR-24 — the volatility mask is auditable, not a hole', () => {
 });
 
 /** The corpus member the emission claims are made against. */
-const SHIPPED_APPENDER = 'exarchos_workflow.feedback';
+const SHIPPED_APPENDER = 'remit_workflow.feedback';
 
 function corpusProbe(actionId: string): EmissionProbe {
   const probe = emissionProbeCorpus().probes.find((entry) => entry.actionId === actionId);
@@ -805,7 +805,7 @@ describe('the shipped-emitter probe corpus', () => {
    * Each probe gets a new temporary directory, and a probe that appends must leave its store there.
    * Each run must return an envelope, because a member that throws is not a probe.
    * At least one probe must append. If none appends, the containment checks pass with no write.
-   * After the full corpus, the repository root and `.exarchos` must hold no event store.
+   * After the full corpus, the repository root and `.remit` must hold no event store.
    */
   it('EmissionProbeCorpus_EveryEntryIsSchemaValidLocalAndIsolated', async () => {
     const corpus = emissionProbeCorpus();
@@ -813,7 +813,7 @@ describe('the shipped-emitter probe corpus', () => {
 
     const byId = new Map(declaredEmittingActions().map((e) => [e.actionId, e.action]));
     const repoRoot = process.cwd();
-    const repoStateDir = path.join(repoRoot, '.exarchos');
+    const repoStateDir = path.join(repoRoot, '.remit');
     const dbLike = (entry: string): boolean => /\.db(-wal|-shm)?$/.test(entry);
     const usedDirs = new Set<string>();
     let observedAppends = 0;

@@ -11,7 +11,7 @@
  * nothing unless every installer holds the sentinel exactly once.
  * Check mode fails while an installer still holds the sentinel, or when the
  * installers do not pin the same Ed25519 key. The release workflow runs it.
- * The default installers are get-exarchos.sh and get-exarchos.ps1 beside this file.
+ * The default installers are get-remit.sh and get-remit.ps1 beside this file.
  */
 
 import { createHash, createPublicKey } from 'node:crypto';
@@ -20,10 +20,10 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The placeholder both installers hold until the publisher key is pinned. */
-export const SENTINEL = '__EXARCHOS_PUBLISHER_TRUST_ROOT_PEM_UNPINNED__';
+export const SENTINEL = '__REMIT_PUBLISHER_TRUST_ROOT_PEM_UNPINNED__';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_INSTALLERS = [join(HERE, 'get-exarchos.sh'), join(HERE, 'get-exarchos.ps1')];
+const DEFAULT_INSTALLERS = [join(HERE, 'get-remit.sh'), join(HERE, 'get-remit.ps1')];
 
 /** The assignment that holds the trust root, per installer kind. */
 const ASSIGNMENTS = {

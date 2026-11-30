@@ -10,7 +10,7 @@ function makeTmpDir(): string {
   return mkdtempSync(join(tmpdir(), 'run-state-test-'));
 }
 
-function makeArmResult(arm: 'exarchos' | 'vanilla-plan' | 'hn-manual' = 'exarchos'): ArmResult {
+function makeArmResult(arm: 'remit' | 'vanilla-plan' | 'hn-manual' = 'remit'): ArmResult {
   return {
     arm,
     verdict: 'pass',
@@ -42,8 +42,8 @@ describe('RunStateManager', () => {
     const manager = new RunStateManager(tmpDir, 'run-001');
     manager.load();
 
-    const armResult = makeArmResult('exarchos');
-    manager.recordCompletion('problemA', 'exarchos', armResult);
+    const armResult = makeArmResult('remit');
+    manager.recordCompletion('problemA', 'remit', armResult);
 
     const partialPath = join(tmpDir, 'run-001.partial.json');
     expect(existsSync(partialPath)).toBe(true);
@@ -51,7 +51,7 @@ describe('RunStateManager', () => {
     const persisted = JSON.parse(readFileSync(partialPath, 'utf-8'));
     expect(persisted.runId).toBe('run-001');
     expect(persisted.completed).toHaveLength(1);
-    expect(persisted.completed[0]).toEqual({ problemId: 'problemA', arm: 'exarchos' });
+    expect(persisted.completed[0]).toEqual({ problemId: 'problemA', arm: 'remit' });
   });
 
   it('RunState_LoadExisting_SkipsCompletedProblems', () => {
@@ -59,14 +59,14 @@ describe('RunStateManager', () => {
 
     const manager1 = new RunStateManager(tmpDir, 'run-002');
     manager1.load();
-    manager1.recordCompletion('problemA', 'exarchos', makeArmResult('exarchos'));
+    manager1.recordCompletion('problemA', 'remit', makeArmResult('remit'));
 
     const manager2 = new RunStateManager(tmpDir, 'run-002');
     manager2.load();
 
-    expect(manager2.isCompleted('problemA', 'exarchos')).toBe(true);
+    expect(manager2.isCompleted('problemA', 'remit')).toBe(true);
     expect(manager2.isCompleted('problemA', 'vanilla-plan')).toBe(false);
-    expect(manager2.isCompleted('problemB', 'exarchos')).toBe(false);
+    expect(manager2.isCompleted('problemB', 'remit')).toBe(false);
   });
 
   it('RunState_CorruptedFile_StartsFromScratch', () => {
@@ -87,7 +87,7 @@ describe('RunStateManager', () => {
     tmpDir = makeTmpDir();
     const manager = new RunStateManager(tmpDir, 'run-004');
     manager.load();
-    manager.recordCompletion('problemA', 'exarchos', makeArmResult('exarchos'));
+    manager.recordCompletion('problemA', 'remit', makeArmResult('remit'));
 
     const partialPath = join(tmpDir, 'run-004.partial.json');
     const finalPath = join(tmpDir, 'run-004.json');

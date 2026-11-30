@@ -12,7 +12,7 @@ describe('Core Plugin Structure', () => {
       const pluginPath = join(repoRoot, '.claude-plugin', 'plugin.json');
       expect(existsSync(pluginPath)).toBe(true);
       const plugin = JSON.parse(readFileSync(pluginPath, 'utf-8'));
-      expect(plugin.name).toBe('exarchos');
+      expect(plugin.name).toBe('remit');
       expect(plugin.version).toBe(pkgVersion);
       expect(plugin.author).toEqual({ name: 'LevelUp Software' });
       expect(plugin.commands).toBeUndefined();
@@ -24,7 +24,7 @@ describe('Core Plugin Structure', () => {
     it('PluginJson_HasNoBundledJsFallbacks', () => {
       const pluginPath = join(repoRoot, '.claude-plugin', 'plugin.json');
       const raw = readFileSync(pluginPath, 'utf-8');
-      expect(raw).not.toContain('dist/exarchos.js');
+      expect(raw).not.toContain('dist/remit.js');
       expect(raw).not.toContain('dist/cli.js');
       expect(raw).not.toContain('"node"');
     });
@@ -149,8 +149,8 @@ describe('Core Plugin Structure', () => {
 
   describe('obsolete files removed', () => {
     it('obsoletePlugin_removed_noLongerExists', () => {
-      const oldPlugin = join(repoRoot, 'plugins', 'exarchos', '.claude-plugin', 'plugin.json');
-      const oldMcp = join(repoRoot, 'plugins', 'exarchos', 'mcp-servers.json');
+      const oldPlugin = join(repoRoot, 'plugins', 'remit', '.claude-plugin', 'plugin.json');
+      const oldMcp = join(repoRoot, 'plugins', 'remit', 'mcp-servers.json');
       expect(existsSync(oldPlugin)).toBe(false);
       expect(existsSync(oldMcp)).toBe(false);
     });

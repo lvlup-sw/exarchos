@@ -1,5 +1,5 @@
 /**
- * Shared execution core for the `exarchos run-*` verification verbs. `run-tests` is the only
+ * Shared execution core for the `remit run-*` verification verbs. `run-tests` is the only
  * caller. The core stays verb-generic, so a new verification verb can reuse it.
  *
  * The verb resolves a command in the cwd of the consumer. Then this core applies one exit-code
@@ -59,7 +59,7 @@ export async function runResolvedCommand(args: RunResolvedCommandArgs): Promise<
 
   if (command === null || command.trim().length === 0) {
     io.stderr(
-      `exarchos ${verb}: no command resolved — ${remediation ?? 'no project markers or .exarchos.yml command found'}`,
+      `remit ${verb}: no command resolved — ${remediation ?? 'no project markers or .remit.yml command found'}`,
     );
     return unresolvedExitCode;
   }
@@ -75,12 +75,12 @@ export async function runResolvedCommand(args: RunResolvedCommandArgs): Promise<
     ({ cmd, args: cmdArgs } = splitCommand(command));
   } catch (err) {
     io.stderr(
-      `exarchos ${verb}: unparseable command "${command}": ${err instanceof Error ? err.message : String(err)}`,
+      `remit ${verb}: unparseable command "${command}": ${err instanceof Error ? err.message : String(err)}`,
     );
     return 1;
   }
   if (cmd === '') {
-    io.stderr(`exarchos ${verb}: empty command resolved from "${command}"`);
+    io.stderr(`remit ${verb}: empty command resolved from "${command}"`);
     return unresolvedExitCode;
   }
 

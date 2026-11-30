@@ -14,7 +14,7 @@ function readSkillFile(relativePath: string): string {
 
 /**
  * The decision runbooks of the debug and refactor tracks moved into the skill text.
- * Each skill states its own track rule and cites no runbook, so no Exarchos call selects a track.
+ * Each skill states its own track rule and cites no runbook, so no Remit call selects a track.
  */
 describe('Skill coverage — track rules in skill text', () => {
   /** The debug skill selects hotfix only for critical or high urgency with a known root cause. */

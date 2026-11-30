@@ -12,7 +12,7 @@
 
 import { InvariantEvidenceSchema } from '../../contract/capsule/invariant-policy.js';
 import { z } from 'zod';
-import { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 
 import { canonicalJson } from '../../contract/request-context.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';

@@ -65,7 +65,7 @@ describe('content-addressed evidence artifacts', () => {
   let store: ContentAddressedStore;
 
   beforeEach(async () => {
-    artifactRoot = await mkdtemp(path.join(tmpdir(), 'exarchos-evidence-'));
+    artifactRoot = await mkdtemp(path.join(tmpdir(), 'remit-evidence-'));
     store = new ContentAddressedStore(artifactRoot);
   });
 
@@ -327,7 +327,7 @@ describe('content-addressed evidence artifacts', () => {
   });
 
   it('EvidenceArtifactStore_ForStateDir_RootsUnderTheDirnameConstant', async () => {
-    const stateDir = await mkdtemp(path.join(tmpdir(), 'exarchos-evidence-state-'));
+    const stateDir = await mkdtemp(path.join(tmpdir(), 'remit-evidence-state-'));
     try {
       const boundStore = evidenceArtifactStore(stateDir);
       const reference = await storeEvidenceArtifact(
@@ -348,7 +348,7 @@ describe('content-addressed evidence artifacts', () => {
   });
 
   it('EvidenceArtifactResolver_Miss_Rejects', async () => {
-    const stateDir = await mkdtemp(path.join(tmpdir(), 'exarchos-evidence-state-'));
+    const stateDir = await mkdtemp(path.join(tmpdir(), 'remit-evidence-state-'));
     try {
       const boundStore = evidenceArtifactStore(stateDir);
       const reference = await storeEvidenceArtifact(
@@ -371,7 +371,7 @@ describe('content-addressed evidence artifacts', () => {
   });
 
   it('EvidenceArtifactResolver_Tampered_Rejects', async () => {
-    const stateDir = await mkdtemp(path.join(tmpdir(), 'exarchos-evidence-state-'));
+    const stateDir = await mkdtemp(path.join(tmpdir(), 'remit-evidence-state-'));
     try {
       const boundStore = evidenceArtifactStore(stateDir);
       const reference = await storeEvidenceArtifact(

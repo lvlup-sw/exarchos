@@ -52,7 +52,7 @@ const NESTED_STARTED: ActionEmission = {
 function probeRegistry(emissions: ActionContract['emissions']): readonly CompositeTool[] {
   return [
     {
-      name: 'exarchos_probe',
+      name: 'remit_probe',
       description: 'emission-authority probe',
       actions: [
         {
@@ -103,7 +103,7 @@ describe('action-contract emission authority', () => {
   it('Reachability_EventHop_UsesNestedEmissions', () => {
     const registry = [
       {
-        name: 'exarchos_probe',
+        name: 'remit_probe',
         description: 'emission-authority probe',
         actions: [
           {
@@ -121,12 +121,12 @@ describe('action-contract emission authority', () => {
     ] as unknown as readonly BuiltinCompositeTool[];
 
     const inputs = collectReachabilityInputs({ registry });
-    const probe = inputs.emissions.filter((row) => row.actionId.startsWith('exarchos_probe.'));
+    const probe = inputs.emissions.filter((row) => row.actionId.startsWith('remit_probe.'));
     expect(probe).toEqual([
-      { actionId: 'exarchos_probe.run', event: 'workflow.started', registered: true },
+      { actionId: 'remit_probe.run', event: 'workflow.started', registered: true },
     ]);
     expect(probe.some((row) => row.event === SIBLING_GATE.event)).toBe(false);
-    expect(probe.some((row) => row.actionId === 'exarchos_probe.silent')).toBe(false);
+    expect(probe.some((row) => row.actionId === 'remit_probe.silent')).toBe(false);
   });
 
 });

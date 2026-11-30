@@ -17,7 +17,7 @@ function sampleInputs(overrides: Partial<AuthorityInputs> = {}): AuthorityInputs
     strategosContractsSource: 'export const FooSchema = 1;\n',
     mcpProtocolVersion: '2025-11-25',
     mcpSdkVersionSpec: '1.29.0',
-    actionIds: ['exarchos_workflow.init', 'exarchos_event.append'],
+    actionIds: ['remit_workflow.init', 'remit_event.append'],
     compatibilityPolicyVersion: '1.0.0',
     compatibilityPolicySource: 'export function compareSemver() {}\n',
     invariantCatalogSchemaVersion: '3',

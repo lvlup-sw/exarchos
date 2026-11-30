@@ -24,7 +24,7 @@ import type { VacuityWaiverId } from './output-schema-vacuity-allowlist.js';
  * A forged brand needs a visible `Object.assign`, and `auditVacuityAllowlist` still reports the
  * vacuity.
  */
-export const OUTPUT_SCHEMA_BRAND: unique symbol = Symbol('exarchos.outputSchema.declared');
+export const OUTPUT_SCHEMA_BRAND: unique symbol = Symbol('remit.outputSchema.declared');
 
 const DECLARED_BRAND: 'declared' = 'declared';
 const EXTENSION_BRAND: 'extension' = 'extension';
@@ -200,7 +200,7 @@ export type _OutputSchemaBareZodTypeIsNotDeclared = Expect<
  * @proof
  */
 export type _OutputSchemaUnseededIdCannotBeWaived = Expect<
-  IsNotAssignable<'exarchos_workflow.a_brand_new_action', VacuityWaiverId>
+  IsNotAssignable<'remit_workflow.a_brand_new_action', VacuityWaiverId>
 >;
 /**
  * The out-of-registry escape has a different brand, so it cannot satisfy

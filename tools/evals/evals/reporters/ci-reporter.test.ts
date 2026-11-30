@@ -113,7 +113,7 @@ describe('formatCIReport', () => {
             passed: false,
             score: 0.0,
             assertions: [
-              { name: 'tool-call', type: 'tool-call', passed: false, score: 0.0, reason: 'Expected exarchos_orchestrate', threshold: 1.0 },
+              { name: 'tool-call', type: 'tool-call', passed: false, score: 0.0, reason: 'Expected remit_orchestrate', threshold: 1.0 },
             ],
           }),
         ],
@@ -123,7 +123,7 @@ describe('formatCIReport', () => {
     const output = formatCIReport(summaries);
 
     const errorLine = output.split('\n').find((l) => l.startsWith('::error'));
-    expect(errorLine).toContain('Expected exarchos_orchestrate');
+    expect(errorLine).toContain('Expected remit_orchestrate');
   });
 
   it('formatCIReport_NoticeAnnotation_IncludesPassCount', () => {

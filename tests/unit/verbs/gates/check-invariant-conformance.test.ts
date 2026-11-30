@@ -15,7 +15,7 @@ import * as path from 'node:path';
 
 import { EventStore } from '../../../../src/events/store.js';
 import type { InvariantEntry } from '../../../../src/architecture/invariants-loader.js';
-import type { ExarchosConfig } from '../../../../src/config/exarchos-config-schema.js';
+import type { RemitConfig } from '../../../../src/config/remit-config-schema.js';
 import { handleCheckInvariantConformance } from '../../../../src/verbs/gates/check-invariant-conformance.js';
 import { CheckInvariantConformanceData } from '../../../../src/verbs/gates/check-invariant-conformance-schema.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
@@ -74,7 +74,7 @@ async function gateEvents(eventStore: EventStore, featureId: string) {
 }
 
 /**
- * Writes a repo fixture with a dev catalog at `.exarchos/invariants.md` and an
+ * Writes a repo fixture with a dev catalog at `.remit/invariants.md` and an
  * optional user catalog. A test that passes `repoRoot` with no injected loader
  * runs the real `resolveEffectiveCatalog` path.
  */
@@ -86,7 +86,7 @@ async function makeRepoFixture(opts: {
   userCatalogName?: string;
 }): Promise<{ repoRoot: string; userCatalogPath?: string }> {
   const repoRoot = await mkdtemp(path.join(tmpdir(), 'inv-conf-repo-'));
-  const devCatalogDir = path.join(repoRoot, '.exarchos');
+  const devCatalogDir = path.join(repoRoot, '.remit');
   await mkdir(devCatalogDir, { recursive: true });
   await writeFile(
     path.join(devCatalogDir, 'invariants.md'),
@@ -271,7 +271,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
           diffContent: diff,
           loadInvariantsFn: () => [shipped],
           loadUserInvariantsFn: () => {
-            throw new Error('bad YAML in .exarchos/invariants.user.yml');
+            throw new Error('bad YAML in .remit/invariants.user.yml');
           },
         },
         arm.stateDir,
@@ -459,9 +459,9 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
     const arm = await createArm('inv-conformance-override-');
     const fixture = await makeRepoFixture({ devCatalog: DEV_CATALOG_SDLC3_BLOCKING });
     try {
-      const baseConfig: ExarchosConfig = {
+      const baseConfig: RemitConfig = {
         invariants: {
-          catalogs: [{ path: '.exarchos/invariants.md', tier: 'dev' }],
+          catalogs: [{ path: '.remit/invariants.md', tier: 'dev' }],
         },
       };
       const baseline = await handleCheckInvariantConformance(
@@ -480,9 +480,9 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
       expect(baseData.high).toBeGreaterThanOrEqual(1);
       expect(baseData.verdict).toBe('NEEDS_FIXES');
 
-      const overrideConfig: ExarchosConfig = {
+      const overrideConfig: RemitConfig = {
         invariants: {
-          catalogs: [{ path: '.exarchos/invariants.md', tier: 'dev' }],
+          catalogs: [{ path: '.remit/invariants.md', tier: 'dev' }],
           overrides: { 'SDLC-3': { enabled: false } },
         },
       };
@@ -546,11 +546,11 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
       userCatalogName: 'invariants.user.yml',
     });
     try {
-      const config: ExarchosConfig = {
+      const config: RemitConfig = {
         invariants: {
           catalogs: [
             fixture.userCatalogPath as string,
-            { path: '.exarchos/invariants.md', tier: 'dev' },
+            { path: '.remit/invariants.md', tier: 'dev' },
           ],
         },
       };
@@ -592,7 +592,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
   });
 
   /**
-   * The action schema has no `config` field, so the gate loads `.exarchos.yml`
+   * The action schema has no `config` field, so the gate loads `.remit.yml`
    * from `repoRoot`. The test passes `repoRoot` and no `config`. The first run
    * gives NEEDS_FIXES. After an `enabled: false` override in the file, the
    * verdict is APPROVED.
@@ -602,11 +602,11 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
     const fixture = await makeRepoFixture({ devCatalog: DEV_CATALOG_SDLC3_BLOCKING });
     try {
       await writeFile(
-        path.join(fixture.repoRoot, '.exarchos.yml'),
+        path.join(fixture.repoRoot, '.remit.yml'),
         [
           'invariants:',
           '  catalogs:',
-          '    - { path: .exarchos/invariants.md, tier: dev }',
+          '    - { path: .remit/invariants.md, tier: dev }',
           '',
         ].join('\n'),
         'utf8',
@@ -625,11 +625,11 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
       expect((baseline.data as { verdict: string }).verdict).toBe('NEEDS_FIXES');
 
       await writeFile(
-        path.join(fixture.repoRoot, '.exarchos.yml'),
+        path.join(fixture.repoRoot, '.remit.yml'),
         [
           'invariants:',
           '  catalogs:',
-          '    - { path: .exarchos/invariants.md, tier: dev }',
+          '    - { path: .remit/invariants.md, tier: dev }',
           '  overrides:',
           '    SDLC-3:',
           '      enabled: false',
@@ -665,9 +665,9 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
     const arm = await createArm('inv-conformance-advisory-');
     const fixture = await makeRepoFixture({ devCatalog: DEV_CATALOG_SDLC3_BLOCKING });
     try {
-      const config: ExarchosConfig = {
+      const config: RemitConfig = {
         invariants: {
-          catalogs: [{ path: '.exarchos/invariants.md', tier: 'dev' }],
+          catalogs: [{ path: '.remit/invariants.md', tier: 'dev' }],
           enforcement: { review: 'advisory' },
         },
       };

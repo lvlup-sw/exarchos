@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { safeCommand } from '../../../src/config/exarchos-config-schema.js';
+import { safeCommand } from '../../../src/config/remit-config-schema.js';
 import { resolveTestRuntime } from '../../../src/config/test-runtime-resolver.js';
-import { FullExarchosConfigSchema } from '../../../src/config/yaml-schema.js';
+import { FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 import { VerificationProfileSchema } from '../../../src/workflow/verification/profile.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { nodeTestProfile } from '../../helpers/verification-profile.js';
@@ -23,9 +23,9 @@ afterAll(() => {
   rmrf(EMPTY_ROOT);
 });
 
-/** The issues of one parse of a whole `.exarchos.yml`, each with its dotted path. */
+/** The issues of one parse of a whole `.remit.yml`, each with its dotted path. */
 function issuesOf(config: unknown): ReadonlyArray<{ readonly path: string; readonly code: string; readonly keys?: readonly string[] }> {
-  const result = FullExarchosConfigSchema.safeParse(config);
+  const result = FullRemitConfigSchema.safeParse(config);
   if (result.success) return [];
   return result.error.issues.map((issue) => ({
     path: issue.path.join('.'),
@@ -60,7 +60,7 @@ function profileAccepts(token: string): boolean {
 
 describe('the verification config keys', () => {
   it('VerificationConfig_EachNewBlock_Parses', () => {
-    const result = FullExarchosConfigSchema.safeParse({
+    const result = FullRemitConfigSchema.safeParse({
       verification: {
         tests: {
           globs: ['**/*_test.go'],
@@ -141,7 +141,7 @@ describe('the verification config keys', () => {
   });
 
   it('VerificationConfig_ThePolicyBlockAlone_StillParses', () => {
-    const result = FullExarchosConfigSchema.safeParse({ verification: { policy: { low: ['check_static_analysis'] } } });
+    const result = FullRemitConfigSchema.safeParse({ verification: { policy: { low: ['check_static_analysis'] } } });
 
     expect(result.success).toBe(true);
     expect(result.success && result.data.verification?.policy?.low).toEqual(['check_static_analysis']);

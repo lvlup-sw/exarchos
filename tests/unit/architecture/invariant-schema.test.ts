@@ -12,7 +12,7 @@ describe('InvariantEntryV3Schema', () => {
       dimension: 'Sandbox isolation',
       axis: 'substrate',
       'cost-of-load': 'always-load',
-      'applies-to': ['servers/exarchos-mcp/**'],
+      'applies-to': ['servers/remit-mcp/**'],
       summary: 'Some invariant summary.',
       references: ['docs/architecture/invariants.md'],
     };

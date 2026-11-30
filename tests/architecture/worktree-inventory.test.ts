@@ -72,9 +72,9 @@ describe('worktree inventory', () => {
 
   /**
    * The committed inventory is a dated snapshot of one machine, and each new worktree changes
-   * the live count. Thus the comparison runs only when `EXARCHOS_WORKTREE_AUDIT` is set.
+   * the live count. Thus the comparison runs only when `REMIT_WORKTREE_AUDIT` is set.
    */
-  it.skipIf(!process.env.EXARCHOS_WORKTREE_AUDIT)(
+  it.skipIf(!process.env.REMIT_WORKTREE_AUDIT)(
     'WorktreeInventory_LiveAudit_ComparesTheSnapshotWithTheMachineWhenAsked',
     async () => {
       const registered = await liveWorktreeCount();
@@ -96,7 +96,7 @@ describe('worktree inventory', () => {
     };
     const thisFile = path.relative(REPO_ROOT, import.meta.filename).split(path.sep).join('/');
     const callers = Object.entries(manifest.scripts)
-      .filter(([, command]) => command.includes('EXARCHOS_WORKTREE_AUDIT') && command.includes(thisFile))
+      .filter(([, command]) => command.includes('REMIT_WORKTREE_AUDIT') && command.includes(thisFile))
       .map(([name]) => name);
 
     expect(thisFile).toBe('tests/architecture/worktree-inventory.test.ts');

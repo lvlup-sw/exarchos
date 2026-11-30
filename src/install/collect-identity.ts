@@ -6,7 +6,7 @@
  *   - installed: a plugin-root env var is set, or the Claude plugin cache
  *     exists. A mismatch between the recorded identity and the disk is a stale
  *     install that must block.
- *   - dev-checkout: Exarchos runs from source. The freshness gate skips, because
+ *   - dev-checkout: Remit runs from source. The freshness gate skips, because
  *     there is no installed content to compare.
  *
  * Each filesystem and environment seam is injectable for hermetic tests.
@@ -66,7 +66,7 @@ export type InstallPosture =
   | {
       readonly kind: 'installed';
       readonly pluginRoot: string;
-      readonly source: 'env-exarchos' | 'env-claude' | 'claude-cache';
+      readonly source: 'env-remit' | 'env-claude' | 'claude-cache';
     }
   | { readonly kind: 'dev-checkout'; readonly reason: string };
 
@@ -140,8 +140,8 @@ function extractPackageVersion(pkgText: string | undefined): string | undefined 
 }
 
 /**
- * Detect whether Exarchos is running as an installed plugin or from a source
- * checkout. Installed is signalled by `EXARCHOS_PLUGIN_ROOT` /
+ * Detect whether Remit is running as an installed plugin or from a source
+ * checkout. Installed is signalled by `REMIT_PLUGIN_ROOT` /
  * `CLAUDE_PLUGIN_ROOT`, or by the presence of the Claude plugin cache
  * directory. Anything else is a dev checkout.
  */
@@ -150,15 +150,15 @@ export function detectInstallPosture(deps: IdentityDeps = {}): InstallPosture {
   const home = deps.homedir ?? os.homedir();
   const pathExists = deps.pathExists ?? ((target: string): boolean => fs.existsSync(target));
 
-  const exarchosRoot = env['EXARCHOS_PLUGIN_ROOT'];
-  if (exarchosRoot !== undefined && exarchosRoot.trim() !== '') {
-    return { kind: 'installed', pluginRoot: exarchosRoot, source: 'env-exarchos' };
+  const remitRoot = env['REMIT_PLUGIN_ROOT'];
+  if (remitRoot !== undefined && remitRoot.trim() !== '') {
+    return { kind: 'installed', pluginRoot: remitRoot, source: 'env-remit' };
   }
   const claudeRoot = env['CLAUDE_PLUGIN_ROOT'];
   if (claudeRoot !== undefined && claudeRoot.trim() !== '') {
     return { kind: 'installed', pluginRoot: claudeRoot, source: 'env-claude' };
   }
-  const cacheRoot = path.join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', 'exarchos');
+  const cacheRoot = path.join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', 'remit');
   if (pathExists(cacheRoot)) {
     return { kind: 'installed', pluginRoot: cacheRoot, source: 'claude-cache' };
   }

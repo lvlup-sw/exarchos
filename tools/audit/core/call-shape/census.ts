@@ -1,5 +1,5 @@
 // Turns located call sites and recorded path judgements into the call-shape census.
-// For each workflow, the census counts the Exarchos calls that the skills of the
+// For each workflow, the census counts the Remit calls that the skills of the
 // workflow prescribe up to the authority boundary of the workflow. It also records
 // the exception paths, the reads beside the two verbs and the harness calls.
 //
@@ -8,8 +8,8 @@
 // - a judgement whose anchor does not resolve
 // - a counted call that the registry does not serve
 // - a located call that no judgement accounts for
-// - a workflow whose normal path holds no Exarchos call
-// - an Exarchos call in an authoring skill, or a runbook fetch anywhere
+// - a workflow whose normal path holds no Remit call
+// - an Remit call in an authoring skill, or a runbook fetch anywhere
 
 import { createHash } from 'node:crypto';
 import {
@@ -88,7 +88,7 @@ export interface Exclusion {
 }
 
 /**
- * One workflow type: the skills that it reads, the boundary where Exarchos stops judging it, and its paths.
+ * One workflow type: the skills that it reads, the boundary where Remit stops judging it, and its paths.
  * A step can name a site of any skill of the model, so one workflow spans its design, delivery, review and synthesis skills.
  */
 export interface WorkflowModel {
@@ -106,7 +106,7 @@ export interface WorkflowModel {
 export interface CensusModel {
   /** Source key to repo-relative path. Every located site in these files must be accounted for. */
   readonly sources: Readonly<Record<string, string>>;
-  /** The source keys of the authoring skills. They hold no Exarchos call, so they can hold no site at all. */
+  /** The source keys of the authoring skills. They hold no Remit call, so they can hold no site at all. */
   readonly authoring: readonly string[];
   readonly workflows: readonly WorkflowModel[];
 }
@@ -142,7 +142,7 @@ export interface Tally {
 }
 
 export interface PathTally {
-  readonly exarchos: Tally;
+  readonly remit: Tally;
   readonly describe: Tally;
   readonly native: Tally;
 }
@@ -203,9 +203,9 @@ export interface Judgement {
 export interface SummaryRow {
   readonly workflow: string;
   readonly endsAt: string;
-  readonly normalExarchos: string;
-  readonly normalExarchosAtUnit: number;
-  readonly exceptions: readonly { readonly id: string; readonly exarchos: string; readonly atUnit: number }[];
+  readonly normalRemit: string;
+  readonly normalRemitAtUnit: number;
+  readonly exceptions: readonly { readonly id: string; readonly remit: string; readonly atUnit: number }[];
   readonly describe: string;
   readonly conditionalReads: number;
   readonly native: string;
@@ -253,13 +253,13 @@ const CAVEAT =
   'It is a hypothesis baseline, not production evidence. The observed half, replayed from real transcripts, is not part of this file.';
 
 const METHOD: readonly string[] = [
-  'Call sites are located by spelling, never hand-listed: CLI verbs after the EXARCHOS_CLI placeholder, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, harness-call placeholders, and fenced shell blocks.',
+  'Call sites are located by spelling, never hand-listed: CLI commands, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, portable skill handoffs, and fenced shell blocks.',
   'Tool names and the action roster come from the registry snapshot. A counted call the roster does not serve is refused, not counted.',
   'The unit is the workflow. One workflow model reads every skill that its path passes through, and each step names a site of one of those skills.',
   'Which path a located site belongs to is a recorded judgement anchored to text in its source. Every located site must be placed on a path or excluded with a reason, so a new call cannot be silently ignored and a removed one cannot silently count as zero.',
   'Where the prose names a loop, a call is counted per task, pull request, or capsule page and reported as a formula. Where it names none, the call is counted once.',
   'Exception paths count only the calls their branch names. Re-runs the prose does not name are not counted, so exception counts are lower bounds.',
-  'describe calls are Exarchos calls, counted apart from work calls. Harness calls are counted apart and are in no Exarchos total. An authoring skill holds no Exarchos call, and no skill fetches a runbook.',
+  'describe calls are Remit calls, counted apart from work calls. Harness calls are counted apart and are in no Remit total. An authoring skill holds no Remit call, and no skill fetches a runbook.',
 ];
 
 const LOOPS: Readonly<Record<string, string>> = {
@@ -276,8 +276,8 @@ function sha256(text: string): string {
 /** The role of a call. The observed counter reads historical transcripts with the same roles, so the two totals agree on a role. */
 export function roleOf(call: string): CallRole {
   if (call.startsWith('native:')) return 'native';
-  if (call.endsWith('.describe') || call === 'exarchos_view.inspect') return 'describe';
-  if (call === 'exarchos_orchestrate.runbook') return 'runbook-fetch';
+  if (call.endsWith('.describe') || call === 'remit_view.inspect') return 'describe';
+  if (call === 'remit_orchestrate.runbook') return 'runbook-fetch';
   return 'work';
 }
 
@@ -311,7 +311,7 @@ function tally(calls: readonly CallEntry[], role: CallRole): Tally {
 }
 
 function tallyPath(calls: readonly CallEntry[]): PathTally {
-  return { exarchos: tally(calls, 'work'), describe: tally(calls, 'describe'), native: tally(calls, 'native') };
+  return { remit: tally(calls, 'work'), describe: tally(calls, 'describe'), native: tally(calls, 'native') };
 }
 
 /**
@@ -360,7 +360,7 @@ export function buildCallShapeCensus(
     texts.set(key, text);
     const sites = extractSites(text, registry);
     if (authoring.has(key)) {
-      if (sites.some((site) => site.status !== 'harness')) fail(`AUTHORING_EXARCHOS_CALL ${key}: authoring must use only harness calls`);
+      if (sites.some((site) => site.status !== 'harness')) fail(`AUTHORING_REMIT_CALL ${key}: authoring must use only harness calls`);
     } else if (sites.length === 0) {
       fail(`EMPTY_SOURCE ${file}: the extractor located no call sites`);
     }
@@ -455,9 +455,9 @@ export function buildCallShapeCensus(
       const calls = callsFor(track);
       return [track, { calls, counts: tallyPath(calls) }];
     }));
-    if (normalCounts.exarchos.atUnit === 0) {
+    if (normalCounts.remit.atUnit === 0) {
       fail(
-        `EMPTY_NORMAL_PATH ${workflow.id}: no Exarchos work call resolved on the normal path, and a census that counts nothing cannot tell zero calls from a broken extractor`,
+        `EMPTY_NORMAL_PATH ${workflow.id}: no Remit work call resolved on the normal path, and a census that counts nothing cannot tell zero calls from a broken extractor`,
       );
     }
     if (!normalCalls.some((call) => call.via === 'site')) {
@@ -574,12 +574,12 @@ export function buildCallShapeCensus(
   const summary: SummaryRow[] = workflows.map((workflow) => ({
     workflow: workflow.id,
     endsAt: workflow.boundary.label,
-    normalExarchos: workflow.normal.counts.exarchos.formula,
-    normalExarchosAtUnit: workflow.normal.counts.exarchos.atUnit,
+    normalRemit: workflow.normal.counts.remit.formula,
+    normalRemitAtUnit: workflow.normal.counts.remit.atUnit,
     exceptions: workflow.exceptions.map((exception) => ({
       id: exception.id,
-      exarchos: exception.counts.exarchos.formula,
-      atUnit: exception.counts.exarchos.atUnit,
+      remit: exception.counts.remit.formula,
+      atUnit: exception.counts.remit.atUnit,
     })),
     describe: workflow.normal.counts.describe.formula,
     conditionalReads: workflow.conditional.filter((call) => call.role !== 'native').length,
@@ -628,7 +628,7 @@ export function buildCallShapeCensus(
       ),
     },
     scope: {
-      counted: 'Exarchos calls and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.',
+      counted: 'Remit calls and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.',
       lowerBound:
         'The references/ files a SKILL.md names are not read. A call whose only recipe lives there is not counted, so every path here is a lower bound on what the full skill tree prescribes.',
       unreadReferences: Object.entries(model.sources).map(([key, file]) => ({
@@ -670,20 +670,20 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
     '',
     `> ${census.caveat}`,
     '',
-    'One row for each workflow. Counts read `fixed + k*tasks + m*prs + p*pages`. The N=1 columns set every loop variable to 1. Describe calls are Exarchos calls, counted apart from the work calls. Harness calls are not Exarchos calls and are in no Exarchos total. Conditional reads count the Exarchos calls prescribed only under a condition, such as a recovery read.',
+    'One row for each workflow. Counts read `fixed + k*tasks + m*prs + p*pages`. The N=1 columns set every loop variable to 1. Describe calls are Remit calls, counted apart from the work calls. Harness calls are not Remit calls and are in no Remit total. Conditional reads count the Remit calls prescribed only under a condition, such as a recovery read.',
     '',
-    '| Workflow | Ends at | Exarchos, normal | N=1 | Exception paths, Exarchos (N=1) | Describe | Conditional reads | Harness |',
+    '| Workflow | Ends at | Remit, normal | N=1 | Exception paths, Remit (N=1) | Describe | Conditional reads | Harness |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const row of census.summary) {
     const exceptions =
       row.exceptions.length === 0
         ? 'none'
-        : row.exceptions.map((exception) => `${exception.id}: ${exception.exarchos} (${exception.atUnit})`).join('<br>');
+        : row.exceptions.map((exception) => `${exception.id}: ${exception.remit} (${exception.atUnit})`).join('<br>');
     const native = row.trackNative === undefined ? row.native
       : Object.entries(row.trackNative).map(([track, count]) => `${track}: ${count}`).join('<br>');
     out.push(
-      `| ${row.workflow} | ${row.endsAt} | ${row.normalExarchos} | ${row.normalExarchosAtUnit} | ${exceptions} | ${row.describe} | ${row.conditionalReads} | ${native} |`,
+      `| ${row.workflow} | ${row.endsAt} | ${row.normalRemit} | ${row.normalRemitAtUnit} | ${exceptions} | ${row.describe} | ${row.conditionalReads} | ${native} |`,
     );
   }
 
@@ -705,7 +705,7 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
     const outside = workflow.excluded.filter((entry) =>
       entry.kind === 'beyond-boundary' && roleOf(entry.call) !== 'native');
     if (outside.length > 0) {
-      out.push('', 'Exarchos calls outside the completed workflow budget:');
+      out.push('', 'Remit calls outside the completed workflow budget:');
       for (const entry of outside) out.push(`- \`${entry.call}\` at \`${where(entry)}\` — ${entry.why}`);
     }
     for (const exception of workflow.exceptions) {
@@ -722,11 +722,11 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
         `Exception \`${exception.id}\`: ${exception.label} (\`${where(exception.trigger)}\`)`,
         '',
         `- Runs ${runs}, adds ${extra}${again}.`,
-        `- ${exception.bound === null ? '' : 'Through the first correction round: '}Exarchos ${counts.exarchos.formula}, describe ${counts.describe.formula}, harness ${counts.native.formula}.`,
+        `- ${exception.bound === null ? '' : 'Through the first correction round: '}Remit ${counts.remit.formula}, describe ${counts.describe.formula}, harness ${counts.native.formula}.`,
       );
       if (exception.bound !== null) {
         const repeat = tallyPath(exception.extraCalls);
-        out.push(`- Each additional round adds Exarchos ${repeat.exarchos.formula}, describe ${repeat.describe.formula}, harness ${repeat.native.formula}.`);
+        out.push(`- Each additional round adds Remit ${repeat.remit.formula}, describe ${repeat.describe.formula}, harness ${repeat.native.formula}.`);
         out.push(`- At most ${exception.bound.max} correction rounds (\`${where(exception.bound)}\`).`);
       }
     }

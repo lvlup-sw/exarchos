@@ -6,14 +6,14 @@
  * `category` of an edge stays open. A later reader opens a rule when it gives a key a meaning.
  */
 
-import { ExarchosCapsuleAuthorityV1Schema } from '../../contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleAuthorityV1Schema } from '../../contract/capsule/remit-capsule.js';
 import { FACT_DECLARATION } from '../admission/built-in-workflow-ir.js';
 import { tryCompileEdgeCondition } from '../admission/edge-condition.js';
 import { edgeShapeFindings, isBuiltInDefinitionType, shapeFindings } from './built-in.js';
 import { checkDefinitionDocument, StepIdSchema, type DefinitionFinding } from './extension.js';
 
 /** The key of the extension in a definition document. */
-const EXTENSION_KEY = 'exarchos';
+const EXTENSION_KEY = 'remit';
 
 /** The rule prefix of the shape rules of a user file. */
 const USER_PREFIX = 'user';
@@ -71,7 +71,7 @@ function stepIdFindings(document: Record<string, unknown>): DefinitionFinding[] 
 
 /** The `user-authority` rule. The authority parses with the authority schema of the capsule, which refuses an empty category. */
 function authorityFindings(document: Record<string, unknown>): DefinitionFinding[] {
-  return ExarchosCapsuleAuthorityV1Schema.safeParse(document.authority).success
+  return RemitCapsuleAuthorityV1Schema.safeParse(document.authority).success
     ? []
     : [{ rule: 'user-authority', path: ['authority'] }];
 }

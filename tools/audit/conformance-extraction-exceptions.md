@@ -144,15 +144,15 @@ the wrong tree, finds nothing, and reports green — the guard goes vacuous rath
 than red.
 
 `tools/conformance/src/subject-root.ts` replaces it. The root is found by
-searching upward for the sentinel `package.json` named `@lvlup-sw/exarchos`, in
+searching upward for the sentinel `package.json` named `@lvlup-sw/remit`, in
 one place, and it throws rather than guessing when it cannot be found. Relocating
-the subject tree (task 019 folds `servers/exarchos-mcp/src/` up to `src/`) is a
+the subject tree (task 019 folds `servers/remit-mcp/src/` up to `src/`) is a
 one-line change to `SUBJECT_SRC_REL`.
 
 ## Status: LANDED
 
 The move is applied. `tools/conformance/` is a real package of 15 test files /
-186 tests; 24 files / 315 tests stay in `servers/exarchos-mcp/src/architecture/`.
+186 tests; 24 files / 315 tests stay in `servers/remit-mcp/src/architecture/`.
 The pre-move architecture suite was 39 files / 499 tests, so **file count is
 conserved exactly and no test case was dropped** — the two extra tests are the
 new conformance-package effect-port proof described below.
@@ -236,7 +236,7 @@ extracted suite at **15 of 16 files green**. What was repaired along the way:
   analysis — which follows imports — could not see that its subject stayed
   behind. A second instance of the same class: `contract-seam.test.ts` lints the
   same file and needed re-pointing at the subject tree.
-- **Four CI steps** invoke these tests by path from `servers/exarchos-mcp`. Two
+- **Four CI steps** invoke these tests by path from `servers/remit-mcp`. Two
   had to split, because a single step now spans both workspaces and dropping
   either half would recreate #1711's skipped-as-passed.
 
@@ -248,7 +248,7 @@ discovers guard artifacts through exactly three channels:
 
 1. `tools/audit/gates/enforcer-wiring-manifest.json` — `scripts/check-*|lint-*` primaries;
 2. the `**Files:**` entries of `docs/specs/2026-08-06-internal-mechanics-overhaul.md`;
-3. `servers/exarchos-mcp/scripts/`.
+3. `servers/remit-mcp/scripts/`.
 
 A census that moves to `tools/conformance/src/` is visible to **none** of them.
 Channel 2 is a dated record of shipped work and must not be rewritten to point at
@@ -312,7 +312,7 @@ both were surfaced by going looking.
 
 - **`lint:envelopes` had been matching zero files.** Both its flat-config `files`
   key and `tools/audit/gates/lint-envelopes.mjs`'s default target named
-  `servers/exarchos-mcp/src/orchestrate/**`, a directory task 015 renamed to
+  `servers/remit-mcp/src/orchestrate/**`, a directory task 015 renamed to
   `verbs/`. The gate has been failing closed (eslint exit 2) rather than passing
   green — the fail-closed design working — but the config was stale and the lint
   was running over nothing. Retargeted: **122 source files, 0 findings.**

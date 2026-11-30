@@ -49,7 +49,7 @@ describe('Generated Agent File Drift', () => {
       expect(
         fm.name,
         `Frontmatter name mismatch for spec '${spec.id}'`,
-      ).toBe(`exarchos-${spec.id}`);
+      ).toBe(`remit-${spec.id}`);
     }
   });
 

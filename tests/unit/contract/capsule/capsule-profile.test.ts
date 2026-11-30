@@ -3,20 +3,20 @@
  * The Zod source and the checked-in JSON Schema give the same verdict for each capsule.
  * The JSON Schema comes from the bytes on disk, so a stale artifact fails here too.
  *
- * @oracle-sources: ../../../../src/contract/capsule/generated/exarchos-capsule.schema.json, the capsule documents that the fixture corpus writes by hand and that each case compares with its parse
+ * @oracle-sources: ../../../../src/contract/capsule/generated/remit-capsule.schema.json, the capsule documents that the fixture corpus writes by hand and that each case compares with its parse
  */
 
 import { readFileSync } from 'node:fs';
 import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js';
 import { describe, it, expect } from 'vitest';
 
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   baseValidCapsule,
   profiledValidCapsule,
   scopedValidCapsule,
-} from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
-import { CAPSULE_SCHEMA_FILE } from '../../../../src/contract/capsule/exarchos-capsule-schema.js';
+} from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { CAPSULE_SCHEMA_FILE } from '../../../../src/contract/capsule/remit-capsule-schema.js';
 
 /** True for a JSON object, which Ajv can compile as a schema. */
 function isJsonObject(value: unknown): value is Record<string, unknown> {
@@ -52,8 +52,8 @@ describe('a capsule that pins a verification profile', () => {
       source: 'detection',
     });
     expect(validate(wire), JSON.stringify(validate.errors)).toBe(true);
-    expect(ExarchosCapsuleV1Schema.parse(wire)).toEqual(capsule);
-    expect(overTheWire(ExarchosCapsuleV1Schema.parse(wire))).toEqual(wire);
+    expect(RemitCapsuleV1Schema.parse(wire)).toEqual(capsule);
+    expect(overTheWire(RemitCapsuleV1Schema.parse(wire))).toEqual(wire);
   });
 
   /** A capsule of an earlier compiler has no profile. Both validators accept it, and the parse adds no profile. */
@@ -62,7 +62,7 @@ describe('a capsule that pins a verification profile', () => {
       const wire = overTheWire(capsule);
 
       expect(validate(wire), JSON.stringify(validate.errors)).toBe(true);
-      const parsed = ExarchosCapsuleV1Schema.parse(wire);
+      const parsed = RemitCapsuleV1Schema.parse(wire);
       expect(parsed).toEqual(capsule);
       expect(parsed.settlementContract.verificationProfile).toBeUndefined();
     }

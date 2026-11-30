@@ -1,5 +1,5 @@
 /**
- * storage-state-dir — verify the exarchos state directory exists and is
+ * storage-state-dir — verify the remit state directory exists and is
  * writable by the current process. Uses `probes.fs.stat` for presence and
  * `probes.fs.access(dir, W_OK)` for writability so tests can inject
  * per-scenario behavior without touching the real filesystem (DIM-4).
@@ -20,10 +20,10 @@ export async function storageStateDir(
   try {
     const s = await probes.fs.stat(dir);
     if (!s.isDirectory()) {
-      return { ...base, status: 'Fail', message: `State dir ${dir} is not a directory. Exarchos requires a writable state directory.`, fix: `Create state directory: mkdir -p "${dir}"`, durationMs: Date.now() - start };
+      return { ...base, status: 'Fail', message: `State dir ${dir} is not a directory. Remit requires a writable state directory.`, fix: `Create state directory: mkdir -p "${dir}"`, durationMs: Date.now() - start };
     }
   } catch {
-    return { ...base, status: 'Fail', message: `State dir ${dir} missing. Exarchos requires a writable state directory.`, fix: `Create state directory: mkdir -p "${dir}"`, durationMs: Date.now() - start };
+    return { ...base, status: 'Fail', message: `State dir ${dir} missing. Remit requires a writable state directory.`, fix: `Create state directory: mkdir -p "${dir}"`, durationMs: Date.now() - start };
   }
 
   try {

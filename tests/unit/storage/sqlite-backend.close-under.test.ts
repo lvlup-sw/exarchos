@@ -45,7 +45,7 @@ describe('SqliteBackend.closeOpenUnder — containment survives path aliasing', 
     mkdirSync(realDir);
     symlinkSync(realDir, aliasDir, 'dir');
 
-    const backend = new SqliteBackend(join(aliasDir, 'exarchos.db'));
+    const backend = new SqliteBackend(join(aliasDir, 'remit.db'));
     backend.initialize();
     const before = SqliteBackend.openHandleCount();
     expect(before).toBeGreaterThan(0);
@@ -70,7 +70,7 @@ describe('SqliteBackend.closeOpenUnder — containment survives path aliasing', 
    */
   it('Close_UnderlyingCloseThrows_StaysRegisteredForARetry', () => {
     const parent = scratchDir();
-    const backend = new SqliteBackend(join(parent, 'exarchos.db'));
+    const backend = new SqliteBackend(join(parent, 'remit.db'));
     backend.initialize();
     const before = SqliteBackend.openHandleCount();
     expect(before).toBeGreaterThan(0);
@@ -108,7 +108,7 @@ describe('SqliteBackend.closeOpenUnder — containment survives path aliasing', 
     mkdirSync(inside);
     mkdirSync(outside);
 
-    const keep = new SqliteBackend(join(outside, 'exarchos.db'));
+    const keep = new SqliteBackend(join(outside, 'remit.db'));
     keep.initialize();
     try {
       const before = SqliteBackend.openHandleCount();

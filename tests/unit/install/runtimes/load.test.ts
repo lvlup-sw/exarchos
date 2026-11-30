@@ -41,15 +41,9 @@ describe('loadRuntime', () => {
   it('LoadRuntime_ValidYamlFile_ReturnsParsedMap', () => {
     const result = loadRuntime(VALID_FIXTURE);
     expect(result.name).toBe('claude');
-    expect(result.capabilities.hasSubagents).toBe(true);
-    expect(result.capabilities.hasSlashCommands).toBe(true);
-    expect(result.capabilities.hasSkillChaining).toBe(true);
-    expect(result.capabilities.mcpPrefix).toBe('mcp__plugin_exarchos_exarchos__');
     expect(result.skillsInstallPath).toBe('~/.claude/skills');
     expect(result.detection.binaries).toEqual(['claude']);
     expect(result.detection.envVars).toEqual(['CLAUDE_CODE_SESSION']);
-    expect(result.placeholders.agentLabel).toBe('subagent');
-    expect(result.placeholders.skillInvocation).toBe('Skill');
   });
 
   it('LoadRuntime_MissingFile_ThrowsNotFoundError', () => {
@@ -72,7 +66,7 @@ describe('loadRuntime', () => {
     expect(caught).toBeInstanceOf(Error);
     const message = (caught as Error).message;
     expect(message).toMatch(/invalid\.yaml/);
-    expect(message).toMatch(/capabilities\.mcpPrefix/);
+    expect(message).toMatch(/capabilities\.canonicalCommandAliases/);
   });
 });
 
@@ -80,7 +74,7 @@ describe('loadAllRuntimes', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = mkdtempSync(join(tmpdir(), 'exarchos-runtimes-'));
+    tmpDir = mkdtempSync(join(tmpdir(), 'remit-runtimes-'));
   });
 
   afterEach(() => {
@@ -127,22 +121,8 @@ describe('loadAllRuntimes', () => {
     expect(mentionsExperimental).toBe(true);
   });
 
-  /**
-   * Reads the runtime YAML files that the repository ships.
-   * Runtimes with native MCP (claude, cursor, codex) prefer `mcp`.
-   * Runtimes with thin or no MCP support (opencode, copilot, generic) prefer `cli`.
-   */
-  it('LoadAllRuntimes_PreferredFacadeAssignments_MatchCapabilityMatrix', () => {
-    const runtimes = loadAllRuntimes(REPO_RUNTIMES_DIR, { warn: () => {} });
-    const byName = Object.fromEntries(
-      runtimes.map((runtime) => [runtime.name, runtime.preferredFacade] as const),
-    );
-
-    expect(byName.claude).toBe('mcp');
-    expect(byName.cursor).toBe('mcp');
-    expect(byName.codex).toBe('mcp');
-    expect(byName.opencode).toBe('cli');
-    expect(byName.copilot).toBe('cli');
-    expect(byName.generic).toBe('cli');
+  it('keeps harness command aliases opt-in', () => {
+    const runtimes = loadAllRuntimes(REPO_RUNTIMES_DIR);
+    expect(runtimes.filter((runtime) => runtime.capabilities.canonicalCommandAliases).map(({ name }) => name)).toEqual(['opencode']);
   });
 });

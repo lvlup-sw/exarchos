@@ -89,12 +89,12 @@ describe('action-contract describe projection', () => {
       },
     });
     const action = withDeclaredContract(makeAction({ name: 'probe' }), declared);
-    const registry = [makeTool('exarchos_probe', [action])];
+    const registry = [makeTool('remit_probe', [action])];
     const surface = await observeRuntimeSurface(registry);
     const model = deriveMetaModel(registry);
     expect(auditMetaModel(model, surface)).toEqual([]);
 
-    const observedDrop = auditMetaModel(model, dropObservedDimension(surface, 'exarchos_probe', 'probe', 'requires'));
+    const observedDrop = auditMetaModel(model, dropObservedDimension(surface, 'remit_probe', 'probe', 'requires'));
     expect(observedDrop.some((finding) => finding.kind === 'contract-dimension-dropped')).toBe(true);
     expect(
       observedDrop.some(
@@ -130,14 +130,14 @@ describe('action-contract describe projection', () => {
   });
 
   it('describe and registry normalize identically on a live contracted action', async () => {
-    const workflow = TOOL_REGISTRY.find((tool) => tool.name === 'exarchos_workflow');
-    if (workflow === undefined) throw new Error('missing exarchos_workflow');
+    const workflow = TOOL_REGISTRY.find((tool) => tool.name === 'remit_workflow');
+    if (workflow === undefined) throw new Error('missing remit_workflow');
     const describeAction = workflow.actions.find((action) => action.name === 'describe');
     if (describeAction === undefined || !('actionContract' in describeAction)) {
       throw new Error('workflow describe is missing an action contract');
     }
     const surface = await observeRuntimeSurface([workflow]);
-    const observed = surface.tools.get('exarchos_workflow')?.actions.get('describe');
+    const observed = surface.tools.get('remit_workflow')?.actions.get('describe');
     if (observed?.actionContract === null || observed === undefined) {
       throw new Error('describe did not project the workflow describe contract');
     }
@@ -162,10 +162,10 @@ describe('action-contract describe projection', () => {
   it('four visible tools remain four', () => {
     const visible = TOOL_REGISTRY.filter((tool) => tool.hidden !== true).map((tool) => tool.name);
     expect(visible).toEqual([
-      'exarchos_workflow',
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
+      'remit_workflow',
+      'remit_event',
+      'remit_orchestrate',
+      'remit_view',
     ]);
   });
 });

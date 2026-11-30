@@ -17,7 +17,7 @@ The refusal names its code and its recovery in `error.message`.
 
 ## State does not match git
 
-1. Read the workflow with `exarchos describe -f <featureId>`.
+1. Read the workflow with `remit describe -f <featureId>`.
 2. Compare its tasks and artifacts with `git log` and `git worktree list`.
 3. Correct the work with git, then settle again. A difference that settle cannot correct goes to a person.
 

@@ -4,7 +4,7 @@
 // stdout of the CLI.
 
 /**
- * Parses the result of an MCP `tools/call` into the envelope of the Exarchos MCP server.
+ * Parses the result of an MCP `tools/call` into the envelope of the Remit MCP server.
  * It throws if the result has no text content block. That shows a transport error or a
  * change in the MCP wire format.
  */

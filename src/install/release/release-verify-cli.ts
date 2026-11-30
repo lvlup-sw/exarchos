@@ -1,6 +1,6 @@
 /**
  * Release verification CLI for the bootstrap installers
- * (`tools/release/get-exarchos.ps1` and `.sh`). A shell cannot check an Ed25519
+ * (`tools/release/get-remit.ps1` and `.sh`). A shell cannot check an Ed25519
  * signature, so the installers call this CLI. It also checks the source, the
  * contract and the asset digests. It wraps `verifyReleaseInstall` with argument
  * parsing and file reads, and sets the exit code:

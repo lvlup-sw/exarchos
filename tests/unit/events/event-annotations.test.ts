@@ -93,7 +93,7 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
 
   /**
    * An older git and worktree mutation owner appended these three events around each git effect.
-   * Exarchos performs no git mutation now, so no module appends them and each is `retired`.
+   * Remit performs no git mutation now, so no module appends them and each is `retired`.
    * `substrate` with `operation-record` claims no consumer, provider or gate.
    * The test reads through the port, because `schemas.ts` derives the emission registry through it.
    * The derived source must be `retired`, so no model and no module emits a ledger record.

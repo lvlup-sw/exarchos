@@ -131,7 +131,7 @@ describe('bootstrap source checks', () => {
 
   it.each([
     ['', 'missing the required'],
-    ['### Exploration\ncorrelationId: r\n', 'a /exarchos:discover report path'],
+    ['### Exploration\ncorrelationId: r\n', 'a /remit:discover report path'],
     ['### Exploration\ndocs/research/prefix.md\n', 'a correlationId'],
   ])('Bootstrap_DeepRequiresExplorationCitations_%s', (preamble, reason) => {
     const result = planBootstrapPrefix({

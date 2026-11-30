@@ -3,7 +3,7 @@
 #
 # The `.test.ts` cases of the gate run only in path-filtered CI jobs. This
 # script runs in the unfiltered `grep-gates` job. It drives the real CLI and
-# sets EXARCHOS_KNIP_BIN, so it does not need to uninstall knip.
+# sets REMIT_KNIP_BIN, so it does not need to uninstall knip.
 #
 #   - tool-missing: the binary path does not exist. The gate must exit 2 and
 #     name "tool-missing".
@@ -46,7 +46,7 @@ grep_cause() { # <description> <needle> <file>
 
 # ── tool-missing: knip binary absent → FAIL CLOSED (exit 2) ──────────────────
 set +e
-EXARCHOS_KNIP_BIN="$TMP/no-such-knip" npx --no-install tsx "$GATE" \
+REMIT_KNIP_BIN="$TMP/no-such-knip" npx --no-install tsx "$GATE" \
   >/dev/null 2>"$TMP/missing.err"
 missing_exit=$?
 set -e
@@ -55,7 +55,7 @@ grep_cause "tool-missing" "tool-missing" "$TMP/missing.err"
 
 # ── unparseable-output: knip emits garbage → FAIL CLOSED (exit 2) ────────────
 set +e
-EXARCHOS_KNIP_BIN="$TMP/garbage-bin.sh" npx --no-install tsx "$GATE" \
+REMIT_KNIP_BIN="$TMP/garbage-bin.sh" npx --no-install tsx "$GATE" \
   >/dev/null 2>"$TMP/garbage.err"
 garbage_exit=$?
 set -e
@@ -64,7 +64,7 @@ grep_cause "unparseable-output" "unparseable-output" "$TMP/garbage.err"
 
 # ── vacuous-exemption: knip resolved nothing → FAIL CLOSED (exit 2), NOT "OK" ─
 set +e
-EXARCHOS_KNIP_BIN="$TMP/empty-bin.sh" npx --no-install tsx "$GATE" \
+REMIT_KNIP_BIN="$TMP/empty-bin.sh" npx --no-install tsx "$GATE" \
   >"$TMP/empty.out" 2>"$TMP/empty.err"
 empty_exit=$?
 set -e

@@ -2,14 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { withHermeticEnv } from '../../helpers/hermetic.js';
 import { runCli } from '../../helpers/cli-runner.js';
 
-describe('exarchos schema', () => {
+describe('remit schema', () => {
   /** Without a ref, `schema` prints a text listing of tools and actions, not JSON. */
   it('schema_default_outputsToolList', async () => {
     await withHermeticEnv(async () => {
       const result = await runCli({ args: ['schema'] });
       expect(result.exitCode).toBe(0);
-      expect(result.stdout).toMatch(/^exarchos_workflow:/m);
-      expect(result.stdout).toMatch(/^exarchos_event:/m);
+      expect(result.stdout).toMatch(/^remit_workflow:/m);
+      expect(result.stdout).toMatch(/^remit_event:/m);
     });
   });
 

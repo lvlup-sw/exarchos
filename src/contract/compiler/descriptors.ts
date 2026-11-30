@@ -34,8 +34,8 @@ export function actionOutputSchemaRef(actionId: string): string {
 }
 
 /**
- * Derive a stable PascalCase type stem from an ActionId, so `exarchos_workflow.init` gives
- * `ExarchosWorkflowInit`. It splits on each non-alphanumeric run and capitalizes each token. The
+ * Derive a stable PascalCase type stem from an ActionId, so `remit_workflow.init` gives
+ * `RemitWorkflowInit`. It splits on each non-alphanumeric run and capitalizes each token. The
  * generators derive the per-action type names from this stem.
  */
 export function pascalCase(actionId: string): string {

@@ -2,9 +2,9 @@
 name: git-worktrees
 description: "Git worktree management for parallel agent team development. Triggers: 'create worktree', 'worktree setup', or during /delegate dispatch. Do NOT use for branch creation without delegation context."
 metadata:
-  author: exarchos
+  author: remit
   version: 1.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: utility
   phase-affinity: delegate
 ---
@@ -13,7 +13,7 @@ metadata:
 
 ## Overview
 
-Create and manage isolated git worktrees for parallel development tasks. This is harness work with git. No Exarchos call makes, checks or removes a worktree. Settlement observes the worktree that each claim names.
+Create and manage isolated git worktrees for parallel development tasks. This is harness work with git. No Remit call makes, checks or removes a worktree. Settlement observes the worktree that each claim names.
 
 ## Triggers
 
@@ -73,7 +73,7 @@ Run the baseline tests with the project test command in the worktree, to confirm
 cd .worktrees/task-name && <project test command>
 ```
 
-Take the test command from `.exarchos.yml` (`test`), or from the task runner of the project (`npm run test:run`, `cargo test`, `go test ./...`, `pytest`, `dotnet test`).
+Take the test command from `.remit.yml` (`test`), or from the task runner of the project (`npm run test:run`, `cargo test`, `go test ./...`, `pytest`, `dotnet test`).
 
 **On a pass:** the worktree is ready for implementation.
 **On a failure, or no test command:** investigate before you continue.
@@ -164,7 +164,7 @@ When delegation skill spawns parallel tasks:
 
 ## Landing Handoff
 
-The coordinator lands the head of each task through its harness, as the delegate skill describes (`@skills/delegate/SKILL.md`, section "Land each head on the integration ref"). It lands each head on `settlementContract.integration.ref` before the review and before the settle, because the critic and the synthesis boundary read the integration tip. It lands one head at a time, in dependency order, from the integration checkout with an empty `git status --porcelain`. Use a fast-forward or a merge commit, for example `git merge --no-edit <task branch>`. Never squash or rebase a head: the landed commit then holds no claimed head, and settlement keeps the boundary open. Before a landing is tried again, `git merge-base --is-ancestor <task head> <integration-branch>` exits 0 to skip the worktree or 1 to land it, and any other exit stops the landing. The landing makes no Exarchos call. Settle observes the landing by ancestry.
+The coordinator lands the head of each task through its harness, as the delegate skill describes (`@skills/delegate/SKILL.md`, section "Land each head on the integration ref"). It lands each head on `settlementContract.integration.ref` before the review and before the settle, because the critic and the synthesis boundary read the integration tip. It lands one head at a time, in dependency order, from the integration checkout with an empty `git status --porcelain`. Use a fast-forward or a merge commit, for example `git merge --no-edit <task branch>`. Never squash or rebase a head: the landed commit then holds no claimed head, and settlement keeps the boundary open. Before a landing is tried again, `git merge-base --is-ancestor <task head> <integration-branch>` exits 0 to skip the worktree or 1 to land it, and any other exit stops the landing. The landing makes no Remit call. Settle observes the landing by ancestry.
 
 Worktree cleanup (step 7 above) runs after `git merge-base --is-ancestor <accepted head> <integration-branch>` exits 0 for that worktree.
 

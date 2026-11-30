@@ -3,7 +3,7 @@
  *
  * `src/install/runtimes/detect.ts` answers a different question: which runtime
  * binary is on PATH. This module reads runtime config files (`~/.claude.json`,
- * `.cursor/mcp.json`, `.codex/`, and more) for `exarchos doctor` and for onboarding.
+ * `.cursor/mcp.json`, `.codex/`, and more) for `remit doctor` and for onboarding.
  * A host can have claude-code on PATH without a project config, and the opposite.
  *
  * All side effects (`fs`, HOME, cwd) come through `DetectorDeps`, with `process.*` defaults.
@@ -59,7 +59,7 @@ const RUNTIMES: readonly AgentRuntimeName[] = [
 
 /**
  * Return one record for each known runtime: config presence, config validity, and
- * whether exarchos is registered as an MCP server. There is no cache.
+ * whether remit is registered as an MCP server. There is no cache.
  * If `signal` fires, the promise rejects with an `AbortError`.
  * A missing path gives `configPresent: false`. Other read errors reject the promise.
  */
@@ -93,9 +93,9 @@ function throwIfAborted(signal?: AbortSignal): void {
  * that `.codex/` exists. Copilot is present when either of its two instruction files exists.
  * Copilot is also present when `.vscode/mcp.json` holds a registry package entry ({@link isRegistryPackageEntry}).
  *
- * The Cursor and Copilot writers publish two project entries: `exarchos` and `exarchos-readonly`.
- * A project file with `exarchos` and without `exarchos-readonly` is from an older onboard, and the reviewer cannot connect.
- * Thus Cursor counts as registered only with both entries. A `.vscode/mcp.json` with only `exarchos` makes Copilot present and not registered.
+ * The Cursor and Copilot writers publish two project entries: `remit` and `remit-readonly`.
+ * A project file with `remit` and without `remit-readonly` is from an older onboard, and the reviewer cannot connect.
+ * Thus Cursor counts as registered only with both entries. A `.vscode/mcp.json` with only `remit` makes Copilot present and not registered.
  * Then the doctor check warns, and onboard and `doctor --fix` run the writers.
  */
 async function probeRuntime(
@@ -110,7 +110,7 @@ async function probeRuntime(
     const probed = await probeJsonMcpConfig(fs, configPath);
     const stale = probed.hasEntry && isStaleBundleEntry(probed.entry, home);
     const mcpRegistered =
-      !stale && (probed.hasEntry || (await probeExarchosPluginInstall(fs, home, cwd)));
+      !stale && (probed.hasEntry || (await probeRemitPluginInstall(fs, home, cwd)));
     return {
       name,
       configPath,
@@ -170,11 +170,11 @@ async function probeRuntime(
 }
 
 /**
- * True for the `exarchos` entry that an older Exarchos installer wrote: the command is `node`, and the first argument is `<home>/.claude/mcp-servers/exarchos-mcp.js`.
- * That installer wrote only this file in that directory, and `exarchos mcp` supersedes it.
+ * True for the `remit` entry that an older Remit installer wrote: the command is `node`, and the first argument is `<home>/.claude/mcp-servers/remit-mcp.js`.
+ * That installer wrote only this file in that directory, and `remit mcp` supersedes it.
  * The rule does not read the file. Any other entry is a hand edit.
  *
- * The detector reports this entry as not registered, also when the exarchos plugin serves the project.
+ * The detector reports this entry as not registered, also when the remit plugin serves the project.
  * The Claude Code writer replaces it without `forceOverwrite`, or removes it when the plugin serves the project.
  */
 export function isStaleBundleEntry(entry: unknown, home: string): boolean {
@@ -183,19 +183,19 @@ export function isStaleBundleEntry(entry: unknown, home: string): boolean {
   if (!('args' in entry) || !Array.isArray(entry.args)) return false;
   const first: unknown = entry.args[0];
   if (typeof first !== 'string') return false;
-  return toPosix(first) === toPosix(path.join(home, '.claude', 'mcp-servers', 'exarchos-mcp.js'));
+  return toPosix(first) === toPosix(path.join(home, '.claude', 'mcp-servers', 'remit-mcp.js'));
 }
 
 /**
- * The package that an older Exarchos onboard wrote as the `exarchos` launch in `.cursor/mcp.json` and `.vscode/mcp.json`.
+ * The package that an older Remit onboard wrote as the `remit` launch in `.cursor/mcp.json` and `.vscode/mcp.json`.
  * The entry ran `npx` with this package, so the editor installed and ran the registry release of the package.
  */
 const LEGACY_REGISTRY_PACKAGE = '@anthropic-ai/claude-code';
 
 /**
- * True for an `exarchos` entry that runs `npx` with {@link LEGACY_REGISTRY_PACKAGE}, with or without a version.
- * That package is not the exarchos server, and the editor fetches it from the registry when it loads the project.
- * The detector reports the entry as not registered, so the doctor check warns and onboard writes the `exarchos mcp` entry.
+ * True for an `remit` entry that runs `npx` with {@link LEGACY_REGISTRY_PACKAGE}, with or without a version.
+ * That package is not the remit server, and the editor fetches it from the registry when it loads the project.
+ * The detector reports the entry as not registered, so the doctor check warns and onboard writes the `remit mcp` entry.
  */
 function isRegistryPackageEntry(entry: unknown): boolean {
   if (typeof entry !== 'object' || entry === null) return false;
@@ -209,8 +209,8 @@ function isRegistryPackageEntry(entry: unknown): boolean {
 }
 
 /**
- * The result of {@link probeJsonMcpConfig}. `hasEntry` is true when `mcpServers` has an `exarchos` key, and `entry` is then its value.
- * `hasReadOnlyEntry` is true when `mcpServers` also has an `exarchos-readonly` key.
+ * The result of {@link probeJsonMcpConfig}. `hasEntry` is true when `mcpServers` has an `remit` key, and `entry` is then its value.
+ * `hasReadOnlyEntry` is true when `mcpServers` also has an `remit-readonly` key.
  */
 interface JsonMcpConfigProbe {
   readonly configPresent: boolean;
@@ -221,7 +221,7 @@ interface JsonMcpConfigProbe {
 }
 
 /**
- * Read a JSON config file and report presence, JSON validity, and the `mcpServers.exarchos` entry.
+ * Read a JSON config file and report presence, JSON validity, and the `mcpServers.remit` entry.
  * The claude-code, cursor, copilot and opencode probes use it.
  */
 async function probeJsonMcpConfig(fs: DetectorFs, configPath: string): Promise<JsonMcpConfigProbe> {
@@ -235,15 +235,15 @@ async function probeJsonMcpConfig(fs: DetectorFs, configPath: string): Promise<J
       return { configPresent: true, configValid: false, hasEntry: false, hasReadOnlyEntry: false };
     }
     const mcpServers = (parsed as { mcpServers?: unknown }).mcpServers;
-    if (typeof mcpServers !== 'object' || mcpServers === null || !('exarchos' in mcpServers)) {
+    if (typeof mcpServers !== 'object' || mcpServers === null || !('remit' in mcpServers)) {
       return { configPresent: true, configValid: true, hasEntry: false, hasReadOnlyEntry: false };
     }
     return {
       configPresent: true,
       configValid: true,
       hasEntry: true,
-      hasReadOnlyEntry: 'exarchos-readonly' in mcpServers,
-      entry: mcpServers.exarchos,
+      hasReadOnlyEntry: 'remit-readonly' in mcpServers,
+      entry: mcpServers.remit,
     };
   } catch {
     return { configPresent: true, configValid: false, hasEntry: false, hasReadOnlyEntry: false };
@@ -251,13 +251,13 @@ async function probeJsonMcpConfig(fs: DetectorFs, configPath: string): Promise<J
 }
 
 /**
- * Return `true` when an enabled `exarchos@*` plugin serves the project at `cwd`, and its manifest
- * declares `mcpServers.exarchos`. A marketplace install wires the MCP server in
+ * Return `true` when an enabled `remit@*` plugin serves the project at `cwd`, and its manifest
+ * declares `mcpServers.remit`. A marketplace install wires the MCP server in
  * `<installPath>/.claude-plugin/plugin.json`, not in `~/.claude.json`.
  * The probe needs positive evidence: an install record for this project, and a settings file that turns the plugin on.
  * Any read or parse failure gives `false`.
  */
-export async function probeExarchosPluginInstall(
+export async function probeRemitPluginInstall(
   fs: DetectorFs,
   home: string,
   cwd: string,
@@ -270,7 +270,7 @@ export async function probeExarchosPluginInstall(
   if (typeof plugins !== 'object' || plugins === null) return false;
 
   for (const [key, value] of Object.entries(plugins as Record<string, unknown>)) {
-    if (!key.startsWith('exarchos@')) continue;
+    if (!key.startsWith('remit@')) continue;
     if (!Array.isArray(value)) continue;
     if (!(await pluginTurnedOn(fs, key, home, cwd))) continue;
     for (const entry of value) {
@@ -279,7 +279,7 @@ export async function probeExarchosPluginInstall(
       const installPath = (entry as { installPath?: unknown }).installPath;
       if (typeof installPath !== 'string') continue;
       const manifestPath = toPosix(path.join(installPath, '.claude-plugin', 'plugin.json'));
-      if (await manifestWiresExarchosMcp(fs, manifestPath)) return true;
+      if (await manifestWiresRemitMcp(fs, manifestPath)) return true;
     }
   }
   return false;
@@ -341,7 +341,7 @@ async function readJsonOrUndefined(fs: DetectorFs, p: string): Promise<unknown> 
   }
 }
 
-async function manifestWiresExarchosMcp(fs: DetectorFs, manifestPath: string): Promise<boolean> {
+async function manifestWiresRemitMcp(fs: DetectorFs, manifestPath: string): Promise<boolean> {
   let raw: string | null;
   try {
     raw = await readOrNull(fs, manifestPath);
@@ -356,7 +356,7 @@ async function manifestWiresExarchosMcp(fs: DetectorFs, manifestPath: string): P
     return (
       typeof mcpServers === 'object' &&
       mcpServers !== null &&
-      'exarchos' in (mcpServers as Record<string, unknown>)
+      'remit' in (mcpServers as Record<string, unknown>)
     );
   } catch {
     return false;

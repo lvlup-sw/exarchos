@@ -125,7 +125,7 @@ describe('check_mock_boundary reads the terms of the profile', () => {
   /** The digest of the checkout config is pinned, and the worktree config is not. So the worktree cannot make the gate advisory. */
   it('MockBoundary_InASegment_TakesItsSeverityFromTheCheckoutConfig', async () => {
     const repoRoot = await taskRepo(
-      { 'src/a.ts': 'base\n', '.exarchos.yml': ADVISORY_WORKTREE_CONFIG },
+      { 'src/a.ts': 'base\n', '.remit.yml': ADVISORY_WORKTREE_CONFIG },
       { 'src/a.test.ts': UNOWNED_MOCK },
     );
 
@@ -189,7 +189,7 @@ describe('check_mock_boundary reads the terms of the profile', () => {
     const repoRoot = await taskRepo(
       {
         'src/Foo.cs': 'base\n',
-        '.exarchos.yml': "verification:\n  tests:\n    globs:\n      - '**/*Tests.cs'\n",
+        '.remit.yml': "verification:\n  tests:\n    globs:\n      - '**/*Tests.cs'\n",
       },
       { 'Tests/FooTests.cs': UNOWNED_MOCK },
     );
@@ -206,7 +206,7 @@ describe('check_mock_boundary reads the terms of the profile', () => {
    */
   it('MockBoundary_ADirectCallWithAConfigThatDoesNotLoad_ScansWithTheFallbackAndIsNoSkip', async () => {
     const repoRoot = await taskRepo(
-      { 'src/a.ts': 'base\n', '.exarchos.yml': 'notARealKey: true\n' },
+      { 'src/a.ts': 'base\n', '.remit.yml': 'notARealKey: true\n' },
       { 'src/a.test.ts': UNOWNED_MOCK },
     );
 

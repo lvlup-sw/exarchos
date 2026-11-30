@@ -1,6 +1,6 @@
 /**
  * Rejection messages for the prune staleness knobs that are removed.
- * The `.exarchos.yml` `prune:` block rejects them.
+ * The `.remit.yml` `prune:` block rejects them.
  * Per-phase staleness lives only in the `staleness` blocks of `topology.yaml`.
  *
  * A caller that passes a removed knob gets an actionable error that names `topology.yaml`.
@@ -8,14 +8,14 @@
  * This module has no imports, so `yaml-schema.ts` can import it without a cycle.
  */
 
-/** Removed knob(s) on the `.exarchos.yml` `prune:` config block. */
+/** Removed knob(s) on the `.remit.yml` `prune:` config block. */
 export const REMOVED_PRUNE_CONFIG_KNOBS: ReadonlySet<string> = new Set([
   'stale-after-days',
   'threshold-minutes',
   'thresholdMinutes',
 ]);
 
-/** Surviving key(s) on the `.exarchos.yml` `prune:` config block. */
+/** Surviving key(s) on the `.remit.yml` `prune:` config block. */
 export const PRUNE_CONFIG_KNOWN_KEYS: ReadonlySet<string> = new Set([
   'max-batch-size',
   'phase-exclusions',

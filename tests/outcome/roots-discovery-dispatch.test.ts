@@ -1,8 +1,8 @@
 /**
  * Outcome test for roots-based discovery of `featureId` at the dispatch boundary.
  *
- * The caller dispatches `exarchos_workflow` `get` with no `featureId`. The client declares the MCP
- * roots capability, and its one root holds an Exarchos workspace. Dispatch resolves the `featureId`
+ * The caller dispatches `remit_workflow` `get` with no `featureId`. The client declares the MCP
+ * roots capability, and its one root holds a Remit workspace. Dispatch resolves the `featureId`
  * from the root before the action schema validates the arguments.
  */
 
@@ -28,7 +28,7 @@ function fileUriFor(p: string): string {
 
 describe('Roots-based dispatch boundary discovery (#1290)', () => {
   /**
-   * `.exarchos.yml` marks the directory as a workspace, and the seed helper starts the workflow that
+   * `.remit.yml` marks the directory as a workspace, and the seed helper starts the workflow that
    * discovery finds. The test accepts a failed `inspect` when the error is not `INVALID_INPUT` for
    * `featureId`. A `workspace.resolved` event with `source: 'roots'` must be on the resolved
    * stream.
@@ -37,7 +37,7 @@ describe('Roots-based dispatch boundary discovery (#1290)', () => {
     const workspace = await mktemp('workspace');
     const stateDir = path.join(workspace, 'docs', 'workflow-state');
     await fs.mkdir(stateDir, { recursive: true });
-    await fs.writeFile(path.join(workspace, '.exarchos.yml'), '', 'utf8');
+    await fs.writeFile(path.join(workspace, '.remit.yml'), '', 'utf8');
 
     const featureId = 'outcome-1290-roots';
     try {
@@ -55,7 +55,7 @@ describe('Roots-based dispatch boundary discovery (#1290)', () => {
       };
 
       const result = await dispatch(
-        'exarchos_view',
+        'remit_view',
         { action: 'inspect' },
         {
           stateDir,

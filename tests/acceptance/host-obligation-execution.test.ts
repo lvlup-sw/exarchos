@@ -39,7 +39,7 @@ vi.mock('../../src/registry.js', async (importOriginal) => {
 });
 
 /** The probe tool that holds one host-owned action of each kind. */
-const PROBE_TOOL = 'exarchos_host_probe';
+const PROBE_TOOL = 'remit_host_probe';
 
 /** The contract of a host-owned probe action with the obligation `obligation`. */
 function hostContract(obligation: HostObligation): ActionContract {

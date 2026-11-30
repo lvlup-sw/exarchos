@@ -94,9 +94,8 @@ function defaultRegenerateAgents(cwd: string): void {
  * The guard collects all failures. It skips the diff of a tree when the build of that tree failed. It does not call `process.exit`.
  * The authored `commands/` tree regenerates before the aliases, because the alias emitter reads it.
  *
- * The skills diff excludes `rendered/skills/standard/` from the residual check, so a drift in the standard tree reports once.
  * The agent pathspecs follow the `agentFilePath()` prefix of each adapter. Add the directory of a new adapter here.
- * The builds must be deterministic. The `SkillsGuard_AfterCallMacroRender_NoDrift` test locks the CALL-macro render.
+ * The builds must be deterministic.
  *
  * @param opts.cwd - Absolute path to the project root, with `content/`, `content/harness/runtimes/`, and a git repo.
  */
@@ -111,7 +110,6 @@ export function runSkillsGuard(opts: SkillsGuardOptions): SkillsGuardResult {
     buildAllSkills({
       srcDir: join(cwd, 'content'),
       outDir: join(cwd, 'rendered', 'skills'),
-      runtimesDir: join(cwd, 'content/harness/runtimes'),
     });
   } catch (err) {
     skillsBuildFailed = true;
@@ -120,21 +118,13 @@ export function runSkillsGuard(opts: SkillsGuardOptions): SkillsGuardResult {
   }
 
   if (!skillsBuildFailed) {
-    const standardDiff = checkGitDiff(
+    const diff = checkGitDiff(
       cwd,
-      'rendered/skills/standard/',
+      'rendered/skills/',
       REMEDIATION,
-      'rendered/skills/standard',
+      'rendered/skills',
     );
-    if (standardDiff !== null) failures.push(standardDiff);
-
-    const residualDiff = checkGitDiff(
-      cwd,
-      ['rendered/skills/', ':(exclude)rendered/skills/standard/'],
-      REMEDIATION,
-      'skills (orchestration residual)',
-    );
-    if (residualDiff !== null) failures.push(residualDiff);
+    if (diff !== null) failures.push(diff);
   }
 
   let authoredBuildFailed = false;

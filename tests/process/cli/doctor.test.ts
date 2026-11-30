@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { withHermeticEnv } from '../../helpers/hermetic.js';
 import { runCli } from '../../helpers/cli-runner.js';
 
-describe('exarchos doctor', () => {
+describe('remit doctor', () => {
   /**
    * In a clean temporary HOME, `doctor` can report warnings, but it must report no failed check.
    * A failed check makes the exit code non-zero, and a warning does not.

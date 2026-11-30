@@ -23,11 +23,11 @@ import type { CharterActUrl, CharterDemotion, DecisionRecordCitation } from './a
  * checks it against `CharterActUrl`.
  */
 const CHARTER_ACT: CharterActUrl =
-  'https://github.com/lvlup-sw/exarchos/issues/1599#issuecomment-5555387087';
+  'https://github.com/lvlup-sw/remit/issues/1599#issuecomment-5555387087';
 
 /** The ratified event-authority decision record the act executes. */
 const DECISION_RECORD: DecisionRecordCitation =
-  'https://github.com/lvlup-sw/exarchos/issues/1876#issuecomment-5465417502';
+  'https://github.com/lvlup-sw/remit/issues/1876#issuecomment-5465417502';
 
 /**
  * Compile-time self-tests. They live in a source file because no typecheck covers
@@ -38,25 +38,25 @@ type NotAssignableTo<A, B> = A extends B ? false : true;
 /** A placeholder anchor is not an act. @proof */
 export type _CharterActPlaceholderAnchorDoesNotCompile = ExpectTrue<
   NotAssignableTo<
-    'https://github.com/lvlup-sw/exarchos/issues/1599#issuecomment-CHARTER_ACT_COMMENT_ID',
+    'https://github.com/lvlup-sw/remit/issues/1599#issuecomment-CHARTER_ACT_COMMENT_ID',
     CharterActUrl
   >
 >;
 /** A comment on any issue but the roadmap is not a charter act. @proof */
 export type _CharterActOnAnotherIssueDoesNotCompile = ExpectTrue<
   NotAssignableTo<
-    'https://github.com/lvlup-sw/exarchos/issues/1888#issuecomment-5555387087',
+    'https://github.com/lvlup-sw/remit/issues/1888#issuecomment-5555387087',
     CharterActUrl
   >
 >;
 /** A bare issue reference is not the ratified record — the record is a comment. @proof */
 export type _DecisionRecordWithoutAnAnchorDoesNotCompile = ExpectTrue<
-  NotAssignableTo<'https://github.com/lvlup-sw/exarchos/issues/1876', DecisionRecordCitation>
+  NotAssignableTo<'https://github.com/lvlup-sw/remit/issues/1876', DecisionRecordCitation>
 >;
 
-const CHARTER_ACT_SHAPE = /^https:\/\/github\.com\/lvlup-sw\/exarchos\/issues\/1599#issuecomment-\d+$/;
+const CHARTER_ACT_SHAPE = /^https:\/\/github\.com\/lvlup-sw\/remit\/issues\/1599#issuecomment-\d+$/;
 const DECISION_RECORD_SHAPE =
-  /^https:\/\/github\.com\/lvlup-sw\/exarchos\/issues\/1876#issuecomment-\d+$/;
+  /^https:\/\/github\.com\/lvlup-sw\/remit\/issues\/1876#issuecomment-\d+$/;
 
 /**
  * Assert that each row cites a comment on the roadmap and a comment on the

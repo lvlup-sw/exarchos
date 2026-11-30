@@ -78,8 +78,8 @@ function parseArgs(argv) {
   const args = {
     command: 'run',
     base: undefined,
-    baselinePath: path.resolve(REPO_ROOT, process.env.EXARCHOS_COMMENT_BASELINE ?? DEFAULT_BASELINE_PATH),
-    policyPath: path.resolve(REPO_ROOT, process.env.EXARCHOS_COMMENT_POLICY ?? DEFAULT_POLICY_PATH),
+    baselinePath: path.resolve(REPO_ROOT, process.env.REMIT_COMMENT_BASELINE ?? DEFAULT_BASELINE_PATH),
+    policyPath: path.resolve(REPO_ROOT, process.env.REMIT_COMMENT_POLICY ?? DEFAULT_POLICY_PATH),
     config: undefined,
     files: [],
     admission: true,
@@ -142,7 +142,7 @@ function runEslint(args) {
   const result = spawnSync(process.execPath, [bin, ...(args.config ? ['--config', args.config] : []), ...targets], {
     cwd: REPO_ROOT,
     stdio: 'inherit',
-    env: { ...process.env, EXARCHOS_COMMENT_BASELINE: args.baselinePath, EXARCHOS_COMMENT_POLICY: args.policyPath },
+    env: { ...process.env, REMIT_COMMENT_BASELINE: args.baselinePath, REMIT_COMMENT_POLICY: args.policyPath },
   });
   if (result.error) throw new FailClosed(`could not spawn eslint (fail-closed): ${result.error.message}`);
   if (result.status === EXIT_CLEAN || result.status === EXIT_FINDINGS) return result.status;

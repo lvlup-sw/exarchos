@@ -13,18 +13,14 @@ function readResources(root: string): Record<string, string> {
     .map((file) => [file.replaceAll('\\', '/'), readFileSync(join(root, file), 'utf8')]));
 }
 
-/** Reads the one standard projection, including the runtime-neutral render of orchestration skills. */
+/** Read the shared skill tree used by every harness. */
 export function readSkillLibrary(repoRoot: string): Library {
   const library: Record<string, Record<string, string>> = {};
-  const rendered = join(repoRoot, 'rendered', 'skills');
-  for (const tree of ['standard', 'generic']) {
-    const root = join(rendered, tree);
-    for (const entry of readdirSync(root, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      const skill = join(root, entry.name);
-      const files = readResources(skill);
-      if (files['SKILL.md'] !== undefined) library[entry.name] = files;
-    }
+  const root = join(repoRoot, 'rendered', 'skills', 'standard');
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const files = readResources(join(root, entry.name));
+    if (files['SKILL.md'] !== undefined) library[entry.name] = files;
   }
   const sharedResources = readResources(join(repoRoot, 'content', '_shared'));
   const usedSharedResources: Record<string, string> = {};
@@ -45,7 +41,7 @@ export function readSkillLibrary(repoRoot: string): Library {
 /** Emits a skill or one of its references from the version-matched offline library. */
 export function runSkillLibrary(args: string[]): number {
   const [command, name, file = 'SKILL.md'] = args;
-  const usage = 'Usage: exarchos skills list | exarchos skills get <name> [reference]\n';
+  const usage = 'Usage: remit skills list | remit skills get <name> [reference]\n';
   if (!command || command === '--help' || command === '-h') {
     process.stdout.write(usage);
     return 0;
@@ -65,7 +61,7 @@ export function runSkillLibrary(args: string[]): number {
       process.stdout.write(content);
       return 0;
     }
-    process.stderr.write(`No Exarchos skill resource: ${name}/${file}. Run exarchos skills list to see available skills.\n`);
+    process.stderr.write(`No Remit skill resource: ${name}/${file}. Run remit skills list to see available skills.\n`);
     return 2;
   }
   process.stderr.write(usage);

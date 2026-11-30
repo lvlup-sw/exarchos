@@ -1,6 +1,6 @@
 /** The closed request for an approved design record. */
 import { z } from 'zod';
-import { CapsuleBaseRefSchema } from '../../contract/capsule/exarchos-capsule.js';
+import { CapsuleBaseRefSchema } from '../../contract/capsule/remit-capsule.js';
 import { DurableWorkflowTypeSchema } from '../../workflow/schemas.js';
 
 const NonemptyText = z.string().refine((value) => value.trim().length > 0);

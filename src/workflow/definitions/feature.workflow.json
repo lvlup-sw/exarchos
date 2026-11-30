@@ -1,13 +1,12 @@
 {
   "schemaVersion": "1.0",
-  "name": "exarchos.feature",
+  "name": "remit.feature",
   "steps": [
     {
       "kind": "skill",
       "stepId": "plan",
       "stepName": "plan",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "PLAN"
     },
     {
@@ -15,7 +14,6 @@
       "stepId": "plan-review",
       "stepName": "plan-review",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "PLAN"
     },
     {
@@ -23,7 +21,6 @@
       "stepId": "delegate",
       "stepName": "delegate",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "IMPLEMENT"
     },
     {
@@ -31,7 +28,6 @@
       "stepId": "review",
       "stepName": "review",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "REVIEW"
     },
     {
@@ -39,7 +35,6 @@
       "stepId": "synthesize",
       "stepName": "synthesize",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "SYNTHESIZE"
     },
     {
@@ -47,7 +42,6 @@
       "stepId": "completed",
       "stepName": "completed",
       "isTerminal": true,
-      "runtime": "exarchos",
       "stepType": "final"
     },
     {
@@ -55,7 +49,6 @@
       "stepId": "cancelled",
       "stepName": "cancelled",
       "isTerminal": true,
-      "runtime": "exarchos",
       "stepType": "final"
     },
     {
@@ -63,7 +56,6 @@
       "stepId": "blocked",
       "stepName": "blocked",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "GATHER"
     }
   ],
@@ -185,7 +177,7 @@
     ]
   },
   "entryStepId": "plan",
-  "exarchos": {
+  "remit": {
     "extensionVersion": "1",
     "groups": [
       {

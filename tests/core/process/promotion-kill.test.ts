@@ -34,7 +34,7 @@ import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DRIVER = path.join(__dirname, 'promotion-kill.driver.mjs');
-const RESULT_PREFIX = 'EXARCHOS_PROMOTION_RESULT ';
+const RESULT_PREFIX = 'REMIT_PROMOTION_RESULT ';
 
 type Tree = Record<string, string>;
 
@@ -84,7 +84,7 @@ const liveRuns: DriverRun[] = [];
 const parkedPids: number[] = [];
 
 async function makeTempDir(): Promise<string> {
-  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'exarchos-promotion-kill-'));
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'remit-promotion-kill-'));
   tempDirs.push(dir);
   return dir;
 }

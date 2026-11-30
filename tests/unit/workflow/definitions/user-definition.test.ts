@@ -48,12 +48,12 @@ function fixture(): Record<string, unknown> {
 
 /** The extension of a raw document. */
 function extensionOf(document: Record<string, unknown>): Record<string, unknown> {
-  return recordAt(document.exarchos, 'exarchos');
+  return recordAt(document.remit, 'remit');
 }
 
 /** The edge of a raw document with the transition id. */
 function edgeAt(document: Record<string, unknown>, transitionId: string): Record<string, unknown> {
-  return recordAt(recordAt(extensionOf(document).edges, 'exarchos.edges')[transitionId], transitionId);
+  return recordAt(recordAt(extensionOf(document).edges, 'remit.edges')[transitionId], transitionId);
 }
 
 /** The obligation of the edge with the transition id. */
@@ -92,7 +92,7 @@ function renameStep(document: Record<string, unknown>, from: string, to: string)
   document.entryStepId = rename(document.entryStepId);
   const extension = extensionOf(document);
   extension.edges = Object.fromEntries(
-    Object.entries(recordAt(extension.edges, 'exarchos.edges')).map(([key, edge]) => [
+    Object.entries(recordAt(extension.edges, 'remit.edges')).map(([key, edge]) => [
       key
         .split('->')
         .map((part) => (part === from ? to : part))
@@ -133,7 +133,7 @@ describe('the rules of a user workflow definition', () => {
 
   /** The name of a user type is lowercase kebab case. */
   it('UserDefinition_ANameOutsideKebabCase_IsRefused', () => {
-    for (const name of ['Release_Check', 'exarchos.release-check', 'release--check']) {
+    for (const name of ['Release_Check', 'remit.release-check', 'release--check']) {
       const document = fixture();
       document.name = name;
 
@@ -160,7 +160,7 @@ describe('the rules of a user workflow definition', () => {
     expect(WorkflowDefinitionV1Schema.safeParse(document).success).toBe(true);
 
     expect(checkUserDefinition(document)).toStrictEqual(
-      refusedWith({ rule: 'extension-schema', path: ['exarchos', 'edges', 'build->verify', 'obligation', 'presence'] }),
+      refusedWith({ rule: 'extension-schema', path: ['remit', 'edges', 'build->verify', 'obligation', 'presence'] }),
     );
   });
 
@@ -173,8 +173,8 @@ describe('the rules of a user workflow definition', () => {
 
     expect(checkUserDefinition(document)).toStrictEqual(
       refusedWith(
-        { rule: 'user-condition', path: ['exarchos', 'edges', 'scope->build', 'route'] },
-        { rule: 'user-condition', path: ['exarchos', 'edges', 'verify->completed', 'obligation', 'presence'] },
+        { rule: 'user-condition', path: ['remit', 'edges', 'scope->build', 'route'] },
+        { rule: 'user-condition', path: ['remit', 'edges', 'verify->completed', 'obligation', 'presence'] },
       ),
     );
   });
@@ -186,7 +186,7 @@ describe('the rules of a user workflow definition', () => {
     expectBothParsesPass(document);
 
     expect(checkUserDefinition(document)).toStrictEqual(
-      refusedWith({ rule: 'user-edge', path: ['exarchos', 'edges', 'build->verify', 'guardId'] }),
+      refusedWith({ rule: 'user-edge', path: ['remit', 'edges', 'build->verify', 'guardId'] }),
     );
   });
 
@@ -201,7 +201,7 @@ describe('the rules of a user workflow definition', () => {
     expectBothParsesPass(document);
 
     expect(checkUserDefinition(document)).toStrictEqual(
-      refusedWith({ rule: 'user-universal', path: ['exarchos', 'universal', 1, 'guardId'] }),
+      refusedWith({ rule: 'user-universal', path: ['remit', 'universal', 1, 'guardId'] }),
     );
   });
 
@@ -214,7 +214,7 @@ describe('the rules of a user workflow definition', () => {
     expect(checkUserDefinition(document)).toStrictEqual(refusedWith({ rule: 'user-authority', path: ['authority'] }));
   });
 
-  /** Each step is a step of the `exarchos` runtime. The kernel accepts the `strategos` runtime. */
+  /** Each step is a step of the `remit` runtime. The kernel accepts the `strategos` runtime. */
   it('UserDefinition_AStrategosRuntime_IsRefused', () => {
     const document = fixture();
     stepAt(document, 1).runtime = 'strategos';
@@ -293,7 +293,7 @@ describe('the rules of a user workflow definition', () => {
     ];
     expectBothParsesPass(document);
 
-    expect(checkUserDefinition(document)).toStrictEqual(refusedWith({ rule: 'user-groups', path: ['exarchos', 'groups'] }));
+    expect(checkUserDefinition(document)).toStrictEqual(refusedWith({ rule: 'user-groups', path: ['remit', 'groups'] }));
   });
 
   /**
@@ -310,7 +310,7 @@ describe('the rules of a user workflow definition', () => {
     expectBothParsesPass(document);
 
     expect(checkUserDefinition(document)).toStrictEqual(
-      refusedWith(...rules.map((rule) => ({ rule, path: ['exarchos', 'edges', 'build->verify', key] }))),
+      refusedWith(...rules.map((rule) => ({ rule, path: ['remit', 'edges', 'build->verify', key] }))),
     );
   });
 
@@ -382,11 +382,11 @@ describe('the rules of a user workflow definition', () => {
         { rule: 'user-entry', path: ['terminalStepId'] },
         { rule: 'user-step-id', path: ['steps', 0, 'stepId'] },
         { rule: 'user-authority', path: ['authority'] },
-        { rule: 'user-edge', path: ['exarchos', 'edges', 'build->verify', 'guardId'] },
-        { rule: 'user-edge-flags', path: ['exarchos', 'edges', 'verify->completed', 'isRevision'] },
-        { rule: 'user-groups', path: ['exarchos', 'groups'] },
-        { rule: 'user-universal', path: ['exarchos', 'universal', 1, 'guardId'] },
-        { rule: 'user-condition', path: ['exarchos', 'edges', 'Scope->build', 'route'] },
+        { rule: 'user-edge', path: ['remit', 'edges', 'build->verify', 'guardId'] },
+        { rule: 'user-edge-flags', path: ['remit', 'edges', 'verify->completed', 'isRevision'] },
+        { rule: 'user-groups', path: ['remit', 'groups'] },
+        { rule: 'user-universal', path: ['remit', 'universal', 1, 'guardId'] },
+        { rule: 'user-condition', path: ['remit', 'edges', 'Scope->build', 'route'] },
       ),
     );
   });

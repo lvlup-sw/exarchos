@@ -14,7 +14,7 @@
 import { z } from 'zod';
 
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
-import type { CapsuleScope } from '../../contract/capsule/exarchos-capsule.js';
+import type { CapsuleScope } from '../../contract/capsule/remit-capsule.js';
 import { canonicalJson } from '../../contract/request-context.js';
 import { checkPlanDigest, verificationValueDigest } from '../../contract/verification/harness-verification.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';

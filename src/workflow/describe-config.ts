@@ -4,13 +4,13 @@ import { DEFAULTS } from '../config/resolve.js';
 /** A resolved config value and where it came from. */
 export interface AnnotatedValue<T> {
   readonly value: T;
-  readonly source: 'default' | '.exarchos.yml';
+  readonly source: 'default' | '.remit.yml';
 }
 
-/** A value that is JSON-equal to its default reports `default`, even when `.exarchos.yml` sets it. */
+/** A value that is JSON-equal to its default reports `default`, even when `.remit.yml` sets it. */
 function annotate<T>(value: T, defaultValue: T): AnnotatedValue<T> {
   const isDefault = JSON.stringify(value) === JSON.stringify(defaultValue);
-  return { value, source: isDefault ? 'default' : '.exarchos.yml' };
+  return { value, source: isDefault ? 'default' : '.remit.yml' };
 }
 
 type DimensionKey = 'D1' | 'D2' | 'D3' | 'D4' | 'D5';

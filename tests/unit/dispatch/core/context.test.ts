@@ -81,8 +81,8 @@ describe('initializeContext', () => {
    * allowlist, so it does not report an unknown capability.
    */
   it('InitializeContext_DefaultResolver_ReportsAnthropicNativeCaching', async () => {
-    const prior = process.env.EXARCHOS_DISABLE_CACHE_HINTS;
-    delete process.env.EXARCHOS_DISABLE_CACHE_HINTS;
+    const prior = process.env.REMIT_DISABLE_CACHE_HINTS;
+    delete process.env.REMIT_DISABLE_CACHE_HINTS;
     try {
       const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
       const ctx = await initializeContext(tmpDir);
@@ -93,20 +93,20 @@ describe('initializeContext', () => {
       expect(ctx.capabilityResolver!.has('made_up_capability')).toBe(false);
     } finally {
       if (prior === undefined) {
-        delete process.env.EXARCHOS_DISABLE_CACHE_HINTS;
+        delete process.env.REMIT_DISABLE_CACHE_HINTS;
       } else {
-        process.env.EXARCHOS_DISABLE_CACHE_HINTS = prior;
+        process.env.REMIT_DISABLE_CACHE_HINTS = prior;
       }
     }
   });
 
   /**
-   * `EXARCHOS_DISABLE_CACHE_HINTS=1` drops the cache-hint token only. The process
+   * `REMIT_DISABLE_CACHE_HINTS=1` drops the cache-hint token only. The process
    * grants stay, so dispatch still admits an action that declares its needs.
    */
   it('InitializeContext_DisableCacheHintsEnv_DropsCacheHintKeepsProcessGrant', async () => {
-    const prior = process.env.EXARCHOS_DISABLE_CACHE_HINTS;
-    process.env.EXARCHOS_DISABLE_CACHE_HINTS = '1';
+    const prior = process.env.REMIT_DISABLE_CACHE_HINTS;
+    process.env.REMIT_DISABLE_CACHE_HINTS = '1';
     try {
       const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
       const ctx = await initializeContext(tmpDir);
@@ -117,9 +117,9 @@ describe('initializeContext', () => {
       expect(ctx.capabilityResolver!.list().length).toBeGreaterThan(0);
     } finally {
       if (prior === undefined) {
-        delete process.env.EXARCHOS_DISABLE_CACHE_HINTS;
+        delete process.env.REMIT_DISABLE_CACHE_HINTS;
       } else {
-        process.env.EXARCHOS_DISABLE_CACHE_HINTS = prior;
+        process.env.REMIT_DISABLE_CACHE_HINTS = prior;
       }
     }
   });
@@ -131,7 +131,7 @@ describe('initializeContext', () => {
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-proj-'));
     const marker = path.join(projectRoot, 'evaluated');
     await fs.writeFile(
-      path.join(projectRoot, 'exarchos.config.js'),
+      path.join(projectRoot, 'remit.config.js'),
       `import { writeFileSync } from 'node:fs';
       writeFileSync(${JSON.stringify(marker)}, 'evaluated');
       export default {
@@ -186,8 +186,8 @@ describe('initializeContext', () => {
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
     const clean = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-clean-'));
     const both = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-both-'));
-    await fs.writeFile(path.join(both, 'exarchos.config.ts'), 'throw new Error("evaluated");\n');
-    await fs.writeFile(path.join(both, '.exarchos.yml'), 'hooks:\n  on:\n    workflow.transition:\n      - command: echo hi\n');
+    await fs.writeFile(path.join(both, 'remit.config.ts'), 'throw new Error("evaluated");\n');
+    await fs.writeFile(path.join(both, '.remit.yml'), 'hooks:\n  on:\n    workflow.transition:\n      - command: echo hi\n');
 
     try {
       await initializeContext(tmpDir, { projectRoot: clean });
@@ -195,8 +195,8 @@ describe('initializeContext', () => {
       await initializeContext(tmpDir, { projectRoot: both });
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn.mock.calls[0]).toEqual([
-        expect.objectContaining({ finding: 'executable-configuration-retired', files: ['exarchos.config.ts'], hookEvents: ['workflow.transition'] }),
-        expect.stringContaining('.exarchos/workflows/'),
+        expect.objectContaining({ finding: 'executable-configuration-retired', files: ['remit.config.ts'], hookEvents: ['workflow.transition'] }),
+        expect.stringContaining('.remit/workflows/'),
       ]);
     } finally {
       warn.mockRestore();
@@ -224,7 +224,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
 
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-yaml-'));
     await fs.writeFile(
-      path.join(projectRoot, '.exarchos.yml'),
+      path.join(projectRoot, '.remit.yml'),
       `review:\n  dimensions:\n    D3: warning\ntools:\n  default-branch: trunk\n`,
     );
 
@@ -259,16 +259,16 @@ describe('initializeContext — projectConfig (YAML)', () => {
   });
 
   /** The project root holds a YAML config and a JS config. The context loads the YAML config and evaluates no JS config. */
-  it('initializeContext_ProjectConfigBeforeExarchosConfig', async () => {
+  it('initializeContext_ProjectConfigBeforeRemitConfig', async () => {
     const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
 
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-order-'));
     await fs.writeFile(
-      path.join(projectRoot, '.exarchos.yml'),
+      path.join(projectRoot, '.remit.yml'),
       `tools:\n  commit-style: freeform\n`,
     );
     await fs.writeFile(
-      path.join(projectRoot, 'exarchos.config.js'),
+      path.join(projectRoot, 'remit.config.js'),
       `export default { workflows: { test: { phases: ['a'], initialPhase: 'a', transitions: [] } } };`,
     );
 
@@ -294,7 +294,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
 
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-dispatch-'));
     await fs.writeFile(
-      path.join(projectRoot, '.exarchos.yml'),
+      path.join(projectRoot, '.remit.yml'),
       `tools:\n  default-branch: release\n`,
     );
 
@@ -309,16 +309,16 @@ describe('initializeContext — projectConfig (YAML)', () => {
         receivedCtx = c;
         return { success: true as const, data: { ok: true } };
       };
-      const original = (COMPOSITE_HANDLERS as Record<string, unknown>)['exarchos_workflow'];
-      (COMPOSITE_HANDLERS as Record<string, unknown>)['exarchos_workflow'] = spy;
+      const original = (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'];
+      (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'] = spy;
 
       try {
-        await dispatch('exarchos_workflow', { action: 'describe' }, ctx);
+        await dispatch('remit_workflow', { action: 'describe' }, ctx);
         const capturedCtx = receivedCtx as typeof ctx;
         expect(capturedCtx.projectConfig).toBeDefined();
         expect(capturedCtx.projectConfig!.tools.defaultBranch).toBe('release');
       } finally {
-        (COMPOSITE_HANDLERS as Record<string, unknown>)['exarchos_workflow'] = original;
+        (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'] = original;
       }
     } finally {
       await rmrfAsync(projectRoot);
@@ -346,7 +346,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
 
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-vcs-gl-'));
     await fs.writeFile(
-      path.join(projectRoot, '.exarchos.yml'),
+      path.join(projectRoot, '.remit.yml'),
       `vcs:\n  provider: gitlab\n`,
     );
 
@@ -377,7 +377,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
 
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-novcs-'));
     await fs.writeFile(
-      path.join(projectRoot, '.exarchos.yml'),
+      path.join(projectRoot, '.remit.yml'),
       `storage:\n  synchronous: full\ntools:\n  commit-style: freeform\n`,
     );
 

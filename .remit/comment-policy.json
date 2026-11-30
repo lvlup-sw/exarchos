@@ -1,0 +1,497 @@
+{
+  "version": 2,
+  "rule": "A code comment states its constraint in words and names no planning ordinal. Planning ordinals identify artifacts of a workflow that a future reader cannot resolve and that are renumbered as the plan is revised, so a citation accurate when written stops being so without anything changing. Durable external references are unaffected: they name something outside this repository's planning cycle and a reader can follow them.",
+  "rules": [
+    "comment-content",
+    "comment-placement",
+    "comment-prose"
+  ],
+  "placement": {
+    "rule": "A comment is the file header, or a `/** */` description attached to a module-level declaration, a member, a module-level literal element, or a test call. A comment anywhere else describes code that cannot carry it: move the reason into a description, or delete the comment.",
+    "testCallees": [
+      "describe",
+      "it",
+      "test",
+      "suite",
+      "bench",
+      "beforeAll",
+      "beforeEach",
+      "afterAll",
+      "afterEach"
+    ],
+    "checks": [
+      {
+        "id": "banner",
+        "enabled": true,
+        "message": "Section banner. Delete it. To group code, split the file, or give each declaration its own `/** */` description."
+      },
+      {
+        "id": "trailing",
+        "enabled": true,
+        "message": "Comment on the same line as code. Move it into the `/** */` description of the declaration, or delete it."
+      },
+      {
+        "id": "in-body",
+        "enabled": true,
+        "message": "Comment inside a function body. Move the reason into the function's `/** */` description, or delete the comment if the code already says it."
+      },
+      {
+        "id": "non-jsdoc",
+        "enabled": true,
+        "message": "Description in `//` or `/* */` form. Write it as a `/** */` block."
+      },
+      {
+        "id": "detached",
+        "enabled": true,
+        "message": "Comment not attached to a declaration: a blank line follows it. Attach it as the `/** */` description of the next declaration, or delete it."
+      },
+      {
+        "id": "floating",
+        "enabled": true,
+        "message": "Comment on a statement that takes no description, such as an import, an expression, a parameter or a closing brace. Move it into a declaration's `/** */` description, or delete it."
+      }
+    ]
+  },
+  "prose": {
+    "rule": "A file header or a description is written in Simplified Technical English, in the pragmatic mode of the vendored `simple-english` skill, and it stays short. A reader who is not a native speaker reads a short sentence in a simple tense correctly, and the line budgets keep a comment in proportion to the code that it describes. The checks apply to comment text that is new or edited: a baselined block stays suppressed until someone changes it.",
+    "skill": {
+      "canonical": ".agents/skills/simple-english/SKILL.md",
+      "mirror": ".claude/skills/simple-english/SKILL.md",
+      "version": "1.2.0"
+    },
+    "steChecks": [
+      {
+        "id": "sentence-length",
+        "steRule": "6.3",
+        "limit": 25,
+        "enabled": true,
+        "remedy": "Split it into shorter sentences, one fact in each."
+      },
+      {
+        "id": "paragraph-length",
+        "steRule": "6.6",
+        "limit": 6,
+        "enabled": true,
+        "remedy": "Split the paragraph by topic, or delete the sentences that the code already says."
+      },
+      {
+        "id": "semicolon",
+        "steRule": "8.1",
+        "builtinPattern": "semicolon",
+        "enabled": true,
+        "remedy": "Write two sentences."
+      },
+      {
+        "id": "modal",
+        "steRule": "3.2",
+        "pattern": "\\b(?:should|would|may|might|could)\\b",
+        "flags": "gi",
+        "enabled": true,
+        "remedy": "Write `must` for a requirement and `can` for a possibility. State a suggestion as a fact, or delete it."
+      },
+      {
+        "id": "contraction",
+        "steRule": "4.2",
+        "pattern": "\\b[A-Za-z]+n['’]t\\b|\\b(?:I|you|we|they|he|she|it|that|there|here|what|who|where|how|this|these|those)['’](?:re|ll|ve|d|m)\\b|\\b(?:it|that|there|here|what|who|where|let|he|she|how)['’]s\\b",
+        "flags": "gi",
+        "enabled": true,
+        "remedy": "Write the words in full."
+      },
+      {
+        "id": "perfect-tense",
+        "steRule": "3.4",
+        "pattern": "\\b(?:has|have|had)\\s+(?:not\\s+|never\\s+|already\\s+|also\\s+|just\\s+)?been\\b",
+        "flags": "gi",
+        "enabled": true,
+        "remedy": "Use a simple tense: `is`, `was` or `will be`."
+      },
+      {
+        "id": "progressive-passive",
+        "steRule": "3.4",
+        "pattern": "\\b(?:is|are|was|were|be)\\s+being\\s+(?:[a-z]+ly\\s+)?(?:[a-z]+(?:ed|en)|[a-z]*(?:built|made|done|run|set|held|kept|sent|shown|read|left|lost|found|paid|put|told|thrown|caught|brought|bought|taught|sold|written|known))\\b",
+        "flags": "gi",
+        "enabled": true,
+        "remedy": "Use a simple tense in the active voice, and name the actor."
+      },
+      {
+        "id": "latin-abbreviation",
+        "steRule": "GR-6",
+        "builtinPattern": "latin-abbreviation",
+        "enabled": true,
+        "remedy": "Write \"for example\" or \"that is\", or name the items. Write \"against\" or \"compared with\" for \"vs\"."
+      },
+      {
+        "id": "filler",
+        "source": "simple-english slop-to-simple table",
+        "terms": [
+          {
+            "term": "leverage",
+            "pattern": "\\bleverag(?:e|es|ed|ing)\\b",
+            "flags": "gi",
+            "use": "write \"use\""
+          },
+          {
+            "term": "utilize",
+            "pattern": "\\butili[sz](?:e|es|ed|ing|ation)\\b",
+            "flags": "gi",
+            "use": "write \"use\""
+          },
+          {
+            "term": "in order to",
+            "pattern": "\\bin order to\\b",
+            "flags": "gi",
+            "use": "write \"to\""
+          },
+          {
+            "term": "prior to",
+            "pattern": "\\bprior to\\b",
+            "flags": "gi",
+            "use": "write \"before\""
+          },
+          {
+            "term": "it is worth noting",
+            "pattern": "\\bit is worth noting\\b|\\bworth noting\\b",
+            "flags": "gi",
+            "use": "delete it"
+          },
+          {
+            "term": "it is important to",
+            "pattern": "\\bit is important to\\b|\\bit\\'s important to\\b",
+            "flags": "gi",
+            "use": "delete it and state the fact"
+          },
+          {
+            "term": "crucially",
+            "pattern": "\\bcrucially\\b",
+            "flags": "gi",
+            "use": "delete it and state the fact"
+          },
+          {
+            "term": "robust",
+            "builtinPattern": "robust",
+            "use": "delete it, or give the property that it means"
+          },
+          {
+            "term": "seamlessly",
+            "pattern": "\\b(?:seamlessly|effortlessly)\\b",
+            "flags": "gi",
+            "use": "delete it"
+          },
+          {
+            "term": "functionality",
+            "pattern": "\\bfunctionality\\b",
+            "flags": "gi",
+            "use": "write \"function\" or \"feature\""
+          },
+          {
+            "term": "enables you to",
+            "pattern": "\\b(?:enables|allows) you to\\b",
+            "flags": "gi",
+            "use": "write \"you can\""
+          },
+          {
+            "term": "facilitate",
+            "pattern": "\\bfacilitat(?:e|es|ed|ing)\\b",
+            "flags": "gi",
+            "use": "write \"help\" or \"make possible\""
+          },
+          {
+            "term": "delve into",
+            "pattern": "\\b(?:dive|delve)s? into\\b",
+            "flags": "gi",
+            "use": "write \"read\" or \"examine\""
+          },
+          {
+            "term": "when it comes to",
+            "pattern": "\\bwhen it comes to\\b",
+            "flags": "gi",
+            "use": "write \"for\""
+          },
+          {
+            "term": "in the event that",
+            "pattern": "\\bin the event that\\b",
+            "flags": "gi",
+            "use": "write \"if\""
+          },
+          {
+            "term": "due to the fact that",
+            "pattern": "\\bdue to the fact that\\b",
+            "flags": "gi",
+            "use": "write \"because\""
+          },
+          {
+            "term": "and/or",
+            "pattern": "\\band/or\\b",
+            "flags": "gi",
+            "use": "pick one, or write \"X, or Y, or both\""
+          },
+          {
+            "term": "out of the box",
+            "pattern": "\\bout of the box\\b",
+            "flags": "gi",
+            "use": "write \"by default\""
+          },
+          {
+            "term": "under the hood",
+            "pattern": "\\bunder the hood\\b",
+            "flags": "gi",
+            "use": "write \"internally\""
+          },
+          {
+            "term": "state-of-the-art",
+            "pattern": "\\b(?:blazingly|state-of-the-art)\\b",
+            "flags": "gi",
+            "use": "delete it, or give the number"
+          },
+          {
+            "term": "streamline",
+            "pattern": "\\bstreamlin(?:e|es|ed|ing)\\b",
+            "flags": "gi",
+            "use": "write \"make simpler\" or \"make faster\""
+          },
+          {
+            "term": "myriad",
+            "pattern": "\\b(?:plethora|myriad)\\b",
+            "flags": "gi",
+            "use": "write \"many\""
+          },
+          {
+            "term": "tackles",
+            "pattern": "\\btackl(?:e|es|ed|ing)\\b",
+            "flags": "gi",
+            "use": "write \"corrects\" or \"removes\""
+          }
+        ],
+        "enabled": true,
+        "remedy": "Delete a word that carries no fact."
+      }
+    ],
+    "budgets": [
+      {
+        "id": "header-lines",
+        "lines": 15,
+        "enabled": true,
+        "remedy": "Cut the file header to the purpose of the file and the constraints that a reader must know. Move the detail onto the declarations that it describes.",
+        "reason": "A header longer than one screen is not read. The budget counts lines of text: comment delimiters, blank lines and type-only JSDoc tags do not count. On the measured tree the median header had 13 lines of text, and the 90th percentile 34."
+      },
+      {
+        "id": "doc-lines",
+        "lines": 10,
+        "enabled": true,
+        "remedy": "Cut the description to what the declaration does and why. Delete what the signature or the code already says.",
+        "reason": "A description over 10 lines of text usually describes the body line by line. The budget counts lines of text, as the header budget does. On the measured tree the median description had 1 line of text, and the 90th percentile 8."
+      }
+    ]
+  },
+  "forbiddenOrdinals": [
+    {
+      "id": "design-requirement",
+      "pattern": "\\bDR-\\d+\\b",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "State the constraint the requirement imposes. Report the identifier as `implements` on the task-completion event, which is where the provenance chain reads it."
+    },
+    {
+      "id": "task-ordinal",
+      "pattern": "\\btask[ -]\\d{1,4}\\b",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "Describe what the code does. The task identifier belongs to the plan and to the task-completion event, not to the source."
+    },
+    {
+      "id": "task-shorthand",
+      "pattern": "\\bT-\\d{1,4}\\b",
+      "flags": "g",
+      "enabled": true,
+      "remedy": "Describe what the code does. The task identifier belongs to the plan and to the task-completion event, not to the source."
+    },
+    {
+      "id": "task-shorthand-padded",
+      "pattern": "\\bT\\d{3,4}\\b",
+      "flags": "g",
+      "enabled": true,
+      "remedy": "Describe what the code does. The task identifier belongs to the plan and to the task-completion event, not to the source."
+    },
+    {
+      "id": "wave-ordinal",
+      "pattern": "\\bwave \\d{1,4}\\b",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "Name the behavior rather than the delivery batch it arrived in. A wave number stops meaning anything once the wave has landed."
+    },
+    {
+      "id": "slice-ordinal",
+      "pattern": "\\bslice \\d{1,4}\\b",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "Name the behavior rather than the delivery batch it arrived in."
+    },
+    {
+      "id": "epic-ordinal",
+      "pattern": "\\bepic #\\d+\\b",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "State the constraint. A bare `owner/repo#123` reference is permitted where the issue genuinely adds context a reader can follow."
+    },
+    {
+      "id": "invariant-ordinal",
+      "pattern": "\\bINV-\\d+[a-z]?\\b",
+      "flags": "g",
+      "enabled": true,
+      "remedy": "State the invariant's substance in words. The catalog stays citable from documentation, which is where the identifier resolves; a resolution check cannot tell a stale citation from a live one, because catalog entries are rewritten and renumbered in place."
+    },
+    {
+      "id": "planning-artifact-path",
+      "pattern": "\\bdocs/(?:specs|designs|plans)/[\\w./#-]+",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "Summarize the decision the document records. A path into the planning tree is not stable and the document may move out of this repository."
+    }
+  ],
+  "notForbidden": [
+    {
+      "id": "phase-ordinal",
+      "pattern": "\\bphase \\d+\\b",
+      "reason": "Product vocabulary, not a planning ordinal. The workflow state machine has numbered phases and the append path has numbered phases; treating these as citations produced 45 false positives on the measured tree."
+    }
+  ],
+  "allowedReferences": [
+    {
+      "id": "url",
+      "pattern": "\\bhttps?://[^\\s)]+",
+      "flags": "gi",
+      "reason": "Resolvable by any reader, and outside this repository's planning cycle."
+    },
+    {
+      "id": "issue-reference",
+      "pattern": "\\b[\\w.-]+/[\\w.-]+#\\d+\\b",
+      "flags": "g",
+      "reason": "A fully-qualified issue names a durable record in a system that keeps it."
+    },
+    {
+      "id": "cve",
+      "pattern": "\\bCVE-\\d{4}-\\d{4,}\\b",
+      "flags": "gi",
+      "reason": "A published vulnerability identifier, stable by definition."
+    },
+    {
+      "id": "rfc",
+      "pattern": "\\bRFC[ -]?\\d{3,5}\\b",
+      "flags": "gi",
+      "reason": "A published standard, stable by definition."
+    }
+  ],
+  "changelogPatterns": [
+    {
+      "id": "previously-narration",
+      "pattern": "\\bpreviously[ ,]+(?:this|it|we|the|these|that)\\b",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "Describe what the code does now. A bare `previously` with no change narration is fine; this matches only the narrating form."
+    },
+    {
+      "id": "used-to-be",
+      "pattern": "\\bused to be\\b",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "Describe present behavior. Version control holds the history."
+    },
+    {
+      "id": "formerly",
+      "pattern": "\\bformerly\\b",
+      "flags": "gi",
+      "enabled": true,
+      "remedy": "Describe present behavior. Version control holds the history."
+    },
+    {
+      "id": "passive-change-verb",
+      "pattern": "\\b(?:was|were) (?:renamed|replaced|removed|migrated|moved|extracted|deleted)\\b",
+      "flags": "gi",
+      "enabled": false,
+      "remedy": "Describe present behavior. What a thing was called before is a question for `git log`.",
+      "disabledReason": "Measured 42/50 (84%) on the tree, below the 95% floor. The 8 false positives are one coherent class: the verb describing a CONDITION rather than this code's history — a hypothetical (\"if `@proof` were renamed\"), a diagnostic (\"the seam was moved or renamed, so the specifier resolved nothing\"), a negation (\"nothing was renamed — only the place the name is DECLARED moved\"), a quoted example of the very phrasing being discussed, and a structural relative clause (\"the routing construct a route was extracted from\"). Narrowing to exclude conditional and diagnostic context is the path to enabling it; shipping at 84% would spend more review attention than it saves."
+    },
+    {
+      "id": "no-longer",
+      "pattern": "\\bno longer\\b",
+      "flags": "gi",
+      "enabled": false,
+      "remedy": "Describe present behavior.",
+      "disabledReason": "Measured 316 matches on the tree; adjudicating 22 put precision near 50%, far below the floor. Roughly half describe present or conditional behavior rather than narrating a change — \"allowlist entries knip no longer flags\", \"unprobed rungs may no longer accumulate\", \"a build that no longer emits the shipped path would still...\". Stays disabled."
+    }
+  ],
+  "precisionFloor": {
+    "threshold": 0.95,
+    "sampleSize": 50,
+    "reason": "A pattern that blocks below this rate spends more reviewer attention on false positives than it saves. Where fewer than sampleSize matches exist, all are adjudicated."
+  },
+  "exemptPaths": [
+    {
+      "glob": ".remit/comment-policy.json",
+      "rules": [
+        "comment-content"
+      ],
+      "reason": "The policy states the patterns it forbids. A policy that cannot spell its own rule cannot declare it."
+    },
+    {
+      "glob": "tools/audit/lib/comment-*.mjs",
+      "rules": [
+        "comment-content"
+      ],
+      "reason": "The classifier, extractor and baseline modules carry the rule's own vocabulary in remedies and docs."
+    },
+    {
+      "glob": "tools/audit/gates/lint-comments.mjs",
+      "rules": [
+        "comment-content"
+      ],
+      "reason": "The gate's own source names the patterns it reports."
+    },
+    {
+      "glob": "tools/eslint-rules/comment-*.js",
+      "rules": [
+        "comment-content"
+      ],
+      "reason": "The rules' own sources."
+    },
+    {
+      "glob": "tests/scripts/lib/comment-*.test.ts",
+      "rules": [
+        "comment-content"
+      ],
+      "reason": "The library tests assert on the patterns, so they must contain them."
+    },
+    {
+      "glob": "tests/scripts/eslint-rules/comment-*.test.ts",
+      "rules": [
+        "comment-content"
+      ],
+      "reason": "The rule tests assert on the patterns, so they must contain them."
+    },
+    {
+      "glob": "tests/scripts/lint-comments.test.sh",
+      "rules": [
+        "comment-content"
+      ],
+      "reason": "The gate's self-test writes offender text into its fixtures."
+    },
+    {
+      "glob": "tools/audit/__fixtures__/comment-hygiene/**",
+      "rules": [
+        "comment-content",
+        "comment-placement",
+        "comment-prose"
+      ],
+      "reason": "Kill fixtures carry verbatim offender text. A guard that flags its own fixtures cannot be tested."
+    },
+    {
+      "glob": "tests/evals/**/runs/**",
+      "rules": [
+        "comment-content",
+        "comment-placement",
+        "comment-prose"
+      ],
+      "reason": "Verbatim captured agent output. It is evidence of what an agent produced, not authored code: rewriting it would destroy the record."
+    }
+  ]
+}

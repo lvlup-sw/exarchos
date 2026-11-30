@@ -1,6 +1,6 @@
 /**
- * Writes an Exarchos-managed block, fenced by markers, into a consumer Markdown file such as `AGENTS.md`.
- * The consumer owns the file. Exarchos owns only the region between the markers, and each byte outside them stays the same.
+ * Writes a Remit-managed block, fenced by markers, into a consumer Markdown file such as `AGENTS.md`.
+ * The consumer owns the file. Remit owns only the region between the markers, and each byte outside them stays the same.
  * The fence markers are a copy of those in `src/install/binding.ts`. A test asserts that the two copies match.
  *
  * Rules at this boundary:
@@ -18,23 +18,23 @@ import * as fs from 'node:fs';
 
 import { atomicWriteFile } from '../../utils/atomic-write.js';
 
-/** Fence opening the Exarchos-managed region. Mirrors root `binding.ts`. */
-export const BINDING_MARKER_START = '<!-- exarchos:binding:start -->';
+/** Fence opening the Remit-managed region. Mirrors root `binding.ts`. */
+export const BINDING_MARKER_START = '<!-- remit:binding:start -->';
 
-/** Fence closing the Exarchos-managed region. Mirrors root `binding.ts`. */
-export const BINDING_MARKER_END = '<!-- exarchos:binding:end -->';
+/** Fence closing the Remit-managed region. Mirrors root `binding.ts`. */
+export const BINDING_MARKER_END = '<!-- remit:binding:end -->';
 
 /** Prefix of the in-block provenance comment (carries the content hash). */
-const PROVENANCE_PREFIX = '<!-- exarchos-managed:';
+const PROVENANCE_PREFIX = '<!-- remit-managed:';
 
 /** Token labelling the embedded content hash inside the provenance line. */
 const HASH_TOKEN = 'content-sha256:';
 
 /** Default suffix for the single change-backup copy. */
-const DEFAULT_BACKUP_SUFFIX = '.exarchos.bak';
+const DEFAULT_BACKUP_SUFFIX = '.remit.bak';
 
 /** Default provenance descriptor when a caller omits one. */
-const DEFAULT_PROVENANCE = 'exarchos-managed block';
+const DEFAULT_PROVENANCE = 'remit-managed block';
 
 /** Which mutation `insertManagedBlock` performed. */
 export type ManagedBlockAction = 'created' | 'replaced' | 'unchanged';
@@ -59,7 +59,7 @@ export interface ManagedBlockError {
 export interface InsertManagedBlockOptions {
   /** Absolute path to the consumer-owned Markdown file, for example `AGENTS.md`. */
   readonly filePath: string;
-  /** The inner content Exarchos owns inside the fenced block. */
+  /** The inner content Remit owns inside the fenced block. */
   readonly content: string;
   /**
    * The provenance text in the comment line of the block, for example the source file and version.
@@ -164,7 +164,7 @@ function writeError(filePath: string, err: unknown): { ok: false; error: Managed
     ok: false,
     error: {
       code: 'MANAGED_BLOCK_WRITE_FAILED',
-      message: `Failed to write the Exarchos managed block to ${filePath}.`,
+      message: `Failed to write the Remit managed block to ${filePath}.`,
       suggestedFix: `Ensure ${filePath} and its parent directory are writable (check permissions and disk space), then retry.`,
       cause,
     },
@@ -177,7 +177,7 @@ function readError(filePath: string, err: unknown): { ok: false; error: ManagedB
     ok: false,
     error: {
       code: 'MANAGED_BLOCK_READ_FAILED',
-      message: `Failed to read ${filePath} before inserting the Exarchos managed block.`,
+      message: `Failed to read ${filePath} before inserting the Remit managed block.`,
       suggestedFix: `Ensure ${filePath} is readable (check permissions), then retry.`,
       cause,
     },
@@ -185,7 +185,7 @@ function readError(filePath: string, err: unknown): { ok: false; error: ManagedB
 }
 
 /**
- * Insert or update the Exarchos-managed block in `filePath`. The module header gives the rules.
+ * Insert or update the Remit-managed block in `filePath`. The module header gives the rules.
  * On the append path, when the exact block is already present, nothing is written. Thus repeated runs on a malformed file do not stack duplicate blocks.
  * The append path checks only for the presence of the block, because the file stays malformed after the append.
  */
@@ -231,6 +231,12 @@ export function insertManagedBlock(
     const blockRegion = existing.slice(location.startIdx, location.blockEnd);
     const existingHash = parseEmbeddedHash(blockRegion);
 
+    const lines = blockRegion.replaceAll('\r\n', '\n').split('\n');
+    if (existingHash && contentHash(lines.slice(2, -1).join('\n')) !== existingHash) {
+      warnings.push('The managed block contains local edits. Review it before updating the Remit instructions.');
+      return { ok: true, action: 'unchanged', filePath, lineEnding, warnings };
+    }
+
     if (existingHash === newHash) {
       return { ok: true, action: 'unchanged', filePath, lineEnding, warnings };
     }
@@ -259,7 +265,7 @@ export function insertManagedBlock(
   if (existing.includes(block)) {
     if (location.kind === 'malformed') {
       warnings.push(
-        'Stray or duplicated Exarchos marker(s) detected alongside the managed block — the block is already present and was left unchanged. Remove the stray marker(s) to restore in-place updates.',
+        'Stray or duplicated Remit marker(s) detected alongside the managed block — the block is already present and was left unchanged. Remove the stray marker(s) to restore in-place updates.',
       );
     }
     return { ok: true, action: 'unchanged', filePath, lineEnding, warnings };
@@ -267,7 +273,7 @@ export function insertManagedBlock(
 
   if (location.kind === 'malformed') {
     warnings.push(
-      'Incomplete or duplicated Exarchos marker pair detected — treating the managed block as absent and appending a fresh block. Remove the stray marker(s) to restore in-place updates.',
+      'Incomplete or duplicated Remit marker pair detected — treating the managed block as absent and appending a fresh block. Remove the stray marker(s) to restore in-place updates.',
     );
   }
 

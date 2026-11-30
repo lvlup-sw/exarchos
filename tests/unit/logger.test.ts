@@ -4,25 +4,25 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 
-/** Each test resets the module cache, so `src/logger.ts` reads `EXARCHOS_LOG_LEVEL` again. */
+/** Each test resets the module cache, so `src/logger.ts` reads `REMIT_LOG_LEVEL` again. */
 describe('Logger Factory', () => {
   beforeEach(() => {
     vi.resetModules();
   });
 
   afterEach(() => {
-    delete process.env.EXARCHOS_LOG_LEVEL;
+    delete process.env.REMIT_LOG_LEVEL;
   });
 
   it('Logger_DefaultLevel_IsWarn', async () => {
-    delete process.env.EXARCHOS_LOG_LEVEL;
+    delete process.env.REMIT_LOG_LEVEL;
     const { logger } = await import('../../src/logger.js');
 
     expect(logger.level).toBe('warn');
   });
 
   it('Logger_EnvOverride_RespectsLevel', async () => {
-    process.env.EXARCHOS_LOG_LEVEL = 'debug';
+    process.env.REMIT_LOG_LEVEL = 'debug';
     const { logger } = await import('../../src/logger.js');
 
     expect(logger.level).toBe('debug');

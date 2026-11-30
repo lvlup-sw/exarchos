@@ -60,7 +60,7 @@ After rebasing a mid-stack branch, all downstream branches in the stack must als
 
 ## 5. Stack Visualization
 
-View the current PR chain and its state with your own tools. Exarchos reads no PR:
+View the current PR chain and its state with your own tools. Remit reads no PR:
 
 ```bash
 # List all open PRs with base/head branch relationships

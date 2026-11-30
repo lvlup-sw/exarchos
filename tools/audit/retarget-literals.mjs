@@ -1,5 +1,5 @@
 // Rewrites the repo-relative path literals that the move of
-// `servers/exarchos-mcp` leaves stale. `tsc` cannot see these strings: a config
+// `servers/remit-mcp` leaves stale. `tsc` cannot see these strings: a config
 // glob, a CI path filter, a `readFileSync` argument, a baseline key. The script
 // maps them with `move-table.mjs`, the table of the move, so a destination cannot drift.
 //
@@ -30,16 +30,16 @@ const EXCLUDED_FILES = ['tools/audit/move-table.mjs'];
  * excludes quotes, whitespace and backticks, so a match stops at its delimiter.
  * A match maps with a trailing `/` added, because each directory prefix ends in `/`.
  */
-const LITERAL_RE = /servers\/exarchos-mcp(?:\/[A-Za-z0-9_.@\-/*]*)?/g;
+const LITERAL_RE = /servers\/remit-mcp(?:\/[A-Za-z0-9_.@\-/*]*)?/g;
 
 /**
  * The package path in segment form, as in `path.join(ROOT, 'servers',
- * 'exarchos-mcp', 'src')`. No single string holds the package path, so
+ * 'remit-mcp', 'src')`. No single string holds the package path, so
  * `LITERAL_RE` cannot see it. Removal of the two segments points the call at the
  * repo root, which replaces the package root.
  */
-const SEGMENTS_WITH_TAIL = /'servers',\s*'exarchos-mcp',\s*/g;
-const SEGMENTS_AT_END = /,\s*'servers',\s*'exarchos-mcp'(?=\s*[),])/g;
+const SEGMENTS_WITH_TAIL = /'servers',\s*'remit-mcp',\s*/g;
+const SEGMENTS_AT_END = /,\s*'servers',\s*'remit-mcp'(?=\s*[),])/g;
 
 const tracked = execFileSync('git', ['-C', ROOT, 'ls-files'], { encoding: 'utf8', maxBuffer: 256e6 })
   .split('\n')
@@ -61,15 +61,15 @@ for (const rel of tracked) {
   } catch {
     continue;
   }
-  const hasSegments = /'servers',\s*'exarchos-mcp'/.test(src);
-  if (!src.includes('servers/exarchos-mcp') && !hasSegments) continue;
+  const hasSegments = /'servers',\s*'remit-mcp'/.test(src);
+  if (!src.includes('servers/remit-mcp') && !hasSegments) continue;
 
   let n = 0;
   let out = src;
   if (hasSegments) {
     const before = out;
     out = out.replace(SEGMENTS_WITH_TAIL, '').replace(SEGMENTS_AT_END, '');
-    if (out !== before) n += (before.match(/'servers',\s*'exarchos-mcp'/g) ?? []).length;
+    if (out !== before) n += (before.match(/'servers',\s*'remit-mcp'/g) ?? []).length;
   }
   out = out.replace(LITERAL_RE, (lit) => {
     const mapped = mapLiteral(lit.endsWith('/') ? lit : lit + '/');

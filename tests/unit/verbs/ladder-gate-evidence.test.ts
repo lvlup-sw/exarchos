@@ -406,15 +406,15 @@ describe('migrated ladder gate durable evidence', () => {
   it('LadderGate_MockBoundaryConfigThatDoesNotLoad_KeepsTheVerdictAndNamesTheError', async () => {
     controls.mockConfig = {
       kind: 'invalid',
-      source: '/repo/.exarchos.yml',
-      message: 'Invalid .exarchos.yml at /repo/.exarchos.yml: <root>: Unrecognized key: "notARealKey"',
+      source: '/repo/.remit.yml',
+      message: 'Invalid .remit.yml at /repo/.remit.yml: <root>: Unrecognized key: "notARealKey"',
     };
 
     const result = await invoke('mock-boundary');
 
     expect(result.data).toMatchObject({
       passed: true,
-      configLoadError: 'Invalid .exarchos.yml at /repo/.exarchos.yml: <root>: Unrecognized key: "notARealKey"',
+      configLoadError: 'Invalid .remit.yml at /repo/.remit.yml: <root>: Unrecognized key: "notARealKey"',
     });
     expect(evidenceEvents()[0]?.data).toMatchObject({ evidence: { verdict: 'pass' } });
 

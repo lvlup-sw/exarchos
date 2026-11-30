@@ -2,7 +2,7 @@
 
 This walks the 6-step interview for one consumer-authored invariant in a user
 catalog, from a rule in the head of the author to a verified catalog entry. The
-agent writes the entry into the catalog file, and `exarchos doctor` validates
+agent writes the entry into the catalog file, and `remit doctor` validates
 it.
 
 ## The rule
@@ -40,8 +40,8 @@ The agent asks the author to name the paths and the phase where the rule bites.
 - `severity.by-workflow`: `{ oneshot: advisory }` (downgrade for cheap throwaway work)
 - `integrity-class`: `user` (the entry's override authority — consumer-authored)
 - author into the **user catalog** (`U-N` ids), registered as
-  `{ path: .exarchos/invariants.md, tier: user }`. The dev catalog (`INV-N`) is
-  the reserved substrate catalog of Exarchos, used only inside the Exarchos
+  `{ path: .remit/invariants.md, tier: user }`. The dev catalog (`INV-N`) is
+  the reserved substrate catalog of Remit, used only inside the Remit
   repository.
 
 ## Step 4 — Enforce (DEFAULT `mode: audit`)
@@ -99,23 +99,23 @@ The agent drafts the entry with its id:
 The agent shows the entry and asks explicitly:
 
 > "This adds `U-3` (audit-completeness, blocking, audit mode) to
-> `.exarchos/invariants.md`. Add it?"
+> `.remit/invariants.md`. Add it?"
 
 It does **not** write until the author confirms.
 
 ### 6c. Write (only after confirmation)
 
 The agent appends the entry to the `invariants:` list of the front matter. The
-catalog is already registered in `.exarchos.yml`, so the registration does not
+catalog is already registered in `.remit.yml`, so the registration does not
 change.
 
 ### 6d. Verify
 
 ```bash
-exarchos doctor
+remit doctor
 ```
 
 The `invariants-catalog` check parses and merges the catalog, and reports Pass:
 no malformed entry and no reserved-namespace id. The agent commits the catalog
-with git. The next `exarchos prepare` binds `U-3` into the capsule, and the
+with git. The next `remit prepare` binds `U-3` into the capsule, and the
 critic review audits each diff under `src/handlers/**` against it.

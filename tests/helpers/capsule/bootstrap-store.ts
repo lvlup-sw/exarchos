@@ -17,7 +17,7 @@ import { approvedProfileDigest, task, textOf } from './prepared-authority.js';
 export const STREAM = 'bootstrap-integration';
 export const BASE = 'codex/integration';
 export const REF = 'design.md';
-const CAPS = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'];
+const CAPS = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
 const STAMP = '2026-11-13T00:00:00.000Z';
 
 export function planText(size = 1): string {

@@ -22,7 +22,7 @@ import {
 } from '../admission/requirement-context.js';
 import { readFrozenGateSequence } from '../admission/freeze-requirements.js';
 import type { DesignDepth } from '../plan-depth-policy.js';
-import type { Effect, ExarchosExtension } from '../definitions/extension.js';
+import type { Effect, RemitExtension } from '../definitions/extension.js';
 import type { DecideDefinition, DecideEdge, UniversalMove } from './edges.js';
 
 /** One internal event of a transition result. */
@@ -256,7 +256,7 @@ export function phaseEntryOf(request: PhaseEntryRequest): PhaseEntry {
 }
 
 /** One group of a compiled definition. */
-type DecideGroup = ExarchosExtension['groups'][number];
+type DecideGroup = RemitExtension['groups'][number];
 
 /** Returns the group of a phase, or `undefined` when the phase is in no group or is no step. */
 function groupOf(def: DecideDefinition, phase: string): DecideGroup | undefined {

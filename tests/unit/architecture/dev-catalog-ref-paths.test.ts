@@ -1,5 +1,5 @@
 /**
- * Guard for the `references:` paths of the live invariant catalog (`.exarchos/invariants.md`).
+ * Guard for the `references:` paths of the live invariant catalog (`.remit/invariants.md`).
  * Each path must resolve on the real filesystem, not in a fixture.
  * The guard skips a pure `#anchor` entry and checks the path part of a `path#anchor` entry.
  * `dev-catalog-content.test.ts` reads the frontmatter content only, so a path that does not exist passes there.
@@ -14,7 +14,7 @@ import { loadInvariants } from '../../../src/architecture/invariants-loader.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../../..');
-const INVARIANTS_DOC = path.join(REPO_ROOT, '.exarchos/invariants.md');
+const INVARIANTS_DOC = path.join(REPO_ROOT, '.remit/invariants.md');
 const ENABLED_CONFIG = {
   invariants: { catalogs: [{ path: INVARIANTS_DOC, tier: 'dev' as const }] },
 };

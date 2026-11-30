@@ -11,7 +11,7 @@ function record(design: string, patch: Record<string, unknown> = {}) {
     files: ['a/file.custom', 'b/file.custom', 'c/file.custom', 'd/file.custom', 'e/file.custom'], testFiles: ['tests/acceptance/thing.test.ts'],
     riskTier: 'low', boundaryTouching: false, testLayer: 'unit', acceptance: ['Given: X. When: Y. Then: Z.'],
     instructions: 'Implement DR-1.', parallelizable: false, ...patch };
-  const text = '\uFEFF# Design & Rationale\r\n' + design + '\r\n## Tasks\r\n```exarchos-plan-v1\r\n'
+  const text = '\uFEFF# Design & Rationale\r\n' + design + '\r\n## Tasks\r\n```remit-plan-v1\r\n'
     + JSON.stringify({ version: 1, requirements: ['DR-1'], tasks: [task] }) + '\r\n```\r\n';
   const read = readDesignRecord(Buffer.from(text), 'docs/plan.md');
   if (read.kind !== 'typed') throw new Error(JSON.stringify(read));

@@ -21,7 +21,7 @@ import { scaffoldNewRepo, type ScaffoldNewResult, type ScaffoldError as Scaffold
 import { buildWriterDeps } from '../init/probes.js';
 import type { WriterDeps } from '../init/probes.js';
 import type { RuntimeConfigWriter } from '../init/writers/writer.js';
-import type { SeedResult } from '../init/seed-exarchos-config.js';
+import type { SeedResult } from '../init/seed-remit-config.js';
 import {
   reconcileWithEvents,
   type ApplyCtx,
@@ -80,7 +80,7 @@ export interface OnboardDeps {
    * twice: once for the plan and once for VERIFY.
    */
   readonly runDoctorChecks: (repoRoot: string) => Promise<readonly CheckResult[]>;
-  /** Config seeder. When absent, `apply` uses the real `seedExarchosConfig`. */
+  /** Config seeder. When absent, `apply` uses the real `seedRemitConfig`. */
   readonly seed?: (repoRoot: string, force: boolean) => SeedResult;
   /** CLI-only install step. When absent, `apply` runs a no-op. */
   readonly installStep?: (step: import('../../dispatch/core/onboarding/types.js').PlanStep, ctx: ApplyCtx) => Promise<void>;
@@ -180,7 +180,7 @@ function blockingResidualResult(output: OnboardOutput, verifyResult: OnboardVeri
         `onboard reconciled but ${verifyResult.residualBlocking} blocking check(s) still fail: ` +
         `${verifyResult.blockingChecks.join(', ')}. The repo is not fully configured.`,
       suggestedFix: {
-        tool: 'exarchos_orchestrate',
+        tool: 'remit_orchestrate',
         params: { action: 'doctor' },
       },
     },
@@ -222,7 +222,7 @@ function greenfieldRefusalResult(error: ScaffoldNewError): ToolResult {
       code: error.code,
       message: error.message,
       suggestedFix: {
-        tool: 'exarchos_orchestrate',
+        tool: 'remit_orchestrate',
         params: { action: 'onboard' },
       },
     },

@@ -59,7 +59,7 @@
 
 ## Constraints
 
-Anchored to `.exarchos/invariants.md` (always-load tier, plus reference-only entries that bind here).
+Anchored to `.remit/invariants.md` (always-load tier, plus reference-only entries that bind here).
 
 **Directly governing:** **INV-1** (append-only log is SoT; projections are pure folds — level-triggering applies to *sensing*, never to state) · **INV-2** (facade equivalence) · **INV-6** (substrate guarantees are workflow-agnostic — the invariant the current event catalog violates) · **INV-7** (single-writer appends) · **INV-8** (idempotency at the boundary) · **INV-12** (`next_actions` as affordance) · **INV-15** (no daemon) · **INV-5a** (input ergonomics).
 
@@ -70,7 +70,7 @@ Anchored to `.exarchos/invariants.md` (always-load tier, plus reference-only ent
 - **INV-5b** *(output-contract)* asserts *"long-running ops use Tasks (SEP-1686) not NDJSON."* MCP `2026-07-28` moves Tasks out of core into an extension and deletes `tasks/result` and `tasks/list`. It further asserts the carrier is *"structuredContent with a registered outputSchema per action"* — true in presence, ~90% vacuous in substance (DR-4).
 - **INV-11** *(posture-declared-capabilities)* asserts *"The MCP initialize handshake declares the runtime half… handshake-authoritative."* The revision **deletes the handshake**. The principle (unrepresentable-by-construction) survives and strengthens; the named mechanism does not.
 
-**Out of scope:** harness hook wiring; filesystem write confinement (#1601 — not an Exarchos-owned chokepoint); the admission gate on judgment events (sibling spec); MCP Apps for `exarchos_view` (needs its own ADR against the no-GUI envelope); remote/HTTP MCP surface (v3.2 DKG).
+**Out of scope:** harness hook wiring; filesystem write confinement (#1601 — not an Remit-owned chokepoint); the admission gate on judgment events (sibling spec); MCP Apps for `remit_view` (needs its own ADR against the no-GUI envelope); remote/HTTP MCP surface (v3.2 DKG).
 
 ---
 
@@ -78,7 +78,7 @@ Anchored to `.exarchos/invariants.md` (always-load tier, plus reference-only ent
 
 ### Problem Statement
 
-Exarchos declares more contracts than it binds. Across four independent boundaries, the same defect appears: **a declaration exists, is enforced, and cannot fail.**
+Remit declares more contracts than it binds. Across four independent boundaries, the same defect appears: **a declaration exists, is enforced, and cannot fail.**
 
 1. **The event registry records authorship, not reliability.** `source: 'auto' | 'model'` says who composes the payload, not what the emission is welded to. All <!-- measured: event-types-total -->171<!-- /measured --> types require *some* tool call. The 25 `model` types are report-coupled — a dedicated append accomplishing nothing else, therefore the first thing dropped under context pressure.
 2. **`outputSchema` records presence, not substance.** The field is required at the interface boundary and `validateAction` fails the import without it — but **<!-- measured: output-schema-vacuous -->109<!-- /measured --> of <!-- measured: output-schema-total -->123<!-- /measured --> declarations are `EnvelopeSchema(z.unknown())`**. INV-17 names `outputSchema` totality as *the precondition that makes facade equivalence hold by construction*; a vacuous schema satisfies totality trivially, because it is total over all shapes including wrong ones. For nine actions in ten, INV-2's "schema-checked in addition to byte-checked" is byte-checked plus a tautology.
@@ -162,7 +162,7 @@ PDD deliverable 1, specified per §3a. Ranked by findings eliminated. **Every gu
 | Field | Value |
 |---|---|
 | **Policy** | The CLI composition root contains **no literal `.command('<name>')` call**. Every command is registered through a derivation helper (`registerActionCommand`, the composite-tool loop, the harness loop) that takes its name from a registry declaration. Policy is **data**: a source-path list plus an allowlist file, not prose in a test body. |
-| **Mechanism** | **Rung 3, source-level.** Parse `servers/exarchos-mcp/src/adapters/cli.ts` and assert every `.command(` argument is an identifier expression, not a string literal. This discriminates exactly where a tree-walk cannot, because provenance is visible in the *source* and erased in the *built tree*. It also needs no `buildCli` resolution, so — unlike the existing vocab guard — it carries **no `bun:sqlite` dependency** and can host in the zero-dep unfiltered job (see Protected path). Complements, and does not replace, `cli-vocab-guard`'s banned-vocabulary predicate. |
+| **Mechanism** | **Rung 3, source-level.** Parse `servers/remit-mcp/src/adapters/cli.ts` and assert every `.command(` argument is an identifier expression, not a string literal. This discriminates exactly where a tree-walk cannot, because provenance is visible in the *source* and erased in the *built tree*. It also needs no `buildCli` resolution, so — unlike the existing vocab guard — it carries **no `bun:sqlite` dependency** and can host in the zero-dep unfiltered job (see Protected path). Complements, and does not replace, `cli-vocab-guard`'s banned-vocabulary predicate. |
 | **Kill fixture** | The **hand-written literals in the composition root** — `doctor`, `version`, `feedback`, `schema`, `topology`, `emissions`, `mcp`, `onboard`, `init`, `install-skills`, now <!-- measured: cli-handwritten-literals -->10<!-- /measured --> of them. The guard reported all ELEVEN on introduction (the eleventh, `merge-orchestrate`, was deleted by task 076). Line numbers are deliberately not transcribed here: they drift on every edit to `cli.ts` and the parse resolves them anyway. |
 | **Self-test** | Two, because detection alone is insufficient. (1) Seed a 12th literal → guard must fail. (2) **Non-empty denominator:** the guard must fail if it parses zero `.command(` sites at all, so a moved/renamed file or a parse error cannot pass as a clean run. |
 | **Protected path** | CI, **unfiltered**, on the **deps tail of the `grep-gates` job** — *corrected rev 4.5*. Rev 1 asserted an unfiltered path for a `buildCli`-resolving mechanism that ci.yml documents as needing Bun + MCP deps, and therefore hosts in the path-filtered `test-mcp` job — i.e. rev 1 specified exactly the #1711 skipped-as-passed configuration it cited #1711 to avoid. The source-parse mechanism removes that dependency. **But "zero-dep `grep-gates` host" was itself wrong**, and the repo's own [`docs/guides/ci-gate-hosting.md`](../guides/ci-gate-hosting.md) forbids the phrase in a heading: *"`grep-gates` has two identities — never call it 'zero-dependency'."* The zero-dep **prefix** runs with no `npm ci` at all; a parser-based guard needs `typescript` resolvable and therefore rides the **deps tail**. The `bun:sqlite` freedom is real and still the point — it buys plain `node`/`tsx` instead of Bun, not zero dependencies. |
@@ -238,10 +238,10 @@ PDD deliverable 1, specified per §3a. Ranked by findings eliminated. **Every gu
 | **D3** | **Wave 1 ships guards, not architecture** | PDD: add the guard that makes derivation mandatory *before* another instance of the pattern. Another correct instance without enforcement decays exactly as the first did. |
 | **D4** | **Each obligation lands on its cheapest sound rung; no single spine** | Coupling → rung 2; CLI surface → rung 1; emission contract → rung 3; reconciliation → rung 5. A single-mechanism design forces claims onto the wrong rung (see Alternatives B and C). |
 | **D5** | **Adopt MRTR before the era cutover** | The SDK's legacy shim runs an `inputRequired()` handler unchanged on 2025-era connections, so the refactor is not gated on the wire switch — and it converts elicitation from a context capability into a result shape, closing an INV-2 divergence early. |
-| **D6** | **Mint the MRTR resumption handle in the core, from the event store** | The spec's `requestState` exists because stateless HTTP servers have nowhere to put resumption state. Exarchos owns a database. Core mints the handle; the MCP facade wraps it in the SDK's signed codec; the CLI passes it as an ordinary argument. One core contract, two renderings — and no reserved-flag concept needed in the generator. |
+| **D6** | **Mint the MRTR resumption handle in the core, from the event store** | The spec's `requestState` exists because stateless HTTP servers have nowhere to put resumption state. Remit owns a database. Core mints the handle; the MCP facade wraps it in the SDK's signed codec; the CLI passes it as an ordinary argument. One core contract, two renderings — and no reserved-flag concept needed in the generator. |
 | **D7** | **Delete duplicate event types in Wave 5, frozen for replay** | Inherited. Follows the shipped `merge.rollback` `retired` precedent. Deletion removes the ability to *append*, never to *read*. |
-| **D8** | **`EmissionVerifier` hard-fails in CI/dev; telemetry in production** | Inherited. A contract violation is an **Exarchos bug, not agent misbehavior** — the contract says the *handler* emits, so the agent has no action that would make it land. |
-| **D9** | **Amend INV-5b and INV-11 rather than outgrow them** | Their text names mechanisms the spec revision deletes. An invariant whose text is false is worse than none — it is an authority asserting something untrue. Authored through `/exarchos:invariants` (DR-23). |
+| **D8** | **`EmissionVerifier` hard-fails in CI/dev; telemetry in production** | Inherited. A contract violation is an **Remit bug, not agent misbehavior** — the contract says the *handler* emits, so the agent has no action that would make it land. |
+| **D9** | **Amend INV-5b and INV-11 rather than outgrow them** | Their text names mechanisms the spec revision deletes. An invariant whose text is false is worse than none — it is an authority asserting something untrue. Authored through `/remit:invariants` (DR-23). |
 
 ---
 
@@ -524,7 +524,7 @@ type ObservationOutcome<S> =
 - **Error-path criterion:** an era-mismatched method is rejected with the SDK's typed error before reaching the transport, never a silent no-op.
 - **`server/discover` is derived from the registry, never authored beside it** *(added rev 3 — MC-4 was under-absorbed; rev 2 contained zero occurrences of it)*. The 2026-07-28 revision makes it **MUST-implement**, and it carries its own `ttlMs`/`cacheScope`. Hand-maintaining it would create exactly the second-source-of-truth this program exists to eliminate — the composition report flags it as R-G for that reason.
   - Discovery output (identity, supported versions, extensions) is generated from the declaration envelope (DR-1); a hand-edited discovery response fails the authority census (G5) as an unbound representation.
-  - Cache hints on list results are **`ttlMs`/`cacheScope` only** and are kept distinct from Exarchos's in-envelope `_cacheHints` (the prompt-cache boundary marker). They are different layers; conflating them would break the DR-14 capability gate. Rev 2 omitted both.
+  - Cache hints on list results are **`ttlMs`/`cacheScope` only** and are kept distinct from Remit's in-envelope `_cacheHints` (the prompt-cache boundary marker). They are different layers; conflating them would break the DR-14 capability gate. Rev 2 omitted both.
   - **Error-path criterion:** a discovery response that disagrees with the live registry fails a conformance test rather than being served — absent verification must not become positive assurance.
 
 ### DR-23: Invariant amendments **[new — D9]**
@@ -534,7 +534,7 @@ type ObservationOutcome<S> =
 - **INV-11** amended: capability declaration is per-request-envelope-authoritative on 2026-era connections, handshake-authoritative on 2025-era; the unrepresentable-by-construction principle is unchanged.
 - **INV-2** amended to quantify over the *facade*, closing the context-and-arguments loophole: capability adapters on `DispatchContext` and facade-exclusive arguments that gate behaviour are violations, not exemptions.
 - **INV-17** corrected: `withCappedShape` covers baseline ∪ capped; `degraded` is a `_meta` marker (`economyDegraded`) admitted by envelope structure — the "triple" is a pair plus a flag.
-- All amendments authored through `/exarchos:invariants`; **no hand-edited catalog YAML**.
+- All amendments authored through `/remit:invariants`; **no hand-edited catalog YAML**.
 
 ### DR-24: Wave sequencing and anti-inertness **[T-15]**
 
@@ -568,13 +568,13 @@ This is PDD's *"a fix relies on someone remembering a convention"* row: the corr
 
 > **Why rev 4.1 added that criterion.** Task 048 shipped the read-only dispatch documentation correctly and then reported the consequence against itself: **the prose is a new representation of the posture→dispatch contract, and nothing binds it.** It can drift from `agents/dispatch-shape.ts` silently. The mitigation available inside a docs task was a *convention* — the prose declares the emitted `dispatch` field authoritative — which is precisely the *"a fix relies on someone remembering a convention"* row DR-25 exists to close. So DR-25's own documentation deliverable reproduced DR-25's defect one boundary over.
 >
-> This is the **second** occurrence of the class at a second boundary: the topology table already records *"skill prose (#1716)"* as an unbound representation of the **event catalog**. Two independent boundaries have now grown an unbound prose representation, which makes it a pattern rather than an oversight — **documentation that restates a contract is a representation, and representations get bound.** Task 048 correctly did not write the fix, because the binding test lives in `servers/exarchos-mcp/src/**` and task 047 was concurrent there. Tracked as task 056.
+> This is the **second** occurrence of the class at a second boundary: the topology table already records *"skill prose (#1716)"* as an unbound representation of the **event catalog**. Two independent boundaries have now grown an unbound prose representation, which makes it a pattern rather than an oversight — **documentation that restates a contract is a representation, and representations get bound.** Task 048 correctly did not write the fix, because the binding test lives in `servers/remit-mcp/src/**` and task 047 was concurrent there. Tracked as task 056.
 
 **Sequencing note:** this lands in **Wave 1**, not later, because Waves 2–5 of this very program dispatch agents through these verbs. Leaving the contract unbound means the program's own execution keeps hitting the defect it exists to eliminate.
 
 ### DR-26: SDK generation seam — restore DR-0's rung-2 claim **[new in rev 4]**
 
-DR-0's error-path criterion is **not weakened, it is relocated to a subject that can carry it.** The criterion failed because it asserted nominal separation over *someone else's* structurally-typed package. Exarchos cannot brand `@modelcontextprotocol`'s `Transport` — but it can brand **its own seam's handle type** and forbid direct SDK imports, at which point mixing generations fails `tsc` exactly as originally claimed.
+DR-0's error-path criterion is **not weakened, it is relocated to a subject that can carry it.** The criterion failed because it asserted nominal separation over *someone else's* structurally-typed package. Remit cannot brand `@modelcontextprotocol`'s `Transport` — but it can brand **its own seam's handle type** and forbid direct SDK imports, at which point mixing generations fails `tsc` exactly as originally claimed.
 
 This is the **DR-1 pattern applied to a second boundary**, and it uses no new instrument: the "consumers may only read through the accessor" rule is already enforced by the shipped `architecture/layer-boundaries-seam.ts` (304 lines). Per the program's own rule, *if a guard required a novel instrument, that would be evidence it was the wrong design.*
 
@@ -600,7 +600,7 @@ Every numeric and structural claim in this document is a **representation of a d
 - **Kill fixture:** run the checker against **rev 3 of this file** — it must report the DR-4 counts (`109`, `123`, "12 typed") as drifted. A checker that passes on a document already known to be wrong has not been shown to work.
 - **Non-empty denominator:** a run that resolves zero annotated claims fails rather than passing clean.
 - **Rung claims are annotated too.** DR-0 failed by asserting a proof rung its subject could not carry, which is a different failure from a stale count. Each obligation-map row's rung carries a one-line *probe* — the command or fixture that shows the subject can bear that rung — and an unprobed rung is a reportable gap, **not** a pass. ("Nothing" is a reportable answer, per the obligation map's own `Failure signal` column.)
-- Scope is **this document plus `.exarchos/invariants.md`**; generalizing to all of `docs/` is explicitly out of scope and needs its own ADR.
+- Scope is **this document plus `.remit/invariants.md`**; generalizing to all of `docs/` is explicitly out of scope and needs its own ADR.
 
 **Sequencing:** Wave 1. It is cheap, and every later wave's premises are re-derived through it — including the Waves 2–5 re-plan that DR-24 already gates on Wave 1 exit.
 
@@ -615,16 +615,16 @@ PDD deliverable 3. `Failure signal` distinguishes fail from indeterminate; "noth
 | Every event's reliability is declared, not assumed | event catalog | Log drifts; agents learn to skip steps | 2 — types<!-- rung-probe: none --> | G3 union + ratchet | `tsc` fail; ratchet delta | Revert union; types are additive |
 | No report-coupled emission can be registered | event catalog | The 25-type class regrows | 2 — types<!-- rung-probe: none --> | Unconstructible variant | Compile error | Allowlist (2 exempted, pinned) |
 | Every effect's event lands with it | effect ledger | Post-crash state unreconstructable | 2 — types<!-- rung-probe: none --> | `Committed<T>` carrier | Compile error; boot bijection | `role: 'recovery'` escape; revert carrier |
-| Every action's response shape is substantive | response contract | INV-17's precondition is a tautology | 3 — structural<!-- rung-probe: fixture:servers/exarchos-mcp/src/architecture/output-schema-census.test.ts --> | G2 ratchet | Ratchet delta | Allowlist w/ expiry |
+| Every action's response shape is substantive | response contract | INV-17's precondition is a tautology | 3 — structural<!-- rung-probe: fixture:servers/remit-mcp/src/architecture/output-schema-census.test.ts --> | G2 ratchet | Ratchet delta | Allowlist w/ expiry |
 | Every CLI verb derives from the registry | CLI surface | Verbs outside the parity harness | 1 — generation<!-- rung-probe: none --> | G1 + DR-19 drift gate | Guard non-zero exit | Allowlist w/ expiry; guard is additive |
-| One authority per boundary | all | Silent divergence between agreeing copies | 3 — structural<!-- rung-probe: fixture:servers/exarchos-mcp/src/contract/reachability/kill-fixtures.test.ts --> | G5 census | Closure < 100% | Census is observe-only until Wave 4 |
+| One authority per boundary | all | Silent divergence between agreeing copies | 3 — structural<!-- rung-probe: fixture:servers/remit-mcp/src/contract/reachability/kill-fixtures.test.ts --> | G5 census | Closure < 100% | Census is observe-only until Wave 4 |
 | A declared emission actually appended | dispatch | Detection exists and is discarded | 5 — production path<!-- rung-probe: none --> | DR-15 verifier + DR-18 oracle | `emission.contract-violated`; **indeterminate ≠ pass** | Policy switch to telemetry-only |
 | Projected state matches ground truth | reconcilers | Manual reconciliation cost recurs | 5 — production path<!-- rung-probe: none --> | DR-12 exit proof | `divergence.detected` | Per-reconciler disable; observe-only mode |
 | `input_required` is not success or failure | envelope | Exit code lies about a resumable call | 2 — types<!-- rung-probe: none --> | DR-8 discriminated state | Type error; parity fixture | Additive state; removable pre-wire-exposure |
 | Resumption is auditable | dispatch | Un-auditable resumption in an event-sourced system | 1 — construction<!-- rung-probe: none --> | DR-9 core-minted handle | Typed rejection; INV-8 claim | Fall back to opaque token |
 | Capability resolution fails closed | POLA gates | Trust boundary widens silently | 2 — types<!-- rung-probe: none --> | DR-14 narrowest-posture default | Typed denial | Dual-era seam retains handshake path |
 | Deleted event types still replay | event store | Historical streams unreadable | 4 — contract test<!-- rung-probe: none --> | DR-21 byte-identical fixture | Fixture diff | `LEGACY_EVENT_TYPES` is frozen, not removed |
-| Invariant text is true | catalog | An authority asserting something false | 6 — human judgment<!-- rung-probe: none --> | DR-23 via `/exarchos:invariants` | **Nothing** — reportable gap | Catalog is versioned; revert |
+| Invariant text is true | catalog | An authority asserting something false | 6 — human judgment<!-- rung-probe: none --> | DR-23 via `/remit:invariants` | **Nothing** — reportable gap | Catalog is versioned; revert |
 
 ### Production path
 
@@ -638,7 +638,7 @@ Per new capability: **public root → route → handler → domain port → adap
 | **Reconciliation** (DR-11/12/13) | phase transition · session start · launcher spawn | boundary hook | `Reconciler.observe` → `diff` | `effect-port-seam` (`process` + `network` only) | `divergence.detected` appended with no agent tool call | DR-12 exit proof: manually deleted worktree | per-reconciler disable; observe-only mode |
 | **Emission contract** (DR-15) | any `tools/call` | dispatch interceptor chain | `EmissionVerifier` post-dispatch | event store | `emission.contract-violated` appended; response fails in CI/dev | seeded handler that skips its declared emission | policy switch to telemetry-only |
 | **Effect coupling** (DR-7) | any mutating verb | composite handler | `runEffect(plan)` | `EffectPlan.emits` | effect + its event committed together, or neither | boot-time bijection over the ledger | `role: 'recovery'` |
-| **Derived CLI** (DR-5/19) | `exarchos <verb>` | `buildCli` derivation helper | registry action | — | rendered command tree | G1 source parse + DR-19 generate-and-diff | allowlist with ISO expiry |
+| **Derived CLI** (DR-5/19) | `remit <verb>` | `buildCli` derivation helper | registry action | — | rendered command tree | G1 source parse + DR-19 generate-and-diff | allowlist with ISO expiry |
 
 Every row's effect is **observable in the event store or the rendered surface** — not "the module exists". A capability whose row cannot name an observable effect does not ship.
 
@@ -669,7 +669,7 @@ The **relocation proof** (DR-1) is the spine that makes D2 real: at any wave bou
 
 ### Integration Points
 
-`core/dispatch.ts` (interceptor chain — DR-15) · `core/effect-carrier.ts` (DR-7) · `event-store/schemas.ts` (`registerEventType` seam — DR-1, DR-2) · `event-store/atomic-appender.ts` + `idempotency_claims` (DR-7, DR-9, DR-11) · `contract/{compiler,reachability,oracle}` (DR-10, DR-17, DR-18) · `architecture/*-seam.ts` (G1–G5 vocabulary) · `scripts/cli-vocab-guard.ts` (G1) · `adapters/{cli,mcp}.ts` (DR-19, DR-22) · `capabilities/resolver.ts` (DR-14) · `orchestrate/reconcile-state.ts` (DR-11–13) · `.exarchos/invariants.md` via `/exarchos:invariants` (DR-23).
+`core/dispatch.ts` (interceptor chain — DR-15) · `core/effect-carrier.ts` (DR-7) · `event-store/schemas.ts` (`registerEventType` seam — DR-1, DR-2) · `event-store/atomic-appender.ts` + `idempotency_claims` (DR-7, DR-9, DR-11) · `contract/{compiler,reachability,oracle}` (DR-10, DR-17, DR-18) · `architecture/*-seam.ts` (G1–G5 vocabulary) · `scripts/cli-vocab-guard.ts` (G1) · `adapters/{cli,mcp}.ts` (DR-19, DR-22) · `capabilities/resolver.ts` (DR-14) · `orchestrate/reconcile-state.ts` (DR-11–13) · `.remit/invariants.md` via `/remit:invariants` (DR-23).
 
 ### Exploration
 
@@ -687,22 +687,22 @@ Research pre-pass: discovery workflow **`mcp-spec-2026-07-28-migration`** (gathe
 
 1. **How far should `outputSchema` tightening go** — full per-action data shapes, or tiered (typed for DR-10 + HSM surfaces, structured-but-loose elsewhere)? DR-4 argues the 90% floor is untenable; the ceiling is a scope call that sets Wave 4's size.
 2. **Does the interactive CLI get a stdin prompt loop for `input_required`**, or is scripted handle-passing the only mode? Decides whether the CLI grows an interactive surface it has so far avoided.
-3. **Should the removed `tasks/list` return as an `exarchos_view` domain verb?** A domain verb is facade-neutral by construction; a protocol method never was.
+3. **Should the removed `tasks/list` return as an `remit_view` domain verb?** A domain verb is facade-neutral by construction; a protocol method never was.
 4. **Does `longRunning` alone carry enough signal for server-directed task creation**, or does it need a per-action threshold/TTL now that it is behavioural rather than presentational?
 5. **What is the Wave-0 scope of the Tasks audit?** The 14-file surface includes a `RESERVED(#1273 … expires 2027-01-31)` dead stub; the live fraction sets DR-22's true size.
 6. **Does the composite tool pattern survive a remote surface?** `Mcp-Name` exposes 4 tool names for 118 verbs — if v3.2 wants per-verb edge policy, this is the blocker, and it may want deciding before Wave 5 rather than after.
-7. **What exactly should `sdk-import-sites` count?** *(opened rev 4.3 by task 024.)* The claim is bound to a precise derivation — *files under `servers/exarchos-mcp/src` referencing the v1 specifier, **test files included*** — and DR-27 correctly caught it drifting 38 → 40 as this wave added tests that mention the specifier as fixture text. But the **name is ambiguous even though the derivation is pinned**: task 024, measuring non-test files through the seam's own classifier, got 27 and read the difference as a disagreement. Two honest derivations, two different populations, one name.
+7. **What exactly should `sdk-import-sites` count?** *(opened rev 4.3 by task 024.)* The claim is bound to a precise derivation — *files under `servers/remit-mcp/src` referencing the v1 specifier, **test files included*** — and DR-27 correctly caught it drifting 38 → 40 as this wave added tests that mention the specifier as fixture text. But the **name is ambiguous even though the derivation is pinned**: task 024, measuring non-test files through the seam's own classifier, got 27 and read the difference as a disagreement. Two honest derivations, two different populations, one name.
    - The number that actually matters to DR-26 is the **production migration surface** task 053 must move — non-test files only, currently **16**. A claim that drifts whenever anyone adds a test is noise, and will keep reddening on unrelated work.
    - **RESOLVED by tasks 061 + 062 (rev 4.8).** Every prior number was wrong for the same reason: the scanners matched **raw text**, so comment mentions and template-literal fixtures counted as imports (→ tasks **061**, **062**). Task 062 reproduced 061's derivation exactly at 061's own commit and confirmed both the method and the figure.
    - **Task 053's backlog is 44 bypass sites / 23 files / 9 directories (10 non-test)** at the current tip. It was 46 at 061's commit; **the two-site drop is real work, not an instrument change** — task 051 migrated two sites in `task-store/event-sourced-task-store.ts` behind the seam. **Not 56/24/10, and not 38.**
    - ⚠️ **This very number is itself an unbound claim, which is a DR-27 gap.** `check-measured-premises.mjs` derives `sdk-import-sites` at **file** granularity only; there is no bound premise for the **site** count. So the figure above is prose, it drifted within five commits, and nothing caught it — task 062 caught it by hand. **Before task 053 runs, either bind the site count or re-derive it at dispatch**; do not read this line as authoritative.
-   - **The warning above was justified, and it fired. Task 053 re-derived at dispatch and got 42 sites / 22 files / 9 directories (10 non-test) — not 44 / 23.** Two of the three prose figures had drifted again inside the same rev; the **bound** premises (`sdk-import-sites` = 22 files, `sdk-import-directories` = 9, `sdk-import-production-files` = 10) agreed with the re-derivation exactly. That is a clean natural experiment on DR-27's own thesis: **the bound claims held across five commits and the unbound prose beside them drifted twice.** Instrument: `collectSdkImportSites` + `parseModuleSpecifiers`, walked over `servers/exarchos-mcp/src`.
+   - **The warning above was justified, and it fired. Task 053 re-derived at dispatch and got 42 sites / 22 files / 9 directories (10 non-test) — not 44 / 23.** Two of the three prose figures had drifted again inside the same rev; the **bound** premises (`sdk-import-sites` = 22 files, `sdk-import-directories` = 9, `sdk-import-production-files` = 10) agreed with the re-derivation exactly. That is a clean natural experiment on DR-27's own thesis: **the bound claims held across five commits and the unbound prose beside them drifted twice.** Instrument: `collectSdkImportSites` + `parseModuleSpecifiers`, walked over `servers/remit-mcp/src`.
    - **The site count is now bound in the only place it can be — a test, not a literal.** `SdkSeam_MigratedTree_ResolvesEverySiteThroughSeam` asserts the *set* of SDK-importing modules equals `{sdk/seam.ts}`, which is the site count's totality claim without a number to go stale. Adding a `sdk-import-site-count` premise was considered and rejected: post-migration it is identically zero, so it would bind nothing that the set assertion does not bind more strongly.
    - **CLOSED by task 053 (rev 4.11): the backlog is 0 / 0 / 0.** All 42 sites across 22 files migrated onto `sdk/seam.ts`. Unlike every prior movement of these numbers, **this one is the tree changing, not the instrument** — the same instrument, at the same scan root, reports 42 → 0.
    - **CLOSED by task 061 (rev 4.4).** The scanner now parses import/export specifiers, so a comment mention, a string, or a lint fixture written as a template literal is no longer an import site. Re-derived against this branch, old → new: `sdk-import-sites` **40 → 23**, `sdk-import-directories` **13 → 9**, and the previously-unbound "16 of them production" is now bound as `sdk-import-production-files` **16 → 10**. **The tree did not change; the instrument did** — no migration progress may be read from these numbers. 052's own figures were measured with the seam's `collectSdkImports` regex, which matches specifiers but does **not** exclude comments or literals, so they inherit the defect one level down: its "56 bypass import sites across 24 files in 10 directories" parses as **46 sites across 23 files in 9 directories**, the entire 10-site delta being `architecture/sdk-generation-seam.test.ts`, whose SDK "imports" are the lint's own fixture strings. Its repo-wide "26 files / 13 directories" parses as **26 files / 12 directories**. **Task 053's backlog is 46 sites / 23 files / 9 directories, of which 10 files are non-test — not 56 / 24 / 10, and certainly not 38.** Task 061 did **not** rename or re-scope the claim: renaming would conflate a semantic change with the arithmetic correction, which is exactly what this bullet exists to keep separable.
    - **A separate finding from 024, verified independently and NOT deferred:** the row's prose claims both generations are "imported directly". **That is false.** v2 has **zero** production import sites — the only non-test file naming `@modelcontextprotocol/{core,server}` is `architecture/sdk-generation-seam.ts`, which lists them as *data* for the lint. v1 is imported; v2 is merely installed. Corrected in the row below. Also: `@modelcontextprotocol/client` appears in the seam's v2 list but **is not installed**.
 
-8. **What denominator does `118` count?** *(opened rev 4.2 by task 054.)* The spec uses **118** for actions/verbs/`outputSchema` in several places, but the live census measures **122** runtime actions — a gap of 4 that nobody has reconciled. Candidate explanations: it counted **visible-only** actions (excluding the hidden `exarchos_sync`), or it predates `makeDescribeAction` becoming a factory serving two tools, or it predates later verb additions. Task 054 deliberately **left `118` unannotated** rather than invent a derivation to justify it — annotating a number whose meaning is unknown would manufacture exactly the false agreement DR-27 exists to prevent. **Until someone establishes what `118` counts, it is an unbound claim** and every use of it in this document is unverified. Whoever closes this should either bind it to a real derivation or replace it with the measured 122.
+8. **What denominator does `118` count?** *(opened rev 4.2 by task 054.)* The spec uses **118** for actions/verbs/`outputSchema` in several places, but the live census measures **122** runtime actions — a gap of 4 that nobody has reconciled. Candidate explanations: it counted **visible-only** actions (excluding the hidden `remit_sync`), or it predates `makeDescribeAction` becoming a factory serving two tools, or it predates later verb additions. Task 054 deliberately **left `118` unannotated** rather than invent a derivation to justify it — annotating a number whose meaning is unknown would manufacture exactly the false agreement DR-27 exists to prevent. **Until someone establishes what `118` counts, it is an unbound claim** and every use of it in this document is unverified. Whoever closes this should either bind it to a real derivation or replace it with the measured 122.
 
 ### Risks
 
@@ -734,7 +734,7 @@ Research pre-pass: discovery workflow **`mcp-spec-2026-07-28-migration`** (gathe
 
 Two subject lists *are* already measured and therefore Wave 1 is fully decomposable now: the **<!-- measured: output-schema-vacuous -->109<!-- /measured --> vacuous `outputSchema` declarations** (DR-4) and the hand-written CLI commands, **<!-- measured: cli-handwritten-literals -->10<!-- /measured --> hand-written top-level verbs** as of task 076 (eleven when the wave was scoped) (DR-5). Wave 1 also matches the house-standard bundle size (~26 tasks, one integration branch), and it is the wave PDD's decision table requires to land first: *add the guard that makes derivation mandatory before adding another instance of the pattern.*
 
-Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures, censuses reporting real subject counts) → `/exarchos:plan` over Waves 2–5 with the census output as input.
+Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures, censuses reporting real subject counts) → `/remit:plan` over Waves 2–5 with the census output as input.
 
 ### Traceability matrix (DR-N → tasks)
 
@@ -778,7 +778,7 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 **Wave 0 — REMOVED in rev 2. Tasks 001–004 withdrawn.**
 
 > Rev 1 declared Wave 0 (INV-9 closure) the prerequisite for the whole program, on the strength of the 2026-08-04 wiring audit. All three premises are **already closed on the landing branch**, verified after rebase:
-> - `makeArtifactGuard` (`servers/exarchos-mcp/src/workflow/guards.ts`) already requires a resolvable typed reference on both the canonical and legacy paths; its own comment records the retired `!= null` probe.
+> - `makeArtifactGuard` (`servers/remit-mcp/src/workflow/guards.ts`) already requires a resolvable typed reference on both the canonical and legacy paths; its own comment records the retired `!= null` probe.
 > - `evidenceBypass` returns **zero hits** across the tree.
 > - `executeTransition` has **one** non-test call site — `workflow/hsm-transition-guard.ts`, the sanctioned INV-9 authority — plus its definition in `workflow/state-machine.ts`.
 >
@@ -790,7 +790,7 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 049: Add the v2 packages alongside v1 and migrate sources directory by directory
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-0
-**Files:** `servers/exarchos-mcp/package.json`, `servers/exarchos-mcp/src/adapters/mcp.ts`, `servers/exarchos-mcp/src/adapters/cli.ts`, `servers/exarchos-mcp/src/__tests__/sdk-pin-policy.test.ts`
+**Files:** `servers/remit-mcp/package.json`, `servers/remit-mcp/src/adapters/mcp.ts`, `servers/remit-mcp/src/adapters/cli.ts`, `servers/remit-mcp/src/__tests__/sdk-pin-policy.test.ts`
 **Detail:** v1 and v2 have different package names and coexist, so the swap is incremental and revertible. Nothing goes on the wire — v2 speaks the 2025-era protocol until an explicit era opt-in.
 **Tests:**
 - `ToolsList_AfterV2Migration_ByteIdenticalToGolden` — no wire change
@@ -801,7 +801,7 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 050: Evaluate the patch-package patch against v2 and retain the 2020-12 conformance test
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-0
-**Files:** `servers/exarchos-mcp/patches/`, `servers/exarchos-mcp/package.json`, `servers/exarchos-mcp/src/__tests__/integration/tools-list-2020-12.test.ts`
+**Files:** `servers/remit-mcp/patches/`, `servers/remit-mcp/package.json`, `servers/remit-mcp/src/__tests__/integration/tools-list-2020-12.test.ts`
 **Detail:** The patch forces draft-2020-12 and splices `type: 'object'` onto DU-rooted schemas. SEP-2106 may cover one, both, or neither — the test decides, and it is retained regardless as a conformance check rather than a patch guard.
 **Tests:**
 - `ToolsList_UnderV2_EmitsNative2020_12` — decides the first half empirically
@@ -813,7 +813,7 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 005: Define the IR-shaped `Declaration<K>` envelope type as the shared contract foundation
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-1
-**Files:** `servers/exarchos-mcp/src/contract/declaration.ts`, `servers/exarchos-mcp/src/contract/declaration.test.ts`
+**Files:** `servers/remit-mcp/src/contract/declaration.ts`, `servers/remit-mcp/src/contract/declaration.test.ts`
 **Detail:** Carries `kind`, `id`, `authority`, `boundTo[]`. Additive — every existing registration compiles untouched.
 **Tests:**
 - `Declaration_ExistingRegistrations_CompileUnchanged` — additivity proof
@@ -824,14 +824,14 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 006: Seam accessor + `layer-boundaries-seam` rule
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-1
-**Files:** `servers/exarchos-mcp/src/contract/declaration-seam.ts`, `servers/exarchos-mcp/src/architecture/layer-boundaries-seam.ts`
+**Files:** `servers/remit-mcp/src/contract/declaration-seam.ts`, `servers/remit-mcp/src/architecture/layer-boundaries-seam.ts`
 **Detail:** Consumers read declarations only through the accessor; a direct registry-storage read fails the seam.
 **Verification:** medium — scoped tests + kill-probe (seed a direct read → seam fails).
 **Dependencies:** 005 · **Parallelizable:** No
 
 ### Task 007: Prove declaration storage can relocate to the IR without editing any consumer
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-1
-**Files:** `servers/exarchos-mcp/src/contract/__tests__/relocation-proof.test.ts`, `servers/exarchos-mcp/src/contract/__tests__/fixtures/in-memory-ir.ts`
+**Files:** `servers/remit-mcp/src/contract/__tests__/relocation-proof.test.ts`, `servers/remit-mcp/src/contract/__tests__/fixtures/in-memory-ir.ts`
 **Detail:** **The load-bearing proof of D2.** Without it, "IR-shaped" is a claim rather than a property, and #1258 would re-open every class this program closes.
 **Tests:**
 - `Relocation_StorageMovedToStandInIr_AllGuardsStillPass` — G1…G5 green after relocation
@@ -842,7 +842,7 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 008: Migrate `registerEventType` onto the declaration envelope as the D3 bridge
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-1
-**Files:** `servers/exarchos-mcp/src/event-store/schemas.ts`, `servers/exarchos-mcp/src/event-store/schemas.test.ts`
+**Files:** `servers/remit-mcp/src/event-store/schemas.ts`, `servers/remit-mcp/src/event-store/schemas.test.ts`
 **Detail:** The bridge D3 names — the same data carried through the existing seam, distinct from the `registerCustomTool` family #1708 deletes at v3.0.
 **Tests:**
 - `RegisterEventType_EmitsDeclarationEnvelope` — registration produces the shared shape
@@ -855,7 +855,7 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 009: Define the five-tier `EventRegistration` union so report-coupling has no constructible variant
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-2
-**Files:** `servers/exarchos-mcp/src/event-store/event-registration.ts`, `servers/exarchos-mcp/src/event-store/event-registration.test.ts`
+**Files:** `servers/remit-mcp/src/event-store/event-registration.ts`, `servers/remit-mcp/src/event-store/event-registration.test.ts`
 **Detail:** Makes the class unwritable at proof rung 2 rather than detected at rung 4 — the central PDD move of Wave 1.
 **Tests:**
 - `EventRegistration_ReportCoupledVariant_DoesNotExist` — compile-time assertion in source (tsconfig excludes `*.test.ts`, so this must not live in a test)
@@ -866,7 +866,7 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 010: Annotate all 170 registered event types with their tier and coupling
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-2
-**Files:** `servers/exarchos-mcp/src/event-store/schemas.ts`, `servers/exarchos-mcp/src/event-store/schemas.test.ts`
+**Files:** `servers/remit-mcp/src/event-store/schemas.ts`, `servers/remit-mcp/src/event-store/schemas.test.ts`
 **Detail:** The bulk migration. Every existing type gains a tier; the union's exhaustiveness is what proves none was missed.
 **Tests:**
 - `EventRegistry_AllRegisteredTypes_CarryATier` — enumeration over the registry, no gaps
@@ -877,34 +877,34 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 011: Derive `EventEmissionSource` from tier
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-2
-**Files:** `servers/exarchos-mcp/src/event-store/schemas.ts`
+**Files:** `servers/remit-mcp/src/event-store/schemas.ts`
 **Detail:** Source is derived, never independently authored; a seeded disagreement must fail.
 **Verification:** medium — scoped tests + kill-probe on the seeded disagreement.
 **Dependencies:** 010 · **Parallelizable:** Yes *(with 012)*
 
 ### Task 012: Boot-time `EffectProviderId` resolution check
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-2
-**Files:** `servers/exarchos-mcp/src/event-store/registration-validate.ts`
+**Files:** `servers/remit-mcp/src/event-store/registration-validate.ts`
 **Detail:** A `capability` registration naming an unresolvable provider fails at boot.
 **Verification:** medium — scoped tests + kill-probe.
 **Dependencies:** 010 · **Parallelizable:** Yes *(with 011)*
 
 ### Task 013: G3 report-coupled ratchet + kill fixture
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-2
-**Files:** `servers/exarchos-mcp/src/architecture/report-coupling-census.ts`, CI wiring
+**Files:** `servers/remit-mcp/src/architecture/report-coupling-census.ts`, CI wiring
 **Detail:** Seed at the measured 25; permit only decrease. Kill fixture = those 25. Self-test: a new report-coupled registration fails.
 **Verification:** medium — scoped tests + `check_test_adequacy`. Wired to an **unfiltered** CI path (#1711).
 **Dependencies:** 010 · **Parallelizable:** No
 
 ### Task 014: `WellFormedEventName` template-literal type
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-3
-**Files:** `servers/exarchos-mcp/src/event-store/event-name.ts`
+**Files:** `servers/remit-mcp/src/event-store/event-name.ts`
 **Verification:** medium — type-level tests; a malformed name must fail compilation.
 **Dependencies:** 009 · **Parallelizable:** Yes
 
 ### Task 015: Grammar census two-way ratchet
 **Risk Tier:** medium · **Boundary Touching:** false · **Implements:** DR-3
-**Files:** `servers/exarchos-mcp/src/architecture/event-grammar-census.ts`, CI wiring
+**Files:** `servers/remit-mcp/src/architecture/event-grammar-census.ts`, CI wiring
 **Detail:** Reuse the existing ratchet error vocabulary; unfiltered CI path.
 **Verification:** medium — scoped tests + kill-probe.
 **Dependencies:** 014 · **Parallelizable:** Yes
@@ -913,42 +913,42 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 016: Vacuity detector over the registry
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-4
-**Files:** `servers/exarchos-mcp/src/architecture/output-schema-census.ts` (new)
+**Files:** `servers/remit-mcp/src/architecture/output-schema-census.ts` (new)
 **Detail:** Enumerate declarations; classify `EnvelopeSchema(z.unknown())` as vacuous. Must report **<!-- measured: output-schema-vacuous -->109<!-- /measured -->** on introduction — its proof of a live subject.
 **Verification:** medium — scoped tests + kill-probe; snapshot pins the initial count.
 **Dependencies:** None · **Parallelizable:** Yes
 
 ### Task 017: G2 ratchet + allowlist with owner/expiry
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-4
-**Files:** `servers/exarchos-mcp/src/architecture/output-schema-census.ts`, allowlist data file, CI wiring
+**Files:** `servers/remit-mcp/src/architecture/output-schema-census.ts`, allowlist data file, CI wiring
 **Detail:** Count may only decrease. Allowlist entries carry owner + expiry; **expiry is enforced, not advisory**.
 **Verification:** medium — scoped tests + `check_test_adequacy`; unfiltered CI path.
 **Dependencies:** 016 · **Parallelizable:** No
 
 ### Task 018: G2 self-test — new vacuous action fails CI
 **Risk Tier:** medium · **Boundary Touching:** false · **Implements:** DR-4
-**Files:** `servers/exarchos-mcp/src/architecture/__tests__/output-schema-census.selftest.test.ts`
+**Files:** `servers/remit-mcp/src/architecture/__tests__/output-schema-census.selftest.test.ts`
 **Detail:** Proves guard-execution failure cannot pass as success.
 **Verification:** medium — scoped tests.
 **Dependencies:** 017 · **Parallelizable:** Yes
 
 ### Task 019: Wire INV-17 audit to treat vacuity as a violation
 **Risk Tier:** low · **Boundary Touching:** false · **Implements:** DR-4
-**Files:** `.exarchos/invariants.md` (INV-17 `audit-prompt`) via `/exarchos:invariants`
+**Files:** `.remit/invariants.md` (INV-17 `audit-prompt`) via `/remit:invariants`
 **Detail:** A vacuous declaration is a violation of the precondition INV-17 names — not a pass. **Do not hand-edit catalog YAML.**
 **Verification:** low — static (catalog schema validation).
 **Dependencies:** 016, **068, 069** · **Parallelizable:** Yes
 
 > **BLOCKED on dispatch, 2026-08-07 — two prerequisites discovered, both verified by the orchestrator.** The dispatched agent declined to hand-edit the catalog and reported instead; its branch is at parity with base, zero commits. That was the correct call and it surfaced a defect pair worth more than the task.
 >
-> 1. **There is no sanctioned way to amend an existing entry.** `invariants_add` is append-only (`appendEntryToCatalog` calls only `YAMLSeq.add`), and no `invariants_update` / `_amend` / `_edit` / `_remove` verb exists. The `/exarchos:invariants` skill's own anti-pattern table forbids hand-writing YAML. So every sanctioned surface is closed, and **catalog entries are effectively immutable once committed** — which makes DR-23's whole "invariant amendments" line item unreachable, not just this task. → **task 068**
-> 2. **The field being amended has no instructed reader.** `auditPrompt` is rendered from the catalog (probe: 21/21 entries projected, INV-17 present) and returned at `check-invariant-conformance.ts:371`. Confirmed independently: it appears in exactly five files repo-wide, four of them `.test.ts`. It *does* reach the MCP caller — but the action declares `outputSchema: vacuityWaiver('exarchos_orchestrate.check_invariant_conformance')`, so it arrives through a schema constraining nothing, and no skill, command, rule or doc tells anyone to read it. **The anti-vacuity audit prompt is delivered through a vacuous output schema.** → **task 069**
+> 1. **There is no sanctioned way to amend an existing entry.** `invariants_add` is append-only (`appendEntryToCatalog` calls only `YAMLSeq.add`), and no `invariants_update` / `_amend` / `_edit` / `_remove` verb exists. The `/remit:invariants` skill's own anti-pattern table forbids hand-writing YAML. So every sanctioned surface is closed, and **catalog entries are effectively immutable once committed** — which makes DR-23's whole "invariant amendments" line item unreachable, not just this task. → **task 068**
+> 2. **The field being amended has no instructed reader.** `auditPrompt` is rendered from the catalog (probe: 21/21 entries projected, INV-17 present) and returned at `check-invariant-conformance.ts:371`. Confirmed independently: it appears in exactly five files repo-wide, four of them `.test.ts`. It *does* reach the MCP caller — but the action declares `outputSchema: vacuityWaiver('remit_orchestrate.check_invariant_conformance')`, so it arrives through a schema constraining nothing, and no skill, command, rule or doc tells anyone to read it. **The anti-vacuity audit prompt is delivered through a vacuous output schema.** → **task 069**
 >
 > Amending INV-17 before both land would ship a correction nothing is directed to act on — R-11, this program's declared dominant risk, in the very task meant to close a vacuity hole. **Re-dispatch 019 after 068 and 069.** Note 027's exit does not depend on 019, so this does not block the wave exit.
 
 ### Task 068: An amend path for the invariant catalog, and write-time id uniqueness
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-23, DR-24
-**Files:** `servers/exarchos-mcp/src/orchestrate/invariants/add.ts`, `servers/exarchos-mcp/src/registry.ts`, `skills-src/invariants/SKILL.md`
+**Files:** `servers/remit-mcp/src/orchestrate/invariants/add.ts`, `servers/remit-mcp/src/registry.ts`, `skills-src/invariants/SKILL.md`
 **Detail:** Two defects, one root: **the catalog's write path is weaker than its own read path.**
 
 1. **No amend verb.** Every correction to a shipped entry is unreachable through the sanctioned surface.
@@ -966,7 +966,7 @@ Re-plan trigger: Wave 1 exit (all five guards green against their kill fixtures,
 
 ### Task 069: Give the audit-mode path an instructed reader, and type the gate that carries it
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-4, DR-24
-**Files:** `servers/exarchos-mcp/src/orchestrate/check-invariant-conformance.ts`, `servers/exarchos-mcp/src/registry.ts`, the DR-4 allowlist data file, `skills-src/` as needed
+**Files:** `servers/remit-mcp/src/orchestrate/check-invariant-conformance.ts`, `servers/remit-mcp/src/registry.ts`, the DR-4 allowlist data file, `skills-src/` as needed
 **Detail:** `check_invariant_conformance` computes `auditPrompt` and returns it, but `findings[]` are produced only from `mode: 'check'` combinator trees — so an **`audit`-mode invariant contributes text to a field no skill mentions and no formatter renders.** INV-17 is audit-mode. This is why task 019 is blocked: correcting its prompt would change a string nobody is directed to read.
 
 The second half is the sharper one. The action declares `outputSchema: vacuityWaiver(...)`, so the field crosses the boundary **untyped** — a consumer could not rely on its presence or shape even if instructed to read it. The conformance gate for a catalog containing the anti-vacuity invariant is itself on the vacuity allowlist.
@@ -986,21 +986,21 @@ The second half is the sharper one. The action declares `outputSchema: vacuityWa
 
 ### Task 020: Derivation predicate over the `buildCli` walk
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-5
-**Files:** `servers/exarchos-mcp/scripts/cli-vocab-guard.ts`
+**Files:** `servers/remit-mcp/scripts/cli-vocab-guard.ts`
 **Detail:** Extend the existing walk of the rendered Commander surface with a predicate that every command/alias/flag traces to a registry declaration. Policy is **data**, not prose in a test body.
 **Verification:** medium — scoped tests + kill-probe.
 **Dependencies:** 005 · **Parallelizable:** Yes
 
 ### Task 021: G1 kill fixture — reject `merge-orchestrate`'s hand-written definition
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-5
-**Files:** `servers/exarchos-mcp/scripts/cli-vocab-guard.test.ts`
+**Files:** `servers/remit-mcp/scripts/cli-vocab-guard.test.ts`
 **Detail:** The registry declaration survives, preserving `posture: 'shared-mutating'` on the single remaining definition. A guard with no current failing subject has not been shown to work.
 **Verification:** medium — scoped tests + `check_test_adequacy`.
 **Dependencies:** 020 · **Parallelizable:** No
 
 ### Task 022: G1 self-test — clean-vocabulary hand-written command must fail
 **Risk Tier:** medium · **Boundary Touching:** false · **Implements:** DR-5
-**Files:** `servers/exarchos-mcp/scripts/cli-vocab-guard.test.ts`
+**Files:** `servers/remit-mcp/scripts/cli-vocab-guard.test.ts`
 **Detail:** Proves the guard measures **derivation**, not vocabulary — the exact gap in today's guard.
 
 > **Two defects task 021 found in 020's guard and correctly reported rather than fixed — 022 owns them:**
@@ -1013,7 +1013,7 @@ The second half is the sharper one. The action declares `outputSchema: vacuityWa
 
 ### Task 023: Shrink-only allowlist for the hand-written top-level CLI verbs
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-5
-**Files:** `servers/exarchos-mcp/scripts/cli-derivation-allowlist.json`, `servers/exarchos-mcp/scripts/cli-derivation-guard.ts`, `servers/exarchos-mcp/scripts/cli-derivation-seed-pin.ts`, `servers/exarchos-mcp/scripts/cli-derivation-ratchet-guard.ts`, `.github/workflows/ci.yml`
+**Files:** `servers/remit-mcp/scripts/cli-derivation-allowlist.json`, `servers/remit-mcp/scripts/cli-derivation-guard.ts`, `servers/remit-mcp/scripts/cli-derivation-seed-pin.ts`, `servers/remit-mcp/scripts/cli-derivation-ratchet-guard.ts`, `.github/workflows/ci.yml`
 **Detail:** <!-- measured: cli-allowlisted-literals -->10<!-- /measured --> verbs — `doctor`, `emissions`, `feedback`, `init`, `install-skills`, `mcp`, `onboard`, `schema`, `topology`, `version` — each with owner and an ISO expiry capped by one pinned horizon. Reaches zero at DR-19.
 
 > **Corrected at implementation, rev 4.9; re-derived at rev 4.18.** This line previously named EIGHT verbs and INCLUDED `merge-orchestrate`. Both were wrong when re-derived against the tree: the parse reported ELEVEN literals (`feedback`, `schema` and `topology` were omitted), and `merge-orchestrate` is the kill fixture that G1's own Exceptions row forbids allowlisting — the shipped guard REFUSES a policy file that names it, so following this line would have produced a policy file the mechanism rejects. The tracked population was therefore <!-- measured: cli-allowlisted-literals -->10<!-- /measured -->. Task 076 then deleted the kill fixture's hand-written call, so the literal population fell to <!-- measured: cli-handwritten-literals -->10<!-- /measured --> and **the two counts now coincide** — every remaining literal is tracked debt, which is the state that let G1 be wired blocking.
@@ -1026,7 +1026,7 @@ The second half is the sharper one. The action declares `outputSchema: vacuityWa
 
 ### Task 024: Model each contract boundary as data naming one authority and its bound representations
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-6
-**Files:** `servers/exarchos-mcp/src/architecture/authority-topology.ts`, `servers/exarchos-mcp/src/architecture/authority-topology.data.ts`, `servers/exarchos-mcp/src/architecture/authority-topology.test.ts`
+**Files:** `servers/remit-mcp/src/architecture/authority-topology.ts`, `servers/remit-mcp/src/architecture/authority-topology.data.ts`, `servers/remit-mcp/src/architecture/authority-topology.test.ts`
 **Detail:** Policy is data the census reads, never prose inside a test body (PDD §3a).
 **Tests:**
 - `BoundaryModel_TwoAuthorities_IsRepresentable_AndFlagged` — the model can express the defect it must detect
@@ -1037,7 +1037,7 @@ The second half is the sharper one. The action declares `outputSchema: vacuityWa
 
 ### Task 025: Implement the authority census so unbound or multiply-owned boundaries fail closure
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-6
-**Files:** `servers/exarchos-mcp/src/architecture/authority-topology.ts`, `servers/exarchos-mcp/src/architecture/authority-topology.census.test.ts`
+**Files:** `servers/remit-mcp/src/architecture/authority-topology.ts`, `servers/remit-mcp/src/architecture/authority-topology.census.test.ts`
 **Detail:** Reuses the existing census/ratchet error vocabulary (`adapter-ownership-seam.ts`, `effect-port-seam.ts`) — no new instrument.
 **Tests:**
 - `Census_MoreThanOneAuthority_FailsClosure`
@@ -1048,7 +1048,7 @@ The second half is the sharper one. The action declares `outputSchema: vacuityWa
 
 ### Task 026: Prove the census fails live on the CLI-surface and event-catalog rows before remediation
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-6
-**Files:** `servers/exarchos-mcp/src/architecture/__tests__/authority-topology.kill-fixtures.test.ts`
+**Files:** `servers/remit-mcp/src/architecture/__tests__/authority-topology.kill-fixtures.test.ts`
 **Detail:** A guard with no current failing subject has not been shown to work — 2 authorities on the CLI surface, 4 unbound representations on the event catalog.
 **Tests:**
 - `KillFixture_CliSurface_ReportsTwoAuthorities`
@@ -1059,7 +1059,7 @@ The second half is the sharper one. The action declares `outputSchema: vacuityWa
 
 ### Task 027: Flip all five guards from observe to enforce and prove the Wave 1 exit
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-6, DR-24
-**Files:** `.github/workflows/ci.yml`, `servers/exarchos-mcp/src/architecture/authority-topology.data.ts`, `servers/exarchos-mcp/src/architecture/__tests__/wave1-exit.test.ts`
+**Files:** `.github/workflows/ci.yml`, `servers/remit-mcp/src/architecture/authority-topology.data.ts`, `servers/remit-mcp/src/architecture/__tests__/wave1-exit.test.ts`
 **Detail:** Each guard ships wired to its kill fixture, proven RED, then flipped to blocking within this wave. **Wave exit is a seeded-failure test against production composition** — never "the module exists" (DR-24).
 
 > **Exit condition restated, rev 4.7 — the original was unachievable.** `Wave1Exit_AllFiveGuards_BlockOnSeededViolation` presumes wave-1 rows are otherwise clean, so that a *seeded* violation is what turns them red. Task 025 measured the truth: **0 of 8 boundaries pass closure, with 16 findings**, and **wave-1 already carries 5 real blocking findings** — `response-shape` ×2, `phase-sequencing` ×2, and the `action-contract` enforcement claim. Blocking counts per wave are 5 → 8 → 11 → 13 → 16.
@@ -1077,7 +1077,7 @@ The second half is the sharper one. The action declares `outputSchema: vacuityWa
 **Verification:** high — integration suite + `check_test_adequacy`.
 **Dependencies:** 013, 015, 017, 023, 026, 046, 047, **076** · **Parallelizable:** No
 
-**Landed (rev 4.19)** at `servers/exarchos-mcp/src/architecture/__tests__/wave1-exit.test.ts`. *(The Files list above names `authority-topology.data.ts`, which does not exist — the rows live in `authority-topology.ts`. Recorded, not silently substituted.)*
+**Landed (rev 4.19)** at `servers/remit-mcp/src/architecture/__tests__/wave1-exit.test.ts`. *(The Files list above names `authority-topology.data.ts`, which does not exist — the rows live in `authority-topology.ts`. Recorded, not silently substituted.)*
 
 **The choice, made and stated: OPTION 2, the delta-pinned exit.** Option 1 was preferred by the restatement, and it is not what Wave 1 can close on — remediating the four `binding` findings means binding the wrapper type to the handler payload, the runtime payload to `outputSchema`, `PHASE_EXPECTED_EVENTS` to the phase machine, and Markdown playbooks to something mechanical. Each is a DR in its own right. The fifth, `action-contract`'s `stale-exception`, is the spec's own "real work, not a data edit". **The forbidden third path was not taken:** `action-contract` still declares `enforceFrom: already-enforced` and its finding is still in the pinned baseline, visible.
 
@@ -1094,7 +1094,7 @@ Four findings:
 
 ### Task 046: Add a posture-to-dispatch mapping to the two provisioning verbs
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-25
-**Files:** `servers/exarchos-mcp/src/orchestrate/prepare-review.ts`, `servers/exarchos-mcp/src/orchestrate/prepare-delegation.ts`, `servers/exarchos-mcp/src/agents/dispatch-shape.ts`, `servers/exarchos-mcp/src/agents/dispatch-shape.test.ts`
+**Files:** `servers/remit-mcp/src/orchestrate/prepare-review.ts`, `servers/remit-mcp/src/orchestrate/prepare-delegation.ts`, `servers/remit-mcp/src/agents/dispatch-shape.ts`, `servers/remit-mcp/src/agents/dispatch-shape.test.ts`
 **Detail:** `dispatch` becomes part of the emitted contract — `read-only` → anonymous async; `task-isolated` → named plus worktree isolation; `shared-mutating` → main worktree, never a subagent. Policy is data the verb reads, not prose in a skill.
 **Tests:**
 - `DispatchShape_EveryDeclaredPosture_HasExactlyOneEntry` — totality over `AgentPosture`
@@ -1105,7 +1105,7 @@ Four findings:
 
 ### Task 047: Prove today's prepare_review output fails the dispatch totality test
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-25
-**Files:** `servers/exarchos-mcp/src/orchestrate/__tests__/dispatch-shape.kill-fixture.test.ts`
+**Files:** `servers/remit-mcp/src/orchestrate/__tests__/dispatch-shape.kill-fixture.test.ts`
 **Detail:** The kill fixture is the current `prepare_review` result — `posture: 'read-only'` with no `dispatch` field. A guard with no current failing subject has not been shown to work.
 **Tests:**
 - `PrepareReview_CurrentOutput_LacksDispatchField` — fails on introduction
@@ -1117,7 +1117,7 @@ Four findings:
 
 ### Task 051: Design and land a replacement Tasks-store seam for SDK v2
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-0
-**Files:** `servers/exarchos-mcp/src/task-store/`, `servers/exarchos-mcp/src/adapters/mcp.ts`, `servers/exarchos-mcp/src/adapters/cli.ts`
+**Files:** `servers/remit-mcp/src/task-store/`, `servers/remit-mcp/src/adapters/mcp.ts`, `servers/remit-mcp/src/adapters/cli.ts`
 **Detail:** v2 `2.0.0` deleted `ServerOptions.taskStore` and the `TaskStore` / `CreateTaskOptions` / `isTerminal` interfaces; `EventSourcedTaskStore` (#1272/#1273) has no v2 counterpart. The Tasks *protocol types* survive — only the server-side store wiring is gone. Unblocks the DR-0 source migration for both adapters.
 **Tests:**
 - `TaskStoreSeam_V2Server_PreservesEventSourcedPersistence` — the seam keeps the event-sourced guarantee
@@ -1127,7 +1127,7 @@ Four findings:
 
 ### Task 052: Owned SDK seam module with generation-branded handle types
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-26
-**Files:** `servers/exarchos-mcp/src/sdk/seam.ts` (new), `servers/exarchos-mcp/src/sdk/brand.ts` (new)
+**Files:** `servers/remit-mcp/src/sdk/seam.ts` (new), `servers/remit-mcp/src/sdk/brand.ts` (new)
 **Detail:** Sole importer of either generation; re-exports the used surface with `__gen: 'v1' | 'v2'` brands on every handle crossing the seam. Restores DR-0's rung-2 claim that structural typing defeated.
 **Tests:**
 - `SdkSeam_HandleFromOtherGeneration_FailsCompile` — the rung-2 guarantee DR-0 originally claimed
@@ -1138,7 +1138,7 @@ Four findings:
 
 ### Task 053: Migrate the measured SDK import sites onto the seam + layer-boundaries rule
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-26
-**Files:** `servers/exarchos-mcp/src/architecture/layer-boundaries-seam.ts`, plus every measured import site
+**Files:** `servers/remit-mcp/src/architecture/layer-boundaries-seam.ts`, plus every measured import site
 **Detail:** ~~38 files across 13 directories~~ — **re-derived at dispatch: 42 import sites across 22 files in 9 directories, 10 of them non-test.** The header's `38` was never right and the `44 / 23` in Open Question 7 had drifted again; the bound premises were correct. A direct import must fail the seam rule after migration.
 
 **Landed (rev 4.11).** All 42 sites migrated; `SDK_SEAM_BOUNDARY` in `layer-boundaries-seam.ts` rejects a direct SDK import with **zero exemptions**. Three findings reported rather than worked around:
@@ -1155,7 +1155,7 @@ Four findings:
 ### Task 054: Measured-premise annotation + drift checker
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-27
 **Files:** `scripts/check-measured-premises.mjs` (new), `docs/specs/2026-08-06-internal-mechanics-overhaul.md`
-**Detail:** Annotated claims name their derivation; the checker re-derives and fails on disagreement. Scope is this spec plus `.exarchos/invariants.md` — generalizing to all of `docs/` needs its own ADR.
+**Detail:** Annotated claims name their derivation; the checker re-derives and fails on disagreement. Scope is this spec plus `.remit/invariants.md` — generalizing to all of `docs/` needs its own ADR.
 **Tests:**
 - `MeasuredPremises_Rev3Document_ReportsDr4CountsAsDrifted` — kill fixture against a document already known wrong
 - `MeasuredPremises_ZeroAnnotationsResolved_FailsClosed` — non-empty denominator
@@ -1165,7 +1165,7 @@ Four findings:
 
 ### Task 055: Make `outputSchema` vacuity unconstructible + seed the shrink-only allowlist
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-4
-**Files:** `servers/exarchos-mcp/src/registry.ts`, `servers/exarchos-mcp/src/architecture/output-schema-census.ts`, allowlist data file
+**Files:** `servers/remit-mcp/src/registry.ts`, `servers/remit-mcp/src/architecture/output-schema-census.ts`, allowlist data file
 **Detail:** `withCappedShape` is the sole substantive constructor (<!-- measured: withcappedshape-count -->14<!-- /measured --> of <!-- measured: output-schema-substantive -->14<!-- /measured -->, measured). Type `ToolAction.outputSchema` to accept only its branded return or an allowlist entry, so vacuity stops being counted and starts being unconstructible. Supersedes the rung-3 counting ratchet planned for task 017.
 **Tests:**
 - `OutputSchema_NewActionDeclaringVacuous_FailsCompile` — rung 2, replaces the CI-guard formulation
@@ -1176,11 +1176,11 @@ Four findings:
 
 ### Task 066: Per-row evidence keys, and typecheck the `scripts/` trees
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-6, DR-24
-**Files:** `servers/exarchos-mcp/src/architecture/authority-census.ts`, `servers/exarchos-mcp/tsconfig.json`, `tsconfig.json`
+**Files:** `servers/remit-mcp/src/architecture/authority-census.ts`, `servers/remit-mcp/tsconfig.json`, `tsconfig.json`
 **Detail:** Two structural gaps, each reported by the task that hit it rather than worked around.
 
 1. **`HOP_EVIDENCE` cannot record what task 026 proved.** It is `Record<CensusHop, HopEvidence>` — keyed by **hop**, not by (hop, row). Task 026 upgraded the `cli-surface` and `event-catalog` rows from `declared-row` to live tree measurement, but flipping the hop-level value would claim live evidence for **all eight** rows when six still have none — precisely the over-claim the field was introduced to prevent. 026 correctly left it alone and pinned the three values unchanged. **A genuine upgrade needs a per-row evidence key**, which is a change to task 025's data model.
-2. **`servers/exarchos-mcp/scripts/` is typechecked by nothing.** Both tsconfigs use `include: ["src/**/*"]`, and `**/*.test.ts` is excluded everywhere. **Three separate tasks (020, 021, 026) independently discovered this and each verified their files by hand with a standalone `tsc --noEmit`** under the project's strict flags. That is three agents paying the same tax for a hole none of them was scoped to fix. The guards now living there — `cli-derivation-guard.ts`, `authority-live-proof.ts`, `cli-vocab-guard.ts` — are exactly the enforcement code that most needs type checking.
+2. **`servers/remit-mcp/scripts/` is typechecked by nothing.** Both tsconfigs use `include: ["src/**/*"]`, and `**/*.test.ts` is excluded everywhere. **Three separate tasks (020, 021, 026) independently discovered this and each verified their files by hand with a standalone `tsc --noEmit`** under the project's strict flags. That is three agents paying the same tax for a hole none of them was scoped to fix. The guards now living there — `cli-derivation-guard.ts`, `authority-live-proof.ts`, `cli-vocab-guard.ts` — are exactly the enforcement code that most needs type checking.
 
 **Acceptance criteria:**
 - Evidence is recorded per (hop, row), and a row with no live measurement cannot inherit another row's evidence class.
@@ -1209,7 +1209,7 @@ This is R-11 inverted: not "the mechanism ships and nothing calls it", but *"the
 
 ### Task 065: Parse specifiers in `effect-ledger.ts`'s `extractImports` — the seventh occurrence
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-26
-**Files:** `servers/exarchos-mcp/src/architecture/effect-ledger.ts`
+**Files:** `servers/remit-mcp/src/architecture/effect-ledger.ts`
 **Detail:** `extractImports` is a hand-rolled comment/string/regex-aware lexer in **shipped `src/`**, and its own header admits the regex-versus-division rule is a heuristic. Seventh candidate occurrence of the measure-the-wrong-property pattern.
 
 **It cannot be fixed the way 058, 061 and 062 were, and that constraint is the interesting part.** Task 062 tested this directly: adding `import ts from 'typescript'` to a module under `architecture/` **fails the effect-ledger census** with `INDETERMINATE_OWNER`, because `typescript` is not in `INERT_DEPENDENCIES`. 062 declined to vet it inert, on an argument that should be preserved: *the ledger's existing inert entries all turn on "the effectful surface is unreachable from what we import", and `import ts` puts `ts.sys` — full filesystem and process access — one property access away.* The module cannot honestly claim inertness for the compiler.
@@ -1268,7 +1268,7 @@ This is R-11 inverted: not "the mechanism ships and nothing calls it", but *"the
 
 ### Task 071: `batch_append` does not validate event data; `append` does
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-24
-**Files:** `servers/exarchos-mcp/src/event-store/`, the `exarchos_event` handlers
+**Files:** `servers/remit-mcp/src/event-store/`, the `remit_event` handlers
 **Detail:** **Measured 2026-08-07 by the orchestrator, against the live store.** `task.completed` registers `evidence` as an **object** — `{type: 'test'|'build'|'typecheck'|'manual', output: string, passed: boolean}`, `additionalProperties: false`. Emitting that event through `append` with `evidence` as a **string** is correctly rejected:
 
 ```
@@ -1292,7 +1292,7 @@ Emitting **the identical payload** through `batch_append` **succeeds**. Six such
 
 ### Task 072: Three more near-duplicate lexers, now that a real one exists
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-26
-**Files:** `servers/exarchos-mcp/src/architecture/vcs-ownership.ts`, `servers/exarchos-mcp/src/workflow/admission/remediation-purity.ts`, the `delivery-safety` module, `servers/exarchos-mcp/src/test-helpers/module-lexer.ts`
+**Files:** `servers/remit-mcp/src/architecture/vcs-ownership.ts`, `servers/remit-mcp/src/workflow/admission/remediation-purity.ts`, the `delivery-safety` module, `servers/remit-mcp/src/test-helpers/module-lexer.ts`
 **Detail:** Reported by task 065 against its own work. Having replaced `effect-ledger.ts`'s hand-rolled lexer with a real parse behind a caller-supplied port, 065 named three surviving instances of the same construct:
 
 - `architecture/vcs-ownership.ts :: stripComments`
@@ -1315,7 +1315,7 @@ Each is an **eighth-occurrence candidate** of the measure-the-wrong-property pat
 
 ### Task 073: `invariants_amend` re-flows entries it was not asked to touch
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-23, DR-24
-**Files:** `servers/exarchos-mcp/src/orchestrate/invariants/catalog-file.ts`, `servers/exarchos-mcp/src/orchestrate/invariants/amend.ts`
+**Files:** `servers/remit-mcp/src/orchestrate/invariants/catalog-file.ts`, `servers/remit-mcp/src/orchestrate/invariants/amend.ts`
 **Detail:** Found by task 019 against task 068's verb, on the first real use of it.
 
 `invariants_amend` advertises itself as **id-targeted and field-scoped**, and semantically it is. But committing re-serializes the **whole frontmatter document**, so `yaml`'s line-width folding re-wraps folded scalars in unrelated entries. Task 019's one-field amendment to INV-17 produced a **69-insert / 34-delete** diff, roughly 35 lines of which were cosmetic re-wrap of INV-2 and INV-11.
@@ -1336,7 +1336,7 @@ Each is an **eighth-occurrence candidate** of the measure-the-wrong-property pat
 
 ### Task 074: Filename-coupled entrypoint predicates — a silent no-op on rename
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-24
-**Files:** `servers/exarchos-mcp/scripts/cli-derivation-guard.ts`, `servers/exarchos-mcp/scripts/cli-vocab-guard.ts`, `servers/exarchos-mcp/scripts/generate-docs.ts`
+**Files:** `servers/remit-mcp/scripts/cli-derivation-guard.ts`, `servers/remit-mcp/scripts/cli-vocab-guard.ts`, `servers/remit-mcp/scripts/generate-docs.ts`
 **Detail:** Found and measured by task 018 while fixing the fourth instance.
 
 A guard that self-executes via `process.argv[1].endsWith('<its own filename>')` couples **whether it runs** to **what it is called**. Task 018 measured the consequence on `output-schema-ratchet-guard.ts`: a byte-identical copy under any other name printed **0 bytes on stdout, 0 on stderr, and exited 0**. So renaming the guard and updating its `ci.yml` `run:` step — the ordinary meaning of "rename a file" — leaves CI with a step that exists, runs, resolves, and **enforces nothing**.
@@ -1362,10 +1362,10 @@ It is invisible to everything that would otherwise catch it. `guard-inventory` s
 
 ### Task 075: Collapse `EVENT_NAME_PATTERN` into the DR-3 grammar — a public-seam behaviour change
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-3, DR-6
-**Files:** `servers/exarchos-mcp/src/event-store/schemas.ts`, `servers/exarchos-mcp/src/event-store/event-name.ts`, migration notes
+**Files:** `servers/remit-mcp/src/event-store/schemas.ts`, `servers/remit-mcp/src/event-store/event-name.ts`, migration notes
 **Detail:** Two authorities decided what an event name may be, and **as measured on 2026-08-06 they disagreed on 25 of 171** live names. Found by task 014, measured on the runtime path by task 015, and recorded by 015 as an owned, dated, two-way-checked concession rather than fixed — because fixing it changes a public runtime seam.
 
-> **CLOSED by [#1764](https://github.com/lvlup-sw/exarchos/issues/1764) task 075.** The two forms were collapsed onto the DR-3 grammar, so the live divergence now derives <!-- measured: event-name-pattern-divergence -->0<!-- /measured -->. The 25 above is retained as a DATED measurement rather than re-derived to zero, because zeroing it in place would make the sentence describe a defect that no longer exists while reading as though it never did. Migration: [`docs/migrations/2026-08-10-event-name-grammar.md`](../migrations/2026-08-10-event-name-grammar.md).
+> **CLOSED by [#1764](https://github.com/lvlup-sw/remit/issues/1764) task 075.** The two forms were collapsed onto the DR-3 grammar, so the live divergence now derives <!-- measured: event-name-pattern-divergence -->0<!-- /measured -->. The 25 above is retained as a DATED measurement rather than re-derived to zero, because zeroing it in place would make the sentence describe a defect that no longer exists while reading as though it never did. Migration: [`docs/migrations/2026-08-10-event-name-grammar.md`](../migrations/2026-08-10-event-name-grammar.md).
 
 - `EVENT_NAME_PATTERN` (`schemas.ts`) is `/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/` — **no `_` in either character class** — so it rejects 25 of its own built-ins. It has never failed because `registerEventType` applies it **only to custom registrations**; the built-ins are a literal array never fed through it. A validator its own authoritative corpus fails, invisible because it is never pointed at that corpus.
 - The DR-3 grammar (`event-name.ts`, task 014) was derived from all 171 registered names and accepts every one of them, but is **narrower** than the shipped pattern in the other direction: no digits, single-word namespaces.
@@ -1374,7 +1374,7 @@ So the two disagree in **both** directions, and the runtime half is the permissi
 
 **The change:** make `registerEventType` consume `isWellFormedEventName` and delete `EVENT_NAME_PATTERN`. That collapses two authorities into one, which is what DR-6 wants.
 
-**Why it is its own task, and high tier.** It is a breaking change to a public seam. Custom names with digits (`deploy.v2`) or multi-word namespaces (`my-app.started`) **stop registering**; snake_case **starts**. `ExarchosConfig.events` lets users declare event types this repo knows nothing about, so real user configs can break at load.
+**Why it is its own task, and high tier.** It is a breaking change to a public seam. Custom names with digits (`deploy.v2`) or multi-word namespaces (`my-app.started`) **stop registering**; snake_case **starts**. `RemitConfig.events` lets users declare event types this repo knows nothing about, so real user configs can break at load.
 
 **Acceptance criteria:**
 - One authority decides name well-formedness. The census's `divergesFromShippedPattern` concession is **retired**, not re-dated — and task 015 wired the stale direction so leaving it standing after the repair trips `STALE_SEED_ENTRY`. Let that fire; do not silence it.
@@ -1388,7 +1388,7 @@ So the two disagree in **both** directions, and the runtime half is the permissi
 
 ### Task 076: DR-5's remediation is unowned — delete `merge-orchestrate`'s hand-written command
 **Risk Tier:** high · **Boundary Touching:** true · **Implements:** DR-5
-**Files:** `servers/exarchos-mcp/src/adapters/cli.ts`, a rename-stub release note
+**Files:** `servers/remit-mcp/src/adapters/cli.ts`, a rename-stub release note
 **Detail:** **This blocks task 027's G1 flip.** Found by task 023 while seeding the allowlist.
 
 G1's Exceptions row says `merge-orchestrate`'s hand-written command "is deleted in DR-5, not exempted", and DR-5's criteria call the registry declaration "the single remaining definition". **No Wave-1 task owns that edit.** Task 023's Files list excludes `cli.ts`, and the shipped `readPolicy` refuses a `merge-orchestrate` allowlist entry outright — so following task 023's own Detail line verbatim (which named `merge-orchestrate` among 8 verbs) would have produced a policy file the mechanism rejects. 023 measured this, declined to widen its scope, and reported it.
@@ -1408,7 +1408,7 @@ G1's Exceptions row says `merge-orchestrate`'s hand-written command "is deleted 
 
 Three findings, reported rather than worked around:
 
-1. **Criterion 2 is discharged as NOT APPLICABLE, and the premise behind it was wrong.** The task assumed removing a promoted top-level verb is user-visible and therefore owes an `init`-style rename stub — "a judgement call that does not belong inside a ratchet task." But DR-7 had *already* shipped `CliActionHints.topLevel`, whose hoist loop registers a top-level command from a registry declaration. Moving the promotion onto that hint deletes the literal while leaving `exarchos merge-orchestrate …` byte-identical for operators: same flags (both generate from the same schema), same handler, same exit codes. **Nothing was renamed — only the place the name is declared moved** — so there is no stub to write and no release note to publish. No live doc names the verb (only an archived design), so nothing needed updating. Recording this because "the criterion did not apply" and "the criterion was skipped" look identical in a green build.
+1. **Criterion 2 is discharged as NOT APPLICABLE, and the premise behind it was wrong.** The task assumed removing a promoted top-level verb is user-visible and therefore owes an `init`-style rename stub — "a judgement call that does not belong inside a ratchet task." But DR-7 had *already* shipped `CliActionHints.topLevel`, whose hoist loop registers a top-level command from a registry declaration. Moving the promotion onto that hint deletes the literal while leaving `remit merge-orchestrate …` byte-identical for operators: same flags (both generate from the same schema), same handler, same exit codes. **Nothing was renamed — only the place the name is declared moved** — so there is no stub to write and no release note to publish. No live doc names the verb (only an archived design), so nothing needed updating. Recording this because "the criterion did not apply" and "the criterion was skipped" look identical in a green build.
 2. **A rename stub was not merely unnecessary — it was impossible.** Had the verb genuinely needed one, the stub would itself be a hand-written `.command('merge-orchestrate')` literal, and `readPolicy` refuses any policy file naming a kill fixture. Criteria 1 and 2 as written are jointly unsatisfiable for this verb. The `cli.topLevel` route is the only path that satisfies both.
 3. **The exit-code ladder changed carrier, not behaviour.** The deleted block reimplemented a three-arm map by hand; the hoisted path uses `resolveExitCode`, whose own note records that it is a strict superset for every handler-reachable code. `cli-merge-orchestrate.test.ts` (5 tests, all four exit codes) passes unchanged, which is the parity evidence.
 
@@ -1419,7 +1419,7 @@ Two proofs were re-seeded rather than deleted with their subjects — the guaran
 
 ### Task 077: The waiver-ledger idiom is triplicated
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-6, DR-24
-**Files:** a new dependency-free `waiver-ledger` module; `servers/exarchos-mcp/src/architecture/output-schema-census.ts`, `report-coupling-census.ts`, `servers/exarchos-mcp/scripts/cli-derivation-ratchet-guard.ts`
+**Files:** a new dependency-free `waiver-ledger` module; `servers/remit-mcp/src/architecture/output-schema-census.ts`, `report-coupling-census.ts`, `servers/remit-mcp/scripts/cli-derivation-ratchet-guard.ts`
 **Detail:** Reported by task 023 against its own work, having just written the third copy.
 
 `isIsoDay` / `isoDayUtc` / `daysBetween` / the key-set digest now exist **independently three times** — DR-4's `output-schema-census.ts` (task 017), DR-2's `report-coupling-census.ts` (task 013), and DR-5's `cli-derivation-ratchet-guard.ts` (task 023). The vocabulary is identical by deliberate discipline, which is why nothing has diverged yet; three copies of one rule is nonetheless exactly the multiply-owned-representation defect DR-6's census exists to detect, and this program should not be accumulating instances of it.
@@ -1460,7 +1460,7 @@ Task 054 already demonstrated the failure mode is live rather than theoretical: 
 
 ### Task 062: Parse specifiers in `collectSdkImports` — the fifth occurrence, and it blocks task 053
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-26
-**Files:** `servers/exarchos-mcp/src/architecture/sdk-generation-seam.ts`
+**Files:** `servers/remit-mcp/src/architecture/sdk-generation-seam.ts`
 **Detail:** **The same defect, a fifth time — and this instance is load-bearing, not cosmetic.** `collectSdkImports` matches specifiers with a regex carrying **no comment or string-literal exclusion**, so SDK specifiers written inside template literals count as imports. The lint's own fixture file, `sdk-generation-seam.test.ts`, contains ten such specifiers as *test input*.
 
 **Why this blocks task 053.** DR-26's `bypassSiteCount` denominator currently includes those ten fixture strings. They are not imports and can never be migrated, so **the denominator cannot reach zero** — task 053 would be asked to drive a count to zero that is arithmetically floored above it. A migration gate that cannot succeed is worse than no gate.
@@ -1483,7 +1483,7 @@ It also explains a measurement disagreement worth preserving: task 052 published
 
 Measured by parsing actual specifiers (task 052): **26 files across 13 directories** repo-wide — 25 excluding the lint's own fixture file — not 38. **The directory count was right; the file count is inflated by ~46%.**
 
-**Landed (task 061).** That estimate understated the defect on both axes. Re-derived against this branch with a real parse, the claim's own scope (`servers/exarchos-mcp/src`, owned seam excluded) is **23 files across 9 directories**, down from the 40 / 13 actually in the document — the file count was inflated by **74%**, not 46%, and the directory count was **not** right. Repo-wide the parse gives **26 files / 12 directories**. 052's own figures were measured with the seam's `collectSdkImports` regex, which reads specifiers but not comment/literal context, so they carry the same defect one rung down; see Open Question 7 for the full old → new record and for task 053's corrected backlog.
+**Landed (task 061).** That estimate understated the defect on both axes. Re-derived against this branch with a real parse, the claim's own scope (`servers/remit-mcp/src`, owned seam excluded) is **23 files across 9 directories**, down from the 40 / 13 actually in the document — the file count was inflated by **74%**, not 46%, and the directory count was **not** right. Repo-wide the parse gives **26 files / 12 directories**. 052's own figures were measured with the seam's `collectSdkImports` regex, which reads specifiers but not comment/literal context, so they carry the same defect one rung down; see Open Question 7 for the full old → new record and for task 053's corrected backlog.
 
 **Acceptance criteria:**
 - The scanner parses import/export specifiers rather than matching substrings. A package named only in a comment or a string is **not** an import site.
@@ -1496,10 +1496,10 @@ Measured by parsing actual specifiers (task 052): **26 files across 13 directori
 
 ### Task 060: Close the two residual holes in DR-4's compile-time claim
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-4
-**Files:** `servers/exarchos-mcp/src/output-schema-declaration.ts`, `servers/exarchos-mcp/src/output-schema-vacuity-allowlist.ts`, `servers/exarchos-mcp/src/config/register.ts`
+**Files:** `servers/remit-mcp/src/output-schema-declaration.ts`, `servers/remit-mcp/src/output-schema-vacuity-allowlist.ts`, `servers/remit-mcp/src/config/register.ts`
 **Detail:** Task 055 made vacuity unconstructible and **reported two holes against its own claim rather than letting them pass.** Both are real and neither is unguarded, but the type system alone does not close them.
 
-1. **`unregisteredActionOutputSchema()` is a compile-time bypass.** `config/register.ts` (custom tools from `.exarchos.yml`) and `contract/oracle/fixtures.ts` (the oracle probe) construct `ToolAction` with no compile-time-known action name, so they cannot use the allowlist union. A **new registry action** could call the same escape and compile. The runtime audit still reports it as `UNWAIVED_VACUITY`, so the failure is detected — but at rung 3, not rung 2, which is a weaker guarantee than DR-4 claims. Close it by making the escape unreachable from the registry construction path (a distinct nominal type for extension-declared actions is the obvious route), **not** by deleting the extension path.
+1. **`unregisteredActionOutputSchema()` is a compile-time bypass.** `config/register.ts` (custom tools from `.remit.yml`) and `contract/oracle/fixtures.ts` (the oracle probe) construct `ToolAction` with no compile-time-known action name, so they cannot use the allowlist union. A **new registry action** could call the same escape and compile. The runtime audit still reports it as `UNWAIVED_VACUITY`, so the failure is detected — but at rung 3, not rung 2, which is a weaker guarantee than DR-4 claims. Close it by making the escape unreachable from the registry construction path (a distinct nominal type for extension-declared actions is the obvious route), **not** by deleting the extension path.
 2. **A swap that edits the allowlist file is not caught by the runtime audit alone.** Detecting "only removals happened" needs prior state. Task 055 deliberately declined a frozen seed or digest pin, on the precedent of the repo's own `LEGACY_SHAPE_DEBT`, leaving the growth tooth as the compile-time union — adding an id means editing a file headed `GENERATED SEED`, which is the reviewable act. **Task 017 owns the decision**: either accept the reviewability argument explicitly, or add the `retiredAt` + key-set digest that closes it fully. Recording it so the choice is made rather than inherited.
 
 **Tests:**
@@ -1528,7 +1528,7 @@ Task 057 established the second half of the problem: the two assertions pin the 
 
 ### Task 059: Deep-freeze dispatch fallbacks + close the last prose-binding cell
 **Risk Tier:** low · **Boundary Touching:** false · **Implements:** DR-25
-**Files:** `servers/exarchos-mcp/src/agents/dispatch-shape.ts`, `skills-src/delegate/references/parallel-strategy.md`
+**Files:** `servers/remit-mcp/src/agents/dispatch-shape.ts`, `skills-src/delegate/references/parallel-strategy.md`
 **Detail:** Two low-severity defects found by task 056 and verified. (1) `POSTURE_DISPATCH_MAP` is **shallow**-frozen: the map and its three entries are frozen, but `READ_ONLY_FALLBACK` and `TASK_ISOLATED_FALLBACK` are plain consts, so `POSTURE_DISPATCH_MAP['read-only'].fallback` is mutable at runtime despite the module comment claiming otherwise — and that object is exactly what `resolveDispatchShape` hands a capability-degraded runtime, so a caller could corrupt every subsequent degraded dispatch. (2) The `shared-mutating` table row omits `naming`, leaving 1 of 9 posture-field cells unbindable by task 056; adding `` `naming: "anonymous"` `` closes it with **no test change** — the parser picks it up automatically. Remember to run `npm run build:skills` and commit the regenerated tree.
 **Tests:**
 - `DispatchShape_FallbackMutationAttempt_LeavesTheSharedShapeIntact`
@@ -1538,7 +1538,7 @@ Task 057 established the second half of the problem: the two assertions pin the 
 
 ### Task 056: Bind the delegate skill prose to `POSTURE_DISPATCH_MAP`
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-25
-**Files:** `servers/exarchos-mcp/src/agents/dispatch-shape.prose-binding.test.ts` (new)
+**Files:** `servers/remit-mcp/src/agents/dispatch-shape.prose-binding.test.ts` (new)
 **Detail:** Task 048's docs are a fifth representation of the posture→dispatch contract and are currently unbound — the prose can drift from the shipped map with nothing failing. Parse the table out of `skills-src/delegate/references/parallel-strategy.md` and assert it against `POSTURE_DISPATCH_MAP`. Read the **`skills-src/` source**, not a rendered `skills/<runtime>/` copy, so the binding sits at the authoring surface rather than on a generated artifact.
 **Tests:**
 - `ProseBinding_SkillTableAndPostureMap_Agree` — the binding
@@ -1549,7 +1549,7 @@ Task 057 established the second half of the problem: the two assertions pin the 
 
 ### Task 057: Restore cast-budget headroom by paying down `as` debt
 **Risk Tier:** medium · **Boundary Touching:** false · **Implements:** DR-24
-**Files:** production modules under `src/` and `servers/exarchos-mcp/src/` carrying removable `as` casts
+**Files:** production modules under `src/` and `servers/remit-mcp/src/` carrying removable `as` casts
 **Detail:** **Measured on the integration branch: `asCast` delta is 5 of budget 5 — ZERO headroom** (`countCasts` 3295 vs baseline 3290, `DELTA_BUDGET.asCast = 5`). The assertion is `<= 5`, so it passes today and **fails at 6**: the next production module in this wave that adds any `as <identifier>` reds the root suite. Note the census (`scripts/tsconfig-strictness/count-casts.ts`) matches `as` followed by *any* identifier over raw source, so **ordinary JSDoc prose — "as a", "as an" — counts**; `.test.ts` and `__tests__/` are excluded, which is why test-only tasks appear clean and are not evidence of headroom.
 **Resolution is paydown — and paydown REQUIRES lowering the baseline, which is not the same as raising the budget.** The ratchet is **symmetric**: `expect(counts.asCast).toBeGreaterThanOrEqual(BASELINE.asCast)` (`src/tsconfig-strictness.test.ts:104`) fails if the count drops *below* `BASELINE.asCast`, deliberately, so a stale baseline cannot silently mask a future regression. Removing casts therefore **must** lower `BASELINE.asCast` to the new measured value in the same commit.
 - **Legitimate:** lowering `BASELINE.asCast` to match a genuine, measured reduction. That *tightens* the ratchet — the new floor is stricter than the old one.
@@ -1630,7 +1630,7 @@ The highest-yield pattern is *validate-then-re-assert*: replace `typeof (x as T)
 
 ### Task 044: [ANCHOR] Invariant amendments (INV-2, 5b, 11, 17)
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-23 · **Dependencies:** 043 · **Parallelizable:** No
-**Note:** Authored via `/exarchos:invariants` — no hand-edited catalog YAML.
+**Note:** Authored via `/remit:invariants` — no hand-edited catalog YAML.
 
 ### Task 045: [ANCHOR] Wave sequencing / anti-inertness proofs
 **Risk Tier:** medium · **Boundary Touching:** true · **Implements:** DR-24 · **Dependencies:** 044 · **Parallelizable:** No

@@ -1,5 +1,5 @@
 /**
- * Tests for the top-level `exarchos doctor` verb. The tests drive `buildCli` and `parseAsync`
+ * Tests for the top-level `remit doctor` verb. The tests drive `buildCli` and `parseAsync`
  * in-process, with `dispatch` and `cli-format` mocked.
  *
  * A `vi.mock` factory replaces the whole module, and the `--json` path of `emitResult` calls
@@ -70,7 +70,7 @@ function makeDoctorResult(overrides?: {
   return { success: true, data: { checks, summary } };
 }
 
-describe('exarchos doctor CLI', () => {
+describe('remit doctor CLI', () => {
   let ctx: DispatchContext;
   let originalExitCode: number | string | undefined;
 
@@ -89,11 +89,11 @@ describe('exarchos doctor CLI', () => {
     vi.mocked(dispatch).mockResolvedValueOnce(makeDoctorResult({ passed: 10 }));
     const program = buildCli(ctx);
 
-    await program.parseAsync(['node', 'exarchos', 'doctor']);
+    await program.parseAsync(['node', 'remit', 'doctor']);
 
     expect(process.exitCode ?? 0).toBe(CLI_EXIT_CODES.SUCCESS);
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       expect.objectContaining({ action: 'doctor' }),
       expectedTrustedContext(ctx),
     );
@@ -103,7 +103,7 @@ describe('exarchos doctor CLI', () => {
     vi.mocked(dispatch).mockResolvedValueOnce(makeDoctorResult({ passed: 9, failed: 1 }));
     const program = buildCli(ctx);
 
-    await program.parseAsync(['node', 'exarchos', 'doctor']);
+    await program.parseAsync(['node', 'remit', 'doctor']);
 
     expect(process.exitCode).toBe(CLI_EXIT_CODES.HANDLER_ERROR);
   });
@@ -112,7 +112,7 @@ describe('exarchos doctor CLI', () => {
     vi.mocked(dispatch).mockResolvedValueOnce(makeDoctorResult({ passed: 7, warnings: 3 }));
     const program = buildCli(ctx);
 
-    await program.parseAsync(['node', 'exarchos', 'doctor']);
+    await program.parseAsync(['node', 'remit', 'doctor']);
 
     expect(process.exitCode ?? 0).toBe(CLI_EXIT_CODES.SUCCESS);
   });
@@ -123,7 +123,7 @@ describe('exarchos doctor CLI', () => {
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'doctor', '--json']);
+    await program.parseAsync(['node', 'remit', 'doctor', '--json']);
 
     expect(process.exitCode).toBe(CLI_EXIT_CODES.UNCAUGHT_EXCEPTION);
 
@@ -145,7 +145,7 @@ describe('exarchos doctor CLI', () => {
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'doctor', '--json']);
+    await program.parseAsync(['node', 'remit', 'doctor', '--json']);
 
     const writes = stdoutSpy.mock.calls.map(([s]) => s as string).join('');
     stdoutSpy.mockRestore();

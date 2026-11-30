@@ -65,7 +65,7 @@ function withDeclaredContract(action: ToolAction, contract: unknown): ToolAction
 
 function compileContracted(contract: ActionContract) {
   const action = withDeclaredContract(makeAction({ name: 'probe' }), contract);
-  const model = deriveMetaModel([makeTool('exarchos_probe', [action])]);
+  const model = deriveMetaModel([makeTool('remit_probe', [action])]);
   const outcome = compile(model, OK);
   if (!outcome.ok) {
     throw new Error(outcome.diagnostics.map((d) => d.message).join('\n'));
@@ -127,7 +127,7 @@ describe('action-contract descriptor binding', () => {
   it('Descriptor_ContractChange_ChangesDigest', () => {
     const baseContract = validContract();
     const action = withDeclaredContract(makeAction({ name: 'probe' }), baseContract);
-    const entry = deriveActionMetaModel(makeTool('exarchos_probe', [action]), action);
+    const entry = deriveActionMetaModel(makeTool('remit_probe', [action]), action);
     const baseDigest = compileDescriptor(entry).digest;
 
     for (const [field, mutated] of CONTRACT_FIELD_MUTATIONS) {
@@ -192,7 +192,7 @@ describe('action-contract descriptor binding', () => {
     }
 
     const omitted = makeAction({ name: 'omit' });
-    const entry = deriveActionMetaModel(makeTool('exarchos_probe', [omitted]), omitted);
+    const entry = deriveActionMetaModel(makeTool('remit_probe', [omitted]), omitted);
     expect(entry.actionContract).toBeUndefined();
     expect(compileDescriptor(entry).actionContract).toBeUndefined();
   });

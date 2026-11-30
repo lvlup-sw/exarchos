@@ -27,7 +27,7 @@ import type {
 } from '../../../src/events/registration-validate.js';
 
 const SEEDED_EVENT = 'seeded.boot-unresolvable-provider';
-const SEEDED_PROVIDER = 'exarchos_provider_that_does_not_exist';
+const SEEDED_PROVIDER = 'remit_provider_that_does_not_exist';
 
 /**
  * A registration that the types accept: active, with a provider and a real reducer as its consumer.
@@ -234,7 +234,7 @@ describe('DR-2 boot gate — initializeContext refuses to start on an unresolvab
           'seeded.stale.cover': {
             lifecycle: 'active',
             tier: 'capability',
-            provider: 'exarchos_workflow',
+            provider: 'remit_workflow',
             consumedBy: ['workflow-state@v1'],
           } satisfies EventRegistration,
         }),

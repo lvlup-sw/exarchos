@@ -2,7 +2,7 @@
 /**
  * @fileoverview ESLint rule: a file header or a description is short, in Simplified Technical English.
  *
- * The checks, their STE rule numbers and the line budgets live in `.exarchos/comment-policy.json`.
+ * The checks, their STE rule numbers and the line budgets live in `.remit/comment-policy.json`.
  * The rule reports once per finding, at the comment block, and skips blocks that the baseline covers.
  */
 

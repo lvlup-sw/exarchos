@@ -101,19 +101,19 @@ export const PLUGIN_MANIFEST_PATH = '.claude-plugin/plugin.json';
 export const SCHEMA_VERSION_SOURCE = 'src/storage/sqlite/schema.ts';
 
 /** Filename shape of a published binary asset. `.sha512` sidecars are skipped. */
-export const RELEASE_ASSET_NAME_RE = /^(?:exarchos|testgen)-(linux|darwin|windows)-(x64|arm64)(\.exe)?$/;
+export const RELEASE_ASSET_NAME_RE = /^(?:remit|testgen)-(linux|darwin|windows)-(x64|arm64)(\.exe)?$/;
 
 /** The release filename the workflow publishes the signed manifest under. */
-export const RELEASE_MANIFEST_FILENAME = 'exarchos-release-manifest.json';
+export const RELEASE_MANIFEST_FILENAME = 'remit-release-manifest.json';
 
 /** The global the compiled binary carries its build identity on. */
-export const BUILD_IDENTITY_GLOBAL = '__EXARCHOS_BUILD_IDENTITY__';
+export const BUILD_IDENTITY_GLOBAL = '__REMIT_BUILD_IDENTITY__';
 
 /**
  * Format marker, so a shape change is detectable. The v2 shape carries `sourceState`,
  * `modifiedPaths` and `modifiedCount`.
  */
-export const BUILD_IDENTITY_MARKER = 'exarchos-build-identity/v2';
+export const BUILD_IDENTITY_MARKER = 'remit-build-identity/v2';
 
 /**
  * Whether the WORKING TREE the artifact was compiled from actually matched the

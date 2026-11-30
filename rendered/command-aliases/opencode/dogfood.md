@@ -4,6 +4,6 @@ description: "Review failed tool calls in this session, diagnose root causes, an
 
 # /dogfood
 
-Canonical alias for the Exarchos `/dogfood` workflow command.
+Canonical alias for the Remit `/dogfood` workflow command.
 
 Invoke the `dogfood` skill to handle: $ARGUMENTS

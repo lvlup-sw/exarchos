@@ -7,7 +7,7 @@ import { loadPolicy } from '../../../tools/audit/lib/comment-policy.mjs';
 import { fingerprint, type CommentBlock } from '../../../tools/audit/lib/comment-baseline.mjs';
 import { analyzeFile, liveEntries, CONTENT_RULE } from '../../../tools/audit/lib/comment-analysis.mjs';
 
-const policy = loadPolicy(path.resolve(import.meta.dirname, '../../../.exarchos/comment-policy.json'));
+const policy = loadPolicy(path.resolve(import.meta.dirname, '../../../.remit/comment-policy.json'));
 
 /** A one-line block at a given line. */
 function block(raw: string, line: number): CommentBlock {

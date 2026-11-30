@@ -1,5 +1,5 @@
 /**
- * Acceptance test for `exarchos doctor`. It calls `handleDoctor` in-process against a temp project directory.
+ * Acceptance test for `remit doctor`. It calls `handleDoctor` in-process against a temp project directory.
  * `initializeContext` builds a real `DispatchContext`, and `handleDoctor` runs its checks on the production probes.
  * The test does not cover Commander routing, `--json` formatting or the exit-code mapping of the CLI.
  * A `tsx` spawn of the CLI is not possible: `tsx` runs under Node, which rejects the `bun:` URL scheme of the SQLite backend.
@@ -7,7 +7,7 @@
  * Isolation:
  * - `HOME` and `USERPROFILE` point at a temp directory, so the claude-code detector reads `.claude.json` from there.
  * - `process.cwd` returns the temp project directory, so the detector and `vcsGitAvailable` see only fixture state.
- * - The state directory is inside the project tree, so the test never writes to `~/.exarchos/`.
+ * - The state directory is inside the project tree, so the test never writes to `~/.remit/`.
  * - Each test gets fresh temp directories and removes them.
  */
 
@@ -29,7 +29,7 @@ interface DoctorRunResult {
 /**
  * Runs `handleDoctor` in-process against the fixture, with `HOME`, `USERPROFILE` and `process.cwd` pinned for the call.
  * The detector and `vcsGitAvailable` read `process.cwd` directly. The `afterEach` hook removes the environment stubs.
- * The state directory is inside the project tree, so the call never writes to `~/.exarchos/`.
+ * The state directory is inside the project tree, so the call never writes to `~/.remit/`.
  */
 async function runDoctor(projectDir: string, homeDir: string): Promise<DoctorRunResult> {
   vi.stubEnv('HOME', homeDir);
@@ -38,7 +38,7 @@ async function runDoctor(projectDir: string, homeDir: string): Promise<DoctorRun
   const cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(projectDir);
 
   try {
-    const ctx = await initializeContext(path.join(projectDir, '.exarchos'));
+    const ctx = await initializeContext(path.join(projectDir, '.remit'));
     const result = await handleDoctor({}, ctx);
     return { result };
   } finally {
@@ -70,7 +70,7 @@ describe('doctor end-to-end acceptance (task 022)', () => {
    * - The handler output must parse with the Zod schema that the MCP adapter uses, or the wire contract breaks.
    * - The run-bundle custody check passes on a fresh state directory and says that it had nothing to check.
    * - The schema refinement already enforces the tally. The test asserts it again so that a failure names the field.
-   * - At least one check with the status `Warning` or `Fail` must offer an init-style fix (`exarchos onboard`, `git init` or `mkdir -p .exarchos`).
+   * - At least one check with the status `Warning` or `Fail` must offer an init-style fix (`remit onboard`, `git init` or `mkdir -p .remit`).
    *   The host decides which check shows the gap, so the pattern accepts all three.
    * - No `fix` string is only whitespace or ends in whitespace. The schema rejects only the empty string.
    */
@@ -97,7 +97,7 @@ describe('doctor end-to-end acceptance (task 022)', () => {
       output.summary.skipped;
     expect(tally).toBe(output.checks.length);
 
-    const initRegex = /(exarchos onboard|git init|mkdir\s+-p?\s*\.exarchos)/i;
+    const initRegex = /(remit onboard|git init|mkdir\s+-p?\s*\.remit)/i;
     const nonPassWithInitFix = output.checks.filter(
       (c) =>
         c.status !== 'Pass' &&
@@ -116,18 +116,18 @@ describe('doctor end-to-end acceptance (task 022)', () => {
   }, 30_000);
 
   /**
-   * The fixture is a minimal `$HOME/.claude.json` that registers `mcpServers.exarchos`.
+   * The fixture is a minimal `$HOME/.claude.json` that registers `mcpServers.remit`.
    * The claude-code detector in `runtime/agent-environment-detector.ts` needs no other field.
    * The guarantees are zero failed checks and a pass for the two agent checks. A warning, such as a missing git repo, is acceptable.
    *
    * "Mostly pass" means that more than half of the checks pass.
    * The win32 runner adds expected environment warnings that can tip that majority, so the majority check does not run on win32.
    */
-  it('Doctor_ProjectWithClaudeJsonAndExarchosMcp_ReturnsMostlyPass', async () => {
+  it('Doctor_ProjectWithClaudeJsonAndRemitMcp_ReturnsMostlyPass', async () => {
     const claudeJson = {
       mcpServers: {
-        exarchos: {
-          command: 'exarchos',
+        remit: {
+          command: 'remit',
           args: ['mcp', '--operator'],
         },
       },

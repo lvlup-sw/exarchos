@@ -1,7 +1,7 @@
 /**
  * Boot-time checks of the event registration welds. `initializeContext` calls
  * {@link assertRegistrationWeldsAtStartup} first, so a `capability` registration that names an
- * unresolvable `EffectProviderId` stops the boot of the CLI and of `exarchos mcp`.
+ * unresolvable `EffectProviderId` stops the boot of the CLI and of `remit mcp`.
  *
  * Providers resolve against the ledger-backed subset of `EFFECT_PROVIDERS`. Other checks compare
  * each declaring tool with the declared provider, look for active welds that no edge names, and
@@ -128,7 +128,7 @@ export const WELD_RESOLUTION_POLICY: Readonly<Record<EventTier, WeldResolutionPo
     'workflow-local': {
       resolvedAt: 'never',
       note:
-        '`WorkflowDefinitionId` keys `ExarchosConfig.workflows`, which is user-authored per project ' +
+        '`WorkflowDefinitionId` keys `RemitConfig.workflows`, which is user-authored per project ' +
         'and not loaded when this gate runs. There is no registry to resolve against at boot, and a ' +
         'check that looks at nothing is not a check.',
     },
@@ -1270,7 +1270,7 @@ export function auditHarnessWelds(
 }
 
 /**
- * The default sink for observe-severity findings. It writes to stderr, because the `exarchos mcp`
+ * The default sink for observe-severity findings. It writes to stderr, because the `remit mcp`
  * facade owns stdout for the JSON-RPC stream. The sink is a parameter, so a test can capture it.
  */
 function reportToStderr(message: string): void {
@@ -1289,7 +1289,7 @@ export class RegistrationWeldError extends Error {
 
 /**
  * The boot gate. `initializeContext` in `dispatch/core/context.ts` calls it first, so a blocking
- * fault stops the CLI and `exarchos mcp` before an `EventStore` exists. It has the same shape as
+ * fault stops the CLI and `remit mcp` before an `EventStore` exists. It has the same shape as
  * `assertBindingsAtStartup` in `contract/bindings/verify-bindings.ts`.
  *
  * Only a `blocking` diagnostic throws. An `observe` finding goes to `report`, and startup continues.

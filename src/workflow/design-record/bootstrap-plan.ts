@@ -15,7 +15,7 @@ import { compileDecideDefinition, type DecideDefinition, type DecideEdge, type D
 import { phaseEntryOf, phaseMoveEvents } from '../decide/emit.js';
 import { phaseRowsOf } from '../decide/rows.js';
 import { isBuiltInDefinitionType } from '../definitions/built-in.js';
-import type { ExarchosDefinition } from '../definitions/extension.js';
+import type { RemitDefinition } from '../definitions/extension.js';
 import { stageKindOf } from '../definitions/step-locator.js';
 import { allocatePhaseAttemptId } from '../phase-attempt-id.js';
 import { KIND_OBLIGATIONS } from '../phase-kind.js';
@@ -35,7 +35,7 @@ import { WORKFLOW_FIELD_OF_FACT, workflowBlockRefusal, type RefactorTerms } from
 
 export interface BootstrapPlanInput {
   readonly workflowType: string;
-  readonly definition: ExarchosDefinition;
+  readonly definition: RemitDefinition;
   readonly snapshot: DesignRecordSnapshot;
   readonly approvedDigest: string;
   readonly designDepth: DesignDepth;
@@ -261,7 +261,7 @@ function requireSupportedUserEdges(input: BootstrapPlanInput, def: DecideDefinit
   if (isBuiltInDefinitionType(input.workflowType)) return;
   for (const edge of def.edges) {
     if (edge.from !== phase) continue;
-    const obligation = input.definition.exarchos.edges[edge.transitionId]?.obligation;
+    const obligation = input.definition.remit.edges[edge.transitionId]?.obligation;
     if (obligation === undefined || !supportedUserCondition(edge.route.node) ||
         (edge.presence !== undefined && !supportedUserCondition(edge.presence.node)) ||
         (obligation.kind === 'approval' && (obligation.approvalClass !== 'plan-review' || obligation.minimumApprovals !== 1))) {

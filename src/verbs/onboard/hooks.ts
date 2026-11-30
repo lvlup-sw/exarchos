@@ -1,4 +1,4 @@
-/** Removes Exarchos hook commands written by older releases. */
+/** Removes Remit hook commands written by older releases. */
 
 import { join } from 'node:path';
 import type { ApplyCtx } from '../../dispatch/core/onboarding/reconcile.js';
@@ -12,13 +12,13 @@ export const SESSION_START_SETTINGS_PATH = join('.claude', 'settings.json');
 /** The doctor-check key for removing legacy hook bindings. */
 export const RETIRED_HOOKS_CHECK_NAME = 'retired-hooks-present';
 
-/** Matches hook commands previously shipped by Exarchos. */
+/** Matches hook commands previously shipped by Remit. */
 function commandIsRetired(command: unknown): boolean {
   return typeof command === 'string'
-    && /^\s*exarchos\s+(?:session-start|session-end|subagent-stop|verify-worktree-boundary|run-tests|guard|task-gate|teammate-gate|subagent-context|pre-compact)(?:\s|$)/.test(command);
+    && /^\s*remit\s+(?:session-start|session-end|subagent-stop|verify-worktree-boundary|run-tests|guard|task-gate|teammate-gate|subagent-context|pre-compact)(?:\s|$)/.test(command);
 }
 
-/** Settings paths written by Exarchos or used to scope its hook commands to one project. */
+/** Settings paths written by Remit or used to scope its hook commands to one project. */
 export function legacyHookSettingsPaths(home: string, projectRoot: string | undefined): string[] {
   return [...new Set([
     ...(home ? [join(home, SESSION_START_SETTINGS_PATH)] : []),

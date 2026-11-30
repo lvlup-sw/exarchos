@@ -5,23 +5,22 @@
  * `build-binding.ts` writes the block to `binding/standard/block.md`.
  */
 
-import { render } from './build-skills.js';
+import { assertPortableSkill } from './vocabulary-lint.js';
 
 /** Source-of-truth directive filename under `content/harness/binding/`. */
 export const BINDING_SOURCE_FILE = 'binding.md';
 
 /** Fence opening the generated binding region. */
-export const BINDING_MARKER_START = '<!-- exarchos:binding:start -->';
+export const BINDING_MARKER_START = '<!-- remit:binding:start -->';
 
 /** Fence closing the generated binding region. */
-export const BINDING_MARKER_END = '<!-- exarchos:binding:end -->';
+export const BINDING_MARKER_END = '<!-- remit:binding:end -->';
 
 /**
  * Wrap the binding directive `body` in the marker fence.
- * The empty placeholder map is a guard: a stray `{{TOKEN}}` in the directive
- * throws `unknown placeholder` at build time.
+ * The same portability check as for shared skills rejects stale rendering directives.
  */
 export function renderBindingBlock(body: string): string {
-  const rendered = render(body, {}).trim();
-  return `${BINDING_MARKER_START}\n${rendered}\n${BINDING_MARKER_END}\n`;
+  assertPortableSkill(body, BINDING_SOURCE_FILE);
+  return `${BINDING_MARKER_START}\n${body.trim()}\n${BINDING_MARKER_END}\n`;
 }

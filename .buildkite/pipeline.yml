@@ -9,7 +9,7 @@
 # The image carries Node 22, Bun and npm 11. Its Bun must equal .bun-version.
 # The ci-images pipeline in lvlup-sw/.github moves :stable when the image's
 # Dockerfile changes on main, so land that change before a .bun-version change.
-image: ghcr.io/lvlup-sw/ci-worker-exarchos-validation:stable
+image: ghcr.io/lvlup-sw/ci-worker-remit-validation:stable
 
 steps:
   - label: ":typescript: Static"
@@ -62,7 +62,7 @@ steps:
         - "agent-principles.md"
         - "docs/phase-gate-taxonomy.html"
         - "docs/system-design.html"
-        - "exarchos-logo.svg"
+        - "remit-logo.svg"
     retry:
       automatic:
         - exit_status: -1

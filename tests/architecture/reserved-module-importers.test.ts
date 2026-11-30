@@ -73,7 +73,7 @@ describe('reserved module headers', () => {
     const live = 'src/utils/git-observer.ts';
     const original = sources.get(live);
     expect(original, 'the probe module is gone').toBeDefined();
-    sources.set(live, `// RESERVED(issue: #1, owner: exarchos, expires: 2099-01-01) — probe\n${original ?? ''}`);
+    sources.set(live, `// RESERVED(issue: #1, owner: remit, expires: 2099-01-01) — probe\n${original ?? ''}`);
 
     const stale = staleReservations(sources);
 

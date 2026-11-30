@@ -11,7 +11,7 @@ description: >-
 
   user: "Task-005 failed its static-analysis gate — fix it"
 
-  assistant: "I'll dispatch the exarchos-fixer agent to diagnose and repair the
+  assistant: "I'll dispatch the remit-fixer agent to diagnose and repair the
   failure."
 
   <commentary>

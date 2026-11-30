@@ -131,7 +131,7 @@ describe('auditDeliverySafety — live required-delivery modules', () => {
    * swallow in it fails the audit. A synthetic tree keeps the proof free of the live tree shape.
    */
   it('DeliveryPopulation_TracksANewImporterWithoutAnEdit', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'exarchos-delivery-pop-'));
+    const root = await mkdtemp(join(tmpdir(), 'remit-delivery-pop-'));
     try {
       await mkdir(join(root, 'events', 'channel'), { recursive: true });
       await mkdir(join(root, 'newcomer'), { recursive: true });
@@ -167,7 +167,7 @@ describe('auditDeliverySafety — live required-delivery modules', () => {
    * contract in a comment is not on the delivery path.
    */
   it('DeliveryPopulation_ImportInACommentDoesNotEnlistAModule', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'exarchos-delivery-cmt-'));
+    const root = await mkdtemp(join(tmpdir(), 'remit-delivery-cmt-'));
     try {
       await mkdir(join(root, 'events', 'channel'), { recursive: true });
       await writeFile(join(root, DELIVERY_CONTRACT_MODULE), 'export const deliver = () => {};\n');
@@ -195,7 +195,7 @@ describe('auditDeliverySafety — live required-delivery modules', () => {
    * an `ENOENT` throw from `readFile`.
    */
   it('DeliverySafety_ContractModuleMoved_FailsClosed', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'exarchos-delivery-gone-'));
+    const root = await mkdtemp(join(tmpdir(), 'remit-delivery-gone-'));
     try {
       await writeFile(join(root, 'unrelated.ts'), 'export const x = 1;\n');
       const result = await auditDeliverySafety(root, lexModule);

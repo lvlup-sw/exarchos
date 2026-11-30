@@ -17,7 +17,7 @@ export function baseValidDoc(): Record<string, unknown> {
     irVersion: '1',
     workflowId: 'wf.demo',
     policies: [
-      { policyId: 'pol.release', requires: ['req.gate', 'req.appr'], onDeny: ['exarchos_event.append'] },
+      { policyId: 'pol.release', requires: ['req.gate', 'req.appr'], onDeny: ['remit_event.append'] },
       { policyId: 'pol.simple', requires: [], onDeny: [] },
     ],
     requirements: [
@@ -53,7 +53,7 @@ export function baseValidDoc(): Record<string, unknown> {
           ],
         },
         admits: 'pol.release',
-        effect: { actionRef: 'exarchos_event.append' },
+        effect: { actionRef: 'remit_event.append' },
       },
     ],
     waivers: [
@@ -83,7 +83,7 @@ export function minimalValidDoc(): Record<string, unknown> {
         declaration: { fields: {}, events: [] },
         condition: { kind: 'all', operands: [] },
         admits: 'p',
-        effect: { actionRef: 'exarchos_event.append' },
+        effect: { actionRef: 'remit_event.append' },
       },
     ],
     waivers: [

@@ -69,7 +69,7 @@ Use `doc-update-checklist.md`. Commit the documentation on the integration branc
 ```
 
 ```bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 Settlement runs the gates of the task, the integration suite at the tip and the document check. One settle walks the stage path to `completed`. A receipt that is not `settled` takes a correction: fix the cause, and settle a new `batchId` on the same capsule.

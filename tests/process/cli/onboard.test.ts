@@ -1,5 +1,5 @@
 /**
- * Process tests for `exarchos onboard --runtime claude`, run as the installed binary.
+ * Process tests for `remit onboard --runtime claude`, run as the installed binary.
  * They assert only the stable results: the exit code and the retired hook binding counts in `<home>/.claude/settings.json`.
  * The list of applied steps changes with the doctor state of the host, so the tests do not read it.
  * `withHermeticEnv` gives each test a temporary `HOME` and a new git repository.
@@ -22,7 +22,7 @@ interface OnboardProbeResult {
 }
 
 /**
- * Runs `exarchos onboard --runtime claude` in `cwd` with `HOME` set to `homeDir`.
+ * Runs `remit onboard --runtime claude` in `cwd` with `HOME` set to `homeDir`.
  * `--runtime claude` bypasses the agent-host probe, so the result does not depend on the runner configuration.
  */
 async function runOnboard(homeDir: string, cwd: string): Promise<OnboardProbeResult> {
@@ -67,11 +67,11 @@ async function bindingCount(homeDir: string, event: string, marker: string): Pro
 }
 
 const sessionStartBindingCount = (homeDir: string): Promise<number> =>
-  bindingCount(homeDir, 'SessionStart', 'exarchos session-start');
+  bindingCount(homeDir, 'SessionStart', 'remit session-start');
 const subagentStopBindingCount = (homeDir: string): Promise<number> =>
-  bindingCount(homeDir, 'SubagentStop', 'exarchos subagent-stop');
+  bindingCount(homeDir, 'SubagentStop', 'remit subagent-stop');
 
-describe('exarchos onboard --runtime claude (process-fidelity smoke)', () => {
+describe('remit onboard --runtime claude (process-fidelity smoke)', () => {
   /** A first run succeeds without creating a Claude Code hook file. */
   it(
     'onboard_runtimeClaude_exitsZeroWithoutInstallingHooks',
@@ -100,8 +100,8 @@ describe('exarchos onboard --runtime claude (process-fidelity smoke)', () => {
         await fs.mkdir(path.dirname(settingsPath), { recursive: true });
         await fs.writeFile(settingsPath, JSON.stringify({
           hooks: {
-            SessionStart: [{ hooks: [{ command: 'exarchos session-start' }] }],
-            SubagentStop: [{ hooks: [{ command: 'exarchos subagent-stop' }] }],
+            SessionStart: [{ hooks: [{ command: 'remit session-start' }] }],
+            SubagentStop: [{ hooks: [{ command: 'remit subagent-stop' }] }],
           },
         }));
 

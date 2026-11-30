@@ -38,7 +38,7 @@ const FEATURE = 'legacy-upgrade-feature';
 function stores(env: HermeticEnv) {
   return {
     legacy: path.join(env.homeDir, '.claude', 'workflow-state'),
-    canonical: path.join(env.homeDir, '.exarchos', 'state'),
+    canonical: path.join(env.homeDir, '.remit', 'state'),
   };
 }
 
@@ -59,7 +59,7 @@ async function cli(env: HermeticEnv, args: string[], stateDir = '') {
       XDG_STATE_HOME: '',
       CLAUDE_PLUGIN_ROOT: '/old/plugin',
       WORKFLOW_STATE_DIR: stateDir,
-      EXARCHOS_ALLOW_STORE_DIVERGENCE: '',
+      REMIT_ALLOW_STORE_DIVERGENCE: '',
     },
   });
   return { ...result, envelope: JSON.parse(result.stdout) };
@@ -83,7 +83,7 @@ async function seedArchivedPrepare(store: EventStore, repo: ScopedRepository): P
   const { checkout, baseCommit, integrationBranch: baseRef } = repo;
   const scope = {
     checkout, repository: path.posix.join(checkout, '.git'),
-    configDigest: contentDigest([{ name: '.exarchos.yml', digest: null }, { name: '.exarchos.yaml', digest: null }]),
+    configDigest: contentDigest([{ name: '.remit.yml', digest: null }, { name: '.remit.yaml', digest: null }]),
   };
   const verificationProfile = resolveVerificationProfile(checkout);
   const catalog = resolveEffectiveCatalog({ repoRoot: checkout, phase: 'delegate', workflowType: 'feature' });
@@ -94,12 +94,12 @@ async function seedArchivedPrepare(store: EventStore, repo: ScopedRepository): P
   const verificationTerms = [{ riskTier: 'low', boundaryTouching: false, sequence: gateSequence }];
   const archivedInputs = {
     streamId: ARCHIVED_FEATURE, workflowType: 'feature', definitionVersion: lowered.definitionVersion, batch: partition.batch,
-    catalogInvariants, designRef: null, designVersion: 1, compilerVersion: 'exarchos-prepare-7',
+    catalogInvariants, designRef: null, designVersion: 1, compilerVersion: 'remit-prepare-7',
     executionProfile, verificationTerms, baseRef, baseCommit, scope, verificationProfile, skipPhases: [],
   };
   const compiled = compileDelegationCapsule({
     workflowId: ARCHIVED_FEATURE, capsuleVersion: 1, lowered, batch: partition.batch, catalogInvariants,
-    designRef: undefined, designVersion: 1, designRevisions: [], acceptedChanges: [], compilerVersion: 'exarchos-prepare-7',
+    designRef: undefined, designVersion: 1, designRevisions: [], acceptedChanges: [], compilerVersion: 'remit-prepare-7',
     baseRef, pin: { scope, baseCommit }, verificationProfile, executionProfile, skipPhases: [],
     verificationSequence: () => gateSequence, compiledAt: ARCHIVED_AT,
   });
@@ -230,7 +230,7 @@ describe('legacy state upgrade through the packaged CLI', () => {
         expect(replayedSettle.envelope.data).toEqual(archivedSettle);
         expect(storedRows(canonical, ARCHIVED_FEATURE)).toEqual(originalHistory);
 
-        await writeFile(path.join(repo.checkout, '.exarchos.yml'), 'review: {}\n');
+        await writeFile(path.join(repo.checkout, '.remit.yml'), 'review: {}\n');
         const changedPrepare = await cli(env, prepareArgs);
         expect(changedPrepare.envelope).toMatchObject({ success: false, error: { code: 'PREPARE_INTENT_REQUIRED' } });
         const claims = [{ taskId: ARCHIVED_TASK, status: 'blocked', reason: 'A new request over an archived capsule' }];
@@ -302,7 +302,7 @@ describe('legacy state upgrade through the packaged CLI', () => {
       expect(report.envelope).toMatchObject({ success: true, data: { status: 'no-legacy-store' } });
       const show = await cli(env, ['describe', '-f', FEATURE]);
       expect(show.envelope).toMatchObject({ success: true, data: { workflowExists: false } });
-      await expect(stat(path.join(canonical, 'exarchos.db'))).resolves.toBeDefined();
+      await expect(stat(path.join(canonical, 'remit.db'))).resolves.toBeDefined();
       await expect(stat(legacy)).rejects.toMatchObject({ code: 'ENOENT' });
     });
   }, 30_000);
@@ -354,7 +354,7 @@ describe('legacy state upgrade through the packaged CLI', () => {
     await withHermeticEnv(async (env) => {
       const { legacy, canonical } = stores(env);
       await seed(legacy, FEATURE);
-      const database = new Database(path.join(legacy, 'exarchos.db'));
+      const database = new Database(path.join(legacy, 'remit.db'));
       try {
         for (const begin of ['BEGIN', 'BEGIN IMMEDIATE']) {
           database.exec(begin);

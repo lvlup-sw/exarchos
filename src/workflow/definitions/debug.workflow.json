@@ -1,13 +1,12 @@
 {
   "schemaVersion": "1.0",
-  "name": "exarchos.debug",
+  "name": "remit.debug",
   "steps": [
     {
       "kind": "skill",
       "stepId": "triage",
       "stepName": "triage",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "GATHER"
     },
     {
@@ -15,7 +14,6 @@
       "stepId": "investigate",
       "stepName": "investigate",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "GATHER"
     },
     {
@@ -23,7 +21,6 @@
       "stepId": "rca",
       "stepName": "rca",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "PLAN"
     },
     {
@@ -31,7 +28,6 @@
       "stepId": "design",
       "stepName": "design",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "PLAN"
     },
     {
@@ -39,7 +35,6 @@
       "stepId": "debug-implement",
       "stepName": "debug-implement",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "IMPLEMENT"
     },
     {
@@ -47,7 +42,6 @@
       "stepId": "debug-validate",
       "stepName": "debug-validate",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "REVIEW"
     },
     {
@@ -55,7 +49,6 @@
       "stepId": "debug-review",
       "stepName": "debug-review",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "REVIEW"
     },
     {
@@ -63,7 +56,6 @@
       "stepId": "hotfix-implement",
       "stepName": "hotfix-implement",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "IMPLEMENT"
     },
     {
@@ -71,7 +63,6 @@
       "stepId": "hotfix-validate",
       "stepName": "hotfix-validate",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "REVIEW"
     },
     {
@@ -79,7 +70,6 @@
       "stepId": "synthesize",
       "stepName": "synthesize",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "SYNTHESIZE"
     },
     {
@@ -87,7 +77,6 @@
       "stepId": "completed",
       "stepName": "completed",
       "isTerminal": true,
-      "runtime": "exarchos",
       "stepType": "final"
     },
     {
@@ -95,7 +84,6 @@
       "stepId": "cancelled",
       "stepName": "cancelled",
       "isTerminal": true,
-      "runtime": "exarchos",
       "stepType": "final"
     },
     {
@@ -103,7 +91,6 @@
       "stepId": "blocked",
       "stepName": "blocked",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "GATHER"
     }
   ],
@@ -261,7 +248,7 @@
     ]
   },
   "entryStepId": "triage",
-  "exarchos": {
+  "remit": {
     "extensionVersion": "1",
     "groups": [
       {

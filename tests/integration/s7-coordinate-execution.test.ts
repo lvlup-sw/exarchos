@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
@@ -20,7 +20,7 @@ import { handleSettle } from '../../src/verbs/settle/handler.js';
 import { productionExecuteDeps, derivedLeafOperationId } from '../../src/verbs/execute/executor.js';
 import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
 import { observeRepository } from '../../src/utils/git-tree.js';
 import { nodeTestProfile } from '../helpers/verification-profile.js';
@@ -79,7 +79,7 @@ async function preparedRun() {
   profile.staticAnalysis={state:'resolved',checks:[{name:'lint',command:cmd('static')}],source:'config'};
   profile.integration.command=cmd('integration');
   profile.contract={codegen:cmd('codegen'),typecheck:cmd('typecheck'),diff:{...cmd('diff'),argv:[...cmd('diff').argv,'@baseCommit@','@headCommit@']}};
-  const publish = async (approved = true, compilerVersion = 'exarchos-prepare-8') => {
+  const publish = async (approved = true, compilerVersion = 'remit-prepare-8') => {
     const text = textOf([task('target', { riskTier: 'medium', boundaryTouching: true })]);
     const bundle = preparedFixture(text); const capsule = bundle.capsule;
     const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
@@ -98,7 +98,7 @@ async function preparedRun() {
     capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['target'], skipPhases: [],
       verificationProfile: f.ctx.verificationProfile?.profile,
       ...(approved ? { verificationProfileApproval: contentDigest(f.ctx.verificationProfile?.profile) } : {}),
-      ...(compilerVersion === 'exarchos-prepare-8' ? { verificationMode: 'immutable-task-diff-v1' as const } : {}), scope: { repository: selected.repository, checkout: f.repo.checkout, configDigest: await configDigestAt(f.repo.checkout) },
+      ...(compilerVersion === 'remit-prepare-8' ? { verificationMode: 'immutable-task-diff-v1' as const } : {}), scope: { repository: selected.repository, checkout: f.repo.checkout, configDigest: await configDigestAt(f.repo.checkout) },
       taskVerification: { target: { riskTier: 'medium', boundaryTouching: true, baseRef: 'main', baseCommit: f.repo.baseCommit } } };
     const digest = await f.events.bundleStore.put(encodePreparedBundle(bundle)); const initial = prepared(bundle);
     await f.events.append(capsule.identity.workflowId, { type: 'workflow.prepared', schemaVersion: '1.0', data: {
@@ -109,7 +109,7 @@ async function preparedRun() {
   const call = async (handlers = ACTION_HANDLERS, batchId = 'bound') => runAsTrustedCaller(f.stateDir, () => handleSettle({
     featureId:f.identity.workflowId,capsuleVersion:f.identity.capsuleVersion,batchId,
     claims:[{taskId:'target',fields:{worktreePath:f.tree},evidence:[]}]},f.stateDir,fixtureWiring(f.stateDir,f.events),
-    {execute:productionExecuteDeps(handlers,'exarchos_orchestrate')}));
+    {execute:productionExecuteDeps(handlers,'remit_orchestrate')}));
   return {...f, selected,profile,commands,publish,call};
 }
 
@@ -140,7 +140,7 @@ describe('selected coordinate execution', () => {
 
   it('RetiredPolicy_RefusesFreshSettlementBeforeRunningChecks', async () => {
     const f = await preparedRun();
-    await f.publish(false, 'exarchos-prepare-7');
+    await f.publish(false, 'remit-prepare-7');
     const rows = await f.events.query(f.identity.workflowId);
     expect(await f.call()).toMatchObject({
       success: false, error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy') },

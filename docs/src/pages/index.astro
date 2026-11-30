@@ -1,0 +1,57 @@
+---
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import readme from '../../../README.md?raw';
+import ProductPage from '../layouts/ProductPage.astro';
+
+const published = process.env.REMIT_SITE_RELEASE === 'verified';
+const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+async function excerpt(name: string) {
+  const start = `<!-- homepage:${name} -->`;
+  const end = `<!-- /homepage:${name} -->`;
+  const first = readme.indexOf(start);
+  const last = readme.indexOf(end, first + start.length);
+  if (first < 0 || last < 0) throw new Error(`Missing README homepage excerpt: ${name}`);
+  return (await markdown.render(readme.slice(first + start.length, last).trim())).code;
+}
+
+const intro = await excerpt('intro');
+const workflow = await excerpt('workflow');
+const install = published ? await excerpt('install') : '';
+---
+<ProductPage title="Remit — Verify an agent’s work against your design" description={intro.replace(/<[^>]+>/g, '')} canonical={Astro.site}>
+  <a slot="navigation" href="#install">{published ? 'Install' : 'Installers'}</a>
+  <div class="hero">
+    <h1>Verify an agent’s work against your design.</h1>
+    <div class="lead" set:html={intro} />
+  </div>
+  <section class="workflow" aria-label="Verification workflow" set:html={workflow} />
+  <section class="installation" aria-labelledby="install">
+    <h2 id="install">{published ? 'Install Remit' : 'Upcoming release'}</h2>
+    {published ? <div set:html={install} /> : <p>Preview the installer for <a href="/get-remit.sh">macOS and Linux</a> or <a href="/get-remit.ps1">Windows PowerShell</a>.</p>}
+  </section>
+  {published && <p><a href="https://github.com/lvlup-sw/remit">View the repository</a></p>}
+</ProductPage>
+<style>
+  .hero { padding-block: clamp(3.5rem, 8vw, 7rem); }
+  .hero h1 { max-width: 100%; margin: 0; font-size: clamp(2.6rem, 5.5vw, 4.25rem); font-weight: 400; line-height: 1.17; letter-spacing: -.015em; }
+  .lead { max-width: 64ch; margin-top: clamp(2rem, 4vw, 3.25rem); font-size: 1.2rem; line-height: 1.65; }
+  .lead :global(p) { margin: 0; }
+  .workflow :global(table) { display: block; }
+  .workflow :global(thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .workflow :global(tbody) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .workflow :global(tr) { display: block; padding-inline: clamp(1rem, 3vw, 2.5rem); border-inline-start: 1px solid #655348; }
+  .workflow :global(tr:first-child) { padding-inline-start: 0; border: 0; }
+  .workflow :global(tr:last-child) { padding-inline-end: 0; }
+  .workflow :global(td) { display: block; padding: 0; }
+  .workflow :global(td:first-child) { margin-bottom: .4rem; color: #f3be65; }
+  .workflow :global(td:last-child) { color: #dbcdbd; line-height: 1.5; }
+  .installation { margin-top: clamp(3.5rem, 7vw, 6rem); max-width: 65ch; }
+  .installation h2 { font-size: 1.65rem; margin: 0 0 1.25rem; }
+  .installation :global(p) { line-height: 1.7; }
+  .installation :global(pre + p) { margin-top: 2rem; }
+  @media (max-width: 40rem) {
+    .workflow :global(tbody) { grid-template-columns: 1fr; gap: 1rem; }
+    .workflow :global(tr) { display: grid; grid-template-columns: 4.5rem 1fr; gap: .75rem; border: 0; padding: 0; }
+    .workflow :global(td:first-child) { margin: 0; }
+  }
+</style>

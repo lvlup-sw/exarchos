@@ -80,7 +80,7 @@ const SITES: readonly Site[] = Object.freeze([
     id: 'generate-docs',
     script: 'tools/audit/core/generate-docs.ts',
     runner: 'tsx',
-    verdictMarker: '# Exarchos MCP Tool Reference',
+    verdictMarker: '# Remit MCP Tool Reference',
     invokedBy: 'package.json: `generate:docs` → `tsx tools/audit/core/generate-docs.ts`',
   },
 ]);
@@ -107,13 +107,13 @@ function resolveTsxCli(): string {
  * `cli-vocab-guard` runs only under Bun, because `buildCli` resolves `bun:sqlite`. A missing Bun is a broken environment.
  */
 async function resolveBun(): Promise<string> {
-  const candidate = process.env.EXARCHOS_BUN_BIN ?? 'bun';
+  const candidate = process.env.REMIT_BUN_BIN ?? 'bun';
   const probe = await spawnAsync(candidate, ['--version']);
   if (probe.error !== undefined || probe.status !== 0) {
     throw new Error(
       `bun is not runnable as "${candidate}" (${probe.error?.message ?? `exit ${String(probe.status)}`}). ` +
         '`cli-vocab-guard` runs ONLY under Bun, so this self-test must FAIL rather than skip its ' +
-        'Bun site. Set EXARCHOS_BUN_BIN if bun is installed somewhere off PATH.',
+        'Bun site. Set REMIT_BUN_BIN if bun is installed somewhere off PATH.',
     );
   }
   return candidate;
@@ -288,7 +288,7 @@ async function runCopy(
   }
   const entry = join(shadow.scriptsDir, name);
   writeFileSync(entry, body, 'utf8');
-  return runEntrypoint(site, entry, join(shadow.root, 'servers', 'exarchos-mcp'));
+  return runEntrypoint(site, entry, join(shadow.root, 'servers', 'remit-mcp'));
 }
 
 beforeAll(async () => {

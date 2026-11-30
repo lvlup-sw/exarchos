@@ -43,11 +43,11 @@ export interface AuthorityWitness {
  * number is part of the type, so a comment on another issue does not compile.
  */
 export type CharterActUrl =
-  `https://github.com/lvlup-sw/exarchos/issues/1599#issuecomment-${number}`;
+  `https://github.com/lvlup-sw/remit/issues/1599#issuecomment-${number}`;
 
 /** A comment on the event-authority decision issue, where the record was ratified. */
 export type DecisionRecordCitation =
-  `https://github.com/lvlup-sw/exarchos/issues/1876#issuecomment-${number}`;
+  `https://github.com/lvlup-sw/remit/issues/1876#issuecomment-${number}`;
 
 /**
  * Why a type whose tier is governance is telemetry anyway. The only basis is the charter act

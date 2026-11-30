@@ -1,4 +1,4 @@
-// RESERVED(issue: #1473, owner: exarchos, expires: 2027-02-28) — policy data for the event-name
+// RESERVED(issue: #1473, owner: remit, expires: 2027-02-28) — policy data for the event-name
 // grammar census. Only `event-grammar-census.ts` and its suite import it, and neither runs on the
 // server runtime path. Delete it when the last concession is retired.
 /**
@@ -43,7 +43,7 @@ export interface GrammarConcessionEntry {
  */
 export const EVENT_GRAMMAR_CONCESSIONS = Object.freeze({
   'word-separator:-': {
-    owner: 'exarchos/event-catalog',
+    owner: 'remit/event-catalog',
     expires: '2027-02-28',
     divergesFromShippedPattern: false,
     reason:
@@ -54,7 +54,7 @@ export const EVENT_GRAMMAR_CONCESSIONS = Object.freeze({
       'this entry goes stale by MEASUREMENT, not by anyone remembering to delete it.',
   },
   'word-separator:_': {
-    owner: 'exarchos/event-catalog',
+    owner: 'remit/event-catalog',
     expires: '2027-02-28',
     /**
      * The shipped `EVENT_NAME_PATTERN` is built from the grammar data, so it agrees with the

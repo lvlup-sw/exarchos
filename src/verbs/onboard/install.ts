@@ -2,10 +2,10 @@
  * The skills install hook behind {@link ApplyCtx.installStep}.
  * The reconciler calls it only on the CLI surface, and converts the step to an {@link Advisory} elsewhere. So this hook has no surface guard.
  *
- * It first removes stale skill directories from a skill rename, when provenance proves that Exarchos installed them.
+ * It first removes stale skill directories from a skill rename, when provenance proves that Remit installed them.
  * Then it copies the skills bundle from a local source through `installSkills`.
  * It starts no process and makes no network call. It does not install the dependencies of the project.
- * When no local source has skills for the runtime, the step fails with a refusal that names the plugin and `exarchos skills get`.
+ * When no local source has skills for the runtime, the step fails with a refusal that names the plugin and `remit skills get`.
  */
 
 import { createHash } from 'node:crypto';
@@ -55,7 +55,7 @@ export interface InstallStepDeps {
   readonly projectRoot?: string;
   /** Host platform. On `win32`, the canonical placement is a file copy, never a symlink. */
   readonly platform?: NodeJS.Platform;
-  /** Exarchos version for the provenance manifest. */
+  /** Remit version for the provenance manifest. */
   readonly version?: string;
   /** Replaces the bridge call. Default is a dynamic import of `lifecycle/install-skills-bridge.js`. */
   readonly runSkillsInstall?: (opts: SkillsInstallOpts) => Promise<void>;
@@ -90,7 +90,7 @@ export interface SkillsInstallOpts {
   readonly projectRoot?: string;
   /** Host platform. On `win32`, the canonical placement is a copy. */
   readonly platform?: NodeJS.Platform;
-  /** Exarchos version recorded in the provenance manifest. */
+  /** Remit version recorded in the provenance manifest. */
   readonly version?: string;
   /** Always true from the onboard step, so `installSkills` refuses and never runs `npx skills add`. */
   readonly localSourceOnly: true;
@@ -416,7 +416,7 @@ export function onboardMigrate(opts: OnboardMigrateOptions): OnboardMigrateResul
         removed.push({ path: skillDir, location, symlink, via });
       } else {
         const msg =
-          `Preserved stale skill directory "${skillDir}" — it matches no Exarchos ` +
+          `Preserved stale skill directory "${skillDir}" — it matches no Remit ` +
           `install manifest or legacy render hash (modified or unrecognized). Review ` +
           `and remove it by hand if it is safe to delete.`;
         preserved.push({ path: skillDir, location, symlink, reason: 'no-provenance-match' });
@@ -451,7 +451,7 @@ function manifestVouches(
 /**
  * Filename of the install provenance manifest for each scope. It must match `SKILLS_MANIFEST_FILENAME` in `src/install/install-skills.ts`. No test compares the two.
  */
-const SKILLS_MANIFEST_FILENAME = '.exarchos-skills.json';
+const SKILLS_MANIFEST_FILENAME = '.remit-skills.json';
 /** Reads one install manifest and checks its shape. It returns `undefined` when the file is absent or malformed. */
 export function loadInstallManifest(manifestPath: string): ProvenanceManifest | undefined {
   let parsed: unknown;

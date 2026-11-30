@@ -7,7 +7,7 @@
 import { runCommandSync, execFailureFields, outputText } from '../../utils/process.js';
 import type { ToolResult } from '../../format.js';
 import type { EventStore } from '../../events/store.js';
-import { loadExarchosConfigOutcome, type ExarchosConfigOutcome } from '../../config/load-exarchos-config.js';
+import { loadRemitConfigOutcome, type RemitConfigOutcome } from '../../config/load-remit-config.js';
 import { PROFILE_UNRESOLVED, type VerificationProfile } from '../../workflow/verification/profile.js';
 import { runDurableGateProducer, type GateSubjectScope } from './durable-gate-producer.js';
 import { planBoundaryCheck, type BoundaryLeg } from '../../config/boundary-adapters.js';
@@ -239,11 +239,11 @@ export function staticAnalysisCarrier(analysisResult: StaticAnalysisRun): ToolRe
 type BoundaryScope = Pick<StaticAnalysisInput, 'firstPartyGlobs' | 'unresolvedFirstParty' | 'projectConfigError'>;
 
 /**
- * The boundary scope of one config read: the `ownership.firstParty` globs of the `.exarchos.yml`.
- * No `.exarchos.yml`, or a file with no globs, gives no globs, and the boundary leg then uses the schema default.
+ * The boundary scope of one config read: the `ownership.firstParty` globs of the `.remit.yml`.
+ * No `.remit.yml`, or a file with no globs, gives no globs, and the boundary leg then uses the schema default.
  * A file that does not load or cannot be read gives the failure, and the boundary leg then fails with the file and the error.
  */
-function boundaryScopeOf(outcome: ExarchosConfigOutcome): BoundaryScope {
+function boundaryScopeOf(outcome: RemitConfigOutcome): BoundaryScope {
   switch (outcome.kind) {
     case 'absent':
       return {};
@@ -256,9 +256,9 @@ function boundaryScopeOf(outcome: ExarchosConfigOutcome): BoundaryScope {
 
 /**
  * The boundary scope under a pin. The scope comes from the pinned `firstParty` term, so a worktree cannot change what scans it.
- * The worktree config gives only a load failure. A task that breaks its `.exarchos.yml` fails the boundary leg, as on a direct call, and a loaded file gives nothing.
+ * The worktree config gives only a load failure. A task that breaks its `.remit.yml` fails the boundary leg, as on a direct call, and a loaded file gives nothing.
  */
-function pinnedBoundaryScope(firstParty: VerificationProfile['firstParty'], outcome: ExarchosConfigOutcome): BoundaryScope {
+function pinnedBoundaryScope(firstParty: VerificationProfile['firstParty'], outcome: RemitConfigOutcome): BoundaryScope {
   const { projectConfigError } = boundaryScopeOf(outcome);
   return {
     projectConfigError,
@@ -343,7 +343,7 @@ async function boundaryLeg(session: CheckSession, leg: number, check: Verificati
 async function runProfiledAnalysis(
   args: StaticAnalysisArgs, repoRoot: string, eventStore: EventStore, executor: CheckExecutor,
 ): Promise<ToolResult> {
-  const outcome = loadExarchosConfigOutcome(repoRoot);
+  const outcome = loadRemitConfigOutcome(repoRoot);
   const profile = profileOf(args, repoRoot, { loadConfig: () => outcome });
   const scope = args.verificationProfile === undefined ? boundaryScopeOf(outcome) : pinnedBoundaryScope(profile.firstParty, outcome);
   const plan = staticAnalysisPlan(profile);

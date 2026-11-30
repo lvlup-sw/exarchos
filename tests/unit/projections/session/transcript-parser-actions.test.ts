@@ -1,8 +1,8 @@
 /**
- * The four fields that the session event of an Exarchos call records: its action, its workflow, its failure and its `tool_use` id.
+ * The four fields that the session event of a Remit call records: its action, its workflow, its failure and its `tool_use` id.
  *
  * Each case writes its transcript lines by hand, in the form that Claude Code records them.
- * A recorded Exarchos result has a string content, and a client refusal has `is_error: true`.
+ * A recorded Remit result has a string content, and a client refusal has `is_error: true`.
  * A native call and a call to another MCP server carry none of the four fields, and the summary line keeps its shape.
  *
  * @oracle-sources: ../../../../src/projections/session/transcript-parser.ts, the transcript lines and the expected fields that the test writes by hand
@@ -18,17 +18,17 @@ import type { SessionMetadata, SessionToolEvent } from '../../../../src/projecti
 /** The metadata of each parse. It names no workflow, so no event gets a `wid`. */
 const SESSION: SessionMetadata = { sessionId: 'sess-actions' };
 
-/** The workflow tool of the Exarchos plugin, as a transcript names it. */
-const WORKFLOW_TOOL = 'mcp__plugin_exarchos_exarchos__exarchos_workflow';
+/** The workflow tool of the Remit plugin, as a transcript names it. */
+const WORKFLOW_TOOL = 'mcp__plugin_remit_remit__remit_workflow';
 
-/** The orchestrate tool of the standalone Exarchos server, as a transcript names it. */
-const ORCHESTRATE_TOOL = 'mcp__exarchos__exarchos_orchestrate';
+/** The orchestrate tool of the standalone Remit server, as a transcript names it. */
+const ORCHESTRATE_TOOL = 'mcp__remit__remit_orchestrate';
 
-/** The event tool of the Exarchos plugin, as a transcript names it. */
-const EVENT_TOOL = 'mcp__plugin_exarchos_exarchos__exarchos_event';
+/** The event tool of the Remit plugin, as a transcript names it. */
+const EVENT_TOOL = 'mcp__plugin_remit_remit__remit_event';
 
-/** The four fields that only the event of an Exarchos call carries. */
-const EXARCHOS_CALL_FIELDS: readonly string[] = ['action', 'featureId', 'failed', 'toolUseId'];
+/** The four fields that only the event of a Remit call carries. */
+const REMIT_CALL_FIELDS: readonly string[] = ['action', 'featureId', 'failed', 'toolUseId'];
 
 /** One assistant line that holds one `tool_use` block. */
 function toolUseLine(id: string, name: string, input: Record<string, unknown>): Record<string, unknown> {
@@ -60,19 +60,19 @@ function onlyEvent(lines: readonly unknown[]): SessionToolEvent {
 }
 
 describe('TranscriptParserActions', () => {
-  it('ExtractToolCalls_AnExarchosCall_RecordsItsActionAndFeatureId', () => {
+  it('ExtractToolCalls_AnRemitCall_RecordsItsActionAndFeatureId', () => {
     const event = onlyEvent([
       toolUseLine('toolu_get01', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a', query: 'phase' }),
       toolResultLine('toolu_get01', { content: '{"success":true,"data":{"phase":"plan"}}' }),
     ]);
 
-    expect(event.cat).toBe('mcp_exarchos');
+    expect(event.cat).toBe('mcp_remit');
     expect(event.action).toBe('get');
     expect(event.featureId).toBe('feat-a');
     expect(event).not.toHaveProperty('failed');
   });
 
-  it('ExtractToolCalls_AnExarchosCall_RecordsItsToolUseId', () => {
+  it('ExtractToolCalls_AnRemitCall_RecordsItsToolUseId', () => {
     const events = extractToolCalls(
       [
         toolUseLine('toolu_01AaaFirst', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a' }),
@@ -90,7 +90,7 @@ describe('TranscriptParserActions', () => {
   it('ExtractToolCalls_ACallWithNoResult_IsNotMarkedFailed', () => {
     const event = onlyEvent([toolUseLine('toolu_open01', ORCHESTRATE_TOOL, { action: 'settle', streamId: 'feat-a' })]);
 
-    expect(event.cat).toBe('mcp_exarchos');
+    expect(event.cat).toBe('mcp_remit');
     expect(event.outB).toBe(0);
     expect(event).not.toHaveProperty('failed');
   });
@@ -194,7 +194,7 @@ describe('TranscriptParserActions', () => {
     );
 
     expect(events.map((event) => event.cat)).toEqual(['native', 'mcp_other']);
-    expect(events.flatMap((event) => Object.keys(event).filter((key) => EXARCHOS_CALL_FIELDS.includes(key)))).toEqual([]);
+    expect(events.flatMap((event) => Object.keys(event).filter((key) => REMIT_CALL_FIELDS.includes(key)))).toEqual([]);
   });
 
   /** A twin of the case that records the action and the workflow. The summary counts each tool by name, as before. */

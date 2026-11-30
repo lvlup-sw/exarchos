@@ -28,11 +28,7 @@ afterEach(() => {
   }
 });
 
-/**
- * Write a minimal valid runtime map YAML for each of the six required runtimes, because
- * `loadAllRuntimes` rejects a directory that lacks one. Each file declares every
- * `RuntimeTokenKey` placeholder, because `assertRuntimeTokenCoverage` rejects a missing token.
- */
+/** Write install descriptors for the command alias emitter. */
 function writeRuntimeFixtures(runtimesDir: string): void {
   mkdirSync(runtimesDir, { recursive: true });
   const names = ['generic', 'claude', 'codex', 'opencode', 'copilot', 'cursor'];
@@ -41,41 +37,23 @@ function writeRuntimeFixtures(runtimesDir: string): void {
       join(runtimesDir, `${name}.yaml`),
       [
         `name: ${name}`,
-        `preferredFacade: mcp`,
-        `capabilities:`,
-        `  hasSubagents: true`,
-        `  hasSlashCommands: true`,
-        `  hasSkillChaining: true`,
-        `  mcpPrefix: "mcp__${name}__"`,
+        `capabilities: {}`,
         `skillsInstallPath: "~/.${name}/skills"`,
         `detection:`,
         `  binaries: []`,
         `  envVars: []`,
-        `placeholders:`,
-        `  AGENT_LABEL: "agent"`,
-        `  MCP_PREFIX: "mcp__${name}__"`,
-        `  COMMAND_PREFIX: "/"`,
-        `  TASK_TOOL: "Task"`,
-        `  CHAIN: "[invoke {{next}} with {{args}}]"`,
-        `  SPAWN_AGENT_CALL: 'Task({ prompt: \"{{prompt}}\" })'`,
-        `  SUBAGENT_COMPLETION_HOOK: "subagent completion signal (poll-based)"`,
-        `  SUBAGENT_RESULT_API: "[poll subagent result]"`,
         ``,
       ].join('\n'),
     );
   }
 }
 
-/**
- * Build a valid fixture tree at `root`. The `{{TASK_TOOL}}` token makes `foo` an orchestration
- * skill, so it renders one time for each of the six runtimes. A procedural skill renders
- * only to the `standard` tree.
- */
+/** Build a shared skill fixture. */
 function writeHappyFixture(root: string): void {
-  mkdirSync(join(root, 'content', 'foo'), { recursive: true });
+  mkdirSync(join(root, 'content', 'design', 'skills', 'foo'), { recursive: true });
   writeFileSync(
-    join(root, 'content', 'foo', 'SKILL.md'),
-    'Hello {{AGENT_LABEL}} {{TASK_TOOL}}',
+    join(root, 'content', 'design', 'skills', 'foo', 'SKILL.md'),
+    'Shared skill instructions.',
   );
   writeRuntimeFixtures(join(root, 'content/harness/runtimes'));
 }
@@ -144,16 +122,16 @@ describe('build-skills CLI — task 008', () => {
 
     main([]);
 
-    expect(existsSync(join(root, 'rendered', 'skills', 'claude', 'foo', 'SKILL.md'))).toBe(true);
+    expect(existsSync(join(root, 'rendered', 'skills', 'standard', 'foo', 'SKILL.md'))).toBe(true);
     expect(stdout).toHaveBeenCalledWith(expect.stringContaining('build:skills'));
     expect(exit).not.toHaveBeenCalled();
   });
 
-  /** The tree has no `content/harness/runtimes` directory, so the runtime load throws and `main()` exits with code 1. */
+  /** A stale template directive fails the portable skill build and `main()` exits with code 1. */
   it('BuildSkillsCli_OnError_ExitsNonZeroWithMessage', async () => {
     const root = makeTempDir();
-    mkdirSync(join(root, 'content', 'foo'), { recursive: true });
-    writeFileSync(join(root, 'content', 'foo', 'SKILL.md'), 'Hello {{AGENT_LABEL}}');
+    mkdirSync(join(root, 'content', 'design', 'skills', 'foo'), { recursive: true });
+    writeFileSync(join(root, 'content', 'design', 'skills', 'foo', 'SKILL.md'), 'Hello {{AGENT_LABEL}}');
     vi.spyOn(process, 'cwd').mockReturnValue(root);
     const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
     const exited = new Error('The build exited');
@@ -162,7 +140,7 @@ describe('build-skills CLI — task 008', () => {
     expect(() => main([])).toThrow(exited);
 
     expect(exit).toHaveBeenCalledWith(1);
-    expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/runtime/i));
+    expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/harness-specific/i));
   });
 
   it('BuildSkillsCli_Success_PrintsSummary', async () => {
@@ -175,8 +153,8 @@ describe('build-skills CLI — task 008', () => {
     expect(deps.stdout.join('\n')).toMatch(/build:skills/);
   });
 
-  /** One orchestration skill and six runtimes give 6 variants. */
-  it('BuildSkillsCli_ReportContainsVariantCount', async () => {
+  /** Report the number of shared skill entry points. */
+  it('BuildSkillsCli_ReportContainsSharedSkillCount', async () => {
     const root = makeTempDir();
     writeHappyFixture(root);
     const deps = makeDeps(root);
@@ -184,6 +162,6 @@ describe('build-skills CLI — task 008', () => {
     await runMain([], deps);
 
     const combined = deps.stdout.join('\n');
-    expect(combined).toMatch(/6.*variants?/);
+    expect(combined).toMatch(/1 shared skill/);
   });
 });

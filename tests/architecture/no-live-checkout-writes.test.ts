@@ -46,8 +46,8 @@ interface Allowance {
 const ALLOWED_WRITES: readonly Allowance[] = [
   {
     file: /^tests\/core\/process\/packaged-proof\.test\.ts$/,
-    matches: (write) => write.gate === 'EXARCHOS_WRITE_PACKAGED_BASELINE',
-    why: 'Regenerates the committed baseline only when a developer sets EXARCHOS_WRITE_PACKAGED_BASELINE=1.',
+    matches: (write) => write.gate === 'REMIT_WRITE_PACKAGED_BASELINE',
+    why: 'Regenerates the committed baseline only when a developer sets REMIT_WRITE_PACKAGED_BASELINE=1.',
   },
   {
     file: /^tests\/core\/process\/[^/]+\.test\.ts$/,

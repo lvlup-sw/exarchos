@@ -626,7 +626,7 @@ describe('EventStore Append Idempotency', () => {
   });
 
   /**
-   * Each claim persists in `idempotency_claims` with no cap, and the store does not read `EXARCHOS_MAX_IDEMPOTENCY_KEYS`.
+   * Each claim persists in `idempotency_claims` with no cap, and the store does not read `REMIT_MAX_IDEMPOTENCY_KEYS`.
    * The test appends 201 keys because the in-memory cap that the variable set had a default of 200.
    * A retry of the first key returns its original sequence.
    */

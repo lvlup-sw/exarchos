@@ -7,6 +7,8 @@
  * A settlement bundle keeps only the digest of the signed suite evidence. A task segment keeps the verbatim host refusal of one leaf.
  * The host returned VERIFIER_NOT_PROVISIONED before any gate runner, record or event, so no stored record holds that code.
  */
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { Database } from 'bun:sqlite';
@@ -23,6 +25,18 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close(); });
 
+/** The RC1 blob retains the original fixture signatures and hashes. */
+const { stdout: releaseSource } = await promisify(execFile)('git', [
+  'cat-file', 'blob', '79968b0dc46181eca8ff2cae61f6e9b8bdfecad2',
+], { cwd: import.meta.dirname, encoding: 'utf8' });
+
+function releasedPayload(name: 'SIGNED' | 'REFUSED_SEGMENT'): string {
+  const prefix = 'const ' + name + ' = String.raw`';
+  const line = releaseSource.split('\n').find(text => text.startsWith(prefix));
+  if (!line?.endsWith('`;')) throw new Error('Missing RC1 fixture ' + name);
+  return line.slice(prefix.length, -2);
+}
+
 /** The binding operation id that the host-era build derived for the integration attempt. It has no route term. */
 const HOST_ATTEMPT = 'settle-integration:310f233803d755b4b8b41216726f24d541b86a2ee5690978bbab5a55e0a600c4';
 
@@ -33,13 +47,13 @@ const REQUEST = String.raw`{"commandDigest":"660defd975f6170589615c870ffcd82e2aa
 const BINDING = String.raw`{"kind":"settle-integration","request":{"algorithm":"sha256","value":"03212ccf8c53b1f7eda560172561cd500264085982c1b3b31cecd20bd0002bf4"},"version":1}`;
 
 /** The signed suite evidence of the host. Only the host held it. The governor kept its digest in the settlement bundle. */
-const SIGNED = String.raw`{"evidence":{"completedAt":"2026-11-23T20:15:02.734Z","hostPolicyDigest":"94355bf9b7185a8807a24aabce50fea015a7926c868251f96ec58acd95cc849e","hostVersion":"exarchos-verifier/1","outcome":{"check":{"operation":"integration-suite","report":null,"run":{"end":"exited","exitCode":0,"outputDigest":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stderr":"","stdout":""}},"exitCode":0,"reason":"","status":"passed","stderrBase64":"","stdoutBase64":""},"request":{"commandDigest":"660defd975f6170589615c870ffcd82e2aae79632f8fe0196e62cfad8cc4a449","key":"f93590f1cc67639febe9a6cc67d5329125e7f4e7e72ee818388b1b574c37da39","operation":"integration-suite","profileId":"integration-suite","resourceId":"integration-checkout","subject":{"acceptedHeads":["12effd7312e2d1e1c98694578ed4a921f7408cfe"],"configDigest":"9115858f7f264a0ce8148364fca11ab88d932d0e5fbe51216017e20de05546f4","headCommit":"12effd7312e2d1e1c98694578ed4a921f7408cfe","outerOperationId":"settle:b558173092175a5badafd8955bc543317771e4466ae11e5bf42b79590852c5cc","phaseAttemptId":"phase-attempt:8110a564d54e62489f90b5cef4590f126ae294aa24d813292a0418841a477d22","preparedDigest":"da82f599d306d4cb0c54de09db71a01588473c5fa3709c046e4a484f1aa40c45","profileDigest":"08c2b36bb8b5e80236bab734eb287ea190f1abed044f85889e582bb9f69ebb87","ref":"refs/heads/integration","scope":"integration","streamId":"integration-capsule"},"version":1},"requestDigest":"03212ccf8c53b1f7eda560172561cd500264085982c1b3b31cecd20bd0002bf4","resources":[{"device":"64768","inode":"1835041","path":"/work/host-era/checkout"},{"device":"64768","inode":"1835044","path":"/work/host-era/checkout/.git"}],"signerId":"ba975baf9cd68b5f983427d9155ec1332c7fe7c25d5a6d7d9026d83702ef2b90","version":1},"signature":"voYEKVT+ySCKllWyAGdzg+Ic9pqneymTqtrY/LHB1nJiPtKM+fbMi0KN91yQn2f5GmZhAtPBGC/517alT7hZAg=="}`;
+const SIGNED = releasedPayload('SIGNED');
 
 /** The settlement bundle of an accepted batch that the host judged at the integration tip, without its trailing newline. */
 const SETTLEMENT = String.raw`{"acceptedTasks":["root"],"adjudicated":{"claims":1,"decisions":0,"deviations":0,"evidence":0,"fields":8,"requiredResults":1,"verification":1},"bundleVersion":"1.0","capsule":{"batchId":"landed","capsuleVersion":1,"definitionVersion":"2da84c593518cde93da6282a08f504e343215b008289389e8f97661bf1a7f6eb","designVersion":"design-v1","workflowId":"integration-capsule"},"claims":[{"evidence":[],"fields":{"branch":"task/root","worktreePath":"/work/host-era/worktree-root"},"taskId":"root"}],"decisions":[],"deviations":[],"findings":[],"integration":{"attemptBinding":"settle-integration:310f233803d755b4b8b41216726f24d541b86a2ee5690978bbab5a55e0a600c4","observedAt":"2026-11-23T20:15:03.634Z","ref":"refs/heads/integration","suiteEvidenceDigest":"e7c5410e6155a2713e4da99fba18f349e8dd19c2f62a8874e67a7c430f9c33d5","tip":"12effd7312e2d1e1c98694578ed4a921f7408cfe"},"kind":"settlement-adjudication","operationId":"settle:b558173092175a5badafd8955bc543317771e4466ae11e5bf42b79590852c5cc","outcome":"settled","requestDigest":"sha256:f06657dbe53dae0bc36eaf69cb86bcdd14c1b98e3e6e8bd57c2b957faa5045b8","settledAt":"2026-11-23T20:15:03.697Z","streamId":"integration-capsule","verification":[{"bundleRefs":[{"artifactId":"run-bundle:execute-intent-run:settle-task:c7e28000a0ca5101de6889e4d34195608f605a5d9266b3ea073c32a4b5394078","digest":{"algorithm":"sha256","value":"a3259b9b3f12a53fb9eede7c78fa8d16f7736538822e95d90221556d69196aea"}}],"coordinate":{"blockers":[],"capsule":{"capsuleVersion":1,"definitionVersion":"2da84c593518cde93da6282a08f504e343215b008289389e8f97661bf1a7f6eb","designVersion":"design-v1","workflowId":"integration-capsule"},"diffBaseCommit":"af94fbc959147f5518782434884c3d7a6d5846e3","observedHeadCommit":"12effd7312e2d1e1c98694578ed4a921f7408cfe","protocolVersion":"1","repository":"/work/host-era/checkout/.git","rootBaseCommit":"af94fbc959147f5518782434884c3d7a6d5846e3","taskId":"root"},"operationId":"settle-task:c7e28000a0ca5101de6889e4d34195608f605a5d9266b3ea073c32a4b5394078","outcome":"verified","taskId":"root","treeCommit":"12effd7312e2d1e1c98694578ed4a921f7408cfe"}]}`;
 
 /** The task segment run bundle whose contract-drift leaf got the host refusal, without its trailing newline. */
-const REFUSED_SEGMENT = String.raw`{"bundleVersion":"1.0","failedLeaf":"check_contract_drift","failure":{"code":"INTENT_SEGMENT_FAILED","message":"leaf 'check_contract_drift' failed: The verifier refused the request: The checkout has uncommitted changes. Commit them first."},"input":{"args":{"baseRef":"integration","boundaryTouching":false,"branch":"task/root","capsuleVersion":1,"coordinate":{"blockers":[],"capsule":{"capsuleVersion":1,"definitionVersion":"2da84c593518cde93da6282a08f504e343215b008289389e8f97661bf1a7f6eb","designVersion":"design-v1","workflowId":"integration-capsule"},"diffBaseCommit":"af94fbc959147f5518782434884c3d7a6d5846e3","observedHeadCommit":"12effd7312e2d1e1c98694578ed4a921f7408cfe","protocolVersion":"1","repository":"/work/host-era/checkout/.git","rootBaseCommit":"af94fbc959147f5518782434884c3d7a6d5846e3","taskId":"root"},"result":{"branch":"task/root","worktreePath":"/work/host-era/worktree-root"},"riskTier":"low","taskId":"root","worktreePath":"/work/host-era/worktree-root"},"intent":"task-completion","streamId":"integration-capsule"},"intent":"task-completion","interaction":{"deferred":["correction-call-rate","schema-rediscovery","tokens-net-of-refetch","suspensions"],"eventsAppended":2,"leavesExecuted":2,"requests":1},"kind":"execute-intent-run","leaves":[{"action":"check_test_adequacy","args":{"baseBranch":"integration","boundaryTouching":false,"branch":"task/root","coordinate":{"blockers":[],"capsule":{"capsuleVersion":1,"definitionVersion":"2da84c593518cde93da6282a08f504e343215b008289389e8f97661bf1a7f6eb","designVersion":"design-v1","workflowId":"integration-capsule"},"diffBaseCommit":"af94fbc959147f5518782434884c3d7a6d5846e3","observedHeadCommit":"12effd7312e2d1e1c98694578ed4a921f7408cfe","protocolVersion":"1","repository":"/work/host-era/checkout/.git","rootBaseCommit":"af94fbc959147f5518782434884c3d7a6d5846e3","taskId":"root"},"featureId":"integration-capsule","repoRoot":"auto","riskTier":"low","taskId":"root","worktreePath":"/work/host-era/worktree-root"},"disposition":{"handler":{"success":true},"kind":"invoked"},"endedAt":"2026-11-23T20:15:02.409Z","events":[{"sequence":13,"streamId":"integration-capsule","type":"admission.evidence-recorded"},{"sequence":14,"streamId":"integration-capsule","type":"gate.executed"}],"index":0,"observationStreamId":"integration-capsule","onFail":"stop","startedAt":"2026-11-23T20:15:02.232Z","tool":"exarchos_orchestrate","verdict":{"status":"passed"}},{"action":"check_contract_drift","args":{"baseBranch":"integration","boundaryTouching":false,"branch":"task/root","coordinate":{"blockers":[],"capsule":{"capsuleVersion":1,"definitionVersion":"2da84c593518cde93da6282a08f504e343215b008289389e8f97661bf1a7f6eb","designVersion":"design-v1","workflowId":"integration-capsule"},"diffBaseCommit":"af94fbc959147f5518782434884c3d7a6d5846e3","observedHeadCommit":"12effd7312e2d1e1c98694578ed4a921f7408cfe","protocolVersion":"1","repository":"/work/host-era/checkout/.git","rootBaseCommit":"af94fbc959147f5518782434884c3d7a6d5846e3","taskId":"root"},"featureId":"integration-capsule","repoRoot":"auto","riskTier":"low","taskId":"root","worktreePath":"/work/host-era/worktree-root"},"disposition":{"handler":{"error":{"code":"HOSTED_VERIFICATION_REFUSED","message":"The verifier refused the request: The checkout has uncommitted changes. Commit them first."},"success":false},"kind":"invoked"},"endedAt":"2026-11-23T20:15:02.602Z","events":[],"index":1,"observationStreamId":"integration-capsule","onFail":"stop","startedAt":"2026-11-23T20:15:02.409Z","tool":"exarchos_orchestrate","verdict":{"failure":{"code":"INTENT_SEGMENT_FAILED","message":"leaf 'check_contract_drift' failed: The verifier refused the request: The checkout has uncommitted changes. Commit them first."},"status":"failed"}}],"operationId":"settle-task:c7e28000a0ca5101de6889e4d34195608f605a5d9266b3ea073c32a4b5394078","outcome":"failed","requestDigest":"sha256:8990161c73e5275d3080a34e49883548df5420feb06bd65d3a6665c07c637ef7","steering":{"boundaryTouching":false,"riskTier":"low","source":"capsule"},"streamId":"integration-capsule","tailSequence":14}`;
+const REFUSED_SEGMENT = releasedPayload('REFUSED_SEGMENT');
 
 /** The SHA-256 of one text. */
 function sha256(text: string | Buffer): string {
@@ -48,7 +62,7 @@ function sha256(text: string | Buffer): string {
 
 /** Every durable row and claim of a store, with its exact serialized payload. */
 function durableSnapshot(stateDir: string): { readonly events: unknown[]; readonly claims: unknown[] } {
-  const db = new Database(join(stateDir, 'exarchos.db'));
+  const db = new Database(join(stateDir, 'remit.db'));
   try {
     return { events: db.prepare('SELECT * FROM events ORDER BY streamId,sequence').all(),
       claims: db.prepare('SELECT * FROM idempotency_claims ORDER BY streamId,idempotencyKey').all() };
@@ -78,7 +92,7 @@ describe('host-era records in a governor store', () => {
     const signed: unknown = JSON.parse(SIGNED);
     expect(verificationJson(signed)).toBe(SIGNED);
     expect(verificationValueDigest(signed)).toBe(decoded.integration?.suiteEvidenceDigest);
-    expect(signed).toMatchObject({ evidence: { hostVersion: 'exarchos-verifier/1', requestDigest: sha256(REQUEST) } });
+    expect(signed).toMatchObject({ evidence: { hostVersion: expect.stringMatching(/-verifier\/1$/), requestDigest: sha256(REQUEST) } });
   });
 
   /**

@@ -9,7 +9,7 @@
  * a test, or a user who has the path. {@link RETAINED} lists each entry with its reason.
  * When the mount is active, a citation to a moved document resolves at its original path.
  *
- * The destination layout is `<documents-repo>/exarchos/<source-path>`. A reader can see the
+ * The destination layout is `<documents-repo>/remit/<source-path>`. A reader can see the
  * origin of a document, and a symlink mount is one `ln -s` for each directory.
  */
 import { createHash } from 'node:crypto';
@@ -18,7 +18,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 /** The repository name that keys this project's documents at the destination. */
-export const DESTINATION_KEY = 'exarchos';
+export const DESTINATION_KEY = 'remit';
 
 /**
  * Paths under `docs/` that STAY, and the reason each is read rather than
@@ -48,23 +48,13 @@ export const RETAINED: ReadonlyArray<{ readonly path: string; readonly because: 
         'gate is added, retyped or re-bound: it names the four resolver families, the three ' +
         'execution tracks, and which obligations record nothing. Sibling to system-design.html.',
     },
-    {
-      path: 'docs/.vitepress/',
-      because:
-        'The published site is built from this directory: `npm run docs:build` reads the config, ' +
-        'and the deploy workflow uploads what it emits. Read by a program, not by a reader.',
-    },
-    {
-      path: 'docs/index.md',
-      because:
-        'The only page the site has. VitePress requires a home page to build at all, so this is ' +
-        'part of the build input rather than a document.',
-    },
+    { path: 'docs/src/', because: 'The public site builds its pages and installer routes from this source.' },
+    { path: 'docs/astro.config.mjs', because: 'Astro reads this site configuration at build time.' },
+    { path: 'docs/cloudflare.config.ts', because: 'The Cloudflare CLI reads the site deployment configuration.' },
     {
       path: 'docs/public/',
       because:
-        'Served verbatim at the site root. The deploy workflow stages the bootstrap installers ' +
-        'here, which is what makes the README install one-liner resolve to a stable URL.',
+        'The Astro build serves these reviewed brand assets at the public site root.',
     },
     {
       path: 'docs/migrations/2026-08-10-event-name-grammar.md',

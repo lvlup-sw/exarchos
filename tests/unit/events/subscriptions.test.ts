@@ -578,7 +578,7 @@ describe('StorageBackend.dataVersion (DR-1 Tier-2 change token)', () => {
    */
   it('DataVersion_Sqlite_ForeignCommitOnlyVisibility', () => {
     const dir = makeTempDir('dataversion-sqlite-');
-    const dbPath = join(dir, 'exarchos.db');
+    const dbPath = join(dir, 'remit.db');
     const observer = new SqliteBackend(dbPath);
     const foreign = new SqliteBackend(dbPath);
     observer.initialize();
@@ -1141,7 +1141,7 @@ describe('Tier-2 poll floor over real SQLite — Windows handle-close (DR-8/INV-
    */
   it('Floor_RealSqlite_NoOpenStatementAcrossTicks_ClosesCleanBusyTimeout', () => {
     const dir = makeTempDir('floor-win32-');
-    const dbPath = join(dir, 'exarchos.db');
+    const dbPath = join(dir, 'remit.db');
     const observer = new SqliteBackend(dbPath);
     const foreign = new SqliteBackend(dbPath);
     observer.initialize();

@@ -57,7 +57,7 @@ One settle judges every task claim, the critic claim and the documentation claim
 
 ## 7. Synthesize
 
-The workflow is complete in Exarchos. Follow the synthesize skill to open the PR with harness tools.
+The workflow is complete in Remit. Follow the synthesize skill to open the PR with harness tools.
 
 ## Completion criteria
 

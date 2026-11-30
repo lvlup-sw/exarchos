@@ -14,28 +14,28 @@ import type { BuiltinCompositeTool } from './types.js';
  */
 export const TOOL_REGISTRY: readonly BuiltinCompositeTool[] = [
   {
-    name: 'exarchos_workflow',
+    name: 'remit_workflow',
     description: 'Workflow feedback — record an agent friction report on the local feedback stream',
     actions: workflowActions,
     cli: { alias: 'wf' },
     slimDescription: 'Workflow feedback. Use describe(actions) for schemas.\n\nActions: feedback',
   },
   {
-    name: 'exarchos_event',
+    name: 'remit_event',
     description: 'Event schemas — the data schema, the emission source and the built-in status of each event type',
     actions: eventActions,
     cli: { alias: 'ev' },
     slimDescription: 'Event schemas. Use describe(eventTypes) for event data schemas and describe(emissionGuide) for the emission guide.\n\nActions: describe',
   },
   {
-    name: 'exarchos_orchestrate',
+    name: 'remit_orchestrate',
     description: 'Workflow capsule — prepare and settle a workflow, read the prepared capsule, and diagnose the environment',
     actions: orchestrateActions,
     cli: { alias: 'orch' },
     slimDescription: 'Prepare and settle. describe(actions).\n\nActions: doctor, onboard, prepare, read_prepared_capsule, settle',
   },
   {
-    name: 'exarchos_view',
+    name: 'remit_view',
     description: 'Workflow reads — describe one stored workflow and export its events as data',
     actions: viewActions,
     cli: { alias: 'vw' },

@@ -255,7 +255,7 @@ export interface AtomicAppenderOptions {
   sqliteDbFilename?: string;
   /**
    * The `PRAGMA synchronous` value for a backend that the appender opens. It
-   * comes from `storage.synchronous` in `.exarchos.yml`. Defaults to
+   * comes from `storage.synchronous` in `.remit.yml`. Defaults to
    * `'normal'`.
    */
   synchronous?: 'normal' | 'full';
@@ -322,7 +322,7 @@ export class AtomicAppender {
    * Set by {@link close} and never cleared. A closed appender never opens a
    * SQLite handle again. An operation that was still in flight when the
    * appender closed fails with {@link AppenderClosedError}. It does not
-   * reopen `exarchos.db` behind the owner's back (#2026).
+   * reopen `remit.db` behind the owner's back (#2026).
    */
   private closed = false;
   private readonly sqliteBackendInjected: boolean;
@@ -1090,7 +1090,7 @@ export class AtomicAppender {
   /**
    * Releases the owned SQLite backend handle. It is idempotent, synchronous and final.
    * After close, this appender never opens a handle again, so an operation still in flight cannot
-   * reopen `exarchos.db` after the owner released it. On Windows such a handle makes `fs.rm` of the
+   * reopen `remit.db` after the owner released it. On Windows such a handle makes `fs.rm` of the
    * directory fail with EBUSY. The owner makes a new appender for later work. An injected backend
    * stays open, because its injector owns it.
    */

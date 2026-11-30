@@ -60,5 +60,5 @@ export const wasAMap = true;
 // formerly the CLI owned this
 export const cliOwned = true;
 
-// Previously this used a hardcoded `.exarchos/state/...` fallback that
+// Previously this used a hardcoded `.remit/state/...` fallback that
 export const hardcodedFallback = true;

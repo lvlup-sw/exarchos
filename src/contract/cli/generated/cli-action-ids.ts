@@ -5,16 +5,16 @@
 // fresh derivation.
 
 export const CLI_ACTION_IDS: readonly string[] = [
-  'exarchos_event.describe',
-  'exarchos_orchestrate.describe',
-  'exarchos_orchestrate.doctor',
-  'exarchos_orchestrate.onboard',
-  'exarchos_orchestrate.prepare',
-  'exarchos_orchestrate.read_prepared_capsule',
-  'exarchos_orchestrate.settle',
-  'exarchos_view.describe',
-  'exarchos_view.export',
-  'exarchos_view.inspect',
-  'exarchos_workflow.describe',
-  'exarchos_workflow.feedback',
+  'remit_event.describe',
+  'remit_orchestrate.describe',
+  'remit_orchestrate.doctor',
+  'remit_orchestrate.onboard',
+  'remit_orchestrate.prepare',
+  'remit_orchestrate.read_prepared_capsule',
+  'remit_orchestrate.settle',
+  'remit_view.describe',
+  'remit_view.export',
+  'remit_view.inspect',
+  'remit_workflow.describe',
+  'remit_workflow.feedback',
 ];

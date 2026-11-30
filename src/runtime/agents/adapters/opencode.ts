@@ -6,7 +6,7 @@
  *   - The frontmatter sets `mode: subagent`.
  *   - `tools` is a boolean map, not an array. Each known tool is emitted with an explicit
  *     value, so a read-only spec is unambiguous.
- *   - `mcp` is a map keyed by server name, for example `{ exarchos: true }`.
+ *   - `mcp` is a map keyed by server name, for example `{ remit: true }`.
  *
  * Reference: https://opencode.ubitools.com/agents/
  */
@@ -82,8 +82,8 @@ interface OpenCodeFrontmatter {
 }
 
 /**
- * Build the frontmatter for `spec`. The full tier names the `exarchos` server, and the readonly
- * tier names only the `exarchos-readonly` server, whose sessions hold no write grant.
+ * Build the frontmatter for `spec`. The full tier names the `remit` server, and the readonly
+ * tier names only the `remit-readonly` server, whose sessions hold no write grant.
  * The model `inherit` has no OpenCode token, so the field is omitted and OpenCode uses its default.
  */
 function buildFrontmatter(spec: AgentSpec): OpenCodeFrontmatter {

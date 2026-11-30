@@ -53,7 +53,7 @@ describe('retired-hooks-present check (DR-7)', () => {
         SessionStart: [
           {
             matcher: 'startup|resume',
-            hooks: [{ type: 'command', command: "exarchos session-start --directive 'x'" }],
+            hooks: [{ type: 'command', command: "remit session-start --directive 'x'" }],
           },
         ],
       },
@@ -71,7 +71,7 @@ describe('retired-hooks-present check (DR-7)', () => {
   it('retiredHooksCheck_SessionEndPresent_Remediable', async () => {
     const settings = JSON.stringify({
       hooks: {
-        SessionEnd: [{ matcher: 'auto', hooks: [{ type: 'command', command: 'exarchos session-end' }] }],
+        SessionEnd: [{ matcher: 'auto', hooks: [{ type: 'command', command: 'remit session-end' }] }],
       },
     });
 

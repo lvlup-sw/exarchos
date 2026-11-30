@@ -81,7 +81,7 @@ function nonEmptyRecord<T extends z.ZodType>(entry: T) {
 }
 
 /**
- * The success data of `exarchos_event.describe`. Each key is present only when the request asks
+ * The success data of `remit_event.describe`. Each key is present only when the request asks
  * for it, and the handler refuses a request that asks for none. Thus the object is strict and
  * holds one key or more, and an empty object or an unrelated key fails the parse.
  */
@@ -98,11 +98,11 @@ const EventDescribeDataSchema = z
     { error: 'expected one of actions, eventTypes or emissionGuide' },
   );
 
-/** The `outputSchema` of `exarchos_event.describe`. */
+/** The `outputSchema` of `remit_event.describe`. */
 export const EventDescribeOutputSchema = EnvelopeSchema(EventDescribeDataSchema);
 
 /**
- * The success data of `exarchos_workflow.describe`. The handler keys each action entry by the name of
+ * The success data of `remit_workflow.describe`. The handler keys each action entry by the name of
  * the action. It adds `config` on request. Each other key holds an action entry. The object has at
  * least one entry.
  */
@@ -113,5 +113,5 @@ const WorkflowDescribeDataSchema = z
   .catchall(DescribedActionDataSchema)
   .refine((data) => Object.keys(data).length > 0, { error: 'expected one entry or more' });
 
-/** The `outputSchema` of `exarchos_workflow.describe`. */
+/** The `outputSchema` of `remit_workflow.describe`. */
 export const WorkflowDescribeOutputSchema = EnvelopeSchema(WorkflowDescribeDataSchema);

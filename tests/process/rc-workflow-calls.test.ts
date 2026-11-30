@@ -4,7 +4,7 @@ import { evaluateTree } from '../../src/architecture/check-evaluator.js';
 import { CheckNodeSchema } from '../../src/architecture/invariant-schema.js';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { ErrorEnvelopeSchema } from '../../src/contract/envelope.js';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { CONTRACT_EXIT_CODES } from '../../src/contract/error-families.js';
 import { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';
 import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
@@ -57,9 +57,9 @@ function catalog(pattern: string): string {
 function runOrchestrate(checkout: string, homeDir: string, stateDir: string) {
   return (action: string, featureId: string, input: Readonly<Record<string, unknown>>) =>
     runCliAction('orchestrate', { action, featureId, ...input }, {
-      command: process.env.EXARCHOS_RC_BINARY ?? 'exarchos',
+      command: process.env.REMIT_RC_BINARY ?? 'remit',
       cwd: checkout,
-      env: { HOME: homeDir, USERPROFILE: homeDir, WORKFLOW_STATE_DIR: stateDir, EXARCHOS_TELEMETRY: 'false' },
+      env: { HOME: homeDir, USERPROFILE: homeDir, WORKFLOW_STATE_DIR: stateDir, REMIT_TELEMETRY: 'false' },
       timeout: 60_000,
     });
 }
@@ -75,7 +75,7 @@ describe('workflow calls through the installed CLI', () => {
         files: {
           [PLAN_FILE]: PLAN,
           'checks.cjs': CHECKS,
-          '.exarchos.yml': JSON.stringify({
+          '.remit.yml': JSON.stringify({
             verification: VERIFICATION,
           }),
         },
@@ -99,7 +99,7 @@ describe('workflow calls through the installed CLI', () => {
         });
         expect(prepared.exitCode).toBe(0);
         const { capsule: rawCapsule, capsuleVersion } = PreparedCapsuleReceiptData.parse(prepared.envelope.data);
-        const capsule = ExarchosCapsuleV1Schema.parse(rawCapsule);
+        const capsule = RemitCapsuleV1Schema.parse(rawCapsule);
         const criticStage = capsule.graph.stages?.find(stage => stage.kind === 'critic');
         if (criticStage === undefined) throw new Error('The capsule has no critic stage');
 
@@ -133,7 +133,7 @@ describe('workflow calls through the installed CLI', () => {
         expect(calls).toEqual(expectedCalls);
         expect(storedRows(stateDir, featureId, 'workflow.prepared')).toHaveLength(1);
         expect(storedRows(stateDir, featureId, 'execution.settled')).toHaveLength(expectedCalls.length - 1);
-        if (process.env.EXARCHOS_RC_BINARY) {
+        if (process.env.REMIT_RC_BINARY) {
           process.stdout.write(`Installed CLI workflow (${name}): ${calls.join(', ')} · settled at ${tip}\n`);
         }
       } finally {
@@ -151,7 +151,7 @@ describe('workflow calls through the installed CLI', () => {
           [PLAN_FILE]: plan,
           [CATALOG_FILE]: catalog('FORBIDDEN'),
           'checks.cjs': CHECKS,
-          '.exarchos.yml': JSON.stringify({ verification: VERIFICATION,
+          '.remit.yml': JSON.stringify({ verification: VERIFICATION,
             invariants: { catalogs: [{ path: CATALOG_FILE, tier: 'user' }] } }),
         },
       });
@@ -171,7 +171,7 @@ describe('workflow calls through the installed CLI', () => {
           intent: { ...bootstrap, approval: { ...approval, invariantPolicyDigest: digest } } });
         expect(prepared.exitCode, JSON.stringify(prepared.envelope)).toBe(0);
         const { capsule: rawCapsule, capsuleVersion } = PreparedCapsuleReceiptData.parse(prepared.envelope.data);
-        const capsule = ExarchosCapsuleV1Schema.parse(rawCapsule);
+        const capsule = RemitCapsuleV1Schema.parse(rawCapsule);
         expect(capsule.settlementContract.invariantPolicyApproval).toBe(digest);
         const stage = capsule.graph.stages?.find(candidate => candidate.kind === 'critic');
         if (!stage) throw new Error('The capsule has no critic stage');

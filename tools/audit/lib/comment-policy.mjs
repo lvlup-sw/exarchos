@@ -15,7 +15,7 @@ import { PLACEMENT_CHECKS, PLACEMENT_RULE } from './comment-placement.mjs';
 import { BUDGET_CHECKS, PROSE_RULE, STE_CHECKS } from './comment-ste.mjs';
 
 /** Where the datum lives, relative to the repository root. */
-export const DEFAULT_POLICY_PATH = '.exarchos/comment-policy.json';
+export const DEFAULT_POLICY_PATH = '.remit/comment-policy.json';
 
 /** Raised for any condition that must stop the caller. */
 export class PolicyError extends Error {

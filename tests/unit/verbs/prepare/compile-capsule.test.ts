@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { resolveCapsuleReferences } from '../../../../src/contract/capsule/capsule-references.js';
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import { DesignRevisedData, type DesignRevised } from '../../../../src/events/schemas.js';
 import { bindCatalogInvariants } from '../../../../src/verbs/prepare/bind-authority.js';
 import { builtInWorkflowAuthority } from '../../../../src/verbs/prepare/built-in-authority.js';
@@ -209,7 +209,7 @@ describe('delegation capsule compilation', () => {
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true);
     if (!outcome.ok) return;
     const { capsule } = outcome;
-    expect(ExarchosCapsuleV1Schema.safeParse(capsule).success).toBe(true);
+    expect(RemitCapsuleV1Schema.safeParse(capsule).success).toBe(true);
     expect(resolveCapsuleReferences(capsule, { definition: featureDefinition().definition }).ok).toBe(true);
     expect(capsule.identity.definitionVersion).toBe(featureDefinition().definitionVersion);
     expect(capsule.graph.tasks.map((t) => t.taskId)).toEqual(['T-1', 'T-3']);
@@ -372,11 +372,11 @@ describe('delegation capsule compilation', () => {
   /** The handler keys its replay claim on the same name, so the provenance must carry the name that the caller passes. */
   it('Compile_TheProvenance_NamesTheCompilerThatTheCallerPasses', () => {
     const current = compileDelegationCapsule(input());
-    const earlier = compileDelegationCapsule(input({ compilerVersion: 'exarchos-prepare-earlier' }));
+    const earlier = compileDelegationCapsule(input({ compilerVersion: 'remit-prepare-earlier' }));
     if (!current.ok) throw new Error(current.refusal.message);
     if (!earlier.ok) throw new Error(earlier.refusal.message);
     expect(current.capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
-    expect(earlier.capsule.provenance.compilerVersion).toBe('exarchos-prepare-earlier');
+    expect(earlier.capsule.provenance.compilerVersion).toBe('remit-prepare-earlier');
   });
 
   /**
@@ -470,7 +470,7 @@ describe('delegation capsule compilation — the accepted design changes', () =>
    * The handler keys its replay claim on this name, so the raised name compiles that capsule again.
    */
   it('Compile_TheCompilerVersion_IsRaisedWithTheStatementBinding', () => {
-    expect(PREPARE_COMPILER_VERSION).toBe('exarchos-prepare-7');
+    expect(PREPARE_COMPILER_VERSION).toBe('remit-prepare-7');
 
     const outcome = compileDelegationCapsule(
       input({
@@ -480,7 +480,7 @@ describe('delegation capsule compilation — the accepted design changes', () =>
       }),
     );
     if (!outcome.ok) throw new Error(outcome.refusal.message);
-    expect(outcome.capsule.provenance.compilerVersion).toBe('exarchos-prepare-7');
+    expect(outcome.capsule.provenance.compilerVersion).toBe('remit-prepare-7');
     expect(outcome.capsule.knowledge.rationale.map((entry) => entry.statement)).toEqual([
       DESIGN_OF_RECORD,
       changeStatement(2, 'dev:one'),
@@ -885,7 +885,7 @@ describe('the stage list of a compilation', () => {
 
   /** A compiler 9 compilation that is not immutable is refused, because compiler 9 requires the full graph semantics of compiler 8. */
   it('CompileCapsule_CompilerNineWithoutTheImmutableTerms_IsRefused', () => {
-    const outcome = compileDelegationCapsule(input({ compilerVersion: 'exarchos-prepare-9', integrationRef: 'refs/heads/feature/prepare-unit',
+    const outcome = compileDelegationCapsule(input({ compilerVersion: 'remit-prepare-9', integrationRef: 'refs/heads/feature/prepare-unit',
       stages: [{ kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }] }));
     expect(outcome.ok).toBe(false);
     if (outcome.ok) return;
@@ -895,7 +895,7 @@ describe('the stage list of a compilation', () => {
   /** A compiler 9 compilation whose critic catalog holds more ids than the review context pins is refused, so the critic leaves no invariant out. */
   it('CompileCapsule_CompilerNineWithMoreThanSixtyFourInvariants_IsRefused', () => {
     const criticCatalogInvariants = Array.from({ length: 65 }, (_, i) => ({ id: `INV-${i + 1}`, summary: `catalog statement ${i + 1}` }));
-    const outcome = compileDelegationCapsule(input({ compilerVersion: 'exarchos-prepare-9', integrationRef: 'refs/heads/feature/prepare-unit',
+    const outcome = compileDelegationCapsule(input({ compilerVersion: 'remit-prepare-9', integrationRef: 'refs/heads/feature/prepare-unit',
       stages: [{ kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }], criticCatalogInvariants }));
     expect(outcome.ok).toBe(false);
     if (outcome.ok) return;

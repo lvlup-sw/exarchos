@@ -2,8 +2,7 @@ import { emitAuthoredArtifacts } from '../build-authored-artifacts.js';
 import { emitCommandAliases } from '../build-command-aliases.js';
 import { type MainDeps, resolveMainDeps } from '../cli-helpers.js';
 import { join } from 'node:path';
-import { type BuildReport, buildAllSkills } from './build-all.js';
-import { countRuntimesFromOutDir } from './out-dir.js';
+import { buildAllSkills } from './build-all.js';
 
 export type { MainDeps } from '../cli-helpers.js';
 
@@ -29,11 +28,11 @@ export function main(_argv: string[], deps: MainDeps = {}): void {
   const commandsDir = join(root, 'rendered', 'commands');
   const aliasOutDir = join(root, 'rendered', 'command-aliases');
 
-  let report: BuildReport;
+  let skillsWritten: number;
   let aliasFilesWritten = 0;
   let authoredFilesWritten = 0;
   try {
-    report = buildAllSkills({ srcDir, outDir, runtimesDir });
+    skillsWritten = buildAllSkills({ srcDir, outDir });
 
     const authoredReport = emitAuthoredArtifacts({
       contentDir: srcDir,
@@ -54,20 +53,11 @@ export function main(_argv: string[], deps: MainDeps = {}): void {
     return;
   }
 
-  const runtimeCount = countRuntimesFromOutDir(outDir);
-  log(
-    `[build:skills] wrote ${report.variantsWritten} variants across ${runtimeCount} runtimes`,
-  );
-  if (report.overridesUsed.length > 0) {
-    log(`[build:skills] used ${report.overridesUsed.length} runtime override(s)`);
-  }
+  log(`[build:skills] wrote ${skillsWritten} shared skills`);
   if (authoredFilesWritten > 0) {
     log(`[build:skills] wrote ${authoredFilesWritten} authored artifact(s)`);
   }
   if (aliasFilesWritten > 0) {
     log(`[build:skills] wrote ${aliasFilesWritten} canonical command alias(es)`);
-  }
-  for (const warning of report.warnings) {
-    errLog(`[build:skills] warning: ${warning}`);
   }
 }

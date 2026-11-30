@@ -48,7 +48,7 @@ export function normalizeArtifactDir(raw: string): string {
   return bare === '' || bare === '.' ? '' : `${bare}/`;
 }
 
-/** The `.exarchos.yml` `artifacts:` block, as the schema hands it over. */
+/** The `.remit.yml` `artifacts:` block, as the schema hands it over. */
 export interface ArtifactsConfigInput {
   readonly 'spec-dir'?: string | undefined;
   readonly 'legacy-design-dir'?: string | undefined;

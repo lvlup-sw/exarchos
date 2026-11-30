@@ -1,16 +1,6 @@
 name: claude
-preferredFacade: mcp
-capabilities:
-  hasSubagents: true
-  hasSlashCommands: true
-  hasSkillChaining: true
-  mcpPrefix: "mcp__plugin_exarchos_exarchos__"
-skillsInstallPath: "~/.claude/skills"
+capabilities: {}
+skillsInstallPath: ~/.claude/skills
 detection:
-  binaries:
-    - claude
-  envVars:
-    - CLAUDE_CODE_SESSION
-placeholders:
-  agentLabel: subagent
-  skillInvocation: Skill
+  binaries: [claude]
+  envVars: [CLAUDE_CODE_SESSION]

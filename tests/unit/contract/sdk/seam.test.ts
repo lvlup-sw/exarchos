@@ -480,7 +480,7 @@ describe('DR-26 — owned SDK seam, generation-branded handles', () => {
     expect(isOwnedSeamModule(SDK_SEAM_MODULE)).toBe(true);
     expect(isOwnedSeamModule(`src/${SDK_SEAM_MODULE}`)).toBe(true);
     expect(isOwnedSeamModule(`/repo/src/${SDK_SEAM_MODULE}`)).toBe(true);
-    expect(isOwnedSeamModule('C:\\repo\\servers\\exarchos-mcp\\src\\contract\\sdk\\seam.ts')).toBe(true);
+    expect(isOwnedSeamModule('C:\\repo\\servers\\remit-mcp\\src\\contract\\sdk\\seam.ts')).toBe(true);
 
     expect(isOwnedSeamModule('src/contract/sdk/brand.ts')).toBe(false);
     expect(isOwnedSeamModule('src/contract/sdk/seam.test.ts')).toBe(false);

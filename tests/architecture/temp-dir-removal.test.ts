@@ -13,6 +13,7 @@
  * include glob widens the scope with no edit here. It fails on a direct
  * recursive delete. Only `tools/test-helpers/` deletes a tree directly.
  */
+import { RETIRED_RENDER_TESTS } from '../helpers/retired-render-tests.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createVitest } from 'vitest/node';
 import fs from 'node:fs';
@@ -52,6 +53,7 @@ const MIN_FILES_OUTSIDE_TESTS = 60;
 const MIN_FILES_COLLECTED = 1033;
 
 const RETIRED_COLLECTION = [
+  ...RETIRED_RENDER_TESTS.map(({ path, subject }) => ({ test: path, subject })),
   { test: 'tests/integration/elicitation-roundtrip.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { test: 'tests/unit/index.slim-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { test: 'tests/integration/claude-code-mcp-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },

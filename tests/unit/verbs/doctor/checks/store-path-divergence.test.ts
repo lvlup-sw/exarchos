@@ -7,7 +7,7 @@ const signal = new AbortController().signal;
 
 describe('store-path-divergence (DR-11 B-5)', () => {
   /**
-   * Without `WORKFLOW_STATE_DIR`, the CLI uses `~/.exarchos/state` and the plugin uses `~/.claude/workflow-state`.
+   * Without `WORKFLOW_STATE_DIR`, the CLI uses `~/.remit/state` and the plugin uses `~/.claude/workflow-state`.
    * The test checks home-independent substrings of the message. A Warning must carry a fix to pass the schema.
    */
   it('doctor_DivergentStorePaths_DetectedAndReported', async () => {
@@ -21,7 +21,7 @@ describe('store-path-divergence (DR-11 B-5)', () => {
     expect(result.category).toBe('storage');
     expect(result.name).toBe('store-path-divergence');
     expect(result.status).toBe('Warning');
-    expect(result.message).toContain('.exarchos/state');
+    expect(result.message).toContain('.remit/state');
     expect(result.message).toContain('.claude/workflow-state');
     expect(result.fix).toContain('WORKFLOW_STATE_DIR');
     expect(CheckResultSchema.safeParse(result).success).toBe(true);
@@ -36,7 +36,7 @@ describe('store-path-divergence (DR-11 B-5)', () => {
     expect(result.category).toBe('storage');
     expect(result.name).toBe('store-path-divergence');
     expect(result.status).toBe('Pass');
-    expect(result.message).toContain('/srv/shared-state/exarchos.db');
+    expect(result.message).toContain('/srv/shared-state/remit.db');
     expect(result.fix).toBeUndefined();
     expect(CheckResultSchema.safeParse(result).success).toBe(true);
   });

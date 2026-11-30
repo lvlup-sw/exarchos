@@ -20,7 +20,7 @@ describe('Content Hash Utilities (A4)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-hash-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-hash-test-'));
   });
 
   afterEach(() => {
@@ -121,7 +121,7 @@ describe('copyFile (B1)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-copyfile-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-copyfile-test-'));
   });
 
   afterEach(() => {
@@ -180,7 +180,7 @@ describe('copyDirectory (B2)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-copydir-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-copydir-test-'));
   });
 
   afterEach(() => {
@@ -273,7 +273,7 @@ describe('smartCopy (B3)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-smartcopy-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-smartcopy-test-'));
   });
 
   afterEach(() => {
@@ -338,7 +338,7 @@ describe('smartCopyDirectory (B3)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-smartcopydir-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-smartcopydir-test-'));
   });
 
   afterEach(() => {

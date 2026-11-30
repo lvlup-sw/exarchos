@@ -34,7 +34,7 @@ describe('Capability_PostureSpec_ResolverDerivesEffectiveCapabilities (DR-6)', (
 });
 
 /**
- * The runtime grants the caller `mcp:exarchos:readonly`. The posture grants filesystem reads.
+ * The runtime grants the caller `mcp:remit:readonly`. The posture grants filesystem reads.
  * Dispatch must reject its `settle` call at `enforceReadonlyGate`, before the composite handler runs.
  * The test makes a real `dispatch()` call with a spy as the composite handler.
  * The uncalled spy is the proof, because a handler that rejects internally still runs.
@@ -62,11 +62,11 @@ describe('Resolver_ReadOnlyCaller_RejectedBeforeMergeHandler (#1305 T14)', () =>
   it('rejects a read-only caller at the resolver gate without entering the merge handler', async () => {
     const readOnlyCaps = resolvePosture(
       { posture: 'read-only' },
-      { capabilities: ['mcp:exarchos:readonly'] },
+      { capabilities: ['mcp:remit:readonly'] },
     );
     expect(readOnlyCaps.has('fs:read')).toBe(true);
-    expect(readOnlyCaps.has('mcp:exarchos:readonly')).toBe(true);
-    expect(readOnlyCaps.has('mcp:exarchos')).toBe(false);
+    expect(readOnlyCaps.has('mcp:remit:readonly')).toBe(true);
+    expect(readOnlyCaps.has('mcp:remit')).toBe(false);
     expect(readOnlyCaps.has('fs:write')).toBe(false);
     expect(readOnlyCaps.has('shell:exec')).toBe(false);
 
@@ -76,18 +76,18 @@ describe('Resolver_ReadOnlyCaller_RejectedBeforeMergeHandler (#1305 T14)', () =>
     };
 
     const compositeSpy = vi.fn(async () => ({ success: true as const, data: {} }));
-    const restore = stubCompositeHandler('exarchos_orchestrate', compositeSpy);
+    const restore = stubCompositeHandler('remit_orchestrate', compositeSpy);
 
     try {
       const result = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'settle', featureId: 'readonly-merge', batchId: 'batch-a' },
         readonlyCtx,
       );
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('CAPABILITY_DENIED');
-      expect(result.error?.tool).toBe('exarchos_orchestrate');
+      expect(result.error?.tool).toBe('remit_orchestrate');
       expect(result.error?.action).toBe('settle');
 
       expect(compositeSpy).not.toHaveBeenCalled();

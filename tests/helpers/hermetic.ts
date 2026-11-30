@@ -8,7 +8,7 @@ import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
 const execFileAsync = promisify(execFile);
 
-/** The directories of one invocation, under `exarchos-hermetic-<testId>` in `os.tmpdir()`. */
+/** The directories of one invocation, under `remit-hermetic-<testId>` in `os.tmpdir()`. */
 export interface HermeticEnv {
   /** The `home` directory. `HOME` points at it during the callback. */
   homeDir: string;
@@ -34,8 +34,8 @@ let hermeticEnvLock: Promise<void> = Promise.resolve();
  *
  * The function makes the `home`, `state`, `cwd` and `git` directories and runs `git init`
  * in `git`. During the callback, `HOME` is `home` and the working directory is `cwd`.
- * `WORKFLOW_STATE_DIR` and `EXARCHOS_STATE_DIR` are `state`. `resolveStateDir()` reads
- * `WORKFLOW_STATE_DIR`, and no source file reads `EXARCHOS_STATE_DIR`.
+ * `WORKFLOW_STATE_DIR` and `REMIT_STATE_DIR` are `state`. `resolveStateDir()` reads
+ * `WORKFLOW_STATE_DIR`, and no source file reads `REMIT_STATE_DIR`.
  *
  * A mutex makes concurrent callers run one at a time, and a throw still releases it.
  * Cleanup runs when the callback returns or throws. It restores the environment first,
@@ -54,14 +54,14 @@ export async function withHermeticEnv<T>(
 
   try {
     const testId = randomUUID();
-    const tmpRoot = path.join(os.tmpdir(), `exarchos-hermetic-${testId}`);
+    const tmpRoot = path.join(os.tmpdir(), `remit-hermetic-${testId}`);
     const homeDir = path.join(tmpRoot, 'home');
     const stateDir = path.join(tmpRoot, 'state');
     const cwdDir = path.join(tmpRoot, 'cwd');
     const gitDir = path.join(tmpRoot, 'git');
 
     const originalHome = process.env.HOME;
-    const originalStateDir = process.env.EXARCHOS_STATE_DIR;
+    const originalStateDir = process.env.REMIT_STATE_DIR;
     const originalWorkflowStateDir = process.env.WORKFLOW_STATE_DIR;
     const originalCwd = process.cwd();
 
@@ -74,7 +74,7 @@ export async function withHermeticEnv<T>(
 
     process.env.HOME = homeDir;
     process.env.WORKFLOW_STATE_DIR = stateDir;
-    process.env.EXARCHOS_STATE_DIR = stateDir;
+    process.env.REMIT_STATE_DIR = stateDir;
     process.chdir(cwdDir);
 
     const env: HermeticEnv = { homeDir, stateDir, cwdDir, gitDir, testId };
@@ -89,9 +89,9 @@ export async function withHermeticEnv<T>(
         process.env.HOME = originalHome;
       }
       if (originalStateDir === undefined) {
-        delete process.env.EXARCHOS_STATE_DIR;
+        delete process.env.REMIT_STATE_DIR;
       } else {
-        process.env.EXARCHOS_STATE_DIR = originalStateDir;
+        process.env.REMIT_STATE_DIR = originalStateDir;
       }
       if (originalWorkflowStateDir === undefined) {
         delete process.env.WORKFLOW_STATE_DIR;

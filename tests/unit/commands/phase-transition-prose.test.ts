@@ -23,18 +23,18 @@ const SKILLS_WITH_PHASE_TRANSITIONS: ReadonlyArray<{
   expectedTargets: readonly string[];
 }> = [
   /** Prepare walks the plan phase to `implementing`, and the settle of the task walks to `completed`. */
-  { name: 'oneshot', file: 'content/delivery/skills/oneshot/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['implementing', 'completed'] },
+  { name: 'oneshot', file: 'content/delivery/skills/oneshot/SKILL.md', mechanism: /remit settle/, expectedTargets: ['implementing', 'completed'] },
   /** The settle of the fix walks the stage path of the track to `completed`. */
-  { name: 'debug', file: 'content/remediation/skills/debug/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['hotfix-implement', 'debug-implement', 'completed'] },
+  { name: 'debug', file: 'content/remediation/skills/debug/SKILL.md', mechanism: /remit settle/, expectedTargets: ['hotfix-implement', 'debug-implement', 'completed'] },
   /** The settle of the task and documentation claims walks the stage path of the track to `completed`. */
-  { name: 'refactor', file: 'content/remediation/skills/refactor/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['polish-implement', 'overhaul-delegate', 'completed'] },
+  { name: 'refactor', file: 'content/remediation/skills/refactor/SKILL.md', mechanism: /remit settle/, expectedTargets: ['polish-implement', 'overhaul-delegate', 'completed'] },
   /** The settle of the two document claims walks `gathering` and `synthesizing` to `completed`. */
-  { name: 'discover', file: 'content/design/skills/discover/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['gathering', 'synthesizing', 'completed'] },
+  { name: 'discover', file: 'content/design/skills/discover/SKILL.md', mechanism: /remit settle/, expectedTargets: ['gathering', 'synthesizing', 'completed'] },
   /**
    * The review skill moves the phase only through the settle of its critic claim. That settle walks
    * review to synthesize to completed, and never to delegate or blocked, so `completed` is the target.
    */
-  { name: 'review', file: 'content/review/skills/review/SKILL.md', mechanism: /\{\{EXARCHOS_CLI\}\} settle/, expectedTargets: ['completed'] },
+  { name: 'review', file: 'content/review/skills/review/SKILL.md', mechanism: /remit settle/, expectedTargets: ['completed'] },
   /** Synthesis starts after the boundary settle, which moved the workflow to completed in its commit. */
   { name: 'synthesize', file: 'content/synthesis/skills/synthesize/SKILL.md', mechanism: /The settle that judges the boundary moves the workflow to `completed`/, expectedTargets: ['completed'] },
 ];

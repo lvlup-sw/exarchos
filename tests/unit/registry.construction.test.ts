@@ -3,7 +3,7 @@
  *
  * `buildRegistrationSchema` throws when two actions give one field name a different base kind,
  * enum value set or default. The first two tests add a probe action with shared shapes to the real
- * `exarchos_view` actions, then build the registration schema. The third test parses with each shape directly.
+ * `remit_view` actions, then build the registration schema. The third test parses with each shape directly.
  * The subjects are the real `buildRegistrationSchema` and the real `TOOL_REGISTRY`, with no mocks.
  */
 
@@ -25,10 +25,10 @@ import {
   type LifecycleFieldName,
 } from '../../src/projections/views/lifecycle/schema-fields.js';
 
-/** Returns the `exarchos_view` tool from `TOOL_REGISTRY`. */
+/** Returns the `remit_view` tool from `TOOL_REGISTRY`. */
 function viewTool(): CompositeTool {
-  const tool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view');
-  if (!tool) throw new Error('exarchos_view tool missing from TOOL_REGISTRY');
+  const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_view');
+  if (!tool) throw new Error('remit_view tool missing from TOOL_REGISTRY');
   return tool;
 }
 
@@ -39,11 +39,11 @@ function viewTool(): CompositeTool {
  */
 function probeAction(name: string, shape: z.ZodRawShape): ToolAction {
   const template = viewTool().actions.find((a) => a.name === 'inspect');
-  if (!template) throw new Error('exarchos_view.inspect action missing — probe template invalid');
+  if (!template) throw new Error('remit_view.inspect action missing — probe template invalid');
   return { ...template, name, surface: undefined, schema: z.object(shape) };
 }
 
-/** The shared field names that a shipped `exarchos_view` action also declares. */
+/** The shared field names that a shipped `remit_view` action also declares. */
 const COLLIDING_NAMES: readonly LifecycleFieldName[] = ['follow', 'limit', 'output'];
 
 describe('DR-8 shared lifecycle field shapes — registration construction', () => {
@@ -83,7 +83,7 @@ describe('DR-8 shared lifecycle field shapes — registration construction', () 
       const declaredBy = actions.filter((a) => name in a.schema.shape);
       expect(
         declaredBy.length,
-        `expected an existing exarchos_view action to declare '${name}'`,
+        `expected an existing remit_view action to declare '${name}'`,
       ).toBeGreaterThan(0);
     }
 
@@ -93,7 +93,7 @@ describe('DR-8 shared lifecycle field shapes — registration construction', () 
       });
       expect(
         () => buildRegistrationSchema([...actions, probe]),
-        `shared '${name}' shape must match the existing exarchos_view base type`,
+        `shared '${name}' shape must match the existing remit_view base type`,
       ).not.toThrow();
     }
 

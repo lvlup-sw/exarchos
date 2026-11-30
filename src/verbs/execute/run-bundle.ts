@@ -15,7 +15,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
-import { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 import { ContentDigestV1Schema } from '../../workflow/admission/types.js';
 
@@ -157,7 +157,7 @@ export const ExecuteIntentInputSchema = z.unknown().superRefine((input, ctx) => 
 });
 
 /** This namespace reserves pre-leaf bindings without representing a terminal run claim. */
-const SEGMENT_INPUT_BINDING_NAMESPACE = 'exarchos.segment-input.v1';
+const SEGMENT_INPUT_BINDING_NAMESPACE = 'remit.segment-input.v1';
 
 /** The executor validates this opaque storage payload before publication or replay. */
 export const SegmentInputBindingV1Schema = z.object({

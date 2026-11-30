@@ -63,8 +63,8 @@ describe('onramp-block writers (Task 013, DR-5)', () => {
     const canonicalBody = realCanonicalBody();
 
     expect(canonicalBody).not.toMatch(/\{\{/);
-    expect(canonicalBody).toContain('exarchos prepare');
-    expect(canonicalBody).toContain('exarchos settle');
+    expect(canonicalBody).toContain('remit prepare');
+    expect(canonicalBody).toContain('remit settle');
     expect(containsAtImport(canonicalBody)).toBe(false);
 
     const { store, deps } = memFs();
@@ -165,7 +165,7 @@ describe('onramp-block writers (Task 013, DR-5)', () => {
     };
 
     const result = deployOnrampBlocks(
-      { projectRoot: '/proj', canonicalBody: 'Use Exarchos for SDLC.\n' },
+      { projectRoot: '/proj', canonicalBody: 'Use Remit for SDLC.\n' },
       shimFailingDeps,
     );
 
@@ -177,7 +177,7 @@ describe('onramp-block writers (Task 013, DR-5)', () => {
   it('deployOnrampBlocks_BothSurfacesWrite_NotFailed', () => {
     const { deps } = memFs();
     const result = deployOnrampBlocks(
-      { projectRoot: '/proj', canonicalBody: 'Use Exarchos for SDLC.\n' },
+      { projectRoot: '/proj', canonicalBody: 'Use Remit for SDLC.\n' },
       deps,
     );
     expect(result.wrote).toBe(true);

@@ -19,7 +19,7 @@ export interface DifferentialCase {
   readonly name: string;
   /** The failure family exercised, or `'success'` for the happy path. */
   readonly family: FailureLayer | 'success';
-  /** The CLI argv after the `node exarchos` prefix. It passes CLI-layer validation, so the mocked handler receives the call. */
+  /** The CLI argv after the `node remit` prefix. It passes CLI-layer validation, so the mocked handler receives the call. */
   readonly argv: readonly string[];
   /** The `ToolResult` the shared contract handler (`dispatch`) returns. */
   readonly result: ToolResult;
@@ -68,7 +68,7 @@ export const DIFFERENTIAL_CASES: readonly DifferentialCase[] = Object.freeze([
     argv: [...DESCRIBE_ARGV],
     result: {
       success: false,
-      error: { code: 'CAPABILITY_DENIED', message: 'readonly caller', tool: 'exarchos_event', action: 'describe' },
+      error: { code: 'CAPABILITY_DENIED', message: 'readonly caller', tool: 'remit_event', action: 'describe' },
     },
     expectedExit: CONTRACT_EXIT_CODES.HANDLER_ERROR,
   },

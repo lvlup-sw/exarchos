@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
 const RULE_ID = 'comments/comment-placement';
 
 afterEach(() => {
-  delete process.env.EXARCHOS_COMMENT_BASELINE;
+  delete process.env.REMIT_COMMENT_BASELINE;
   resetCaches();
 });
 
@@ -64,7 +64,7 @@ it('PlacementRule_OtherChecks_OfferNoSuggestion', () => {
 it('PlacementRule_BaselinedBlock_IsNotReported', () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'comment-baseline-')), 'baseline.tsv');
   fs.writeFileSync(file, `src/a.ts\t${fingerprint('// step one')}\t1\n`);
-  process.env.EXARCHOS_COMMENT_BASELINE = file;
+  process.env.REMIT_COMMENT_BASELINE = file;
   resetCaches();
 
   expect(lint('export function f() {\n  // step one\n  return 1;\n}\n')).toEqual([]);

@@ -12,7 +12,7 @@
  *
  * The baseline records the accepted gaps: the error families `authorization`, `output`,
  * `presenter` and `task`. No ledger rule owns a network effect, so `network` is not an effect family. To write a new baseline, set
- * `EXARCHOS_WRITE_PACKAGED_BASELINE=1` and run this file with `--project core`.
+ * `REMIT_WRITE_PACKAGED_BASELINE=1` and run this file with `--project core`.
  *
  * @oracle-sources: ../../../tools/conformance/src/parity/__tests__/packaged-proof.ts, the envelopes and exit codes that the shipped binary returns
  */
@@ -98,9 +98,9 @@ function runCli(
         ...process.env,
         HOME: home,
         USERPROFILE: home,
-        EXARCHOS_INSTALL_STATE_DIR: path.join(home, 'install-identity'),
+        REMIT_INSTALL_STATE_DIR: path.join(home, 'install-identity'),
         WORKFLOW_STATE_DIR: opts.stateDir,
-        EXARCHOS_PLUGIN_ROOT: REPO_ROOT,
+        REMIT_PLUGIN_ROOT: REPO_ROOT,
         LOG_LEVEL: 'error',
         GH_TOKEN: '',
         GITHUB_TOKEN: '',
@@ -443,18 +443,18 @@ async function runSweep(binaryPath: string): Promise<SweepResult> {
 
 /**
  * Builds the binary and runs the sweep one time for all tests. With
- * `EXARCHOS_WRITE_PACKAGED_BASELINE=1`, the hook also writes the baseline file from the report.
+ * `REMIT_WRITE_PACKAGED_BASELINE=1`, the hook also writes the baseline file from the report.
  */
 beforeAll(async () => {
   const { binaryPath } = await ensureBinaryBuilt(REPO_ROOT);
   BINARY_PATH = binaryPath;
   SWEEP = await runSweep(binaryPath);
 
-  if (process.env.EXARCHOS_WRITE_PACKAGED_BASELINE === '1') {
+  if (process.env.REMIT_WRITE_PACKAGED_BASELINE === '1') {
     const baseline = reportToBaseline(
       SWEEP.report,
       'P05-02 packaged action/CLI proof coverage baseline. Regenerate with ' +
-        'EXARCHOS_WRITE_PACKAGED_BASELINE=1 npx vitest run --project core ' +
+        'REMIT_WRITE_PACKAGED_BASELINE=1 npx vitest run --project core ' +
         "tests/core/process/packaged-proof.test.ts from the repo root. 'missing' entries are " +
         'accepted, documented gaps the ratchet holds the line at; the compiled-process test ' +
         'fails if any NEW denominator item goes unexercised through the shipped binary.',
@@ -594,7 +594,7 @@ describe('Ratchet catches a seeded unexercised action against the real ledger (P
     const seededDen = derivePackagedDenominators(seededRegistry());
     const report = computeCoverage(seededDen, SWEEP.ledger);
     const actions = coverageFor(report, 'actions');
-    expect(actions.missing).toContain('exarchos_event.p0502_unexercised_seed');
+    expect(actions.missing).toContain('remit_event.p0502_unexercised_seed');
 
     const result = checkRatchet(report, loadBaseline());
     expect(result.ok).toBe(false);
@@ -607,12 +607,12 @@ describe('Ratchet catches a seeded unexercised action against the real ledger (P
 import { TOOL_REGISTRY, type CompositeTool, type ToolAction } from '../../../src/registry.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
-/** Returns the registry with one more `exarchos_event` action, `p0502_unexercised_seed`. */
+/** Returns the registry with one more `remit_event` action, `p0502_unexercised_seed`. */
 function seededRegistry(): readonly CompositeTool[] {
   return TOOL_REGISTRY.map((tool) => {
-    if (tool.name !== 'exarchos_event') return tool;
+    if (tool.name !== 'remit_event') return tool;
     const template = tool.actions[0];
-    if (template === undefined) throw new Error('test setup: exarchos_event has no actions');
+    if (template === undefined) throw new Error('test setup: remit_event has no actions');
     const seeded: ToolAction = { ...template, name: 'p0502_unexercised_seed' };
     return { ...tool, actions: [...tool.actions, seeded] };
   });

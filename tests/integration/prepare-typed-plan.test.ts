@@ -11,7 +11,7 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { coerceFlags } from '../../src/adapters/cli/schema-to-flags.js';
-import type { ExarchosConfig } from '../../src/config/define.js';
+import type { RemitConfig } from '../../src/config/define.js';
 import { handleDescribe } from '../../src/describe/handler.js';
 import { deriveLocalOperatorIdentity, deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
@@ -36,7 +36,7 @@ const A = 'T-01';
 const B = 'T-1';
 const BASE = 'codex/integration';
 const HEAD = 'a'.repeat(40);
-const CAPS = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'];
+const CAPS = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
 const cleanup: (() => Promise<void> | void)[] = [];
 
 afterEach(async () => {
@@ -52,7 +52,7 @@ function compile(text: string, overrides: Record<string, unknown> = {}) {
   return { mode: 'compile', designRef: REF, approval: { decision: 'approved', designDigest: digest(text) }, ...overrides };
 }
 
-async function fixture(options: { readonly empty?: boolean; readonly withBranch?: boolean; readonly legacy?: boolean; readonly config?: ExarchosConfig; readonly workflowType?: string } = {}) {
+async function fixture(options: { readonly empty?: boolean; readonly withBranch?: boolean; readonly legacy?: boolean; readonly config?: RemitConfig; readonly workflowType?: string } = {}) {
   const root = makeTempDir('prepare-typed-');
   cleanup.push(() => rmrfAsync(root));
   const checkout = path.join(root, 'checkout');
@@ -253,8 +253,8 @@ describe('typed prepare', () => {
     const s = await fixture({ withBranch: false });
     const text = textOf([task(A)]);
     await s.write(text);
-    const first = receipt(await s.call(compile(text, { baseRef: BASE }), { compilerVersion: 'exarchos-prepare-8' }));
-    expect(first.capsule.provenance.compilerVersion).toBe('exarchos-prepare-8');
+    const first = receipt(await s.call(compile(text, { baseRef: BASE }), { compilerVersion: 'remit-prepare-8' }));
+    expect(first.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
     const resolve = vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('missing pin'));
     const tail = await s.events.query(STREAM);
     const replay = receipt(await s.call(compile(text, { designDepth: 'standard', workflowType: 'feature' })));
@@ -265,11 +265,11 @@ describe('typed prepare', () => {
     resolve.mockRestore();
     const changed = receipt(await s.call(compile(text, { designDepth: 'deep' })));
     expect(changed.operationId).not.toBe(first.operationId);
-    expect(changed.capsule.provenance.compilerVersion).toBe('exarchos-prepare-8');
+    expect(changed.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
     const missing = vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('missing pin'));
     expect(receipt(await s.call(compile(text, { designDepth: 'standard' })))).toEqual(first);
     expect(missing).not.toHaveBeenCalled();
-    const db = new Database(path.join(s.root, 'state', 'exarchos.db'));
+    const db = new Database(path.join(s.root, 'state', 'remit.db'));
     try {
       const original = s.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(first.operationId);
       if (!original) throw new Error('Missing original claim');
@@ -285,11 +285,11 @@ describe('typed prepare', () => {
   it('Prepare_CompilerEightReplay_RequiresSelectedClaimAndEmptyHistory', async () => {
     for (const mode of ['claim', 'row', 'settlement', 'event-id', 'timestamp', 'marker', 'refs']) {
       const s = await fixture(); const text = textOf([task(A)]); await s.write(text);
-      const first = receipt(await s.call(compile(text), { compilerVersion: 'exarchos-prepare-8' }));
+      const first = receipt(await s.call(compile(text), { compilerVersion: 'remit-prepare-8' }));
       if (mode === 'settlement') {
         await s.events.append(STREAM, { type: 'execution.settled', data: { operationId: 'uncertain-settlement' } });
       } else {
-        const db = new Database(path.join(s.root, 'state', 'exarchos.db'));
+        const db = new Database(path.join(s.root, 'state', 'remit.db'));
         try {
           if (mode === 'event-id' || mode === 'timestamp') {
             const original = s.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(first.operationId);
@@ -324,7 +324,7 @@ describe('typed prepare', () => {
 
   it('Prepare_CompilerEightReplayMiss_PreservesPublicationTailFence', async () => {
     const s = await fixture(); const text = textOf([task(A)]); await s.write(text);
-    const first = receipt(await s.call(compile(text), { compilerVersion: 'exarchos-prepare-8' })); const initial = await s.events.query(STREAM);
+    const first = receipt(await s.call(compile(text), { compilerVersion: 'remit-prepare-8' })); const initial = await s.events.query(STREAM);
     const put = s.events.bundleStore.put.bind(s.events.bundleStore);
     const race = vi.spyOn(s.events.bundleStore, 'put').mockImplementationOnce(async bytes => {
       await s.events.append(STREAM, { type: 'task.progressed', data: { taskId: A, status: 'working' } }); return put(bytes);
@@ -342,7 +342,7 @@ describe('typed prepare', () => {
       task(B, { blockedBy: [A] }), task('later')]);
     await s.write(text);
     const query = vi.spyOn(s.events, 'query');
-    const first = receipt(await s.call(compile(text), { compilerVersion: 'exarchos-prepare-8' }));
+    const first = receipt(await s.call(compile(text), { compilerVersion: 'remit-prepare-8' }));
     expect(query).toHaveBeenCalledTimes(1);
     expect(ids(first)).toEqual([A, B, 'later']);
     expect(first.capsule.graph.dependencies).toEqual([{ from: A, to: B }]);
@@ -396,12 +396,12 @@ describe('typed prepare', () => {
     await refuse(s, compile(text, { baseRef: 'different' }), 'BASE_UNRESOLVED');
     await refuse(s, compile(text, { facts: {} }), 'INVALID_INPUT');
     await refuse(s, compile(text), 'RUNTIME_UNFIT', {}, []);
-    await s.write('workflow:\n  skip-phases: [plan]\n', '.exarchos.yml');
+    await s.write('workflow:\n  skip-phases: [plan]\n', '.remit.yml');
     await refuse(s, compile(text), 'SCOPE_UNRESOLVED');
-    await s.write('workflow:\n  skip-phases: [unknown, review, unknown]\n', '.exarchos.yml');
+    await s.write('workflow:\n  skip-phases: [unknown, review, unknown]\n', '.remit.yml');
     const first = receipt(await s.call(compile(text)));
     expect(first.capsule.settlementContract.skipPhases).toEqual(['unknown', 'review', 'unknown']);
-    await s.write('workflow:\n  skip-phases: [review, unknown, unknown]\n', '.exarchos.yml');
+    await s.write('workflow:\n  skip-phases: [review, unknown, unknown]\n', '.remit.yml');
     const reordered = receipt(await s.call(compile(text)));
     expect(reordered.operationId).not.toBe(first.operationId);
     expect(reordered.capsule.settlementContract.skipPhases).toEqual(['review', 'unknown', 'unknown']);
@@ -422,7 +422,7 @@ describe('typed prepare', () => {
   });
 
   it('Prepare_RetiredConfigWorkflow_DoesNotSupplyADefinition', async () => {
-    const s = await fixture({ workflowType: 'custom-flow', config: { workflows: { 'custom-flow': {} } } as ExarchosConfig });
+    const s = await fixture({ workflowType: 'custom-flow', config: { workflows: { 'custom-flow': {} } } as RemitConfig });
     const text = textOf([task(A)]);
     const initial = await s.events.query(STREAM);
     const scopeGit = s.deps.scopeGit;
@@ -464,7 +464,7 @@ describe('typed prepare', () => {
   });
 
   it('Prepare_IntentSchemaAndFlags_ExposeBothClosedModes', async () => {
-    const tool = TOOL_REGISTRY.find(({ name }) => name === 'exarchos_orchestrate');
+    const tool = TOOL_REGISTRY.find(({ name }) => name === 'remit_orchestrate');
     const action = tool?.actions.find(({ name }) => name === 'prepare');
     if (tool === undefined || action === undefined) throw new Error('Missing orchestrate actions');
     const text = textOf([task(A)]);
@@ -513,7 +513,7 @@ describe('typed prepare', () => {
 
   it('Prepare_BoundedCompleteCompileBenchmark_ReportsFreshAndReplay', async () => {
     const timings = [];
-    const sizes = process.env['EXARCHOS_BENCH_PREPARE_LARGE'] === '1' ? [10, 100, 1000] : [10, 100];
+    const sizes = process.env['REMIT_BENCH_PREPARE_LARGE'] === '1' ? [10, 100, 1000] : [10, 100];
     for (const taskCount of sizes) {
       const s = await fixture();
       const text = textOf(Array.from({ length: taskCount }, (_, n) => task(`T-${n}`)));

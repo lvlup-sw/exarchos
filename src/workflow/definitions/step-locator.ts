@@ -19,7 +19,7 @@
 import { FACT_DECLARATION } from '../admission/built-in-workflow-ir.js';
 import { type EdgeConditionNode, type FactScalar, tryCompileEdgeCondition } from '../admission/edge-condition.js';
 import { evaluateEdgeCondition, type EdgeConditionFacts } from '../admission/edge-condition-evaluate.js';
-import type { ExarchosDefinition } from './extension.js';
+import type { RemitDefinition } from './extension.js';
 
 /** The kernel kind of a step that the locator can classify as a task batch. */
 const SKILL_KIND = 'skill';
@@ -68,8 +68,8 @@ function requiresTasksComplete(node: unknown): boolean {
 }
 
 /** True when an exit of the step has a gate or an approval whose presence requires every planned task to be complete. */
-function exitRequiresTasksComplete(definition: ExarchosDefinition, stepId: string): boolean {
-  const { edges } = definition.exarchos;
+function exitRequiresTasksComplete(definition: RemitDefinition, stepId: string): boolean {
+  const { edges } = definition.remit;
   return definition.transitions.some((transition) => {
     if (transition.fromStepId !== stepId || !Object.hasOwn(edges, transition.transitionId)) return false;
     const obligation = edges[transition.transitionId]?.obligation;
@@ -82,7 +82,7 @@ function exitRequiresTasksComplete(definition: ExarchosDefinition, stepId: strin
  * is a terminal step. The third is a step that is not a `skill` step of the step type `IMPLEMENT`. Then an exit
  * presence that requires every planned task to be complete gives a task batch. Each other step is a single-agent step.
  */
-export function classifyStep(definition: ExarchosDefinition, stepId: string): StepClass {
+export function classifyStep(definition: RemitDefinition, stepId: string): StepClass {
   const step = definition.steps.find((candidate) => candidate.stepId === stepId);
   if (step === undefined) return 'not-a-step';
   if (step.isTerminal) return 'terminal-step';
@@ -113,8 +113,8 @@ export interface LocatedStage {
  * The target of the one plain exit edge of a step, or undefined when the step has no such edge or more than one.
  * A plain exit edge has an obligation, an unconditional route, and no fix-cycle or revision flag.
  */
-function plainExitTarget(definition: ExarchosDefinition, stepId: string): string | undefined {
-  const { edges } = definition.exarchos;
+function plainExitTarget(definition: RemitDefinition, stepId: string): string | undefined {
+  const { edges } = definition.remit;
   const targets = definition.transitions.filter((transition) => {
     if (transition.fromStepId !== stepId || !Object.hasOwn(edges, transition.transitionId)) return false;
     const edge = edges[transition.transitionId];
@@ -128,7 +128,7 @@ function plainExitTarget(definition: ExarchosDefinition, stepId: string): string
 }
 
 /** The step that the one plain exit of a step reaches, when that step is not terminal and has the step type. */
-function plainSuccessorOfType(definition: ExarchosDefinition, stepId: string, stepType: string): string | undefined {
+function plainSuccessorOfType(definition: RemitDefinition, stepId: string, stepType: string): string | undefined {
   const target = plainExitTarget(definition, stepId);
   const step = definition.steps.find((candidate) => candidate.stepId === target);
   if (step === undefined || step.isTerminal || step.kind !== SKILL_KIND) return undefined;
@@ -139,7 +139,7 @@ function plainSuccessorOfType(definition: ExarchosDefinition, stepId: string, st
  * The stages of a task-batch step in definition order: the task batch, then the critic, then the boundary.
  * A task batch with no `REVIEW` step behind its plain exit has no critic. A critic with no `SYNTHESIZE` step behind its plain exit has no boundary.
  */
-export function locateStages(definition: ExarchosDefinition, taskBatchStepId: string): readonly LocatedStage[] {
+export function locateStages(definition: RemitDefinition, taskBatchStepId: string): readonly LocatedStage[] {
   const stages: LocatedStage[] = [{ kind: 'task-batch', stepId: taskBatchStepId }];
   const critic = plainSuccessorOfType(definition, taskBatchStepId, REVIEW_STEP_TYPE);
   if (critic === undefined) return stages;
@@ -150,14 +150,14 @@ export function locateStages(definition: ExarchosDefinition, taskBatchStepId: st
 }
 
 /** The ids of the task-batch steps of a definition, in kernel order. */
-export function compilableSteps(definition: ExarchosDefinition): readonly string[] {
+export function compilableSteps(definition: RemitDefinition): readonly string[] {
   return definition.steps
     .filter((step) => classifyStep(definition, step.stepId) === 'task-batch')
     .map((step) => step.stepId);
 }
 
 /** Locates the step of a phase. A phase that is not a task-batch step gives its rule and the compilable steps of the definition. */
-export function locateStep(definition: ExarchosDefinition, phase: string): StepLocation {
+export function locateStep(definition: RemitDefinition, phase: string): StepLocation {
   const stepClass = classifyStep(definition, phase);
   if (stepClass === 'task-batch') return { ok: true, step: { stepId: phase, kind: stepClass } };
   return { ok: false, rule: stepClass, compilable: compilableSteps(definition) };
@@ -192,8 +192,8 @@ function leafFields(node: EdgeConditionNode): string[] {
 }
 
 /** The fields that the gate and approval exits of a step read. A route exit, a fix-cycle exit and a revision exit add nothing. */
-function exitFacts(definition: ExarchosDefinition, stepId: string): ReadonlySet<string> {
-  const { edges } = definition.exarchos;
+function exitFacts(definition: RemitDefinition, stepId: string): ReadonlySet<string> {
+  const { edges } = definition.remit;
   const fields = new Set<string>();
   for (const transition of definition.transitions) {
     if (transition.fromStepId !== stepId || !Object.hasOwn(edges, transition.transitionId)) continue;
@@ -210,7 +210,7 @@ function exitFacts(definition: ExarchosDefinition, stepId: string): ReadonlySet<
  * Each other skill step takes its kind from the facts that its exits read: a verify fact, a review fact or a document fact.
  * A terminal step and a step whose exits read none of these facts are no stage. Such a step can only sit in the bootstrap prefix.
  */
-export function stageKindOf(definition: ExarchosDefinition, stepId: string): LocatedStage | undefined {
+export function stageKindOf(definition: RemitDefinition, stepId: string): LocatedStage | undefined {
   const step = definition.steps.find((candidate) => candidate.stepId === stepId);
   if (step === undefined || step.isTerminal || step.kind !== SKILL_KIND) return undefined;
   if (step.stepType === IMPLEMENT_STEP_TYPE) {
@@ -267,12 +267,12 @@ function specificity(node: EdgeConditionNode | undefined, presence: unknown): nu
  * A first step that is no stage, an exit that no rule selects, or a repeated step gives no path.
  */
 export function locateWorkflowStages(
-  definition: ExarchosDefinition,
+  definition: RemitDefinition,
   firstStepId: string,
   planFacts: Readonly<Record<string, FactScalar>>,
   taskCount: number,
 ): WorkflowStageLocation {
-  const { edges, universal } = definition.exarchos;
+  const { edges, universal } = definition.remit;
   const cancelTarget = universal.find((move) => move.edgeKind === 'cancel')?.to;
   const fields: Record<string, FactScalar> = { ...planFacts };
   const stages: LocatedStage[] = [];

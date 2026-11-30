@@ -32,7 +32,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** The edge keys of a projected definition. */
 function projectedEdgeKeys(type: string): readonly string[] {
-  const extension = PROJECTION[type]?.exarchos;
+  const extension = PROJECTION[type]?.remit;
   if (!isRecord(extension) || !isRecord(extension.edges)) throw new Error(`${type} has no projected edges`);
   return Object.keys(extension.edges);
 }
@@ -56,7 +56,7 @@ describe('the authored built-in definitions against the golden', () => {
     for (const type of BUILT_IN_WORKFLOW_TYPES) {
       const definition = builtInDefinition(type);
       const transitionIds = definition.transitions.map((transition) => transition.transitionId);
-      expect(Object.keys(definition.exarchos.edges), type).toEqual(transitionIds);
+      expect(Object.keys(definition.remit.edges), type).toEqual(transitionIds);
       expect(projectedEdgeKeys(type), type).toEqual(transitionIds);
     }
   });

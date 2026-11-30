@@ -10,8 +10,8 @@ description: >-
 
   user: "Review the agent spec handler for code quality"
 
-  assistant: "I'll dispatch the exarchos-reviewer agent to analyze code quality
-  and design compliance."
+  assistant: "I'll dispatch the remit-reviewer agent to analyze code quality and
+  design compliance."
 
   <commentary>
 

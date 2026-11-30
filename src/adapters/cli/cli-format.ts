@@ -118,7 +118,7 @@ export function printError(error: ToolResult['error']): void {
         return [`${flag} ${String(v)}`];
       })
       .join(' ');
-    process.stderr.write(`  Suggested fix: exarchos ${error.suggestedFix.tool} ${params}\n`);
+    process.stderr.write(`  Suggested fix: remit ${error.suggestedFix.tool} ${params}\n`);
   }
 }
 
@@ -160,14 +160,14 @@ export function prettyPrint(result: ToolResult, format?: 'table' | 'json' | 'tre
  * The CLI and MCP facades must give equal output.
  * With `json`, it writes the full envelope to stdout as one JSON document, equal to the MCP `structuredContent` except for timestamps.
  * With `table` or `tree`, it uses {@link prettyPrint}.
- * When `EXARCHOS_CLI_ENVELOPE` is the literal `'0'`, it always uses {@link prettyPrint}: data on stdout and metadata on stderr.
+ * When `REMIT_CLI_ENVELOPE` is the literal `'0'`, it always uses {@link prettyPrint}: data on stdout and metadata on stderr.
  * Any other value, or no value, selects the envelope.
  */
 export function toCliResult(
   env: Envelope<unknown> | ErrorEnvelope,
   format: 'table' | 'json' | 'tree',
 ): void {
-  if (process.env.EXARCHOS_CLI_ENVELOPE === '0') {
+  if (process.env.REMIT_CLI_ENVELOPE === '0') {
     prettyPrint(envelopeToToolResult(env), format);
     return;
   }

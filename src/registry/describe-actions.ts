@@ -53,7 +53,7 @@ const workflowDescribeSchema = z.object({
     .describe('Action names to describe. Returns full schema + description for each.')
     .optional(),
   config: z.boolean()
-    .describe('When true, returns annotated project config showing values and sources (default vs .exarchos.yml).')
+    .describe('When true, returns annotated project config showing values and sources (default vs .remit.yml).')
     .optional(),
 });
 

@@ -160,7 +160,7 @@ const COMPLEMENT_EXEMPTIONS: readonly { module: string; owner: string; rationale
   Object.freeze([
     {
       module: 'tests/outcome/_helpers/tmp-git.ts',
-      owner: 'exarchos-core',
+      owner: 'remit-core',
       rationale:
         'Outcome-test harness. Creates a throwaway repo under os.tmpdir() and adds/removes ' +
         'sibling worktrees INSIDE it, never in this repository. It stands in for the harness, ' +
@@ -169,7 +169,7 @@ const COMPLEMENT_EXEMPTIONS: readonly { module: string; owner: string; rationale
     },
     {
       module: 'tests/helpers/scoped-repository.ts',
-      owner: 'exarchos-core',
+      owner: 'remit-core',
       rationale:
         'Scoped-repository test helper. Creates a throwaway repo under os.tmpdir() and adds a ' +
         'linked worktree for each task as a sibling directory INSIDE that temp tree, never in ' +
@@ -254,7 +254,7 @@ describe('DR-8 — the governed root is declared, and its complement is measured
    * alone. The live root reports a real population, so the check rejects only emptiness.
    */
   it('VcsOwnership_WalkVisitingZeroModules_FailsRatherThanReportingACleanTree', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'exarchos-vcs-empty-'));
+    const root = await mkdtemp(join(tmpdir(), 'remit-vcs-empty-'));
     try {
       const result = await auditVcsOwnership(root, lexModule, []);
       expect(result.ok).toBe(false);

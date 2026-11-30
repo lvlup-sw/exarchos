@@ -164,7 +164,7 @@ function conformingEmissionEdgesFor(
     action: `${eventType}-emitter`,
     declaringTool: provider,
     role: 'primary' as const,
-    owner: provider.startsWith('exarchos_') ? provider.slice('exarchos_'.length) : provider,
+    owner: provider.startsWith('remit_') ? provider.slice('remit_'.length) : provider,
   }));
 }
 
@@ -187,7 +187,7 @@ function disagreeingEmissionEdge(): EmissionEdge {
 
 /** A provider entry that no ledger rule backs. It makes the drift diagnostic fire. */
 const GHOST_PROVIDER: EffectProvider = {
-  tool: 'exarchos_ghost',
+  tool: 'remit_ghost',
   area: 'ghost/',
   owner: 'ghost-fs',
   effectClass: 'filesystem',
@@ -211,7 +211,7 @@ interface DiagnosticSeed {
  * It has a name so that its conforming emission population can come from it.
  */
 const UNRESOLVABLE_SEED_CATALOG = catalogWith({
-  'seeded.severity-unresolvable': capabilityNaming('exarchos_no_such_provider'),
+  'seeded.severity-unresolvable': capabilityNaming('remit_no_such_provider'),
 });
 
 /**
@@ -360,7 +360,7 @@ const DIAGNOSTIC_SEEDS: readonly DiagnosticSeed[] = [
       {
         event: 'seeded.zero-primary',
         action: 'recovery-only',
-        declaringTool: 'exarchos_orchestrate',
+        declaringTool: 'remit_orchestrate',
         role: 'recovery',
         owner: 'orchestrate',
       },
@@ -377,14 +377,14 @@ const DIAGNOSTIC_SEEDS: readonly DiagnosticSeed[] = [
       {
         event: 'seeded.multi-primary',
         action: 'orchestrate-claims',
-        declaringTool: 'exarchos_orchestrate',
+        declaringTool: 'remit_orchestrate',
         role: 'primary',
         owner: 'orchestrate',
       },
       {
         event: 'seeded.multi-primary',
         action: 'workflow-claims',
-        declaringTool: 'exarchos_workflow',
+        declaringTool: 'remit_workflow',
         role: 'primary',
         owner: 'workflow',
       },
@@ -466,7 +466,7 @@ describe('RegistrationValidate — the DR-2 boot-time weld resolution gate', () 
    */
   it('RegistrationWelds_SeededUnresolvableProvider_FailsTheGate', () => {
     const seededType = 'seeded.unresolvable-provider';
-    const seededProvider = 'exarchos_no_such_provider';
+    const seededProvider = 'remit_no_such_provider';
     const seeded = catalogWith({ [seededType]: capabilityNaming(seededProvider) });
 
     const verdict = validateRegistrationWelds(seeded);
@@ -500,13 +500,13 @@ describe('RegistrationValidate — the DR-2 boot-time weld resolution gate', () 
 
   /**
    * The property is "names a live effect provider". Membership in the `EFFECT_PROVIDERS` array is
-   * only a proxy for it. `exarchos_ghost` is in the array, and no `EFFECT_OWNERSHIP` rule backs it.
+   * only a proxy for it. `remit_ghost` is in the array, and no `EFFECT_OWNERSHIP` rule backs it.
    * The gate reads the property, so the id does not resolve and the gate reports the drift as the
    * cause. The other providers still resolve.
    */
   it('RegistrationWelds_ProviderThatOnlyLooksLive_StillFails', () => {
     const ghost: EffectProvider = {
-      tool: 'exarchos_ghost',
+      tool: 'remit_ghost',
       area: 'ghost/',
       owner: 'ghost-fs',
       effectClass: 'filesystem',
@@ -726,14 +726,14 @@ describe('StartupAssertion — the severity axis on the boot refusal', () => {
         {
           event: 'seeded.same-owner-dup',
           action: 'first-claim',
-          declaringTool: 'exarchos_orchestrate',
+          declaringTool: 'remit_orchestrate',
           role: 'primary',
           owner: 'orchestrate',
         },
         {
           event: 'seeded.same-owner-dup',
           action: 'second-claim',
-          declaringTool: 'exarchos_workflow',
+          declaringTool: 'remit_workflow',
           role: 'primary',
           owner: 'orchestrate',
         },
@@ -822,7 +822,7 @@ describe('StartupAssertion — the severity axis on the boot refusal', () => {
    */
   it('StartupAssertion_MixedSeverities_RefusesOnTheBlockingOneAndStillNamesTheObservation', () => {
     const seeded = catalogWith({
-      'seeded.severity-mixed': capabilityNaming('exarchos_no_such_provider'),
+      'seeded.severity-mixed': capabilityNaming('remit_no_such_provider'),
     });
     const mixed: Readonly<Record<WeldDiagnosticCode, WeldDiagnosticSeverity>> = {
       ...everyDiagnosticAt('observe'),
@@ -1024,7 +1024,7 @@ describe('ProviderComparison — the declaring tool against the declared provide
       EFFECT_OWNERSHIP,
       WELD_RESOLUTION_POLICY,
       DIAGNOSTIC_SEVERITY_POLICY,
-      [{ event: 'seeded.not-in-the-catalog', action: 'a', declaringTool: 'exarchos_view' }],
+      [{ event: 'seeded.not-in-the-catalog', action: 'a', declaringTool: 'remit_view' }],
     );
     expect(offTier.emissionEdgeCount).toBe(1);
     expect(offTier.comparedEmissionEdgeCount).toBe(0);
@@ -1245,8 +1245,8 @@ describe('ComparisonDenominator — the size of the set the provider comparison 
 const FIXTURE_DISAGREEMENT = Object.freeze({
   event: 'fixture.disagreed',
   action: 'fixture_action',
-  declaredProvider: 'exarchos_workflow',
-  declaringTool: 'exarchos_orchestrate',
+  declaredProvider: 'remit_workflow',
+  declaringTool: 'remit_orchestrate',
 });
 
 /** The ledger row that answers for {@link FIXTURE_DISAGREEMENT}. */
@@ -1403,8 +1403,8 @@ describe('ProviderBreakSet — every reported disagreement is answered for', () 
     const ghost = {
       event: 'ghost.event',
       action: 'ghost_action',
-      declaredProvider: 'exarchos_workflow',
-      declaringTool: 'exarchos_orchestrate',
+      declaredProvider: 'remit_workflow',
+      declaringTool: 'remit_orchestrate',
       classification: 'genuine-mismatch',
       rationale: 'seeded row answering for a disagreement the comparison does not report',
     } as const;
@@ -1948,7 +1948,7 @@ describe('StaleCoverBreakSet — every active unnamed weld is answered for', () 
   it('StaleCoverBreakSet_RowCoveringNothing_IsReportedObsolete', () => {
     const ghost = {
       event: 'ghost.event',
-      declaredProvider: 'exarchos_workflow',
+      declaredProvider: 'remit_workflow',
       lifecycle: 'active',
       classification: 'unmodelled-emitter',
       appendSite: 'src/ghost/nowhere.ts',
@@ -1982,7 +1982,7 @@ describe('StaleCoverBreakSet — every active unnamed weld is answered for', () 
   it('StaleCoverBreakSet_MatchIncludesTheLifecycleSide', () => {
     const covered = {
       event: 'seeded.lifecycle-keyed.event',
-      declaredProvider: 'exarchos_workflow',
+      declaredProvider: 'remit_workflow',
       lifecycle: 'active',
     } as const;
     const otherLifecycle = EVENT_LIFECYCLES.find((value) => value !== covered.lifecycle);

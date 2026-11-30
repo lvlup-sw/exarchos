@@ -24,8 +24,8 @@ describe('hermetic install identity scratch directory', () => {
    * An absent value shows that the run id did not cross the fork.
    */
   it('InstallIdentityScratch_IsKeyedOnThisRunsHostProcessAndRunId', () => {
-    const dir = process.env['EXARCHOS_INSTALL_STATE_DIR'];
-    const runId = process.env['EXARCHOS_TEST_RUN_ID'];
+    const dir = process.env['REMIT_INSTALL_STATE_DIR'];
+    const runId = process.env['REMIT_TEST_RUN_ID'];
 
     expect(runId, 'the run id did not reach the worker').toMatch(/^[a-z0-9]+$/);
     expect(dir).toBeDefined();
@@ -52,7 +52,7 @@ describe('hermetic install identity scratch directory', () => {
       const dead = scratchNameFor(deadPid, 'run1');
       const live = scratchNameFor(livePid, 'run2');
       const ours = scratchNameFor(hostPid, 'run3');
-      const unrelated = 'exarchos-test-install-identity';
+      const unrelated = 'remit-test-install-identity';
       const randomSuffix = `${INSTALL_IDENTITY_SCRATCH_PREFIX}3TLy7g`;
       for (const name of [dead, live, ours, unrelated, randomSuffix]) {
         fs.mkdirSync(path.join(tmp, name));

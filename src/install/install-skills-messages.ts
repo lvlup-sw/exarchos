@@ -64,8 +64,8 @@ export type UnpinnedSkillsSourceCause = 'not-a-release-version' | 'not-a-release
 export function unpinnedSkillsSourceMessage(version: string, cause: UnpinnedSkillsSourceCause): string {
   const why =
     cause === 'not-a-release-build'
-      ? `This build of Exarchos ${version} is not a release build, so it names no release tag. `
-      : `Exarchos version "${version}" is not a release version, so it names no release tag. `;
+      ? `This build of Remit ${version} is not a release build, so it names no release tag. `
+      : `Remit version "${version}" is not a release version, so it names no release tag. `;
   return why + `Installing skills from the default branch, which can differ from this build.`;
 }
 
@@ -81,8 +81,8 @@ export function missingLocalSkillsSourceMessage(runtimeName: string, skillsSourc
   return (
     `install-skills: ${where} for runtime "${runtimeName}". ` +
     `Onboard copies the skills from a local source only, and it downloads nothing. ` +
-    `Install the Exarchos plugin, which carries the skills, ` +
-    `or run \`exarchos skills get\` in a release that has that command.`
+    `Install the Remit plugin, which carries the skills, ` +
+    `or run \`remit skills get\` in a release that has that command.`
   );
 }
 

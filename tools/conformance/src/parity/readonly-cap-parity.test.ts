@@ -1,12 +1,12 @@
-// CLI and MCP parity under `mcp:exarchos:readonly`.
+// CLI and MCP parity under `mcp:remit:readonly`.
 //
 // The capability gate `enforceReadonlyGate` lives in the shared dispatch entry
 // (`src/dispatch/core/dispatch.ts`). The CLI and MCP adapters thus consult the same
-// `ctx.capabilityResolver` and stop identically under `{mcp:exarchos:readonly}`. Both arms run
+// `ctx.capabilityResolver` and stop identically under `{mcp:remit:readonly}`. Both arms run
 // with the same readonly resolver and the same state dir:
 //
-//   1. An allowed read action (`exarchos_view inspect`, CLI `vw inspect`) returns equal payloads
-//      after normalization. `exarchos_view` is wholly read-only, so a difference comes from a facade.
+//   1. An allowed read action (`remit_view inspect`, CLI `vw inspect`) returns equal payloads
+//      after normalization. `remit_view` is wholly read-only, so a difference comes from a facade.
 //   2. A denied mutating action (`workflow feedback`) returns the same `CAPABILITY_DENIED`
 //      envelope on both facades.
 //
@@ -37,7 +37,7 @@ interface ReadonlyFixture {
 
 /**
  * Creates a temp state dir and a dispatch context. Both facades share its resolver, which grants
- * only `mcp:exarchos:readonly`.
+ * only `mcp:remit:readonly`.
  */
 async function setupFixture(): Promise<ReadonlyFixture> {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'readonly-parity-'));
@@ -47,7 +47,7 @@ async function setupFixture(): Promise<ReadonlyFixture> {
     stateDir: tmpDir,
     eventStore,
     enableTelemetry: false,
-    capabilityResolver: createInMemoryResolver(['mcp:exarchos:readonly']),
+    capabilityResolver: createInMemoryResolver(['mcp:remit:readonly']),
   };
   return { tmpDir, ctx };
 }
@@ -70,7 +70,7 @@ function normalize(value: unknown): unknown {
 }
 
 /** Each test clears the materializer cache, which keeps projection state across tests. */
-describe('CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)', () => {
+describe('CLI/MCP parity under mcp:remit:readonly (Issue #1192, T12)', () => {
   let fixture: ReadonlyFixture;
 
   beforeEach(async () => {
@@ -86,7 +86,7 @@ describe('CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)', () => 
   it('Readonly_AllowedReadAction_CLI_AndMCP_ReturnEqualPayload', async () => {
     const args = { featureId: 'readonly-parity-cold-probe' };
 
-    const mcpResult = await harnessCallMcp(fixture.ctx, 'exarchos_view', {
+    const mcpResult = await harnessCallMcp(fixture.ctx, 'remit_view', {
       action: 'inspect',
       ...args,
     });
@@ -106,7 +106,7 @@ describe('CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)', () => 
   });
 
   /**
-   * `READ_ONLY_ACTIONS.exarchos_workflow` omits `feedback`, so the gate rejects it on both
+   * `READ_ONLY_ACTIONS.remit_workflow` omits `feedback`, so the gate rejects it on both
    * facades. The CLI maps the failed dispatch to `HANDLER_ERROR`. The whole normalized envelope
    * must match, so a field that only one facade adds fails the test.
    */
@@ -115,7 +115,7 @@ describe('CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)', () => 
       message: 'parity-readonly-feedback',
     };
 
-    const mcpResult = await harnessCallMcp(fixture.ctx, 'exarchos_workflow', {
+    const mcpResult = await harnessCallMcp(fixture.ctx, 'remit_workflow', {
       action: 'feedback',
       ...args,
     });
@@ -132,8 +132,8 @@ describe('CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)', () => 
 
     expect(mcpResult.error?.code).toBe('CAPABILITY_DENIED');
     expect(cliResult.error?.code).toBe('CAPABILITY_DENIED');
-    expect(mcpResult.error?.tool).toBe('exarchos_workflow');
-    expect(cliResult.error?.tool).toBe('exarchos_workflow');
+    expect(mcpResult.error?.tool).toBe('remit_workflow');
+    expect(cliResult.error?.tool).toBe('remit_workflow');
     expect(mcpResult.error?.action).toBe('feedback');
     expect(cliResult.error?.action).toBe('feedback');
 

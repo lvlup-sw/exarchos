@@ -29,43 +29,43 @@ describe('CapabilityResolver (T017, DR-14)', () => {
 
 describe('resolveEffectiveCapabilities (handshake-authoritative, ADR §2.8)', () => {
   it('Resolver_HandshakeReadonly_OverridesYamlFull', () => {
-    const yaml: Capability[] = ['mcp:exarchos'];
-    const handshake: Capability[] = ['mcp:exarchos:readonly'];
+    const yaml: Capability[] = ['mcp:remit'];
+    const handshake: Capability[] = ['mcp:remit:readonly'];
     const effective = resolveEffectiveCapabilities(yaml, handshake);
-    expect(effective.has('mcp:exarchos:readonly')).toBe(true);
-    expect(effective.has('mcp:exarchos')).toBe(false);
+    expect(effective.has('mcp:remit:readonly')).toBe(true);
+    expect(effective.has('mcp:remit')).toBe(false);
   });
 
   it('Resolver_HandshakeFull_OverridesYamlReadonly', () => {
-    const yaml: Capability[] = ['mcp:exarchos:readonly'];
-    const handshake: Capability[] = ['mcp:exarchos'];
+    const yaml: Capability[] = ['mcp:remit:readonly'];
+    const handshake: Capability[] = ['mcp:remit'];
     const effective = resolveEffectiveCapabilities(yaml, handshake);
-    expect(effective.has('mcp:exarchos')).toBe(true);
-    expect(effective.has('mcp:exarchos:readonly')).toBe(false);
+    expect(effective.has('mcp:remit')).toBe(true);
+    expect(effective.has('mcp:remit:readonly')).toBe(false);
   });
 
   it('Resolver_HandshakeSilent_FallsBackToYaml', () => {
-    const yaml: Capability[] = ['mcp:exarchos:readonly'];
+    const yaml: Capability[] = ['mcp:remit:readonly'];
     const handshake: Capability[] = [];
     const effective = resolveEffectiveCapabilities(yaml, handshake);
-    expect(effective.has('mcp:exarchos:readonly')).toBe(true);
-    expect(effective.has('mcp:exarchos')).toBe(false);
+    expect(effective.has('mcp:remit:readonly')).toBe(true);
+    expect(effective.has('mcp:remit')).toBe(false);
   });
 
   it('Resolver_HandshakeSilent_FallsBackToYamlFull', () => {
-    const yaml: Capability[] = ['mcp:exarchos'];
+    const yaml: Capability[] = ['mcp:remit'];
     const handshake: Capability[] = [];
     const effective = resolveEffectiveCapabilities(yaml, handshake);
-    expect(effective.has('mcp:exarchos')).toBe(true);
-    expect(effective.has('mcp:exarchos:readonly')).toBe(false);
+    expect(effective.has('mcp:remit')).toBe(true);
+    expect(effective.has('mcp:remit:readonly')).toBe(false);
   });
 
   it('Resolver_NeitherDeclaresMcp_NoMcpInEffective', () => {
     const yaml: Capability[] = ['fs:read'];
     const handshake: Capability[] = ['fs:write'];
     const effective = resolveEffectiveCapabilities(yaml, handshake);
-    expect(effective.has('mcp:exarchos')).toBe(false);
-    expect(effective.has('mcp:exarchos:readonly')).toBe(false);
+    expect(effective.has('mcp:remit')).toBe(false);
+    expect(effective.has('mcp:remit:readonly')).toBe(false);
   });
 
   it('Resolver_NonMcpFamily_UnionsWithHandshakePrecedence', () => {
@@ -88,7 +88,7 @@ describe('resolveEffectiveCapabilities (handshake-authoritative, ADR §2.8)', ()
 
   it('Resolver_EffectiveRecord_IsImmutable', () => {
     const yaml: Capability[] = ['fs:read'];
-    const handshake: Capability[] = ['mcp:exarchos:readonly'];
+    const handshake: Capability[] = ['mcp:remit:readonly'];
     const effective = resolveEffectiveCapabilities(yaml, handshake);
     expect(Object.isFrozen(effective)).toBe(true);
     expect(() => {
@@ -202,7 +202,7 @@ describe('CapabilityResolver task-support handshake snapshot (#1273)', () => {
 });
 
 describe('getQualityHintThreshold (#1262)', () => {
-  it('ConfigResolver_OutputTokenThreshold_ReadsExarchosYml', () => {
+  it('ConfigResolver_OutputTokenThreshold_ReadsRemitYml', () => {
     const config = { qualityHints: { outputTokenThreshold: 0.6 } };
     const tokens = getQualityHintThreshold('output_tokens', config);
     expect(tokens).toBe(OUTPUT_TOKENS_PER_TURN_CAP * 0.6);

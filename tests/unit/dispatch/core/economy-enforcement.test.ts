@@ -258,7 +258,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
   });
 
   /**
-   * An over-budget object whose arrays are incidental must fail open. The `exarchos_workflow`
+   * An over-budget object whose arrays are incidental must fail open. The `remit_workflow`
    * results of rehydrate, get and transition have that shape. The seam keeps the full payload and
    * stamps `_meta.economyDegraded`. It must not replace the payload with the first page of
    * `taskProgress`, because that loses `workflowState` and `phasePlaybook`.
@@ -467,7 +467,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
         expect(action.economy.detailRead?.trim(), id).toBeTruthy();
       }
     }
-    expect(summarized).toEqual(expect.arrayContaining(['exarchos_orchestrate.prepare', 'exarchos_orchestrate.settle']));
+    expect(summarized).toEqual(expect.arrayContaining(['remit_orchestrate.prepare', 'remit_orchestrate.settle']));
   });
 
   /**
@@ -477,12 +477,12 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
    * default budget of 2,000 tokens.
    */
   it('dispatchEconomy_CappedTypedOutputSchemaAction_ConformsToRegisteredSchema', async () => {
-    const restore = stubCompositeHandler('exarchos_view', async () => ({
+    const restore = stubCompositeHandler('remit_view', async () => ({
       success: true,
       data: { featureId: 'capped-feature', workflowExists: true, recentEvents: bigArray(200), eventCount: 200 },
     }));
     try {
-      const result = await dispatch('exarchos_view', { action: 'inspect', featureId: 'capped-feature' }, ctx);
+      const result = await dispatch('remit_view', { action: 'inspect', featureId: 'capped-feature' }, ctx);
 
       expect(result.success).toBe(true);
       expect((result._meta as { truncated?: unknown }).truncated).toBe(true);
@@ -490,7 +490,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
       expect(typeof data.summary).toBe('string');
       expect(Array.isArray(data.firstPage)).toBe(true);
 
-      const action = findActionInRegistry('exarchos_view', 'inspect');
+      const action = findActionInRegistry('remit_view', 'inspect');
       expect(action).toBeDefined();
       const envelope = toEnvelope(result);
       const parsed = action!.outputSchema.safeParse(envelope);
@@ -506,13 +506,13 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
       success: false,
       error: { code: 'SOME_ERROR', message: 'nope' },
     };
-    const out = enforceResponseEconomy(failure, 'exarchos_view', 'inspect');
+    const out = enforceResponseEconomy(failure, 'remit_view', 'inspect');
     expect(out).toBe(failure);
   });
 
   it('enforceResponseEconomy_UnknownAction_NoContract_ReturnedUntouched', () => {
     const ok: ToolResult = { success: true, data: bigArray() };
-    const out = enforceResponseEconomy(ok, 'exarchos_view', 'no_such_action');
+    const out = enforceResponseEconomy(ok, 'remit_view', 'no_such_action');
     expect(out).toBe(ok);
   });
 

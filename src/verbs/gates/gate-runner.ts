@@ -64,7 +64,7 @@ const FALLBACK_POLICY_ID = PolicyIdSchema.parse('audit-shadow');
 const FALLBACK_POLICY_DIGEST: ContentDigestV1 = Object.freeze({
   algorithm: 'sha256',
   value: createHash('sha256')
-    .update('exarchos/gate-runner/audit-shadow-policy/v1', 'utf8')
+    .update('remit/gate-runner/audit-shadow-policy/v1', 'utf8')
     .digest('hex'),
 });
 

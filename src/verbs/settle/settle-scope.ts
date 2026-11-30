@@ -12,7 +12,7 @@
 
 import * as path from 'node:path';
 
-import type { CapsuleScope } from '../../contract/capsule/exarchos-capsule.js';
+import type { CapsuleScope } from '../../contract/capsule/remit-capsule.js';
 import { normalizedPath, type ClaimedTreeObservation, type TreeObservation } from '../../utils/git-tree.js';
 import type { ClaimScope } from './adjudicate.js';
 

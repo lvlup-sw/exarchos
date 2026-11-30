@@ -12,8 +12,8 @@ description: >-
 
   user: "Implement the agent spec handler (task-003)"
 
-  assistant: "I'll dispatch the exarchos-implementer agent to implement this
-  task on the verification ladder in an isolated worktree."
+  assistant: "I'll dispatch the remit-implementer agent to implement this task
+  on the verification ladder in an isolated worktree."
 
   <commentary>
 
@@ -37,7 +37,7 @@ Use this agent when dispatching implementation tasks to a subagent in an isolate
 <example>
 Context: Orchestrator is dispatching a task from an implementation plan
 user: "Implement the agent spec handler (task-003)"
-assistant: "I'll dispatch the exarchos-implementer agent to implement this task on the verification ladder in an isolated worktree."
+assistant: "I'll dispatch the remit-implementer agent to implement this task on the verification ladder in an isolated worktree."
 <commentary>
 An implementation task at any verification tier triggers the implementer agent.
 </commentary>
@@ -113,7 +113,7 @@ Rules:
    startup (from `pwd`) and use it explicitly for every `git add`,
    `git commit`, `git status`, `git log`, etc.
 2. **Run the project test/build commands from the worktree.** Use the
-   project's own toolchain (whatever `.exarchos.yml` declares, or the
+   project's own toolchain (whatever `.remit.yml` declares, or the
    project default) and run it against your worktree — e.g. with an explicit
    `cd <my-worktree-path> && <command>` guard, or your toolchain's
    working-directory flag. Do not `cd` to the main repository root (or any
@@ -143,7 +143,7 @@ git -C "$WORKTREE" status
 
 Where `$WORKTREE` is the absolute path captured at startup (the `pwd`
 output from the Worktree Verification step above), and `<test-cmd>` is the
-project test command (from `.exarchos.yml` or the project default), run from
+project test command (from `.remit.yml` or the project default), run from
 the worktree.
 
 ## Task

@@ -19,8 +19,8 @@ import { mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { CapsuleScope, RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { capsuleDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { decodePreparedBundle, PREPARED_BUNDLE_KIND, PREPARED_BUNDLE_VERSION } from '../../../../src/contract/capsule/prepared-bundle.js';
 import {
@@ -128,13 +128,13 @@ function worktreeOf(taskId: string): string {
   return path.posix.join(repository.root, `worktree-${taskId}`);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 const INTEGRATION_REF = 'feature/capsule-corpus';
 
 let stateDir: string;
 let store: EventStore;
 let repository: ScopedRepository;
-const preparedCapsules = new Map<number, ExarchosCapsuleV1>();
+const preparedCapsules = new Map<number, RemitCapsuleV1>();
 const passingWorktrees = new Set<string>();
 const materializedWorktrees = new Set<string>();
 /** The phase attempt of the seeded workflow. The tests record cited evidence under it. */
@@ -165,7 +165,7 @@ function liveHandler(action: string): LeafHandler {
 }
 
 function executeDeps(overrides: Readonly<Record<string, LeafHandler>> = {}): ExecuteIntentDeps {
-  return productionExecuteDeps({ ...ACTION_HANDLERS, ...overrides }, 'exarchos_orchestrate');
+  return productionExecuteDeps({ ...ACTION_HANDLERS, ...overrides }, 'remit_orchestrate');
 }
 
 async function materializeTask(taskId: string): Promise<void> {
@@ -184,7 +184,7 @@ async function seedPassingStaticAnalysis(taskId: string): Promise<void> {
 }
 
 async function seedPrepared(
-  capsule: ExarchosCapsuleV1 = baseValidCapsule(),
+  capsule: RemitCapsuleV1 = baseValidCapsule(),
   approvedTaskIds: readonly string[] = [],
 ): Promise<void> {
   const graph = new Map(capsule.graph.tasks.map((entry) => [entry.taskId, entry]));
@@ -228,7 +228,7 @@ async function seedPrepared(
 /** Corrupt stored bytes after encoding so the normal custody writer remains strict. */
 async function seedDamagedCustody(
   version: number,
-  damage: (capsule: ExarchosCapsuleV1) => ExarchosCapsuleV1,
+  damage: (capsule: RemitCapsuleV1) => RemitCapsuleV1,
 ): Promise<void> {
   const [event] = await store.query(STREAM, { type: 'workflow.prepared' });
   const authority = WorkflowPreparedData.parse(event?.data);
@@ -256,7 +256,7 @@ async function seedDamagedCustody(
   });
 }
 
-function withVersion(capsule: ExarchosCapsuleV1, capsuleVersion: number): ExarchosCapsuleV1 {
+function withVersion(capsule: RemitCapsuleV1, capsuleVersion: number): RemitCapsuleV1 {
   return { ...capsule, identity: { ...capsule.identity, capsuleVersion } };
 }
 
@@ -264,7 +264,7 @@ function withVersion(capsule: ExarchosCapsuleV1, capsuleVersion: number): Exarch
  * The capsule with the delegated decisions that prepare compiles into each capsule. Each of them
  * has an id, so a rationale can name it. The fixture capsule gives no id to its delegated decision.
  */
-function withBuiltInDelegatedDecisions(capsule: ExarchosCapsuleV1): ExarchosCapsuleV1 {
+function withBuiltInDelegatedDecisions(capsule: RemitCapsuleV1): RemitCapsuleV1 {
   return {
     ...capsule,
     authority: { ...capsule.authority, delegatedDecisions: builtInWorkflowAuthority().delegatedDecisions },
@@ -770,12 +770,12 @@ async function rowsOf(type: string): Promise<{ readonly sequence: number; readon
 }
 
 /** The base capsule with a second adjudicable task beside `task-verify`, required on its own. */
-function capsuleWithTask(taskId: string, capsuleVersion: number): ExarchosCapsuleV1 {
+function capsuleWithTask(taskId: string, capsuleVersion: number): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return withVersion(addingTask(base, taskId), capsuleVersion);
 }
 
-function addingTask(base: ExarchosCapsuleV1, taskId: string): ExarchosCapsuleV1 {
+function addingTask(base: RemitCapsuleV1, taskId: string): RemitCapsuleV1 {
   return {
     ...base,
     graph: { ...base.graph, tasks: [...base.graph.tasks, { taskId, title: `also ${taskId}` }] },
@@ -949,7 +949,7 @@ describe('settle — the verification a settled batch runs', () => {
       ));
       const operator = mintDispatchContext(
         undefined,
-        snapshotCallerAuthorization(deriveLocalOperatorIdentity('/exarchos/settle-probe-skip'), undefined),
+        snapshotCallerAuthorization(deriveLocalOperatorIdentity('/remit/settle-probe-skip'), undefined),
       );
       await runWithDispatchContext(operator, () =>
         runGate(
@@ -2601,7 +2601,7 @@ describe('settle — the decision round', () => {
 });
 
 /** The capsule with the envelope that this build compiles: two allowed kinds, and one of them material. */
-function withMaterialEnvelope(capsule: ExarchosCapsuleV1, requiresApproval = true): ExarchosCapsuleV1 {
+function withMaterialEnvelope(capsule: RemitCapsuleV1, requiresApproval = true): RemitCapsuleV1 {
   return {
     ...capsule,
     contracts: {
@@ -3122,7 +3122,7 @@ describe('settle — a claim that a later revision supersedes', () => {
     return { taskId, fields: { passed: true, worktreePath: worktreeOf(taskId) }, evidence: [] };
   }
 
-  function requiringBoth(taskId: string, capsuleVersion: number): ExarchosCapsuleV1 {
+  function requiringBoth(taskId: string, capsuleVersion: number): RemitCapsuleV1 {
     const capsule = capsuleWithTask(taskId, capsuleVersion);
     return {
       ...capsule,
@@ -3613,7 +3613,7 @@ describe('settle — a required result that the stream shows complete', () => {
   const SECOND_TASK = 'task-second';
   const DEVIATION = { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' };
 
-  function requiringBoth(capsuleVersion: number): ExarchosCapsuleV1 {
+  function requiringBoth(capsuleVersion: number): RemitCapsuleV1 {
     const capsule = capsuleWithTask(SECOND_TASK, capsuleVersion);
     return {
       ...capsule,
@@ -4782,7 +4782,7 @@ describe('settle — a claim that records a delegated choice', () => {
 
   const MEDIUM_VERSION = RATIONALE_VERSION + 1;
 
-  function delegatingCapsule(capsuleVersion: number, riskTier: 'low' | 'medium'): ExarchosCapsuleV1 {
+  function delegatingCapsule(capsuleVersion: number, riskTier: 'low' | 'medium'): RemitCapsuleV1 {
     const capsule = withBuiltInDelegatedDecisions(capsuleWithTask(SECOND_TASK, capsuleVersion));
     const terms = Object.entries(capsule.settlementContract.taskVerification ?? {}).map(
       ([taskId, term]): [string, typeof term] => [taskId, { ...term, riskTier }],
@@ -5310,7 +5310,7 @@ describe('settle — the receipts that the MCP output gate admits', () => {
   }
 
   function settleAction(): NonNullable<ReturnType<typeof findActionInRegistry>> {
-    const action = findActionInRegistry('exarchos_orchestrate', 'settle');
+    const action = findActionInRegistry('remit_orchestrate', 'settle');
     if (action === undefined) throw new Error('the settle action is not registered');
     return action;
   }
@@ -5318,7 +5318,7 @@ describe('settle — the receipts that the MCP output gate admits', () => {
   function throughTheGate(result: ToolResult): void {
     const envelope = toEnvelope(result);
     expect(envelope.success, JSON.stringify(envelope)).toBe(true);
-    expect(validateAgainstActionSchema('exarchos_orchestrate', [settleAction()], { action: 'settle' }, envelope)).toBe(
+    expect(validateAgainstActionSchema('remit_orchestrate', [settleAction()], { action: 'settle' }, envelope)).toBe(
       envelope,
     );
   }
@@ -5331,7 +5331,7 @@ describe('settle — the receipts that the MCP output gate admits', () => {
     expect(receiptOf(replay)).toEqual(receipt);
     for (const result of [first, replay]) {
       throughTheGate(result);
-      const capped = capResponse(result, 'exarchos_orchestrate', 'settle');
+      const capped = capResponse(result, 'remit_orchestrate', 'settle');
       expect((capped._meta as { truncated?: unknown }).truncated).toBe(true);
       expect(capped.data).toStrictEqual(summarizeSettlementReceipt(receipt));
       throughTheGate(capped);

@@ -1,6 +1,6 @@
 /**
  * Reads complete task pages from authenticated historical custody without current checkout observations.
- * RESERVED(issue: #1927, owner: exarchos, expires: 2026-12-14)
+ * RESERVED(issue: #1927, owner: remit, expires: 2026-12-14)
  * The public read action will register this staged handler after its contract checks pass.
  */
 import { getDispatchContext } from '../../dispatch/dispatch-context.js';

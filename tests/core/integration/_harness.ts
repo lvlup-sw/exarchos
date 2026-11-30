@@ -206,7 +206,7 @@ export interface PublicRootHarness {
 export interface HarnessOptions {
   /**
    * The project root for `initializeContext`. The default is `undefined`, the cold-start path with no config, VCS or hooks.
-   * A governance test that needs the wiring of a real `.exarchos.yml` passes a fixture root.
+   * A governance test that needs the wiring of a real `.remit.yml` passes a fixture root.
    */
   readonly projectRoot?: string;
   /**

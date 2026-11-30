@@ -57,7 +57,7 @@ vi.mock('../../../../src/registry.js', async (importOriginal) =>
 /** The registry holds 23 provider classes after the retirement of the pr-stack gate. A smaller count means a broken read of the registry. */
 const PROVIDER_CLASS_FLOOR = 23;
 
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit'];
 
 /** The cheapest npm script that exits 0. */
 const OK = 'node -e ""';
@@ -274,12 +274,12 @@ describe('a disabled gate through dispatch', () => {
     );
 
     const producer = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'check_static_analysis', featureId, taskId: 'task-disabled', repoRoot },
       ctx,
     );
     const signalPhase = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'check_security_scan', featureId, diffContent: FLAGGED_DIFF },
       ctx,
     );
@@ -308,7 +308,7 @@ describe('a disabled gate through dispatch', () => {
   it('WarningGate_AFailingPhaseGate_PassesTheLeafAndKeepsTheRecord', async () => {
     const blocking = await startedWorkflow('warning-control');
     const control = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'check_security_scan', featureId: 'warning-control', diffContent: FLAGGED_DIFF },
       blocking,
     );
@@ -317,7 +317,7 @@ describe('a disabled gate through dispatch', () => {
     const featureId = 'warning-gate';
     const ctx = await startedWorkflow(featureId, configWithGates({ check_security_scan: WARNING_ONLY }));
     const result = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'check_security_scan', featureId, diffContent: FLAGGED_DIFF },
       ctx,
     );
@@ -347,11 +347,11 @@ describe('a disabled gate through dispatch', () => {
     };
 
     const plain = await startedWorkflow('policy-control');
-    const control = await dispatch('exarchos_orchestrate', { ...args, featureId: 'policy-control' }, plain);
+    const control = await dispatch('remit_orchestrate', { ...args, featureId: 'policy-control' }, plain);
     expect(dataOf(control).discriminant).toBe(SKIPPED_BY_POLICY);
 
     const ctx = await startedWorkflow('policy-disabled', configWithGates({ check_integration_suite: DISABLED }));
-    const result = await dispatch('exarchos_orchestrate', { ...args, featureId: 'policy-disabled' }, ctx);
+    const result = await dispatch('remit_orchestrate', { ...args, featureId: 'policy-disabled' }, ctx);
 
     expect(result.success).toBe(true);
     expect(dataOf(result)).toMatchObject({ passed: true, skipped: true, discriminant: DISABLED_BY_CONFIG });
@@ -364,15 +364,15 @@ describe('a disabled gate through dispatch', () => {
     const repoRoot = await scratchDir('disabled-gate-static-');
     const ctx = await startedWorkflow(featureId, configWithGates({ check_static_analysis: DISABLED }));
 
-    const gate = await dispatch('exarchos_orchestrate', { action: 'check_static_analysis', featureId, taskId, repoRoot }, ctx);
+    const gate = await dispatch('remit_orchestrate', { action: 'check_static_analysis', featureId, taskId, repoRoot }, ctx);
     expect(dataOf(gate).discriminant).toBe(DISABLED_BY_CONFIG);
 
-    const complete = await dispatch('exarchos_orchestrate', { action: 'task_complete', taskId, streamId: featureId }, ctx);
+    const complete = await dispatch('remit_orchestrate', { action: 'task_complete', taskId, streamId: featureId }, ctx);
 
     expect(complete.success).toBe(false);
     expect(complete.error?.code).toBe('GATE_NOT_PASSED');
     expect(complete.error?.message).toContain('is a disabled-by-config skip');
-    expect(complete.error?.message).toContain('Enable check_static_analysis in the .exarchos.yml of the checkout');
+    expect(complete.error?.message).toContain('Enable check_static_analysis in the .remit.yml of the checkout');
     expect(await store.query(featureId, { type: 'task.completed' })).toEqual([]);
   }, 60_000);
 });
@@ -455,7 +455,7 @@ describe('a disabled integration suite in the task-completion segment', () => {
         },
         stateDir,
         ctx,
-        productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate'),
+        productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
       ),
     );
 

@@ -1,5 +1,5 @@
 /**
- * The SDLC-* invariants catalog that Exarchos ships to consumers. It is on by default.
+ * The SDLC-* invariants catalog that Remit ships to consumers. It is on by default.
  * It is separate from the dev catalog (`INV-*`) and from a consumer `user` catalog.
  *
  * The catalog is a typed constant in the binary, not a Markdown file, because the
@@ -20,7 +20,7 @@ const CODE_BEARING_WORKFLOWS = ['feature', 'debug', 'refactor', 'oneshot'] as co
  * The reference of every shipped entry. It is a command, not a path into this
  * repository, because a consumer project does not have the files of this repository.
  */
-const GUIDE = 'run `exarchos invariants add` to author an entry interactively';
+const GUIDE = 'run `remit invariants add` to author an entry interactively';
 
 /**
  * The shipped baseline in catalog-frontmatter shape. It reads like the Markdown

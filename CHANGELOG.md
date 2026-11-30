@@ -1,56 +1,67 @@
 # Changelog
 
-All notable changes to Exarchos are documented in this file. Organized by semver release.
+All notable changes to Remit are documented in this file. Organized by semver release.
 
 ## [Unreleased]
 
+### Remit candidate upgrade
+
+Close active writers and back up your existing workflow database and evidence directory. Set `previous_db` to the absolute path of the database you want to import.
+
+```sh
+remit doctor --import-store "$previous_db" --dry-run --json
+remit doctor --import-store "$previous_db" --json
+```
+
+Verify a known workflow and export a receipt before resuming work. Keep the original store and executable together for rollback. After verification, move the former executable out of your PATH and remove its plugin registration through the coding app.
+
 ### v3.0.0-rc.1 upgrade
 
-- Close all older Exarchos processes and back up the state directory. Use the signed v3.0.0-rc.1 installer for your platform.
-- For an old plugin-managed store, run `exarchos doctor --migrate-store`. For a custom store, set `WORKFLOW_STATE_DIR` to that directory before using the CLI. The v3 store upgrade is one-way. Use the backup in a separate directory to return to v2.15.0.
-- Run `exarchos doctor --fix` in each affected project to remove old Exarchos and Testgen MCP registrations and old Exarchos hooks. Update the Exarchos plugin to get the shared skill stubs.
+- Close all older Remit processes and back up the state directory. Use the signed v3.0.0-rc.1 installer for your platform.
+- For an old plugin-managed store, run `remit doctor --migrate-store`. For a custom store, set `WORKFLOW_STATE_DIR` to that directory before using the CLI. The v3 store upgrade is one-way. Use the backup in a separate directory to return to v2.15.0.
+- Run `remit doctor --fix` in each affected project to remove old Remit and Testgen MCP registrations and old Remit hooks. Update the Remit plugin to get the shared skill stubs.
 - Catalog check rules use the Strategos Contracts 0.17.0 key `file-glob`. In a source checkout, run `node --import tsx tools/migrations/strategos-catalog.ts --check <catalog.md>` to find old keys. Review the changes, then use `--write` to convert the catalog.
-- Historical prepare and settle receipts replay unchanged. `exarchos export` includes the original bundles. To resume an old workflow with new work, approve a typed plan and its verification profile, run `exarchos prepare` again, and settle a new batch.
+- Historical prepare and settle receipts replay unchanged. `remit export` includes the original bundles. To resume an old workflow with new work, approve a typed plan and its verification profile, run `remit prepare` again, and settle a new batch.
 - An independent check needs the exact approved rule, evaluator version, Git subject, and input that the receipt records. Use the saved result for older receipts that lack those inputs. Record new judgments separately from the original receipt.
-- The harness runs Git and lands work. The normal workflow uses one `prepare` and one `settle`. Install the optional matching Testgen helper with `exarchos testgen get`.
+- The harness runs Git and lands work. The normal workflow uses one `prepare` and one `settle`. Install the optional matching Testgen helper with `remit testgen get`.
 
 ### Earlier development notes
 
 - **The source-revert kill probe `check_test_adequacy` is removed.** This is a change of behavior (decision of 2026-11-25).
   - A call of `check_test_adequacy` gets `TEST_ADEQUACY_RETIRED` before dispatch, and nothing runs. The task-completion and task-fix runbooks do not run it, and no tier of the verification policy names it.
   - The review judges whether the tests of a medium-tier or high-tier task can fail. Use `testgen` and the test-campaign skill to build and judge tests for a correctness obligation.
-  - A `verification:` policy cell of `.exarchos.yml` that names `check_test_adequacy` still loads, and the parse removes the name.
+  - A `verification:` policy cell of `.remit.yml` that names `check_test_adequacy` still loads, and the parse removes the name.
   - Stored receipts, evidence records and `test.result` rows of the probe still read.
   - `spec_coverage_check` runs the declared tests with `verification.tests.probe`, else with the `test:files` script of `package.json` when it exists, as `npm run test:files -- <files>`. The script must run only the files that it gets.
 
-- **Exarchos opens, merges, comments on and reads no pull request, issue or CI state** ([#1928](https://github.com/lvlup-sw/exarchos/issues/1928)). This is a change of behavior.
+- **Remit opens, merges, comments on and reads no pull request, issue or CI state** ([#1928](https://github.com/lvlup-sw/remit/issues/1928)). This is a change of behavior.
   - `create_pr`, `merge_pr`, `add_pr_comment` and `create_issue` get `PROVIDER_WRITE_RETIRED` before dispatch, and nothing runs.
   - `check_ci`, `list_prs`, `get_pr_comments`, `check_pr_comments`, `check_coderabbit`, `validate_pr_stack` and `assess_stack` get `PROVIDER_READ_RETIRED` before dispatch, and nothing runs.
-  - The harness does this work with its own tools. Exarchos builds no VCS provider and no review adapter.
-  - The `vcs` key of `.exarchos.yml` still loads. The loader removes it and reports `RETIRED_VCS_KEY`.
+  - The harness does this work with its own tools. Remit builds no VCS provider and no review adapter.
+  - The `vcs` key of `.remit.yml` still loads. The loader removes it and reports `RETIRED_VCS_KEY`.
   - Feedback stays in the local event store. The `feedback` key still loads, and the loader removes it and reports `RETIRED_FEEDBACK_UPSTREAM`.
-- **Exarchos creates, lands and removes no worktree or branch** ([#1928](https://github.com/lvlup-sw/exarchos/issues/1928)). This is a change of behavior.
+- **Remit creates, lands and removes no worktree or branch** ([#1928](https://github.com/lvlup-sw/remit/issues/1928)). This is a change of behavior.
   - `setup_worktree`, `prune_worktrees`, `acquire_worktree`, `release_worktree` and `reconcile_worktrees` get `PROVIDER_WRITE_RETIRED` with a message that names the harness.
-  - `merge_orchestrate`, the `exarchos merge-orchestrate` verb and `serialize_merge` get `PROVIDER_WRITE_RETIRED`. The harness lands each accepted task head.
+  - `merge_orchestrate`, the `remit merge-orchestrate` verb and `serialize_merge` get `PROVIDER_WRITE_RETIRED`. The harness lands each accepted task head.
   - The merge-pending phase is removed. A stored merge-pending phase reads as `delegate`. A user definition with a `MERGE` step type no longer loads.
   - The `worktrees`, `ps` and `wait` views read the worktree rows of old logs only. A reservation in an old log stays outstanding.
   - The `vcs.requested`, `vcs.executed` and `vcs.compensated` records are retired. Old rows still parse.
-- **A cancel is ledger-only** ([#1928](https://github.com/lvlup-sw/exarchos/issues/1928)). A cancel starts no process. It records each pull request, branch and worktree of the workflow as outstanding, and the harness removes them.
-- **Mutation testing is removed** ([#1928](https://github.com/lvlup-sw/exarchos/issues/1928)). The `mutation-adequacy` verb gets `MUTATION_TESTING_RETIRED`. A top-level `mutation` key or a `commands.mutation` key of a toolchain still loads, and the loader reports `RETIRED_MUTATION_COMMAND`. Stryker is no longer a dependency.
-- **The verifier host and the launcher are removed** ([#1928](https://github.com/lvlup-sw/exarchos/issues/1928)). This is a change of behavior.
-  - `settle` and every check gate run the approved checks in the local check executor. A provisioning file of the old host under `~/.exarchos/verifier` is ignored.
-  - The CLI has no harness verb, so a call such as `exarchos claude-code` is an unknown command. Start the agent runtime directly.
-- **`settle` observes the integration locally** ([#1928](https://github.com/lvlup-sw/exarchos/issues/1928)). After the harness lands a task branch on the integration ref, `settle` observes the landing by ancestry and runs the integration suite in its local executor at the integration tip. A settle refuses an integration checkout that does not hold the integration ref.
-- **Onboard copies the skills from a local source only.** It runs no project install command and no `npx skills add`. When no local source exists, onboard refuses and names the plugin and `exarchos skills get`.
+- **A cancel is ledger-only** ([#1928](https://github.com/lvlup-sw/remit/issues/1928)). A cancel starts no process. It records each pull request, branch and worktree of the workflow as outstanding, and the harness removes them.
+- **Mutation testing is removed** ([#1928](https://github.com/lvlup-sw/remit/issues/1928)). The `mutation-adequacy` verb gets `MUTATION_TESTING_RETIRED`. A top-level `mutation` key or a `commands.mutation` key of a toolchain still loads, and the loader reports `RETIRED_MUTATION_COMMAND`. Stryker is no longer a dependency.
+- **The verifier host and the launcher are removed** ([#1928](https://github.com/lvlup-sw/remit/issues/1928)). This is a change of behavior.
+  - `settle` and every check gate run the approved checks in the local check executor. A provisioning file of the old host under `~/.remit/verifier` is ignored.
+  - The CLI has no harness verb, so a call such as `remit claude-code` is an unknown command. Start the agent runtime directly.
+- **`settle` observes the integration locally** ([#1928](https://github.com/lvlup-sw/remit/issues/1928)). After the harness lands a task branch on the integration ref, `settle` observes the landing by ancestry and runs the integration suite in its local executor at the integration tip. A settle refuses an integration checkout that does not hold the integration ref.
+- **Onboard copies the skills from a local source only.** It runs no project install command and no `npx skills add`. When no local source exists, onboard refuses and names the plugin and `remit skills get`.
 
-- **An MCP session is read-only unless its server starts with `exarchos mcp --operator`.** This is a change of behavior (#2249).
+- **An MCP session is read-only unless its server starts with `remit mcp --operator`.** This is a change of behavior (#2249).
   - The plugin manifest, `~/.claude.json` registration, the Claude writer and the Cursor and Copilot project writers start the orchestrator entry with `--operator`.
-  - Read-only agents, such as the reviewer, name a separate `exarchos-readonly` server. On Claude it is inline in the agent file.
-  - A hand-registered `exarchos mcp` entry for the orchestrator needs `--operator`. An older binary rejects the flag, so set `minBinaryVersion` to the first release that has it.
-  - The Cursor and Copilot project writers also register `exarchos-readonly` as `exarchos mcp`. An onboarded project file that has `exarchos` and no `exarchos-readonly` makes `doctor` warn, and a re-run of onboard or `doctor --fix` adds the entry. Onboard writes no MCP config for Codex or OpenCode, so a reviewer there that needs Exarchos reads must register `exarchos-readonly` by hand.
+  - Read-only agents, such as the reviewer, name a separate `remit-readonly` server. On Claude it is inline in the agent file.
+  - A hand-registered `remit mcp` entry for the orchestrator needs `--operator`. An older binary rejects the flag, so set `minBinaryVersion` to the first release that has it.
+  - The Cursor and Copilot project writers also register `remit-readonly` as `remit mcp`. An onboarded project file that has `remit` and no `remit-readonly` makes `doctor` warn, and a re-run of onboard or `doctor --fix` adds the entry. Onboard writes no MCP config for Codex or OpenCode, so a reviewer there that needs Remit reads must register `remit-readonly` by hand.
 - **Pull request ids must be positive decimal integers.** `merge_pr`, `check_ci`, `get_pr_comments` and `add_pr_comment` refuse any other `prId` or `threadId` before a `gh`, `glab` or `az` call. Each positional id goes after `--` (#2246).
 - **Invariant check patterns compile with RE2.** A catalog pattern that uses lookaround or a backreference fails at load time. A pattern has at most 1,000 characters and 1,000 instructions. A check that the match budget stops counts as violated at the severity of its invariant (#2248).
-- **Onboard writes `exarchos mcp --operator` as the `exarchos` entry of `.cursor/mcp.json` and `.vscode/mcp.json`.** Earlier versions wrote an unpinned `npx -y` launch. A re-run of onboard replaces that entry (#2242).
+- **Onboard writes `remit mcp --operator` as the `remit` entry of `.cursor/mcp.json` and `.vscode/mcp.json`.** Earlier versions wrote an unpinned `npx -y` launch. A re-run of onboard replaces that entry (#2242).
 
 - Ledger-backed updates validate the full projected state after the raw patch. Combined moves recheck inside their transaction. Standalone patches guard the validated stream tail and retry on conflict. Held claims replay without applying a patch twice. Empty updates retain document validation and schema refusals retain their existing error text.
 - Ledger-backed transition, settlement, cancellation and cleanup paths synchronize complete current ledger effects into the state document. Retries preserve newer moves and operational fields. Combined updates validate before the phase transaction. File writers serialize version checks with publication and allocate each successor from the committed readable object. A stale unconditional writer cannot reuse a saved reader token. Missing or corrupt targets retain the declared fallback. This file guarantee is within one process.
@@ -59,21 +70,21 @@ All notable changes to Exarchos are documented in this file. Organized by semver
 
 - The guard-input preview now runs the pure move emitter after admission and applies frozen gate floors to both sides. Circuit-limit refusals stay denied.
 - A capped settlement reply preserves complete admitted targets in edge order, with an omitted count. If target-field overhead cannot fit, the summary states that detail is omitted. The bundle and settlement event do not recover omitted phase targets. Stored receipts and schemas do not change.
-- The settlement outcome determines the next call before phase fallback advice. The delegation fallback adds one transition call, so it is five Exarchos calls. The normal count is four at any task count, because the harness lands each task with no Exarchos call.
+- The settlement outcome determines the next call before phase fallback advice. The delegation fallback adds one transition call, so it is five Remit calls. The normal count is four at any task count, because the harness lands each task with no Remit call.
 
 - **Each verification gate uses the profile approved at prepare time.**
   - `prepare` resolves the verification profile at the checkout and pins it once for each capsule, as `settlementContract.verificationProfile`. The profile holds each command as an argv, the test globs, the test-support segments, the probe, the static-analysis checks, the integration suite, the contract commands, the boundary checks and the `ownership.firstParty` globs. `prepare` refuses no unresolved term: the capsule pins its reason.
   - Under `settle`, each gate of a segment reads only the pinned profile, so a change in the task worktree does not change the commands, the globs or the codes that judge the task. A pinned command still reads some files of the task worktree, as the limit at the end of this note says. A direct gate call outside a segment resolves the profile at its `repoRoot`. Each gate names the path of its profile: `pinned by capsule v<N>` or `resolved at <root>`.
   - A capsule without verification profile approval refuses new settlement claims and decisions with `CAPSULE_UNRESOLVED`.
   - Recovery: when `settle` refuses `CAPSULE_UNRESOLVED` because the capsule has no approved verification profile, prepare again with the approved profile digest. Then submit the claims in a new batch.
-  - The `verification:` block of `.exarchos.yml` overrides the profile, beside `verification.policy`. Its new keys are:
+  - The `verification:` block of `.remit.yml` overrides the profile, beside `verification.policy`. Its new keys are:
     - `tests.globs`: the test globs. They replace the seeded globs, and `[]` gives an unresolved term.
     - `tests.support`: the directory segments of test support. They replace the seeded segments.
     - `tests.probe`: the probe `command`, its file form `files` (`after-separator`, `as-arguments` or `none`) and its red codes `failureExitCodes`.
     - `staticAnalysis`: a map of named checks, run in key order. It replaces each seeded check, and `{}` gives an unresolved term.
     - `integration`: the suite `command`, its `report` (`exit-code` or `vitest-json`) and its red codes `failureExitCodes`.
     - `boundaryChecks`: the boundary checks of static analysis, in the next note.
-  - The top-level `typecheck:` and `lint:` keys still feed the seeds. Overrides for each toolchain wait for [#1629](https://github.com/lvlup-sw/exarchos/issues/1629).
+  - The top-level `typecheck:` and `lint:` keys still feed the seeds. Overrides for each toolchain wait for [#1629](https://github.com/lvlup-sw/remit/issues/1629).
   - Each list key of the `verification:` block has the bound of its profile term, and a config past it does not load: at most 64 globs or segments, 1 to 16 red codes, at most 16 static-analysis checks and at most 4 boundary checks. A red code is an integer from 1 to 255. A command of more than 64 tokens is an unresolved term. The one exception is `verification.boundaryChecks`, which refuses such a command at load.
   - A list of more than 64 `ownership.firstParty` globs is now an unresolved `firstParty` term. So is such a glob that is absolute or holds a `..` segment. Under `settle`, the boundary check fails and names the key. Mock boundary skips with `profile-unresolved`. Before this change the boundary check dropped such a glob and named it. A direct call of `check_static_analysis` still does so. `firstParty: []` keeps its `no-source-root` skip.
   - Every gate names a term that does not resolve with one discriminant, `profile-unresolved`, and a reason that names the term. Spec coverage fails. Static analysis skips with `passed: false`, so `task_complete` refuses. Contract drift with no contract tool gives its advisory pass, now with the discriminant. When only one of `contract.codegen` and `contract.diff` resolves, contract drift runs that leg, and its pass names the other leg with the discriminant and the reason. Such a pass gets no one-semantic-test steer, so a repository that sets only one leg on purpose sees the discriminant on each pass. Mock boundary gives an advisory skip, and a high-tier integration suite blocks.
@@ -85,10 +96,10 @@ All notable changes to Exarchos are documented in this file. Organized by semver
   - The .NET and Rust flags now come from the project. The dotnet seed is `dotnet build`, with no `--no-restore` and no `-warnaserror`, so a restore-time warning such as `NU1510` no longer fails the gate. The Rust seeds are `cargo check` and `cargo clippy`, with no `-D warnings`. A repository that wants a flag sets it in `typecheck:` or `lint:`, such as `typecheck: dotnet build --no-restore -warnaserror`.
   - Python, Ruby and Elixir now run their lint seed: `ruff check`, `bundle exec rubocop` and `mix credo`.
   - A missing `lint` or `typecheck` script is now a `profile-unresolved` skip, not a skipped check. Only a skip flag gives a skipped check. The skip names each unresolved check and the keys that set it. `task_complete` reads a `no-toolchain` skip of an earlier build as `profile-unresolved`.
-  - Recovery: when `task_complete` refuses a `profile-unresolved` skip whose reason starts with `resolved at`, or whose reason names no path, such as a `no-toolchain` skip of an earlier build, set `verification.staticAnalysis`, or the top-level `lint:` and `typecheck:` keys, or add the scripts. Then run `exarchos_orchestrate check_static_analysis` with `taskId`, `repoRoot: 'auto'` and the `worktreePath` of the task, and call `task_complete` again.
+  - Recovery: when `task_complete` refuses a `profile-unresolved` skip whose reason starts with `resolved at`, or whose reason names no path, such as a `no-toolchain` skip of an earlier build, set `verification.staticAnalysis`, or the top-level `lint:` and `typecheck:` keys, or add the scripts. Then run `remit_orchestrate check_static_analysis` with `taskId`, `repoRoot: 'auto'` and the `worktreePath` of the task, and call `task_complete` again.
   - Recovery: when `settle` halts on `task_complete` with a `profile-unresolved` skip whose reason starts with `pinned by capsule v<N>`, a rerun under capsule v<N> gives the same skip. Set the check or add the script at the checkout, prepare again, then claim the task in a new batch.
   - The boundary checks are seeds. A `.dependency-cruiser.*` config at the root seeds a `dependency-cruiser` check, and a `.semgrep/no-raw-io-into-core.yml` ruleset seeds a `semgrep-taint` check. `verification.boundaryChecks` overrides them: each entry names an `adapter` (`dependency-cruiser` or `semgrep-taint`), a `command` and a `config`. The adapter picks the report reader, and `[]` gives no boundary check.
-  - In a segment, the boundary check takes its scan roots from the pinned `firstParty` globs, not from the worktree config. A task whose `.exarchos.yml` does not load fails each `dependency-cruiser` check that the capsule pins, as on a direct call. The `semgrep-taint` check runs as before.
+  - In a segment, the boundary check takes its scan roots from the pinned `firstParty` globs, not from the worktree config. A task whose `.remit.yml` does not load fails each `dependency-cruiser` check that the capsule pins, as on a direct call. The `semgrep-taint` check runs as before.
 
 - **`check_integration_suite` is judged by its exit code, and a high-tier task runs it at `settle`.** This is a change of behavior.
   - The suite is a leaf of the high-tier segment, after mock boundary and before static analysis. The policy skips it at low and medium tier. The wave backstop of the agent-teams saga stays.
@@ -107,7 +118,7 @@ All notable changes to Exarchos are documented in this file. Organized by semver
 - **`prepare` takes the repository from its caller and pins the scope in the capsule.**
   - `prepare` requires `repoRoot`, an absolute path. A call with no `repoRoot`, or with a relative path, is refused, and nothing is recorded: dispatch refuses it at the parse of the action schema, and the handler refuses a direct call with `INVALID_INPUT`. `prepare` reads nothing from the directory of the server.
   - The `repoRoot` of `prepare` is the tree that holds `baseRef`: the worktree where the integration branch (`synthesis.integrationBranch`) is checked out. `prepare` reads the repository, the config and the invariant catalogs from that checkout.
-  - The capsule pins `settlementContract.scope`: the git common dir (`repository`), the root of the work tree that `prepare` read (`checkout`), and the digest of `.exarchos.yml` and `.exarchos.yaml` at the checkout (`configDigest`). Each task gets `baseCommit`, the commit of `baseRef` in the checkout.
+  - The capsule pins `settlementContract.scope`: the git common dir (`repository`), the root of the work tree that `prepare` read (`checkout`), and the digest of `.remit.yml` and `.remit.yaml` at the checkout (`configDigest`). Each task gets `baseCommit`, the commit of `baseRef` in the checkout.
   - The scope, the base commit and the design source are compile inputs. Another checkout, a moved base, an edit of a config file (also for a tier outside the batch) or an edit of a readable design record compiles the next capsule version. The design source digests the bytes of the design record when its reference stays under the checkout. Else it digests the reference.
   - The capsule text names only the gates that the task-completion runbook runs, less the gates that the config of the checkout disables.
   - The new refusal `SCOPE_UNRESOLVED` has five causes: `repoRoot` is not inside a git work tree, the latest capsule of the workflow pins another repository, the config of the checkout does not load, a registered invariant catalog does not resolve, or the config does not make `check_static_analysis` blocking. A task completes only on a passing static-analysis record, so `prepare` refuses a disabled or warning-only static analysis before fan-out.
@@ -115,15 +126,15 @@ All notable changes to Exarchos are documented in this file. Organized by semver
   - Recovery: when `prepare` refuses `SCOPE_UNRESOLVED` because `repoRoot` is not inside a git work tree, pass as `repoRoot` a worktree of the repository that declares the workflow type, then prepare again.
   - Recovery: when `prepare` refuses `SCOPE_UNRESOLVED` for another repository than the latest capsule, run `prepare` with a `repoRoot` in a checkout of the pinned repository. A repository that moved, or a new clone, cannot continue the workflow: put the clone back at the pinned path, or start a new workflow for the rest of the work.
   - Recovery: when `prepare` refuses `SCOPE_UNRESOLVED` for a config or a catalog of the checkout, repair or remove the file that the message names, or remove the registration of the catalog. Then prepare again.
-  - Recovery: when `prepare` refuses `SCOPE_UNRESOLVED` because the config makes `check_static_analysis` disabled or warning-only, make it blocking in `review.gates` or `review.dimensions.D2` of the `.exarchos.yml` of the checkout. Then prepare again.
+  - Recovery: when `prepare` refuses `SCOPE_UNRESOLVED` because the config makes `check_static_analysis` disabled or warning-only, make it blocking in `review.gates` or `review.dimensions.D2` of the `.remit.yml` of the checkout. Then prepare again.
   - Recovery: when `prepare` refuses `BASE_UNRESOLVED` because a tag has the name of `baseRef`, delete or rename the tag, then prepare again.
   - Recovery: when settlement reports an accepted head absent from the integration ref, land that head with a fast-forward or a merge commit. Review the new tip and settle a critic-only batch.
   - Limit: `prepare` does not check that the checkout holds `baseRef`. The config of record is the working tree of the checkout, whatever branch it holds.
 
 - **`prepare_delegation` reads the repository of its caller.** It takes an optional `repoRoot`. A relative `repoRoot` is refused with `INVALID_INPUT` before any git call, and the call records nothing.
   - The branch read, the protected-branch check, the ancestry preflight and the stash probe run in `repoRoot`. A relative `planPath` resolves against `repoRoot`. Without `repoRoot`, the call keeps the directory of the server, as before, and returns a warning.
-  - The `repoRoot` field of `exarchos_orchestrate` in `tools/list` has no absolute pattern, because one field serves every action and a gate call passes `repoRoot: 'auto'`. The absolute rule of `prepare` acts at the parse of dispatch and in the handler. The rule of `prepare_delegation` acts only in the handler.
-  - Limit: the main-worktree guard of `prepare_delegation` still reads the directory of the server, not `repoRoot` ([#1928](https://github.com/lvlup-sw/exarchos/issues/1928)).
+  - The `repoRoot` field of `remit_orchestrate` in `tools/list` has no absolute pattern, because one field serves every action and a gate call passes `repoRoot: 'auto'`. The absolute rule of `prepare` acts at the parse of dispatch and in the handler. The rule of `prepare_delegation` acts only in the handler.
+  - Limit: the main-worktree guard of `prepare_delegation` still reads the directory of the server, not `repoRoot` ([#1928](https://github.com/lvlup-sw/remit/issues/1928)).
 
 - **`settle` checks each claimed worktree against the pinned scope before any gate runs.** This is a change of behavior. When the capsule pins a scope, `settle` observes with git the worktree of each completed claim that names a `worktreePath`, once for each call.
   - Nine rules run in order. A claimed worktree is in scope when git answers, it is the root of a work tree of the pinned repository, it is not the checkout and not the primary worktree of the repository, and it is not on `baseRef`. Its branch matches a branch that the claim names, its HEAD holds `baseCommit`, `git status --porcelain` is empty, and no other claim of the batch and no completion row of another task names it.
@@ -138,13 +149,13 @@ All notable changes to Exarchos are documented in this file. Organized by semver
   - Recovery: when the cause is `uncommitted-changes`, commit the listed files of the task in its worktree. Remove a listed file that a gate run left, and commit none of them. Then claim the task in a new batch.
   - Recovery: when a linked `node_modules` gives `uncommitted-changes`, add `node_modules`, without a trailing slash, to `.gitignore` or to the exclude file of the common dir.
   - Recovery: when a fix on a new branch halts at the completion leaf after a static-analysis failure, run `check_static_analysis` with `taskId`, the earlier branch as `branch`, `repoRoot: 'auto'` and the `worktreePath` of the new tree. Then settle the claim under a new batch id.
-  - Limit: a claim on a linked worktree that no task made, on another branch than `baseRef` or detached, that holds `baseCommit` passes the rules. So does a claim on the worktree of a sibling whose claim carries no fields, and a completion on the worktree of a sibling whose claim is still in flight ([#1928](https://github.com/lvlup-sw/exarchos/issues/1928)).
+  - Limit: a claim on a linked worktree that no task made, on another branch than `baseRef` or detached, that holds `baseCommit` passes the rules. So does a claim on the worktree of a sibling whose claim carries no fields, and a completion on the worktree of a sibling whose claim is still in flight ([#1928](https://github.com/lvlup-sw/remit/issues/1928)).
   - Limit: a repository whose common dir is not named `.git` has no primary worktree by this rule, so the rule refuses only the checkout there.
 
-- **`task_complete` accepts only a pass on the tree and the commit that the completion names.** This is a change of behavior. It closes the wrong-tree half of the completion defect of [#1886](https://github.com/lvlup-sw/exarchos/issues/1886) on a stream whose capsule pins a scope.
+- **`task_complete` accepts only a pass on the tree and the commit that the completion names.** This is a change of behavior. It closes the wrong-tree half of the completion defect of [#1886](https://github.com/lvlup-sw/remit/issues/1886) on a stream whose capsule pins a scope.
   - The runner row of each producer gate names the tree that it scanned and its head (`details.worktree`, `details.head`). `task_complete` observes the tree of `result.worktreePath`, and the latest passing runner row must name the same tree and the same head. Else it refuses with `GATE_NOT_PASSED` and the cause `other-tree`.
   - A runner row of an earlier build names no tree, so it does not complete a named tree.
-  - On a stream with a prepared record, a completion that names no tree is refused with `tree-unnamed`. An empty `result.worktreePath` names no tree. On a stream with no prepared record, such a completion goes ahead as before ([#1927](https://github.com/lvlup-sw/exarchos/issues/1927)).
+  - On a stream with a prepared record, a completion that names no tree is refused with `tree-unnamed`. An empty `result.worktreePath` names no tree. On a stream with no prepared record, such a completion goes ahead as before ([#1927](https://github.com/lvlup-sw/remit/issues/1927)).
   - With a scoped capsule, `task_complete` refuses a named tree that is the checkout or the primary worktree, or that is on the base branch. It also refuses a tree on another branch than `result.branch`, outside the pinned repository, or without `baseCommit`. It refuses a tree that the completion row of another task names. The cause is `tree-out-of-scope`, and the message names the rule.
   - A reference capsule with no scope, or one that custody cannot return, judges only the same-tree rule.
   - `check_static_analysis` with `taskId` needs `repoRoot`. A run with `taskId` and no `repoRoot` no longer scans the directory of the server: it records a `repo-root-missing` skip, and `task_complete` refuses on it.
@@ -154,15 +165,15 @@ All notable changes to Exarchos are documented in this file. Organized by semver
   - Recovery: when `task_complete` refuses with `other-tree`, `tree-unnamed` or `repo-root-missing`, run `check_static_analysis` with `taskId`, `repoRoot: 'auto'` and the `worktreePath` of the worktree of the task. Then name that worktree in `result.worktreePath`, and call `task_complete` again.
   - Recovery: when `task_complete` refuses with `tree-out-of-scope`, fork a worktree of the pinned repository from `baseRef` at `baseCommit`, on a branch of its own, and do the work of the task there. Record a pass there, and name it in `result.worktreePath`. A call with no `capsuleVersion` also passes the version of the batch of the task.
 
-- **Every gate action resolves its config severity through one wrapper, and a disabled gate still records its rows.** This is a change of behavior. It closes defect 1 of [#1886](https://github.com/lvlup-sw/exarchos/issues/1886): disabled and warning gates are now honoured.
+- **Every gate action resolves its config severity through one wrapper, and a disabled gate still records its rows.** This is a change of behavior. It closes defect 1 of [#1886](https://github.com/lvlup-sw/remit/issues/1886): disabled and warning gates are now honoured.
   - `withGateSeverity` wraps each of the 28 gate actions of the registry. `withConfigSeverity` and `applyLadderGateSeverity` are deleted.
   - A disabled gate does not run its provider. The gate runner records the skip `disabled-by-config`, and it still appends each declared `gate.executed` row. A warning gate runs, and a failing verdict passes with a warning. Its record keeps the failing verdict. An error is never softened.
   - A skip is never softened, also in the audit mode of the implement phase (`oneshot`). A skip with `passed: false`, such as the `profile-unresolved` skip of `check_static_analysis`, keeps `passed: false` and gets no warning. The deleted `applyLadderGateSeverity` softened such a skip in audit mode. A failing verdict of a gate that ran still passes with a warning in audit mode.
-  - A register in `src/verbs/gates/gate-severity.ts` marks each gate action where a severity has a reduced meaning, with a reason and an owner. A disabled `mutation-adequacy` acts as `warning`. `check_review_verdict` and `check_invariant_conformance` take no severity ([#1976](https://github.com/lvlup-sw/exarchos/issues/1976)), and neither do `prepare_synthesis`, `prepare_review` and `discover_bridge`. `check_mock_boundary` keeps a second, advisory resolution.
+  - A register in `src/verbs/gates/gate-severity.ts` marks each gate action where a severity has a reduced meaning, with a reason and an owner. A disabled `mutation-adequacy` acts as `warning`. `check_review_verdict` and `check_invariant_conformance` take no severity ([#1976](https://github.com/lvlup-sw/remit/issues/1976)), and neither do `prepare_synthesis`, `prepare_review` and `discover_bridge`. `check_mock_boundary` keeps a second, advisory resolution.
   - `task_complete` refuses a `disabled-by-config` skip of static analysis with a cause of its own.
   - Contract drift and mock boundary measure from the base of the capsule (`baseRef`) in the segment, not from `main`. A contract-drift run with no base gives `base-missing`, which blocks. A mock-boundary run with no base gives an advisory `base-missing` finding. A direct call names the base in `baseBranch`.
   - At review, `check_invariant_conformance` gives a HIGH finding for a registered catalog that does not resolve and for a config that does not load, so its verdict is not APPROVED. With no `repoRoot`, it loads the config and the catalogs from the checkout of the latest capsule of the workflow, else from `process.cwd()`.
-  - Recovery: when `task_complete` refuses a `disabled-by-config` skip, enable `check_static_analysis` in the `.exarchos.yml` of the checkout and keep the D2 dimension enabled and blocking. Then run the gate again.
+  - Recovery: when `task_complete` refuses a `disabled-by-config` skip, enable `check_static_analysis` in the `.remit.yml` of the checkout and keep the D2 dimension enabled and blocking. Then run the gate again.
 
 - **`settle` runs the segments under the config of the checkout.**
   - When a batch needs a segment, `settle` computes the digest of the config files at `scope.checkout` once for each call. A digest that differs from `scope.configDigest` refuses the call with `CAPSULE_UNRESOLVED`, and no gate runs. A digest that matches runs the segments under the config of the checkout, so a gate that this config disables is skipped.
@@ -173,34 +184,34 @@ All notable changes to Exarchos are documented in this file. Organized by semver
 
 - **`task_complete` accepts only the static-analysis verdict that the gate runner recorded for that task.** This is a change of behavior. The handler reads the latest `gate.executed` row that the gate runner wrote for the task at `details.taskId`, under the runner key `gate.executed:<evidenceId>`. That row must pass. The evidence record that the row cites must be an active passing static-analysis record for the same task. A record is not active when a later record supersedes it. Any other active record of the task that does not pass refuses the completion. A later failing run thus wins over an earlier pass, also when the runner did not write the row of the later run.
   - These rows no longer complete a task:
-    - A `gate.executed` row appended through `exarchos_event`. The generic append now refuses the type.
+    - A `gate.executed` row appended through `remit_event`. The generic append now refuses the type.
     - A copy of a runner row without its runner key.
     - A runner row with no task id, from a run of `check_static_analysis` with no `taskId`.
     - A row that names its task only at the top-level `data.taskId`.
   - The active records of a task are the records of the phase attempt of its latest static-analysis record. A record of an earlier phase attempt does not count. A run supersedes only a run of its own phase attempt, and the latest attempt holds the current evidence. Inside that phase attempt, the active records include the runs on other branches and on other bases. A run supersedes only an earlier run with the same `branch` and `baseBranch`. Thus a failing run on another base refuses the completion until a run on that base passes.
   - A retry of `task_complete` checks the current gate and returns the stored `task.completed` row when it passes.
   - A call whose keyed append finds its key returns the stored row and appends nothing, for example a retry of `task_complete`. The emission check and the ensures check of dispatch now read the stored row that the reply acknowledges. They count that row as the declared emission of the call. Before this change, dispatch refused such a retry with `EMISSION_CONTRACT_VIOLATED`.
-  - When the state document already shows the task as `complete`, `task_complete` checks the gate again. This applies after `exarchos_workflow reconcile` and to the `task-fix` runbook on a completed task. A later failing run then refuses, and a later pass returns the stored row.
+  - When the state document already shows the task as `complete`, `task_complete` checks the gate again. This applies after `remit_workflow reconcile` and to the `task-fix` runbook on a completed task. A later failing run then refuses, and a later pass returns the stored row.
   - A repository where no layer of the profile sets a static-analysis check cannot record a `task.completed` row: `task_complete` and `settle` refuse with `profile-unresolved`. The notes on the `verification:` block name the keys that set a check.
   - A repository whose static analysis is inconclusive cannot record a `task.completed` row: `task_complete` and `settle` refuse. The runner row of an inconclusive run has `passed: false`, and its evidence verdict is `indeterminate`.
     - A Node project is inconclusive when its `lint` or `typecheck` check is unresolved, such as when `package.json` has no script of that name and no key sets the check. The skip is `profile-unresolved`.
     - A run with `skipLint` or `skipTypecheck` is also inconclusive when the flag skips a check.
-    - Recovery: add the missing scripts to `package.json`, or set the check in `verification.staticAnalysis` or the top-level `lint:` or `typecheck:`, or do not set the skip flags. Then run `exarchos_orchestrate check_static_analysis` with `taskId`, `repoRoot: 'auto'` and the `worktreePath` of the task, and call `task_complete` again. Under `settle`, make the change at the checkout, prepare again, then claim the task in a new batch.
-  - Limit: the state document is a second route to a complete task, and this change does not close it. `exarchos_workflow update` and a generic `state.patched` append can set `tasks[].status` to `complete` with no gate run. The transition guards and the frontier of `prepare` read that field. [#1927](https://github.com/lvlup-sw/exarchos/issues/1927) owns the route for the transition guards, because the state document retires as a guard input. No issue owns it for the frontier of `prepare` yet.
-  - Limit: this change lands the forged-row half of the completion defect of [#1886](https://github.com/lvlup-sw/exarchos/issues/1886). The generic append cannot write the row, and the reader needs a runner row and an evidence record for the task. The note on the named tree of `task_complete`, above, closes the wrong-tree half on a stream whose capsule pins a scope ([#1929](https://github.com/lvlup-sw/exarchos/issues/1929)). On a stream with no prepared record, a pass on a directory that the completion names still completes the task ([#1927](https://github.com/lvlup-sw/exarchos/issues/1927)).
+    - Recovery: add the missing scripts to `package.json`, or set the check in `verification.staticAnalysis` or the top-level `lint:` or `typecheck:`, or do not set the skip flags. Then run `remit_orchestrate check_static_analysis` with `taskId`, `repoRoot: 'auto'` and the `worktreePath` of the task, and call `task_complete` again. Under `settle`, make the change at the checkout, prepare again, then claim the task in a new batch.
+  - Limit: the state document is a second route to a complete task, and this change does not close it. `remit_workflow update` and a generic `state.patched` append can set `tasks[].status` to `complete` with no gate run. The transition guards and the frontier of `prepare` read that field. [#1927](https://github.com/lvlup-sw/remit/issues/1927) owns the route for the transition guards, because the state document retires as a guard input. No issue owns it for the frontier of `prepare` yet.
+  - Limit: this change lands the forged-row half of the completion defect of [#1886](https://github.com/lvlup-sw/remit/issues/1886). The generic append cannot write the row, and the reader needs a runner row and an evidence record for the task. The note on the named tree of `task_complete`, above, closes the wrong-tree half on a stream whose capsule pins a scope ([#1929](https://github.com/lvlup-sw/remit/issues/1929)). On a stream with no prepared record, a pass on a directory that the completion names still completes the task ([#1927](https://github.com/lvlup-sw/remit/issues/1927)).
   - A config hook under `hooks.on['gate.executed']` no longer fires. Config hooks fire only after a generic append, and the generic append refuses the type.
-  - Recovery: run `exarchos_orchestrate check_static_analysis` with `taskId`, `repoRoot: 'auto'` and the `worktreePath` of the task, then call `task_complete` again. Under `settle`, correct the cause and settle the claim under a new batch id instead. The refusal `GATE_NOT_PASSED` names the cause and these steps.
+  - Recovery: run `remit_orchestrate check_static_analysis` with `taskId`, `repoRoot: 'auto'` and the `worktreePath` of the task, then call `task_complete` again. Under `settle`, correct the cause and settle the claim under a new batch id instead. The refusal `GATE_NOT_PASSED` names the cause and these steps.
 
-- **Use one Exarchos build for each store.** Builds that use the same state directory share one store. An earlier build, such as 2.12.x, accepts a generic append of `gate.executed`, and its `task_complete` accepts rows that this build refuses. Thus every MCP registration of `exarchos`, the `exarchos` binary on `PATH` that the hooks of `hooks/hooks.json` run, and the CLI must start the same build. An MCP server keeps its process until its session ends.
+- **Use one Remit build for each store.** Builds that use the same state directory share one store. An earlier build, such as 2.12.x, accepts a generic append of `gate.executed`, and its `task_complete` accepts rows that this build refuses. Thus every MCP registration of `remit`, the `remit` binary on `PATH` that the hooks of `hooks/hooks.json` run, and the CLI must start the same build. An MCP server keeps its process until its session ends.
   - Recovery: after you change the binary, restart every session, so that no session keeps a server of the earlier build.
 
 - **The import-boundary check of `check_static_analysis` scans only the first-party sources, and a run with no verdict does not fail the gate.** This is a change of behavior. Before this change, the check scanned the whole checkout, with nested worktrees and build output. It read each non-zero exit as a FAIL, so a run that ran out of memory failed the gate.
-  - The check scans the roots of the `ownership.firstParty` globs in `.exarchos.yml`. The default globs are `src/**` and `servers/*/src/**`. The check does not scan a root that does not exist. A module outside the roots is checked only when a first-party file imports it.
+  - The check scans the roots of the `ownership.firstParty` globs in `.remit.yml`. The default globs are `src/**` and `servers/*/src/**`. The check does not scan a root that does not exist. A module outside the roots is checked only when a first-party file imports it.
   - A glob whose walk stops at its first segment, such as `**/src/**`, widens the scan to the repository root. The check does not apply a negated glob. The report names each such glob, each negated glob and each glob that names no path, also for a PASS.
-  - Recovery: when the report says that no `ownership.firstParty` source root exists, set `ownership.firstParty` in `.exarchos.yml` to globs that name the source directories. Then run `check_static_analysis` again.
+  - Recovery: when the report says that no `ownership.firstParty` source root exists, set `ownership.firstParty` in `.remit.yml` to globs that name the source directories. Then run `check_static_analysis` again.
   - Recovery: when first-party sources are outside the roots of the globs, such as `lib/` beside `src/`, add a glob for each such directory to `ownership.firstParty`. The check does not see such a directory, so the report does not name it.
-  - When `.exarchos.yml` exists and does not load or cannot be read, the check fails, and the report names the file and the error. The check does not scan the default roots in place of the configured ones. This applies only to a run with an import-boundary check. On a direct call, that is a `.dependency-cruiser.*` config at the root, because the key `verification.boundaryChecks` cannot be read. Under `settle`, it is each `dependency-cruiser` check that the capsule pins. On a direct call, the mock-boundary gate keeps its default globs and severity, and its result names the error in `configLoadError`. Under `settle`, it uses the globs and the severity that the capsule pins.
-  - Recovery: correct `.exarchos.yml` or the cause of the read error. Then run `check_static_analysis` again.
+  - When `.remit.yml` exists and does not load or cannot be read, the check fails, and the report names the file and the error. The check does not scan the default roots in place of the configured ones. This applies only to a run with an import-boundary check. On a direct call, that is a `.dependency-cruiser.*` config at the root, because the key `verification.boundaryChecks` cannot be read. Under `settle`, it is each `dependency-cruiser` check that the capsule pins. On a direct call, the mock-boundary gate keeps its default globs and severity, and its result names the error in `configLoadError`. Under `settle`, it uses the globs and the severity that the capsule pins.
+  - Recovery: correct `.remit.yml` or the cause of the read error. Then run `check_static_analysis` again.
   - The check runs the `node_modules/.bin/depcruise` that the repository installed, or `depcruise.cmd` on Windows. It looks in the repository root and then in each parent directory, as npm does. It never runs `npx`, so it fetches nothing from the registry.
   - Recovery: when the report says that no local `depcruise` exists, install dependency-cruiser in the repository, for example with `npm install --save-dev dependency-cruiser`. Then run `check_static_analysis` again.
   - The verdict is `summary.error` in the JSON report of dependency-cruiser, not the exit code. Before this change, 256 error violations gave exit 0 and a false PASS.
@@ -217,16 +228,16 @@ All notable changes to Exarchos are documented in this file. Organized by semver
   - Limit: the check runs `semgrep --quiet`, and `--quiet` hides the messages of `semgrep`. Thus an engine that ran out of memory can exit 2 with no text, and the check then fails.
   - Recovery: when the taint check fails, re-run the command that the report names without `--quiet`, and read the message of `semgrep`. Then correct the ruleset, or give the engine more memory, and run `check_static_analysis` again.
   - The gate runner copies `completeness` into the `details` of the `gate.executed` row. For a degraded verdict, it also copies `advisorySkips`, with the name and the cause of each skip. The verification trace of a task on the `settle` receipt lists in `qualifiers` each gate of its segment whose row is degraded or a skip. A skip by the verification policy is not listed. The output schema of `settle` does not name `qualifiers`, and it admits the field.
-  - The evidence record and the settlement bundle do not get the mark or its causes, so no stored shape changes. The field of the evidence record waits for a later step of the store version, after the repair of [#2106](https://github.com/lvlup-sw/exarchos/issues/2106).
+  - The evidence record and the settlement bundle do not get the mark or its causes, so no stored shape changes. The field of the evidence record waits for a later step of the store version, after the repair of [#2106](https://github.com/lvlup-sw/remit/issues/2106).
   - Recovery: when the result line says `degraded: N advisory check gave no verdict`, read the cause of each advisory skip in the report. Install `semgrep` when the taint check did not start. Then run `check_static_analysis` again.
 
 - **The settlement vocabulary is a one-way upgrade, and the store schema stays V6.** This build gives three more settlement outcomes (`recompile-required`, `corrective-capsule`, `accepted-with-rationale`). A claim can carry a `status`, a `reason` and a `rationale`. The `execution.settled` row has two optional fields (`unresolvedTasks`, `rationales`). `SCHEMA_VERSION` stays 6, so no migration runs, and the store records no new version.
   - After this build settles a batch, a 2.12.x binary cannot read the settlement records of that workflow. It gives false refusals and `INTERNAL_ERROR` on them. Downgrade to 2.12.x is not supported.
   - This build replays and decides a batch that 2.12.x recorded, with one limit. The retry of a 2.12.x batch whose request repeated a deviation, or held more than sixteen deviations, does not replay its verdict. The decision of such a held batch still works.
-  - The store version moves in a later release, with a step that only stamps the version, after the freshness gate is repaired ([#2106](https://github.com/lvlup-sw/exarchos/issues/2106)).
+  - The store version moves in a later release, with a step that only stamps the version, after the freshness gate is repaired ([#2106](https://github.com/lvlup-sw/remit/issues/2106)).
   - `tools/audit/registered-actions-snapshot.json` holds a digest of each stored settlement shape and the version decision for it. `tests/architecture/identifier-stability.test.ts` fails when a shape changes and no decision records it.
 
-- **The skills install of a release build is pinned to its version.** When no local skills tree is found, `exarchos onboard` runs `npx skills@1 add github:lvlup-sw/exarchos#v<version>`, so a release binary installs the skills of its own release with major version 1 of the `skills` CLI. A release build is a binary that the build made with HEAD at the tag `v<version>`, as the release workflow does. The install fails when that tag is not published.
+- **The skills install of a release build is pinned to its version.** When no local skills tree is found, `remit onboard` runs `npx skills@1 add github:lvlup-sw/remit#v<version>`, so a release binary installs the skills of its own release with major version 1 of the `skills` CLI. A release build is a binary that the build made with HEAD at the tag `v<version>`, as the release workflow does. The install fails when that tag is not published.
   - A binary built from another commit carries the version of the last release. It is not a release build, so it installs the default branch, and the installer says so.
   - The npm package ships the binaries that the release job builds at the tag. They are release builds, so they install the skills of their tag.
   - Only a run from source has no build version. There a version of release form installs its tag. A version that is not of release form installs the default branch, and the installer says so.
@@ -238,7 +249,7 @@ All notable changes to Exarchos are documented in this file. Organized by semver
   - A retry of a recorded completion returns the stored row, also after a later revision. When a `task.failed` row follows the stored completion, the revision check and the gate check run again.
   - Each attempt reads the tail of the stream first, and its append expects that tail. Any append to the stream between the read and the append starts the next attempt. After eight attempts, the call returns `CONCURRENCY_CONFLICT`, and the next call starts again.
   - `settle` sends the capsule version of its batch to the completion leaf of each segment. The `task.completed` row does not record the version.
-  - The merged input schema of `exarchos_orchestrate` in `tools/list` now gives `capsuleVersion` the shorter text of `task_complete`: "The capsule version prepare returned". The describe of `settle` keeps its own text.
+  - The merged input schema of `remit_orchestrate` in `tools/list` now gives `capsuleVersion` the shorter text of `task_complete`: "The capsule version prepare returned". The describe of `settle` keeps its own text.
   - Recovery: when `task_complete` refuses with `TASK_SUPERSEDED_BY_REVISION`, run `prepare` again. Then complete the task under the new capsule.
   - Limit: a direct `task_complete` with no `capsuleVersion` checks against the latest prepared record. After a continuation is prepared, it thus completes a task also for work done under the earlier terms. Only `settle` pins the capsule of the work.
   - Limit: a task can have a completion row and then a `task.failed` row. The next `task_complete` of that task runs the revision check, but its append finds the stored completion key. Thus the pinned tail does not apply, and a revision between the read and the append is not caught. No row is written, but the state document marks the task complete.
@@ -254,8 +265,8 @@ All notable changes to Exarchos are documented in this file. Organized by semver
   - Recovery: when `prepare` returns `STATE_SYNC_FAILED` during bootstrap, resend the identical saved bootstrap request.
   - A completion leaf inside a segment can halt in two more ways. `task_complete` refuses the task, or it loses the tail of the stream eight times in a row. Every append to the stream moves its tail, also an append of a parallel teammate. When the batch still verifies at the read after the segments, the call fails with `INTENT_SEGMENT_FAILED`.
   - Recovery: when a completion leaf halts the segment, settle the claims under a new batchId.
-  - Limit: a retry of the same batchId gets the recorded halt of a completion leaf again. A halt that a retry of the same batch can clear needs a change of the executor, a follow-up of [#1929](https://github.com/lvlup-sw/exarchos/issues/1929).
-  - Limit: the plan half of the standing of a task that a deviation names comes from `tasks[]` of the workflow state. `settle` reads it before the commit only. A `state.patched` row that marks such a task complete inside the window is not compared ([#1927](https://github.com/lvlup-sw/exarchos/issues/1927)).
+  - Limit: a retry of the same batchId gets the recorded halt of a completion leaf again. A halt that a retry of the same batch can clear needs a change of the executor, a follow-up of [#1929](https://github.com/lvlup-sw/remit/issues/1929).
+  - Limit: the plan half of the standing of a task that a deviation names comes from `tasks[]` of the workflow state. `settle` reads it before the commit only. A `state.patched` row that marks such a task complete inside the window is not compared ([#1927](https://github.com/lvlup-sw/remit/issues/1927)).
 
 - **A decision round that accepts a deviation naming a finished task is `rejected`.** This is a change of behavior. Before this change, the decision round did not read the standing of the tasks that a held deviation names. When a second batch finished such a task while the first batch was held, the accepted decision revised a finished task.
   - The round reads the decision of each deviation first. A rejected deviation gives `deviation-rejected`, as before. An accepted deviation that names a finished task gives `deviation-names-finished-task`, and the outcome is `rejected`.
@@ -267,18 +278,18 @@ All notable changes to Exarchos are documented in this file. Organized by semver
 - **A batch whose segments an earlier build ran gets `OPERATION_DIGEST_MISMATCH` when it is settled again, unless its verdict was recorded.** The arguments of each segment now hold `capsuleVersion`, and the request digest of a segment covers each argument. The request of a segment of an earlier build has no such argument. The executor reports `INTENT_REPLAY_DIGEST_MISMATCH` for the segment, and `settle` refuses the call. A batch with a recorded verdict replays that verdict, as before.
   - Recovery: when a batch of an earlier build gets this refusal, settle its claims under a new batchId.
 
-- **The four `exarchos_event` actions declare the shape of their success data.** The `outputSchema` of `append`, `batch_append`, `query` and `describe` no longer gives `data` as an unknown value. `describe` shows each shape, and the MCP adapter checks each reply against it.
+- **The four `remit_event` actions declare the shape of their success data.** The `outputSchema` of `append`, `batch_append`, `query` and `describe` no longer gives `data` as an unknown value. `describe` shows each shape, and the MCP adapter checks each reply against it.
   - A `query` row that holds `streamId`, `sequence`, `type` or `timestamp` must give it its stored type. A `fields` projection can omit each of them.
   - The `describe` data must hold one of `actions`, `eventTypes` or `emissionGuide`, and no other key.
   - The economy budget of the event `describe` is now 16000 tokens, up from 12000. Thus a describe of the four actions with their larger schemas is not marked `economyDegraded`.
 
 ### Added
 
-- **`prepare` compiles a user workflow definition from `.exarchos/workflows/*.json` at the checkout of `repoRoot`.** Each file is one kernel definition with an `exarchos` extension, in the format of the built-in definitions. The kernel `name` of the file is the workflow type. `prepare` reads the directory again on each call, and it reads no other directory.
-  - The format is closed. Each step is a `skill` step of the `exarchos` runtime, and each step id matches the step-id pattern of the extension, `^[a-z][a-z0-9-]*$`, with at most 256 characters. The five kernel lists are empty, and the file holds no guard id, no group and no edge effect or flag. Each condition uses only the declared facts. A `cancel` entry is the only universal entry. A later release opens a key only when a reader of that key exists.
+- **`prepare` compiles a user workflow definition from `.remit/workflows/*.json` at the checkout of `repoRoot`.** Each file is one kernel definition with an `remit` extension, in the format of the built-in definitions. The kernel `name` of the file is the workflow type. `prepare` reads the directory again on each call, and it reads no other directory.
+  - The format is closed. Each step is a `skill` step of the `remit` runtime, and each step id matches the step-id pattern of the extension, `^[a-z][a-z0-9-]*$`, with at most 256 characters. The five kernel lists are empty, and the file holds no guard id, no group and no edge effect or flag. Each condition uses only the declared facts. A `cancel` entry is the only universal entry. A later release opens a key only when a reader of that key exists.
   - The name is kebab case, and it is not a built-in type. Two files of one type with the same content are one entry. Two files of one type with different content refuse.
-  - `prepare` refuses a type of the `workflows:` key of `exarchos.config.ts` with `WORKFLOW_TYPE_UNSUPPORTED` and the finding `config-workflow`, also when a file of the checkout declares that type. The message names `.exarchos/workflows/` as the replacement of that key, which retires in v3.0.
-  - Limit: `init` does not start a user type yet, so no workflow call starts a stream of a definition of `.exarchos/workflows/`.
+  - `prepare` refuses a type of the `workflows:` key of `remit.config.ts` with `WORKFLOW_TYPE_UNSUPPORTED` and the finding `config-workflow`, also when a file of the checkout declares that type. The message names `.remit/workflows/` as the replacement of that key, which retires in v3.0.
+  - Limit: `init` does not start a user type yet, so no workflow call starts a stream of a definition of `.remit/workflows/`.
 
 ### Changed
 
@@ -287,24 +298,24 @@ All notable changes to Exarchos are documented in this file. Organized by semver
   - Six fail-shaped states that the earlier guards admitted now deny. One example: a debug `transition` to `cancelled` from `investigate` needs `investigation.escalate`, and `cancel` stays the path to `cancelled`. The `implementation-complete` edges of the debug and polish tracks need `implementation.complete: true`.
   - A `transition` to the current phase succeeds with `idempotent: true` and appends no row, and it levels a state document that lags.
   - `describe` returns each output schema once, under `outputSchemaJson`, and no longer writes `outputSchema`.
-- **The compiler is now `exarchos-prepare-6`, and the capsule pins the full workflow definition with its extension.** An edit of the extension alone moves `definitionVersion`. A capsule of `exarchos-prepare-5` still settles, and its settle moves no phase (`unpinned-definition`). Prepare again to get the move. No stored shape changes.
+- **The compiler is now `remit-prepare-6`, and the capsule pins the full workflow definition with its extension.** An edit of the extension alone moves `definitionVersion`. A capsule of `remit-prepare-5` still settles, and its settle moves no phase (`unpinned-definition`). Prepare again to get the move. No stored shape changes.
 
-- **The `query` mode of `exarchos_workflow get` now returns `{ <query>: <value> }`, not the bare value.** This is a change of behavior. A query of `phase` returns `{ "phase": "plan" }`. A path that resolves to nothing returns `{}`, because the query omits an absent key as a `fields` projection does. Thus `data` is an object in each read mode, and `exarchos wf status -q` returns the same object.
+- **The `query` mode of `remit_workflow get` now returns `{ <query>: <value> }`, not the bare value.** This is a change of behavior. A query of `phase` returns `{ "phase": "plan" }`. A path that resolves to nothing returns `{}`, because the query omits an absent key as a `fields` projection does. Thus `data` is an object in each read mode, and `remit wf status -q` returns the same object.
   - The `outputSchema` of `get` now declares its success data. A bare scalar, an array, `null` or a `phase` that is not a string fails the parse. The MCP adapter checks each reply against it.
   - Migration: read the value under the query key, for example `data.phase` for `query: "phase"`. A query of `tasks[0].status` returns the value under the key `"tasks[0].status"`.
 
-- **The other eleven workflow-platform actions declare the shape of their success data.** They are `init`, `transition`, `update`, `cancel`, `cleanup`, `reconcile`, `checkpoint`, `feedback`, `rehydrate` and `describe` of `exarchos_workflow`, and `exarchos_sync now`. Their `outputSchema` no longer gives `data` as an unknown value. `describe` shows each shape, and the MCP adapter checks each reply against it.
+- **The other eleven workflow-platform actions declare the shape of their success data.** They are `init`, `transition`, `update`, `cancel`, `cleanup`, `reconcile`, `checkpoint`, `feedback`, `rehydrate` and `describe` of `remit_workflow`, and `remit_sync now`. Their `outputSchema` no longer gives `data` as an unknown value. `describe` shows each shape, and the MCP adapter checks each reply against it.
   - `transition` and `update` share one schema with the two arms of the `handleSet` result. The schema of `transition` no longer declares a `_meta.deprecation` slot, because the action does not emit it.
   - `cancel` and `cleanup` admit the dry-run arm and the done arm. `rehydrate` admits the strict v:4 rehydration document on the fresh path and on the degraded path.
   - The workflow `describe` data keys each action entry by the action name. It holds `topology`, `playbook` or `config` only on request, and an empty object fails the parse.
   - The vacuity allowlist now holds no waiver that expires on 2026-12-06.
 
-- **The session line of each Exarchos call now records its action, its workflow, a failure mark and its `tool_use` id.** The `exarchos session-end` command writes one line for each tool call to `<sessionId>.events.jsonl`. The Claude Code plugin binds no SessionEnd hook, so these lines appear only where a harness wires that command. The first `exarchos onboard` on a fresh home writes such a binding into `~/.claude/settings.json`, and the next `exarchos doctor` run removes it as a retired hook. A line of the category `mcp_exarchos` gains four optional fields: `action`, `featureId`, `failed` and `toolUseId`.
+- **The session line of each Remit call now records its action, its workflow, a failure mark and its `tool_use` id.** The `remit session-end` command writes one line for each tool call to `<sessionId>.events.jsonl`. The Claude Code plugin binds no SessionEnd hook, so these lines appear only where a harness wires that command. The first `remit onboard` on a fresh home writes such a binding into `~/.claude/settings.json`, and the next `remit doctor` run removes it as a retired hook. A line of the category `mcp_remit` gains four optional fields: `action`, `featureId`, `failed` and `toolUseId`.
   - `featureId` is the first string among the input fields `featureId`, `streamId`, `stream` and `workflowId`.
   - `failed` is `true` when the tool result has `is_error: true`, or when its content is an envelope with `success: false`. A call with no result is not failed.
   - A native call and a call to another MCP server carry none of the four fields, and the summary line keeps its shape. No event row changes.
 
-- **The five built-in workflows are kernel definitions under `src/workflow/definitions/`, with an `exarchos` extension.** Each file is one `WorkflowDefinitionV1` document, and its `exarchos` key holds the groups, the guard id, the route and the obligation of each edge, and the universal edges. The phase machine, the admission IR and the kernel that `prepare` pins derive from these files. No output changes: each `definitionVersion`, the `describe` topology and each transition result stay the same.
+- **The five built-in workflows are kernel definitions under `src/workflow/definitions/`, with an `remit` extension.** Each file is one `WorkflowDefinitionV1` document, and its `remit` key holds the groups, the guard id, the route and the obligation of each edge, and the universal edges. The phase machine, the admission IR and the kernel that `prepare` pins derive from these files. No output changes: each `definitionVersion`, the `describe` topology and each transition result stay the same.
 
 - **A refactor workflow in `overhaul-delegate` now gets a capsule from `prepare`.** `prepare` compiles the task-batch step of a registered definition, which for the built-in workflows is feature `delegate` and refactor `overhaul-delegate`. This is a change of behavior. A debug, oneshot or discovery workflow, and a refactor workflow in another step, now get `PHASE_NOT_PREPARABLE`, not `WORKFLOW_TYPE_UNSUPPORTED`. The message names the finding and the compilable steps of the definition. A single-agent step, such as `debug-implement`, takes the primitive path of the delegate skill, as before. The feature capsule and its claim key do not change, so a retry returns the recorded receipt.
 - **A workflow transition and `cleanup` now compare the ledger fold with the state document before the guard runs.** The fold takes each task status only from the `task.completed` and `task.failed` rows. A disagreement adds one `GUARD_INPUT_DISAGREEMENT` warning to the result and one line to `guard-input-diagnostics/<featureId>.jsonl` in the state directory. The state document still decides each call, so no decision changes. No reader uses the directory, and it is safe to delete.
@@ -313,13 +324,13 @@ All notable changes to Exarchos are documented in this file. Organized by semver
 
 ### Fixed
 
-- `exarchos onboard` and `exarchos doctor --fix` register the Claude Code MCP server in `~/.claude.json` as `exarchos mcp`, the command of the plugin manifest. Before this change, they wrote an entry that started `node ~/.claude/mcp-servers/exarchos-mcp.js`, and no install step creates that file.
-  - The `agent-mcp-registered` doctor check now gives Warning for that stale entry, also when the exarchos plugin serves the project. Onboard and `doctor --fix` replace the entry without `--force`. When the plugin serves the project, they remove the entry and add none.
-  - They add no entry when the exarchos plugin already starts the server in this project. This needs an install record for this project and a settings file that turns the plugin on. A `user` or `managed` install serves each project, and a `project` or `local` install serves its own project. The doctor check uses the same rule.
+- `remit onboard` and `remit doctor --fix` register the Claude Code MCP server in `~/.claude.json` as `remit mcp`, the command of the plugin manifest. Before this change, they wrote an entry that started `node ~/.claude/mcp-servers/remit-mcp.js`, and no install step creates that file.
+  - The `agent-mcp-registered` doctor check now gives Warning for that stale entry, also when the remit plugin serves the project. Onboard and `doctor --fix` replace the entry without `--force`. When the plugin serves the project, they remove the entry and add none.
+  - They add no entry when the remit plugin already starts the server in this project. This needs an install record for this project and a settings file that turns the plugin on. A `user` or `managed` install serves each project, and a `project` or `local` install serves its own project. The doctor check uses the same rule.
   - A plugin that no settings file names in `enabledPlugins` does not count, because Claude Code does not load it. Onboard then writes the `~/.claude.json` entry.
-  - Each other existing `exarchos` entry stays unless `--force` is given. When the plugin serves the project, it stays also with `--force`.
-  - The doctor fix text now names `exarchos onboard`, not the `exarchos init` rename stub.
-- `exarchos_workflow cancel` writes its trail events (`workflow.transition` and `workflow.cancel`) with `correlationId` set to the feature id and `source` set to `workflow`, as `init`, `set` and `cleanup` do. Before this change, the events had no `source`, and outside a dispatch they had no `correlationId`. Under a dispatch, they carried the correlation id of the dispatch.
+  - Each other existing `remit` entry stays unless `--force` is given. When the plugin serves the project, it stays also with `--force`.
+  - The doctor fix text now names `remit onboard`, not the `remit init` rename stub.
+- `remit_workflow cancel` writes its trail events (`workflow.transition` and `workflow.cancel`) with `correlationId` set to the feature id and `source` set to `workflow`, as `init`, `set` and `cleanup` do. Before this change, the events had no `source`, and outside a dispatch they had no `correlationId`. Under a dispatch, they carried the correlation id of the dispatch.
 
 ### Removed
 
@@ -332,129 +343,129 @@ Final feature-work batch of the v2.10.0 line before RC. Ships the substrate that
 
 After this preview, **v2.10.0 transitions to release-candidate mode** — RC ships polish + bug fixes only (no new API surface, no new event types, no new MCP capabilities).
 
-Tracked under epic [#1441](https://github.com/lvlup-sw/exarchos/issues/1441) (substrate + polish; CLOSED 2026-05-24) and the bonus axis #1458/#1459 (invariants v2).
+Tracked under epic [#1441](https://github.com/lvlup-sw/remit/issues/1441) (substrate + polish; CLOSED 2026-05-24) and the bonus axis #1458/#1459 (invariants v2).
 
 ### Substrate bundle — Wave A: Output contract completion
 
-- **next_actions Zod discriminated unions + fail-closed `safeParse`** ([#1238](https://github.com/lvlup-sw/exarchos/issues/1238), PR [#1421](https://github.com/lvlup-sw/exarchos/pull/1421))
+- **next_actions Zod discriminated unions + fail-closed `safeParse`** ([#1238](https://github.com/lvlup-sw/remit/issues/1238), PR [#1421](https://github.com/lvlup-sw/remit/pull/1421))
   - `nextActionsFromResult` no longer uses `Record<string, unknown>` casts + inline `typeof` guards. Replaced with `ShapeOneSchema | ShapeTwoSchema` discriminated union consumed via `safeParse`. Fail-closed on no-match (the previous silent `return []` now returns the same empty list but via Zod's parser, so shape regressions are observable through the union's failure surface rather than hidden by the cast). Preserves no-actions case for non-success / null-data inputs.
 
-- **`output_tokens_high` quality hint** ([#1262](https://github.com/lvlup-sw/exarchos/issues/1262), PR [#1409](https://github.com/lvlup-sw/exarchos/pull/1409))
-  - Edge-triggered hint emitted via `next_actions` when per-turn output tokens cross a configurable threshold (default 80% of cap). Suggests `checkpoint` as next action. Threshold reads through `CapabilityResolver`, not raw YAML. Registers against `exarchos_view.describe` action discovery.
+- **`output_tokens_high` quality hint** ([#1262](https://github.com/lvlup-sw/remit/issues/1262), PR [#1409](https://github.com/lvlup-sw/remit/pull/1409))
+  - Edge-triggered hint emitted via `next_actions` when per-turn output tokens cross a configurable threshold (default 80% of cap). Suggests `checkpoint` as next action. Threshold reads through `CapabilityResolver`, not raw YAML. Registers against `remit_view.describe` action discovery.
 
-- **Roots-based workspace discovery** ([#1290](https://github.com/lvlup-sw/exarchos/issues/1290), PR [#1410](https://github.com/lvlup-sw/exarchos/pull/1410))
-  - When `featureId` is omitted on a dispatch that requires it AND the client declared `roots: { listChanged: true }`, server calls `roots/list` (cached per-handshake; refreshed on `roots/list_changed`), scans each root for an Exarchos workspace signature (`.exarchos.yml`, `docs/workflow-state/*.state.json`), and resolves. One match → success + `workspace.resolved {source: 'roots', path, featureId}`. Zero matches → fall back to cwd-walk + `workspace.resolved {source: 'cwd'}`. Multiple matches → `INVALID_INPUT` with `validTargets` populated. CLI surface unchanged (no `roots` over CLI).
+- **Roots-based workspace discovery** ([#1290](https://github.com/lvlup-sw/remit/issues/1290), PR [#1410](https://github.com/lvlup-sw/remit/pull/1410))
+  - When `featureId` is omitted on a dispatch that requires it AND the client declared `roots: { listChanged: true }`, server calls `roots/list` (cached per-handshake; refreshed on `roots/list_changed`), scans each root for a Remit workspace signature (`.remit.yml`, `docs/workflow-state/*.state.json`), and resolves. One match → success + `workspace.resolved {source: 'roots', path, featureId}`. Zero matches → fall back to cwd-walk + `workspace.resolved {source: 'cwd'}`. Multiple matches → `INVALID_INPUT` with `validTargets` populated. CLI surface unchanged (no `roots` over CLI).
 
-- **Elicitation form mode for `INVALID_INPUT`** ([#1274](https://github.com/lvlup-sw/exarchos/issues/1274), PR [#1424](https://github.com/lvlup-sw/exarchos/pull/1424))
+- **Elicitation form mode for `INVALID_INPUT`** ([#1274](https://github.com/lvlup-sw/remit/issues/1274), PR [#1424](https://github.com/lvlup-sw/remit/pull/1424))
   - When `dispatch()` finds a missing required parameter AND the client declared the `elicitation` capability, server derives the field's sub-schema via `inputSchema.pick({field: true})` and sends `elicitation/create` instead of returning `INVALID_INPUT`. Schemas are **derived, not hand-written** — Zod's `.pick()` ensures elicitation can't drift from validation (DIM-3). Emits `elicitation.requested` and `elicitation.fulfilled` events carrying `operationId`. Legacy `INVALID_INPUT` remains as fallback for clients without the capability.
 
 ### Substrate bundle — Wave B: Correlation + event topology
 
-- **Three-field dispatch-boundary correlation** ([#1291](https://github.com/lvlup-sw/exarchos/issues/1291), PR [#1428](https://github.com/lvlup-sw/exarchos/pull/1428))
+- **Three-field dispatch-boundary correlation** ([#1291](https://github.com/lvlup-sw/remit/issues/1291), PR [#1428](https://github.com/lvlup-sw/remit/pull/1428))
   - `DispatchContext` mints `operationId` / `correlationId` / `causationId` at dispatch entry; threaded via `AsyncLocalStorage` through every event emitted during the call, the envelope's `_meta`, and the auto-emit chain. `correlationId` lets `/loop` cycles and subagent waves share a thread; `causationId` lets reconstruction answer *why* without timestamp heuristics. Backwards-compatible: existing single-`operationId` events get widened, never removed. Storage layer + telemetry filters shipped separately under #1437/#1447 (see post-bundle polish below).
 
-- **`dispatch.preflight` + `stash.detected` events** ([#1261](https://github.com/lvlup-sw/exarchos/issues/1261), via PR #1428's squash)
+- **`dispatch.preflight` + `stash.detected` events** ([#1261](https://github.com/lvlup-sw/remit/issues/1261), via PR #1428's squash)
   - `dispatch-guard.ts` emits `dispatch.preflight { guards: { ancestry, worktree, protectedBranch, mainWorktree }, passed, durationMs }` after each guard pass-or-fail, and `stash.detected { worktreePath, stashRef }` when a guard observes shared-stash state. Threads three-field correlation. Per-guard attribution unlocks future epic-autopilot signals.
 
-- **`EventSourcedTaskStore` — TaskStore as projection** ([#1272](https://github.com/lvlup-sw/exarchos/issues/1272), via PR #1428's squash)
+- **`EventSourcedTaskStore` — TaskStore as projection** ([#1272](https://github.com/lvlup-sw/remit/issues/1272), via PR #1428's squash)
   - The SDK's `TaskStore` interface implemented as a projection over `task.created`, `task.polled`, `task.result`, `task.cancelled` events. SDK's `InMemoryTaskStore` is **not** used — `production-wiring.test.ts` asserts it absent. Lives next to the event store (INV-3 basileus-forward). Bounded retention via per-task TTL. Each event carries three-field correlation.
 
-### Substrate bundle — Wave C: Tasks (SEP-1686) dispatch-core ([#1273](https://github.com/lvlup-sw/exarchos/issues/1273))
+### Substrate bundle — Wave C: Tasks (SEP-1686) dispatch-core ([#1273](https://github.com/lvlup-sw/remit/issues/1273))
 
 A dispatch-core abstraction, not an MCP-adapter feature. Both CLI `--follow` and MCP `tools/call` (with `task: { ttl }` augmentation) consume the same dispatch path, same `EventSourcedTaskStore`, same `task.*` event stream.
 
 - **C1 — Tasks-augmented dispatch-core branch** (content rode in under C3's squash; attribution drift documented in bundle audit)
   - Dispatch core gains second return shape: `Envelope<T>` for one-shot, `CreateTaskResult` for tasks-augmented. Lifecycle in `EventSourcedTaskStore`; emits `task.created` → `task.polled` (throttled) → `task.result` or `task.cancelled`.
-- **C2 — MCP `tasks/*` methods + `taskSupport` capability** (PR [#1432](https://github.com/lvlup-sw/exarchos/pull/1432))
+- **C2 — MCP `tasks/*` methods + `taskSupport` capability** (PR [#1432](https://github.com/lvlup-sw/remit/pull/1432))
   - `tasks/call`, `tasks/get`, `tasks/cancel`, `tasks/list` methods on the MCP adapter. `taskSupport` capability handshake gates client-side opt-in.
-- **C3 — CLI `--follow` polling loop** (PR [#1433](https://github.com/lvlup-sw/exarchos/pull/1433))
+- **C3 — CLI `--follow` polling loop** (PR [#1433](https://github.com/lvlup-sw/remit/pull/1433))
   - Initial coverage: `view workflow_status --follow`, `view shepherd_status --follow`. Expanded by post-bundle #1452 Op 1 to `pipeline` / `convergence` / `delegation_timeline`.
-- **C1-fix — `pollInterval` validity + `task.polled.sequence` deprecation** (PR [#1435](https://github.com/lvlup-sw/exarchos/pull/1435))
+- **C1-fix — `pollInterval` validity + `task.polled.sequence` deprecation** (PR [#1435](https://github.com/lvlup-sw/remit/pull/1435))
   - Post-merge CodeRabbit MAJOR follow-ups on #1273 — `pollInterval` normalization in the CLI follow path, deprecation of the `task.polled.sequence` field (internal-facing; not a stable contract).
 
 ### Substrate bundle — Wave D: Authoring substrate
 
-- **Machine-readable invariants catalog v1 + vocabulary lint + `/ideate` first-turn surfacing** ([#1260](https://github.com/lvlup-sw/exarchos/issues/1260), PR [#1425](https://github.com/lvlup-sw/exarchos/pull/1425))
+- **Machine-readable invariants catalog v1 + vocabulary lint + `/ideate` first-turn surfacing** ([#1260](https://github.com/lvlup-sw/remit/issues/1260), PR [#1425](https://github.com/lvlup-sw/remit/pull/1425))
   - `docs/architecture/invariants.md` as YAML-fronted markdown (machine-readable source of truth for design-invariants skill). Vocabulary-lint pre-flight rejects undefined invariant references. `/ideate` Phase 0 surfaces relevant invariants on first turn. (v2 schema bump ships under #1459 — see "Bonus axis" below.)
 
-- **Designs/plans machine-readable sidecar** ([#1298](https://github.com/lvlup-sw/exarchos/issues/1298), PR [#1426](https://github.com/lvlup-sw/exarchos/pull/1426))
+- **Designs/plans machine-readable sidecar** ([#1298](https://github.com/lvlup-sw/remit/issues/1298), PR [#1426](https://github.com/lvlup-sw/remit/pull/1426))
   - `.sidecar.yml` companion to design/plan markdown — gates read structured fields instead of regex-scraping prose. Includes 4 functional fixes. CodeRabbit caught a near-miss B1 bug where sidecar lookup originally returned `foo.md.sidecar.yml` instead of `foo.sidecar.yml`, which would have made the entire gate path silently dead. Regex-fallback removal tracked under follow-up #1407.
 
-- **Markdown-aware handoff lint at `handleCheckpoint`** ([#1244](https://github.com/lvlup-sw/exarchos/issues/1244), PR [#1427](https://github.com/lvlup-sw/exarchos/pull/1427))
+- **Markdown-aware handoff lint at `handleCheckpoint`** ([#1244](https://github.com/lvlup-sw/remit/issues/1244), PR [#1427](https://github.com/lvlup-sw/remit/pull/1427))
   - Checkpoint handoff text linted against markdown structure expectations (DIM-8). Design deviation from plan: shipped via `result.warnings` + `data.handoffLintFindings` instead of `_eventHints` payload (`EventHintsPayload` is strictly typed). Functionally equivalent.
 
-### Post-bundle polish (epic [#1441](https://github.com/lvlup-sw/exarchos/issues/1441))
+### Post-bundle polish (epic [#1441](https://github.com/lvlup-sw/remit/issues/1441))
 
 The substrate bundle landed first; an immediate post-merge audit cycle (`docs/research/2026-05-16-v2-10-0-preview-4-bundle-audit.md` + `docs/research/2026-05-16-event-sourced-task-store-audit.md`) surfaced 8 net-new findings + 3 pre-existing issues. Rather than block preview.4 on the long tail, the bundle shipped and the polish was tracked under epic #1441. **10/10 substrate-axis sub-issues closed.**
 
 #### HIGH-severity — TaskStore correctness (landed 2026-05-17)
 
-- **Throttle `task.polled` emit** (FINDING-3, PR [#1443](https://github.com/lvlup-sw/exarchos/pull/1443))
+- **Throttle `task.polled` emit** (FINDING-3, PR [#1443](https://github.com/lvlup-sw/remit/pull/1443))
   - Closes the write-amplification gate at the design's 250ms CLI poll cadence. Unblocks #1440 adoption-expansion without producing the predicted regression.
 
-- **Thread `expectedSequence` through writes** (FINDING-1, PR [#1445](https://github.com/lvlup-sw/exarchos/pull/1445))
+- **Thread `expectedSequence` through writes** (FINDING-1, PR [#1445](https://github.com/lvlup-sw/remit/pull/1445))
   - Adds OCC to `storeTaskResult` / `updateTaskStatus`. Captures stream tail in `loadTask` → passes through to writers → calls `append` with `expectedSequence`. Closes the Marten C-2 `fetchForWriting` analog the implementation was missing. INV-3 basileus-forward multi-writer correctness.
 
-- **Validate cache against stream tail** (FINDING-2, PR [#1444](https://github.com/lvlup-sw/exarchos/pull/1444))
+- **Validate cache against stream tail** (FINDING-2, PR [#1444](https://github.com/lvlup-sw/remit/pull/1444))
   - Cache hits now validate against stream tail before serving. Absorbed 5 CodeRabbit hardening commits for cross-process INV-1 consistency: `lastReadSequence` stamping, `expiresAt` derivation, `statusMessage` hygiene in both writer mutate closures and projection folds, `completed`/`failed` guard in `updateTaskStatus`.
 
 #### MEDIUM — Correlation contract end-to-end
 
-- **Correlation tuple indexed columns + telemetry filters** ([#1437](https://github.com/lvlup-sw/exarchos/issues/1437) + [#1414](https://github.com/lvlup-sw/exarchos/issues/1414), PR [#1447](https://github.com/lvlup-sw/exarchos/pull/1447))
+- **Correlation tuple indexed columns + telemetry filters** ([#1437](https://github.com/lvlup-sw/remit/issues/1437) + [#1414](https://github.com/lvlup-sw/remit/issues/1414), PR [#1447](https://github.com/lvlup-sw/remit/pull/1447))
   - Schema V5→V6: `operation_id`, `correlation_id`, `causation_id` columns on the `events` table with three indexes (`idx_events_correlation`, `idx_events_causation`, `idx_events_operation`).
   - Chunked transactional backfill from the `payload` JSON via the `migrateV5ToV6` helper; emits `migration.correlation_backfill_progress` events per chunk.
   - `EventStore.QueryFilters` accepts the three correlation fields; `SqliteBackend` honors them as indexed `WHERE` clauses; `InMemoryBackend` uses a post-fetch JS filter for parity.
-  - Six telemetry view actions (`telemetry`, `delegation_timeline`, `code_quality`, `quality_correlation`, `quality_attribution`, `eval_results`) accept the new filter args; `exarchos_view describe` surfaces them.
+  - Six telemetry view actions (`telemetry`, `delegation_timeline`, `code_quality`, `quality_correlation`, `quality_attribution`, `eval_results`) accept the new filter args; `remit_view describe` surfaces them.
   - `materializeFiltered` cache-bypass helper prevents cache contamination across filtered/unfiltered calls on the same view.
-  - Closes the [#1291](https://github.com/lvlup-sw/exarchos/issues/1291) acceptance criteria (storage layer + telemetry filters + three end-to-end integration tests) that PR [#1428](https://github.com/lvlup-sw/exarchos/pull/1428) deferred. Closes [#1414](https://github.com/lvlup-sw/exarchos/issues/1414) (regression coverage proves the inline fix from #1428's post-merge hardening).
+  - Closes the [#1291](https://github.com/lvlup-sw/remit/issues/1291) acceptance criteria (storage layer + telemetry filters + three end-to-end integration tests) that PR [#1428](https://github.com/lvlup-sw/remit/pull/1428) deferred. Closes [#1414](https://github.com/lvlup-sw/remit/issues/1414) (regression coverage proves the inline fix from #1428's post-merge hardening).
 
-- **Correlation consumer wiring** ([#1448](https://github.com/lvlup-sw/exarchos/issues/1448) items 2–5, PR [#1449](https://github.com/lvlup-sw/exarchos/pull/1449))
+- **Correlation consumer wiring** ([#1448](https://github.com/lvlup-sw/remit/issues/1448) items 2–5, PR [#1449](https://github.com/lvlup-sw/remit/pull/1449))
   - `deriveCorrelationFilters` helper in `views/tools.ts` — inside an active `runWithDispatchContext` scope, defaults `correlationId` to the active dispatch's correlationId when no filter args are supplied; explicit args always win. Emits `source: 'ctx-default'` debug log on the inferred path. Replaces six inline filter-spread blocks across the six telemetry view handlers.
   - CLI flags `--operation-id` / `--correlation-id` / `--causation-id` on all six telemetry view subcommands. Auto-generated from each action's Zod schema in `registry.ts` via `addFlagsFromSchema`; 20 regression-pin tests (full subcommand × flag matrix + introspection sweep + end-to-end smoke through real dispatch).
-  - `bypasses` counter on `ViewMaterializer.getCacheStats()` plus `correlationFilteredQueries` counter on `SqliteBackend.getStats()` — close the two DIM-2 LOW findings from PR [#1447](https://github.com/lvlup-sw/exarchos/pull/1447)'s axiom audit (silent index regression + invisible cache-bypass).
+  - `bypasses` counter on `ViewMaterializer.getCacheStats()` plus `correlationFilteredQueries` counter on `SqliteBackend.getStats()` — close the two DIM-2 LOW findings from PR [#1447](https://github.com/lvlup-sw/remit/pull/1447)'s axiom audit (silent index regression + invisible cache-bypass).
   - `docs/runbooks/correlation-filters.md` — operator + agent reference covering the three IDs, filter selection rule, MCP + CLI examples, and the AsyncLocalStorage default. Linked from `README.md` in the agent-first architecture section.
 
-#### MEDIUM — Substrate hygiene (PR [#1450](https://github.com/lvlup-sw/exarchos/pull/1450))
+#### MEDIUM — Substrate hygiene (PR [#1450](https://github.com/lvlup-sw/remit/pull/1450))
 
 Single bundle covering two parallel-safe waves:
 
-- **Views layer** — Register `session_provenance`, `provenance`, `ideate_readiness` in `TOOL_REGISTRY` (closes [#1446](https://github.com/lvlup-sw/exarchos/issues/1446) — DR-5 schema validation gap). Internal-sentinel skip in `ViewMaterializer`'s stream iterator: streams whose `streamId.startsWith('__')` are excluded from snapshot/load (closes [#1434](https://github.com/lvlup-sw/exarchos/issues/1434) — `exarchos_view pipeline` no longer crashes on `__migration__` stream on upgraded repos).
-- **Task-store layer** ([#1438](https://github.com/lvlup-sw/exarchos/issues/1438) FINDING-4..8) — Size-cap reap on `createTask` (`REAP_GROWTH_DELTA = 64` amortization), `logger.warn` on the `request` coerce site in `projectTask`, persist `requestId` on `task.created` payload going forward (with `replayed:${taskId}` synthesizer for existing events), and a co-designed Cursor + Hydration subsystem (stable pagination + bounded hydration) addressing F-5+F-6 as one subsystem rather than independent fixes.
+- **Views layer** — Register `session_provenance`, `provenance`, `ideate_readiness` in `TOOL_REGISTRY` (closes [#1446](https://github.com/lvlup-sw/remit/issues/1446) — DR-5 schema validation gap). Internal-sentinel skip in `ViewMaterializer`'s stream iterator: streams whose `streamId.startsWith('__')` are excluded from snapshot/load (closes [#1434](https://github.com/lvlup-sw/remit/issues/1434) — `remit_view pipeline` no longer crashes on `__migration__` stream on upgraded repos).
+- **Task-store layer** ([#1438](https://github.com/lvlup-sw/remit/issues/1438) FINDING-4..8) — Size-cap reap on `createTask` (`REAP_GROWTH_DELTA = 64` amortization), `logger.warn` on the `request` coerce site in `projectTask`, persist `requestId` on `task.created` payload going forward (with `replayed:${taskId}` synthesizer for existing events), and a co-designed Cursor + Hydration subsystem (stable pagination + bounded hydration) addressing F-5+F-6 as one subsystem rather than independent fixes.
 
-#### MEDIUM — Substrate realization (PR [#1452](https://github.com/lvlup-sw/exarchos/pull/1452))
+#### MEDIUM — Substrate realization (PR [#1452](https://github.com/lvlup-sw/remit/pull/1452))
 
 Moves substrate from "shipped and correct" to "actually used and verified end-to-end."
 
-- **Elicitation form-mode E2E smoketest** ([#1436](https://github.com/lvlup-sw/exarchos/issues/1436)) — three-path in-process MCP client+server fixture using `InMemoryTransport`: **accept** (envelope success + `elicitation.requested` + `elicitation.fulfilled` events on per-operation stream + `_meta.operationId` cross-stream correlation), **decline** (`INVALID_INPUT` envelope + `elicitation.declined` event, no retry), **capability-absent** (legacy `INVALID_INPUT`, no `elicitation/*` streams). Each path asserts both envelope outcome AND event-store emissions.
-- **Elicitation Zod v4 narrowing fix** ([#1451](https://github.com/lvlup-sw/exarchos/issues/1451), HIGH, surfaced by the #1436 smoketest mid-bundle) — `extractSingleMissingRequiredField` in `dispatch.ts:178-199` was over-strict (`received !== 'undefined'` only). Doesn't match Zod v4's actual issue shape (`received === undefined` for omitted properties). Every elicitation candidate was rejected — substrate was wired-but-not-invoked in production despite PR #1424 shipping. Fix accepts both string `'undefined'` (v3 signal) and bare `undefined` (v4 omitted property).
-- **`--follow` expansion** ([#1440](https://github.com/lvlup-sw/exarchos/issues/1440) Op 1) — `VIEW_FOLLOW_ACTIONS` extracted as top-level constant; now covers `workflow_status`, `shepherd_status`, `pipeline`, `convergence`, `delegation_timeline`. Idempotency audit asserts in source-file regression test: all three new handlers are pure `ViewProjection` folds — no `eventStore.append`, no `*.polled` events.
+- **Elicitation form-mode E2E smoketest** ([#1436](https://github.com/lvlup-sw/remit/issues/1436)) — three-path in-process MCP client+server fixture using `InMemoryTransport`: **accept** (envelope success + `elicitation.requested` + `elicitation.fulfilled` events on per-operation stream + `_meta.operationId` cross-stream correlation), **decline** (`INVALID_INPUT` envelope + `elicitation.declined` event, no retry), **capability-absent** (legacy `INVALID_INPUT`, no `elicitation/*` streams). Each path asserts both envelope outcome AND event-store emissions.
+- **Elicitation Zod v4 narrowing fix** ([#1451](https://github.com/lvlup-sw/remit/issues/1451), HIGH, surfaced by the #1436 smoketest mid-bundle) — `extractSingleMissingRequiredField` in `dispatch.ts:178-199` was over-strict (`received !== 'undefined'` only). Doesn't match Zod v4's actual issue shape (`received === undefined` for omitted properties). Every elicitation candidate was rejected — substrate was wired-but-not-invoked in production despite PR #1424 shipping. Fix accepts both string `'undefined'` (v3 signal) and bare `undefined` (v4 omitted property).
+- **`--follow` expansion** ([#1440](https://github.com/lvlup-sw/remit/issues/1440) Op 1) — `VIEW_FOLLOW_ACTIONS` extracted as top-level constant; now covers `workflow_status`, `shepherd_status`, `pipeline`, `convergence`, `delegation_timeline`. Idempotency audit asserts in source-file regression test: all three new handlers are pure `ViewProjection` folds — no `eventStore.append`, no `*.polled` events.
 - **`DispatchHints` annotation + `describe` projection** (#1440 Op 2) — `DispatchHints` interface sibling-level to `CliActionHints` on `ToolAction`; `describe` handler projects `dispatch` field alongside `autoEmits` / `deprecated` / `outputSchema`. Four actions annotated with `dispatch: { taskSuitable: true, taskTtlSuggestionMs: 60_000 }`: `merge_orchestrate`, `request_synthesize`, `cleanup`, `rehydrate`. Annotation is advisory; existing `taskCapabilityGate` at `dispatch/core/dispatch.ts:927-954` remains the binding opt-in.
 - **`retry_with_task` next-actions hint** (#1440 Op 4) — New `retry_with_task` verb in the next-actions discriminator. Hint emitted at dispatch boundary when (`success && !taskAugmented && action.dispatch?.taskSuitable && elapsedMs > 10_000`); prepended to `result.next_actions` (non-destructive). Negative test pins missing-`ttl_suggestion_ms` rejection.
 
-  **Deferred to v2.12.0:** Op 3 (workflow-verb wiring through Tasks-augmented dispatch) tracked under [#1453](https://github.com/lvlup-sw/exarchos/issues/1453); Op 5 (SSE for `tasks/subscribe`) tracked under [#1454](https://github.com/lvlup-sw/exarchos/issues/1454). Both need dedicated designs per substrate-realization §7.
+  **Deferred to v2.12.0:** Op 3 (workflow-verb wiring through Tasks-augmented dispatch) tracked under [#1453](https://github.com/lvlup-sw/remit/issues/1453); Op 5 (SSE for `tasks/subscribe`) tracked under [#1454](https://github.com/lvlup-sw/remit/issues/1454). Both need dedicated designs per substrate-realization §7.
 
 #### MEDIUM — Invariants audit pair
 
-- **Invariant content audit + cost-of-load split** ([#1439](https://github.com/lvlup-sw/exarchos/issues/1439), PR [#1455](https://github.com/lvlup-sw/exarchos/pull/1455))
+- **Invariant content audit + cost-of-load split** ([#1439](https://github.com/lvlup-sw/remit/issues/1439), PR [#1455](https://github.com/lvlup-sw/remit/pull/1455))
   - 18 entries audited: 11 keep / 5 sharpen / 2 downgrade-to-principle / 0 delete. Three dimension renames to axiom canonical: `vestigial-code → hygiene`, `error-handling → resilience`, `ai-prose-tells → prose-quality`.
   - Cost-of-load split: 4 always-load / 12 reference-only / 2 archivable. Loader gains `loadInvariants(path, { scope: 'core' | 'all' })` with loud-throw on unknown scope (DIM-2 contract).
   - Currency fixes: INV-1 applies-to scope clarified; basileus-boundary broken sibling-repo reference repaired.
 
-- **Phase-transition invariant audit + 6 HIGH closures** ([#1370](https://github.com/lvlup-sw/exarchos/issues/1370), PR [#1457](https://github.com/lvlup-sw/exarchos/pull/1457))
+- **Phase-transition invariant audit + 6 HIGH closures** ([#1370](https://github.com/lvlup-sw/remit/issues/1370), PR [#1457](https://github.com/lvlup-sw/remit/pull/1457))
   - Audit across 18 commands: 31 findings (6 HIGH, 13 MEDIUM, 12 LOW). Two systemic patterns surfaced: (1) phase-update bug in 5 commands using rejected `update {phase}` instead of canonical `transition`; (2) auto-chain by literal `Skill({...})` instead of consuming `next_actions`.
   - **Systemic phase-update fix:** `ideate`, `plan`, `oneshot`, `review`, `synthesize` — 11 prose sites split into `update` + `transition` pairs. Adds `phase-transition-prose.test.ts` (18 tests) as canonical-pattern guard.
   - **`delegate.md` fix:** Added per-dispatch `task.assigned` event emission section + replaced "Set phase to 'review'" prose with explicit `transition` calls. Adds `delegate-prose.test.ts` (4 tests).
-  - MEDIUM/LOW findings spun out to [#1456](https://github.com/lvlup-sw/exarchos/issues/1456) (status:backlog, v2.11.0).
+  - MEDIUM/LOW findings spun out to [#1456](https://github.com/lvlup-sw/remit/issues/1456) (status:backlog, v2.11.0).
 
 ### Bonus axis — Invariants catalog v2 (#1458 + #1459)
 
 Not in original epic scope; emerged from #1370 + #1439 closure work. Provides the dev-invariants substrate that #1442 (Tier B `/ideate` invariant-surfacing eval, under #1403) will consume.
 
-- **Discover artifacts** (PR [#1458](https://github.com/lvlup-sw/exarchos/pull/1458)) — 5 research docs: workload-agnosticism stress test, runtime-invariants research survey + gap analysis, substrate-vs-authoring boundary, v2 spec proposal.
+- **Discover artifacts** (PR [#1458](https://github.com/lvlup-sw/remit/pull/1458)) — 5 research docs: workload-agnosticism stress test, runtime-invariants research survey + gap analysis, substrate-vs-authoring boundary, v2 spec proposal.
 
-- **Implementation** (PR [#1459](https://github.com/lvlup-sw/exarchos/pull/1459))
+- **Implementation** (PR [#1459](https://github.com/lvlup-sw/remit/pull/1459))
   - **Schema v1→v2:** New required field `axis: substrate | authoring`. New optional fields `citations: string[]`, `axiom_overlap: DIM-N` (format-validated).
-  - **Loader gating:** `.exarchos.yml: invariants.devCatalog: enabled | disabled` (default **disabled**, no auto-detection). Scope filter expanded to `'core' | 'substrate' | 'authoring' | 'all'`. Fail-loud on missing `axis` field. Repo-root `.exarchos.yml` declares `invariants.devCatalog: enabled` (explicit opt-in for Exarchos contributors).
+  - **Loader gating:** `.remit.yml: invariants.devCatalog: enabled | disabled` (default **disabled**, no auto-detection). Scope filter expanded to `'core' | 'substrate' | 'authoring' | 'all'`. Fail-loud on missing `axis` field. Repo-root `.remit.yml` declares `invariants.devCatalog: enabled` (explicit opt-in for Remit contributors).
   - **INV-1 split** → INV-1 (event-sourcing-integrity, narrowed) + **INV-7** (substrate-serialization) + **INV-8** (idempotency-at-the-boundary).
   - **INV-5b split** → INV-5b (carrier-shape only) + **INV-12** (next-actions-as-affordance).
   - **Six new entries:** INV-9 (HSM-as-state-machine), INV-10 (liveness-event-protocol), INV-11 (posture-declared-capabilities), INV-13 (process-manager-two-event-split), INV-14 (native-primitive-first-recovery), INV-15 (single-machine-frame).
@@ -467,7 +478,7 @@ Not in original epic scope; emerged from #1370 + #1439 closure work. Provides th
 
 - **V5 → V6 events table** — adds `operation_id`, `correlation_id`, `causation_id` columns + three indexes. Automatic on first open via `migrateV5ToV6`. Chunked transactional backfill from `payload` JSON; emits `migration.correlation_backfill_progress` events per chunk. One-way (no downgrade path); standard schema-migration model (same as preview.2's V3→V4).
 
-- **Invariants catalog schema v1 → v2** — adds required `axis` field, optional `citations` + `axiom_overlap`. Gated behind explicit opt-in (`.exarchos.yml: invariants.devCatalog: enabled`, default disabled). Consumers not opting in see zero behavior change.
+- **Invariants catalog schema v1 → v2** — adds required `axis` field, optional `citations` + `axiom_overlap`. Gated behind explicit opt-in (`.remit.yml: invariants.devCatalog: enabled`, default disabled). Consumers not opting in see zero behavior change.
 
 ### Operator notes
 
@@ -478,14 +489,14 @@ Not in original epic scope; emerged from #1370 + #1439 closure work. Provides th
 
 - **9 new event types** added across the substrate surface (`EVENT_TYPES` count 105 → 114).
 
-- **Release-engineering carry:** PR [#1420](https://github.com/lvlup-sw/exarchos/pull/1420) (the original preview.4 version bump) ghost-merged via stacked `--auto --squash` collapse on 2026-05-16 — GitHub showed MERGED but the merge commit was never reachable from `origin/main`. The bundle landed in main but the version bump and CHANGELOG never did. This release ships a non-stacked replacement that lands directly. Hazard codified in project-memory `feedback_stacked_pr_auto_merge_collapses_granularity`.
+- **Release-engineering carry:** PR [#1420](https://github.com/lvlup-sw/remit/pull/1420) (the original preview.4 version bump) ghost-merged via stacked `--auto --squash` collapse on 2026-05-16 — GitHub showed MERGED but the merge commit was never reachable from `origin/main`. The bundle landed in main but the version bump and CHANGELOG never did. This release ships a non-stacked replacement that lands directly. Hazard codified in project-memory `feedback_stacked_pr_auto_merge_collapses_granularity`.
 
 ### Deferrals (carried to v2.11.0 / v2.12.0)
 
-- [#1453](https://github.com/lvlup-sw/exarchos/issues/1453) — `feat(dispatch): wire orchestration verbs through Tasks-augmented dispatch` (#1440 Op 3, design pending). v2.12.0 — Process Lifecycle Verbs. `status:backlog`.
-- [#1454](https://github.com/lvlup-sw/exarchos/issues/1454) — `feat(transport): SSE for tasks/subscribe` (#1440 Op 5, design pending). v2.12.0 — Process Lifecycle Verbs. `status:backlog`.
-- [#1456](https://github.com/lvlup-sw/exarchos/issues/1456) — #1370 phase-transition audit MEDIUM/LOW residue. v2.11.0.
-- [#1395](https://github.com/lvlup-sw/exarchos/issues/1395) — `_eventHints.missing` auto-emit investigation. Rescoped out of epic #1441 (different workstream); now under v2.10.0 milestone direct.
+- [#1453](https://github.com/lvlup-sw/remit/issues/1453) — `feat(dispatch): wire orchestration verbs through Tasks-augmented dispatch` (#1440 Op 3, design pending). v2.12.0 — Process Lifecycle Verbs. `status:backlog`.
+- [#1454](https://github.com/lvlup-sw/remit/issues/1454) — `feat(transport): SSE for tasks/subscribe` (#1440 Op 5, design pending). v2.12.0 — Process Lifecycle Verbs. `status:backlog`.
+- [#1456](https://github.com/lvlup-sw/remit/issues/1456) — #1370 phase-transition audit MEDIUM/LOW residue. v2.11.0.
+- [#1395](https://github.com/lvlup-sw/remit/issues/1395) — `_eventHints.missing` auto-emit investigation. Rescoped out of epic #1441 (different workstream); now under v2.10.0 milestone direct.
 
 ### Comprehensive build review
 
@@ -497,8 +508,8 @@ See [`docs/research/2026-05-23-v2-10-0-preview-4-build-review.md`](docs/research
 
 This preview lifts the substrate from atomic-append into an event-sourced aggregate model (Marten R-1 + R-2) with reference consumers, and closes the post-v2.11 DR-4 gap that broke the agent-facing artifact-write surface. Six waves, 55 tasks, ~123 new tests.
 
-#### Wave 0 — Restore `exarchos_workflow.update` action (#1340)
-- **Added:** public `update` action on `exarchos_workflow`, mapping to the existing internal `workflow.update()` function. Restores the artifact-write path removed in v2.11's DR-4 substrate cut.
+#### Wave 0 — Restore `remit_workflow.update` action (#1340)
+- **Added:** public `update` action on `remit_workflow`, mapping to the existing internal `workflow.update()` function. Restores the artifact-write path removed in v2.11's DR-4 substrate cut.
 - **Rejects `updates.phase`** with `INVALID_INPUT` + `suggestedFix.params.action === 'transition'`. Preserves DR-4's intent (phase changes route through `transition`) while restoring the non-phase mutation surface.
 - **Registered:** `WorkflowUpdateOutputSchema` for #1266 envelope-version discipline.
 - **Envelope:** `update` returns `_meta.checkpointAdvised`, `next_actions` (HSM-derived for current phase), `_perf` per INV-5b.
@@ -509,7 +520,7 @@ This preview lifts the substrate from atomic-append into an event-sourced aggreg
 - **Backfill discipline:** primary source is each stream's `workflow.started` event payload (`data.workflowType`); secondary fallback is the workflow-state file. Un-recoverable streams retain `'__legacy'` and emit `migration.workflow_type_unknown` for operator visibility.
 - **Validator:** `workflow.init` rejects calls without explicit `workflowType` (Zod validation; previous calls returned vague errors).
 - **`PRAGMA busy_timeout = 5000`** added in `applyConnectionPragmas` as a C-layer safety net. Two-tier model: SQLite gets a 5s window to resolve cross-process contention before throwing `SQLITE_BUSY` to the JS-layer's bounded retry budget (`SQLITE_BUSY_RETRY_POLICY`, ~75ms). Audit §F2.2.
-- **Read side deferred to v2.12 (#1090)** — filtered `exarchos_view({action: 'ps', workflowType: ...})` lands with the lifecycle verbs.
+- **Read side deferred to v2.12 (#1090)** — filtered `remit_view({action: 'ps', workflowType: ...})` lands with the lifecycle verbs.
 
 #### Wave 2A — EventSourcedTaskStore as global projection (#1284)
 
@@ -556,11 +567,11 @@ This preview lifts the substrate from atomic-append into an event-sourced aggreg
 
 #### Wave 5 — Migrate stale `action: 'set'` references to `update` (#1341)
 - **92 sites migrated** to the canonical verb restored in Wave 0:
-  - `servers/exarchos-mcp/src/workflow/guards.ts` — 12 `suggestedFix` payloads (closes INV-5b "suggestedFix must be actionable" violation)
-  - `servers/exarchos-mcp/src/workflow/playbooks.ts` — 35 PhasePlaybook tool hints + 32 `compactGuidance` prose strings (kept consistent — same conceptual rename)
+  - `servers/remit-mcp/src/workflow/guards.ts` — 12 `suggestedFix` payloads (closes INV-5b "suggestedFix must be actionable" violation)
+  - `servers/remit-mcp/src/workflow/playbooks.ts` — 35 PhasePlaybook tool hints + 32 `compactGuidance` prose strings (kept consistent — same conceptual rename)
   - `commands/*.md` + `skills-src/**/*.md` — 109 occurrences across 45 files
   - 102 regenerated runtime variants under `skills/<runtime>/` (build:skills + skills:guard both pass)
-- **CI grep gate** (`event-store/grep-gates.test.ts`): forbids `action: ['"]set['"]/` under `commands/`, `skills-src/`, `servers/exarchos-mcp/src/workflow/`. Exemptions documented for `*.test.ts` files (load-bearing negative tests for DR-4 hard-cut rejection) and the event-payload `data: { action: 'set' }` site (replayability for pre-rename event logs).
+- **CI grep gate** (`event-store/grep-gates.test.ts`): forbids `action: ['"]set['"]/` under `commands/`, `skills-src/`, `servers/remit-mcp/src/workflow/`. Exemptions documented for `*.test.ts` files (load-bearing negative tests for DR-4 hard-cut rejection) and the event-payload `data: { action: 'set' }` site (replayability for pre-rename event logs).
 - **End-to-end smoke** (`__tests__/integration/ideate-update-action.test.ts`): exercises the documented ideate flow `init → update artifacts.design → transition → plan` through the dispatch core.
 
 ### Architectural posture
@@ -584,7 +595,7 @@ Explicitly rejected per single-machine cooperative-agents framing:
 
 ### Operator notes
 
-- **V3 → V4 schema migration is automatic** on first open of an existing exarchos.db. Pre-V4 streams without recoverable `workflowType` retain `'__legacy'` and emit one `migration.workflow_type_unknown` event each.
+- **V3 → V4 schema migration is automatic** on first open of an existing remit.db. Pre-V4 streams without recoverable `workflowType` retain `'__legacy'` and emit one `migration.workflow_type_unknown` event each.
 - **Recommend stepping through preview.1 before preview.2** so the backfill has accurate `workflowType` data in state files. (Preview.1 had no schema migration; it stabilized the substrate.)
 - **No agent-facing breaking changes.** `update` is purely additive (the v2.11 removal of `set` is the breaking change covered by v2.11 release notes); the two-event split is internal to the merge handlers.
 
@@ -620,7 +631,7 @@ Closes #1327 (Tier 2 JSONL rip), #1326 (idempotency-claims bypass — subsumed),
 #### Breaking — agent-facing contracts
 
 - **`workflow.set({ phase })` removed (DR-4).** The v2.10 deprecation rerouting handler is deleted. Agents calling `set` with a `phase` argument now receive a structured `UNKNOWN_ACTION` error envelope listing `validActions: ['transition', ...]`. The `_meta.deprecation` schema slot is retained one more release as a historical marker (drops in v2.12); `set` no longer populates it.
-- **Legacy `capabilities[]` arrays in agent specs removed (DR-6).** Specs declaring `capabilities: [...]` now fail validation with a typed error pointing to `posture` as the replacement. The `posture` field (`'read-only' | 'task-isolated' | 'shared-mutating'`) is the only authority over `yaml ⊕ handshake` capability resolution. Four in-tree `AgentSpec` definitions (`IMPLEMENTER`, `FIXER`, `REVIEWER`, `SCAFFOLDER` in `servers/exarchos-mcp/src/agents/definitions.ts`) still carry legacy arrays consumed by runtime adapters at render time — out of scope for this cut, tracked in #1333.
+- **Legacy `capabilities[]` arrays in agent specs removed (DR-6).** Specs declaring `capabilities: [...]` now fail validation with a typed error pointing to `posture` as the replacement. The `posture` field (`'read-only' | 'task-isolated' | 'shared-mutating'`) is the only authority over `yaml ⊕ handshake` capability resolution. Four in-tree `AgentSpec` definitions (`IMPLEMENTER`, `FIXER`, `REVIEWER`, `SCAFFOLDER` in `servers/remit-mcp/src/agents/definitions.ts`) still carry legacy arrays consumed by runtime adapters at render time — out of scope for this cut, tracked in #1333.
 - **Topology phases require `staleness` blocks (DR-7).** `loadTopology()` throws on any phase missing a `staleness` declaration; the v2.10 advisory `phase.contract_missing` event-emission branch is gone. The pruner becomes a pure typed-contract scorer — the single-signal heuristic fallback is deleted. `dispatch/core/context.ts:loadTopologyIfPresent` swallows the throw so a malformed topology does not block substrate startup; `getTopology()` continues to throw "load before" until a successful load.
 
 #### Productionized
@@ -629,7 +640,7 @@ Closes #1327 (Tier 2 JSONL rip), #1326 (idempotency-claims bypass — subsumed),
 
 #### Operational notes
 
-- **Forensic inspection.** Pre-v2.11 `cat *.events.jsonl` was the human-readable forensic path. Post-v2.11, use `sqlite3 events.db ".dump"` for raw inspection or `exarchos view` for typed queries.
+- **Forensic inspection.** Pre-v2.11 `cat *.events.jsonl` was the human-readable forensic path. Post-v2.11, use `sqlite3 events.db ".dump"` for raw inspection or `remit view` for typed queries.
 - **Vestigial JSONL read paths removed.** `storage/lifecycle.ts` (`countJsonlLines`, `totalJsonlSizeBytes`, JSONL/seq cleanup in `compactWorkflow`, file-rotation half of `rotateTelemetry`, JSONL-byte-sum size warning in `checkCompaction`) and `cli-commands/subagent-context.ts` (`queryModuleHistory`'s JSONL scan) are deleted in this release. `queryModuleHistory` is retained as a no-op stub returning `[]` to preserve the call shape on the CLI hook hot path; SQLite-backed reimplementations of the historical-intelligence summary and the `policy.maxTotalSizeMB` threshold are tracked as v2.12 follow-ups.
 
 #### Subsumed by construction
@@ -640,14 +651,14 @@ Closes #1327 (Tier 2 JSONL rip), #1326 (idempotency-claims bypass — subsumed),
 ### Features
 - `preferredFacade` field on every runtime (`mcp` | `cli`) declaring the host's preferred invocation surface (cli-vs-mcp-facade-analysis, DR-1).
 - Dual-facade skill rendering foundation: runtime-level declaration wired through loader and renderer (DR-1).
-- CLI cold-start benchmark (`servers/exarchos-mcp/src/bench/cli-startup.bench.ts`) with separate telemetry-off (<250ms p95) and telemetry-on (<350ms p95) budgets (DR-5).
-- `RemoteMcpAdapter` interface skeleton at `servers/exarchos-mcp/src/adapters/remote-mcp.ts` (DR-6, skeleton only; tracking #1081).
+- CLI cold-start benchmark (`servers/remit-mcp/src/bench/cli-startup.bench.ts`) with separate telemetry-off (<250ms p95) and telemetry-on (<350ms p95) budgets (DR-5).
+- `RemoteMcpAdapter` interface skeleton at `servers/remit-mcp/src/adapters/remote-mcp.ts` (DR-6, skeleton only; tracking #1081).
 - Stderr `[heartbeat]` lines for `longRunning`-flagged orchestrate actions under `--json` so multi-second operations don't look like hung processes (DR-5). Flagged: `prepare_synthesis`, `assess_stack`, `check_static_analysis`, `pre_synthesis_check`, `post_delegation_check`.
-- Waiting PID-lock for concurrent CLI event-store appends — two concurrent `exarchos event append` invocations now serialize onto the main JSONL (DR-5). MCP-server mode preserves first-wins + sidecar semantics so hooks never block.
-- Shared parity-harness module (`servers/exarchos-mcp/src/__tests__/parity-harness.ts`) and parametrized CLI↔MCP parity tests across all five composite tools (DR-3).
+- Waiting PID-lock for concurrent CLI event-store appends — two concurrent `remit event append` invocations now serialize onto the main JSONL (DR-5). MCP-server mode preserves first-wins + sidecar semantics so hooks never block.
+- Shared parity-harness module (`servers/remit-mcp/src/__tests__/parity-harness.ts`) and parametrized CLI↔MCP parity tests across all five composite tools (DR-3).
 - Documentation stub `docs/designs/future/remote-mcp-deployment.md` + `CLAUDE.md` Architecture pointer (DR-6 placeholder).
-- `{{CALL tool action <json>}}` placeholder macro for facade-agnostic skill authoring — renders to MCP tool_use on MCP-preferred runtimes and `Bash(exarchos ...)` on CLI-preferred runtimes (cli-vs-mcp-facade-analysis, DR-2).
-- Placeholder-lint deprecation warning for raw `mcp__…` references in skill sources — authors see a warning during build, CI stays green. Set `EXARCHOS_LINT_STRICT=1` to flip warnings to errors after the transition window closes (DR-2, DR-8).
+- `{{CALL tool action <json>}}` placeholder macro for facade-agnostic skill authoring — renders to MCP tool_use on MCP-preferred runtimes and `Bash(remit ...)` on CLI-preferred runtimes (cli-vs-mcp-facade-analysis, DR-2).
+- Placeholder-lint deprecation warning for raw `mcp__…` references in skill sources — authors see a warning during build, CI stays green. Set `REMIT_LINT_STRICT=1` to flip warnings to errors after the transition window closes (DR-2, DR-8).
 - CLI rendering path with kebab-case flag mapping: `featureId: "X"` → `--feature-id X`, `dryRun: true` → `--dry-run`, trailing `--json` always appended (DR-2).
 - Render-time validation of CALL macros against the `TOOL_REGISTRY` — unknown actions and invalid args fail the build with the source file path and line number (DR-2).
 - Migration no-regression check (`src/build-skills.migration.test.ts`) — guards that existing Claude skill renders remain byte-identical after the dual-facade changes (DR-8).
@@ -656,11 +667,11 @@ Closes #1327 (Tier 2 JSONL rip), #1326 (idempotency-claims bypass — subsumed),
 - **Malformed arguments now uniformly emit `INVALID_INPUT`** from the dispatch layer (DR-5). Previously divergent across adapters: CLI hard-exited via Commander's `requiredOption`; MCP returned `UNKNOWN_ACTION` (unknown action) or surfaced downstream `EVENT_APPEND_FAILED` (wrong type, no schema validation in dispatch path). External consumers pattern-matching on the old codes for malformed-argument scenarios should switch to `INVALID_INPUT`. Handler-reported errors that pass schema validation (e.g. genuine event-append failures) continue to use their domain-specific codes.
 
 ### Removed
-- **`create-exarchos` interactive installer deleted.** Prior versions vendored serena, context7, and microsoft-learn as extras installed alongside Exarchos by `npx create-exarchos`. Exarchos no longer ships or configures those MCP servers for you; install them yourself if you want them. The primary install paths are now the Claude Code plugin (`/plugin install exarchos@lvlup-sw`) and the standalone single-file binary, fetched via the bootstrap scripts at `tools/release/get-exarchos.sh` (Unix) and `tools/release/get-exarchos.ps1` (Windows). Marketplace docs have been updated to drop the stale "Integrations" table rows.
+- **`create-remit` interactive installer deleted.** Prior versions vendored serena, context7, and microsoft-learn as extras installed alongside Remit by `npx create-remit`. Remit no longer ships or configures those MCP servers for you; install them yourself if you want them. The primary install paths are now the Claude Code plugin (`/plugin install remit@lvlup-sw`) and the standalone single-file binary, fetched via the bootstrap scripts at `tools/release/get-remit.sh` (Unix) and `tools/release/get-remit.ps1` (Windows). Marketplace docs have been updated to drop the stale "Integrations" table rows.
 
 ### Breaking (behavior) — Rehydration machinery refactor
 - **Auto-resume hooks removed.** `SessionStart` and `PreCompact` no longer run automatically — the corresponding entries are gone from `hooks/hooks.json`, `hooks/session-start.sh` is deleted, and the `pre-compact` / `session-start` dispatch branches are removed from `adapters/hooks.ts`. The implementations (`cli-commands/session-start.ts` ~798 LoC, `cli-commands/pre-compact.ts` ~148 LoC, plus their tests and the `assemble-context.ts` helper) are deleted entirely (~5,500 LoC removed across P5).
-- **Two-verb resume model.** Resume is now an explicit user action via `/exarchos:rehydrate <featureId>` (returns the canonical rehydration document — workflow state, phase playbook, recent handoffs, blockers, next actions). Checkpoints are an explicit user action via `/exarchos:checkpoint` (writes a structured handoff into the event store). Migration: anywhere docs previously said "the SessionStart hook handles X automatically", the recipe is now "run `/exarchos:rehydrate <featureId>` and read X from the returned envelope".
+- **Two-verb resume model.** Resume is now an explicit user action via `/remit:rehydrate <featureId>` (returns the canonical rehydration document — workflow state, phase playbook, recent handoffs, blockers, next actions). Checkpoints are an explicit user action via `/remit:checkpoint` (writes a structured handoff into the event store). Migration: anywhere docs previously said "the SessionStart hook handles X automatically", the recipe is now "run `/remit:rehydrate <featureId>` and read X from the returned envelope".
 - **Rehydration envelope schema bumped v:2 → v:3.** `behavioralGuidance` (vestigial, never populated by any event) is dropped from the stable section; `phasePlaybook` is composed at handler time and carried in the volatile section. The v:2 read-back path still upgrades legacy snapshots in memory (see `upgrade.ts`); writers always emit v:3. `BehavioralGuidanceSchema` is no longer exported.
 - **On-disk side-channel files orphaned.** The pre-compact path used to write `<featureId>.checkpoint.json` and assemble context to `<featureId>.context.md`; both behaviors are gone. Pre-existing files on disk are harmless but no longer read or written by any code path. The `commands/reload.md` slash command is also removed (its only flow was the now-deleted hook reload cycle).
 
@@ -672,14 +683,14 @@ Closes #1327 (Tier 2 JSONL rip), #1326 (idempotency-claims bypass — subsumed),
 - `request_synthesize` + `finalize_oneshot` orchestrate actions for oneshot choice state (#1010)
 - `synthesize.requested` + `workflow.pruned` event types (#1010)
 - `synthesisPolicy` optional init arg (`always` / `never` / `on-request`) for oneshot workflows, persisted in `workflow.started` event (#1010)
-- `/exarchos:oneshot` and `/exarchos:prune` slash command skills with `references/` subdirectories (#1010)
+- `/remit:oneshot` and `/remit:prune` slash command skills with `references/` subdirectories (#1010)
 - `OneshotPhaseSchema` enum for type-safe phase validation (#1010)
 - Skill layer extensions threading oneshot through workflow-state, cleanup, shepherd, delegation skills (#1010)
-- HSM topology introspection via `exarchos_workflow describe` with `topology` parameter (#979)
-- Event emission catalog via `exarchos_event describe` with `emissionGuide` parameter (#979)
+- HSM topology introspection via `remit_workflow describe` with `topology` parameter (#979)
+- Event emission catalog via `remit_event describe` with `emissionGuide` parameter (#979)
 - CLI `topology [type]` and `emissions` commands for plugin-free introspection (#979)
 - Cross-runtime skill rendering pipeline: single-source `skills-src/` → 6 runtime variants under `skills/<runtime>/` (Claude Code, Codex, Copilot CLI, Cursor, OpenCode, generic LCD fallback) (#1071)
-- `exarchos install-skills [--agent <runtime>]` CLI with runtime auto-detection from PATH and environment variables (#1071)
+- `remit install-skills [--agent <runtime>]` CLI with runtime auto-detection from PATH and environment variables (#1071)
 - Cursor sequential-fallback mode for runtimes without an in-session subagent primitive (#1071)
 - Build pipeline: `npm run build:skills` orchestrator with placeholder substitution, reference copying, override detection, and stale-source cleanup (#1071)
 
@@ -722,7 +733,7 @@ Closes #1327 (Tier 2 JSONL rip), #1326 (idempotency-claims bypass — subsumed),
 - Native subagent integration: agent spec registry with `agent_spec()` MCP action and template variable interpolation (#973)
 - Resume-aware fixer flow with `agentId`/`agentResumed`/`lastExitReason` on TaskSchema, `subagent-stop` hook, `TASK_FIX` runbook (#973)
 - `nativeIsolation` parameter on `prepare_delegation` to skip worktree blockers for native agents (#973)
-- Event type schema discovery via `describe(eventTypes)` on `exarchos_event` (#976)
+- Event type schema discovery via `describe(eventTypes)` on `remit_event` (#976)
 - `mcpServers` allowlist on agent specs restricting subagent MCP access (#976)
 - Model inheritance (`'inherit'`) replacing hardcoded `'opus'` on agent specs (#976)
 
@@ -838,7 +849,7 @@ Closes #1327 (Tier 2 JSONL rip), #1326 (idempotency-claims bypass — subsumed),
 ## [2.3.1] - 2026-03-01
 
 ### Refactoring
-- Namespace all skill references with `exarchos:` prefix
+- Namespace all skill references with `remit:` prefix
 
 ## [2.3.0] - 2026-03-01
 
@@ -894,7 +905,7 @@ This was a large release spanning the v2.1.0 milestone, covering session provena
 - Add phase playbook module with all workflow entries (#846)
 - Add behavioral guidance section to context assembly (#856)
 - Add behavioralGuidance field to SessionStartResult (#858)
-- Add playbook virtual field to exarchos_workflow get (#860)
+- Add playbook virtual field to remit_workflow get (#860)
 - Add `/rehydrate` command and deprecate `/resume` (#861)
 - Add `/tag` command and document opt-in tracking philosophy
 - Add validate-phase-coverage.sh meta-validation script (#852)

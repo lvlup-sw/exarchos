@@ -28,7 +28,7 @@ const DRAFT_07_URIS = new Set<string>([
 
 describe('EmittedSchemas_Use2020_12ForAllCallSites_PerFile', () => {
   it('describe/handler.ts emits 2020-12 $schema (no explicit target)', async () => {
-    const workflowTool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_workflow');
+    const workflowTool = TOOL_REGISTRY.find((t) => t.name === 'remit_workflow');
     expect(workflowTool, 'workflow tool present in registry').toBeDefined();
 
     const result = await handleDescribe(

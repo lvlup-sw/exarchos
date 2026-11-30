@@ -101,7 +101,7 @@ describe('Dispatch-seam containment census', () => {
       layout: Readonly<Record<string, string>>,
       tsconfig?: string,
     ): Promise<readonly string[]> => {
-      const pkg = await mkdtemp(path.join(tmpdir(), 'exarchos-seam-boundary-'));
+      const pkg = await mkdtemp(path.join(tmpdir(), 'remit-seam-boundary-'));
       try {
         if (tsconfig !== undefined) {
           await writeFile(path.join(pkg, 'tsconfig.json'), tsconfig, 'utf8');
@@ -182,7 +182,7 @@ describe('Dispatch-seam containment census', () => {
     });
 
     it('ScanBoundary_UnparseableTsconfig_FailsLoud', async () => {
-      const pkg = await mkdtemp(path.join(tmpdir(), 'exarchos-seam-badconfig-'));
+      const pkg = await mkdtemp(path.join(tmpdir(), 'remit-seam-badconfig-'));
       try {
         await mkdir(path.join(pkg, 'src'), { recursive: true });
         await writeFile(path.join(pkg, 'tsconfig.json'), '{"include":["src"]}', 'utf8');
@@ -205,7 +205,7 @@ describe('Dispatch-seam containment census', () => {
         '{ "exclude": ["**/*.test.ts"] /* inline */ }',
       ];
       for (const contents of forms) {
-        const pkg = await mkdtemp(path.join(tmpdir(), 'exarchos-seam-jsonc-'));
+        const pkg = await mkdtemp(path.join(tmpdir(), 'remit-seam-jsonc-'));
         try {
           await mkdir(path.join(pkg, 'src'), { recursive: true });
           await writeFile(path.join(pkg, 'tsconfig.json'), contents, 'utf8');
@@ -218,7 +218,7 @@ describe('Dispatch-seam containment census', () => {
 
     /** The message names the config path, and `cause` keeps the parser error. */
     it('ScanBoundary_MalformedJson_NamesTheConfigAndKeepsTheCause', async () => {
-      const pkg = await mkdtemp(path.join(tmpdir(), 'exarchos-seam-malformed-'));
+      const pkg = await mkdtemp(path.join(tmpdir(), 'remit-seam-malformed-'));
       try {
         await mkdir(path.join(pkg, 'src'), { recursive: true });
         await writeFile(path.join(pkg, 'tsconfig.json'), '{ "exclude": [ ', 'utf8');
@@ -345,13 +345,13 @@ describe('CLI command classification census', () => {
   it('HarnessLauncherVerb_FailsAsUnknownCommand', async () => {
     const { buildCli, applyExitOverrideRecursively } = await import('../../../../src/adapters/cli/cli.js');
     const program = buildCli({
-      stateDir: '/tmp/exarchos-cli-census',
+      stateDir: '/tmp/remit-cli-census',
       eventStore: {} as never,
       enableTelemetry: false,
     } as never);
     applyExitOverrideRecursively(program);
     program.configureOutput({ writeErr: () => undefined, writeOut: () => undefined });
-    await expect(program.parseAsync(['node', 'exarchos', 'claude-code'])).rejects.toMatchObject({
+    await expect(program.parseAsync(['node', 'remit', 'claude-code'])).rejects.toMatchObject({
       code: 'commander.unknownCommand',
     });
   });

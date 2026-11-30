@@ -46,7 +46,7 @@ export function deriveClaudeToolsFromCapabilities(spec: AgentSpec): readonly str
 export function generateClaudeAgentMarkdown(spec: AgentSpec): string {
   const frontmatter: Record<string, unknown> = {};
 
-  frontmatter.name = `exarchos-${spec.id}`;
+  frontmatter.name = `remit-${spec.id}`;
   frontmatter.description = spec.description;
 
   frontmatter.tools = [...deriveClaudeToolsFromCapabilities(spec)];

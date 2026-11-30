@@ -37,10 +37,10 @@ export interface VacuityRetiredEntry {
 }
 
 export const VACUITY_ALLOWLIST = Object.freeze({
-  'exarchos_orchestrate.describe': { owner: 'orchestration', expires: '2027-02-28' },
-  'exarchos_orchestrate.doctor': { owner: 'orchestration', expires: '2027-02-28' },
-  'exarchos_orchestrate.onboard': { owner: 'orchestration', expires: '2027-02-28' },
-  'exarchos_view.describe': { owner: 'views', expires: '2027-01-17' },
+  'remit_orchestrate.describe': { owner: 'orchestration', expires: '2027-02-28' },
+  'remit_orchestrate.doctor': { owner: 'orchestration', expires: '2027-02-28' },
+  'remit_orchestrate.onboard': { owner: 'orchestration', expires: '2027-02-28' },
+  'remit_view.describe': { owner: 'views', expires: '2027-01-17' },
 }) satisfies Readonly<Record<string, VacuityWaiverEntry>>;
 
 /**
@@ -52,59 +52,59 @@ export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Ob
    * The schema of `describe` is `EventDescribeOutputSchema` in `contract/schemas/describe.ts`.
    * The `append`, `batch_append` and `query` actions are retired. The retired-action table refuses a call of each before dispatch.
    */
-  'exarchos_event.append': {
+  'remit_event.append': {
     owner: 'event-store',
     retiredAt: '2026-10-23',
   },
-  'exarchos_event.batch_append': {
+  'remit_event.batch_append': {
     owner: 'event-store',
     retiredAt: '2026-10-23',
   },
-  'exarchos_event.describe': {
+  'remit_event.describe': {
     owner: 'event-store',
     retiredAt: '2026-10-23',
   },
-  'exarchos_event.query': {
+  'remit_event.query': {
     owner: 'event-store',
     retiredAt: '2026-10-23',
   },
   /** The provider writer is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.add_pr_comment': {
+  'remit_orchestrate.add_pr_comment': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The provider read is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.assess_stack': {
+  'remit_orchestrate.assess_stack': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The provider read is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_ci': {
+  'remit_orchestrate.check_ci': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The provider read is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_coderabbit': {
+  'remit_orchestrate.check_coderabbit': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The action now declares `withCappedShape(CheckInvariantConformanceOutputSchema)`. */
-  'exarchos_orchestrate.check_invariant_conformance': {
+  'remit_orchestrate.check_invariant_conformance': {
     owner: 'orchestration',
     retiredAt: '2026-08-07',
   },
   /** The provider read is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_pr_comments': {
+  'remit_orchestrate.check_pr_comments': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The provider writer is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.create_issue': {
+  'remit_orchestrate.create_issue': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The provider writer is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.create_pr': {
+  'remit_orchestrate.create_pr': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
@@ -112,64 +112,64 @@ export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Ob
    * `cutover_decide` and `cutover_readiness` were new actions with a waiver, which the allowlist forbids. It records only inherited debt.
    * Both now declare `withCappedShape(...)` over the contracts in `verbs/gates/cutover-readiness-schema.ts`.
    */
-  'exarchos_orchestrate.cutover_decide': {
+  'remit_orchestrate.cutover_decide': {
     owner: 'orchestration',
     retiredAt: '2026-08-10',
   },
-  'exarchos_orchestrate.cutover_readiness': {
+  'remit_orchestrate.cutover_readiness': {
     owner: 'orchestration',
     retiredAt: '2026-08-10',
   },
   /** The provider read is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.get_pr_comments': {
+  'remit_orchestrate.get_pr_comments': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The provider read is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.list_prs': {
+  'remit_orchestrate.list_prs': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The local merge action is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.merge_orchestrate': {
+  'remit_orchestrate.merge_orchestrate': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The provider writer is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.merge_pr': {
+  'remit_orchestrate.merge_pr': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The action is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_test_adequacy': {
+  'remit_orchestrate.check_test_adequacy': {
     owner: 'orchestration',
     retiredAt: '2026-11-25',
   },
   /** The action is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.mutation-adequacy': {
+  'remit_orchestrate.mutation-adequacy': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The worktree provisioning action is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.setup_worktree': {
+  'remit_orchestrate.setup_worktree': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The provider read is deleted. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.validate_pr_stack': {
+  'remit_orchestrate.validate_pr_stack': {
     owner: 'orchestration',
     retiredAt: '2026-11-23',
   },
   /** The sync tool is deleted. The retired-action table refuses a call of `now` before dispatch, so it declares no schema. */
-  'exarchos_sync.now': {
+  'remit_sync.now': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
   /**
-   * The action is now `exarchos_orchestrate.stack_place`, and it declares `withCappedShape(StackPlaceOutputSchema)`.
+   * The action is now `remit_orchestrate.stack_place`, and it declares `withCappedShape(StackPlaceOutputSchema)`.
    * A waiver under the new key is a key swap, which the digest rejects. The row keeps the `views` owner, because the debt was theirs.
    */
-  'exarchos_view.stack_place': {
+  'remit_view.stack_place': {
     owner: 'views',
     retiredAt: '2026-08-17',
   },
@@ -177,414 +177,414 @@ export const VACUITY_RETIRED: Readonly<Record<string, VacuityRetiredEntry>> = Ob
    * The cancel, checkpoint and cleanup actions are retired. The retired-action table refuses a call of each before dispatch.
    * The schema of `describe` is `WorkflowDescribeOutputSchema` in `contract/schemas/describe.ts`.
    */
-  'exarchos_workflow.cancel': {
+  'remit_workflow.cancel': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  'exarchos_workflow.checkpoint': {
+  'remit_workflow.checkpoint': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  'exarchos_workflow.cleanup': {
+  'remit_workflow.cleanup': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  'exarchos_workflow.describe': {
+  'remit_workflow.describe': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  'exarchos_workflow.feedback': {
+  'remit_workflow.feedback': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
   /** The workflow get action is retired. The retired-action table refuses a call of it before dispatch. */
-  'exarchos_workflow.get': {
+  'remit_workflow.get': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
   /** These five workflow actions are retired. The retired-action table refuses a call of each before dispatch. */
-  'exarchos_workflow.init': {
+  'remit_workflow.init': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  'exarchos_workflow.reconcile': {
+  'remit_workflow.reconcile': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  'exarchos_workflow.rehydrate': {
+  'remit_workflow.rehydrate': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  'exarchos_workflow.transition': {
+  'remit_workflow.transition': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
-  'exarchos_workflow.update': {
+  'remit_workflow.update': {
     owner: 'workflow-platform',
     retiredAt: '2026-10-24',
   },
   /** The check is an internal step of settle and leaves the registry. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_static_analysis': {
+  'remit_orchestrate.check_static_analysis': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The check is an internal step of settle and leaves the registry. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_integration_suite': {
+  'remit_orchestrate.check_integration_suite': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The check is an internal step of settle and leaves the registry. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_security_scan': {
+  'remit_orchestrate.check_security_scan': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_context_economy': {
+  'remit_orchestrate.check_context_economy': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_operational_resilience': {
+  'remit_orchestrate.check_operational_resilience': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_workflow_determinism': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The check is an internal step of settle and leaves the registry. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_review_verdict': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_convergence': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_provenance_chain': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_design_completeness': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_plan_coverage': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_exploration_depth': {
+  'remit_orchestrate.check_workflow_determinism': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The check is an internal step of settle and leaves the registry. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_contract_drift': {
+  'remit_orchestrate.check_review_verdict': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_convergence': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_provenance_chain': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_design_completeness': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_plan_coverage': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_exploration_depth': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The check is an internal step of settle and leaves the registry. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_mock_boundary': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_post_merge': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_task_decomposition': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_event_emissions': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.review_diff': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.verify_worktree': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_coverage_thresholds': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.validate_pr_body': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.debug_review_gate': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.classify_review_items': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.generate_traceability': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.spec_coverage_check': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.verify_worktree_baseline': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.verify_delegation_saga': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.post_delegation_check': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.pre_synthesis_check': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.check_polish_scope': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.needs_schema_sync': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.verify_doc_links': {
-    owner: 'orchestration',
-    retiredAt: '2026-11-27',
-  },
-  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.verify_review_triage': {
+  'remit_orchestrate.check_contract_drift': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The check is an internal step of settle and leaves the registry. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.task_complete': {
+  'remit_orchestrate.check_mock_boundary': {
     owner: 'orchestration',
     retiredAt: '2026-11-27',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.agent_spec': {
+  'remit_orchestrate.check_post_merge': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_task_decomposition': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_event_emissions': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.review_diff': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.verify_worktree': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_coverage_thresholds': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.validate_pr_body': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.debug_review_gate': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.classify_review_items': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.generate_traceability': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.spec_coverage_check': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.verify_worktree_baseline': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.verify_delegation_saga': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.post_delegation_check': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.pre_synthesis_check': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.check_polish_scope': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.needs_schema_sync': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.verify_doc_links': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.verify_review_triage': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The check is an internal step of settle and leaves the registry. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.task_complete': {
+    owner: 'orchestration',
+    retiredAt: '2026-11-27',
+  },
+  /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
+  'remit_orchestrate.agent_spec': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.assess_refactor_scope': {
+  'remit_orchestrate.assess_refactor_scope': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.discover_bridge': {
+  'remit_orchestrate.discover_bridge': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.extract_fix_tasks': {
+  'remit_orchestrate.extract_fix_tasks': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.extract_task': {
+  'remit_orchestrate.extract_task': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.finalize_oneshot': {
+  'remit_orchestrate.finalize_oneshot': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.invariants_add': {
+  'remit_orchestrate.invariants_add': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.invariants_scaffold': {
+  'remit_orchestrate.invariants_scaffold': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.investigation_timer': {
+  'remit_orchestrate.investigation_timer': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.prepare_delegation': {
+  'remit_orchestrate.prepare_delegation': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.prepare_review': {
+  'remit_orchestrate.prepare_review': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.prepare_synthesis': {
+  'remit_orchestrate.prepare_synthesis': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.prune_stale_workflows': {
+  'remit_orchestrate.prune_stale_workflows': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.reconcile_state': {
+  'remit_orchestrate.reconcile_state': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.request_synthesize': {
+  'remit_orchestrate.request_synthesize': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.review_triage': {
+  'remit_orchestrate.review_triage': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.runbook': {
+  'remit_orchestrate.runbook': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.select_debug_track': {
+  'remit_orchestrate.select_debug_track': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.task_claim': {
+  'remit_orchestrate.task_claim': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The action is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_orchestrate.task_fail': {
+  'remit_orchestrate.task_fail': {
     owner: 'orchestration',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.code_quality': {
+  'remit_view.code_quality': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.convergence': {
+  'remit_view.convergence': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.eval_results': {
+  'remit_view.eval_results': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.gate_reliability': {
+  'remit_view.gate_reliability': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.provenance': {
+  'remit_view.provenance': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.quality_attribution': {
+  'remit_view.quality_attribution': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.quality_correlation': {
+  'remit_view.quality_correlation': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.quality_hints': {
+  'remit_view.quality_hints': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.session_provenance': {
+  'remit_view.session_provenance': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The analytic view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.team_performance': {
+  'remit_view.team_performance': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.delegation_readiness': {
+  'remit_view.delegation_readiness': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.delegation_timeline': {
+  'remit_view.delegation_timeline': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.invariants_effective': {
+  'remit_view.invariants_effective': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.pipeline': {
+  'remit_view.pipeline': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.shepherd_status': {
+  'remit_view.shepherd_status': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.stack_status': {
+  'remit_view.stack_status': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.synthesis_readiness': {
+  'remit_view.synthesis_readiness': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.tasks': {
+  'remit_view.tasks': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },
   /** The workflow view is retired. The retired-action table refuses a call of it before dispatch, so it declares no schema. */
-  'exarchos_view.workflow_status': {
+  'remit_view.workflow_status': {
     owner: 'views',
     retiredAt: '2026-11-28',
   },

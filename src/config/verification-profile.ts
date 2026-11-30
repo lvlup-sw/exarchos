@@ -8,8 +8,8 @@
  */
 
 import { boundaryChecksAt } from './boundary-adapters.js';
-import { DEFAULT_FIRST_PARTY_GLOBS } from './exarchos-config-schema.js';
-import { loadExarchosConfigOutcome, type ExarchosConfigOutcome } from './load-exarchos-config.js';
+import { DEFAULT_FIRST_PARTY_GLOBS } from './remit-config-schema.js';
+import { loadRemitConfigOutcome, type RemitConfigOutcome } from './load-remit-config.js';
 import { resolveTaskRunner, taskRunnerProbeRow } from './task-runners.js';
 import {
   packageScriptCommand,
@@ -30,7 +30,7 @@ import {
   type StaticAnalysisSeed,
   type Toolchain,
 } from './toolchains.js';
-import type { FullExarchosConfig } from './yaml-schema.js';
+import type { FullRemitConfig } from './yaml-schema.js';
 import { compileGlob } from '../glob-to-regexp.js';
 import {
   PROFILE_SOURCES,
@@ -92,16 +92,16 @@ const CHECK_NAMES: readonly StaticAnalysisCheckName[] = ['lint', 'typecheck'];
 /** The options of {@link resolveVerificationProfile}. */
 export interface ResolveProfileOptions {
   /**
-   * The config loader. The default is `loadExarchosConfigOutcome`, which climbs to the repository root with no process.
+   * The config loader. The default is `loadRemitConfigOutcome`, which climbs to the repository root with no process.
    * A call that passes a loader uses that loader.
    */
-  readonly loadConfig?: (worktreePath: string) => ExarchosConfigOutcome;
+  readonly loadConfig?: (worktreePath: string) => RemitConfigOutcome;
 }
 
 /** What the resolver knows about the root: the config, the matched toolchains and the user toolchain that matches first. */
 interface ProfileContext {
   readonly checkout: string;
-  readonly config: FullExarchosConfig | undefined;
+  readonly config: FullRemitConfig | undefined;
   /** Each matched toolchain in priority order, user entries first. */
   readonly matched: readonly Toolchain[];
   /** Each matched built-in toolchain in priority order. */
@@ -133,7 +133,7 @@ type SeedRow =
  * and each such reason holds the load error.
  */
 export function resolveVerificationProfile(checkout: string, options?: ResolveProfileOptions): VerificationProfile {
-  const loadConfig = options?.loadConfig ?? loadExarchosConfigOutcome;
+  const loadConfig = options?.loadConfig ?? loadRemitConfigOutcome;
   const outcome = loadConfig(checkout);
   const loaded = outcome.kind === 'loaded' ? outcome.result : null;
   const runtime = resolveVerificationRuntime(checkout, { loadConfig: () => loaded });
@@ -184,7 +184,7 @@ export function matchesTestName(file: string, globs: readonly string[]): boolean
 }
 
 /** The context of a root: the user toolchains of `config`, each matched toolchain, and the built-in toolchains among them. */
-function contextOf(checkout: string, config: FullExarchosConfig | undefined): ProfileContext {
+function contextOf(checkout: string, config: FullRemitConfig | undefined): ProfileContext {
   const userToolchains = (config?.toolchains ?? []).map(toolchainFromConfig);
   const matched = detectToolchains(checkout, userToolchains);
   const builtins = matched.filter((toolchain) => BUILTIN_TOOLCHAINS.includes(toolchain));
@@ -221,7 +221,7 @@ function profileOf(
  */
 function withLoadError(profile: VerificationProfile, message: string): VerificationProfile {
   const term = (path: string): UnresolvedTerm =>
-    unresolved(path, `.exarchos.yml does not load, so its keys cannot be read. Fix the file. ${message}`);
+    unresolved(path, `.remit.yml does not load, so its keys cannot be read. Fix the file. ${message}`);
   return {
     ...profile,
     tests: {
@@ -532,7 +532,7 @@ function staticAnalysisTerm(ctx: ProfileContext): StaticAnalysisTerm {
 function contractTerm(ctx: ProfileContext, runtime: ResolvedVerificationRuntime): VerificationProfile['contract'] {
   const leg = (name: 'codegen' | 'diff'): CommandTerm => {
     const command = runtime.contract?.[name] ?? null;
-    if (command === null) return unresolved(`contract.${name}`, `no contract command resolves. Set contract.${name} in .exarchos.yml.`);
+    if (command === null) return unresolved(`contract.${name}`, `no contract command resolves. Set contract.${name} in .remit.yml.`);
     const configured = ctx.config?.contract?.[name] !== undefined;
     return commandTerm(`contract.${name}`, {
       command,
@@ -542,7 +542,7 @@ function contractTerm(ctx: ProfileContext, runtime: ResolvedVerificationRuntime)
   };
   const typecheck =
     runtime.typecheck === null
-      ? unresolved('contract.typecheck', 'no typecheck command resolves. Set typecheck: in .exarchos.yml.')
+      ? unresolved('contract.typecheck', 'no typecheck command resolves. Set typecheck: in .remit.yml.')
       : commandTerm('contract.typecheck', fieldOrigin(ctx, 'typecheck', runtime.typecheck));
   return { codegen: leg('codegen'), diff: leg('diff'), typecheck };
 }

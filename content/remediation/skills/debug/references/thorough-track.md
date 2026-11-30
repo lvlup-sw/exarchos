@@ -33,7 +33,7 @@ Use `investigation-checklist.md`. There is no time limit:
 
 ## 3. Root cause analysis
 
-**Design-time constraints first.** Before you select a fix approach, surface a **Constraints** section anchored to `.exarchos/invariants.md` (only when a catalog is registered), with the rules of `@skills/ideate/references/constraint-anchoring.md`. Anchor the "Fix Approach" of the RCA and the fix design against these invariants.
+**Design-time constraints first.** Before you select a fix approach, surface a **Constraints** section anchored to `.remit/invariants.md` (only when a catalog is registered), with the rules of `@skills/ideate/references/constraint-anchoring.md`. Anchor the "Fix Approach" of the RCA and the fix design against these invariants.
 
 Write the RCA document with `rca-template.md`. Save it to `docs/rca/YYYY-MM-DD-<issue-slug>.md`.
 
@@ -72,7 +72,7 @@ Settle one batch with the fix claim and the critic claim. The settle walks `debu
 
 ## 9. Synthesize
 
-The workflow is complete in Exarchos. Follow the synthesize skill to push the branch and open the PR with harness tools. Put the RCA path in the PR body:
+The workflow is complete in Remit. Follow the synthesize skill to push the branch and open the PR with harness tools. Put the RCA path in the PR body:
 
 ```bash
 gh pr edit <number> --body "## Summary
@@ -94,7 +94,7 @@ See: docs/rca/YYYY-MM-DD-<issue-slug>.md
 
 ### Hotfix to thorough
 
-When the 15-minute time box ends without a clear root cause, tell the user, keep the findings, and continue on this track. No workflow exists yet, so the switch makes no Exarchos call.
+When the 15-minute time box ends without a clear root cause, tell the user, keep the findings, and continue on this track. No workflow exists yet, so the switch makes no Remit call.
 
 ### Thorough to escalate
 

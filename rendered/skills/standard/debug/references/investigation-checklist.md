@@ -106,7 +106,7 @@ If any answer is "no" → continue on the thorough track and write the RCA.
 
 ### Switching to Thorough Track
 
-No workflow exists before prepare, so the switch makes no Exarchos call. Tell the user, keep the findings, and use `"track": "thorough"` in the workflow block of the typed plan.
+No workflow exists before prepare, so the switch makes no Remit call. Tell the user, keep the findings, and use `"track": "thorough"` in the workflow block of the typed plan.
 
 ## Investigation Tools
 
@@ -162,7 +162,7 @@ git blame -L 50,60 src/auth/login.ts
 
 ## Recording Findings
 
-Keep the findings in a local notes file, for example `docs/rca/YYYY-MM-DD-<issue-slug>-notes.md`. Record each finding, the root cause and the time that the investigation ended. The RCA document and the `symptom` of the workflow block come from these notes. No Exarchos call records a finding.
+Keep the findings in a local notes file, for example `docs/rca/YYYY-MM-DD-<issue-slug>-notes.md`. Record each finding, the root cause and the time that the investigation ended. The RCA document and the `symptom` of the workflow block come from these notes. No Remit call records a finding.
 
 ## Common Bug Patterns
 
@@ -179,7 +179,7 @@ Quick reference for common root causes:
 
 ## Escalation Triggers
 
-During investigation, escalate to `/exarchos:ideate` if you discover:
+During investigation, escalate to `/remit:ideate` if you discover:
 
 - [ ] Fundamental design flaw requiring architectural change
 - [ ] Multiple interconnected bugs requiring coordinated fix

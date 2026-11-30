@@ -132,7 +132,7 @@ describe('shared admission IR — id/enum vocabularies track the runtime validat
   it('the stable-id vocabulary matches the runtime StableId schemas', () => {
     const corpus = [
       'wf.demo',
-      'exarchos_event.append',
+      'remit_event.append',
       'a:b-c_d.e',
       'X',
       '',

@@ -80,7 +80,7 @@ function callerContext(): DispatchContext {
     eventStore,
     enableTelemetry: false,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']),
   };
 }
 
@@ -108,7 +108,7 @@ async function seedDelegatingFeature(): Promise<void> {
 /** Runs `prepare` and returns the capsule version of its receipt. */
 async function prepare(): Promise<number> {
   const intent = await approvedPlanIntent(repository.checkout, [task(TASK, { files: ['package.json', 'src/work.js'] })], INTEGRATION_BRANCH);
-  const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
+  const prepared = await call('remit_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const version = isRecord(prepared.data) ? prepared.data.capsuleVersion : undefined;
   if (typeof version !== 'number') throw new Error(`prepare returned no capsule version: ${JSON.stringify(prepared)}`);
@@ -117,7 +117,7 @@ async function prepare(): Promise<number> {
 
 /** One `settle` call that claims the task as complete in a worktree, on a branch. */
 function settle(capsuleVersion: number, batchId: string, worktreePath: string, branch: string): Promise<ToolResult> {
-  return call('exarchos_orchestrate', {
+  return call('remit_orchestrate', {
     action: 'settle',
     featureId: STREAM,
     capsuleVersion,

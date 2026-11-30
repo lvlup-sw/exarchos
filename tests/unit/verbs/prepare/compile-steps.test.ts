@@ -12,7 +12,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   compileDelegationCapsule,
   PREPARE_COMPILER_VERSION,
@@ -29,7 +29,7 @@ import {
   type BatchTaskVerification,
   type DelegationBatch,
 } from '../../../../src/verbs/prepare/partition-tasks.js';
-import type { ExarchosDefinition } from '../../../../src/workflow/definitions/extension.js';
+import type { RemitDefinition } from '../../../../src/workflow/definitions/extension.js';
 import { checkUserDefinition } from '../../../../src/workflow/definitions/user.js';
 import { resolveVerificationPolicy } from '../../../../src/workflow/verification-policy-resolver.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
@@ -61,7 +61,7 @@ function listAt(value: unknown, at: string): unknown[] {
 }
 
 /** The checked definition of a raw document. A document that fails the user rules fails the case. */
-function checked(document: unknown): ExarchosDefinition {
+function checked(document: unknown): RemitDefinition {
   const result = checkUserDefinition(document);
   if (!result.ok) throw new Error(`the document fails the user rules: ${JSON.stringify(result.findings)}`);
   return result.definition;
@@ -107,7 +107,7 @@ function inputFor(
 }
 
 /** The capsule of a compilation. A refused compilation fails the case. */
-function capsuleOf(outcome: CompileOutcome): ExarchosCapsuleV1 {
+function capsuleOf(outcome: CompileOutcome): RemitCapsuleV1 {
   if (!outcome.ok) throw new Error(`${outcome.refusal.code}: ${outcome.refusal.message}`);
   return outcome.capsule;
 }
@@ -121,14 +121,13 @@ function nonGoal(stepId: string): { statement: string } {
  * A clone of the fixture with the task-batch step `assemble` after `build`. Its one exit is `assemble->completed`.
  * The transition comes after `build->verify` in the kernel order, so the two steps of a batch have different exits.
  */
-function withAssemble(): ExarchosDefinition {
+function withAssemble(): RemitDefinition {
   const document = structuredClone(releaseCheckDefinition());
   listAt(document.steps, 'steps').splice(2, 0, {
     kind: 'skill',
     stepId: 'assemble',
     stepName: 'assemble',
     isTerminal: false,
-    runtime: 'exarchos',
     stepType: 'IMPLEMENT',
   });
   listAt(document.transitions, 'transitions').push({
@@ -137,7 +136,7 @@ function withAssemble(): ExarchosDefinition {
     toStepId: 'completed',
     isDefault: false,
   });
-  const edges = recordAt(recordAt(document.exarchos, 'exarchos').edges, 'exarchos.edges');
+  const edges = recordAt(recordAt(document.remit, 'remit').edges, 'remit.edges');
   edges['assemble->completed'] = { category: 'route-condition', obligation: { kind: 'none' } };
   return checked(document);
 }
@@ -197,7 +196,7 @@ describe('the step-generic compile path', () => {
       toStepId: 'build',
       isDefault: false,
     });
-    const edges = recordAt(recordAt(document.exarchos, 'exarchos').edges, 'exarchos.edges');
+    const edges = recordAt(recordAt(document.remit, 'remit').edges, 'remit.edges');
     edges['build->build'] = { category: 'route-condition', obligation: { kind: 'none' } };
     const definition = checked(document);
 
@@ -241,7 +240,7 @@ describe('the step-generic compile path', () => {
    */
   it('CompileSteps_AnAuthorityThatTheCapsuleRefuses_IsCapsuleUnsound', () => {
     const definition = checked(releaseCheckDefinition());
-    const refusedAuthority: ExarchosDefinition = {
+    const refusedAuthority: RemitDefinition = {
       ...definition,
       authority: { ...definition.authority, delegatedDecisions: [] },
     };
@@ -268,14 +267,14 @@ describe('the step-generic compile path', () => {
   });
 
   /**
-   * A user definition lowers to its kernel: the fixture without its `exarchos` key. Its version is the digest of that kernel.
+   * A user definition lowers to its kernel: the fixture without its `remit` key. Its version is the digest of that kernel.
    * An edit of the extension alone does not move the version.
    */
   it('LowerDefinition_AUserDefinition_IsItsKernelWithItsDigest', () => {
-    const { exarchos: _extension, ...kernel } = releaseCheckDefinition();
+    const { remit: _extension, ...kernel } = releaseCheckDefinition();
     const edited = releaseCheckDefinition();
     const buildEdge = recordAt(
-      recordAt(recordAt(edited.exarchos, 'exarchos').edges, 'exarchos.edges')['build->verify'],
+      recordAt(recordAt(edited.remit, 'remit').edges, 'remit.edges')['build->verify'],
       'build->verify',
     );
     recordAt(buildEdge.obligation, 'build->verify.obligation').gateId = 'release-tasks-renamed';

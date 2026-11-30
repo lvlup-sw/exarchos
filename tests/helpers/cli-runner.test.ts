@@ -150,9 +150,9 @@ describe('runCli', () => {
 
   /**
    * The test omits `command` and sets PATH to an empty directory. The spawn then fails with
-   * `ENOENT`, and the error must name `exarchos`. Thus the test needs no installed binary.
+   * `ENOENT`, and the error must name `remit`. Thus the test needs no installed binary.
    */
-  it('runCli_defaultCommand_resolvesToExarchos', async () => {
+  it('runCli_defaultCommand_resolvesToRemit', async () => {
     const isolatedPath = mkdtempSync(join(tmpdir(), 'run-cli-default-cmd-'));
     try {
       await expect(
@@ -161,7 +161,7 @@ describe('runCli', () => {
           env: { PATH: isolatedPath },
           timeout: 5_000,
         }),
-      ).rejects.toThrow(/exarchos/);
+      ).rejects.toThrow(/remit/);
     } finally {
       rmrf(isolatedPath);
     }

@@ -2,7 +2,7 @@
  * Grader for the quality A/B eval. A run is a directory named `<task>__<arm>__r<rep>` under the base directory.
  * The grader scores the `impl.ts` of each run against the hidden oracle of its task and against strict `tsc`.
  * It measures test adequacy with its own stub-revert probe `runEvalProbe`. No run reports its own score.
- * Exarchos retired its source-revert gate on 2026-11-25, so this eval keeps the small probe that it needs.
+ * Remit retired its source-revert gate on 2026-11-25, so this eval keeps the small probe that it needs.
  *
  * Run: `tsx tests/evals/quality-ab/grade.ts <baseRunsDir> [tasksDir]`
  *
@@ -386,7 +386,7 @@ export async function gradeAll(
   lines.push('');
   lines.push('The **adequacy** column is measured MECHANICALLY (#1670, DR-4/DR-7): the stub-revert probe of this eval runs the tests of the run on the produced impl, then on the task stub. "killed" = a test went red when the impl was reverted to the stub (non-vacuous); "survived" = the suite stayed green (vacuous). No score is self-reported.');
   lines.push('');
-  lines.push('> ⚠️ **PROVISIONAL — does not run exarchos end-to-end (#1670).** The verification note was pasted into a generic subagent; the exarchos binary/pipeline was never executed, and all tasks are fully specified (so both arms tie at 100% on the ORACLE by implementing-to-spec). The adequacy column IS now mechanically measured; the executed end-to-end test + under-specified tasks live in #1670.');
+  lines.push('> ⚠️ **PROVISIONAL — does not run remit end-to-end (#1670).** The verification note was pasted into a generic subagent; the remit binary/pipeline was never executed, and all tasks are fully specified (so both arms tie at 100% on the ORACLE by implementing-to-spec). The adequacy column IS now mechanically measured; the executed end-to-end test + under-specified tasks live in #1670.');
   lines.push('');
   lines.push('## Per-run');
   lines.push('');

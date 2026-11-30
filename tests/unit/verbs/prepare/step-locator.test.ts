@@ -18,7 +18,7 @@ import {
   builtInDefinition,
   type BuiltInWorkflowType,
 } from '../../../../src/workflow/definitions/built-in.js';
-import type { ExarchosDefinition } from '../../../../src/workflow/definitions/extension.js';
+import type { RemitDefinition } from '../../../../src/workflow/definitions/extension.js';
 import { checkUserDefinition } from '../../../../src/workflow/definitions/user.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
 
@@ -69,25 +69,25 @@ function listAt(value: unknown, at: string): unknown[] {
 
 /** The edges of a raw document. */
 function edgesOf(document: Record<string, unknown>): Record<string, unknown> {
-  return recordAt(recordAt(document.exarchos, 'exarchos').edges, 'exarchos.edges');
+  return recordAt(recordAt(document.remit, 'remit').edges, 'remit.edges');
 }
 
 /** The checked definition of a raw document. A document that fails the user rules fails the case. */
-function checked(document: unknown): ExarchosDefinition {
+function checked(document: unknown): RemitDefinition {
   const result = checkUserDefinition(document);
   if (!result.ok) throw new Error(`the document fails the user rules: ${JSON.stringify(result.findings)}`);
   return result.definition;
 }
 
 /** A clone of the fixture whose edge `build->verify` holds the obligation. */
-function withBuildObligation(obligation: Record<string, unknown>): ExarchosDefinition {
+function withBuildObligation(obligation: Record<string, unknown>): RemitDefinition {
   const document = structuredClone(releaseCheckDefinition());
   recordAt(edgesOf(document)['build->verify'], 'build->verify').obligation = obligation;
   return checked(document);
 }
 
 /** A clone of the fixture whose gate on the edge `build->verify` has the presence. */
-function withBuildPresence(presence: Record<string, unknown>): ExarchosDefinition {
+function withBuildPresence(presence: Record<string, unknown>): RemitDefinition {
   return withBuildObligation({ kind: 'gate', gateId: 'release-tasks', presence });
 }
 
@@ -263,7 +263,7 @@ describe('the step locator', () => {
       presence: { kind: 'all', operands: [tasksComplete()] },
     });
 
-    expect(definition.exarchos.edges['build->verify']?.obligation.kind).toBe('approval');
+    expect(definition.remit.edges['build->verify']?.obligation.kind).toBe('approval');
     expect(locateStep(definition, 'build')).toStrictEqual({ ok: true, step: { stepId: 'build', kind: 'task-batch' } });
   });
 
@@ -275,7 +275,7 @@ describe('the step locator', () => {
     edge.obligation = { kind: 'none' };
     const definition = checked(document);
 
-    expect(definition.exarchos.edges['build->verify']?.route).toStrictEqual({ kind: 'all', operands: [tasksComplete()] });
+    expect(definition.remit.edges['build->verify']?.route).toStrictEqual({ kind: 'all', operands: [tasksComplete()] });
     expect(locateStep(definition, 'build')).toStrictEqual({ ok: false, rule: 'single-agent-step', compilable: [] });
   });
 
@@ -290,7 +290,6 @@ describe('the step locator', () => {
       stepId: 'assemble',
       stepName: 'assemble',
       isTerminal: false,
-      runtime: 'exarchos',
       stepType: 'IMPLEMENT',
     });
     listAt(document.transitions, 'transitions').push({
@@ -354,17 +353,17 @@ describe('the step locator', () => {
   /** The fixture batch `build` exits to the review step `verify`, and `verify` exits to a final step, so it has no boundary stage. */
   it('StepLocator_TheUserFixture_HasACriticOnly', () => {
     const definition = checked(releaseCheckDefinition());
-    const edge = definition.exarchos.edges['build->verify'];
+    const edge = definition.remit.edges['build->verify'];
     if (edge === undefined) throw new Error('The fixture needs its build exit.');
     const stages = [
       { kind: 'task-batch', stepId: 'build' },
       { kind: 'critic', stepId: 'verify' },
     ];
     expect(locateStages(definition, 'build')).toStrictEqual(stages);
-    const withRoute: ExarchosDefinition = {
+    const withRoute: RemitDefinition = {
       ...definition,
-      exarchos: { ...definition.exarchos, edges: {
-        ...definition.exarchos.edges,
+      remit: { ...definition.remit, edges: {
+        ...definition.remit.edges,
         'build->verify': { ...edge, route: { kind: 'all', operands: [] } },
       } },
     };
@@ -423,7 +422,7 @@ describe('the compiler 10 stage path', () => {
   /** A later step that is no stage ends the path before it, as the compiler 9 locator ends, so a user definition still compiles. */
   it('LocateWorkflowStages_LaterStepThatIsNoStage_EndsThePath', () => {
     const document = structuredClone(releaseCheckDefinition());
-    const edges = (document.exarchos as { edges: Record<string, { obligation: { presence: unknown } }> }).edges;
+    const edges = (document.remit as { edges: Record<string, { obligation: { presence: unknown } }> }).edges;
     const verify = edges['verify->completed'];
     if (verify === undefined) throw new Error('The fixture lacks the verify exit');
     verify.obligation.presence = { kind: 'factEquals', field: 'planReview.approved', value: true };

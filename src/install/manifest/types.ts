@@ -1,5 +1,5 @@
 /**
- * Manifest type definitions for the Exarchos installer.
+ * Manifest type definitions for the Remit installer.
  *
  * The manifest declares all installable components, their metadata,
  * and default selections. It is the single source of truth for what
@@ -40,7 +40,7 @@ export interface ManifestDefaults {
 export interface CoreComponent {
   /** Unique identifier for this component. */
   readonly id: string;
-  /** Relative path within the Exarchos repo (source of symlink). */
+  /** Relative path within the Remit repo (source of symlink). */
   readonly source: string;
   /** Relative path within `~/.claude/` (target of symlink). */
   readonly target: string;

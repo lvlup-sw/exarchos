@@ -77,14 +77,14 @@ describe('elicitation-dispatch (#1274)', () => {
     expect(resolver.isElicitationDeclared()).toBe(false);
 
     let handlerCalled = false;
-    const restore = stubCompositeHandler('exarchos_view', async () => {
+    const restore = stubCompositeHandler('remit_view', async () => {
       handlerCalled = true;
       return { success: true, data: {} };
     });
 
     try {
       const result = await dispatch(
-        'exarchos_view',
+        'remit_view',
         { action: 'inspect' },
         {
           stateDir: tmpDir,

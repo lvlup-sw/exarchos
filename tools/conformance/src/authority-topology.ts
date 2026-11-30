@@ -458,7 +458,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
         ),
         unbound(
           'the INV-11 invariants-catalog text',
-          'prose in `.exarchos/invariants.md`; no mechanical relationship to the handshake',
+          'prose in `.remit/invariants.md`; no mechanical relationship to the handshake',
         ),
         unbound(
           'delegate skill prose',

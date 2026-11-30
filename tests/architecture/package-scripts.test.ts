@@ -27,8 +27,8 @@ describe('package.json scripts', () => {
   });
 
   /**
-   * `.exarchos.yml` names this script as the integration suite of a high-tier settle. The `process`
-   * project tests the installed `exarchos` binary, not the tree of the task, so the script leaves it out.
+   * `.remit.yml` names this script as the integration suite of a high-tier settle. The `process`
+   * project tests the installed `remit` binary, not the tree of the task, so the script leaves it out.
    * The double quotes hold on `sh` and on `cmd.exe`. The negated name must be a project of the vitest
    * config, or the exclusion matches nothing and the script runs the `process` project too.
    */

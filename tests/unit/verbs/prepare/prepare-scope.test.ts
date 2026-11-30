@@ -16,12 +16,12 @@ import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import { z } from 'zod';
 
 import { resolveConfig } from '../../../../src/config/resolve.js';
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   baseValidCapsule,
   baseValidDefinition,
   scopedValidCapsule,
-} from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+} from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import {
   deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
@@ -45,7 +45,7 @@ import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-auth
 const STREAM = 'feat-prepare-scope';
 const INTEGRATION_BRANCH = 'feature/prepare-scope';
 const COMPILED_AT = '2026-10-24T00:00:00.000Z';
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
 /** The commit that each seam resolves for the base. */
 const BASE_COMMIT = '9'.repeat(40);
 
@@ -131,7 +131,7 @@ async function prepareFrom(
 /** The fields of a receipt that the cases read. The parse checks them, so no case trusts the shape of the data. */
 const ReceiptView = z.object({
   capsuleVersion: z.number().int(),
-  capsule: ExarchosCapsuleV1Schema,
+  capsule: RemitCapsuleV1Schema,
   bundleRefs: z.array(BundleRefV1Schema).min(1),
 });
 
@@ -186,7 +186,7 @@ describe('prepare reads the checkout of repoRoot', () => {
     const checkout = await tempDir('prepare-scope-checkout-');
     const server = await tempDir('prepare-scope-server-');
     await writeFile(
-      path.join(checkout, '.exarchos.yml'),
+      path.join(checkout, '.remit.yml'),
       'verification:\n  policy:\n    medium: [check_static_analysis, check_mock_boundary]\n',
     );
     const serverConfig = resolveConfig({ verification: { policy: { medium: ['check_contract_drift'] } } });
@@ -209,7 +209,7 @@ describe('prepare reads the checkout of repoRoot', () => {
   it('Prepare_ARelativeCatalogPath_ResolvesAgainstTheCheckout', async () => {
     await seed();
     const repo = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: {
-      '.exarchos.yml': 'invariants:\n  catalogs:\n    - team-invariants.md\n',
+      '.remit.yml': 'invariants:\n  catalogs:\n    - team-invariants.md\n',
       'team-invariants.md': USER_CATALOG,
     } });
     scratch.push(repo.root);
@@ -282,10 +282,10 @@ describe('the config digest of a checkout', () => {
   it('ConfigDigest_NoConfigFile_IsTheDigestOfTwoAbsentEntries', async () => {
     const checkout = await tempDir('prepare-scope-digest-');
     expect(await configDigestAt(checkout)).toBe(
-      sha256('[{"digest":null,"name":".exarchos.yml"},{"digest":null,"name":".exarchos.yaml"}]'),
+      sha256('[{"digest":null,"name":".remit.yml"},{"digest":null,"name":".remit.yaml"}]'),
     );
     expect(await configDigestAt(path.join(checkout, 'not-a-directory'))).toBe(
-      sha256('[{"digest":null,"name":".exarchos.yml"},{"digest":null,"name":".exarchos.yaml"}]'),
+      sha256('[{"digest":null,"name":".remit.yml"},{"digest":null,"name":".remit.yaml"}]'),
     );
   });
 
@@ -296,19 +296,19 @@ describe('the config digest of a checkout', () => {
     const checkout = await tempDir('prepare-scope-edit-');
     const absent = await configDigestAt(checkout);
 
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'review: {}\n');
+    await writeFile(path.join(checkout, '.remit.yml'), 'review: {}\n');
     const yml = await configDigestAt(checkout);
     expect(yml).toBe(
-      sha256(`[{"digest":"${sha256('review: {}\n')}","name":".exarchos.yml"},{"digest":null,"name":".exarchos.yaml"}]`),
+      sha256(`[{"digest":"${sha256('review: {}\n')}","name":".remit.yml"},{"digest":null,"name":".remit.yaml"}]`),
     );
 
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'review: {}\n# edited\n');
+    await writeFile(path.join(checkout, '.remit.yml'), 'review: {}\n# edited\n');
     const editedYml = await configDigestAt(checkout);
 
-    await writeFile(path.join(checkout, '.exarchos.yaml'), 'review: {}\n');
+    await writeFile(path.join(checkout, '.remit.yaml'), 'review: {}\n');
     const yaml = await configDigestAt(checkout);
 
-    await writeFile(path.join(checkout, '.exarchos.yaml'), 'review: {}\n# edited\n');
+    await writeFile(path.join(checkout, '.remit.yaml'), 'review: {}\n# edited\n');
     const editedYaml = await configDigestAt(checkout);
 
     expect(new Set([absent, yml, editedYml, yaml, editedYaml]).size).toBe(5);

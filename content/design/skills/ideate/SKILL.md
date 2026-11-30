@@ -2,7 +2,7 @@
 name: ideate
 description: "Explore a design with the user and write Design & Rationale in one local spec. Triggers: brainstorm, ideate, or explore options. Continue to plan to decompose the same file."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   category: workflow
   phase-affinity: plan
@@ -14,7 +14,7 @@ Write the Design & Rationale section in `docs/specs/YYYY-MM-DD-<feature>.md`. Us
 
 ## Constraint anchoring
 
-Before asking questions, check the registered invariants catalog. In this repository, `.exarchos/invariants.md` holds the CLI design constraints `INV-5a` and `INV-5c`. Surface the applicable constraints using `references/constraint-anchoring.md`. Read registered catalog files from the checkout.
+Before asking questions, check the registered invariants catalog. In this repository, `.remit/invariants.md` holds the CLI design constraints `INV-5a` and `INV-5c`. Surface the applicable constraints using `references/constraint-anchoring.md`. Read registered catalog files from the checkout.
 
 ## Understand the problem
 
@@ -30,10 +30,8 @@ For deep work, use `references/design-template.md`. Research the question locall
 
 ## Save and continue
 
-Ideation makes no Exarchos call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
+Ideation makes no Remit call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
 
 Write numbered `DR-N` headings under `## Design & Rationale`. Give each requirement concrete acceptance criteria and cover relevant failure cases. Save the file, verify it exists, and pass its checkout-relative path as `$SPEC_PATH` to plan. Set `$DESIGN_DEPTH` to the selected depth. Pass it as the second argument.
 
-```typescript
-{{CHAIN next="plan" args="$SPEC_PATH $DESIGN_DEPTH"}}
-```
+Load `@skills/plan/SKILL.md` with the spec path and selected depth.

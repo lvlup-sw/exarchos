@@ -1,9 +1,9 @@
-// RESERVED(issue: #1473, owner: exarchos, expires: 2027-02-28) — the G3 policy data. Its
+// RESERVED(issue: #1473, owner: remit, expires: 2027-02-28) — the G3 policy data. Its
 // production importer is `report-coupling-census.ts`, which is gate machinery, so no runtime path
 // reaches this module.
 //
 // Generated seed for the G3 report-coupled ratchet. Each key names a registered event type whose
-// coupling derives `'model'`: the model must remember a dedicated `exarchos_event.append`, so
+// coupling derives `'model'`: the model must remember a dedicated `remit_event.append`, so
 // context pressure drops it first. The seed came from `censusReportCoupling().reportCoupled`.
 // `report-coupling-census.test.ts` re-derives the population on each run, so a key with no real
 // report-coupled registration fails. `owner` derives from the weld of each registration.

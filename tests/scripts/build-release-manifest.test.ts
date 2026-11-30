@@ -202,7 +202,7 @@ function hostArch(): 'x64' | 'arm64' {
 }
 /** The host asset name. It must match the file name that `tools/release/build-binary.ts` writes. */
 function hostAssetName(): string {
-  return `exarchos-${hostOs()}-${hostArch()}${hostOs() === 'windows' ? '.exe' : ''}`;
+  return `remit-${hostOs()}-${hostArch()}${hostOs() === 'windows' ? '.exe' : ''}`;
 }
 
 /**
@@ -248,7 +248,7 @@ describe('DR-20 release manifest producer', () => {
    * The independent `expected*` values come after the build, so they describe the tree state that both producers saw.
    */
   beforeAll(async () => {
-    scratch = mkdtempSync(join(tmpdir(), 'exarchos-dr20-'));
+    scratch = mkdtempSync(join(tmpdir(), 'remit-dr20-'));
     const binDir = join(scratch, 'bin');
     const assetsDir = join(scratch, 'assets');
     mkdirSync(binDir, { recursive: true });
@@ -275,7 +275,7 @@ describe('DR-20 release manifest producer', () => {
     embedded = extractEmbeddedBuildIdentity(artifactBytes);
 
     copyFileSync(builtBinary, join(assetsDir, assetName));
-    const helper = assetName.replace(/^exarchos-/, 'testgen-');
+    const helper = assetName.replace(/^remit-/, 'testgen-');
     copyFileSync(join(`${binDir}-testgen`, helper), join(assetsDir, helper));
     expectedHelperDigest = independentRawDigest(join(assetsDir, helper));
 
@@ -328,7 +328,7 @@ describe('DR-20 release manifest producer', () => {
     expect(asset?.digest).toBe(expectedAssetDigest);
     expect(asset?.size).toBe(statSync(builtBinary).size);
     expect(asset?.size).toBeGreaterThan(1_000_000);
-    const helper = signed.manifest.assets.find((entry) => entry.name === assetName.replace(/^exarchos-/, 'testgen-'));
+    const helper = signed.manifest.assets.find((entry) => entry.name === assetName.replace(/^remit-/, 'testgen-'));
     expect(helper?.digest).toBe(expectedHelperDigest);
     expect(helper?.size).toBeGreaterThan(1_000_000);
 
@@ -673,7 +673,7 @@ describe('release tag of a build', () => {
    */
   it('ReadReleaseTag_EachHeadPosition_NamesTheTagOnlyAtTheTag', async () => {
     const sandbox = await makeRepoSandbox({ prefix: 'release-tag', files: { 'a.txt': 'a' }, git: true });
-    const outside = mkdtempSync(join(tmpdir(), 'exarchos-release-tag-'));
+    const outside = mkdtempSync(join(tmpdir(), 'remit-release-tag-'));
     try {
       expect(readReleaseTag(sandbox.root, '1.2.3')).toBe('');
       await sandbox.git('tag', '-a', 'v1.2.3', '-m', 'release');

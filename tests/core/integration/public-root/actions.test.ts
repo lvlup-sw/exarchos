@@ -57,18 +57,18 @@ const HANDLER_ENTRY_FLOOR = 10;
 function sweepInputs(workspaceDir: string): Readonly<Record<string, Record<string, unknown>>> {
   const streamId = 'public-root-sweep';
   return {
-    'exarchos_event.describe': { eventTypes: ['task.completed'] },
-    'exarchos_orchestrate.describe': { actions: ['doctor'] },
-    'exarchos_orchestrate.doctor': {},
-    'exarchos_orchestrate.onboard': { dryRun: true },
-    'exarchos_orchestrate.prepare': { streamId, repoRoot: workspaceDir },
-    'exarchos_orchestrate.read_prepared_capsule': { streamId, capsuleVersion: 1 },
-    'exarchos_orchestrate.settle': { streamId, capsuleVersion: 1, batchId: 'public-root-sweep' },
-    'exarchos_view.describe': { actions: ['inspect'] },
-    'exarchos_view.export': { featureId: streamId },
-    'exarchos_view.inspect': { featureId: streamId },
-    'exarchos_workflow.describe': { actions: ['feedback'] },
-    'exarchos_workflow.feedback': { message: 'Public root sweep' },
+    'remit_event.describe': { eventTypes: ['task.completed'] },
+    'remit_orchestrate.describe': { actions: ['doctor'] },
+    'remit_orchestrate.doctor': {},
+    'remit_orchestrate.onboard': { dryRun: true },
+    'remit_orchestrate.prepare': { streamId, repoRoot: workspaceDir },
+    'remit_orchestrate.read_prepared_capsule': { streamId, capsuleVersion: 1 },
+    'remit_orchestrate.settle': { streamId, capsuleVersion: 1, batchId: 'public-root-sweep' },
+    'remit_view.describe': { actions: ['inspect'] },
+    'remit_view.export': { featureId: streamId },
+    'remit_view.inspect': { featureId: streamId },
+    'remit_workflow.describe': { actions: ['feedback'] },
+    'remit_workflow.feedback': { message: 'Public root sweep' },
   };
 }
 
@@ -277,10 +277,10 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
   it('PublicRoot_CompositeHandlers_AreTheRealModuleExports', () => {
     expect(SWEEP.verifiedRealHandlers.length).toBeGreaterThanOrEqual(4);
     expect([...SWEEP.verifiedRealHandlers].sort()).toEqual([
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
-      'exarchos_workflow',
+      'remit_event',
+      'remit_orchestrate',
+      'remit_view',
+      'remit_workflow',
     ]);
   });
 
@@ -300,7 +300,7 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
 
     const grown = packagedActionDenominator(seededRegistry());
     expect(grown.length).toBe(packagedActionDenominator().length + 1);
-    expect(grown).toContain('exarchos_event.t36_unexercised_seed');
+    expect(grown).toContain('remit_event.t36_unexercised_seed');
 
     const report = computeCoverage(derivePackagedDenominators(seededRegistry()), {
       actions: SWEEP.reached,
@@ -311,7 +311,7 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
       cancellationPaths: [],
     });
     expect(coverageFor(report, 'actions').missing).toEqual([
-      'exarchos_event.t36_unexercised_seed',
+      'remit_event.t36_unexercised_seed',
     ]);
   });
 
@@ -338,14 +338,14 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
         success: false,
         error: {
           code: 'INVALID_INPUT',
-          message: 'exarchos_workflow: unknown action "nope". Valid actions: init',
+          message: 'remit_workflow: unknown action "nope". Valid actions: init',
         },
       }),
     ).toBe('unknown-action');
     expect(
       classifyRouting({
         success: false,
-        error: { code: 'INVALID_INPUT', message: 'exarchos_workflow/init: featureId is required' },
+        error: { code: 'INVALID_INPUT', message: 'remit_workflow/init: featureId is required' },
       }),
     ).toBeNull();
     expect(classifyRouting({ success: true, data: {} })).toBeNull();
@@ -366,12 +366,12 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
   });
 });
 
-/** `TOOL_REGISTRY` plus one extra, never-exercised action on `exarchos_event`. */
+/** `TOOL_REGISTRY` plus one extra, never-exercised action on `remit_event`. */
 function seededRegistry(): readonly CompositeTool[] {
   return TOOL_REGISTRY.map((tool) => {
-    if (tool.name !== 'exarchos_event') return tool;
+    if (tool.name !== 'remit_event') return tool;
     const template = tool.actions[0];
-    if (template === undefined) throw new Error('test setup: exarchos_event has no actions');
+    if (template === undefined) throw new Error('test setup: remit_event has no actions');
     const seeded: ToolAction = { ...template, name: 't36_unexercised_seed' };
     return { ...tool, actions: [...tool.actions, seeded] };
   });

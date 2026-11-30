@@ -1,5 +1,5 @@
 /**
- * Pins the full definition of a workflow type, with its `exarchos` extension, for a capsule.
+ * Pins the full definition of a workflow type, with its `remit` extension, for a capsule.
  *
  * The kernel schema keeps a key that it does not declare. So the parse keeps the extension, and the digest covers it.
  * An edit of the extension alone thus gives a new `definitionVersion`, and prepare compiles a new capsule version.
@@ -11,7 +11,7 @@
 import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
-import type { ExarchosDefinition } from '../../workflow/definitions/extension.js';
+import type { RemitDefinition } from '../../workflow/definitions/extension.js';
 import { builtInDefinition, isBuiltInDefinitionType, kernelOf } from '../../workflow/definitions/built-in.js';
 
 /**
@@ -20,7 +20,7 @@ import { builtInDefinition, isBuiltInDefinitionType, kernelOf } from '../../work
  *
  * @throws When the definition fails the kernel contract.
  */
-export function pinDefinition(workflowType: string, definition: ExarchosDefinition): LoweredDefinition {
+export function pinDefinition(workflowType: string, definition: RemitDefinition): LoweredDefinition {
   const parsed = WorkflowDefinitionV1Schema.safeParse(structuredClone(definition));
   if (!parsed.success) {
     throw new Error(
@@ -48,7 +48,7 @@ export interface LoweredDefinition {
  *
  * @throws When the kernel part of the definition fails the kernel contract.
  */
-export function lowerDefinition(workflowType: string, definition: ExarchosDefinition): LoweredDefinition {
+export function lowerDefinition(workflowType: string, definition: RemitDefinition): LoweredDefinition {
   const parsed = WorkflowDefinitionV1Schema.safeParse(kernelOf(definition));
   if (!parsed.success) {
     throw new Error(

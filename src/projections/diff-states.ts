@@ -1,6 +1,6 @@
 /** The structural delta between two projected `State` values. */
 
-// RESERVED(issue: #1475, owner: exarchos, expires: 2027-01-31) — dead stub, deleted at expiry if no caller adopts it.
+// RESERVED(issue: #1475, owner: remit, expires: 2027-01-31) — dead stub, deleted at expiry if no caller adopts it.
 
 /**
  * Leaf differences keyed by dot-path, such as `phase` or `tasks.0.status`.

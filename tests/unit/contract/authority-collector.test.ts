@@ -24,10 +24,10 @@ describe('collector — live measurement', () => {
   it('Collect_FlattensNonEmptyActionIds', () => {
     const ids = flattenActionIds();
     expect(ids.length).toBeGreaterThan(0);
-    expect(ids).toContain('exarchos_workflow.feedback');
-    expect(ids).toContain('exarchos_event.describe');
-    expect(ids).not.toContain('exarchos_workflow.init');
-    expect(ids).not.toContain('exarchos_event.append');
+    expect(ids).toContain('remit_workflow.feedback');
+    expect(ids).toContain('remit_event.describe');
+    expect(ids).not.toContain('remit_workflow.init');
+    expect(ids).not.toContain('remit_event.append');
   });
 
   it('Collect_ProducesAllSixAuthorities', () => {
@@ -61,23 +61,24 @@ function editedPackageJson(edit: (pkg: Record<string, Record<string, string>>) =
 
 describe('collector — strategos-contracts pin location', () => {
   const pkgName = '@lvlup-sw/strategos-contracts';
+  const pinnedVersion = JSON.parse(fs.readFileSync(defaultSourcePaths().packageJsonFile, 'utf8')).devDependencies[pkgName];
 
   it('Collect_StrategosContractsInDevDependenciesOnly_ReadsThePin', () => {
     const file = editedPackageJson((pkg) => {
       delete pkg.dependencies![pkgName];
-      pkg.devDependencies![pkgName] = '0.17.0';
+      pkg.devDependencies![pkgName] = pinnedVersion;
     });
     const inputs = collectAuthorityInputs({ ...defaultSourcePaths(), packageJsonFile: file });
-    expect(inputs.strategosContractsVersion).toBe('0.17.0');
+    expect(inputs.strategosContractsVersion).toBe(pinnedVersion);
   });
 
   it('Collect_StrategosContractsInDependenciesOnly_ReadsThePin', () => {
     const file = editedPackageJson((pkg) => {
       delete pkg.devDependencies![pkgName];
-      pkg.dependencies![pkgName] = '0.17.0';
+      pkg.dependencies![pkgName] = pinnedVersion;
     });
     const inputs = collectAuthorityInputs({ ...defaultSourcePaths(), packageJsonFile: file });
-    expect(inputs.strategosContractsVersion).toBe('0.17.0');
+    expect(inputs.strategosContractsVersion).toBe(pinnedVersion);
   });
 
   it('Collect_DeclaredVersionDoesNotMatchLock_Refuses', () => {

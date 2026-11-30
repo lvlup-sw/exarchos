@@ -14,7 +14,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { decodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
@@ -48,8 +48,8 @@ async function fixture(text: string, user = false) {
   await mkdir(checkout);
   await writeFile(path.join(checkout, 'plan.md'), text);
   if (user) {
-    await mkdir(path.join(checkout, '.exarchos/workflows'), { recursive: true });
-    await writeFile(path.join(checkout, '.exarchos/workflows/release-check.workflow.json'), JSON.stringify(releaseCheckDefinition()));
+    await mkdir(path.join(checkout, '.remit/workflows'), { recursive: true });
+    await writeFile(path.join(checkout, '.remit/workflows/release-check.workflow.json'), JSON.stringify(releaseCheckDefinition()));
   }
   const stateDir = path.join(root, 'state');
   const events = new EventStore(stateDir);
@@ -60,7 +60,7 @@ async function fixture(text: string, user = false) {
   } });
   await events.append(STREAM, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': BASE } } });
   const deps: PrepareDeps = {
-    compilerVersion: 'exarchos-prepare-8', now: () => '2026-11-14T00:00:00.000Z', catalogInvariants: () => [],
+    compilerVersion: 'remit-prepare-8', now: () => '2026-11-14T00:00:00.000Z', catalogInvariants: () => [],
     scopeGit: {
       observe: async () => ({ kind: 'repository', toplevel: checkout, repository: path.join(checkout, '.git') }),
       commitOf: async (_checkout, ref) => ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: HEAD },
@@ -70,7 +70,7 @@ async function fixture(text: string, user = false) {
   const call = (overrides: PrepareDeps = {}) => {
     const identity = deriveLocalOperatorIdentity(stateDir);
     const dispatch = mintDispatchContext(undefined, snapshotCallerAuthorization(identity,
-      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'])));
+      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'])));
     return runWithDispatchContext(dispatch, () => handlePrepare({ featureId: STREAM, repoRoot: checkout, intent: {
       mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest: digest(text) },
     } }, stateDir, { stateDir, eventStore: events, enableTelemetry: false }, { ...deps, ...overrides }));
@@ -79,7 +79,7 @@ async function fixture(text: string, user = false) {
     const result = await call(overrides);
     expect(result.success, JSON.stringify(result.error)).toBe(true);
     const receipt = PreparedCapsuleReceiptData.parse(result.data);
-    return { ...receipt, capsule: ExarchosCapsuleV1Schema.parse(receipt.capsule) };
+    return { ...receipt, capsule: RemitCapsuleV1Schema.parse(receipt.capsule) };
   };
   return { checkout, events, call, prepare };
 }
@@ -93,7 +93,7 @@ describe('complete approved graph compilation', () => {
   it('ThreeWaves_OneGraph_PreservesOrderedEdgesJoinsAndForkContracts', async () => {
     const s = await fixture(textOf(threeWaves()));
     const receipt = await s.prepare();
-    expect(receipt.capsule.provenance.compilerVersion).toBe('exarchos-prepare-8');
+    expect(receipt.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
     expect(receipt.capsule.graph.tasks.map(node => [node.taskId, node.stepId, node.stage])).toEqual([
       ['root', 'delegate', { kind: 'task-batch', stepId: 'delegate' }],
       ['left', 'delegate', { kind: 'task-batch', stepId: 'delegate' }],
@@ -144,8 +144,8 @@ describe('complete approved graph compilation', () => {
       acceptance: ['Keep exact acceptance.'], knowledgeSlice: { invariantIds: ['INV-1'], adrRefs: ['ADR-1'], symbols: ['compile'], files: ['src/a.ts'] } });
     const text = textOf([authored]);
     const s = await fixture(text);
-    await mkdir(path.join(s.checkout, '.exarchos', 'knowledge'), { recursive: true });
-    await writeFile(path.join(s.checkout, '.exarchos', 'knowledge', 'ADR-1.md'), 'Keep this component separate.\n');
+    await mkdir(path.join(s.checkout, '.remit', 'knowledge'), { recursive: true });
+    await writeFile(path.join(s.checkout, '.remit', 'knowledge', 'ADR-1.md'), 'Keep this component separate.\n');
     const receipt = await s.prepare({ catalogInvariants: () => {
       writeFileSync(path.join(s.checkout, 'plan.md'), textOf([task('replacement')]));
       return [
@@ -164,7 +164,7 @@ describe('complete approved graph compilation', () => {
       boundKnowledge: expect.objectContaining({
         mustPreserve: expect.arrayContaining([{ id: 'INV-1', statement: 'Keep the public contract.' }]),
         rationale: [{ id: 'DR-1', statement: 'DR-1: Requirement\nKeep all work.' }],
-        decisions: [{ reference: '.exarchos/knowledge/ADR-1.md', digest: expect.stringMatching(/^[a-f0-9]{64}$/), text: 'Keep this component separate.\n' }],
+        decisions: [{ reference: '.remit/knowledge/ADR-1.md', digest: expect.stringMatching(/^[a-f0-9]{64}$/), text: 'Keep this component separate.\n' }],
       }),
       source: { reference: 'plan.md', digest: digest(text), span: { start, end, startLine: line, endLine: line } },
     });
@@ -187,7 +187,7 @@ describe('complete approved graph compilation', () => {
     const s = await fixture(textOf(threeWaves()));
     const rows = await s.events.query(STREAM);
     const put = vi.spyOn(s.events.bundleStore, 'put');
-    expect(await s.call({ compilerVersion: 'exarchos-prepare-7' })).toMatchObject({
+    expect(await s.call({ compilerVersion: 'remit-prepare-7' })).toMatchObject({
       success: false, error: { code: 'PREPARE_INTENT_REQUIRED' },
     });
     expect(await s.events.query(STREAM)).toEqual(rows);
@@ -197,7 +197,7 @@ describe('complete approved graph compilation', () => {
   it('DefaultTypedCompiler_ActivatesCompleteApprovedGraph', async () => {
     const s = await fixture(textOf(threeWaves()));
     const receipt = await s.prepare({ compilerVersion: undefined });
-    expect(receipt.capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
+    expect(receipt.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(receipt.capsule.settlementContract.integration).toBeDefined();
     expect(receipt.capsule.graph.stages?.map(stage => stage.kind)).toEqual(['task-batch', 'critic', 'boundary']);
     expect(receipt.capsule.graph.tasks.map(node => node.taskId)).toEqual(['root', 'left', 'right', 'finish']);

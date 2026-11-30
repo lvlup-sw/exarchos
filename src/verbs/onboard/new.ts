@@ -2,7 +2,7 @@
  * The greenfield scaffold for `onboard --new <name>`.
  *
  * Greenfield and adopt share one pipeline. This helper creates a fresh `<name>/`
- * directory and seeds `.exarchos.yml` and `.gitignore` into it. Then
+ * directory and seeds `.remit.yml` and `.gitignore` into it. Then
  * {@link handleOnboard} runs the adopt pipeline against that directory.
  * This helper does not write `CLAUDE.md` or `.claude/`.
  */
@@ -16,7 +16,7 @@ import {
 } from 'node:fs';
 import * as path from 'node:path';
 
-import { seedExarchosConfig } from '../init/seed-exarchos-config.js';
+import { seedRemitConfig } from '../init/seed-remit-config.js';
 
 /**
  * The `.gitignore` seed. It ignores the per-user Claude Code settings file.
@@ -38,14 +38,14 @@ export interface ScaffoldNewDeps {
   readonly targetExistsAsFile: (dir: string) => boolean;
   /** Creates `dir` recursively. An existing directory is not an error. */
   readonly mkdir: (dir: string) => void;
-  /** Seeds `.exarchos.yml` into `repoRoot`. The seeder never overwrites a file. */
+  /** Seeds `.remit.yml` into `repoRoot`. The seeder never overwrites a file. */
   readonly seed: (repoRoot: string) => void;
   /** Writes the `.gitignore` seed at `gitignorePath`. */
   readonly writeGitignore: (gitignorePath: string) => void;
 }
 
 /**
- * Real file system operations. `seed` calls {@link seedExarchosConfig}, the
+ * Real file system operations. `seed` calls {@link seedRemitConfig}, the
  * same seeder that the config pipeline step uses.
  */
 export function defaultScaffoldDeps(): ScaffoldNewDeps {
@@ -56,7 +56,7 @@ export function defaultScaffoldDeps(): ScaffoldNewDeps {
       mkdirSync(dir, { recursive: true });
     },
     seed: (repoRoot) => {
-      seedExarchosConfig(repoRoot);
+      seedRemitConfig(repoRoot);
     },
     writeGitignore: (gitignorePath) => {
       writeFileSync(gitignorePath, GITIGNORE_SEED, 'utf8');

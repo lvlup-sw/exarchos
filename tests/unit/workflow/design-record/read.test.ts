@@ -23,7 +23,7 @@ const task = {
 };
 const plan = { version: 1, requirements: ['DR-1'], tasks: [task] };
 
-function record(body: string, fence = '```', info = 'exarchos-plan-v1'): Buffer {
+function record(body: string, fence = '```', info = 'remit-plan-v1'): Buffer {
   return Buffer.from(`## Design & Rationale\n### DR-1: Exact source\n\n${fence}${info}\n${body}\n${fence}\n`);
 }
 
@@ -64,7 +64,7 @@ describe('design record reader', () => {
   it('ignores list, blockquote and indented code examples', () => {
     const source = record(JSON.stringify(plan)).toString();
     for (const example of [source.replace(/^/gm, '    '), source.replace(/^/gm, '> '),
-      '- Example:\n\n' + source.replace(/^/gm, '  '), '- ```exarchos-plan-v1\n  {}\n  ```\n']) {
+      '- Example:\n\n' + source.replace(/^/gm, '  '), '- ```remit-plan-v1\n  {}\n  ```\n']) {
       expect(readDesignRecord(Buffer.from(example), reference).kind).toBe('legacy');
       expect(snapshot(Buffer.from(example + '\n' + source)).tasks).toHaveLength(1);
     }
@@ -81,7 +81,7 @@ describe('design record reader', () => {
     const wrappers = [['<!--', '-->'], ['<script>', '</STYLE>'], ['<?processing', '?>'],
       ['<!DECLARATION', '>'], ['<![CDATA[', ']]>'], ['<div class=', '\n'], ['<custom data-x="a">', '\n']];
     for (const [open, close] of wrappers) {
-      const fenced = '```exarchos-plan-v1\n' + JSON.stringify(plan) + '\n```\n';
+      const fenced = '```remit-plan-v1\n' + JSON.stringify(plan) + '\n```\n';
       expect(readDesignRecord(Buffer.from(open + '\n' + fenced + close + '\n'), reference).kind).toBe('legacy');
       const source = '## Design & Rationale\n### DR-1: Real\n\n' + open + '\n### DR-99: Hidden\n## Appendix\n' + close
         + '\n### DR-2: Real\n\n' + fenced;
@@ -90,7 +90,7 @@ describe('design record reader', () => {
   });
 
   it('resumes Markdown at HTML block endings and container exits', () => {
-    const fenced = '```exarchos-plan-v1\n' + JSON.stringify(plan) + '\n```\n';
+    const fenced = '```remit-plan-v1\n' + JSON.stringify(plan) + '\n```\n';
     for (const prefix of ['<!-- same line -->\n', '<div></div>\n\n', '<custom />\n\n', '<div/invalid\n',
       '- <!--\n  Hidden\n', '- <div>\n  Hidden\n', '> <!--\n> Hidden\n']) {
       expect(snapshot(Buffer.from(prefix + fenced)).tasks[0]!.id).toBe('T-01');
@@ -117,22 +117,22 @@ describe('design record reader', () => {
 
   it('keeps type-seven HTML after a thematic break outside authority', () => {
     for (const body of ['{', JSON.stringify(plan)]) {
-      const source = '***\n<custom>\n```exarchos-plan-v1\n' + body + '\n```\n\n';
+      const source = '***\n<custom>\n```remit-plan-v1\n' + body + '\n```\n\n';
       expect(readDesignRecord(Buffer.from(source), reference).kind).toBe('legacy');
     }
     const source = '## Design & Rationale\n### DR-1: Real\n***\n<custom>\n### DR-99: Hidden\n## Appendix\n\n### DR-2: Real\n\n'
-      + '```exarchos-plan-v1\n' + JSON.stringify(plan) + '\n```\n';
+      + '```remit-plan-v1\n' + JSON.stringify(plan) + '\n```\n';
     expect(snapshot(Buffer.from(source)).definitions.map(({ id }) => id)).toEqual(['DR-1', 'DR-2']);
   });
 
   it('uses raw fence info and requires a closing fence at EOF', () => {
-    for (const info of ['exarchos&#45;plan-v1', 'exarchos\\-plan-v1', '&#101;xarchos-plan-v1', 'exarchos-plan-v1 metadata']) {
+    for (const info of ['remit&#45;plan-v1', 'remit\\-plan-v1', '&#114;emit-plan-v1', 'remit-plan-v1 metadata']) {
       expect(readDesignRecord(record(JSON.stringify(plan), '```', info), reference).kind).toBe('invalid');
     }
     for (const suffix of ['', '\n', '\r\n']) {
-      expect(readDesignRecord(Buffer.from('```exarchos-plan-v1\n' + JSON.stringify(plan) + suffix), reference).kind).toBe('invalid');
+      expect(readDesignRecord(Buffer.from('```remit-plan-v1\n' + JSON.stringify(plan) + suffix), reference).kind).toBe('invalid');
     }
-    expect(snapshot(Buffer.from('\uFEFF  ~~~~exarchos-plan-v1\r\n' + JSON.stringify(plan) + '\r\n  ~~~~')).tasks[0]!.id).toBe('T-01');
+    expect(snapshot(Buffer.from('\uFEFF  ~~~~remit-plan-v1\r\n' + JSON.stringify(plan) + '\r\n  ~~~~')).tasks[0]!.id).toBe('T-01');
     const indented = record(JSON.stringify(plan)).toString().replace(/^/gm, '    ');
     expect(readDesignRecord(Buffer.from(indented), reference).kind).toBe('legacy');
   });
@@ -151,12 +151,12 @@ describe('design record reader', () => {
 
   it('refuses ambiguous, unsupported and unterminated typed blocks', () => {
     expect(readDesignRecord(Buffer.concat([fixture, fixture]), reference).kind).toBe('invalid');
-    for (const info of ['exarchos-plan-v2', 'exarchos-plan-v1 extra', 'exarchos-plan']) {
+    for (const info of ['remit-plan-v2', 'remit-plan-v1 extra', 'remit-plan']) {
       expect(readDesignRecord(record(JSON.stringify(plan), '```', info), reference).kind).toBe('invalid');
     }
     expect(readDesignRecord(record(JSON.stringify({ ...plan, version: 2 })), reference).kind).toBe('invalid');
-    expect(readDesignRecord(Buffer.from('```exarchos-plan-v1\n{}'), reference).kind).toBe('invalid');
-    expect(readDesignRecord(Buffer.from('~~~exarchos-plan-v1\n{}\n```\n'), reference).kind).toBe('invalid');
+    expect(readDesignRecord(Buffer.from('```remit-plan-v1\n{}'), reference).kind).toBe('invalid');
+    expect(readDesignRecord(Buffer.from('~~~remit-plan-v1\n{}\n```\n'), reference).kind).toBe('invalid');
   });
 
   it('retains spans across Unicode and CRLF without normalizing the digest', () => {
@@ -177,7 +177,7 @@ describe('design record reader', () => {
   });
 
   it('recognizes setext requirements and ignores headings outside their region', () => {
-    const source = Buffer.from('Design & Rationale\n==================\nDR-1: Source\n------------\n\nAppendix\n========\nDR-9: Example\n-------------\n' + record(JSON.stringify(plan)).toString().split('```')[1]!.replace(/^exarchos/, '```exarchos') + '```\n');
+    const source = Buffer.from('Design & Rationale\n==================\nDR-1: Source\n------------\n\nAppendix\n========\nDR-9: Example\n-------------\n' + record(JSON.stringify(plan)).toString().split('```')[1]!.replace(/^remit/, '```remit') + '```\n');
     const read = snapshot(source);
     expect(read.definitions.map((entry) => entry.id)).toEqual(['DR-1']);
     expect(source.toString().slice(read.definitions[0]!.span.start, read.definitions[0]!.span.end)).toBe('DR-1: Source\n------------');

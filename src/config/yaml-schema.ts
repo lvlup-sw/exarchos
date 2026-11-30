@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   InvariantsConfigSchema,
-  ExarchosConfigBaseSchema,
+  RemitConfigBaseSchema,
   StorageConfigSchema,
   SynthesisConfigSchema,
   EscalationConfigSchema,
@@ -10,7 +10,7 @@ import {
   withoutRetiredRequiredReview,
   withoutRetiredTopLevelKeys,
   withoutRetiredVcsKey,
-} from './exarchos-config-schema.js';
+} from './remit-config-schema.js';
 import { RETIRED_VERIFICATION_GATE_NAMES, VERIFICATION_GATE_NAMES } from '../workflow/verification-policy.js';
 import {
   PROBE_FILE_FORMS,
@@ -72,8 +72,8 @@ const ReviewConfig = z.object({
 }).strict().transform(withoutRetiredMutationReview);
 
 /**
- * The retired `vcs` block. No code reads it, because Exarchos builds no VCS provider. The schema accepts
- * any value, so an existing `.exarchos.yml` keeps loading, and the full parse removes it.
+ * The retired `vcs` block. No code reads it, because Remit builds no VCS provider. The schema accepts
+ * any value, so an existing `.remit.yml` keeps loading, and the full parse removes it.
  * A stale provider or an unknown sub-key thus gives only the migration finding and never a failed full parse.
  */
 const VcsConfig = z.unknown();
@@ -189,7 +189,7 @@ const RETIRED_GATES: ReadonlySet<string> = new Set(RETIRED_VERIFICATION_GATE_NAM
 /**
  * Ordered, duplicate-free list of `VERIFICATION_GATE_NAMES` for one policy cell. An empty array
  * means "run nothing for this cell". An omitted cell inherits the base table.
- * A retired gate name still parses, so an existing `.exarchos.yml` keeps loading, and the parse removes it.
+ * A retired gate name still parses, so an existing `.remit.yml` keeps loading, and the parse removes it.
  */
 const VerificationGateSequence = z
   .array(z.enum([...VERIFICATION_GATE_NAMES, ...RETIRED_VERIFICATION_GATE_NAMES]))
@@ -341,7 +341,7 @@ const VerificationConfig = z
   .strict();
 
 /**
- * The validated `verification:` block of `.exarchos.yml`. The overlay replaces cells of the base
+ * The validated `verification:` block of `.remit.yml`. The overlay replaces cells of the base
  * table in `workflow/verification-policy.ts`, and `ResolvedProjectConfig.verification` uses this
  * type.
  */
@@ -361,7 +361,7 @@ const ArtifactsConfig = z.object({
   }).optional(),
 }).strict();
 
-/** The project keys of `.exarchos.yml`. The `invariants` block reuses `InvariantsConfigSchema`. */
+/** The project keys of `.remit.yml`. The `invariants` block reuses `InvariantsConfigSchema`. */
 export const ProjectConfigSchema = z.object({
   agents: AgentsConfig.optional(),
   artifacts: ArtifactsConfig.optional(),
@@ -384,13 +384,13 @@ export const ProjectConfigSchema = z.object({
 export type ProjectConfig = z.infer<typeof ProjectConfigSchema>;
 
 /**
- * The full `.exarchos.yml` schema: the merge of `ExarchosConfigBaseSchema` and `ProjectConfigSchema`.
+ * The full `.remit.yml` schema: the merge of `RemitConfigBaseSchema` and `ProjectConfigSchema`.
  * It accepts a key that is valid in either schema and rejects a key that is valid in neither.
  * The config loaders and the invariants loader use it, so they reach the same verdict on a file.
  * The parse removes the retired `mutation`, `vcs` and `feedback` keys, and the loader reports each one as a migration finding.
  */
-export const FullExarchosConfigSchema = ExarchosConfigBaseSchema.merge(ProjectConfigSchema)
+export const FullRemitConfigSchema = RemitConfigBaseSchema.merge(ProjectConfigSchema)
   .strict()
   .transform((document) => withoutRetiredVcsKey(withoutRetiredTopLevelKeys(document)));
 
-export type FullExarchosConfig = z.infer<typeof FullExarchosConfigSchema>;
+export type FullRemitConfig = z.infer<typeof FullRemitConfigSchema>;

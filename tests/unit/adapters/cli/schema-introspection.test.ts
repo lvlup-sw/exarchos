@@ -22,7 +22,7 @@ describe('resolveSchemaRef', () => {
 
   it('ResolveSchemaRef_InvalidTool_ThrowsError', () => {
     expect(() => resolveSchemaRef('bogus.init')).toThrow(
-      /Tool "exarchos_bogus" not found/,
+      /Tool "remit_bogus" not found/,
     );
   });
 
@@ -56,13 +56,13 @@ describe('listSchemas', () => {
     expect(schemas).toHaveLength(4);
 
     const toolNames = schemas.map((s) => s.tool);
-    expect(toolNames).toContain('exarchos_workflow');
-    expect(toolNames).toContain('exarchos_event');
-    expect(toolNames).toContain('exarchos_orchestrate');
-    expect(toolNames).toContain('exarchos_view');
-    expect(toolNames).not.toContain('exarchos_sync');
+    expect(toolNames).toContain('remit_workflow');
+    expect(toolNames).toContain('remit_event');
+    expect(toolNames).toContain('remit_orchestrate');
+    expect(toolNames).toContain('remit_view');
+    expect(toolNames).not.toContain('remit_sync');
 
-    const workflow = schemas.find((s) => s.tool === 'exarchos_workflow')!;
+    const workflow = schemas.find((s) => s.tool === 'remit_workflow')!;
     const actionNames = workflow.actions.map((a) => a.name);
     expect(actionNames).toEqual(['feedback', 'describe']);
 
@@ -84,10 +84,10 @@ describe('listSchemas', () => {
     expect(schemas.filter((s) => s.hidden)).toEqual([]);
 
     for (const visibleName of [
-      'exarchos_workflow',
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
+      'remit_workflow',
+      'remit_event',
+      'remit_orchestrate',
+      'remit_view',
     ]) {
       const tool = schemas.find((s) => s.tool === visibleName);
       expect(tool, `${visibleName} must be present in CLI listSchemas()`).toBeDefined();

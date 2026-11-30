@@ -1,12 +1,12 @@
 /**
  * Authenticated task standing joins operation claims, custody and exact ledger rows before commit.
- * RESERVED(issue: #1927, owner: exarchos, expires: 2026-12-14)
+ * RESERVED(issue: #1927, owner: remit, expires: 2026-12-14)
  * Production callers will use this resolver for segment recovery and dependency scheduling.
  * Remove this reservation when those callers adopt it.
  */
 import { z } from 'zod';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../contract/request-context.js';
-import { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
 import { DesignRevisedData, ExecutionSettledData, OrchestrateIntentExecutedData } from '../../events/schemas.js';

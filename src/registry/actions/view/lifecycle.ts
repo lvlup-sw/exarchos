@@ -62,7 +62,7 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
   {
     name: 'inspect',
     description:
-      'Project a single workflow in one read: state (phase / workflowType / timestamps via the canonical event-store-first resolveWorkflowState — SQLite is the only source of truth, NEVER .state.json presence), the recent event tail + the latest dispatch correlation tuple, the artifact map, and task progress (roster + counts-by-status). Read-only; emits no events. Cold-probe safe: an unknown/never-init\'d featureId returns workflowExists:false and appends nothing (no phantom stream). Bound the event tail with limit (the full state/artifacts/tasks are always complete). Use for: a one-call status snapshot of a specific workflow. Do NOT use for: advancing a workflow (a settlement or a prepare advances it: use exarchos settle or exarchos prepare).',
+      'Project a single workflow in one read: state (phase / workflowType / timestamps via the canonical event-store-first resolveWorkflowState — SQLite is the only source of truth, NEVER .state.json presence), the recent event tail + the latest dispatch correlation tuple, the artifact map, and task progress (roster + counts-by-status). Read-only; emits no events. Cold-probe safe: an unknown/never-init\'d featureId returns workflowExists:false and appends nothing (no phantom stream). Bound the event tail with limit (the full state/artifacts/tasks are always complete). Use for: a one-call status snapshot of a specific workflow. Do NOT use for: advancing a workflow (a settlement or a prepare advances it: use remit settle or remit prepare).',
     schema: z.object({
       featureId: featureIdSchema,
       /**
@@ -76,15 +76,15 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     roles: ROLE_ANY,
     cli: {
       /**
-       * The top-level `exarchos describe` verb maps to `inspect`. The schema `describe` is only a
+       * The top-level `remit describe` verb maps to `inspect`. The schema `describe` is only a
        * per-tool subcommand, so the two names do not collide. A build-time guard checks the
        * top-level namespace.
        */
       topLevel: 'describe',
       flags: { featureId: { alias: 'f' } },
       examples: [
-        'exarchos vw inspect -f my-feature',
-        'exarchos describe -f my-feature',
+        'remit vw inspect -f my-feature',
+        'remit describe -f my-feature',
       ],
     },
     /** Admits the projection and the capped `{summary,counts,firstPage}` envelope of dispatch. */
@@ -92,7 +92,7 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     annotations: READ_ONLY_LOCAL,
   },
   /**
-   * The diagnostic bundle. `export` writes a zip of one workflow to a path outside `.exarchos/`,
+   * The diagnostic bundle. `export` writes a zip of one workflow to a path outside `.remit/`,
    * so it is the write leg of these verbs. The `export.requested` and `export.executed` pair
    * journals the write. A cold probe of an unknown `featureId` writes nothing and emits no event.
    */
@@ -102,7 +102,7 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
       'Write a replayable diagnostic zip for one workflow. It contains events.jsonl, the folded ' +
       'state.json, metadata.json, available artifacts, and digest-verified settlement bundles. ' +
       'The manifest lists missing references. The default path is ./<featureId>-export.zip. ' +
-      'Use output to choose another path outside .exarchos/. The export journal resumes an interrupted ' +
+      'Use output to choose another path outside .remit/. The export journal resumes an interrupted ' +
       'write without duplicating its intent. An unknown featureId returns workflowExists:false ' +
       'without files or events. Use inspect for live status or prepare and settle to advance a workflow.',
     schema: z.object({
@@ -115,12 +115,12 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     /** The resolver mints `fs:write` for the bundle write, kept to the worktree of the caller. */
     posture: 'task-isolated',
     cli: {
-      /** Also a top-level CLI verb, `exarchos export`. */
+      /** Also a top-level CLI verb, `remit export`. */
       topLevel: 'export',
       flags: { featureId: { alias: 'f' }, output: { alias: 'o' } },
       examples: [
-        'exarchos vw export -f my-feature -o ./my-feature-export.zip',
-        'exarchos export -f my-feature -o ./my-feature-export.zip',
+        'remit vw export -f my-feature -o ./my-feature-export.zip',
+        'remit export -f my-feature -o ./my-feature-export.zip',
       ],
     },
     /** Admits the bundle-write result and the capped envelope of dispatch. */

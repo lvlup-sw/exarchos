@@ -34,12 +34,12 @@ function createValidManifest(): Manifest {
       ] satisfies CoreComponent[],
       mcpServers: [
         {
-          id: 'exarchos',
-          name: 'Exarchos',
+          id: 'remit',
+          name: 'Remit',
           description: 'Workflow orchestration',
           required: true,
           type: 'bundled',
-          bundlePath: 'dist/exarchos-mcp.js',
+          bundlePath: 'dist/remit-mcp.js',
         },
         {
           id: 'github',
@@ -107,11 +107,11 @@ describe('Manifest Type Definitions (A1)', () => {
     expect(core.type).toBe('directory');
 
     const bundled = manifest.components.mcpServers[0];
-    expect(bundled.id).toBe('exarchos');
-    expect(bundled.name).toBe('Exarchos');
+    expect(bundled.id).toBe('remit');
+    expect(bundled.name).toBe('Remit');
     expect(bundled.required).toBe(true);
     expect(bundled.type).toBe('bundled');
-    expect(bundled.bundlePath).toBe('dist/exarchos-mcp.js');
+    expect(bundled.bundlePath).toBe('dist/remit-mcp.js');
 
     const external = manifest.components.mcpServers[1];
     expect(external.type).toBe('external');
@@ -141,7 +141,7 @@ describe('Manifest Loader (A2)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-loader-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-loader-test-'));
   });
 
   afterEach(() => {
@@ -247,7 +247,7 @@ describe('Manifest Loader (A2)', () => {
 
       const required = getRequiredComponents(manifest);
 
-      expect(required.servers).toEqual(['exarchos']);
+      expect(required.servers).toEqual(['remit']);
       expect(required.plugins).toEqual([]);
     });
   });
@@ -286,14 +286,14 @@ describe('Real Manifest File (E5)', () => {
   it('manifest_ContainsAllPlugins', () => {
     const manifest = loadManifest(manifestPath);
     const pluginIds = manifest.components.plugins.map((p) => p.id);
-    expect(pluginIds).toEqual(['exarchos@lvlup-sw']);
+    expect(pluginIds).toEqual(['remit@lvlup-sw']);
   });
 
-  it('manifest_ExarchosPlugin_IsRequired', () => {
+  it('manifest_RemitPlugin_IsRequired', () => {
     const manifest = loadManifest(manifestPath);
-    const exarchos = manifest.components.plugins.find((p) => p.id === 'exarchos@lvlup-sw');
-    expect(exarchos).toBeDefined();
-    expect(exarchos!.required).toBe(true);
+    const remit = manifest.components.plugins.find((p) => p.id === 'remit@lvlup-sw');
+    expect(remit).toBeDefined();
+    expect(remit!.required).toBe(true);
   });
 
   it('manifest_ContainsAllRuleSets', () => {

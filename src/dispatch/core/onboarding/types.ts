@@ -19,7 +19,7 @@ export type Surface = z.infer<typeof SurfaceSchema>;
 /**
  * The kind of work that a reconcile step does.
  *
- * - `config` reconciles `.exarchos.yml`, `.exarchos/`, or the invariants catalog.
+ * - `config` reconciles `.remit.yml`, `.remit/`, or the invariants catalog.
  * - `generate` writes per-runtime artifacts through the `init` writers.
  * - `install` copies the skills bundle from a local source.
  * - `hook` binds or removes lifecycle hooks.

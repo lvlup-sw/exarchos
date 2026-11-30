@@ -25,7 +25,7 @@ function makeArm(armId: ArmId): ArmConfig {
     name: armId,
     description: `Arm ${armId}`,
     promptTemplate: 'Solve: {{PROBLEM_STATEMENT}}',
-    mcpEnabled: armId === 'exarchos',
+    mcpEnabled: armId === 'remit',
   };
 }
 
@@ -174,19 +174,19 @@ describe('runner orchestrator', () => {
   });
 
   /**
-   * The `vanilla-plan` session rejects, so its verdict is `rte`. The `exarchos` arm still passes.
+   * The `vanilla-plan` session rejects, so its verdict is `rte`. The `remit` arm still passes.
    */
   it('runBenchmark_ArmFailure_ContinuesOtherArms', async () => {
     const deps = createMockDeps({
       problems: [makeProblem('p1')],
       arms: new Map([
         ['vanilla-plan', makeArm('vanilla-plan')],
-        ['exarchos', makeArm('exarchos')],
+        ['remit', makeArm('remit')],
       ]),
       sessionError: new Map([['p1:vanilla-plan', new Error('spawn failed')]]),
     });
 
-    const config = makeConfig({ arms: ['vanilla-plan', 'exarchos'] });
+    const config = makeConfig({ arms: ['vanilla-plan', 'remit'] });
     const run = await runBenchmark(config, deps);
 
     expect(run.problems).toHaveLength(1);
@@ -197,9 +197,9 @@ describe('runner orchestrator', () => {
     expect(vanillaResult).toBeDefined();
     expect(vanillaResult!.verdict).toBe('rte');
 
-    const exarchosResult = armResults.find((a) => a.arm === 'exarchos');
-    expect(exarchosResult).toBeDefined();
-    expect(exarchosResult!.verdict).toBe('pass');
+    const remitResult = armResults.find((a) => a.arm === 'remit');
+    expect(remitResult).toBeDefined();
+    expect(remitResult!.verdict).toBe('pass');
   });
 
   it('runBenchmark_ProducesReport_WritesToDisk', async () => {

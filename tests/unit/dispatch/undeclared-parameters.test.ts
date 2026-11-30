@@ -138,7 +138,7 @@ describe('findIgnoredParameters — the schema answers for its own keys (DR-7)',
 
   /**
    * A `.passthrough()` action keeps the key in the parse output, so the rule reports nothing. The
-   * action itself accepts or rejects the key. `exarchos_orchestrate.prune_stale_workflows` has this
+   * action itself accepts or rejects the key. `remit_orchestrate.prune_stale_workflows` has this
    * shape.
    */
   it('IgnoredParameters_PassthroughObject_ReportsNothing', () => {
@@ -159,14 +159,14 @@ describe('findIgnoredParameters — the schema answers for its own keys (DR-7)',
     const cancel = action('cancel', z.object({ featureId: z.string(), dryRun: z.boolean().optional() }));
     const transition = action('transition', z.object({ featureId: z.string(), target: z.string() }));
     const err = buildIgnoredParameterError(
-      'exarchos_workflow',
+      'remit_workflow',
       transition,
       [cancel, transition],
       ['dryRun'],
     );
     expect(err.code).toBe('INVALID_INPUT');
     expect(err.message).toContain('dryRun');
-    expect(err.message).toContain('exarchos_workflow.cancel');
+    expect(err.message).toContain('remit_workflow.cancel');
     expect(err.message).toContain('featureId, target');
   });
 });

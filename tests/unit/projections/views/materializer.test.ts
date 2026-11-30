@@ -224,18 +224,18 @@ describe('ViewMaterializer LRU Eviction', () => {
 
 describe('ViewMaterializer Configurable Cache', () => {
   const VIEW_NAME = 'counter';
-  const originalEnv = process.env.EXARCHOS_MAX_CACHE_ENTRIES;
+  const originalEnv = process.env.REMIT_MAX_CACHE_ENTRIES;
 
   afterEach(() => {
     if (originalEnv === undefined) {
-      delete process.env.EXARCHOS_MAX_CACHE_ENTRIES;
+      delete process.env.REMIT_MAX_CACHE_ENTRIES;
     } else {
-      process.env.EXARCHOS_MAX_CACHE_ENTRIES = originalEnv;
+      process.env.REMIT_MAX_CACHE_ENTRIES = originalEnv;
     }
   });
 
   it('ViewMaterializer_RespectsEnvVar_MaxCacheEntries', () => {
-    process.env.EXARCHOS_MAX_CACHE_ENTRIES = '5';
+    process.env.REMIT_MAX_CACHE_ENTRIES = '5';
     const materializer = new ViewMaterializer();
     materializer.register(VIEW_NAME, counterProjection);
 
@@ -252,7 +252,7 @@ describe('ViewMaterializer Configurable Cache', () => {
   });
 
   it('ViewMaterializer_DefaultsTo100_WhenNoEnvVar', () => {
-    delete process.env.EXARCHOS_MAX_CACHE_ENTRIES;
+    delete process.env.REMIT_MAX_CACHE_ENTRIES;
     const materializer = new ViewMaterializer();
     materializer.register(VIEW_NAME, counterProjection);
 
@@ -268,7 +268,7 @@ describe('ViewMaterializer Configurable Cache', () => {
   });
 
   it('ViewMaterializer_InvalidEnvVar_FallsBackToDefault', () => {
-    process.env.EXARCHOS_MAX_CACHE_ENTRIES = 'abc';
+    process.env.REMIT_MAX_CACHE_ENTRIES = 'abc';
     const materializer = new ViewMaterializer();
     materializer.register(VIEW_NAME, counterProjection);
 
@@ -283,7 +283,7 @@ describe('ViewMaterializer Configurable Cache', () => {
   });
 
   it('ViewMaterializer_ZeroEnvVar_FallsBackToDefault', () => {
-    process.env.EXARCHOS_MAX_CACHE_ENTRIES = '0';
+    process.env.REMIT_MAX_CACHE_ENTRIES = '0';
     const materializer = new ViewMaterializer();
     materializer.register(VIEW_NAME, counterProjection);
 
@@ -347,18 +347,18 @@ describe('ViewMaterializer WorkflowStateProjection Registration', () => {
 
 describe('ViewMaterializer Configurable Snapshot Interval', () => {
   const VIEW_NAME = 'counter';
-  const originalEnv = process.env.EXARCHOS_SNAPSHOT_INTERVAL;
+  const originalEnv = process.env.REMIT_SNAPSHOT_INTERVAL;
 
   afterEach(() => {
     if (originalEnv === undefined) {
-      delete process.env.EXARCHOS_SNAPSHOT_INTERVAL;
+      delete process.env.REMIT_SNAPSHOT_INTERVAL;
     } else {
-      process.env.EXARCHOS_SNAPSHOT_INTERVAL = originalEnv;
+      process.env.REMIT_SNAPSHOT_INTERVAL = originalEnv;
     }
   });
 
   it('parseEnvSnapshotInterval_ValidEnvVar_ReturnsValue', () => {
-    process.env.EXARCHOS_SNAPSHOT_INTERVAL = '100';
+    process.env.REMIT_SNAPSHOT_INTERVAL = '100';
     const snapshotStore = {
       save: vi.fn().mockResolvedValue(undefined),
       load: vi.fn().mockResolvedValue(undefined),
@@ -381,7 +381,7 @@ describe('ViewMaterializer Configurable Snapshot Interval', () => {
   });
 
   it('parseEnvSnapshotInterval_MissingEnvVar_ReturnsDefault', () => {
-    delete process.env.EXARCHOS_SNAPSHOT_INTERVAL;
+    delete process.env.REMIT_SNAPSHOT_INTERVAL;
     const snapshotStore = {
       save: vi.fn().mockResolvedValue(undefined),
       load: vi.fn().mockResolvedValue(undefined),
@@ -398,7 +398,7 @@ describe('ViewMaterializer Configurable Snapshot Interval', () => {
   });
 
   it('parseEnvSnapshotInterval_InvalidEnvVar_ReturnsDefault', () => {
-    process.env.EXARCHOS_SNAPSHOT_INTERVAL = 'abc';
+    process.env.REMIT_SNAPSHOT_INTERVAL = 'abc';
     const snapshotStore = {
       save: vi.fn().mockResolvedValue(undefined),
       load: vi.fn().mockResolvedValue(undefined),
@@ -415,7 +415,7 @@ describe('ViewMaterializer Configurable Snapshot Interval', () => {
   });
 
   it('parseEnvSnapshotInterval_NegativeEnvVar_ReturnsDefault', () => {
-    process.env.EXARCHOS_SNAPSHOT_INTERVAL = '-1';
+    process.env.REMIT_SNAPSHOT_INTERVAL = '-1';
     const snapshotStore = {
       save: vi.fn().mockResolvedValue(undefined),
       load: vi.fn().mockResolvedValue(undefined),
@@ -432,7 +432,7 @@ describe('ViewMaterializer Configurable Snapshot Interval', () => {
   });
 
   it('constructor_WithOption_OverridesEnvVar', () => {
-    process.env.EXARCHOS_SNAPSHOT_INTERVAL = '100';
+    process.env.REMIT_SNAPSHOT_INTERVAL = '100';
     const snapshotStore = {
       save: vi.fn().mockResolvedValue(undefined),
       load: vi.fn().mockResolvedValue(undefined),

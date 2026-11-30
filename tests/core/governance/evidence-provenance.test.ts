@@ -136,7 +136,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
       await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
       await adoptFixture(h, featureId);
 
-      const refused = await h.runAction('exarchos_orchestrate', 'check_integration_suite', request, {
+      const refused = await h.runAction('remit_orchestrate', 'check_integration_suite', request, {
         timeoutMs: 180_000,
       });
       expect(refused.result?.success).toBe(false);
@@ -157,7 +157,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         await adoptFixture(h, featureId);
 
         const produced = await h.runAction(
-          'exarchos_orchestrate',
+          'remit_orchestrate',
           'check_integration_suite',
           request,
           { timeoutMs: 180_000 },
@@ -191,7 +191,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         await adoptFixture(h, featureId);
 
         const run = await h.runAction(
-          'exarchos_orchestrate',
+          'remit_orchestrate',
           'check_integration_suite',
           {
             featureId,
@@ -233,7 +233,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         expect(signal.passed).toBe(persisted.verdict === 'pass');
 
         const skipped = await h.runAction(
-          'exarchos_orchestrate',
+          'remit_orchestrate',
           'check_integration_suite',
           {
             featureId,
@@ -294,7 +294,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         };
 
         const high = await h.runAction(
-          'exarchos_orchestrate',
+          'remit_orchestrate',
           'check_integration_suite',
           { ...base, taskId: 'T-high', riskTier: 'high', boundaryTouching: true },
           { timeoutMs: 180_000 },
@@ -304,7 +304,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         expect(data(high).skipped).toBeFalsy();
 
         const low = await h.runAction(
-          'exarchos_orchestrate',
+          'remit_orchestrate',
           'check_integration_suite',
           { ...base, taskId: 'T-low', riskTier: 'low', boundaryTouching: true },
           { timeoutMs: 180_000 },
@@ -356,15 +356,15 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
   /** The anti-stub invariant of this tier. The test asserts the returned list. */
   it('Governance_EvidenceTier_DrivesRealCompositeHandlers', async () => {
     await withHarness({}, async (h) => {
-      await h.runAction('exarchos_workflow', 'describe', { actions: ['feedback'] });
-      await h.runAction('exarchos_orchestrate', 'describe', { actions: ['settle'] });
-      await h.probe('exarchos_event', { action: 'describe', eventTypes: ['task.completed'] });
+      await h.runAction('remit_workflow', 'describe', { actions: ['feedback'] });
+      await h.runAction('remit_orchestrate', 'describe', { actions: ['settle'] });
+      await h.probe('remit_event', { action: 'describe', eventTypes: ['task.completed'] });
 
       const verified = await assertNoStubbedCompositeHandlers();
-      expect(verified).toContain('exarchos_workflow');
-      expect(verified).toContain('exarchos_orchestrate');
-      expect(verified).toContain('exarchos_event');
-      expect(h.reachedActionIds()).toContain('exarchos_orchestrate.describe');
+      expect(verified).toContain('remit_workflow');
+      expect(verified).toContain('remit_orchestrate');
+      expect(verified).toContain('remit_event');
+      expect(h.reachedActionIds()).toContain('remit_orchestrate.describe');
     });
   }, 120_000);
 });

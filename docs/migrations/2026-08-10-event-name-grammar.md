@@ -1,15 +1,15 @@
 # Migration: one authority for event names
 
 **Applies to:** custom event types registered at runtime — the `events:` block of
-`exarchos.config.ts` / `.exarchos.yml`, and any direct `registerEventType(...)` call.
+`remit.config.ts` / `.remit.yml`, and any direct `registerEventType(...)` call.
 **Does not apply to:** events already written to an event store. Nothing on disk changes and
 nothing on disk stops replaying. See [Already-persisted streams](#already-persisted-streams).
 
 ## What changed
 
-Exarchos shipped **two** rules for what an event name may be, and they disagreed.
+Remit shipped **two** rules for what an event name may be, and they disagreed.
 
-`EVENT_NAME_PATTERN` in `servers/exarchos-mcp/src/event-store/schemas.ts` was
+`EVENT_NAME_PATTERN` in `servers/remit-mcp/src/event-store/schemas.ts` was
 `/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/`. It had no `_` in either character class, so it rejected
 **25 of the 171 built-in event names in its own file** — `workflow.checkpoint_requested`,
 `merge.retry_attempt`, `subagent.tokens_used`, and 22 others. It never failed, because
@@ -18,7 +18,7 @@ literal array that was never fed through it. A validator its own authoritative c
 invisible because it was never pointed at that corpus.
 
 The other rule is the DR-3 event-name grammar in
-`servers/exarchos-mcp/src/event-store/event-name.ts`, derived from all 171 live names and accepting
+`servers/remit-mcp/src/event-store/event-name.ts`, derived from all 171 live names and accepting
 every one — but narrower in the other direction: no digits, single-word namespaces, 2 or 3
 dot-segments.
 
@@ -73,7 +73,7 @@ Re-derived on the landing branch rather than estimated:
 - **171** registered names on a cold boot — **0** carry a digit, a multi-word namespace, or a
   fourth segment. No built-in is affected.
 - **79** distinct event names across **12,890** rows in two real on-disk stores
-  (`~/.claude/workflow-state/exarchos.db`, `~/.exarchos/state/exarchos.db`) — **0** are refused by
+  (`~/.claude/workflow-state/remit.db`, `~/.remit/state/remit.db`) — **0** are refused by
   the grammar.
 - Every custom event name this repo registers or documents (`deploy.started`, `deploy.finished`,
   `custom.hello`, `vcs.requested`, `vcs.executed`, `vcs.compensated`) — **0** affected.
@@ -142,12 +142,12 @@ shorter fold over old streams, which reads as data loss and is not.
 
 ## Where this is pinned
 
-- `servers/exarchos-mcp/src/event-store/event-name.ts` — the grammar, its compile-time proofs, and
+- `servers/remit-mcp/src/event-store/event-name.ts` — the grammar, its compile-time proofs, and
   the derived `EVENT_NAME_PATTERN`.
-- `servers/exarchos-mcp/src/event-store/event-name.test.ts` — the both-ways kill fixtures
+- `servers/remit-mcp/src/event-store/event-name.test.ts` — the both-ways kill fixtures
   (a name the retired regex admitted that now fails; a `snake_case` name it refused that now
   registers) and the agreement sweep over the live catalog.
-- `servers/exarchos-mcp/src/event-store/event-name-persisted-replay.test.ts` — the persisted corpus
+- `servers/remit-mcp/src/event-store/event-name-persisted-replay.test.ts` — the persisted corpus
   measured from the two real stores, replayed through the surviving authority.
-- `servers/exarchos-mcp/src/architecture/event-grammar-census.ts` — the two-way ratchet that
+- `servers/remit-mcp/src/architecture/event-grammar-census.ts` — the two-way ratchet that
   measures the two forms against each other and fails if they drift apart again.

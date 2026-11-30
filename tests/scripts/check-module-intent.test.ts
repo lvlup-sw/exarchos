@@ -48,7 +48,7 @@ describe('check-module-intent CLI (DR-7/DR-8)', () => {
   it('ExpiredReserved_Fails', () => {
     const { srcRoot, cleanup } = makeFixtureSrc({
       'legacy/old-thing.ts':
-        '// RESERVED(issue: #123, owner: exarchos, expires: 2000-01-01) — long overdue\n' +
+        '// RESERVED(issue: #123, owner: remit, expires: 2000-01-01) — long overdue\n' +
         'export const old = 1;\n',
     });
     try {
@@ -65,7 +65,7 @@ describe('check-module-intent CLI (DR-7/DR-8)', () => {
   it('PollutedExpires_Fails', () => {
     const { srcRoot, cleanup } = makeFixtureSrc({
       'runtime/shim.ts':
-        '// RESERVED(issue: #1590, owner: exarchos, expires: 2099-01-31; see also #1609) — stub\n' +
+        '// RESERVED(issue: #1590, owner: remit, expires: 2099-01-31; see also #1609) — stub\n' +
         'export const shim = 1;\n',
     });
     try {
@@ -82,7 +82,7 @@ describe('check-module-intent CLI (DR-7/DR-8)', () => {
   it('MalformedIssueRef_Fails', () => {
     const { srcRoot, cleanup } = makeFixtureSrc({
       'legacy/bad-issue.ts':
-        '// RESERVED(issue: 1590, owner: exarchos, expires: 2099-01-01) — stub\n' +
+        '// RESERVED(issue: 1590, owner: remit, expires: 2099-01-01) — stub\n' +
         'export const x = 1;\n',
     });
     try {
@@ -136,7 +136,7 @@ describe('check-module-intent CLI (DR-7/DR-8)', () => {
   it('ValidReservedAndClassAllowlist_Pass', () => {
     const { srcRoot, cleanup } = makeFixtureSrc({
       'keep/reserved-thing.ts':
-        '// RESERVED(issue: #1590, owner: exarchos, expires: 2099-01-01) — reserved stub\n' +
+        '// RESERVED(issue: #1590, owner: remit, expires: 2099-01-01) — reserved stub\n' +
         'export const kept = 1;\n',
       'dispatch/core/dispatch.economy-seam.ts': 'export const lint = () => [];\n',
       'workflow/test-helpers/util.ts': 'export const help = 1;\n',
@@ -300,7 +300,7 @@ describe('check-module-intent CLI (DR-7/DR-8)', () => {
     const { srcRoot, cleanup } = makeFixtureSrc({
       'prose/mentions-it.ts':
         '// This module is governed the same way a RESERVED(...) stub is.\n' +
-        '// RESERVED(issue: #1590, owner: exarchos, expires: 2099-01-01) — the real marker\n' +
+        '// RESERVED(issue: #1590, owner: remit, expires: 2099-01-01) — the real marker\n' +
         'export const x = 1;\n',
     });
     try {

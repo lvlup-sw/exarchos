@@ -1,4 +1,4 @@
-// @oracle-sources: the packaged exarchos binary on PATH, PATH and planted Git shim logs, marker files and real disposable repositories
+// @oracle-sources: the packaged remit binary on PATH, PATH and planted Git shim logs, marker files and real disposable repositories
 /**
  * Prove through the packaged binary that startup starts no Git process, with or without an old provisioning file.
  * The CLI callers of the observational reads retired with the check rows. The in-process suite of the observational callers
@@ -63,7 +63,7 @@ async function fixture() {
   const control = join(root, 'control');
   for (const directory of [home, stateDir, first, second, control]) await mkdir(directory, { mode: 0o700 });
   const git = await onPath('git');
-  const binary = await onPath('exarchos');
+  const binary = await onPath('remit');
   const logs = { first: join(root, 'first.log'), second: join(root, 'second.log'), planted: join(root, 'planted.log') };
   await gitShim(join(first, 'git'), 'first', logs.first, git);
   await gitShim(join(second, 'git'), 'second', logs.second, git);
@@ -84,15 +84,15 @@ async function fixture() {
   const rest = process.env.PATH ?? '';
   const cli = (args: string[], cwd: string, path: string) => runCli({
     command: binary, args, cwd, timeout: 60_000,
-    env: { HOME: home, USERPROFILE: home, WORKFLOW_STATE_DIR: stateDir, EXARCHOS_STATE_DIR: stateDir, EXARCHOS_TELEMETRY: 'false', PATH: path },
+    env: { HOME: home, USERPROFILE: home, WORKFLOW_STATE_DIR: stateDir, REMIT_STATE_DIR: stateDir, REMIT_TELEMETRY: 'false', PATH: path },
   });
   const provision = async () => {
     const tokenPath = join(control, 'token');
     await writeFile(tokenPath, 'disposable-observational-reads-fixture-token', { mode: 0o600 });
     const publicKey = generateKeyPairSync('ed25519').publicKey.export({ format: 'pem', type: 'spki' }).toString();
-    const directory = join(home, '.exarchos', 'verifier');
+    const directory = join(home, '.remit', 'verifier');
     await mkdir(directory, { recursive: true, mode: 0o700 });
-    await chmod(join(home, '.exarchos'), 0o700);
+    await chmod(join(home, '.remit'), 0o700);
     await writeFile(join(directory, 'client.json'), JSON.stringify({
       version: 1, socketPath: join(control, 's'), tokenPath, publicKey, gitPath: plantedGit, resourceId: 'unused', profileId: 'unused',
     }), { mode: 0o600 });

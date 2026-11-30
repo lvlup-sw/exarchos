@@ -22,7 +22,7 @@ import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
 import { taskGraphOrder } from '../../src/verbs/settle/dag-scheduler.js';
 import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
 import { observeRepository } from '../../src/utils/git-tree.js';
 import { nodeTestProfile } from '../helpers/verification-profile.js';
@@ -78,7 +78,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   profile.integration.command = cmd('integration');
   profile.contract = { codegen: cmd('codegen'), typecheck: cmd('types'), diff: { ...cmd('diff'), argv: [...cmd('diff').argv, '@baseCommit@', '@headCommit@'] } };
   if (normalForm) capsule.authority.delegatedDecisions = [{ id: 'choice', statement: 'Choose result field naming' }];
-  capsule.provenance.compilerVersion = legacy ? 'exarchos-prepare-7' : 'exarchos-prepare-8';
+  capsule.provenance.compilerVersion = legacy ? 'remit-prepare-7' : 'remit-prepare-8';
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
     stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: { taskId: entry.id, title: entry.title,
       instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles], acceptance: [...entry.acceptance],
@@ -108,7 +108,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   const ctx = fixtureWiring(stateDir, events);
   const invoke = (payload: Record<string, unknown>, batchId = 'batch', handlers = ACTION_HANDLERS) => runAsTrustedCaller(stateDir, () => handleSettle({
     featureId: capsule.identity.workflowId, capsuleVersion: capsule.identity.capsuleVersion, batchId, ...payload }, stateDir, ctx,
-    { execute: productionExecuteDeps(handlers, 'exarchos_orchestrate') }));
+    { execute: productionExecuteDeps(handlers, 'remit_orchestrate') }));
   const call = (claims: readonly SettlementClaim[], batchId = 'batch', handlers = ACTION_HANDLERS) => invoke({ claims }, batchId, handlers);
   const rows = () => events.query(capsule.identity.workflowId);
   const commands = async (): Promise<{cwd:string;args:string[];head:string}[]> => (await readFile(journal, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
@@ -236,7 +236,7 @@ describe('partial DAG settlement', () => {
           : { ...original, claims: original.claims.map(claim => claim.taskId === 'a' ? { ...claim, fields: { ...claim.fields, worktreePath: f.trees.get('pending') } } : claim) };
         changedRef = { ...originalRef, digest: await f.events.bundleStore.put(encodeSettlementBundle(changed)) };
       }
-      const db = new Database(join(f.stateDir, 'exarchos.db'));
+      const db = new Database(join(f.stateDir, 'remit.db'));
       try {
         if (damage === 'missing-claim') {
           expect(db.prepare('DELETE FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?').run(DECIDE_ONCE_CLAIM_STREAM, f.held.operationId).changes).toBe(1);
@@ -298,7 +298,7 @@ describe('partial DAG settlement', () => {
         const parsed = JSON.parse(Buffer.from(bytes).toString());
         if (!removed && parsed.kind === 'settlement-adjudication' && parsed.round === 1) {
           removed = true; if (!damage) return put(bytes);
-          const db = new Database(join(f.stateDir, 'exarchos.db'));
+          const db = new Database(join(f.stateDir, 'remit.db'));
           try { expect(db.prepare('DELETE FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?')
             .run(DECIDE_ONCE_CLAIM_STREAM, f.held.operationId).changes).toBe(1); } finally { db.close(); }
         }
@@ -475,7 +475,7 @@ describe('partial DAG settlement', () => {
       import { fixtureWiring } from ${JSON.stringify(new URL('../unit/verbs/execute/fixtures.ts', import.meta.url).href)};
       import { runAsTrustedCaller } from ${JSON.stringify(new URL('../../tools/test-helpers/trusted-context.ts', import.meta.url).href)};
       const stateDir=${JSON.stringify(f.stateDir)}; const events=new EventStore(stateDir); await events.initialize();
-      try { const result=await runAsTrustedCaller(stateDir,()=>handleSettle(${JSON.stringify({ featureId: f.capsule.identity.workflowId, capsuleVersion: f.capsule.identity.capsuleVersion, batchId: 'batch', claims })}, stateDir,fixtureWiring(stateDir,events),{execute:productionExecuteDeps(ACTION_HANDLERS,'exarchos_orchestrate')})); console.log('WINNER:'+JSON.stringify(result)); }
+      try { const result=await runAsTrustedCaller(stateDir,()=>handleSettle(${JSON.stringify({ featureId: f.capsule.identity.workflowId, capsuleVersion: f.capsule.identity.capsuleVersion, batchId: 'batch', claims })}, stateDir,fixtureWiring(stateDir,events),{execute:productionExecuteDeps(ACTION_HANDLERS,'remit_orchestrate')})); console.log('WINNER:'+JSON.stringify(result)); }
       finally { events.close(); }`;
     const pause = vi.spyOn(f.events, 'query').mockImplementation(async (...args) => {
       const rows = await query(...args);

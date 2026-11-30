@@ -1,13 +1,13 @@
 /** Shared custody reads bind stored plans to their prepared rows. Legacy named lookup remains separate from strict latest authority. */
 import type { z } from 'zod';
-import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import { capsuleDigest, contentDigest } from '../../contract/capsule/capsule-digest.js';
-import { decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
+import { checkedStoredDefinition, decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
+import { compilerNamespace, compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
 import { WorkflowPreparedData, type WorkflowPrepared } from '../../events/schemas.js';
 import { compileDecideDefinition } from '../decide/edges.js';
-import { checkDefinitionDocument, type ExarchosDefinition } from '../definitions/extension.js';
+import type { RemitDefinition } from '../definitions/extension.js';
 import { readDesignRecord } from '../design-record/read.js';
 import type { DesignRecordSnapshot } from '../design-record/schema.js';
 import { validateDesignRecord } from '../design-record/validate.js';
@@ -32,7 +32,7 @@ export interface PreparedAuthoritySelection {
 
 export type PreparedAuthority = PreparedBundleV1 & {
   readonly selection: PreparedAuthoritySelection;
-  readonly pinnedDefinition?: ExarchosDefinition;
+  readonly pinnedDefinition?: RemitDefinition;
   readonly skipPhases?: readonly string[];
 } & ({ readonly kind: 'typed'; readonly snapshot: DesignRecordSnapshot } | { readonly kind: 'legacy' });
 
@@ -78,14 +78,15 @@ export function recheckPreparedAuthority(selection: PreparedAuthoritySelection, 
 }
 
 /** Validate full definitions when present. Older kernel-only pins retain their unsupported transition route. */
-function definitionOf(bundle: PreparedBundleV1, record: WorkflowPrepared): ExarchosDefinition | undefined {
-  if (bundle.definition.name !== record.workflowType && bundle.definition.name !== `exarchos.${record.workflowType}`) {
+function definitionOf(bundle: PreparedBundleV1, record: WorkflowPrepared): RemitDefinition | undefined {
+  const namespace = compilerNamespace(record.compilerVersion);
+  if (bundle.definition.name !== record.workflowType && bundle.definition.name !== `${namespace}.${record.workflowType}`) {
     throw new Error('Prepared workflow type does not match its definition');
   }
   const required = record.planRecordDigest !== undefined || compilerPolicy(record.compilerVersion).fullDefinition;
-  const full = Object.hasOwn(bundle.definition, 'exarchos');
+  const full = Object.hasOwn(bundle.definition, namespace);
   if (!full && !required) return undefined;
-  const checked = checkDefinitionDocument(bundle.definition, () => []);
+  const checked = checkedStoredDefinition(bundle);
   if (!checked.ok) throw new Error(`Invalid prepared definition: ${JSON.stringify(checked.findings)}`);
   const skips = bundle.capsule.settlementContract.skipPhases;
   if (required && skips === undefined) throw new Error('Prepared capsule is missing its frozen skip policy');
@@ -98,7 +99,7 @@ export function verifyPreparedCustody(selection: PreparedAuthoritySelection, bun
   const { record } = selection;
   const { capsule, definition } = bundle;
   const id = capsule.identity;
-  const digest = contentDigest(definition);
+  const digest = contentDigest(bundle.sourceDefinition ?? definition);
   if (record.workflowId !== selection.streamId || id.workflowId !== record.workflowId
     || id.capsuleVersion !== record.capsuleVersion || id.definitionVersion !== record.definitionVersion
     || id.designVersion !== record.designVersion || capsule.provenance.compilerVersion !== record.compilerVersion
@@ -114,7 +115,7 @@ export function verifyPreparedCustody(selection: PreparedAuthoritySelection, bun
   if (bundle.designRecord === undefined) throw new Error('Typed custody is missing its design record');
   const sources = capsule.provenance.sources.filter(source => source.sourceId === 'design-record');
   if (sources.length !== 1 || sources[0]?.digest !== record.planRecordDigest) throw new Error('Invalid design-record source binding');
-  const read = readDesignRecord(Buffer.from(bundle.designRecord.text, 'utf8'), bundle.designRecord.reference);
+  const read = readDesignRecord(Buffer.from(bundle.designRecord.text, 'utf8'), bundle.designRecord.reference, {}, compilerNamespace(bundle.capsule.provenance.compilerVersion));
   if (read.kind !== 'typed') throw new Error('Stored design record is not a valid typed plan');
   if (read.snapshot.digest !== record.planRecordDigest) throw new Error('Stored design record digest mismatch');
   const validation = validateDesignRecord(read.snapshot);
@@ -146,7 +147,7 @@ export async function capsuleOfRecord(
         `record did not pin (record ${record.capsuleDigest}, bytes ${actual})`,
     );
   }
-  const definitionDigest = contentDigest(decoded.definition);
+  const definitionDigest = contentDigest(decoded.sourceDefinition ?? decoded.definition);
   if (definitionDigest !== decoded.capsule.identity.definitionVersion) {
     throw new Error(
       `the prepared capsule v${record.capsuleVersion} on '${record.workflowId}' names definition ` +

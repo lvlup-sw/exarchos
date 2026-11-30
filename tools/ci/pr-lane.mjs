@@ -25,9 +25,8 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
 export const MANIFEST_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'pr-lane.json');
 
 /** The default summary file. The Buildkite worker publishes files that a job writes to `/out`. */
-const DEFAULT_SUMMARY_PATH = '/out/exarchos-summary.json';
+const DEFAULT_SUMMARY_PATH = '/out/remit-summary.json';
 const SIGNED_INSTALLER_TEST = 'tests/scripts/installer-verify.test.ts';
-
 /**
  * The memory in GiB that each vitest worker of a project uses, plus the memory kept for the main process.
  * In a 4 GiB container, the `static` architecture run peaks at 1.2 GiB with two workers, so the `static` value allows two workers there.
@@ -361,13 +360,13 @@ export function testsPlan(manifest, context) {
   const runSignedInstaller = full || changed.some((file) => matchesAny(tests.signedInstallerGlobs, file));
   const unitFiles = (context.unitFiles ?? []).filter((file) => runSignedInstaller || file !== SIGNED_INSTALLER_TEST);
   const installerEnv = runSignedInstaller && target === 'linux-x64'
-    ? `EXARCHOS_PR_INSTALL_BINARY=${quoted([path.join(context.binDir, 'exarchos')])} `
+    ? `REMIT_PR_INSTALL_BINARY=${quoted([path.join(context.binDir, 'remit')])} `
     : '';
   const steps = [
     { id: 'tsc-build', run: 'npx --no-install tsc' },
     {
       id: 'binary',
-      run: `bun run tools/release/build-binary.ts --target ${target} && mkdir -p '${context.binDir}' && ln -sf "$PWD/dist/bin/exarchos-${target}" '${context.binDir}/exarchos' && exarchos --version`,
+      run: `bun run tools/release/build-binary.ts --target ${target} && mkdir -p '${context.binDir}' && ln -sf "$PWD/dist/bin/remit-${target}" '${context.binDir}/remit' && remit --version`,
     },
     ...(manifest.tests.gates ?? []).map((gate) => ({ id: gate.id, run: gate.run })),
     { id: 'unit', run: installerEnv + vitest(`run --project unit ${quoted(unitFiles)}`.trimEnd(), unitWorkers) },
@@ -488,7 +487,7 @@ export async function main(argv) {
   const { all, present } = changedFiles(options.base);
   const mode = resolveMode(options.mode, all, manifest.fullModeGlobs);
   const limits = resourceLimits();
-  const scratch = path.join(os.tmpdir(), `exarchos-pr-lane-${process.pid}`);
+  const scratch = path.join(os.tmpdir(), `remit-pr-lane-${process.pid}`);
   const binDir = path.join(scratch, 'bin');
   mkdirSync(scratch, { recursive: true });
   const env = {

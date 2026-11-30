@@ -4,7 +4,7 @@
  * Each field of the block must name a fact that an edge of the definition reads. Each track must be a value of a track route.
  */
 import type { EdgeConditionNode, FactScalar } from '../admission/edge-condition.js';
-import type { ExarchosDefinition } from '../definitions/extension.js';
+import type { RemitDefinition } from '../definitions/extension.js';
 import type { DesignWorkflow } from './schema.js';
 
 /** The refactor terms of a bootstrap intent. They supply the track and the scope assessment when the plan has no workflow block. */
@@ -49,8 +49,8 @@ function leavesOf(node: EdgeConditionNode): { readonly field: string; readonly v
 }
 
 /** Every leaf of every route and presence of a definition. */
-function definitionLeaves(definition: ExarchosDefinition): { readonly field: string; readonly value?: FactScalar }[] {
-  return Object.values(definition.exarchos.edges).flatMap((edge) => [
+function definitionLeaves(definition: RemitDefinition): { readonly field: string; readonly value?: FactScalar }[] {
+  return Object.values(definition.remit.edges).flatMap((edge) => [
     ...(edge.route === undefined ? [] : leavesOf(edge.route as EdgeConditionNode)),
     ...(edge.obligation.kind === 'none' ? [] : leavesOf(edge.obligation.presence as EdgeConditionNode)),
   ]);
@@ -101,7 +101,7 @@ export function workflowPlanFactsOf(
  * Each other field must name a fact that an edge of the definition reads.
  */
 export function workflowBlockRefusal(
-  definition: ExarchosDefinition,
+  definition: RemitDefinition,
   workflow: DesignWorkflow | undefined,
   foldedTrack: unknown,
   refactor?: RefactorTerms,

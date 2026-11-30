@@ -1,5 +1,5 @@
 /**
- * Settings.json generation for the Exarchos installer.
+ * Settings.json generation for the Remit installer.
  *
  * Generates the `settings.json` file that configures Claude Code's
  * permissions, model, and enabled plugins based on wizard selections.

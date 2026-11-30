@@ -73,7 +73,7 @@ function makeTool(name: string, actions: readonly ToolAction[]): CompositeTool {
 
 function contractedEntry(contract: ActionContract): ActionMetaModel {
   const action = Object.assign(makeAction({ name: 'probe' }), { actionContract: contract });
-  return deriveActionMetaModel(makeTool('exarchos_probe', [action]), action);
+  return deriveActionMetaModel(makeTool('remit_probe', [action]), action);
 }
 
 function firstEntry(): ActionMetaModel {
@@ -121,14 +121,14 @@ const CONTRACT_FIELD_MUTATIONS: ReadonlyArray<readonly [string, ActionContract]>
 
 describe('pascalCase / deriveTypeNames', () => {
   it('PascalCasesAnActionIdAcrossSeparators', () => {
-    expect(pascalCase('exarchos_workflow.init')).toBe('ExarchosWorkflowInit');
-    expect(pascalCase('exarchos_view.workflow_status')).toBe('ExarchosViewWorkflowStatus');
+    expect(pascalCase('remit_workflow.init')).toBe('RemitWorkflowInit');
+    expect(pascalCase('remit_view.workflow_status')).toBe('RemitViewWorkflowStatus');
   });
 
   it('DerivesStableInputOutputTypeStems', () => {
-    const names = deriveTypeNames('exarchos_workflow.init');
-    expect(names.input).toBe('ExarchosWorkflowInitInput');
-    expect(names.output).toBe('ExarchosWorkflowInitOutput');
+    const names = deriveTypeNames('remit_workflow.init');
+    expect(names.input).toBe('RemitWorkflowInitInput');
+    expect(names.output).toBe('RemitWorkflowInitOutput');
     expect(names.error).toBe(SHARED_ERROR_TYPE);
   });
 });
@@ -223,7 +223,7 @@ describe('compileDescriptor', () => {
       name: 'annotated',
       autoEmits: [{ event: 'workflow.started', condition: 'always', owner: 'annotated', role: 'primary' }],
     });
-    const entry = deriveActionMetaModel(makeTool('exarchos_probe', [annotated]), annotated);
+    const entry = deriveActionMetaModel(makeTool('remit_probe', [annotated]), annotated);
     const descriptor = compileDescriptor(entry);
     expect(entry.actionContract).toBeUndefined();
     expect(descriptor.actionContract).toBeUndefined();

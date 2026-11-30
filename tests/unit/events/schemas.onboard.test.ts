@@ -29,9 +29,9 @@ describe('EventSchema_OnboardRequestedExecuted_RoundTrips', () => {
       {
         kind: 'config',
         surface: 'any',
-        key: 'exarchos-yml',
-        description: 'reconcile .exarchos.yml',
-        target: '.exarchos.yml',
+        key: 'remit-yml',
+        description: 'reconcile .remit.yml',
+        target: '.remit.yml',
       },
       {
         kind: 'install',
@@ -50,7 +50,7 @@ describe('EventSchema_OnboardRequestedExecuted_RoundTrips', () => {
       {
         surface: 'cli-only',
         message: 'run the CLI to install the skills bundle',
-        commands: ['exarchos onboard'],
+        commands: ['remit onboard'],
       },
     ],
   });

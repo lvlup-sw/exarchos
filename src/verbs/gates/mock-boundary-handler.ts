@@ -35,8 +35,8 @@ import { runDurableGateProducer } from './durable-gate-producer.js';
 import type { RiskTier } from '../../workflow/verification-policy.js';
 import { resolveGateSeverity } from './gate-severity.js';
 import { DEFAULTS, resolveConfig, type ResolvedProjectConfig } from '../../config/resolve.js';
-import { DEFAULT_FIRST_PARTY_GLOBS } from '../../config/exarchos-config-schema.js';
-import { loadExarchosConfigOutcome, type ExarchosConfigOutcome } from '../../config/load-exarchos-config.js';
+import { DEFAULT_FIRST_PARTY_GLOBS } from '../../config/remit-config-schema.js';
+import { loadRemitConfigOutcome, type RemitConfigOutcome } from '../../config/load-remit-config.js';
 import { PROFILE_UNRESOLVED, type VerificationProfile } from '../../workflow/verification/profile.js';
 import {
   detectMockFindings,
@@ -112,8 +112,8 @@ export interface MockBoundaryHandlerArgs extends ProfiledGateArgs {
    * {@link loadConfig} is separate and reads the per-worktree terms and severity of a direct call.
    */
   readonly projectConfig?: ResolvedProjectConfig;
-  /** Config reader of a direct call, for the profile and the review-gate severity. Defaults to `loadExarchosConfigOutcome`. */
-  readonly loadConfig?: (worktreePath: string) => ExarchosConfigOutcome;
+  /** Config reader of a direct call, for the profile and the review-gate severity. Defaults to `loadRemitConfigOutcome`. */
+  readonly loadConfig?: (worktreePath: string) => RemitConfigOutcome;
 }
 
 /** The discriminant of a run that names no base. */
@@ -141,7 +141,7 @@ function readTerms(args: MockBoundaryHandlerArgs, repoRoot: string): MockBoundar
   if (args.verificationProfile !== undefined) {
     return { profile: args.verificationProfile.profile, severityConfig: args.projectConfig ?? DEFAULTS };
   }
-  const outcome = (args.loadConfig ?? loadExarchosConfigOutcome)(repoRoot);
+  const outcome = (args.loadConfig ?? loadRemitConfigOutcome)(repoRoot);
   if (outcome.kind === 'invalid') return { severityConfig: DEFAULTS, configLoadError: outcome.message };
   const profile = profileOf(args, repoRoot, { loadConfig: () => outcome });
   if (outcome.kind === 'absent') return { profile, severityConfig: DEFAULTS };
@@ -252,7 +252,7 @@ export function parseUnifiedDiff(diff: string): FileDiff[] {
  * The profile is the pinned profile, or the profile that resolves at the repo root. `profilePath` names which.
  * An unresolved glob term or `firstParty` term gives an advisory skip with `profile-unresolved`.
  *
- * A missing or malformed `.exarchos.yml` falls back to the default globs and severity. A malformed or unresolved file also sets `configLoadError`.
+ * A missing or malformed `.remit.yml` falls back to the default globs and severity. A malformed or unresolved file also sets `configLoadError`.
  *
  * The constrained diff runs no external diff and no textconv. A failed read gives DIFF_ERROR, or TASK_COORDINATE_REFUSED on a coordinate call, and never zero findings.
  * The base resolves only as a full object ID, a local branch or a remote-tracking branch, so a base named `HEAD` refuses.

@@ -21,7 +21,7 @@ declare const IMPLEMENTATION_BINDING_BRAND: unique symbol;
 /** An opaque holder for the implementation binding of one tool. The brand rejects a plain object or a JSON value. */
 export interface ImplementationBinding {
   readonly [IMPLEMENTATION_BINDING_BRAND]: 'implementation-binding';
-  /** The composite tool that this binding implements, such as `exarchos_workflow`. */
+  /** The composite tool that this binding implements, such as `remit_workflow`. */
   readonly tool: string;
   readonly load: CompositeHandlerLoader;
 }

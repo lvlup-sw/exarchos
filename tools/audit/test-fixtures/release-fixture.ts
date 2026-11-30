@@ -1,6 +1,6 @@
 // Builds a local release fixture for the installer acceptance suite.
 //
-// The installers (`tools/release/get-exarchos.sh`, `get-exarchos.ps1`) must reject a
+// The installers (`tools/release/get-remit.sh`, `get-remit.ps1`) must reject a
 // release on four independent dimensions: manifest signature, source identity,
 // contract identity and asset digest. They also check the release binding and the
 // `sourceState` of the artifact. The proof drives the real scripts against a real,
@@ -8,7 +8,7 @@
 //
 // The fixture uses the layout of the GitHub Releases URL space (`download/<tag>/<asset>`).
 // It holds artifacts with a real build-identity banner, `.sha512` sidecars, an
-// Ed25519-signed `exarchos-release-manifest.json`, and the publisher key plus a wrong key.
+// Ed25519-signed `remit-release-manifest.json`, and the publisher key plus a wrong key.
 // Each fault option seeds one fault, so a rejection names exactly the check under test.
 //
 // The `files` list of the root `package.json` does not include `tools/`, so none of this ships.
@@ -45,8 +45,8 @@ export function fixtureRepoRoot(): string {
   return resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 }
 
-/** Key id that the fixture signs with. It matches the `EXARCHOS_RELEASE_KEY_ID` default. */
-export const FIXTURE_KEY_ID = 'exarchos.release.v1';
+/** Key id that the fixture signs with. It matches the `REMIT_RELEASE_KEY_ID` default. */
+export const FIXTURE_KEY_ID = 'remit.release.v1';
 
 /**
  * Identities memoized per repo root. `collectSourceIdentity` digests each committed
@@ -77,7 +77,7 @@ function collectIdentitiesCached(repoRoot: string): {
  */
 export interface ReleaseFixtureOptions {
   readonly outDir: string;
-  /** Release asset filenames, such as `exarchos-linux-x64`. */
+  /** Release asset filenames, such as `remit-linux-x64`. */
   readonly assets: readonly string[];
   /** Use an existing compiled binary for this asset. */
   readonly assetFiles?: Readonly<Record<string, string>>;
@@ -304,7 +304,7 @@ if (invokedDirectly()) {
   }
   const fixture = buildReleaseFixture({
     outDir: out,
-    assets: assets.length > 0 ? assets : ['exarchos-linux-x64'],
+    assets: assets.length > 0 ? assets : ['remit-linux-x64'],
   });
   process.stdout.write(`${JSON.stringify(fixture, null, 2)}\n`);
 }

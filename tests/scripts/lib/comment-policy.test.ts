@@ -11,7 +11,7 @@ import {
 } from '../../../tools/audit/lib/comment-policy.mjs';
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
 
-const REPO_POLICY = path.resolve(import.meta.dirname, '../../../.exarchos/comment-policy.json');
+const REPO_POLICY = path.resolve(import.meta.dirname, '../../../.remit/comment-policy.json');
 
 function writeTempPolicy(contents: string): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'comment-policy-'));
@@ -193,7 +193,7 @@ describe('the repository policy datum', () => {
     const policy = loadPolicy(REPO_POLICY);
 
     for (const rel of [
-      '.exarchos/comment-policy.json',
+      '.remit/comment-policy.json',
       'tools/audit/lib/comment-classifier.mjs',
       'tools/audit/__fixtures__/comment-hygiene/offenders.ts',
       'tools/eslint-rules/comment-content.js',

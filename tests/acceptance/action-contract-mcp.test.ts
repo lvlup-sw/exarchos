@@ -18,10 +18,10 @@ import {
 } from '../../src/registry/schema-builders.js';
 
 const VISIBLE_TOOL_NAMES = [
-  'exarchos_event',
-  'exarchos_orchestrate',
-  'exarchos_view',
-  'exarchos_workflow',
+  'remit_event',
+  'remit_orchestrate',
+  'remit_view',
+  'remit_workflow',
 ] as const;
 
 function compiledContract() {

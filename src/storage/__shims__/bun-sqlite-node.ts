@@ -68,7 +68,7 @@ export interface SqliteWorkMeter {
  * The running meter lives on `globalThis`, for the same reason as the handle registry.
  * The alias and the `.js` specifier evaluate two copies of this module.
  */
-const ACTIVE_METER_KEY = '__exarchosSqliteWorkMeter' as const;
+const ACTIVE_METER_KEY = '__remitSqliteWorkMeter' as const;
 type MeterSlot = typeof globalThis & { [ACTIVE_METER_KEY]?: SqliteWorkMeter | undefined };
 
 /**

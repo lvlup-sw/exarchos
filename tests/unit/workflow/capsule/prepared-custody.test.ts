@@ -79,7 +79,7 @@ describe('prepared custody', () => {
   });
   it.each(['edited prose', 'invalid fence', 'cycle', 'unknown dependency', 'duplicate id'])('Custody_InvalidWholeTextOrGraph_Refuses_%s', change => {
     const text = change === 'edited prose' ? textOf() + 'An edit outside JSON.\n'
-      : change === 'invalid fence' ? textOf().replace('exarchos-plan-v1', 'exarchos-plan-v2')
+      : change === 'invalid fence' ? textOf().replace('remit-plan-v1', 'remit-plan-v2')
       : change === 'cycle' ? textOf([task('a', { blockedBy: ['b'] }), task('b', { blockedBy: ['a'] })])
       : change === 'unknown dependency' ? textOf([task('a', { blockedBy: ['absent'] })])
       : textOf([task('a'), task('a')]);
@@ -89,7 +89,7 @@ describe('prepared custody', () => {
   });
   it('Custody_FullDefinitionAndSourceDigest_RefusesDamage', () => {
     const original = fixture();
-    const definition = { ...original.definition, exarchos: {} };
+    const definition = { ...original.definition, remit: {} };
     const capsule = { ...original.capsule, identity: { ...original.capsule.identity, definitionVersion: contentDigest(definition) } };
     const bundle = { ...original, definition, capsule };
     expect(() => verifyPreparedCustody(selected([prepared(bundle)]), bundle)).toThrow(/definition/i);
@@ -100,7 +100,7 @@ describe('prepared custody', () => {
   it('Custody_LegacyAbsentSkipsAndPinnedEmptySkipsRemainDistinct', () => {
     const original = fixture(textOf(), false);
     const { skipPhases: _skip, ...contract } = original.capsule.settlementContract;
-    const legacy = { ...original, capsule: { ...original.capsule, provenance: { ...original.capsule.provenance, compilerVersion: 'exarchos-prepare-6' }, settlementContract: contract } };
+    const legacy = { ...original, capsule: { ...original.capsule, provenance: { ...original.capsule.provenance, compilerVersion: 'remit-prepare-6' }, settlementContract: contract } };
     expect(verifyPreparedCustody(selected([prepared(legacy)]), legacy).skipPhases).toBeUndefined();
     expect(verifyPreparedCustody(selected(), fixture()).skipPhases).toEqual([]);
   });
@@ -118,18 +118,18 @@ describe('prepared custody', () => {
   it('Custody_KernelOnlyLegacyRemainsUnsupported_AndNewPinCannotDisappear', () => {
     const original = fixture(textOf(), false);
     const definition = WorkflowDefinitionV1Schema.parse(kernelOf(builtInDefinition('feature')));
-    expect(definition.name).toBe('exarchos.feature');
-    expect(Object.hasOwn(definition, 'exarchos')).toBe(false);
+    expect(definition.name).toBe('remit.feature');
+    expect(Object.hasOwn(definition, 'remit')).toBe(false);
     const bundle = { ...original, definition, capsule: { ...original.capsule,
       identity: { ...original.capsule.identity, definitionVersion: contentDigest(definition) },
-      provenance: { ...original.capsule.provenance, compilerVersion: 'exarchos-prepare-5' } } };
+      provenance: { ...original.capsule.provenance, compilerVersion: 'remit-prepare-5' } } };
     const decoded = decodePreparedBundle(encodePreparedBundle(bundle));
     expect(verifyPreparedCustody(selected([prepared(bundle)]), decoded)).toMatchObject({ kind: 'legacy' });
     expect(verifyPreparedCustody(selected([prepared(bundle)]), decoded).pinnedDefinition).toBeUndefined();
     const wrongType = prepared(bundle);
     const wrongSelection = selected([{ ...wrongType, data: { ...wrongType.data, workflowType: 'debug' } }]);
     expect(() => verifyPreparedCustody(wrongSelection, decoded)).toThrow(/workflow type/i);
-    const fresh = { ...bundle, capsule: { ...bundle.capsule, provenance: { ...bundle.capsule.provenance, compilerVersion: 'exarchos-prepare-7' } } };
+    const fresh = { ...bundle, capsule: { ...bundle.capsule, provenance: { ...bundle.capsule.provenance, compilerVersion: 'remit-prepare-7' } } };
     expect(() => verifyPreparedCustody(selected([prepared(fresh)]), fresh)).toThrow(/definition/i);
     const { skipPhases: _skips, ...contract } = original.capsule.settlementContract;
     const missing = { ...original, capsule: { ...original.capsule, settlementContract: contract } };
@@ -142,11 +142,11 @@ describe('prepared custody', () => {
     const named = (compilerVersion: string) => ({ ...original, definition, capsule: { ...original.capsule,
       identity: { ...original.capsule.identity, definitionVersion: contentDigest(definition) },
       provenance: { ...original.capsule.provenance, compilerVersion } } });
-    for (const version of ['exarchos-prepare-8-vcs', 'exarchos-prepare-8', 'exarchos-prepare-7', 'exarchos-prepare-12']) {
+    for (const version of ['remit-prepare-8-vcs', 'remit-prepare-8', 'remit-prepare-7', 'remit-prepare-12']) {
       const bundle = named(version);
       expect(() => verifyPreparedCustody(selected([prepared(bundle)]), bundle), version).toThrow(/definition/i);
     }
-    for (const version of ['exarchos-prepare-5', 'exarchos-prepare-6', 'capsule-compiler-0', 'exarchos-prepare-8-other']) {
+    for (const version of ['remit-prepare-5', 'remit-prepare-6', 'capsule-compiler-0', 'remit-prepare-8-other']) {
       const bundle = named(version);
       expect(verifyPreparedCustody(selected([prepared(bundle)]), bundle), version).toMatchObject({ kind: 'legacy' });
     }

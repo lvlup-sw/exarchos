@@ -9,7 +9,7 @@
  * The scan walks the syntax tree of each file and reads its string, template and regex literals.
  * Each literal gets one hit, from the first rule that matches: R1 program, R2 argument, R3 classifier
  * and R4 identity. The live hits must equal `tools/audit/language-code-register.json`, and a later
- * change removes its own rows. Only the content scanners and the census of the Exarchos source keep rows.
+ * change removes its own rows. Only the content scanners and the census of the Remit source keep rows.
  * The guard proves its population with a planted line, and its matcher with seeded violations and their clean twins.
  */
 
@@ -69,7 +69,7 @@ const CONTENT_SCANNERS: ReadonlySet<string> = new Set([
   'src/verbs/gates/security-scan.ts',
 ]);
 
-/** The census walks the TypeScript source of Exarchos itself, so its row is permanent. */
+/** The census walks the TypeScript source of Remit itself, so its row is permanent. */
 const SELF_SCAN_FILE = 'src/verbs/gates/gate-ownership-census.ts';
 
 /**
@@ -858,7 +858,7 @@ describe('gates carry no language code', () => {
     const { denominator } = measured();
     const importsOfGates = denominator.files.filter((file) => !file.startsWith(CONFIG_ROOT)).flatMap(relativeImports);
 
-    expect(denominator.configModules).toContain('src/config/load-exarchos-config.ts');
+    expect(denominator.configModules).toContain('src/config/load-remit-config.ts');
     expect(denominator.configModules.length).toBeGreaterThanOrEqual(4);
     expect(importsOfGates).toContain('src/config/toolchains.ts');
     for (const module of denominator.configModules) {

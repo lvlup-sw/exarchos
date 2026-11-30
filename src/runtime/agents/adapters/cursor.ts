@@ -61,8 +61,8 @@ function stripAdvisoryWorktreeGuard(systemPrompt: string): string {
 }
 
 /**
- * Lowers a spec to a Cursor agent file. The full tier enables the `exarchos` server. The readonly tier
- * enables only the `exarchos-readonly` server, whose sessions hold no write grant.
+ * Lowers a spec to a Cursor agent file. The full tier enables the `remit` server. The readonly tier
+ * enables only the `remit-readonly` server, whose sessions hold no write grant.
  * Because `isolation:worktree` is advisory, the prompt loses its worktree hygiene block.
  */
 function lowerSpec(spec: AgentSpec): { path: string; contents: string } {

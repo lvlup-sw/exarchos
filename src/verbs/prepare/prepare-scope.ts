@@ -21,12 +21,14 @@ import path from 'node:path';
 
 import type { InvariantEntry } from '../../architecture/invariants-loader.js';
 import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-catalog.js';
-import { loadExarchosConfigOutcome, type ExarchosConfigOutcome } from '../../config/load-exarchos-config.js';
+import { loadRemitConfigOutcome, type RemitConfigOutcome } from '../../config/load-remit-config.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../config/resolve.js';
-import type { FullExarchosConfig } from '../../config/yaml-schema.js';
-import { loadProjectConfig, parseProjectConfig, PROJECT_CONFIG_FILENAMES } from '../../config/yaml-loader.js';
+import type { FullRemitConfig } from '../../config/yaml-schema.js';
+import { compilerNamespace } from '../../contract/capsule/compiler-policy.js';
+import { projectConfigFilenames } from '../../config/project-names.js';
+import { loadProjectConfig, parseProjectConfig } from '../../config/yaml-loader.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { CapsuleScope, RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
 import { readDesignRecord, readDesignRecordAt } from '../../workflow/design-record/read.js';
 import type { DesignRecordReadResult } from '../../workflow/design-record/schema.js';
@@ -138,9 +140,11 @@ type CheckoutConfigSnapshot = {
  * Captures both config files in precedence order. A caller can compare the digest before parsing the
  * captured bytes. The parser never reads the checkout again.
  */
-export async function checkoutConfigSnapshot(checkout: string): Promise<CheckoutConfigSnapshot> {
+export async function checkoutConfigSnapshot(checkout: string, compilerVersion?: string): Promise<CheckoutConfigSnapshot> {
   const entries: ConfigEntry[] = [];
-  for (const name of PROJECT_CONFIG_FILENAMES) entries.push(await configEntryOf(checkout, name));
+  const namespace = compilerNamespace(compilerVersion);
+  const names = namespace === 'remit' ? projectConfigFilenames : [`.${namespace}.yml`, `.${namespace}.yaml`];
+  for (const name of names) entries.push(await configEntryOf(checkout, name));
   const selected = entries.find(({ bytes, term }) => bytes !== undefined || term.unreadable !== undefined);
   return {
     digest: contentDigest(entries.map(({ term }) => term)),
@@ -165,14 +169,14 @@ export function checkoutProjectConfig(checkout: string): ResolvedProjectConfig {
 
 /** The config of a checkout, as prepare compiles from it. */
 export interface CheckoutConfig {
-  /** The path of the `.exarchos.yml` that loaded, or `undefined` when the checkout holds none. */
+  /** The path of the `.remit.yml` that loaded, or `undefined` when the checkout holds none. */
   readonly source: string | undefined;
-  /** The config that registers the catalogs. It is `undefined` when the checkout holds no `.exarchos.yml`. */
-  readonly catalogConfig: FullExarchosConfig | undefined;
+  /** The config that registers the catalogs. It is `undefined` when the checkout holds no `.remit.yml`. */
+  readonly catalogConfig: FullRemitConfig | undefined;
   /** The resolved policy and severities, from the reader that settle and the gates use. */
   readonly projectConfig: ResolvedProjectConfig;
   /** The one read of the file. The resolver of the verification profile takes it, so the resolver reads the file no more and spawns no git. */
-  readonly outcome: ExarchosConfigOutcome;
+  readonly outcome: RemitConfigOutcome;
 }
 
 /**
@@ -183,7 +187,7 @@ export interface CheckoutConfig {
 export function loadCheckoutConfig(
   checkout: string,
 ): { readonly ok: true; readonly config: CheckoutConfig } | { readonly ok: false; readonly refusal: PrepareRefusal } {
-  const outcome = loadExarchosConfigOutcome(checkout, { findRepoRoot: () => checkout });
+  const outcome = loadRemitConfigOutcome(checkout, { findRepoRoot: () => checkout });
   if (outcome.kind === 'invalid') {
     return {
       ok: false,
@@ -270,7 +274,7 @@ export function staticAnalysisRefusal(
       `the config of the checkout '${checkout}' makes check_static_analysis ${severity === 'disabled' ? 'disabled' : 'warning-only'}. ` +
       'A task completes only on a passing static-analysis record, so no task of the batch can complete, and nothing ' +
       'was compiled or recorded. Make check_static_analysis blocking in review.gates or review.dimensions.D2 of the ' +
-      '.exarchos.yml of the checkout, then prepare again.',
+      '.remit.yml of the checkout, then prepare again.',
   };
 }
 
@@ -474,7 +478,7 @@ export async function locateCheckout(repoRoot: string, git: ScopeGit): Promise<C
     return locateUnresolved(
       'no-work-tree',
       `repoRoot '${repoRoot}' is not inside a git work tree`,
-      'Pass as repoRoot a worktree of the repository whose .exarchos/workflows/ declares the workflow type, then prepare again.',
+      'Pass as repoRoot a worktree of the repository whose .remit/workflows/ declares the workflow type, then prepare again.',
     );
   }
   if (located.kind === 'unobservable') {
@@ -497,7 +501,7 @@ export interface RepositoryCheckInput {
   readonly rows: StreamRows;
   /** The store of the revision reads, so a seam that counts reads sees this read too. */
   readonly bundles: RunBundleStore;
-  readonly pinnedCapsule?: ExarchosCapsuleV1;
+  readonly pinnedCapsule?: RemitCapsuleV1;
 }
 
 /**

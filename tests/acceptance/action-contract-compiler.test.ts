@@ -58,7 +58,7 @@ function withDeclaredContract(action: ToolAction, contract: unknown): ToolAction
 
 function compileWithContract(contract: unknown) {
   const action = withDeclaredContract(makeAction({ name: 'probe' }), validContract());
-  const model = deriveMetaModel([makeTool('exarchos_probe', [action])]);
+  const model = deriveMetaModel([makeTool('remit_probe', [action])]);
   const entry = model.actions[0];
   if (entry === undefined) throw new Error('expected a derived action');
   return compile(
@@ -173,7 +173,7 @@ describe('action-contract compiler admission', () => {
       },
     });
     const action = withDeclaredContract(makeAction({ name: 'probe' }), declared);
-    const model = deriveMetaModel([makeTool('exarchos_probe', [action])]);
+    const model = deriveMetaModel([makeTool('remit_probe', [action])]);
     const normalized = normalizeActionContract(declared);
     expect(model.actions[0]?.actionContract).toEqual(normalized);
     expect(model.actions[0]?.policy.actionContract).toEqual(normalized);

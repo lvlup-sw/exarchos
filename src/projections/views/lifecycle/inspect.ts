@@ -1,5 +1,5 @@
 /**
- * The `inspect` lifecycle verb, an action of `exarchos_view`. It returns the state, recent events, last correlation tuple, artifacts and task progress of one workflow.
+ * The `inspect` lifecycle verb, an action of `remit_view`. It returns the state, recent events, last correlation tuple, artifacts and task progress of one workflow.
  * It appends no event on any path. Existence comes from the event log alone, never from a `.state.json` file.
  * For an unknown featureId, it returns `workflowExists: false` before any other read. Thus a cold probe creates no phantom stream.
  */

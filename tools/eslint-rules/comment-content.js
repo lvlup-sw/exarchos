@@ -2,7 +2,7 @@
 /**
  * @fileoverview ESLint rule: a comment names no planning ordinal and narrates no change.
  *
- * The patterns live in `.exarchos/comment-policy.json`. This file holds no pattern of its own.
+ * The patterns live in `.remit/comment-policy.json`. This file holds no pattern of its own.
  * The rule reports once per finding, at the comment block, and skips blocks that the baseline covers.
  */
 

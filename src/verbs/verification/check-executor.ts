@@ -35,7 +35,7 @@ import { observeCurrentCheckout, type CurrentCheckoutRead, type ProfiledGateArgs
 import { withDisposableCopy } from './disposable-copy.js';
 
 /** The name prefix of the scratch directory of one probe test run, under the temporary directory of the system. */
-export const PROBE_SCRATCH_PREFIX = 'exarchos-probe-';
+export const PROBE_SCRATCH_PREFIX = 'remit-probe-';
 
 /** The options of each delete of a probe scratch directory. The retries give a transient Windows lock time to end. */
 const PROBE_SCRATCH_REMOVE: RmOptions = { recursive: true, force: true, maxRetries: 10, retryDelay: 50 };

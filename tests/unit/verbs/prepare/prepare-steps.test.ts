@@ -36,7 +36,7 @@ import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-auth
 const STREAM = 'feat-prepare-steps';
 
 /** The capabilities of a runtime that can settle what it dispatches. */
-const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'subagent:spawn'];
+const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'subagent:spawn'];
 
 /** The commit that the seam resolves for the base. */
 const BASE_COMMIT = 'c'.repeat(40);
@@ -134,7 +134,7 @@ async function prepare(approved = false): Promise<ToolResult> {
   const context = mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(FIT_CAPABILITIES)));
   return runWithDispatchContext(context, () =>
     handlePrepare({ featureId: STREAM, repoRoot: checkout, intent }, stateDir, wiring(), {
-      ...(approved ? { compilerVersion: 'exarchos-prepare-8' } : {}),
+      ...(approved ? { compilerVersion: 'remit-prepare-8' } : {}),
       catalogInvariants: () => [],
       now: () => '2026-11-11T00:00:00.000Z',
       scopeGit: scopeGit(),

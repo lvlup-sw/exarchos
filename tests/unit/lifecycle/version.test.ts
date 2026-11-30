@@ -34,7 +34,7 @@ describe('version subcommand', () => {
 
   it('VersionCheck_PluginRootCompatible_ExitsZero', async () => {
     await writePluginJson(tmpDir, {
-      name: 'exarchos',
+      name: 'remit',
       metadata: { compat: { minBinaryVersion: '2.0.0' } },
     });
 
@@ -49,7 +49,7 @@ describe('version subcommand', () => {
   /** The declared minimum is newer than the binary. Stderr must name the required version. */
   it('VersionCheck_PluginRootIncompatible_ExitsNonZeroWithMessage', async () => {
     await writePluginJson(tmpDir, {
-      name: 'exarchos',
+      name: 'remit',
       metadata: { compat: { minBinaryVersion: '5.0.0' } },
     });
 
@@ -68,7 +68,7 @@ describe('version subcommand', () => {
    * The warning must name `compat`.
    */
   it('VersionCheck_PluginRootMissingMetadata_ExitsZeroWithWarning', async () => {
-    await writePluginJson(tmpDir, { name: 'exarchos', version: '2.8.3' });
+    await writePluginJson(tmpDir, { name: 'remit', version: '2.8.3' });
 
     const exitCode = await handleVersionCheck({
       pluginRoot: tmpDir,

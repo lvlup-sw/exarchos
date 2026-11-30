@@ -15,8 +15,8 @@
 import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -68,7 +68,7 @@ function worktreeOf(taskId: string): string {
   return repository.treeOf(taskId);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 const MATERIAL: ProposedDeviation = { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' };
 const OTHER_MATERIAL: ProposedDeviation = { deviationKind: 'invalidated-assumption', statement: 'the branch was not main' };
 const ACTOR = 'human:reviewer';
@@ -78,7 +78,7 @@ const RATIONALE = 'the assumption was wrong and the change is sound';
  * The capsule of the held batches. It requires `task-verify`, and it can verify `task-second` too.
  * Its envelope admits two kinds, requires approval, and lists `invalidated-assumption` as material.
  */
-function heldCapsule(): ExarchosCapsuleV1 {
+function heldCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -153,7 +153,7 @@ function gateLeaf(): GateLeaf {
 
 /** The collaborators of the executor, with the mock-boundary leaf of the case. */
 function executeDeps(gate: LeafHandler): ExecuteIntentDeps {
-  return productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate }, 'exarchos_orchestrate');
+  return productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate }, 'remit_orchestrate');
 }
 
 /** A claim that its task is complete, with the result fields of the task. */
@@ -293,7 +293,7 @@ async function decisionRows(): Promise<DeviationDecided[]> {
 }
 
 /** Records one capsule as prepared, through the production commit. */
-async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+async function seedPrepared(capsule: RemitCapsuleV1): Promise<void> {
   const fixture = settlementFixture({
     capsule, scope: await scopeOfCheckout(repository.checkout),
     baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,

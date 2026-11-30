@@ -88,8 +88,8 @@ export function nodeTestProfile(): VerificationProfile {
       failureExitCodes: { codes: [1], source: 'detection' },
     },
     contract: {
-      codegen: { state: 'unresolved', reason: 'contract.codegen: no contract command resolves. Set contract.codegen in .exarchos.yml.' },
-      diff: { state: 'unresolved', reason: 'contract.diff: no contract command resolves. Set contract.diff in .exarchos.yml.' },
+      codegen: { state: 'unresolved', reason: 'contract.codegen: no contract command resolves. Set contract.codegen in .remit.yml.' },
+      diff: { state: 'unresolved', reason: 'contract.diff: no contract command resolves. Set contract.diff in .remit.yml.' },
       typecheck: { state: 'resolved', argv: ['npm', 'run', 'typecheck'], source: 'detection' },
     },
     boundaryChecks: [],
@@ -154,7 +154,7 @@ export function contractTerm(legs: ContractLegs): VerificationProfile['contract'
   const leg = (name: keyof ContractLegs): VerificationProfile['contract'][keyof ContractLegs] => {
     const argv = legs[name];
     return argv === undefined
-      ? { state: 'unresolved', reason: `contract.${name}: no contract command resolves. Set contract.${name} in .exarchos.yml.` }
+      ? { state: 'unresolved', reason: `contract.${name}: no contract command resolves. Set contract.${name} in .remit.yml.` }
       : { state: 'resolved', argv: [...argv], source: 'config' };
   };
   return { codegen: leg('codegen'), diff: leg('diff'), typecheck: leg('typecheck') };

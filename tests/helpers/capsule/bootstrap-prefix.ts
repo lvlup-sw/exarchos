@@ -2,7 +2,7 @@
 import { buildValidatedEvent } from '../../../src/events/event-factory.js';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import { builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
-import type { ExarchosDefinition } from '../../../src/workflow/definitions/extension.js';
+import type { RemitDefinition } from '../../../src/workflow/definitions/extension.js';
 import type { BootstrapPlanInput } from '../../../src/workflow/design-record/bootstrap-plan.js';
 import { readDesignRecord } from '../../../src/workflow/design-record/read.js';
 import type { DesignRecordSnapshot } from '../../../src/workflow/design-record/schema.js';
@@ -25,7 +25,7 @@ export function snapshot(testFiles = ['tests/compile.test.ts'], preamble = ''): 
 /** Build the exact new start and the initial compatibility patch. */
 export function seed(
   workflowType: string,
-  definition: ExarchosDefinition,
+  definition: RemitDefinition,
   record: DesignRecordSnapshot,
 ): readonly [WorkflowEvent, WorkflowEvent] {
   const compatibility = {

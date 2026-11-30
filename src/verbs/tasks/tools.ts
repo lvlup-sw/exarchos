@@ -45,7 +45,7 @@ import {
 } from '../settle/settle-scope.js';
 import { STATIC_ANALYSIS_STEP_PARAMS } from '../../runbooks/definitions.js';
 import { assertNever } from '../../contract/error-families.js';
-import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -475,7 +475,7 @@ const REFUSAL_RECOVERIES: {
   'earlier-profile-unresolved': (rerun) => `Make sure that the run scans the worktree of the task. Then ${rerun}`,
   'repo-root-missing': treeRecovery,
   'disabled-by-config': (rerun) =>
-    `Enable ${STATIC_ANALYSIS_ACTION} in the .exarchos.yml of the checkout: remove review.gates.${STATIC_ANALYSIS_ACTION}, ` +
+    `Enable ${STATIC_ANALYSIS_ACTION} in the .remit.yml of the checkout: remove review.gates.${STATIC_ANALYSIS_ACTION}, ` +
     'or set its enabled and blocking to true, and keep the D2 dimension enabled and blocking. ' +
     `A task cannot complete while the config disables static analysis. Then ${rerun}`,
   'no-recorded-cause': (rerun) => `To find the cause, ${rerun}`,
@@ -929,7 +929,7 @@ function completedTreesOf(rows: readonly WorkflowEvent[]): ReadonlyMap<string, s
  * Reads the capsule of the reference record back from custody, or undefined when custody cannot return it.
  * A record that names no bundle, an absent blob, a failed read, and bytes that do not decode or match their record give undefined.
  */
-async function referenceCapsule(record: WorkflowPrepared, store: EventStore): Promise<ExarchosCapsuleV1 | undefined> {
+async function referenceCapsule(record: WorkflowPrepared, store: EventStore): Promise<RemitCapsuleV1 | undefined> {
   try {
     return (await capsuleOfRecord(record, store.bundleStore))?.capsule;
   } catch (err) {

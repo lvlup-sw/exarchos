@@ -275,9 +275,7 @@ function hasDunderSegment(rel: string): boolean {
  */
 export const PROJECTION_ROOT_SPECS: readonly ProjectionRootSpec[] = [
   /**
-   * Rendered skill Markdown at `rendered/skills/<runtime>/<skill>/` and deeper.
-   * The `test-fixtures` and `trigger-tests` trees and `__…__` probe directories
-   * are excluded.
+   * Shared skill Markdown and its references. Host skill trees are outside the catalog.
    */
   {
     kind: 'skill',
@@ -286,8 +284,7 @@ export const PROJECTION_ROOT_SPECS: readonly ProjectionRootSpec[] = [
     include: (rel) => {
       const parts = rel.split('/');
       if (parts[0] !== 'rendered' || parts[1] !== 'skills') return false;
-      const top = parts[2];
-      if (top === undefined || top === 'test-fixtures' || top === 'trigger-tests') return false;
+      if (parts[2] !== 'standard') return false;
       if (hasDunderSegment(rel)) return false;
       return parts.length >= 5 && rel.endsWith('.md');
     },

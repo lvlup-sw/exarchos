@@ -23,7 +23,7 @@ const validSampleResult = {
 };
 
 const validArmResult = {
-  arm: 'exarchos' as const,
+  arm: 'remit' as const,
   verdict: 'pass' as const,
   sampleResults: [validSampleResult],
   metrics: validMetrics,
@@ -31,9 +31,9 @@ const validArmResult = {
 };
 
 const validArmConfig = {
-  id: 'exarchos' as const,
-  name: 'Exarchos',
-  description: 'Agent with Exarchos governance',
+  id: 'remit' as const,
+  name: 'Remit',
+  description: 'Agent with Remit governance',
   promptTemplate: 'Solve the following problem: {{statement}}',
   mcpEnabled: true,
 };

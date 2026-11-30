@@ -24,7 +24,7 @@ export async function runtimeNodeVersion(
   return {
     ...base,
     status: 'Fail',
-    message: `Node.js ${version} detected. Exarchos requires Node.js >= ${MIN_MAJOR}.`,
+    message: `Node.js ${version} detected. Remit requires Node.js >= ${MIN_MAJOR}.`,
     fix: 'Upgrade Node via nvm install 20 or your package manager',
     durationMs: Date.now() - start,
   };

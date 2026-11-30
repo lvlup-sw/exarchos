@@ -1,5 +1,5 @@
 /**
- * RESERVED(issue: #1473, owner: exarchos, expires: 2027-02-28)
+ * RESERVED(issue: #1473, owner: remit, expires: 2027-02-28)
  *
  * The report-coupling census and its shrink-only ratchet. The guard
  * `tools/audit/core/report-coupling-ratchet-guard.ts` runs the verdict, and the co-located vitest
@@ -7,7 +7,7 @@
  *
  * A registered event type is report-coupled when its coupling derives the emission source
  * `'model'`. No handler appends it, so the record exists only if the model makes a dedicated
- * `exarchos_event.append`. The census reads the registration objects and composes their two axes
+ * `remit_event.append`. The census reads the registration objects and composes their two axes
  * through `resolveEmissionSource`. It scans no text. Every import from `src/events` is
  * `import type`, so it adds no runtime edge. An empty census is a failure, not a clean run.
  */

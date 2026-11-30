@@ -227,22 +227,22 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(red.code).toBe(1);
     expect(red.out).toBe('');
     expect(red.err).toContain('EXPIRED_WAIVER');
-    expect(red.err).toContain('exarchos_view.describe');
+    expect(red.err).toContain('remit_view.describe');
     expect(red.err).toContain(FIRST_DEAD_DAY);
 
     const plantedEntries: Readonly<Record<string, VacuityWaiverEntry>> = {
-      'exarchos_view.tasks': { owner: 'views', expires: '2026-08-06' },
+      'remit_view.tasks': { owner: 'views', expires: '2026-08-06' },
     };
     const planted = auditLiveVacuityExpiry(SEEDED_ON, plantedEntries);
     expect(planted.entryCount).toBe(1);
     expect(planted.ok).toBe(false);
-    expect(planted.expired).toEqual(['exarchos_view.tasks']);
+    expect(planted.expired).toEqual(['remit_view.tasks']);
     const plantedRun = invoke({ today: SEEDED_ON, entries: plantedEntries });
     expect(plantedRun.code).toBe(1);
-    expect(plantedRun.err).toContain("'exarchos_view.tasks' (owner: views) expired on 2026-08-06");
+    expect(plantedRun.err).toContain("'remit_view.tasks' (owner: views) expired on 2026-08-06");
 
     const onTheDay = auditLiveVacuityExpiry(SEEDED_ON, {
-      'exarchos_view.tasks': { owner: 'views', expires: SEEDED_ON },
+      'remit_view.tasks': { owner: 'views', expires: SEEDED_ON },
     });
     expect(onTheDay.expired).toEqual([]);
     expect(onTheDay.ok).toBe(true);
@@ -344,13 +344,13 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(formatVacuityExpiryAudit(bumped)).toContain('may not name its own deadline');
 
     const oneDayOver = auditLiveVacuityExpiry(SEEDED_ON, {
-      'exarchos_view.tasks': { owner: 'views', expires: '2027-03-01' },
+      'remit_view.tasks': { owner: 'views', expires: '2027-03-01' },
     });
-    expect(oneDayOver.beyondHorizon).toEqual(['exarchos_view.tasks']);
+    expect(oneDayOver.beyondHorizon).toEqual(['remit_view.tasks']);
     expect(oneDayOver.ok).toBe(false);
 
     const earlier = auditLiveVacuityExpiry(SEEDED_ON, {
-      'exarchos_view.tasks': { owner: 'views', expires: '2026-09-01' },
+      'remit_view.tasks': { owner: 'views', expires: '2026-09-01' },
     });
     expect(earlier.ok).toBe(true);
     expect(earlier.beyondHorizon).toEqual([]);
@@ -602,7 +602,7 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(emptyCensus.err).toContain('EMPTY_CENSUS');
 
     const one = auditLiveVacuityExpiry(SEEDED_ON, {
-      'exarchos_view.tasks': { owner: 'views', expires: LAST_LIVE_DAY },
+      'remit_view.tasks': { owner: 'views', expires: LAST_LIVE_DAY },
     });
     expect(one.entryCount).toBe(1);
     expect(one.ok).toBe(true);
@@ -625,9 +625,9 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
    */
   it('OutputSchemaExpiry_MalformedOwnerOrDate_FailsClosed', () => {
     const unowned = auditLiveVacuityExpiry(SEEDED_ON, {
-      'exarchos_view.tasks': { owner: '   ', expires: LAST_LIVE_DAY },
+      'remit_view.tasks': { owner: '   ', expires: LAST_LIVE_DAY },
     });
-    expect(unowned.malformed).toEqual(['exarchos_view.tasks']);
+    expect(unowned.malformed).toEqual(['remit_view.tasks']);
     expect(unowned.ok).toBe(false);
 
     expect(isIsoDay('2027-02-31')).toBe(false);
@@ -639,9 +639,9 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
 
     for (const bad of ['2027-02-31', '2027-13-01', 'next wave', '']) {
       const audit = auditLiveVacuityExpiry(SEEDED_ON, {
-        'exarchos_view.tasks': { owner: 'views', expires: bad },
+        'remit_view.tasks': { owner: 'views', expires: bad },
       });
-      expect(audit.malformed, bad).toEqual(['exarchos_view.tasks']);
+      expect(audit.malformed, bad).toEqual(['remit_view.tasks']);
       expect(audit.ok, bad).toBe(false);
     }
 
@@ -679,10 +679,10 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(LIVE_SUBJECT.runwayBudgetDays).toBe(VACUITY_RUNWAY_BUDGET_DAYS);
 
     const red = invoke({ today: FIRST_DEAD_DAY });
-    for (const id of ['exarchos_view.describe', 'exarchos_orchestrate.onboard', 'exarchos_orchestrate.doctor']) {
+    for (const id of ['remit_view.describe', 'remit_orchestrate.onboard', 'remit_orchestrate.doctor']) {
       expect(red.err, id).toContain(id);
     }
-    expect(red.err).toContain("'exarchos_view.describe' (owner:");
+    expect(red.err).toContain("'remit_view.describe' (owner:");
     expect(VACUITY_RETIRED_IDS.length).toBeGreaterThan(0);
     for (const id of VACUITY_RETIRED_IDS) {
       expect(red.err, id).not.toContain(`'${id}' (owner:`);
@@ -735,7 +735,7 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
       auditLiveVacuityAllowlist(swappedRegistry, ['t.a', 't.b']),
       auditLiveVacuitySeedIntegrity(['t.a', 't.b'], [], 'a-digest-that-is-not-theirs'),
       auditLiveVacuityExpiry(FIRST_DEAD_DAY, {
-        'exarchos_view.tasks': { owner: 'views', expires: '2026-01-01' },
+        'remit_view.tasks': { owner: 'views', expires: '2026-01-01' },
       }),
     );
     expect(failing.ok).toBe(false);

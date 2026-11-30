@@ -1,5 +1,5 @@
 /**
- * The Exarchos tool registry: the one place that declares each action. The MCP adapter, dispatch,
+ * The Remit tool registry: the one place that declares each action. The MCP adapter, dispatch,
  * `describe`, the CLI verb tree, and the contract meta-model are projections of these declarations.
  * The running server uses the runtime projections, not a `compile()` descriptor. Thus a new
  * action needs only a declaration here.

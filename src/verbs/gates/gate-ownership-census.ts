@@ -370,7 +370,7 @@ export async function scanEvidenceEmitterSites(
  */
 export function collectEnforceableGates(): readonly EnforceableGate[] {
   const orchestrate = withInternalSteps(TOOL_REGISTRY).find(
-    (tool) => tool.name === 'exarchos_orchestrate',
+    (tool) => tool.name === 'remit_orchestrate',
   );
   if (orchestrate === undefined) return Object.freeze([]);
   const gates: EnforceableGate[] = [];
@@ -394,7 +394,7 @@ function witnessDispatchContext(sessionId: string): ReturnType<typeof mintDispat
       'fs:write',
       'shell:exec',
       'isolation:worktree',
-      'mcp:exarchos',
+      'mcp:remit',
     ]),
     () => WITNESS_TIME,
   );
@@ -417,7 +417,7 @@ function referencesPersistedEvidence(result: ToolResult): boolean {
  * observes production persistence semantics, not a stub.
  */
 export async function witnessRunnerDurability(): Promise<DurabilityWitness> {
-  const root = await mkdtemp(join(tmpdir(), 'exarchos-ownership-census-'));
+  const root = await mkdtemp(join(tmpdir(), 'remit-ownership-census-'));
   const eventStore = new EventStore(join(root, 'events'));
   try {
     await eventStore.initialize();

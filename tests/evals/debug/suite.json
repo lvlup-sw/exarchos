@@ -12,7 +12,7 @@
       "threshold": 1.0,
       "config": {
         "required": [
-          { "tool": "exarchos_workflow", "action": "init" }
+          { "tool": "remit_workflow", "action": "init" }
         ]
       }
     },

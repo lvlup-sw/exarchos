@@ -21,7 +21,7 @@ describe('generate-docs', () => {
     it('should escape pipe characters in composite descriptions', async () => {
       const registry = [
         {
-          name: 'exarchos_test',
+          name: 'remit_test',
           description: 'Does this | that',
           actions: [],
         },
@@ -36,7 +36,7 @@ describe('generate-docs', () => {
     it('should escape pipe characters in action descriptions', async () => {
       const registry = [
         {
-          name: 'exarchos_test',
+          name: 'remit_test',
           description: 'Safe description',
           actions: [
             {
@@ -57,7 +57,7 @@ describe('generate-docs', () => {
     it('should escape multiple pipe characters in a single description', async () => {
       const registry = [
         {
-          name: 'exarchos_test',
+          name: 'remit_test',
           description: 'A | B | C',
           actions: [],
         },
@@ -71,7 +71,7 @@ describe('generate-docs', () => {
     it('should leave descriptions without pipes unchanged', async () => {
       const registry = [
         {
-          name: 'exarchos_test',
+          name: 'remit_test',
           description: 'Normal description',
           actions: [],
         },
@@ -87,7 +87,7 @@ describe('generate-docs', () => {
     it('should derive phases from registry actions and include all in phase mappings', async () => {
       const registry = [
         {
-          name: 'exarchos_workflow',
+          name: 'remit_workflow',
           description: 'Workflow management',
           actions: [
             {
@@ -118,7 +118,7 @@ describe('generate-docs', () => {
     it('should show "all" when an action covers every derived phase', async () => {
       const registry = [
         {
-          name: 'exarchos_test',
+          name: 'remit_test',
           description: 'Test tool',
           actions: [
             {

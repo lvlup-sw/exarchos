@@ -3,8 +3,8 @@
  * A source under `content/` names no actionable `gh pr create`, `gh pr merge`, `gh pr comment` or `gh issue create`.
  * The harness of the coordinator owns these writes.
  *
- * No Markdown source under `content/` tells the agent to read PR, CI or review state through an Exarchos action.
- * The agent reads that state with its own tools, such as `gh`, and records no shepherd event in Exarchos.
+ * No Markdown source under `content/` tells the agent to read PR, CI or review state through an Remit action.
+ * The agent reads that state with its own tools, such as `gh`, and records no shepherd event in Remit.
  * A skill that uses VCS operations must hold a VCS provider preamble.
  * No Markdown source under `content/` names a retired action.
  */
@@ -66,7 +66,7 @@ function formatViolations(violations: readonly Violation[]): string {
 }
 
 const AGENT_READ_GUIDANCE =
-  'The agent reads PR, CI and review state with its own tools, such as gh, and records no shepherd event in Exarchos.';
+  'The agent reads PR, CI and review state with its own tools, such as gh, and records no shepherd event in Remit.';
 
 /** Retired action names, and the retired `merge-orchestrate` CLI verb. Each pattern matches a whole word only. */
 const RETIRED_ACTION_PATTERNS = [
@@ -82,7 +82,7 @@ const RETIRED_ACTION_PATTERNS = [
 ];
 
 /** The preamble sentence that tells the agent to read PR state with its own tools. */
-const OWN_TOOLS_READ_SENTENCE = 'Exarchos reads no PR, CI or review state, and it does no VCS write.';
+const OWN_TOOLS_READ_SENTENCE = 'Remit reads no PR, CI or review state, and it does no VCS write.';
 
 /** Skills that use VCS operations. Each one must hold a VCS preamble. */
 const SKILLS_REQUIRING_VCS_PREAMBLE = [
@@ -299,7 +299,7 @@ describe('skill-migration — harness-owned VCS writes and agent-owned VCS reads
     ).toEqual([]);
   });
 
-  /** The preamble of each skill that reads PR state states that Exarchos reads none, and it names `gh` as the own tool for GitHub. */
+  /** The preamble of each skill that reads PR state states that Remit reads none, and it names `gh` as the own tool for GitHub. */
   it('VcsPreamble_PrReadingSkills_ReadWithTheAgentTools', () => {
     const missing = SKILLS_READING_PR_STATE.filter((skillName) => {
       const content = readFileSync(resolveSkillPath(skillName), 'utf8');
@@ -350,7 +350,7 @@ describe('skill-migration — harness-owned VCS writes and agent-owned VCS reads
 
   /**
    * The shepherd skill and its references append no `shepherd.*` event. Shepherd is harness work after the boundary
-   * settle, and it makes no Exarchos call.
+   * settle, and it makes no Remit call.
    */
   it('AgentReads_Shepherd_AppendsNoShepherdEvent', () => {
     const texts = [
@@ -361,7 +361,7 @@ describe('skill-migration — harness-owned VCS writes and agent-owned VCS reads
     const appended = texts.flatMap((text) => [...text.matchAll(/type: "(shepherd\.[a-z_]+)"/g)].map((m) => m[1]));
 
     expect(appended).toEqual([]);
-    expect(texts[0]).toContain('It makes no Exarchos call, and it records nothing in Exarchos.');
+    expect(texts[0]).toContain('It makes no Remit call, and it records nothing in Remit.');
   });
 
   /**

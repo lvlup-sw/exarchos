@@ -62,7 +62,7 @@ describe('bootstrap receipt identity', () => {
     });
     expect(await s.events.query(STREAM)).toEqual([]);
 
-    await s.write(JSON.stringify({ verification: { staticAnalysis: { lint: 'npm run new-check' } } }), '.exarchos.yml');
+    await s.write(JSON.stringify({ verification: { staticAnalysis: { lint: 'npm run new-check' } } }), '.remit.yml');
     const stale = await s.call(approved);
     expect(stale.error).toMatchObject({
       code: 'VERIFICATION_APPROVAL_REQUIRED',
@@ -74,7 +74,7 @@ describe('bootstrap receipt identity', () => {
     expect(revised.approval.verificationProfileDigest).not.toBe(originalDigest);
     const accepted = receipt(await s.call(revised));
     expect(accepted.capsule.settlementContract.verificationProfileApproval).toBe(revised.approval.verificationProfileDigest);
-    await s.write('{}', '.exarchos.yml');
+    await s.write('{}', '.remit.yml');
     expect(receipt(await s.call(revised))).toEqual(accepted);
   });
 
@@ -197,8 +197,8 @@ describe('bootstrap receipt identity', () => {
 
   it('Bootstrap_UserEntryAndDefinitionLoss_ReplayWithoutRegistration', async () => {
     const s = await bootstrapFixture(cleanup);
-    await mkdir(path.join(s.checkout, '.exarchos/workflows'), { recursive: true });
-    const ref = '.exarchos/workflows/release-check.json';
+    await mkdir(path.join(s.checkout, '.remit/workflows'), { recursive: true });
+    const ref = '.remit/workflows/release-check.json';
     await s.write(JSON.stringify(releaseCheckDefinition()), ref);
     const intent = s.intent(undefined, { workflowType: 'release-check' });
     const first = receipt(await s.call(intent));

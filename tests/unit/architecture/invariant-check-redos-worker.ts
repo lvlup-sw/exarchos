@@ -35,20 +35,20 @@ const CAPABILITIES = [
   'fs:write',
   'shell:exec',
   'isolation:worktree',
-  'mcp:exarchos',
+  'mcp:remit',
   'admission:issue-gate-evidence',
 ];
 
 /** Writes the review checkout: config, and one user catalog whose check tree uses `pattern`. */
 function writeCatalog(pattern: string): void {
-  const catalogDir = path.join(repoRoot!, '.exarchos');
+  const catalogDir = path.join(repoRoot!, '.remit');
   mkdirSync(catalogDir, { recursive: true });
   writeFileSync(
-    path.join(repoRoot!, '.exarchos.yml'),
+    path.join(repoRoot!, '.remit.yml'),
     [
       'invariants:',
       '  catalogs:',
-      '    - path: .exarchos/user-invariants.md',
+      '    - path: .remit/user-invariants.md',
       '      tier: user',
       '',
     ].join('\n'),

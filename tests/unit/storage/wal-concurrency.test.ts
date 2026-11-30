@@ -22,7 +22,7 @@ describe('SqliteBackend WAL Concurrency (file-based)', () => {
   const backends: SqliteBackend[] = [];
 
   function createTempDb(): string {
-    tempDir = mkdtempSync(join(tmpdir(), 'exarchos-wal-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'remit-wal-'));
     return join(tempDir, 'test.db');
   }
 

@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ExarchosConfigInput } from '../config/exarchos-config-schema.js';
+import type { RemitConfigInput } from '../config/remit-config-schema.js';
 import { loadInvariants, type InvariantEntry } from './invariants-loader.js';
 import { loadSdlcCatalog } from './sdlc-catalog.js';
 import { resolveCatalogSources } from './catalog-sources.js';
@@ -37,10 +37,10 @@ export interface ResolveEffectiveCatalogContext {
    */
   repoRoot?: string | undefined;
   /**
-   * The resolved `.exarchos.yml` config. It supplies the `invariants.catalogs` registrations and
+   * The resolved `.remit.yml` config. It supplies the `invariants.catalogs` registrations and
    * the per-invariant `overrides`. If it is absent, only the sdlc layer applies, with no overrides.
    */
-  config?: ExarchosConfigInput | undefined;
+  config?: RemitConfigInput | undefined;
   /** The SDLC phase of the projection. */
   phase: string;
   /** The workflow type of the projection. */

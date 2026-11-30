@@ -148,7 +148,7 @@ describe('governance liveness', () => {
    */
   it('GovernanceLiveness_StalePattern_FailsClosed', () => {
     const tracked = trackedFiles();
-    const stale = 'servers/exarchos-mcp/';
+    const stale = 'servers/remit-mcp/';
     expect(
       tracked.filter((rel) => codeownersMatches(stale, rel)),
       'the seeded stale pattern matches real files — pick one that is genuinely gone',

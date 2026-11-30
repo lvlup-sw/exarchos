@@ -103,33 +103,33 @@ fi
 # Deprecation artifacts are archived or deleted
 # ============================================================
 
-# NoLegacy_CreateExarchosDesign_Archived: the create-exarchos design doc must be
+# NoLegacy_CreateRemitDesign_Archived: the create-remit design doc must be
 # in the archive directory of the designs, not in the active directory. The
 # archive is part of the mounted docs corpus. On a checkout with no mount, the
 # test can check only that the original is absent.
 if [[ -d "$REPO_ROOT/docs/designs" || -d "$REPO_ROOT/docs/designs/archive" ]]; then
   assert_file_present \
-    "NoLegacy_CreateExarchosDesign_Archived (archived copy exists)" \
-    "docs/designs/archive/2026-03-14-create-exarchos.md"
+    "NoLegacy_CreateRemitDesign_Archived (archived copy exists)" \
+    "docs/designs/archive/2026-03-14-create-remit.md"
 else
-  pass "NoLegacy_CreateExarchosDesign_Archived (archived copy exists) — skipped, docs corpus unmounted"
+  pass "NoLegacy_CreateRemitDesign_Archived (archived copy exists) — skipped, docs corpus unmounted"
 fi
 assert_file_absent \
-  "NoLegacy_CreateExarchosDesign_Archived (original removed)" \
-  "docs/designs/2026-03-14-create-exarchos.md"
+  "NoLegacy_CreateRemitDesign_Archived (original removed)" \
+  "docs/designs/2026-03-14-create-remit.md"
 
-# NoLegacy_ExarchosDevDeprecation_Removed: the deprecation tracking doc of
-# exarchos-dev must stay deleted.
+# NoLegacy_RemitDevDeprecation_Removed: the deprecation tracking doc of
+# remit-dev must stay deleted.
 assert_file_absent \
-  "NoLegacy_ExarchosDevDeprecation_Removed" \
-  "docs/deprecation/exarchos-dev.md"
+  "NoLegacy_RemitDevDeprecation_Removed" \
+  "docs/deprecation/remit-dev.md"
 
 # ============================================================
 # Distribution-surface docs (README.md, AGENTS.md, CHANGELOG.md) name no
 # bundled-MCP companion
 # ============================================================
 #
-# The create-exarchos package bundled serena, context7 and microsoft-learn as
+# The create-remit package bundled serena, context7 and microsoft-learn as
 # "optional companions". The package does not exist, so that claim is stale.
 # - README.md: must not name serena, context7 or microsoft-learn.
 # - AGENTS.md: the same rule. A `.serena/` ignore-path entry is legal.
@@ -140,7 +140,7 @@ assert_file_absent \
 # below pass on nothing. Thus an absent README.md fails both checks here.
 if [[ ! -f "$REPO_ROOT/README.md" ]]; then
   fail "NoLegacy_ReadmeHasNoBundledMcp" "README.md missing — expected file to exist"
-  fail "NoLegacy_ReadmeHasNoCreateExarchos" "README.md missing — expected file to exist"
+  fail "NoLegacy_ReadmeHasNoCreateRemit" "README.md missing — expected file to exist"
 else
   # NoLegacy_ReadmeHasNoBundledMcp: README.md must not name the three
   # companion MCP servers (serena, context7, microsoft-learn).
@@ -153,14 +153,14 @@ else
       "README.md mentions removed bundled-MCP companions: $README_BUNDLED_HITS"
   fi
 
-  # NoLegacy_ReadmeHasNoCreateExarchos: the `create-exarchos` package does not
+  # NoLegacy_ReadmeHasNoCreateRemit: the `create-remit` package does not
   # exist, so each mention in README.md is stale.
-  README_CE_HITS=$(grep -inE "create-exarchos" "$REPO_ROOT/README.md" 2>/dev/null || true)
+  README_CE_HITS=$(grep -inE "create-remit" "$REPO_ROOT/README.md" 2>/dev/null || true)
   if [[ -z "$README_CE_HITS" ]]; then
-    pass "NoLegacy_ReadmeHasNoCreateExarchos"
+    pass "NoLegacy_ReadmeHasNoCreateRemit"
   else
-    fail "NoLegacy_ReadmeHasNoCreateExarchos" \
-      "README.md references deleted create-exarchos package: $README_CE_HITS"
+    fail "NoLegacy_ReadmeHasNoCreateRemit" \
+      "README.md references deleted create-remit package: $README_CE_HITS"
   fi
 fi
 
@@ -214,12 +214,12 @@ fi
 #
 # The script must either
 #   (a) not exist, or
-#   (b) exist with zero references to `create-exarchos` or `dual-plugin`.
+#   (b) exist with zero references to `create-remit` or `dual-plugin`.
 SYNC_MKT_PATH="$REPO_ROOT/tools/release/sync-marketplace.sh"
 if [[ ! -e "$SYNC_MKT_PATH" ]]; then
   pass "NoLegacy_SyncMarketplaceAbsentOrUpdated (script absent)"
 else
-  SYNC_MKT_HITS=$(grep -inE "create-exarchos|dual.?plugin" "$SYNC_MKT_PATH" 2>/dev/null || true)
+  SYNC_MKT_HITS=$(grep -inE "create-remit|dual.?plugin" "$SYNC_MKT_PATH" 2>/dev/null || true)
   if [[ -z "$SYNC_MKT_HITS" ]]; then
     pass "NoLegacy_SyncMarketplaceAbsentOrUpdated (no dual-plugin refs)"
   else
@@ -228,16 +228,63 @@ else
   fi
 fi
 
+# Exercise the release sync against isolated copies of both host formats.
+test_release_catalog_sync() (
+  set -eu
+  fixture=$(mktemp -d)
+  trap 'rm -rf "$fixture"' EXIT
+  sync_catalogs() { env HOME="$fixture" bash "$SYNC_MKT_PATH" "$@"; }
+  clone="$fixture/.claude/plugins/marketplaces/lvlup-sw"
+  mkdir -p "$clone/.claude-plugin" "$clone/.agents/plugins"
+  cd "$clone"
+  git init -q
+  git config user.name Fixture
+  git config user.email fixture@example.test
+  claude=.claude-plugin/marketplace.json
+  codex=.agents/plugins/marketplace.json
+  for catalog in "$claude" "$codex"; do
+    jq -n '{plugins: [
+      {name:"other-plugin",source:{source:"npm",package:"other-plugin",version:"2.12.1"}},
+      {name:"remit",source:{source:"url",url:"https://github.com/lvlup-sw/remit.git",ref:"v1"}}
+    ]}' > "$catalog"
+  done
+  git add .
+  git commit -qm initial
+  version=$(jq -r .version "$REPO_ROOT/package.json")
+  # Invalid Codex input must leave the valid Claude descriptor alone.
+  echo '{"plugins":[]}' > "$codex"
+  if sync_catalogs --no-push; then exit 1; fi
+  git diff --exit-code -- "$claude"
+  git restore "$codex"
+  if sync_catalogs --check; then exit 1; fi
+  sync_catalogs --no-push
+  sync_catalogs --check
+  for catalog in "$claude" "$codex"; do
+    jq -e --arg v "$version" '.plugins[1].source == {source:"url",url:"https://github.com/lvlup-sw/remit.git",ref:("v"+$v)}' "$catalog" >/dev/null
+    diff <(git show "HEAD^:$catalog" | jq '.plugins[0]') <(jq '.plugins[0]' "$catalog")
+  done
+  jq -e --arg v "$version" '.plugins[1].version == $v' "$claude" >/dev/null
+  jq -e '.plugins[1] | has("version") | not' "$codex" >/dev/null
+  sync_catalogs --no-push
+  test "$(git rev-list --count HEAD)" -eq 2
+  # Drift in the Codex ref alone must fail check mode.
+  jq '.plugins[1].source.ref = "v0"' "$codex" > "$fixture/drift.json"
+  cp "$fixture/drift.json" "$codex"
+  if sync_catalogs --check; then exit 1; fi
+)
+test_release_catalog_sync
+pass "ReleaseCatalogSync_BothHostsUseTheReleaseTag"
+
 # ============================================================
-# The build emits no dist/exarchos.js JS bundle
+# The build emits no dist/remit.js JS bundle
 # ============================================================
 #
-# plugin.json and hooks.json invoke the bare `exarchos` binary from PATH, so
-# nothing consumes a `dist/exarchos.js` bundle. These assertions keep the
+# plugin.json and hooks.json invoke the bare `remit` binary from PATH, so
+# nothing consumes a `dist/remit.js` bundle. These assertions keep the
 # emission of that bundle out of the build pipeline.
 
 # NoLegacy_BuildBundleScriptAbsent: `scripts/build-bundle.ts`, the only emitter
-# of `dist/exarchos.js`, must stay deleted. The build calls
+# of `dist/remit.js`, must stay deleted. The build calls
 # `tools/release/build-binary.ts`.
 assert_file_absent \
   "NoLegacy_BuildBundleScriptAbsent" \
@@ -273,15 +320,15 @@ else
 fi
 
 # NoLegacy_PackageJsonFilesHasNoJsBundle: `package.json` must not list
-# `dist/exarchos.js`. The build does not emit that file.
+# `dist/remit.js`. The build does not emit that file.
 if [[ -f "$REPO_ROOT/package.json" ]]; then
-  FILES_JS_BUNDLE_HITS=$(grep -nE '"dist/exarchos\.js"' \
+  FILES_JS_BUNDLE_HITS=$(grep -nE '"dist/remit\.js"' \
     "$REPO_ROOT/package.json" 2>/dev/null || true)
   if [[ -z "$FILES_JS_BUNDLE_HITS" ]]; then
     pass "NoLegacy_PackageJsonFilesHasNoJsBundle"
   else
     fail "NoLegacy_PackageJsonFilesHasNoJsBundle" \
-      "package.json 'files' array still lists dist/exarchos.js: $FILES_JS_BUNDLE_HITS"
+      "package.json 'files' array still lists dist/remit.js: $FILES_JS_BUNDLE_HITS"
   fi
 else
   fail "NoLegacy_PackageJsonFilesHasNoJsBundle" \

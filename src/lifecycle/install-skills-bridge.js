@@ -9,7 +9,7 @@
  *
  * The binary does not contain `content/harness/runtimes/`, so a build-time codegen step writes
  * `install/runtimes/embedded.ts` and bun bundles that array. By default the bridge uses
- * `EMBEDDED_RUNTIMES`. `EXARCHOS_RUNTIMES_FROM_DISK=1` loads the YAML from disk for development,
+ * `EMBEDDED_RUNTIMES`. `REMIT_RUNTIMES_FROM_DISK=1` loads the YAML from disk for development,
  * and the `runtimes:guard` gate keeps the two in agreement.
  */
 
@@ -27,7 +27,7 @@ import { dirname, resolve } from 'node:path';
  * The authored runtime YAML directory. This bridge sits at `src/lifecycle/`, so
  * the repository root is two directories up.
  *
- * Only reached when `EXARCHOS_RUNTIMES_FROM_DISK=1` selects the filesystem
+ * Only reached when `REMIT_RUNTIMES_FROM_DISK=1` selects the filesystem
  * path. The compiled binary never calls it.
  *
  * @returns {string}
@@ -46,7 +46,7 @@ function resolveRuntimesDir() {
  * @returns {boolean}
  */
 export function shouldLoadFromDisk(env = process.env) {
-  return env.EXARCHOS_RUNTIMES_FROM_DISK === '1';
+  return env.REMIT_RUNTIMES_FROM_DISK === '1';
 }
 
 /**

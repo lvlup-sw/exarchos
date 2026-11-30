@@ -1,13 +1,24 @@
 # Eval Framework
 
-Deterministic and LLM-graded evaluation suites for Exarchos skills.
+Deterministic and LLM-graded evaluation suites for Remit skills.
+
+## Decompose behavior
+
+Run `npm run build:skills`, then run `bun tests/evals/decompose/run.ts codex` or
+`bun tests/evals/decompose/run.ts claude` with a signed-in CLI. Append case IDs
+for a focused run. The runner supplies the rendered skill and synthetic source
+or capsule context to the chosen model provider, then grades the response against the typed plan parser,
+source and acceptance criteria, and the expected next actions. It records the
+skill digest and each result as JSONL. These on-demand cases measure planning
+and handoff decisions in isolation. The separate CLI acceptance tests exercise
+execution and settlement against a repository.
 
 ## Running Evals
 
 The eval CLI entry points (`eval-run`, `eval-capture`, `eval-compare`,
 `eval-calibrate`) were removed in v2.9 install-rewrite task 3.8 alongside the
-unreachable `servers/exarchos-mcp/src/cli.ts`. The eval framework libraries
-under `servers/exarchos-mcp/src/evals/` remain; invoke them directly in
+unreachable `servers/remit-mcp/src/cli.ts`. The eval framework libraries
+under `servers/remit-mcp/src/evals/` remain; invoke them directly in
 tests or via a new bespoke runner until a new CLI surface is designed.
 
 ## API Key Configuration

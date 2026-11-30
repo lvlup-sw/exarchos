@@ -1,4 +1,4 @@
-// @oracle-sources: the packaged exarchos binary on PATH, a PATH Git shim log, marker files, the state directory and the MCP tools/list reply
+// @oracle-sources: the packaged remit binary on PATH, a PATH Git shim log, marker files, the state directory and the MCP tools/list reply
 /**
  * Prove through the packaged binary that a retired action gets its closed refusal before any claim, configuration read, event append or process start.
  * Each run gets a scratch HOME and state directory. A PATH Git shim logs each Git start, and marker files show that no configured command ran.
@@ -19,7 +19,7 @@ const MUTATION_REFUSAL = {
   success: false,
   error: {
     code: 'MUTATION_TESTING_RETIRED',
-    message: 'Exarchos retires mutation testing. A provisioned verifier runs no mutation adequacy check, and no local Stryker run replaces it.',
+    message: 'Remit retires mutation testing. A provisioned verifier runs no mutation adequacy check, and no local Stryker run replaces it.',
   },
 };
 
@@ -28,7 +28,7 @@ const PROVIDER_WRITE_REFUSAL = {
   success: false,
   error: {
     code: 'PROVIDER_WRITE_RETIRED',
-    message: 'Exarchos retires pull request and issue writes. The harness opens, merges and comments on pull requests and opens issues with its own tools.',
+    message: 'Remit retires pull request and issue writes. The harness opens, merges and comments on pull requests and opens issues with its own tools.',
   },
 };
 
@@ -45,7 +45,7 @@ const PROVIDER_READ_REFUSAL = {
   success: false,
   error: {
     code: 'PROVIDER_READ_RETIRED',
-    message: 'Exarchos retires pull request, CI and review comment reads. The harness reads pull requests, CI checks and review comments with its own tools.',
+    message: 'Remit retires pull request, CI and review comment reads. The harness reads pull requests, CI checks and review comments with its own tools.',
   },
 };
 
@@ -65,7 +65,7 @@ const WORKTREE_PROVISIONING_REFUSAL = {
   success: false,
   error: {
     code: 'PROVIDER_WRITE_RETIRED',
-    message: 'Exarchos retires worktree provisioning. The harness creates task worktrees and removes them from disk with its own tools.',
+    message: 'Remit retires worktree provisioning. The harness creates task worktrees and removes them from disk with its own tools.',
   },
 };
 
@@ -83,7 +83,7 @@ const MERGE_LANDING_REFUSAL = {
   success: false,
   error: {
     code: 'PROVIDER_WRITE_RETIRED',
-    message: 'Exarchos retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
+    message: 'Remit retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
   },
 };
 
@@ -101,7 +101,7 @@ const SETTLE_STEP_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this check as a command. Settle runs it as an internal step of the task-completion, task-fix or critic segment. Submit the claim with exarchos settle.',
+    message: 'Remit retires this check as a command. Settle runs it as an internal step of the task-completion, task-fix or critic segment. Submit the claim with remit settle.',
   },
 };
 
@@ -110,7 +110,7 @@ const PREPARE_CHECK_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this plan check as a command. Prepare runs the typed plan check when it compiles the typed plan. Run exarchos prepare.',
+    message: 'Remit retires this plan check as a command. Prepare runs the typed plan check when it compiles the typed plan. Run remit prepare.',
   },
 };
 
@@ -119,7 +119,7 @@ const SKILL_TEXT_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this action as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
+    message: 'Remit retires this action as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
   },
 };
 
@@ -128,7 +128,7 @@ const PREPARE_COMPILED_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this action as a command. Prepare compiles the tasks, their steps and the workflow block of the typed plan into one capsule. Run exarchos prepare.',
+    message: 'Remit retires this action as a command. Prepare compiles the tasks, their steps and the workflow block of the typed plan into one capsule. Run remit prepare.',
   },
 };
 
@@ -137,7 +137,7 @@ const SETTLE_JUDGED_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this action as a command. Settle judges the claims of a batch, runs their steps and records each outcome. Submit the claims with exarchos settle.',
+    message: 'Remit retires this action as a command. Settle judges the claims of a batch, runs their steps and records each outcome. Submit the claims with remit settle.',
   },
 };
 
@@ -146,7 +146,7 @@ const DESCRIBE_READ_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this action as a command. Read the stored state of a workflow with exarchos describe.',
+    message: 'Remit retires this action as a command. Read the stored state of a workflow with remit describe.',
   },
 };
 
@@ -155,7 +155,7 @@ const HARNESS_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this action as a command. The harness owns this work and does it with its own tools.',
+    message: 'Remit retires this action as a command. The harness owns this work and does it with its own tools.',
   },
 };
 
@@ -164,7 +164,7 @@ const EXPORT_READ_REFUSAL = {
   success: false,
   error: {
     code: 'ACTION_RETIRED',
-    message: 'Exarchos retires this action as a command. Read the stored events of a workflow with exarchos export.',
+    message: 'Remit retires this action as a command. Read the stored events of a workflow with remit export.',
   },
 };
 
@@ -242,16 +242,16 @@ const WRITER_ROWS: readonly {
   readonly action: string;
   readonly refusal: typeof SETTLE_STEP_REFUSAL;
 }[] = [
-  ...['init', 'update'].map((action) => ({ tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action, refusal: PREPARE_COMPILED_REFUSAL })),
-  { tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action: 'transition', refusal: SETTLE_JUDGED_REFUSAL },
-  ...['get', 'rehydrate', 'reconcile'].map((action) => ({ tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action, refusal: DESCRIBE_READ_REFUSAL })),
-  ...['cancel', 'cleanup', 'checkpoint'].map((action) => ({ tool: 'exarchos_workflow', alias: 'wf', group: 'workflow', action, refusal: HARNESS_REFUSAL })),
-  ...['append', 'batch_append'].map((action) => ({ tool: 'exarchos_event', alias: 'ev', group: 'event', action, refusal: SETTLE_JUDGED_REFUSAL })),
-  { tool: 'exarchos_event', alias: 'ev', group: 'event', action: 'query', refusal: EXPORT_READ_REFUSAL },
+  ...['init', 'update'].map((action) => ({ tool: 'remit_workflow', alias: 'wf', group: 'workflow', action, refusal: PREPARE_COMPILED_REFUSAL })),
+  { tool: 'remit_workflow', alias: 'wf', group: 'workflow', action: 'transition', refusal: SETTLE_JUDGED_REFUSAL },
+  ...['get', 'rehydrate', 'reconcile'].map((action) => ({ tool: 'remit_workflow', alias: 'wf', group: 'workflow', action, refusal: DESCRIBE_READ_REFUSAL })),
+  ...['cancel', 'cleanup', 'checkpoint'].map((action) => ({ tool: 'remit_workflow', alias: 'wf', group: 'workflow', action, refusal: HARNESS_REFUSAL })),
+  ...['append', 'batch_append'].map((action) => ({ tool: 'remit_event', alias: 'ev', group: 'event', action, refusal: SETTLE_JUDGED_REFUSAL })),
+  { tool: 'remit_event', alias: 'ev', group: 'event', action: 'query', refusal: EXPORT_READ_REFUSAL },
   ...[
     'code_quality', 'convergence', 'eval_results', 'gate_reliability', 'provenance', 'quality_attribution',
     'quality_correlation', 'quality_hints', 'session_provenance', 'team_performance', 'telemetry',
-  ].map((action) => ({ tool: 'exarchos_view', alias: 'vw', group: 'view', action, refusal: EXPORT_READ_REFUSAL })),
+  ].map((action) => ({ tool: 'remit_view', alias: 'vw', group: 'view', action, refusal: EXPORT_READ_REFUSAL })),
 ];
 
 /** One row of each successor class. The full group name and the bare call run for these rows only, to bound the process count. */
@@ -289,13 +289,13 @@ async function retiredFixture() {
   const gitLog = join(root, 'git.log');
   await writeFile(join(shim, 'git'), `#!/bin/sh\necho "$@" >> ${JSON.stringify(gitLog)}\nexit 1\n`, { mode: 0o700 });
   const marker = (name: string) => join(markers, name);
-  await writeFile(join(checkout, 'exarchos.config.js'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker('config'))}, 'ran');\nexport default {};\n`);
-  await writeFile(join(checkout, '.exarchos.yml'), 'mutation: node mutate.cjs\n');
+  await writeFile(join(checkout, 'remit.config.js'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker('config'))}, 'ran');\nexport default {};\n`);
+  await writeFile(join(checkout, '.remit.yml'), 'mutation: node mutate.cjs\n');
   await writeFile(join(checkout, 'mutate.cjs'), `require('node:fs').writeFileSync(${JSON.stringify(marker('mutation'))}, 'ran');\n`);
-  const binary = await onPath('exarchos');
+  const binary = await onPath('remit');
   const shimmedPath = `${shim}${delimiter}${process.env.PATH ?? ''}`;
   const env: Record<string, string> = {
-    HOME: home, USERPROFILE: home, WORKFLOW_STATE_DIR: stateDir, EXARCHOS_STATE_DIR: stateDir, EXARCHOS_TELEMETRY: 'false', PATH: shimmedPath,
+    HOME: home, USERPROFILE: home, WORKFLOW_STATE_DIR: stateDir, REMIT_STATE_DIR: stateDir, REMIT_TELEMETRY: 'false', PATH: shimmedPath,
   };
   const cli = (args: string[]) => runCli({ command: binary, args, cwd: checkout, env, timeout: 60_000 });
   const gitCalls = async () => (await exists(gitLog) ? (await readFile(gitLog, 'utf8')).split('\n').filter(line => line.length > 0) : []);

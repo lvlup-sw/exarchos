@@ -3,7 +3,7 @@
  * The priority is: explicit `featureId`, then roots, then cwd.
  *
  * When the client declares the `roots` capability, the resolver checks each root for an
- * Exarchos workspace signature. One match gives the resolution. More than one match gives
+ * Remit workspace signature. One match gives the resolution. More than one match gives
  * `INVALID_INPUT` with `validTargets`. Zero matches fall back to a cwd walk.
  *
  * The roots list is cached on the {@link CapabilityResolver}. On
@@ -67,18 +67,18 @@ export interface ResolveWorkspaceOpts {
 }
 
 /** Event-store SQLite filenames that signal a tracked workspace. */
-const EVENT_DB_FILENAMES = new Set(['exarchos.db', 'events.db']);
+const EVENT_DB_FILENAMES = new Set(['remit.db', 'events.db']);
 
 /**
- * Return `true` when `dir` has an Exarchos workspace signature: `.exarchos.yml` at
+ * Return `true` when `dir` has a Remit workspace signature: `.remit.yml` at
  * the root, or an event-store db or a `<id>.state.json` under `docs/workflow-state/`.
  * A tracked workspace can have only the event store and no state files.
  * The detector is synchronous, so a walk over many roots has no promise round-trip for each root.
  * A missing or unreadable directory gives `false`, not an error.
  */
-export function isExarchosWorkspace(dir: string): boolean {
+export function isRemitWorkspace(dir: string): boolean {
   try {
-    if (fsSync.existsSync(path.join(dir, '.exarchos.yml'))) return true;
+    if (fsSync.existsSync(path.join(dir, '.remit.yml'))) return true;
   } catch {
   }
   try {
@@ -169,14 +169,14 @@ async function getOrFetchRoots(
 }
 
 /**
- * Walk up from `cwd` to find an Exarchos workspace signature. The deepest hit wins.
+ * Walk up from `cwd` to find a Remit workspace signature. The deepest hit wins.
  * The walk stops at the filesystem root or after 64 steps, so a symlink loop cannot spin.
  * Return `undefined` on a miss.
  */
 function cwdWalk(cwd: string): string | undefined {
   let cur = path.resolve(cwd);
   for (let i = 0; i < 64; i++) {
-    if (isExarchosWorkspace(cur)) return cur;
+    if (isRemitWorkspace(cur)) return cur;
     const parent = path.dirname(cur);
     if (parent === cur) return undefined;
     cur = parent;
@@ -232,7 +232,7 @@ export async function resolveWorkspace(
     for (const root of roots) {
       const rootPath = uriToPath(root.uri);
       if (rootPath === undefined) continue;
-      if (!isExarchosWorkspace(rootPath)) continue;
+      if (!isRemitWorkspace(rootPath)) continue;
       const featureId = await deriveFeatureId(rootPath, eventStore);
       if (featureId === undefined) continue;
       matches.push({ featureId, path: rootPath });

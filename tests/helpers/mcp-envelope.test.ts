@@ -5,7 +5,7 @@ import { extractEnvelope } from './mcp-envelope.js';
  * T3.6 — unit tests for the shared `extractEnvelope` helper extracted from
  * the inline copies in T3.4 / T3.5 parity tests. The helper is the boundary
  * between the MCP SDK's `tools/call` wire format
- * (`{ content: [{ type, text }] }`) and the Exarchos MCP server's logical
+ * (`{ content: [{ type, text }] }`) and the Remit MCP server's logical
  * result envelope (`{ success, data, ... }`).
  */
 describe('extractEnvelope', () => {

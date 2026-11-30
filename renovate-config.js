@@ -5,13 +5,13 @@ module.exports = {
   requireConfig: 'optional',
 
   repositories: [
-    'lvlup-sw/exarchos',
+    'lvlup-sw/remit',
     'lvlup-sw/agentic-engine'
   ],
 
   /** The shared base config sets the schedule, the patch automerge and the rate limits. */
   extends: [
-    'github>lvlup-sw/exarchos//tools/renovate-config/renovate.json'
+    'github>lvlup-sw/remit//tools/renovate-config/renovate.json'
   ],
 
   /** A different prefix keeps these branches apart from the branches of the Mend app. */

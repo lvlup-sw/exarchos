@@ -88,22 +88,22 @@ describe('provider-area audit', () => {
   }, 120_000);
 
   /**
-   * `exarchos_workflow` owns `workflow/`, and the seeded append is in `verbs/`, which
-   * `exarchos_orchestrate` owns. The same registration with the append in `workflow/` is clean,
+   * `remit_workflow` owns `workflow/`, and the seeded append is in `verbs/`, which
+   * `remit_orchestrate` owns. The same registration with the append in `workflow/` is clean,
    * so the area causes the finding and the fixture does not.
    */
   it('ProviderArea_AppendInAnotherProvidersArea_IsAContradiction', () => {
     const audit = auditProviderAreas(censusOf({ 'seeded.event': ['verbs/somewhere.ts'] }), {
-      'seeded.event': capability('exarchos_workflow'),
+      'seeded.event': capability('remit_workflow'),
     });
 
     expect(audit.ok).toBe(false);
     expect(audit.contradictions).toHaveLength(1);
-    expect(audit.contradictions[0]?.owningProvider).toBe('exarchos_orchestrate');
+    expect(audit.contradictions[0]?.owningProvider).toBe('remit_orchestrate');
     expect(audit.ungoverned).toEqual([]);
 
     const inside = auditProviderAreas(censusOf({ 'seeded.event': ['workflow/somewhere.ts'] }), {
-      'seeded.event': capability('exarchos_workflow'),
+      'seeded.event': capability('remit_workflow'),
     });
     expect(inside.ok).toBe(true);
     expect(inside.contradictions).toEqual([]);
@@ -117,7 +117,7 @@ describe('provider-area audit', () => {
    */
   it('ProviderArea_AppendOutsideEveryArea_IsUngovernedNotAFault', () => {
     const audit = auditProviderAreas(censusOf({ 'seeded.event': ['tasks/tools.ts'] }), {
-      'seeded.event': capability('exarchos_orchestrate'),
+      'seeded.event': capability('remit_orchestrate'),
     });
 
     expect(audit.contradictions).toEqual([]);
@@ -132,23 +132,23 @@ describe('provider-area audit', () => {
    */
   it('ProviderArea_NoMeasuredSite_IsCountedNotReported', () => {
     const active = auditProviderAreas(censusOf({}), {
-      'seeded.event': capability('exarchos_workflow'),
+      'seeded.event': capability('remit_workflow'),
     });
     expect(active.contradictions).toEqual([]);
     expect(active.measuredCount).toBe(0);
     expect(active.unmeasured).toEqual([
-      { event: 'seeded.event', declaredProvider: 'exarchos_workflow' },
+      { event: 'seeded.event', declaredProvider: 'remit_workflow' },
     ]);
 
     const planned = auditProviderAreas(censusOf({}), {
-      'seeded.event': capability('exarchos_workflow', 'planned'),
+      'seeded.event': capability('remit_workflow', 'planned'),
     });
     expect(planned.unmeasured).toEqual([]);
   });
 
   it('ProviderArea_UnresolvableProviderId_IsLeftToTheWeldGate', () => {
     const audit = auditProviderAreas(censusOf({ 'seeded.event': ['verbs/somewhere.ts'] }), {
-      'seeded.event': capability('exarchos_not_a_tool'),
+      'seeded.event': capability('remit_not_a_tool'),
     });
     expect(audit.contradictions).toEqual([]);
     expect(audit.subjectCount).toBe(0);

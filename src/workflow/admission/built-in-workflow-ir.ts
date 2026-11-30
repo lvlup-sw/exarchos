@@ -2,7 +2,7 @@
  * The five built-in workflows in the shared admission IR.
  *
  * The edges derive from the authored built-in definitions. Each kernel transition gives one edge, in kernel order.
- * The `exarchos` extension of the definition gives the guard id, the category, the route and the obligation of the edge.
+ * The `remit` extension of the definition gives the guard id, the category, the route and the obligation of the edge.
  *
  * Each edge has a route condition as a compiled {@link CompiledEdgeCondition} and an admission obligation as data.
  * It also carries the phase kind and the legacy guard id for the live shadow observer.
@@ -25,7 +25,7 @@ import {
   type BuiltInDefinition,
   type BuiltInWorkflowType,
 } from '../definitions/built-in.js';
-import type { EdgeCategory, ExarchosExtension } from '../definitions/extension.js';
+import type { EdgeCategory, RemitExtension } from '../definitions/extension.js';
 
 export { BUILT_IN_WORKFLOW_TYPES };
 export type { BuiltInWorkflowType, EdgeCategory };
@@ -152,7 +152,7 @@ const TASKS_COMPLETE = {
 export const TASKS_COMPLETE_CONDITION: CompiledEdgeCondition = compile(TASKS_COMPLETE);
 
 /** The guard data of one edge in an authored definition. */
-type AuthoredEdge = ExarchosExtension['edges'][string];
+type AuthoredEdge = RemitExtension['edges'][string];
 
 /** True when the value is a phase kind, a key of the obligation table. */
 function isPhaseKind(value: unknown): value is PhaseKind {
@@ -225,7 +225,7 @@ export function deriveWorkflowEdges(
   const finals = new Set(definition.steps.filter((step) => step.isTerminal).map((step) => step.stepId));
   return definition.transitions.map((transition) => {
     const { transitionId, fromStepId: from, toStepId: to } = transition;
-    const edge = definition.exarchos.edges[transitionId];
+    const edge = definition.remit.edges[transitionId];
     if (edge === undefined) {
       throw new Error(`the built-in edge '${type} ${transitionId}' has no authored edge`);
     }

@@ -45,7 +45,7 @@ if (process.env.FAKE_VITEST_HOLD) {
 const key = Object.keys(process.env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
 const entries = (process.env[key] ?? '').split(path.delimiter);
 const first = entries[0] ?? '';
-const binary = path.join(first, process.platform === 'win32' ? 'exarchos.exe' : 'exarchos');
+const binary = path.join(first, process.platform === 'win32' ? 'remit.exe' : 'remit');
 if (process.env.FAKE_VITEST_HOLD_FIRST_PATH) {
   const held = path.join(first, 'held');
   mkdirSync(held);
@@ -83,10 +83,10 @@ if (process.env.FAKE_BUN_HOLD) {
   }, 20);
   setTimeout(() => process.exit(1), 20000);
 } else {
-  writeFileSync(path.join(outdir, 'exarchos-fake-host'), 'fake binary\\n', { mode: 0o755 });
+  writeFileSync(path.join(outdir, 'remit-fake-host'), 'fake binary\\n', { mode: 0o755 });
   if (process.env.FAKE_BUN_BLOCK_RENAME) {
-    mkdirSync(path.join(outdir, 'exarchos'));
-    writeFileSync(path.join(outdir, 'exarchos', 'file'), 'blocks the rename\\n');
+    mkdirSync(path.join(outdir, 'remit'));
+    writeFileSync(path.join(outdir, 'remit', 'file'), 'blocks the rename\\n');
   }
 }
 `;
@@ -302,7 +302,7 @@ describe('run-test-files runs the local vitest', () => {
 });
 
 /**
- * The script builds the `exarchos` binary of the working tree for a file of the `process` project, and puts it first on PATH.
+ * The script builds the `remit` binary of the working tree for a file of the `process` project, and puts it first on PATH.
  * The fake `bun` is a POSIX shell script, so these cases do not run on Windows.
  */
 describe.skipIf(process.platform === 'win32')('run-test-files binary build for process tests', () => {

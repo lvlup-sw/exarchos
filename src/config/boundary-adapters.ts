@@ -19,8 +19,8 @@ import type {
   RunCommandFn,
 } from '../verbs/pure/static-analysis.js';
 import type { VerificationProfile } from '../workflow/verification/profile.js';
-import { DEFAULT_FIRST_PARTY_GLOBS } from './exarchos-config-schema.js';
-import type { ExarchosConfigLoadFailure } from './load-exarchos-config.js';
+import { DEFAULT_FIRST_PARTY_GLOBS } from './remit-config-schema.js';
+import type { RemitConfigLoadFailure } from './load-remit-config.js';
 
 /** One boundary check of the verification profile. */
 type BoundaryCheck = VerificationProfile['boundaryChecks'][number];
@@ -108,7 +108,7 @@ export interface BoundaryLintInput {
   /** The reason of a pinned `firstParty` term that does not resolve. When it is present, the leg fails and does not scan. */
   readonly unresolvedScope?: string | undefined;
   /** The project config that does not load or cannot be read. When it is present, the leg fails and does not scan. */
-  readonly projectConfigError?: ExarchosConfigLoadFailure | undefined;
+  readonly projectConfigError?: RemitConfigLoadFailure | undefined;
   /**
    * Finds the dependency-cruiser bin for `repoRoot`. The default is {@link findLocalDepcruise}.
    * A test injects a lookup to run a chosen bin, and the verifier injects its pinned closure entry.
@@ -179,7 +179,7 @@ export interface LegNoVerdict<Cause extends BoundaryNoVerdictCause> {
  * The verdict of the import-boundary leg. Each member is a closed state.
  * - `PASS`: no `error` violation, and the scan checked at least one module.
  * - `FAIL`: `error` violations, or a fault inside the repository. The faults are a broken or absent boundary config, a
- *   usage error, and a scope that the leg cannot read (`project-config`). That is a project `.exarchos.yml` that does
+ *   usage error, and a scope that the leg cannot read (`project-config`). That is a project `.remit.yml` that does
  *   not load or cannot be read, or a pinned `firstParty` term that does not resolve.
  * - `NO_VERDICT`: a fault outside the repository, or a scan with nothing to check. The gate does not fail on it.
  * - `NOT_CONFIGURED`: the repository has no boundary config.
@@ -526,7 +526,7 @@ function cruiserRerunFlags(flags: readonly string[]): readonly string[] {
  * It gives `undefined` when the scope can be read. The governor applies it to a verdict of the verifier too.
  */
 export function projectScopeFailure(
-  projectConfigError: ExarchosConfigLoadFailure | undefined,
+  projectConfigError: RemitConfigLoadFailure | undefined,
   unresolvedScope: string | undefined,
 ): BoundaryLintResult | undefined {
   if (projectConfigError !== undefined) {
@@ -666,7 +666,7 @@ function classifyCruiserRun(result: CommandResult, note: string | undefined, rer
  * The detail of each verdict names each glob that widens the scan, names no path, or is negated.
  * The adapter reads the JSON report, not the exit code, because 256 errors wrap to exit 0.
  * - No check and no config: `NOT_CONFIGURED`, and depcruise does not run. A check whose config is absent: `FAIL`.
- * - A project `.exarchos.yml` that does not load, or a pinned scope that does not resolve: `FAIL` with its cause, and depcruise does not run.
+ * - A project `.remit.yml` that does not load, or a pinned scope that does not resolve: `FAIL` with its cause, and depcruise does not run.
  * - `summary.error` above 0: `FAIL` with the violations. 0 with modules checked: `PASS` with the count.
  * - No complete report and no fault outside the repository, such as a config error with exit 1: `FAIL`.
  * - No source root, no installed bin, a runner fault, a signal, a heap exhaustion, or zero modules checked: `NO_VERDICT` with its cause.

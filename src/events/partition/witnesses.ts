@@ -18,7 +18,7 @@
 import type { EventType } from '../schemas.js';
 import type { AuthorityWitness } from './authority.js';
 
-const CHARTER = 'lvlup-sw/exarchos#1876 ratified event-authority decision record';
+const CHARTER = 'lvlup-sw/remit#1876 ratified event-authority decision record';
 
 /**
  * The `satisfies` keys each row by `EventType`, so a misspelled type fails to

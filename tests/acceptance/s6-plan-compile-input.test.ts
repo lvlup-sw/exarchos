@@ -42,7 +42,7 @@ it('Acceptance_TypedFeature_PrepareAndSettleUsesApprovedPlan', async () => {
   const events = new EventStore(dir);
   const context = { stateDir: dir, eventStore: events, callerIdentity: deriveLocalOperatorIdentity(dir), enableTelemetry: true };
   const orchestrate = (action: string, fields: Record<string, unknown>) =>
-    dispatch('exarchos_orchestrate', { action, featureId: STREAM, ...fields }, context);
+    dispatch('remit_orchestrate', { action, featureId: STREAM, ...fields }, context);
   try {
     await events.initialize();
     const designDigest = createHash('sha256').update(text).digest('hex');
@@ -67,7 +67,7 @@ it('Acceptance_TypedFeature_PrepareAndSettleUsesApprovedPlan', async () => {
       capsule: {
         settlementContract: { integration: { ref: `refs/heads/${BASE}` } },
         graph: { tasks: IDS.map(taskId => expect.objectContaining({ taskId, stepId: 'delegate' })) },
-        provenance: { compilerVersion: 'exarchos-prepare-10', sources: expect.arrayContaining([{ sourceId: 'design-record', digest: designDigest }]) },
+        provenance: { compilerVersion: 'remit-prepare-10', sources: expect.arrayContaining([{ sourceId: 'design-record', digest: designDigest }]) },
       },
     });
     const rows = await events.query(STREAM);

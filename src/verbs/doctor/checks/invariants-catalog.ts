@@ -36,11 +36,11 @@ export const invariantsCatalog: CheckFn = async (probes, signal) => {
     return {
       ...base,
       status: 'Skipped',
-      message: 'No invariant catalog to validate (none registered in .exarchos.yml)',
+      message: 'No invariant catalog to validate (none registered in .remit.yml)',
       reason:
         'No invariant catalog to validate: `invariants.catalogs` registers ' +
-        'nothing. Register a catalog in .exarchos.yml to validate one, e.g. ' +
-        '`invariants: { catalogs: [{ path: .exarchos/invariants.md, tier: dev }] }`.',
+        'nothing. Register a catalog in .remit.yml to validate one, e.g. ' +
+        '`invariants: { catalogs: [{ path: .remit/invariants.md, tier: dev }] }`.',
       durationMs: Date.now() - start,
     };
   }

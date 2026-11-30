@@ -600,7 +600,7 @@ describe('Derivations the inventory rests on', () => {
     expect(isPathShaped('src/runtime/agents/dispatch-shape.ts')).toBe(true);
     expect(isPathShaped('AGENTS.md')).toBe(true);
     expect(isPathShaped('src/')).toBe(false);
-    expect(isPathShaped('/exarchos:invariants')).toBe(false);
+    expect(isPathShaped('/remit:invariants')).toBe(false);
     expect(isPathShaped('as')).toBe(false);
     expect(isPathShaped('audit-prompt')).toBe(false);
   });
@@ -1305,10 +1305,10 @@ describe('Historical spec paths resolve against the current tree', () => {
    * If it does not, a moved subtree can resolve to a wrong path.
    */
   it('GuardInventory_HistoricalPathRewrites_AreOrderedSpecificBeforeCatchAll', () => {
-    expect(resolveHistoricalPath('servers/exarchos-mcp/src/agents/definitions.ts', onDisk)).toBe(
+    expect(resolveHistoricalPath('servers/remit-mcp/src/agents/definitions.ts', onDisk)).toBe(
       'src/runtime/agents/definitions.ts',
     );
-    expect(resolveHistoricalPath('servers/exarchos-mcp/scripts/cli-vocab-guard.ts', onDisk)).toBe(
+    expect(resolveHistoricalPath('servers/remit-mcp/scripts/cli-vocab-guard.ts', onDisk)).toBe(
       'tools/audit/core/cli-vocab-guard.ts',
     );
   });
@@ -1319,8 +1319,8 @@ describe('Historical spec paths resolve against the current tree', () => {
    */
   it('GuardInventory_HistoricalPathRewrites_LeaveALiveCitationAlone', () => {
     expect(resolveHistoricalPath('tools/audit/gates/guard-inventory.ts', onDisk)).toBe('tools/audit/gates/guard-inventory.ts');
-    expect(resolveHistoricalPath('servers/exarchos-mcp/src/event-store/gone.ts', onDisk)).toBe(
-      'servers/exarchos-mcp/src/event-store/gone.ts',
+    expect(resolveHistoricalPath('servers/remit-mcp/src/event-store/gone.ts', onDisk)).toBe(
+      'servers/remit-mcp/src/event-store/gone.ts',
     );
   });
 });

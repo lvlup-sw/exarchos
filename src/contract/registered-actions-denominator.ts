@@ -19,10 +19,10 @@ export const REGISTERED_ACTIONS_SNAPSHOT_FILE = path.join(
 );
 
 const VISIBLE_TOOL_NAMES: readonly string[] = [
-  'exarchos_event',
-  'exarchos_orchestrate',
-  'exarchos_view',
-  'exarchos_workflow',
+  'remit_event',
+  'remit_orchestrate',
+  'remit_view',
+  'remit_workflow',
 ];
 
 export interface SnapshotTool {

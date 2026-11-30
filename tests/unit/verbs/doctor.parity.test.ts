@@ -1,9 +1,9 @@
 /**
  * CLI and MCP parity tests for the `doctor` action.
  *
- * The facades are `exarchos_orchestrate {action:'doctor'}` over MCP and `exarchos orch doctor` on the CLI.
+ * The facades are `remit_orchestrate {action:'doctor'}` over MCP and `remit orch doctor` on the CLI.
  * Both must return the same ToolResult, apart from times, UUIDs, `_perf`, and `_meta`.
- * The suite stubs the `exarchos_orchestrate` composite with `stubCompositeHandler`.
+ * The suite stubs the `remit_orchestrate` composite with `stubCompositeHandler`.
  * The stub sends `doctor` to `handleDoctorWithChecks` with a fixed check list and `makeStubProbes()`.
  * Thus the real handler, schema, and adapter projection run without real filesystem, git, or SQLite state.
  * Each arm has its own temporary state directory.
@@ -140,7 +140,7 @@ function normalize(value: unknown): unknown {
  * Skipped on Windows: each case runs the real CLI and MCP doctor over SQLite, and setup takes more than 60 seconds there.
  * The `parity.test.ts` snapshot suite also checks facade equivalence.
  */
-describe.skipIf(process.platform === 'win32')('exarchos doctor CLI↔MCP parity', () => {
+describe.skipIf(process.platform === 'win32')('remit doctor CLI↔MCP parity', () => {
   let arms: ArmContext[] = [];
   let restoreStub: (() => void) | null = null;
 
@@ -163,7 +163,7 @@ describe.skipIf(process.platform === 'win32')('exarchos doctor CLI↔MCP parity'
    */
   it('Doctor_CliAndMcpAdaptersGivenSameProbes_ReturnByteEqualJsonOutput', async () => {
     restoreStub = stubCompositeHandler(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       buildDoctorCompositeStub(DETERMINISTIC_CHECKS),
     );
 
@@ -179,7 +179,7 @@ describe.skipIf(process.platform === 'win32')('exarchos doctor CLI↔MCP parity'
       {},
     );
 
-    const mcpResult = await harnessCallMcp(mcpArm.ctx, 'exarchos_orchestrate', {
+    const mcpResult = await harnessCallMcp(mcpArm.ctx, 'remit_orchestrate', {
       action: 'doctor',
     });
 
@@ -207,7 +207,7 @@ describe.skipIf(process.platform === 'win32')('exarchos doctor CLI↔MCP parity'
   it('Doctor_CliAndMcpAdaptersOnFailure_ReturnIdenticalErrorShape', async () => {
     const errorMessage = 'simulated doctor-handler failure for parity test';
     restoreStub = stubCompositeHandler(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       buildThrowingCompositeStub(errorMessage),
     );
 
@@ -223,7 +223,7 @@ describe.skipIf(process.platform === 'win32')('exarchos doctor CLI↔MCP parity'
       {},
     );
 
-    const mcpResult = await harnessCallMcp(mcpArm.ctx, 'exarchos_orchestrate', {
+    const mcpResult = await harnessCallMcp(mcpArm.ctx, 'remit_orchestrate', {
       action: 'doctor',
     });
 

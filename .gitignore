@@ -57,15 +57,10 @@ plugins/*/servers/*/coverage/
 # Benchmark output
 benchmark-results.json
 
-# VitePress build output
-docs/.vitepress/dist/
-docs/.vitepress/cache/
-
-# Bootstrap installers staged into the Pages /public dir at deploy time.
-# Source-of-truth lives at tools/release/get-exarchos.{sh,ps1}; the copies are
-# build artifacts produced by .github/workflows/docs.yml.
-docs/public/get-exarchos.sh
-docs/public/get-exarchos.ps1
+# Astro site and Cloudflare staging output
+docs/dist/
+docs/.astro/
+docs/.cloudflare/
 
 # Sensitive/local files
 .env

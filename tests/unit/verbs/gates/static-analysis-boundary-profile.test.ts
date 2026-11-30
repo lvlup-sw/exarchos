@@ -134,7 +134,7 @@ describe('handleStaticAnalysis — the boundary terms of the pin', () => {
   it('StaticAnalysis_InASegment_UsesThePinnedFirstPartyGlobs', async () => {
     const worktree = fixtureRoot({
       '.dependency-cruiser.cjs': CRUISER_CONFIG,
-      '.exarchos.yml': 'ownership:\n  firstParty:\n    - src/**\n',
+      '.remit.yml': 'ownership:\n  firstParty:\n    - src/**\n',
       'src/a.ts': '',
       'lib/b.ts': '',
     });
@@ -149,7 +149,7 @@ describe('handleStaticAnalysis — the boundary terms of the pin', () => {
   });
 
   /**
-   * The worktree breaks its `.exarchos.yml`. Only the worktree read can find that, so a segment keeps the read for this failure.
+   * The worktree breaks its `.remit.yml`. Only the worktree read can find that, so a segment keeps the read for this failure.
    * The `dependency-cruiser` leg fails and names the file and the load fault. The line of the taint leg does not name the fault.
    * The old gate also reads the worktree config, so this case is a twin.
    * It fails when a change drops the read in a segment, or gives the error to the taint leg.
@@ -158,7 +158,7 @@ describe('handleStaticAnalysis — the boundary terms of the pin', () => {
     const worktree = fixtureRoot({
       '.dependency-cruiser.cjs': CRUISER_CONFIG,
       '.semgrep/no-raw-io-into-core.yml': 'rules: []\n',
-      '.exarchos.yml': 'not_a_known_key: true\n',
+      '.remit.yml': 'not_a_known_key: true\n',
       'src/a.ts': '',
     });
 
@@ -167,13 +167,13 @@ describe('handleStaticAnalysis — the boundary terms of the pin', () => {
     expect(result.data).toMatchObject({ passed: false, verdict: 'fail' });
     const cruiserLine = legLine(result, 'Import boundaries');
     expect(cruiserLine).toContain(`**FAIL**`);
-    expect(cruiserLine).toContain(path.join(worktree, '.exarchos.yml'));
+    expect(cruiserLine).toContain(path.join(worktree, '.remit.yml'));
     expect(cruiserLine).toContain('does not load');
     expect(cruiserCalls()).toEqual([]);
     const taintLine = legLine(result, 'Boundary IO taint');
     expect(taintLine).toBeDefined();
     expect(taintLine).not.toContain('does not load');
-    expect(taintLine).not.toContain('.exarchos.yml');
+    expect(taintLine).not.toContain('.remit.yml');
   });
 
   /**
@@ -212,7 +212,7 @@ describe('handleStaticAnalysis — the boundary terms of the pin', () => {
     const worktree = fixtureRoot({
       '.dependency-cruiser.cjs': CRUISER_CONFIG,
       '.semgrep/no-raw-io-into-core.yml': 'rules: []\n',
-      '.exarchos.yml': 'ownership:\n  firstParty:\n    - src/**\n',
+      '.remit.yml': 'ownership:\n  firstParty:\n    - src/**\n',
       'src/a.ts': '',
     });
     const firstParty: VerificationProfile['firstParty'] = { state: 'unresolved', reason: UNRESOLVED_FIRST_PARTY_REASON };
@@ -296,7 +296,7 @@ describe('handleStaticAnalysis — the boundary terms of the pin', () => {
   it('StaticAnalysis_ADirectCall_DropsAGlobThatLeavesTheRootAndNamesIt', async () => {
     const repoRoot = fixtureRoot({
       '.dependency-cruiser.cjs': CRUISER_CONFIG,
-      '.exarchos.yml': 'ownership:\n  firstParty:\n    - src/**\n    - ../shared/**\n',
+      '.remit.yml': 'ownership:\n  firstParty:\n    - src/**\n    - ../shared/**\n',
       'package.json': JSON.stringify({ scripts: { lint: 'eslint .', typecheck: 'tsc --noEmit' } }),
       'src/a.ts': '',
     });
@@ -428,9 +428,9 @@ describe('boundary legs that the verifier plans and observes', () => {
     expect(observed.output).toContain('Import boundaries — 2 modules checked');
 
     const broken = runStaticAnalysis({ repoRoot, checks, boundaryChecks: [cruiserCheck()], runCommand: runner, observedBoundaryLegs,
-      projectConfigError: { source: '.exarchos.yml', message: 'bad YAML' } });
+      projectConfigError: { source: '.remit.yml', message: 'bad YAML' } });
     expect(broken.status).toBe('fail');
-    expect(broken.output).toContain('the project config .exarchos.yml does not load');
+    expect(broken.output).toContain('the project config .remit.yml does not load');
   });
 
   /** A refusal of the executor runs no leg. The producer records the refusal, which reads with no verdict. */

@@ -127,14 +127,14 @@ function wireEnvelopeOf(data: unknown): unknown {
  */
 function dispatchedSummaryOf(receipt: PreparedCapsuleReceipt): PreparedCapsuleReceiptSummary {
   expect(estimateOutputTokens(receipt)).toBeGreaterThan(PREPARE_ECONOMY_BUDGET_TOKENS);
-  const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'exarchos_orchestrate', 'prepare');
+  const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'remit_orchestrate', 'prepare');
   const summary = summarizePreparedCapsuleReceipt(receipt);
 
   expect(dispatched._meta).toMatchObject({ [ECONOMY_META_TRUNCATED]: true });
   expect(dispatched.data).toStrictEqual(summary);
   expect(estimateOutputTokens(dispatched.data)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
   expect(CappedDataSchema.safeParse(JSON.parse(JSON.stringify(summary))).success).toBe(true);
-  const declared = findActionInRegistry('exarchos_orchestrate', 'prepare')?.outputSchema;
+  const declared = findActionInRegistry('remit_orchestrate', 'prepare')?.outputSchema;
   if (declared === undefined) throw new Error('the registry declares no output schema for prepare');
   expect(declared.safeParse(wireEnvelopeOf(summary)).success).toBe(true);
   return summary;
@@ -233,7 +233,7 @@ describe('the capped prepare receipt', () => {
       expect(summary.capsuleDigest).toBe(full.capsuleDigest);
       expect(summary.bundleRefs).toBeUndefined();
       expect(CappedDataSchema.safeParse(JSON.parse(JSON.stringify(summary))).success).toBe(true);
-      const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'exarchos_orchestrate', 'prepare');
+      const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'remit_orchestrate', 'prepare');
       expect(dispatched._meta).toMatchObject({ [ECONOMY_META_TRUNCATED]: true });
       expect(dispatched.data).toStrictEqual(summary);
     }
@@ -310,26 +310,26 @@ describe('the capped prepare receipt', () => {
    * Both schemas accept the arguments and the capped response.
    */
   it('PrepareEconomy_ACappedResponse_CarriesTheTypedCustodyRead', () => {
-    const prepare = findActionInRegistry('exarchos_orchestrate', 'prepare');
-    const query = findActionInRegistry('exarchos_orchestrate', 'read_prepared_capsule');
+    const prepare = findActionInRegistry('remit_orchestrate', 'prepare');
+    const query = findActionInRegistry('remit_orchestrate', 'read_prepared_capsule');
     expect(Object.keys(prepare?.schema.shape ?? {})).not.toContain('limit');
     expect(Object.keys(prepare?.schema.shape ?? {})).not.toContain('offset');
     expect(Object.keys(query?.schema.shape ?? {})).toEqual(expect.arrayContaining(['streamId', 'capsuleVersion']));
     expect(Object.keys(WorkflowPreparedData.shape)).toContain(BUNDLE_REF_FIELD);
 
     const receipt = receiptOf();
-    receipt.capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+    receipt.capsule.provenance.compilerVersion = 'remit-prepare-8';
     const taskIds = receipt.capsule.graph.tasks.map((task) => task.taskId);
     expect(taskIds).toHaveLength(LARGE_BATCH);
     expect(Object.keys(receipt.capsule.settlementContract.taskVerification ?? {}).sort()).toStrictEqual(
       [...taskIds].sort(),
     );
 
-    const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'exarchos_orchestrate', 'prepare');
+    const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'remit_orchestrate', 'prepare');
     expect(dispatched._meta).toMatchObject({ [ECONOMY_META_TRUNCATED]: true });
     const summary = dispatched.data as PreparedCapsuleReceiptSummary;
     expect(summary.detailRead).toEqual({
-      tool: 'exarchos_orchestrate',
+      tool: 'remit_orchestrate',
       action: 'read_prepared_capsule',
       arguments: { streamId: receipt.workflowId, capsuleVersion: receipt.capsuleVersion, offset: 0, limit: 10 },
     });
@@ -342,10 +342,10 @@ describe('the capped prepare receipt', () => {
   /** Compiler-eight summary presentation preserves the full original receipt and exact historical read arguments. */
   it('PrepareEconomy_Compiler8Invocation_PreservesOriginalReceipt', () => {
     const receipt = receiptOf();
-    receipt.capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+    receipt.capsule.provenance.compilerVersion = 'remit-prepare-8';
     const original = structuredClone(receipt);
     const summary = summarizePreparedCapsuleReceipt(receipt);
-    expect(summary.detailRead).toEqual({ tool: 'exarchos_orchestrate', action: 'read_prepared_capsule',
+    expect(summary.detailRead).toEqual({ tool: 'remit_orchestrate', action: 'read_prepared_capsule',
       arguments: { streamId: receipt.workflowId, capsuleVersion: receipt.capsuleVersion, offset: 0, limit: 10 } });
     expect(estimateOutputTokens(summary)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
     expect(summarizePreparedCapsuleReceipt(receipt)).toEqual(summary);
@@ -355,12 +355,12 @@ describe('the capped prepare receipt', () => {
   /** A compiler 8-vcs receipt keeps the same custody pointer as compiler 8. A compiler outside the immutable policy gets none. */
   it('PrepareEconomy_Compiler8VcsInvocation_KeepsTheCustodyPointer', () => {
     const receipt = receiptOf();
-    receipt.capsule.provenance.compilerVersion = 'exarchos-prepare-8-vcs';
+    receipt.capsule.provenance.compilerVersion = 'remit-prepare-8-vcs';
     const summary = summarizePreparedCapsuleReceipt(receipt);
-    expect(summary.detailRead).toEqual({ tool: 'exarchos_orchestrate', action: 'read_prepared_capsule',
+    expect(summary.detailRead).toEqual({ tool: 'remit_orchestrate', action: 'read_prepared_capsule',
       arguments: { streamId: receipt.workflowId, capsuleVersion: receipt.capsuleVersion, offset: 0, limit: 10 } });
     expect(estimateOutputTokens(summary)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
-    for (const compilerVersion of ['exarchos-prepare-7', 'exarchos-prepare-8-other', 'capsule-compiler-0']) {
+    for (const compilerVersion of ['remit-prepare-7', 'remit-prepare-8-other', 'capsule-compiler-0']) {
       receipt.capsule.provenance.compilerVersion = compilerVersion;
       expect(summarizePreparedCapsuleReceipt(receipt).detailRead, compilerVersion).toBeUndefined();
     }

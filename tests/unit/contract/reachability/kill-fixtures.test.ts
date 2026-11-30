@@ -145,9 +145,9 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
     );
     const report = censusFor({
       compiled: COMPILED,
-      routerSources: routersWith('exarchos_workflow', file),
+      routerSources: routersWith('remit_workflow', file),
     });
-    expectKilled(report, BASELINE, 'route', 'exarchos_workflow.feedback');
+    expectKilled(report, BASELINE, 'route', 'remit_workflow.feedback');
     expect(report.closedActions).toBe(BASELINE.closedActions - 1);
   });
 
@@ -159,9 +159,9 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
     );
     const report = censusFor({
       compiled: COMPILED,
-      routerSources: routersWith('exarchos_orchestrate', file),
+      routerSources: routersWith('remit_orchestrate', file),
     });
-    expectKilled(report, BASELINE, 'route', 'exarchos_orchestrate.prepare');
+    expectKilled(report, BASELINE, 'route', 'remit_orchestrate.prepare');
     expect(report.closedActions).toBe(BASELINE.closedActions - 1);
   });
 
@@ -171,14 +171,14 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
       'event-composite-duplicated.ts',
       (text) => text.replace("case 'describe':", "case 'describe':\n    case 'describe':"),
     );
-    const report = censusFor({ compiled: COMPILED, routerSources: routersWith('exarchos_event', file) });
-    expectKilled(report, BASELINE, 'route', 'exarchos_event.describe');
+    const report = censusFor({ compiled: COMPILED, routerSources: routersWith('remit_event', file) });
+    expectKilled(report, BASELINE, 'route', 'remit_event.describe');
     expect(report.diagnostics.find((d) => d.hop === 'route')?.kind).toBe('ambiguous');
   });
 
   /**
    * The workflow router loses `feedback` and the views router gains it. The arm still exists in the
-   * tree, but it does not serve `exarchos_workflow.feedback`.
+   * tree, but it does not serve `remit_workflow.feedback`.
    * The moved arm must also close no action under the views tool.
    */
   it('an arm that MOVED to another composite router leaves its own ActionId unrouted', () => {
@@ -193,31 +193,31 @@ describe('KILL: route — breaking the SHIPPED dispatch wiring drops the census'
       (text) => text.replace("case 'inspect':", "case 'feedback':\n    case 'inspect':"),
     );
     const routers = resolveRouterSources().map((s) => {
-      if (s.tool === 'exarchos_workflow') return { tool: s.tool, file: workflowFile };
-      if (s.tool === 'exarchos_view') return { tool: s.tool, file: viewsFile };
+      if (s.tool === 'remit_workflow') return { tool: s.tool, file: workflowFile };
+      if (s.tool === 'remit_view') return { tool: s.tool, file: viewsFile };
       return s;
     });
     const report = censusFor({ compiled: COMPILED, routerSources: routers });
-    expectKilled(report, BASELINE, 'route', 'exarchos_workflow.feedback');
-    expect(report.actions.some((a) => a.actionId === 'exarchos_view.feedback')).toBe(false);
+    expectKilled(report, BASELINE, 'route', 'remit_workflow.feedback');
+    expect(report.actions.some((a) => a.actionId === 'remit_view.feedback')).toBe(false);
   });
 });
 
 describe('KILL: handler — removing a real dispatch loader drops the census', () => {
   it('a tool whose composite-handler loader is gone unbinds every action on it', () => {
-    const { exarchos_event: _dropped, ...survivors } = COMPOSITE_HANDLER_LOADERS;
+    const { remit_event: _dropped, ...survivors } = COMPOSITE_HANDLER_LOADERS;
     const report = censusFor({ compiled: COMPILED, bindings: buildBindingTable(survivors) });
-    expectKilled(report, BASELINE, 'handler', 'exarchos_event.describe');
-    const eventActions = BASELINE.actions.filter((a) => a.tool === 'exarchos_event');
+    expectKilled(report, BASELINE, 'handler', 'remit_event.describe');
+    const eventActions = BASELINE.actions.filter((a) => a.tool === 'remit_event');
     expect(eventActions.length).toBeGreaterThan(0);
     expect(report.closedActions).toBe(BASELINE.closedActions - eventActions.length);
   });
 
   it('a DUPLICATE binding for a real tool is an AMBIGUOUS handler', () => {
     const real = buildBindingTable();
-    const duplicated = [...real, ...real.filter((b) => b.tool === 'exarchos_event')];
+    const duplicated = [...real, ...real.filter((b) => b.tool === 'remit_event')];
     const report = censusFor({ compiled: COMPILED, bindings: duplicated });
-    expectKilled(report, BASELINE, 'handler', 'exarchos_event.describe');
+    expectKilled(report, BASELINE, 'handler', 'remit_event.describe');
     expect(report.diagnostics.find((d) => d.hop === 'handler')?.kind).toBe('ambiguous');
   });
 });
@@ -228,7 +228,7 @@ describe('KILL: owner — removing a real effect provider drops the census', () 
    * Without them, the collector throws on the tool-set mismatch, as the next test shows.
    */
   it('a mutating tool with no effect provider loses the owner hop', () => {
-    const providers = EFFECT_PROVIDERS.filter((p) => p.tool !== 'exarchos_workflow');
+    const providers = EFFECT_PROVIDERS.filter((p) => p.tool !== 'remit_workflow');
     const report = censusFor({
       compiled: COMPILED,
       providers,
@@ -240,14 +240,14 @@ describe('KILL: owner — removing a real effect provider drops the census', () 
     expect(ownerDiags.length).toBeGreaterThan(0);
     for (const diag of ownerDiags) {
       const action = BASELINE.actions.find((a) => a.actionId === diag.actionId);
-      expect(action?.tool).toBe('exarchos_workflow');
+      expect(action?.tool).toBe('remit_workflow');
       expect(action?.mutates).toBe(true);
     }
     KILLED_HOPS.add('owner');
   });
 
   it('dropping a provider WITHOUT reconciling dispatch trips the tool-set ratchet', () => {
-    const providers = EFFECT_PROVIDERS.filter((p) => p.tool !== 'exarchos_workflow');
+    const providers = EFFECT_PROVIDERS.filter((p) => p.tool !== 'remit_workflow');
     expect(() => collectReachabilityInputs({ compiled: COMPILED, providers })).toThrow(
       /disagree about the composite tool set/,
     );
@@ -256,7 +256,7 @@ describe('KILL: owner — removing a real effect provider drops the census', () 
 
 describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseline drops the census', () => {
   it('a shipped input-schema digest that disagrees with the live compile breaks the schema hop', () => {
-    const target = 'exarchos_workflow.feedback';
+    const target = 'remit_workflow.feedback';
     const fixturesFile = mutatedArtifact(PROOF_FIXTURES_FILE, 'fixtures-schema.json', 'actions', (entries) =>
       entries.map((e) =>
         e.actionId === target ? { ...e, inputSchemaDigest: `sha256:${'0'.repeat(64)}` } : e,
@@ -268,7 +268,7 @@ describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseli
   });
 
   it('an emptied shipped output contract breaks the output hop', () => {
-    const target = 'exarchos_view.inspect';
+    const target = 'remit_view.inspect';
     const fixturesFile = mutatedArtifact(PROOF_FIXTURES_FILE, 'fixtures-output.json', 'actions', (entries) =>
       entries.map((e) => (e.actionId === target ? { ...e, outputKinds: [] } : e)),
     );
@@ -278,7 +278,7 @@ describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseli
   });
 
   it('a shipped error-family contract that drifts from the live compile breaks the output hop', () => {
-    const target = 'exarchos_event.describe';
+    const target = 'remit_event.describe';
     const fixturesFile = mutatedArtifact(PROOF_FIXTURES_FILE, 'fixtures-errors.json', 'actions', (entries) =>
       entries.map((e) => (e.actionId === target ? { ...e, errorCodes: ['NOT_A_REAL_FAMILY'] } : e)),
     );
@@ -287,7 +287,7 @@ describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseli
   });
 
   it('an action missing from the packaged proof baseline breaks the fixture hop', () => {
-    const target = 'exarchos_event.describe';
+    const target = 'remit_event.describe';
     const fixturesFile = mutatedArtifact(PROOF_FIXTURES_FILE, 'fixtures-missing.json', 'actions', (entries) =>
       entries.filter((e) => e.actionId !== target),
     );
@@ -299,7 +299,7 @@ describe('KILL: schema / output / fixture — tampering the SHIPPED proof baseli
 
 describe('KILL: artifact — removing a SHIPPED client command drops the census', () => {
   it('an ActionId with no command in the shipped CLI surface breaks the artifact hop', () => {
-    const target = 'exarchos_orchestrate.prepare';
+    const target = 'remit_orchestrate.prepare';
     const cliSurfaceFile = mutatedArtifact(CLI_SURFACE_FILE, 'cli-surface-missing.json', 'commands', (entries) =>
       entries.filter((e) => e.actionId !== target),
     );
@@ -309,7 +309,7 @@ describe('KILL: artifact — removing a SHIPPED client command drops the census'
   });
 
   it('a DUPLICATED shipped command is an AMBIGUOUS artifact', () => {
-    const target = 'exarchos_event.describe';
+    const target = 'remit_event.describe';
     const cliSurfaceFile = mutatedArtifact(CLI_SURFACE_FILE, 'cli-surface-dup.json', 'commands', (entries) => [
       ...entries,
       ...entries.filter((e) => e.actionId === target),
@@ -327,10 +327,10 @@ describe('KILL: event — an emission the catalog never registered drops the cen
    * The test first asserts that the action declares the event and that the live catalog holds it.
    */
   it('deleting a declared event from the live catalog breaks the event hop', () => {
-    const target = 'exarchos_orchestrate.doctor';
+    const target = 'remit_orchestrate.doctor';
     const declared = 'diagnostic.executed';
 
-    const doctor = (TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')?.actions ?? [])
+    const doctor = (TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')?.actions ?? [])
       .find((a) => a.name === 'doctor');
     const declaredHere = contractEmissionsOf(doctor ?? {}).some((e) => e.event === declared);
     expect(declaredHere, `${target} no longer declares ${declared}`).toBe(true);

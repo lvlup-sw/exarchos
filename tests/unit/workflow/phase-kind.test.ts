@@ -192,7 +192,7 @@ describe('plan-structure resolver (DR-9)', () => {
     expect(planChain.some(isDesignCompleteness)).toBe(false);
 
     expect(TOOL_REGISTRY.flatMap((t) => t.actions).some((a) => a.name === 'check_design_completeness')).toBe(false);
-    expect(retiredActionOf('exarchos_orchestrate', { action: 'check_design_completeness' })?.successor).toBe('skill text');
+    expect(retiredActionOf('remit_orchestrate', { action: 'check_design_completeness' })?.successor).toBe('skill text');
   });
 
   /** The `deep` rung adds `check_exploration_depth` after the five gates of `standard`. */

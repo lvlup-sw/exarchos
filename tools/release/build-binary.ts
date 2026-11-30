@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Compiles the Exarchos CLI and its optional Testgen helper as separate native executables.
+ * Compiles the Remit CLI and its optional Testgen helper as separate native executables.
  * The main CLI contains the exact byte digest and size of the matching helper.
  * Usage: `bun run tools/release/build-binary.ts [--all | --target <os-arch>] [--outdir <dir>]`.
  * With no flag it builds the host target. CI passes `--target`, and a test passes `--outdir`.
@@ -149,7 +149,7 @@ async function buildOne(target: Target, outdir: string = DEFAULT_OUTDIR): Promis
   codegenEmbeddedRuntimes();
 
   const ext = target.os === 'windows' ? '.exe' : '';
-  const outfile = join(outdir, `exarchos-${target.os}-${target.arch}${ext}`);
+  const outfile = join(outdir, `remit-${target.os}-${target.arch}${ext}`);
   mkdirSync(outdir, { recursive: true });
 
   const version = readBuildVersion();
@@ -174,9 +174,9 @@ async function buildOne(target: Target, outdir: string = DEFAULT_OUTDIR): Promis
     compile: { target: target.bunTarget, outfile },
     banner: identityBanner(),
     define: {
-      EXARCHOS_BUILD_VERSION: JSON.stringify(version),
-      EXARCHOS_BUILD_RELEASE_TAG: JSON.stringify(tag),
-      EXARCHOS_EMBEDDED_BINDING: JSON.stringify(readRenderedBinding(root)),
+      REMIT_BUILD_VERSION: JSON.stringify(version),
+      REMIT_BUILD_RELEASE_TAG: JSON.stringify(tag),
+      REMIT_EMBEDDED_BINDING: JSON.stringify(readRenderedBinding(root)),
       COMPILED_SKILL_LIBRARY: JSON.stringify(JSON.stringify(readSkillLibrary(root))),
       COMPILED_TESTGEN_ASSET: JSON.stringify(JSON.stringify(asset)),
     },

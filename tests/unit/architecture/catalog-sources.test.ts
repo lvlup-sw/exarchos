@@ -5,10 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { resolveCatalogSources, type CatalogSource } from '../../../src/architecture/catalog-sources.js';
 import type {
-  ExarchosConfig,
-  ExarchosConfigInput,
-} from '../../../src/config/exarchos-config-schema.js';
-import { FullExarchosConfigSchema } from '../../../src/config/yaml-schema.js';
+  RemitConfig,
+  RemitConfigInput,
+} from '../../../src/config/remit-config-schema.js';
+import { FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 
 /**
  * `resolveCatalogSources` converts each `invariants.catalogs` registration, a bare string or a
@@ -17,7 +17,7 @@ import { FullExarchosConfigSchema } from '../../../src/config/yaml-schema.js';
  */
 describe('resolveCatalogSources (T2)', () => {
   it('resolveCatalogSources_BareString_DefaultsUserTier', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: { catalogs: ['team-invariants.md'] },
     };
     const sources = resolveCatalogSources(config);
@@ -33,12 +33,12 @@ describe('resolveCatalogSources (T2)', () => {
 
   /**
    * `devCatalog: 'enabled'` with no registration resolves nothing. With registrations, the key adds
-   * nothing. The result is the normalized registrations, with no `.exarchos/invariants.md` source.
+   * nothing. The result is the normalized registrations, with no `.remit/invariants.md` source.
    */
   it('CatalogSources_NoDesugarBranch_ResolvesRegisteredCatalogsOnly', () => {
     const sugarOnly = {
       invariants: { devCatalog: 'enabled' as const },
-    } satisfies ExarchosConfigInput;
+    } satisfies RemitConfigInput;
     expect(resolveCatalogSources(sugarOnly)).toEqual([]);
 
     const withFlag = {
@@ -46,12 +46,12 @@ describe('resolveCatalogSources (T2)', () => {
         devCatalog: 'enabled' as const,
         catalogs: ['team.md', { path: 'design.md', tier: 'dev' as const }],
       },
-    } satisfies ExarchosConfigInput;
+    } satisfies RemitConfigInput;
     const withoutFlag = {
       invariants: {
         catalogs: ['team.md', { path: 'design.md', tier: 'dev' as const }],
       },
-    } satisfies ExarchosConfigInput;
+    } satisfies RemitConfigInput;
     const expected = [
       { path: 'team.md', tier: 'user' },
       { path: 'design.md', tier: 'dev' },
@@ -59,12 +59,12 @@ describe('resolveCatalogSources (T2)', () => {
     expect(resolveCatalogSources(withFlag)).toEqual(expected);
     expect(resolveCatalogSources(withoutFlag)).toEqual(expected);
     expect(resolveCatalogSources(withFlag).map((s) => s.path)).not.toContain(
-      '.exarchos/invariants.md',
+      '.remit/invariants.md',
     );
   });
 
   it('resolveCatalogSources_ObjectFormTierlessDefaultsUser', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: { catalogs: [{ path: 'team.yml' }] },
     };
     expect(resolveCatalogSources(config)).toEqual([
@@ -73,7 +73,7 @@ describe('resolveCatalogSources (T2)', () => {
   });
 
   it('resolveCatalogSources_MixedForms_AllNormalized', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: {
         catalogs: ['team.yml', { path: 'design.yml', tier: 'dev' }],
       },
@@ -87,7 +87,7 @@ describe('resolveCatalogSources (T2)', () => {
 });
 
 /**
- * The same contract against the real `.exarchos.yml` of this repository.
+ * The same contract against the real `.remit.yml` of this repository.
  * `realInvariantsBlock` reads that file, validates it with the production config schema, and
  * returns a copy of its invariants block.
  *
@@ -99,7 +99,7 @@ describe('resolveCatalogSources — real repo config (DR-31 / T-41)', () => {
   const REPO_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     '../../..');
-  const REPO_CONFIG_PATH = path.join(REPO_ROOT, '.exarchos.yml');
+  const REPO_CONFIG_PATH = path.join(REPO_ROOT, '.remit.yml');
 
   type InvariantsBlock = Record<string, unknown>;
 
@@ -109,22 +109,22 @@ describe('resolveCatalogSources — real repo config (DR-31 / T-41)', () => {
       `real repo config missing at ${REPO_CONFIG_PATH}`,
     ).toBe(true);
     const doc: unknown = parseYaml(fs.readFileSync(REPO_CONFIG_PATH, 'utf8'));
-    const parsed = FullExarchosConfigSchema.safeParse(doc);
+    const parsed = FullRemitConfigSchema.safeParse(doc);
     expect(
       parsed.success,
-      'real .exarchos.yml failed the production config schema: ' +
+      'real .remit.yml failed the production config schema: ' +
         (parsed.success ? '' : JSON.stringify(parsed.error.issues)),
     ).toBe(true);
     if (!parsed.success) throw new Error('unreachable');
-    expect(parsed.data.invariants, 'real .exarchos.yml has no invariants block')
+    expect(parsed.data.invariants, 'real .remit.yml has no invariants block')
       .toBeDefined();
     return structuredClone(parsed.data.invariants) as InvariantsBlock;
   }
 
-  function configWith(mutate: (b: InvariantsBlock) => void): ExarchosConfigInput {
+  function configWith(mutate: (b: InvariantsBlock) => void): RemitConfigInput {
     const block = realInvariantsBlock();
     mutate(block);
-    return { invariants: block } as ExarchosConfigInput;
+    return { invariants: block } as RemitConfigInput;
   }
 
   function normalizeRegistrations(block: InvariantsBlock): CatalogSource[] {
@@ -144,7 +144,7 @@ describe('resolveCatalogSources — real repo config (DR-31 / T-41)', () => {
     );
     expect(
       devSource,
-      'real .exarchos.yml registers no `tier: dev` catalog — the DR-31 ' +
+      'real .remit.yml registers no `tier: dev` catalog — the DR-31 ' +
         'premise (registration, not the boolean, is the opt-in) no longer holds',
     ).toBeDefined();
     return devSource!.path;
@@ -158,7 +158,7 @@ describe('resolveCatalogSources — real repo config (DR-31 / T-41)', () => {
     const block = realInvariantsBlock();
     const sources = resolveCatalogSources({
       invariants: block,
-    } as ExarchosConfigInput);
+    } as RemitConfigInput);
     const devPath = registeredDevPath();
 
     expect(sources.filter((s) => s.path === devPath)).toEqual([

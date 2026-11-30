@@ -303,7 +303,7 @@ type SqliteDbHandle = {
  * into its column: `operation_id`, `correlation_id` or `causation_id`. The payload JSON stays the
  * record, and the columns are the indexed filter handle.
  *
- * Each test opens a second `SqliteBackend` on the same database file (`exarchos.db` by default)
+ * Each test opens a second `SqliteBackend` on the same database file (`remit.db` by default)
  * and reads the columns with raw SQL. The read is safe because the write transaction is complete
  * when the append resolves, and WAL mode permits a concurrent reader.
  */
@@ -329,7 +329,7 @@ describe('AtomicAppender correlation column persistence (#1437 Wave 3)', () => {
     );
     expect(appended.sequence).toBe(1);
 
-    const dbPath = path.join(stateDir, 'exarchos.db');
+    const dbPath = path.join(stateDir, 'remit.db');
     const sideBackend = new SqliteBackend(dbPath);
     sideBackend.initialize();
     try {
@@ -371,7 +371,7 @@ describe('AtomicAppender correlation column persistence (#1437 Wave 3)', () => {
     expect(persisted).toHaveLength(3);
     expect(persisted.map((e) => e.sequence)).toEqual([1, 2, 3]);
 
-    const dbPath = path.join(stateDir, 'exarchos.db');
+    const dbPath = path.join(stateDir, 'remit.db');
     const sideBackend = new SqliteBackend(dbPath);
     sideBackend.initialize();
     try {

@@ -14,7 +14,7 @@ const os = process.platform === 'win32' ? 'windows' : process.platform;
 const ext = os === 'windows' ? '.exe' : '';
 const target = `${os}-${process.arch}${ext}`;
 const helper = join(root, 'dist', 'testgen', `testgen-${target}`);
-const binary = join(scratch, `exarchos${ext}`);
+const binary = join(scratch, `remit${ext}`);
 const home = join(scratch, 'home');
 const env = { ...process.env, HOME: home, USERPROFILE: home };
 
@@ -34,21 +34,21 @@ function npm(args, cwd, expectedStatus) {
   return checkedOutput(result, `npm ${args.join(' ')}`, expectedStatus);
 }
 
-function exarchos(args, expectedStatus = 0) {
-  return checkedOutput(spawnCommandSync(binary, args, { ...options(), env }), `exarchos ${args.join(' ')}`, expectedStatus);
+function remit(args, expectedStatus = 0) {
+  return checkedOutput(spawnCommandSync(binary, args, { ...options(), env }), `remit ${args.join(' ')}`, expectedStatus);
 }
 
 function testgen(args, expectedStatus) {
-  return JSON.parse(exarchos(['testgen', ...args, '--json'], expectedStatus));
+  return JSON.parse(remit(['testgen', ...args, '--json'], expectedStatus));
 }
 
 try {
   mkdirSync(home);
-  copyFileSync(join(root, 'dist', 'bin', `exarchos-${target}`), binary);
+  copyFileSync(join(root, 'dist', 'bin', `remit-${target}`), binary);
   writeFileSync(join(scratch, 'package.json'), JSON.stringify({ name: 'testgen-smoke', private: true }));
-  exarchos(['testgen', 'describe'], 3);
-  const installed = exarchos(['testgen', 'get', '--from', helper]);
-  assert.equal(exarchos(['testgen', 'get']), installed);
+  remit(['testgen', 'describe'], 3);
+  const installed = remit(['testgen', 'get', '--from', helper]);
+  assert.equal(remit(['testgen', 'get']), installed);
   assert.ok(testgen(['describe']).capabilities.frameworks.length > 0);
 
   const requestPath = join(scratch, 'input file.json');

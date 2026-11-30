@@ -1,5 +1,5 @@
 /**
- * Tests for `resolveWorkspace` and the `isExarchosWorkspace` detector.
+ * Tests for `resolveWorkspace` and the `isRemitWorkspace` detector.
  * The discovery priority is: an explicit `featureId`, then roots, then cwd.
  * These tests cover the roots branch and the cwd branch. No test in this file passes an explicit `featureId`.
  */
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { EventStore } from '../../../../src/events/store.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import type { RootsClient } from '../../../../src/runtime/workspace/discovery.js';
-import { resolveWorkspace, isExarchosWorkspace } from '../../../../src/runtime/workspace/discovery.js';
+import { resolveWorkspace, isRemitWorkspace } from '../../../../src/runtime/workspace/discovery.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 async function mktemp(prefix: string): Promise<string> {
@@ -21,11 +21,11 @@ async function mktemp(prefix: string): Promise<string> {
 }
 
 /**
- * Seeds a workspace with an empty `.exarchos.yml` signature and one `<featureId>.state.json` file.
+ * Seeds a workspace with an empty `.remit.yml` signature and one `<featureId>.state.json` file.
  * Discovery only checks that the YAML file exists, so an empty file is sufficient.
  */
-async function seedExarchosWorkspace(root: string, featureId: string): Promise<void> {
-  await fs.writeFile(path.join(root, '.exarchos.yml'), '', 'utf8');
+async function seedRemitWorkspace(root: string, featureId: string): Promise<void> {
+  await fs.writeFile(path.join(root, '.remit.yml'), '', 'utf8');
   await fs.mkdir(path.join(root, 'docs', 'workflow-state'), { recursive: true });
   await fs.writeFile(
     path.join(root, 'docs', 'workflow-state', `${featureId}.state.json`),
@@ -42,18 +42,18 @@ function fileUriFor(p: string): string {
   return pathToFileURL(p).href;
 }
 
-describe('isExarchosWorkspace detector (#1290)', () => {
-  it('IsExarchosWorkspace_ExarchosYmlPresent_ReturnsTrue', async () => {
+describe('isRemitWorkspace detector (#1290)', () => {
+  it('IsRemitWorkspace_RemitYmlPresent_ReturnsTrue', async () => {
     const dir = await mktemp('iexa-yml');
     try {
-      await fs.writeFile(path.join(dir, '.exarchos.yml'), '', 'utf8');
-      expect(isExarchosWorkspace(dir)).toBe(true);
+      await fs.writeFile(path.join(dir, '.remit.yml'), '', 'utf8');
+      expect(isRemitWorkspace(dir)).toBe(true);
     } finally {
       await rmrfAsync(dir);
     }
   });
 
-  it('IsExarchosWorkspace_StateFilePresent_ReturnsTrue', async () => {
+  it('IsRemitWorkspace_StateFilePresent_ReturnsTrue', async () => {
     const dir = await mktemp('iexa-state');
     try {
       await fs.mkdir(path.join(dir, 'docs', 'workflow-state'), { recursive: true });
@@ -62,16 +62,16 @@ describe('isExarchosWorkspace detector (#1290)', () => {
         '{}',
         'utf8',
       );
-      expect(isExarchosWorkspace(dir)).toBe(true);
+      expect(isRemitWorkspace(dir)).toBe(true);
     } finally {
       await rmrfAsync(dir);
     }
   });
 
-  it('IsExarchosWorkspace_PlainDir_ReturnsFalse', async () => {
+  it('IsRemitWorkspace_PlainDir_ReturnsFalse', async () => {
     const dir = await mktemp('iexa-plain');
     try {
-      expect(isExarchosWorkspace(dir)).toBe(false);
+      expect(isRemitWorkspace(dir)).toBe(false);
     } finally {
       await rmrfAsync(dir);
     }
@@ -81,16 +81,16 @@ describe('isExarchosWorkspace detector (#1290)', () => {
    * A tracked workspace can hold only the event-store db and no `.state.json` file.
    * The db file in `docs/workflow-state/` is then the workspace signature.
    */
-  it('IsExarchosWorkspace_EventDbPresent_ReturnsTrue', async () => {
+  it('IsRemitWorkspace_EventDbPresent_ReturnsTrue', async () => {
     const dir = await mktemp('iexa-db');
     try {
       await fs.mkdir(path.join(dir, 'docs', 'workflow-state'), { recursive: true });
       await fs.writeFile(
-        path.join(dir, 'docs', 'workflow-state', 'exarchos.db'),
+        path.join(dir, 'docs', 'workflow-state', 'remit.db'),
         '',
         'utf8',
       );
-      expect(isExarchosWorkspace(dir)).toBe(true);
+      expect(isRemitWorkspace(dir)).toBe(true);
     } finally {
       await rmrfAsync(dir);
     }
@@ -99,7 +99,7 @@ describe('isExarchosWorkspace detector (#1290)', () => {
 
 describe('resolveWorkspace backend-first featureId derivation (#1504)', () => {
   /**
-   * The workspace has the `.exarchos.yml` signature and no `.state.json` file.
+   * The workspace has the `.remit.yml` signature and no `.state.json` file.
    * The event store uses the `docs/workflow-state` directory of this workspace.
    * Discovery uses the start row from the current workspace ledger.
    * The test passes no `rootsClient`, so discovery uses the cwd walk.
@@ -110,7 +110,7 @@ describe('resolveWorkspace backend-first featureId derivation (#1504)', () => {
       const root = path.join(tmp, 'project');
       const wfDir = path.join(root, 'docs', 'workflow-state');
       await fs.mkdir(wfDir, { recursive: true });
-      await fs.writeFile(path.join(root, '.exarchos.yml'), '', 'utf8');
+      await fs.writeFile(path.join(root, '.remit.yml'), '', 'utf8');
 
       const eventStore = new EventStore(wfDir);
       await eventStore.initialize();
@@ -151,7 +151,7 @@ describe('resolveWorkspace roots branch (#1290)', () => {
 
     try {
       await fs.mkdir(workflowDir, { recursive: true });
-      await fs.writeFile(path.join(root, '.exarchos.yml'), '', 'utf8');
+      await fs.writeFile(path.join(root, '.remit.yml'), '', 'utf8');
       await fs.symlink(root, alias, process.platform === 'win32' ? 'junction' : 'dir');
       await eventStore.initialize();
       await eventStore.append('feat-from-ledger', {
@@ -182,7 +182,7 @@ describe('resolveWorkspace roots branch (#1290)', () => {
     try {
       const root = path.join(tmp, 'project');
       await fs.mkdir(root, { recursive: true });
-      await seedExarchosWorkspace(root, 'feat-alpha');
+      await seedRemitWorkspace(root, 'feat-alpha');
 
       const resolver = createInMemoryResolver([]);
       resolver.snapshot({ capabilities: { roots: { listChanged: true } } });
@@ -224,7 +224,7 @@ describe('resolveWorkspace roots branch (#1290)', () => {
     }
   });
 
-  /** The one root is a plain directory, and the cwd is an Exarchos workspace. */
+  /** The one root is a plain directory, and the cwd is a Remit workspace. */
   it('WorkspaceDiscovery_ZeroRootsMatch_FallsBackToCwdWalk', async () => {
     const tmp = await mktemp('zero-root');
     try {
@@ -233,7 +233,7 @@ describe('resolveWorkspace roots branch (#1290)', () => {
 
       const cwd = path.join(tmp, 'project');
       await fs.mkdir(cwd, { recursive: true });
-      await seedExarchosWorkspace(cwd, 'feat-cwd');
+      await seedRemitWorkspace(cwd, 'feat-cwd');
 
       const resolver = createInMemoryResolver([]);
       resolver.snapshot({ capabilities: { roots: { listChanged: true } } });
@@ -313,8 +313,8 @@ describe('resolveWorkspace roots branch (#1290)', () => {
       const b = path.join(tmp, 'b');
       await fs.mkdir(a, { recursive: true });
       await fs.mkdir(b, { recursive: true });
-      await seedExarchosWorkspace(a, 'feat-a');
-      await seedExarchosWorkspace(b, 'feat-b');
+      await seedRemitWorkspace(a, 'feat-a');
+      await seedRemitWorkspace(b, 'feat-b');
 
       const resolver = createInMemoryResolver([]);
       resolver.snapshot({ capabilities: { roots: { listChanged: true } } });
@@ -369,8 +369,8 @@ describe('resolveWorkspace roots branch (#1290)', () => {
       const next = path.join(tmp, 'next');
       await fs.mkdir(initial, { recursive: true });
       await fs.mkdir(next, { recursive: true });
-      await seedExarchosWorkspace(initial, 'feat-initial');
-      await seedExarchosWorkspace(next, 'feat-next');
+      await seedRemitWorkspace(initial, 'feat-initial');
+      await seedRemitWorkspace(next, 'feat-next');
 
       const resolver = createInMemoryResolver([]);
       resolver.snapshot({ capabilities: { roots: { listChanged: true } } });
@@ -421,7 +421,7 @@ describe('resolveWorkspace roots branch (#1290)', () => {
     try {
       const cwd = path.join(tmp, 'project');
       await fs.mkdir(cwd, { recursive: true });
-      await seedExarchosWorkspace(cwd, 'feat-cwdonly');
+      await seedRemitWorkspace(cwd, 'feat-cwdonly');
 
       const resolver = createInMemoryResolver([]);
 

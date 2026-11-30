@@ -12,9 +12,9 @@
       "threshold": 1.0,
       "config": {
         "required": [
-          { "tool": "exarchos_workflow", "action": "set" },
-          { "tool": "exarchos_orchestrate", "action": "team_spawn" },
-          { "tool": "exarchos_orchestrate", "action": "check_tdd_compliance" }
+          { "tool": "remit_workflow", "action": "set" },
+          { "tool": "remit_orchestrate", "action": "team_spawn" },
+          { "tool": "remit_orchestrate", "action": "check_tdd_compliance" }
         ]
       }
     },

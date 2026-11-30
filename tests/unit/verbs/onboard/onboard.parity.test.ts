@@ -112,7 +112,7 @@ const BLOCK_WRITE_DRIFT: CheckResult = {
   name: BLOCK_DRIFT_CHECK_NAME,
   status: 'Warning',
   message: 'AGENTS.md on-ramp block drifted',
-  fix: 'run exarchos onboard to re-write the on-ramp block',
+  fix: 'run remit onboard to re-write the on-ramp block',
   durationMs: 0,
 };
 
@@ -122,7 +122,7 @@ const RETIRED_HOOKS_DRIFT: CheckResult = {
   name: RETIRED_HOOKS_CHECK_NAME,
   status: 'Warning',
   message: 'retired lifecycle hooks still installed',
-  fix: 'run exarchos onboard to remove the retired lifecycle hooks',
+  fix: 'run remit onboard to remove the retired lifecycle hooks',
   durationMs: 0,
 };
 
@@ -155,7 +155,7 @@ function makeDeps(
     writerDeps: fixtureWriterDeps(fx),
     writers: [],
     runDoctorChecks,
-    seed: () => ({ wrote: true, path: path.join(fx.repoRoot, '.exarchos.yml') }),
+    seed: () => ({ wrote: true, path: path.join(fx.repoRoot, '.remit.yml') }),
     installStep,
     installHook: vi.fn().mockResolvedValue(undefined),
     detectOptions: { detectRuntimes: async () => [], vcs: 'git' },
@@ -175,7 +175,7 @@ function normalize(value: unknown): unknown {
   });
 }
 
-describe('exarchos onboard CLI/MCP parity (DR-6)', () => {
+describe('remit onboard CLI/MCP parity (DR-6)', () => {
   /**
    * Both arms have the same drift: a config `Fail` before apply and green after. The plan has no install step.
    * The only difference between the arms is the surface. The plan holds one config step: the injected `state-dir` drift.

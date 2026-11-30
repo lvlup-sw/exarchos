@@ -71,7 +71,7 @@ function makeEventCtx(seed: readonly EmittedEvent[] = []): ReconcileEventCtx & {
  */
 describe('reconcileWithEvents (DR-7 / DR-10 — two-event split + crash recovery)', () => {
   it('Apply_NonDryRun_EmitsRequestedThenExecuted', async () => {
-    const seedSpy = vi.fn(() => ({ wrote: true, path: '/tmp/repo/.exarchos.yml' }));
+    const seedSpy = vi.fn(() => ({ wrote: true, path: '/tmp/repo/.remit.yml' }));
     const ctx = makeEventCtx();
     const input = makeInput([REMEDIABLE_CHECK]);
 
@@ -97,7 +97,7 @@ describe('reconcileWithEvents (DR-7 / DR-10 — two-event split + crash recovery
   });
 
   it('Apply_DryRun_EmitsNeither', async () => {
-    const seedSpy = vi.fn(() => ({ wrote: true, path: '/tmp/repo/.exarchos.yml' }));
+    const seedSpy = vi.fn(() => ({ wrote: true, path: '/tmp/repo/.remit.yml' }));
     const ctx = makeEventCtx();
     const input = makeInput([REMEDIABLE_CHECK], true);
 
@@ -113,7 +113,7 @@ describe('reconcileWithEvents (DR-7 / DR-10 — two-event split + crash recovery
    * paired `onboard.executed`. The re-run emits only the missing `onboard.executed`, with that key.
    */
   it('Apply_RequestedWithoutExecuted_RecoversResidualOnly', async () => {
-    const seedSpy = vi.fn(() => ({ wrote: true, path: '/tmp/repo/.exarchos.yml' }));
+    const seedSpy = vi.fn(() => ({ wrote: true, path: '/tmp/repo/.remit.yml' }));
     const input = makeInput([REMEDIABLE_CHECK]);
 
     const danglingKey = `onboard:/tmp/repo:onboard`;
@@ -145,7 +145,7 @@ describe('reconcileWithEvents (DR-7 / DR-10 — two-event split + crash recovery
   it('Apply_Retry_SideEffectAtMostOnce (property)', async () => {
     await fc.assert(
       fc.asyncProperty(fc.integer({ min: 2, max: 6 }), async (retries) => {
-        const seedSpy = vi.fn(() => ({ wrote: true, path: '/tmp/repo/.exarchos.yml' }));
+        const seedSpy = vi.fn(() => ({ wrote: true, path: '/tmp/repo/.remit.yml' }));
         const input = makeInput([REMEDIABLE_CHECK]);
         const ctx = makeEventCtx();
         const applyCtx = makeApplyCtx(seedSpy);

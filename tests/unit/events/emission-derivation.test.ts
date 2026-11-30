@@ -40,7 +40,7 @@ const SEEDED_TIER: EventRegistration = {
 const SEEDED_RETIRED: EventRegistration = {
   lifecycle: 'retired',
   tier: 'capability',
-  provider: 'exarchos_event',
+  provider: 'remit_event',
   consumedBy: ['code-quality'],
 };
 

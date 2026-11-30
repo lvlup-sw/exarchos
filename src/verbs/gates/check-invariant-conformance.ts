@@ -1,10 +1,10 @@
 /**
- * check_invariant_conformance: an `exarchos_orchestrate` action that checks
+ * check_invariant_conformance: an `remit_orchestrate` action that checks
  * invariant conformance at review.
  *
  * The gate resolves the effective catalog with `resolveEffectiveCatalog`, the
  * same pipeline as the `invariants_effective` view. So it honors the user
- * catalogs and overrides in `.exarchos.yml`. It evaluates each check-mode
+ * catalogs and overrides in `.remit.yml`. It evaluates each check-mode
  * invariant tree against the diff. It renders each audit-mode invariant into
  * `auditPrompt` and lists the ids in `auditInvariantIds`. The reviewer answers
  * each id in the `dimensionResults` of the critic claim that `settle` judges.
@@ -21,8 +21,8 @@ import path from 'node:path';
 import type { ToolResult } from '../../format.js';
 import type { EventStore } from '../../events/store.js';
 import type { PluginFinding } from '../../review/check-catalog.js';
-import type { ExarchosConfig } from '../../config/exarchos-config-schema.js';
-import { loadExarchosConfigOutcome } from '../../config/load-exarchos-config.js';
+import type { RemitConfig } from '../../config/remit-config-schema.js';
+import { loadRemitConfigOutcome } from '../../config/load-remit-config.js';
 import type { InvariantEntry } from '../../architecture/invariants-loader.js';
 import { projectCatalog } from '../../architecture/project-catalog.js';
 import {
@@ -80,8 +80,8 @@ export interface CheckInvariantConformanceArgs {
    * Without it, the root is the checkout of the latest prepared capsule of the workflow, else the process directory.
    */
   readonly repoRoot?: string;
-  /** Explicit config. Tests use it so that they do not read `.exarchos.yml`. */
-  readonly config?: ExarchosConfig;
+  /** Explicit config. Tests use it so that they do not read `.remit.yml`. */
+  readonly config?: RemitConfig;
   /**
    * Legacy test seam that supplies the catalog. If set, the handler takes the
    * legacy load-and-project path and does not call `resolveEffectiveCatalog`.
@@ -226,7 +226,7 @@ async function reviewRootOf(featureId: string, eventStore: EventStore): Promise<
 
 /** The config of one run on the production path, the root of its relative catalogs, and the finding of a config that does not load. */
 interface ReviewConfig {
-  readonly config: ExarchosConfig | undefined;
+  readonly config: RemitConfig | undefined;
   readonly catalogRoot: string;
   readonly finding?: PluginFinding;
 }
@@ -240,7 +240,7 @@ interface ReviewConfig {
 async function reviewConfigOf(args: CheckInvariantConformanceArgs, eventStore: EventStore): Promise<ReviewConfig> {
   const root = args.repoRoot ?? (await reviewRootOf(args.featureId, eventStore));
   if (args.config !== undefined) return { config: args.config, catalogRoot: root };
-  const outcome = loadExarchosConfigOutcome(root);
+  const outcome = loadRemitConfigOutcome(root);
   if (outcome.kind === 'loaded') {
     const catalogRoot = args.repoRoot ?? path.dirname(outcome.result.source);
     return { config: outcome.result.config, catalogRoot };
@@ -250,10 +250,10 @@ async function reviewConfigOf(args: CheckInvariantConformanceArgs, eventStore: E
     config: undefined,
     catalogRoot: root,
     finding: {
-      source: 'exarchos-config-load',
+      source: 'remit-config-load',
       severity: 'HIGH',
       message:
-        `.exarchos.yml failed to load, so the invariant gate cannot apply the catalogs and the overrides that it ` +
+        `.remit.yml failed to load, so the invariant gate cannot apply the catalogs and the overrides that it ` +
         `registers. The gate ran with default (no-config) settings. Reason: ${outcome.message}`,
     },
   };
@@ -332,7 +332,7 @@ async function executeCheckInvariantConformance(
   const diff = args.diff ?? args.diffContent ?? '';
 
   const findings: PluginFinding[] = [];
-  let effectiveConfig: ExarchosConfig | undefined = args.config;
+  let effectiveConfig: RemitConfig | undefined = args.config;
 
   let applicable: InvariantEntry[];
   if (args.loadInvariantsFn) {

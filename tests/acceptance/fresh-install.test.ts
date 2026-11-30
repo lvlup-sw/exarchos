@@ -54,7 +54,7 @@ function fileCount(dir: string): number {
 }
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'exarchos-fresh-install-'));
+  scratch = mkdtempSync(join(tmpdir(), 'remit-fresh-install-'));
   clone = join(scratch, 'clone');
   mkdirSync(clone, { recursive: true });
   await materializeCleanClone(clone);

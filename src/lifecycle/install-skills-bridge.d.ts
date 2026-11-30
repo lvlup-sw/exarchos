@@ -21,13 +21,13 @@ export interface RunInstallSkillsDeps {
 }
 
 /**
- * Returns true when `EXARCHOS_RUNTIMES_FROM_DISK=1`. The bridge tests use the same predicate as the production path.
+ * Returns true when `REMIT_RUNTIMES_FROM_DISK=1`. The bridge tests use the same predicate as the production path.
  */
 export function shouldLoadFromDisk(env?: NodeJS.ProcessEnv): boolean;
 
 /**
  * Runs the `install-skills` CLI subcommand. By default, the runtime maps come from `EMBEDDED_RUNTIMES`.
- * When `EXARCHOS_RUNTIMES_FROM_DISK=1`, they come from `content/harness/runtimes/*.yaml` on disk.
+ * When `REMIT_RUNTIMES_FROM_DISK=1`, they come from `content/harness/runtimes/*.yaml` on disk.
  */
 export function runInstallSkills(
   opts: { agent?: string },

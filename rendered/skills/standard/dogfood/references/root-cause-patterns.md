@@ -1,6 +1,6 @@
 # Root Cause Patterns
 
-Common failure patterns of the Exarchos CLI. Use this reference to diagnose failures during `/dogfood` triage. Each pattern has a **trace check**: the read that confirms it.
+Common failure patterns of the Remit CLI. Use this reference to diagnose failures during `/dogfood` triage. Each pattern has a **trace check**: the read that confirms it.
 
 ---
 
@@ -10,7 +10,7 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 **Symptom:** prepare or settle refuses input (`INVALID_INPUT`) that `--help` and the capsule allow.
 
-**Diagnosis:** compare the refused field with `exarchos settle --help` (or `prepare --help`) and with the capsule term that the field answers. If the input is a valid real-world state, the schema is too strict.
+**Diagnosis:** compare the refused field with `remit settle --help` (or `prepare --help`) and with the capsule term that the field answers. If the input is a valid real-world state, the schema is too strict.
 
 **Trace check:** read the capsule in the matching prepare receipt. If `contracts.taskResults[taskId]` declares the field and settle refuses it, the code has a bug.
 
@@ -32,7 +32,7 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 ### Receipt Disagrees with the Stored Rows
 
-**Symptom:** the receipt says `moved` but `exarchos describe` shows the old phase, or the receipt names a task as complete and the roster does not.
+**Symptom:** the receipt says `moved` but `remit describe` shows the old phase, or the receipt names a task as complete and the roster does not.
 
 **Diagnosis:** the receipt and the stored rows come from one commit. A disagreement is a bug. Compare the receipt with the recorded phase rows.
 
@@ -48,7 +48,7 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 **Diagnosis:** compare the skill example with `--help`. The help text is the authority for the flags, and the capsule is the authority for the claim fields.
 
-**Trace check:** run `exarchos settle --help` and diff its fields against the skill example.
+**Trace check:** run `remit settle --help` and diff its fields against the skill example.
 
 ### Wrong Recovery Step
 
@@ -108,7 +108,7 @@ Common failure patterns of the Exarchos CLI. Use this reference to diagnose fail
 
 **Diagnosis:** check whether the skill tells the agent to read the stored record after a break (the rehydrate skill). If it does, this is user error.
 
-**Trace check:** read the workflow with `exarchos describe` and compare it with the assumptions of the agent.
+**Trace check:** read the workflow with `remit describe` and compare it with the assumptions of the agent.
 
 ---
 

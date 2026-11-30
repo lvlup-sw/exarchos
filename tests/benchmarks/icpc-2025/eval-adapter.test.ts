@@ -3,7 +3,7 @@ import { toEvalResult, toJsonl } from './eval-adapter.js';
 import type { ArmResult, BenchmarkRun } from './runner/types.js';
 
 const passingArm: ArmResult = {
-  arm: 'exarchos',
+  arm: 'remit',
   verdict: 'pass',
   sampleResults: [
     { sampleId: 1, verdict: 'pass', expectedOutput: '42\n', actualOutput: '42\n' },
@@ -44,7 +44,7 @@ const fixture: BenchmarkRun = {
   commit: 'abc123',
   language: 'python',
   arms: [
-    { id: 'exarchos', name: 'Exarchos', description: 'With governance', promptTemplate: '{{statement}}', mcpEnabled: true },
+    { id: 'remit', name: 'Remit', description: 'With governance', promptTemplate: '{{statement}}', mcpEnabled: true },
     { id: 'vanilla-plan', name: 'Vanilla Plan', description: 'Plan mode', promptTemplate: '{{statement}}', mcpEnabled: false },
   ],
   problems: [
@@ -55,7 +55,7 @@ const fixture: BenchmarkRun = {
 describe('toEvalResult', () => {
   it('PassingArm_MapsToPassedEvalResult', () => {
     const result = toEvalResult(passingArm, 'A');
-    expect(result.id).toBe('icpc-2025-A-exarchos');
+    expect(result.id).toBe('icpc-2025-A-remit');
     expect(result.passed).toBe(true);
     expect(result.score).toBe(1.0);
     expect(result.duration).toBe(25500);
@@ -73,7 +73,7 @@ describe('toEvalResult', () => {
   it('PreservesMetrics_InMetadataField', () => {
     const result = toEvalResult(passingArm, 'A');
     expect(result.metadata).toEqual({
-      arm: 'exarchos',
+      arm: 'remit',
       verdict: 'pass',
       tokens: 1000,
       linesOfCode: 42,
@@ -100,7 +100,7 @@ describe('toJsonl', () => {
     }
 
     const first = JSON.parse(lines[0] ?? '');
-    expect(first.id).toBe('icpc-2025-A-exarchos');
+    expect(first.id).toBe('icpc-2025-A-remit');
     expect(first.passed).toBe(true);
 
     const second = JSON.parse(lines[1] ?? '');

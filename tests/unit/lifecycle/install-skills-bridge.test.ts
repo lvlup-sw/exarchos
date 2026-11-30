@@ -2,7 +2,7 @@
  * Tests for the runtime-selection policy of `install-skills-bridge.js`.
  *
  * The bridge uses `EMBEDDED_RUNTIMES` by default, because the compiled binary does not contain
- * the runtime YAML files. `EXARCHOS_RUNTIMES_FROM_DISK=1` loads the YAML from disk for development.
+ * the runtime YAML files. `REMIT_RUNTIMES_FROM_DISK=1` loads the YAML from disk for development.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { runInstallSkills, shouldLoadFromDisk } from '../../../src/lifecycle/install-skills-bridge.js';
@@ -41,7 +41,7 @@ describe('install-skills-bridge', () => {
     await runInstallSkills(
       { agent: 'fake' },
       {
-        env: { EXARCHOS_RUNTIMES_FROM_DISK: '1' } as NodeJS.ProcessEnv,
+        env: { REMIT_RUNTIMES_FROM_DISK: '1' } as NodeJS.ProcessEnv,
         installer,
         loadFromDisk,
       },
@@ -74,8 +74,8 @@ describe('install-skills-bridge', () => {
 
   it('shouldLoadFromDisk_OnlyTrueWhenEnvVarIsExactlyOne', () => {
     expect(shouldLoadFromDisk({})).toBe(false);
-    expect(shouldLoadFromDisk({ EXARCHOS_RUNTIMES_FROM_DISK: '0' } as NodeJS.ProcessEnv)).toBe(false);
-    expect(shouldLoadFromDisk({ EXARCHOS_RUNTIMES_FROM_DISK: 'true' } as NodeJS.ProcessEnv)).toBe(false);
-    expect(shouldLoadFromDisk({ EXARCHOS_RUNTIMES_FROM_DISK: '1' } as NodeJS.ProcessEnv)).toBe(true);
+    expect(shouldLoadFromDisk({ REMIT_RUNTIMES_FROM_DISK: '0' } as NodeJS.ProcessEnv)).toBe(false);
+    expect(shouldLoadFromDisk({ REMIT_RUNTIMES_FROM_DISK: 'true' } as NodeJS.ProcessEnv)).toBe(false);
+    expect(shouldLoadFromDisk({ REMIT_RUNTIMES_FROM_DISK: '1' } as NodeJS.ProcessEnv)).toBe(true);
   });
 });

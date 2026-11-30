@@ -2,10 +2,10 @@
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { loadExarchosConfigOutcome } from '../../../src/config/load-exarchos-config.js';
+import { loadRemitConfigOutcome } from '../../../src/config/load-remit-config.js';
 import { resolveVerificationProfile } from '../../../src/config/verification-profile.js';
 import { capsuleDigest, contentDigest } from '../../../src/contract/capsule/capsule-digest.js';
-import { baseValidCapsule } from '../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../src/contract/capsule/remit-capsule-fixtures.js';
 import type { PreparedBundleV1 } from '../../../src/contract/capsule/prepared-bundle.js';
 import { WorkflowPreparedData, type WorkflowEvent } from '../../../src/events/schemas.js';
 import { builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
@@ -14,7 +14,7 @@ import type { DesignTask } from '../../../src/workflow/design-record/schema.js';
 /** Approve the profile resolved from a controlled fixture checkout. */
 export function approvedProfileDigest(checkout: string): string {
   return contentDigest(resolveVerificationProfile(checkout, {
-    loadConfig: root => loadExarchosConfigOutcome(root, { findRepoRoot: () => root }),
+    loadConfig: root => loadRemitConfigOutcome(root, { findRepoRoot: () => root }),
   }));
 }
 
@@ -38,13 +38,13 @@ export function task(id: string, patch: Partial<DesignTask> = {}): DesignTask {
     boundaryTouching: false, testLayer: 'unit', acceptance: ['Works.'], instructions: 'Build it.', parallelizable: false, ...patch };
 }
 export function textOf(tasks = [task('task-compile'), task('task-verify', { blockedBy: ['task-compile'] }), task('later')]): string {
-  return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n## Tasks\n\`\`\`exarchos-plan-v1\n${JSON.stringify({ version: 1, requirements: ['DR-1'], tasks })}\n\`\`\`\n`;
+  return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify({ version: 1, requirements: ['DR-1'], tasks })}\n\`\`\`\n`;
 }
 export function fixture(text = textOf(), typed = true): PreparedBundleV1 {
   const definition = builtInDefinition('feature');
   const capsule = structuredClone(baseValidCapsule());
   return { definition, capsule: { ...capsule, identity: { ...capsule.identity, definitionVersion: contentDigest(definition) },
-    provenance: { ...capsule.provenance, compilerVersion: 'exarchos-prepare-7', sources: [
+    provenance: { ...capsule.provenance, compilerVersion: 'remit-prepare-7', sources: [
       { sourceId: 'workflow-definition', digest: contentDigest(definition) },
       { sourceId: 'design-record', digest: createHash('sha256').update(text).digest('hex') },
     ] }, settlementContract: { ...capsule.settlementContract, skipPhases: [] } },

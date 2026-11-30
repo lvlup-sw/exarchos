@@ -38,8 +38,8 @@ interface ParityFixture {
 let fixture: ParityFixture;
 
 beforeEach(async () => {
-  const cliDir = await fs.mkdtemp(path.join(os.tmpdir(), 'exarchos-coerce-cli-'));
-  const mcpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'exarchos-coerce-mcp-'));
+  const cliDir = await fs.mkdtemp(path.join(os.tmpdir(), 'remit-coerce-cli-'));
+  const mcpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'remit-coerce-mcp-'));
   fixture = {
     cliDir,
     mcpDir,
@@ -67,7 +67,7 @@ describe('CLI/MCP argument coercion failure parity (DR-5)', () => {
       { captureCommanderErrors: true },
     );
 
-    const mcpResult = await callMcp(fixture.mcpCtx, 'exarchos_view', {
+    const mcpResult = await callMcp(fixture.mcpCtx, 'remit_view', {
       action: 'inspect',
     });
 
@@ -100,7 +100,7 @@ describe('CLI/MCP argument coercion failure parity (DR-5)', () => {
       { captureCommanderErrors: true },
     );
 
-    const mcpResult = await callMcp(fixture.mcpCtx, 'exarchos_view', {
+    const mcpResult = await callMcp(fixture.mcpCtx, 'remit_view', {
       action: 'inspect',
       featureId: 12345,
     });
@@ -130,7 +130,7 @@ describe('CLI/MCP argument coercion failure parity (DR-5)', () => {
       { captureCommanderErrors: true },
     );
 
-    const mcpResult = await callMcp(fixture.mcpCtx, 'exarchos_workflow', {
+    const mcpResult = await callMcp(fixture.mcpCtx, 'remit_workflow', {
       action: 'nonexistent_action_xyz',
     });
 
@@ -167,12 +167,12 @@ interface ToolFixture {
 }
 
 /**
- * `exarchos_event` has no fixture. The event tool keeps only `describe`, so it has no required field to omit or to give a wrong type.
+ * `remit_event` has no fixture. The event tool keeps only `describe`, so it has no required field to omit or to give a wrong type.
  */
 const TOOL_FIXTURES: ReadonlyArray<ToolFixture> = [
   {
-    label: 'exarchos_view/inspect',
-    tool: 'exarchos_view',
+    label: 'remit_view/inspect',
+    tool: 'remit_view',
     cliAlias: 'vw',
     action: 'inspect',
     requiredField: 'featureId',
@@ -182,8 +182,8 @@ const TOOL_FIXTURES: ReadonlyArray<ToolFixture> = [
     fieldPattern: /feature-?id/i,
   },
   {
-    label: 'exarchos_workflow/feedback',
-    tool: 'exarchos_workflow',
+    label: 'remit_workflow/feedback',
+    tool: 'remit_workflow',
     cliAlias: 'wf',
     action: 'feedback',
     requiredField: 'message',
@@ -193,8 +193,8 @@ const TOOL_FIXTURES: ReadonlyArray<ToolFixture> = [
     fieldPattern: /message/i,
   },
   {
-    label: 'exarchos_orchestrate/read_prepared_capsule',
-    tool: 'exarchos_orchestrate',
+    label: 'remit_orchestrate/read_prepared_capsule',
+    tool: 'remit_orchestrate',
     cliAlias: 'orch',
     action: 'read_prepared_capsule',
     requiredField: 'streamId',

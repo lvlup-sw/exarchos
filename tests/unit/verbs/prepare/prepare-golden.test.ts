@@ -11,7 +11,7 @@ import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import { canonicalJson } from '../../../../src/contract/request-context.js';
 import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -210,9 +210,9 @@ async function capture(): Promise<Capture> {
   return { receipt, prepared, definition: found.definition };
 }
 
-/** The definition without its `exarchos` key. */
+/** The definition without its `remit` key. */
 function kernelPart(definition: unknown): Record<string, unknown> {
-  const { exarchos: _extension, ...kernel } = recordAt(definition, 'definition');
+  const { remit: _extension, ...kernel } = recordAt(definition, 'definition');
   return kernel;
 }
 
@@ -232,7 +232,7 @@ describe('prepare against recorded feature terms', () => {
   /** The same approved task descriptions now compile as a single DAG. */
   it('PrepareGolden_AnApprovedPlan_BindsTheFullGoldenGraph', async () => {
     const { receipt, prepared } = await capture();
-    const capsule = ExarchosCapsuleV1Schema.parse(receipt.capsule);
+    const capsule = RemitCapsuleV1Schema.parse(receipt.capsule);
     expect(capsule.provenance.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
     expect(capsule.graph.tasks.map(({ taskId, title }) => ({ taskId, title }))).toEqual([
       { taskId: 'T-1', title: 'title of T-1' }, { taskId: 'T-2', title: 'title of T-2' },
@@ -254,18 +254,18 @@ describe('prepare against recorded feature terms', () => {
     expect(receipt.operationId).not.toBe(textAt(GOLDEN.operationId, 'operationId'));
     expect(prepared.operationId).toBe(receipt.operationId);
     expect(prepared.requestDigest).toBe(`sha256:${textAt(receipt.operationId, 'operationId').slice('prepare:'.length)}`);
-    expect(receipt.capsuleDigest).toBe(capsuleDigest(ExarchosCapsuleV1Schema.parse(receipt.capsule)));
+    expect(receipt.capsuleDigest).toBe(capsuleDigest(RemitCapsuleV1Schema.parse(receipt.capsule)));
     expect(receipt.definitionVersion).not.toBe(textAt(GOLDEN.definitionVersion, 'definitionVersion'));
   });
 
   /**
-   * The definition in custody is the golden kernel with the `exarchos` extension of the feature definition.
+   * The definition in custody is the golden kernel with the `remit` extension of the feature definition.
    * The prepared row names the digest of that full definition.
    */
   it('PrepareGolden_AFeatureWave_PinsTheGoldenDefinition', async () => {
     const { prepared, definition } = await capture();
     expect(canonicalJson(kernelPart(definition))).toBe(canonicalJson(goldenKernelWithoutMergePending()));
-    expect(recordAt(definition, 'definition').exarchos).toStrictEqual(builtInDefinition('feature').exarchos);
+    expect(recordAt(definition, 'definition').remit).toStrictEqual(builtInDefinition('feature').remit);
     expect(prepared.definitionVersion).toBe(contentDigest(definition));
     expect(prepared.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
   });
@@ -273,7 +273,7 @@ describe('prepare against recorded feature terms', () => {
   /** A new untyped invocation cannot replace the original capsule in custody. */
   it('PrepareGolden_TheArchivedClaim_RemainsReadableAfterAnUntypedRefusal', async () => {
     const tail = await seed();
-    const capsule = ExarchosCapsuleV1Schema.parse(GOLDEN.capsule);
+    const capsule = RemitCapsuleV1Schema.parse(GOLDEN.capsule);
     const definition = WorkflowDefinitionV1Schema.parse(GOLDEN.definition);
     expect(capsuleDigest(capsule)).toBe(textAt(GOLDEN.capsuleDigest, 'capsuleDigest'));
 
@@ -301,7 +301,7 @@ describe('prepare against recorded feature terms', () => {
     const original = await findPreparedCapsule(wiring(), STREAM, 1);
     expect(original).toMatchObject({ found: true, capsule, definition });
     expect((await preparedRows()).map((row) => [row.operationId, row.compilerVersion])).toEqual([
-      [recorded.operationId, 'exarchos-prepare-5'],
+      [recorded.operationId, 'remit-prepare-5'],
     ]);
   });
 

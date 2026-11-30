@@ -29,6 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -42,19 +43,19 @@ jobs:
           path: ${{ runner.temp }}/candidate
       - name: Prove signed native clean install and upgrade
         env:
-          EXARCHOS_PROOF_TARGET: ${{ matrix.target }}
-          EXARCHOS_PROOF_ASSETS: ${{ runner.temp }}/candidate
-          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
+          REMIT_PROOF_TARGET: ${{ matrix.target }}
+          REMIT_PROOF_ASSETS: ${{ runner.temp }}/candidate
+          REMIT_PROOF_ROOT: ${{ runner.temp }}/native-proof
         run: node tools/release/native-release-proof.mjs install
       - name: Verify the installed CLI with networking disabled
         if: runner.os != 'Windows'
         shell: bash
         env:
-          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
+          REMIT_PROOF_ROOT: ${{ runner.temp }}/native-proof
         run: bash tools/release/native-release-offline.sh
       - name: Verify the installed CLI with networking disabled
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
+          REMIT_PROOF_ROOT: ${{ runner.temp }}/native-proof
         run: pwsh -NoProfile -File tools/release/native-release-offline.ps1

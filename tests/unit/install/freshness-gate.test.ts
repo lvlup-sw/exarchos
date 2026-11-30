@@ -16,8 +16,8 @@ import { resolveCacheDir } from '../../../src/utils/paths.js';
 import { SCHEMA_VERSION } from '../../../src/storage/sqlite-backend.js';
 import type { InstallIdentity } from '../../../src/install/install-identity.js';
 
-const PLUGIN_ROOT = '/opt/exarchos';
-const ENV = { EXARCHOS_PLUGIN_ROOT: PLUGIN_ROOT, EXARCHOS_CACHE_DIR: '/opt/cache' } as const;
+const PLUGIN_ROOT = '/opt/remit';
+const ENV = { REMIT_PLUGIN_ROOT: PLUGIN_ROOT, REMIT_CACHE_DIR: '/opt/cache' } as const;
 const HOME = '/home/u';
 
 function cacheDescriptorPath(): string {
@@ -25,10 +25,10 @@ function cacheDescriptorPath(): string {
 }
 
 function coherentFiles(overrides?: Partial<{ pkg: string; manifest: string; skill: string; cache: string }>): Map<string, string> {
-  const pkg = overrides?.pkg ?? JSON.stringify({ name: 'exarchos', version: '2.11.0' });
-  const manifest = overrides?.manifest ?? JSON.stringify({ name: 'exarchos', commands: ['wf'] });
+  const pkg = overrides?.pkg ?? JSON.stringify({ name: 'remit', version: '2.11.0' });
+  const manifest = overrides?.manifest ?? JSON.stringify({ name: 'remit', commands: ['wf'] });
   const skill = overrides?.skill ?? '# Skill A\nbody\n';
-  const cache = overrides?.cache ?? JSON.stringify({ owner: 'exarchos@2.11.0', format: 1 });
+  const cache = overrides?.cache ?? JSON.stringify({ owner: 'remit@2.11.0', format: 1 });
   return new Map<string, string>([
     [path.join(PLUGIN_ROOT, 'package.json'), pkg],
     [path.join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json'), manifest],
@@ -133,7 +133,7 @@ describe('evaluateInstallFreshness — five independently-seeded mismatches bloc
   });
 
   it('CACHE mismatch blocks', () => {
-    expect(blockOn(coherentFiles({ cache: JSON.stringify({ owner: 'exarchos@1.0.0' }) }))).toContain('cache');
+    expect(blockOn(coherentFiles({ cache: JSON.stringify({ owner: 'remit@1.0.0' }) }))).toContain('cache');
   });
 
   /**

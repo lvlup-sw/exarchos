@@ -38,7 +38,7 @@ const OK = 'node -e ""';
 
 /** The green fixture: a Node project whose static-analysis scripts each exit 0. */
 const GREEN_PROJECT: FixtureFiles = {
-  '.gitignore': 'approved-fixture-plan.md\n.exarchos.yml\n',
+  '.gitignore': 'approved-fixture-plan.md\n.remit.yml\n',
   'package.json': JSON.stringify(
     { name: 'settle-config-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'test:files': OK, 'test:run': OK } },
     null,
@@ -90,7 +90,7 @@ function agentContext(projectConfig?: ResolvedProjectConfig): DispatchContext {
     eventStore,
     enableTelemetry: true,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']),
     ...(projectConfig === undefined ? {} : { projectConfig }),
   };
 }
@@ -104,7 +104,7 @@ const CallResultSchema = z.object({
 type CallResult = z.infer<typeof CallResultSchema>;
 
 async function call(action: string, args: Record<string, unknown>, context: DispatchContext): Promise<CallResult> {
-  return CallResultSchema.parse(await dispatch('exarchos_orchestrate', { action, ...args }, context));
+  return CallResultSchema.parse(await dispatch('remit_orchestrate', { action, ...args }, context));
 }
 
 /** The fields of a prepare receipt that the cases read. */
@@ -176,7 +176,7 @@ function settledOf(result: CallResult): Settled {
 
 /** Writes the config file of the checkout. The file is not committed, and the checkout is the tree of record. */
 async function writeCheckoutConfig(text: string): Promise<void> {
-  await writeFile(path.join(repository.checkout, '.exarchos.yml'), text, 'utf-8');
+  await writeFile(path.join(repository.checkout, '.remit.yml'), text, 'utf-8');
 }
 
 /** The tasks that the stream records complete. */

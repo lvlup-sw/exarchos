@@ -1,5 +1,5 @@
 // Tests for the atomic JSON configuration writers and for the readers that reject corruption.
-// `~/.claude.json` and the Exarchos config are user-owned files. A failed
+// `~/.claude.json` and the Remit config are user-owned files. A failed
 // `writeFileSync` leaves the target with neither the old configuration nor the new one.
 // Thus each writer must apply the whole document or nothing, and each reader
 // must not treat a corrupt file as an absent file.
@@ -171,7 +171,7 @@ describe('atomic JSON configuration I/O (EFF-008)', () => {
    * manual edit can leave such a file.
    */
   it('ReadJsonConfig_CorruptFile_ThrowsTypedErrorNotSilentDefault', () => {
-    fs.writeFileSync(target, '{ "mcpServers": { "exarchos": ', 'utf-8');
+    fs.writeFileSync(target, '{ "mcpServers": { "remit": ', 'utf-8');
 
     expect(() => readJsonConfig(target)).toThrow(ConfigParseError);
     try {
@@ -203,14 +203,14 @@ describe('config writers route through the atomic primitive (EFF-008)', () => {
   });
 
   it('WriteConfig_CreatesParentsAndRoundTrips', () => {
-    const filePath = path.join(dir, 'nested', 'exarchos.json');
+    const filePath = path.join(dir, 'nested', 'remit.json');
     writeConfig(filePath, { version: '1.0.0', hashes: { 'a.md': 'abc' } });
     expect(readConfig(filePath)).toEqual({ version: '1.0.0', hashes: { 'a.md': 'abc' } });
     expect(fs.readdirSync(path.dirname(filePath)).filter((e) => e.endsWith('.tmp'))).toEqual([]);
   });
 
   it('ReadConfig_CorruptFile_ThrowsTypedError', () => {
-    const filePath = path.join(dir, 'exarchos.json');
+    const filePath = path.join(dir, 'remit.json');
     fs.writeFileSync(filePath, 'not json', 'utf-8');
     expect(() => readConfig(filePath)).toThrow(ConfigParseError);
   });

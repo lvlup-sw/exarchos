@@ -16,7 +16,7 @@ describe('temp-dir helper + SQLite handle lifecycle (#1620)', () => {
    * the removal on Windows.
    */
   it('Rmrf_ClosesLeakedSqliteHandleUnderDir_ThenRemoves', async () => {
-    const dir = makeTempDir('exarchos-rmrf-leak-');
+    const dir = makeTempDir('remit-rmrf-leak-');
     const store = new EventStore(dir);
     await store.initialize();
     await store.append('s1', { type: 'task.assigned', data: { taskId: 't1' } });
@@ -31,7 +31,7 @@ describe('temp-dir helper + SQLite handle lifecycle (#1620)', () => {
   });
 
   it('EventStoreClose_IsIdempotent_AndDeregistersHandle', async () => {
-    const dir = makeTempDir('exarchos-close-idem-');
+    const dir = makeTempDir('remit-close-idem-');
     try {
       const store = new EventStore(dir);
       await store.initialize();
@@ -49,7 +49,7 @@ describe('temp-dir helper + SQLite handle lifecycle (#1620)', () => {
 
   /** `close()` releases only the connection. It never loses committed data. */
   it('EventStoreClose_PreservesDurability_ReopenReadsCommittedEvents', async () => {
-    const dir = makeTempDir('exarchos-close-durable-');
+    const dir = makeTempDir('remit-close-durable-');
     try {
       const store = new EventStore(dir);
       await store.initialize();
@@ -68,8 +68,8 @@ describe('temp-dir helper + SQLite handle lifecycle (#1620)', () => {
   });
 
   it('CloseOpenUnder_LeavesHandlesOutsideDirUntouched', async () => {
-    const dirA = makeTempDir('exarchos-scope-a-');
-    const dirB = makeTempDir('exarchos-scope-b-');
+    const dirA = makeTempDir('remit-scope-a-');
+    const dirB = makeTempDir('remit-scope-b-');
     try {
       const storeA = new EventStore(dirA);
       const storeB = new EventStore(dirB);

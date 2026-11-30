@@ -94,7 +94,7 @@ export function bindInvariantPolicy(input: {
     const registered = captured.byId.get(entry.id);
     if (registered === undefined && entry.enforcement.mode === 'audit') continue;
     const source = registered ?? {
-      kind: 'shipped' as const, reference: 'exarchos:shipped-sdlc', digest: contentDigest(entry.raw),
+      kind: 'shipped' as const, reference: 'remit:shipped-sdlc', digest: contentDigest(entry.raw),
     };
     const paths = source.kind === 'shipped' ? [] : entry.appliesTo;
     if (paths.length !== 0 && !appliesToIntersects(paths, input.envelope)) continue;

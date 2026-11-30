@@ -175,7 +175,7 @@ export const ADVISORY_REGISTRY: readonly AdvisoryEntry[] = [
     id: 'lint-inv6',
     file: 'tools/audit/gates/lint-inv6.mjs',
     control: 'inv6-workflow-agnosticism',
-    owner: 'exarchos',
+    owner: 'remit',
     promotionThreshold:
       'Zero new INV-6 findings across two consecutive release trains AND a ' +
       'declared `workflow-type` escape hatch on every legitimate exception — ' +
@@ -203,7 +203,7 @@ export const ADVISORY_REGISTRY: readonly AdvisoryEntry[] = [
     id: 'benchmark-regression',
     file: 'tools/audit/gates/check-benchmark-regression.sh',
     control: 'benchmark-regression',
-    owner: 'exarchos',
+    owner: 'remit',
     promotionThreshold:
       'Benchmark variance is characterised (p95 spread over ≥3 green CI runs) ' +
       'and a threshold that clears the noise floor is set — then run it in ' +
@@ -230,7 +230,7 @@ export const ADVISORY_REGISTRY: readonly AdvisoryEntry[] = [
     id: 'eval-capability-layer',
     file: 'tools/evals/evals/run-evals-cli.ts',
     control: 'eval-capability-layer',
-    owner: 'exarchos',
+    owner: 'remit',
     promotionThreshold:
       'The capability eval suite holds a stable pass rate across ≥3 consecutive ' +
       'green eval-gate runs with a pinned model + pinned graders (so a flake ' +

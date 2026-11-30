@@ -24,11 +24,11 @@ import type { WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 import { capsuleDigest } from '../../contract/capsule/capsule-digest.js';
 import { resolveCapsuleReferences } from '../../contract/capsule/capsule-references.js';
 import {
-  ExarchosCapsuleV1Schema,
+  RemitCapsuleV1Schema,
   TaskVerificationCoordinateSchema,
   type CapsuleScope,
-  type ExarchosCapsuleV1,
-} from '../../contract/capsule/exarchos-capsule.js';
+  type RemitCapsuleV1,
+} from '../../contract/capsule/remit-capsule.js';
 import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../contract/request-context.js';
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
@@ -1037,7 +1037,7 @@ function readDecisions(raw: unknown): SettlementDecision[] | string {
  */
 async function observeClaimedTrees(
   ctx: DispatchContext,
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   claims: readonly SettlementClaim[],
 ): Promise<ReadonlyMap<string, ClaimedTree>> {
   const observed = new Map<string, ClaimedTree>();
@@ -1303,7 +1303,7 @@ function changedConfig(call: SettlementCall, reading: Extract<CheckoutReading, {
   return refused(
     'CAPSULE_UNRESOLVED',
     `${head} A new prepare does not help, because a held batch stays on capsule v${capsuleVersion}. There are two ` +
-      `routes. Put the config files of '${reading.checkout}' (.exarchos.yml and .exarchos.yaml) back to the bytes ` +
+      `routes. Put the config files of '${reading.checkout}' (.remit.yml and .remit.yaml) back to the bytes ` +
       'that prepare read, then send the same decision again. Or decide by rejecting, then prepare again and propose ' +
       'the deviation again in a new batch under the next capsule.',
   );
@@ -1318,7 +1318,7 @@ async function readCheckout(
   call: SettlementCall, scope: CapsuleScope, profile: VerificationProfile, refresh = false,
 ): Promise<CheckoutReading> {
   if (!refresh && call.checkout !== undefined) return call.checkout;
-  const snapshot = await checkoutConfigSnapshot(scope.checkout);
+  const snapshot = await checkoutConfigSnapshot(scope.checkout, call.inputs.capsule.provenance.compilerVersion);
   const reading: CheckoutReading =
     snapshot.digest === scope.configDigest
       ? {
@@ -1528,7 +1528,7 @@ function withoutIntegrationFailure(inputs: SettlementInputs): SettlementInputs {
  * The integration checkout is the checkout of the capsule scope. It must be registered on the integration ref, or the settlement refuses.
  * The suite runs in the local executor, so no connector and no operator identity take part.
  */
-async function integrationPrecheck(capsule: ExarchosCapsuleV1): Promise<ToolResult | undefined> {
+async function integrationPrecheck(capsule: RemitCapsuleV1): Promise<ToolResult | undefined> {
   const policy = compilerPolicy(capsule.provenance.compilerVersion);
   if (!policy.integration || (policy.workflowStages && capsule.graph.tasks.length === 0)) return undefined;
   const { integration, scope, verificationProfile } = capsule.settlementContract;
@@ -1568,7 +1568,7 @@ type IntegrationGate =
   | { readonly kind: 'judged'; readonly judgement: SettlementJudgement };
 
 async function observeBatchDocuments(
-  capsule: ExarchosCapsuleV1, documents: readonly DocumentClaim[], gitPath: string | undefined, integrationTip?: string,
+  capsule: RemitCapsuleV1, documents: readonly DocumentClaim[], gitPath: string | undefined, integrationTip?: string,
 ): Promise<ReadonlyMap<string, DocumentObservation>> {
   const { scope, integration, taskVerification } = capsule.settlementContract;
   return observeDocumentTrees(gitPath, scope, documents, {
@@ -1713,7 +1713,7 @@ function pinnedDecideDefinition(workflowType: string, definition: WorkflowDefini
   if (extension === undefined) return undefined;
   if (validateExtension(definition, definition, extension).length > 0) return undefined;
   try {
-    return compileDecideDefinition(workflowType, { ...definition, exarchos: extension }, skips);
+    return compileDecideDefinition(workflowType, { ...definition, remit: extension }, skips);
   } catch {
     return undefined;
   }
@@ -1789,7 +1789,7 @@ function onPinnedPath(def: DecideDefinition, call: SettlementCall, from: string,
   if (def.steps.some(step => step.stepId === to && step.isFinal)) return true;
   const extension = pinnedExtensionOf(call.pinnedDefinition);
   return extension !== undefined && def.steps.some(step => step.stepId === to)
-    && stageKindOf({ ...call.pinnedDefinition, exarchos: extension }, to) === undefined;
+    && stageKindOf({ ...call.pinnedDefinition, remit: extension }, to) === undefined;
 }
 
 /**
@@ -2235,7 +2235,7 @@ interface ReplayRequest {
   readonly deviations: readonly ProposedDeviation[];
   readonly critic?: CriticClaim;
   readonly documents?: readonly DocumentClaim[];
-  readonly submitted?: ExarchosCapsuleV1;
+  readonly submitted?: RemitCapsuleV1;
 }
 
 /** Actual claims decide replay. Ledger rows only supply candidate keys for historical workflow identities. */
@@ -2307,12 +2307,12 @@ export async function handleSettle(
     );
   }
 
-  let submitted: ExarchosCapsuleV1 | undefined;
+  let submitted: RemitCapsuleV1 | undefined;
   if (raw.capsule !== undefined) {
     if (!isRecord(raw.capsule)) {
       return invalid('capsule must be the compiled capsule document');
     }
-    const parsed = ExarchosCapsuleV1Schema.safeParse(raw.capsule);
+    const parsed = RemitCapsuleV1Schema.safeParse(raw.capsule);
     if (!parsed.success) {
       return refused(
         'CAPSULE_INVALID',

@@ -114,17 +114,17 @@ const BANNED_FLAGS: readonly BannedFlag[] = [
  * format, so they are not debt. The guard sees only the token string.
  */
 const KNOWN_EXCEPTIONS: ReadonlySet<string> = new Set([
-  'exarchos vw ls::ls',
-  'exarchos doctor::--format',
-  'exarchos onboard::--format',
-  'exarchos orch doctor::--format',
-  'exarchos orch onboard::--format',
-  'exarchos vw export::--output',
-  'exarchos export::--output',
+  'remit vw ls::ls',
+  'remit doctor::--format',
+  'remit onboard::--format',
+  'remit orch doctor::--format',
+  'remit orch onboard::--format',
+  'remit vw export::--output',
+  'remit export::--output',
 ]);
 
 export interface SurfaceVerb {
-  /** Full command path, for example `exarchos vw ls`. */
+  /** Full command path, for example `remit vw ls`. */
   readonly path: string;
   /** The token under test (command name OR a single alias). */
   readonly token: string;
@@ -144,7 +144,7 @@ export interface CliSurface {
 
 /**
  * Walks a built Commander program and collects each command name, command alias and long
- * flag as a `{path, token}` record. It skips the root name, because `exarchos` is not a verb.
+ * flag as a `{path, token}` record. It skips the root name, because `remit` is not a verb.
  */
 export function extractCliSurface(program: Command): CliSurface {
   const verbs: SurfaceVerb[] = [];
@@ -227,7 +227,7 @@ export function findVocabViolations(
  */
 export function findLiveCliViolations(): VocabViolation[] {
   const ctx: DispatchContext = {
-    stateDir: '/tmp/exarchos-vocab-guard',
+    stateDir: '/tmp/remit-vocab-guard',
     eventStore: {} as DispatchContext['eventStore'],
     enableTelemetry: false,
   };

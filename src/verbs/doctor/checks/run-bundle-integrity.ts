@@ -106,7 +106,7 @@ async function runBundleIntegrityCheck(
           ? `; found before stopping: ${result.violations.map(describeViolation).join('; ')}`
           : ''),
       fix: timedOut
-        ? 'Re-run with a larger per-check budget (`exarchos doctor --timeout-ms <ms>`; the ' +
+        ? 'Re-run with a larger per-check budget (`remit doctor --timeout-ms <ms>`; the ' +
           `sweep runs at ${Math.round(SWEEP_SHARE_OF_CHECK_BUDGET * 100)}% of it) — the counts on ` +
           'an incomplete sweep are unknown, not zero'
         : `The sweep threw before finishing. Check that ${bundleRoot} and the event store are ` +

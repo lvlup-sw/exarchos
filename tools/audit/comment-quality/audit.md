@@ -72,7 +72,7 @@ comments are not compiled and therefore decay, while his later
 recognizes rationale that cannot be expressed in code as a legitimate and
 valuable use.
 
-Exarchos is generally strong at rationale. Its failure mode is attaching
+Remit is generally strong at rationale. Its failure mode is attaching
 short-lived process metadata to otherwise necessary comments.
 
 ### Code-comment inconsistency research
@@ -96,7 +96,7 @@ section banners.
 Mailglass's
 [`NoPlanningArtifactComments`](https://mailglass.hexdocs.pm/Mailglass.Credo.NoPlanningArtifactComments.html)
 expresses the same rule: planning-artifact tokens do not belong in comments or
-docstrings; behavior-focused rationale does. Exarchos independently developed
+docstrings; behavior-focused rationale does. Remit independently developed
 a more rigorous mechanism, including allowed durable references and a measured
 precision floor, but has not connected that mechanism to authoring or CI.
 
@@ -217,7 +217,7 @@ active.
 
 | Component | State |
 | --- | --- |
-| `.exarchos/comment-policy.json` | Present; declares the policy and precision floor |
+| `.remit/comment-policy.json` | Present; declares the policy and precision floor |
 | `tools/audit/lib/comment-prose.mjs` | Present; parse-based extraction |
 | `tools/audit/lib/comment-classifier.mjs` | Present; shared classification |
 | `tools/eslint-rules/comment-content.js` | Present and unit-tested |
@@ -458,7 +458,7 @@ decorative banners. The measurable problem is planning provenance.
 
 ## Conclusion
 
-Exarchos already contains the right conceptual policy and unusually strong
+Remit already contains the right conceptual policy and unusually strong
 supporting machinery. Its comments are often valuable explanations of why the
 system is shaped as it is. The information is diluted by workflow identifiers,
 delivery history, decorative structure, and citations whose targets have left

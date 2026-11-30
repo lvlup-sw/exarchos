@@ -479,7 +479,7 @@ export function isClean({ checks, violations }) {
 
 const USAGE = `Usage: validate-plugin.mjs [--repo-root <path>] [--policy <path>] [--json]
 
-Validates the shipped Exarchos plugin package against
+Validates the shipped Remit plugin package against
 .claude-plugin/packaging-policy.json — the single data statement of the package
 shape. Change the package shape by changing that file.
 

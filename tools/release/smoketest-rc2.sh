@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
 # Post-install smoketest for v2.9.0-rc.2.
-# Targets the installed `exarchos` binary on PATH (no source tree, no build).
+# Targets the installed `remit` binary on PATH (no source tree, no build).
 # Covers PRs landed since rc.1: #1181, #1185, #1191, #1193, #1197.
 #
 # Prereqs:
-#   - `curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash`
-#   - `exarchos install-skills` for whichever runtime you target (or use --runtime)
+#   - `curl -fsSL https://remit.lvlup.software/get-remit.sh | bash`
+#   - `remit install-skills` for whichever runtime you target (or use --runtime)
 #   - jq, mktemp, grep
 #
 # Usage:
@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
     --runtime) RUNTIME="$2"; shift 2 ;;
     --version)
       if [ "${2:-}" != "$EXPECTED_VERSION" ]; then
-        echo "This smoke test requires Exarchos $EXPECTED_VERSION." >&2
+        echo "This smoke test requires Remit $EXPECTED_VERSION." >&2
         exit 2
       fi
       shift 2
@@ -77,11 +77,11 @@ expect() {
 }
 
 # ─── Prereqs ─────────────────────────────────────────────────────────────────
-bold "Exarchos v2.9.0-rc.2 post-install smoketest"
+bold "Remit v2.9.0-rc.2 post-install smoketest"
 
-if ! command -v exarchos >/dev/null 2>&1; then
-  red "FATAL: exarchos not on PATH. Install via:"
-  echo "  curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash"
+if ! command -v remit >/dev/null 2>&1; then
+  red "FATAL: remit not on PATH. Install via:"
+  echo "  curl -fsSL https://remit.lvlup.software/get-remit.sh | bash"
   exit 2
 fi
 for tool in jq mktemp; do
@@ -90,8 +90,8 @@ for tool in jq mktemp; do
   fi
 done
 
-EXARCHOS_PATH="$(command -v exarchos)"
-echo "Binary:           $EXARCHOS_PATH"
+REMIT_PATH="$(command -v remit)"
+echo "Binary:           $REMIT_PATH"
 echo "Expected version: $EXPECTED_VERSION"
 
 # Auto-detect runtime by checking which agent skill dir exists, unless forced.
@@ -108,7 +108,7 @@ if [ -z "$RUNTIME" ]; then
   done
   if [ -z "$RUNTIME" ]; then
     yellow "No installed skill bundle detected. Skill checks will be skipped."
-    yellow "Run \`exarchos install-skills\` first, or pass --runtime <name>."
+    yellow "Run \`remit install-skills\` first, or pass --runtime <name>."
     RUNTIME="none"
   fi
 fi
@@ -127,27 +127,27 @@ echo "Runtime:          $RUNTIME"
 # ─── A. Binary surface ───────────────────────────────────────────────────────
 section "A. Binary surface"
 
-ACTUAL_VERSION="$(exarchos --version 2>/dev/null | tr -d '[:space:]')"
+ACTUAL_VERSION="$(remit --version 2>/dev/null | tr -d '[:space:]')"
 if [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ] && \
-   [ "$ACTUAL_VERSION" != "exarchos$EXPECTED_VERSION" ]; then
-  record_fail "exarchos --version" "got: $ACTUAL_VERSION  expected: $EXPECTED_VERSION"
+   [ "$ACTUAL_VERSION" != "remit$EXPECTED_VERSION" ]; then
+  record_fail "remit --version" "got: $ACTUAL_VERSION  expected: $EXPECTED_VERSION"
   exit 1
 fi
-record_pass "exarchos --version reports $EXPECTED_VERSION"
+record_pass "remit --version reports $EXPECTED_VERSION"
 
-check "exarchos doctor exits clean" exarchos doctor
+check "remit doctor exits clean" remit doctor
 
 # Subcommand registration (each PR's CLI surface)
-expect "exarchos workflow --help (always present)"     zero exarchos workflow --help
-expect "exarchos event --help (always present)"        zero exarchos event --help
-expect "exarchos view --help (always present)"         zero exarchos view --help
-expect "exarchos orchestrate --help (always present)"  zero exarchos orchestrate --help
-expect "exarchos merge-orchestrate --help (#1193)"     zero exarchos merge-orchestrate --help
-expect "exarchos schema --help (introspection)"        zero exarchos schema --help
-expect "exarchos topology --help (introspection)"      zero exarchos topology --help
+expect "remit workflow --help (always present)"     zero remit workflow --help
+expect "remit event --help (always present)"        zero remit event --help
+expect "remit view --help (always present)"         zero remit view --help
+expect "remit orchestrate --help (always present)"  zero remit orchestrate --help
+expect "remit merge-orchestrate --help (#1193)"     zero remit merge-orchestrate --help
+expect "remit schema --help (introspection)"        zero remit schema --help
+expect "remit topology --help (introspection)"      zero remit topology --help
 
 # Schema introspection — merge_orchestrate action discoverable (#1193)
-SCHEMA_OUT="$(exarchos schema 2>&1 || true)"
+SCHEMA_OUT="$(remit schema 2>&1 || true)"
 if echo "$SCHEMA_OUT" | grep -qE "merge[_-]orchestrate"; then
   record_pass "schema lists merge_orchestrate action (#1193)"
 else
@@ -155,7 +155,7 @@ else
 fi
 
 # Topology — merge-pending HSM substate registered (#1193)
-TOPOLOGY_OUT="$(exarchos topology feature 2>&1 || true)"
+TOPOLOGY_OUT="$(remit topology feature 2>&1 || true)"
 if echo "$TOPOLOGY_OUT" | grep -q "merge-pending"; then
   record_pass "topology includes feature/merge-pending substate (#1193)"
 else
@@ -163,8 +163,8 @@ else
 fi
 
 # Plugin-root compatibility check returns clean (#1176, regression check)
-expect "exarchos version --check-plugin-root probe accepts no path" zero \
-  bash -c "exarchos version >/dev/null"
+expect "remit version --check-plugin-root probe accepts no path" zero \
+  bash -c "remit version >/dev/null"
 
 # ─── B. Installed skill bundle (#1181, #1191, #1197) ─────────────────────────
 section "B. Installed skill bundle ($RUNTIME)"
@@ -184,8 +184,8 @@ else
     expect "$RUNTIME: no agent-team prose" nonzero \
       grep -qE "agent-team mode|TaskOutput\(\{" "$DELEG"
     if [ "$RUNTIME" = "opencode" ]; then
-      expect "opencode: subagent_type uses canonical 'implementer' (not exarchos-implementer)" nonzero \
-        grep -E "subagent_type:[[:space:]]*['\"]?exarchos-implementer" "$DELEG"
+      expect "opencode: subagent_type uses canonical 'implementer' (not remit-implementer)" nonzero \
+        grep -E "subagent_type:[[:space:]]*['\"]?remit-implementer" "$DELEG"
     fi
 
     # #1191 Fix 4 — task.assigned pre-emit documented in delegation skill
@@ -205,8 +205,8 @@ if [ "$RUNTIME" = "claude" ] && [ -d "$HOME/.claude/agents" ]; then
   if [ -f "$REVIEWER_AGENT" ]; then
     expect "claude reviewer agent: 'Forbidden MCP Actions' prose deleted (#1197)" nonzero \
       grep -q "Forbidden MCP Actions" "$REVIEWER_AGENT"
-    expect "claude reviewer agent: declares mcp:exarchos:readonly capability (#1197)" zero \
-      grep -q "mcp:exarchos:readonly" "$REVIEWER_AGENT"
+    expect "claude reviewer agent: declares mcp:remit:readonly capability (#1197)" zero \
+      grep -q "mcp:remit:readonly" "$REVIEWER_AGENT"
   else
     yellow "  SKIP  ~/.claude/agents/reviewer.md not found (plugin not installed?)"
   fi
@@ -220,7 +220,7 @@ else
 # ─── C. Functional round-trip in temp workspace ──────────────────────────────
 section "C. Functional behavior (temp WORKFLOW_STATE_DIR)"
 
-TMPDIR_ROOT="$(mktemp -d -t exarchos-rc2-XXXXXX)"
+TMPDIR_ROOT="$(mktemp -d -t remit-rc2-XXXXXX)"
 export WORKFLOW_STATE_DIR="$TMPDIR_ROOT"
 trap 'rm -rf "$TMPDIR_ROOT"' EXIT
 echo "  Temp state dir: $TMPDIR_ROOT"
@@ -229,7 +229,7 @@ FEATURE="rc2-smoke-$$"
 EVENTS_FILE="$TMPDIR_ROOT/$FEATURE.events.jsonl"
 
 # C1. Init a workflow and confirm event log + state file land
-INIT_OUT="$(exarchos workflow init --featureId "$FEATURE" --workflowType feature 2>&1 || true)"
+INIT_OUT="$(remit workflow init --featureId "$FEATURE" --workflowType feature 2>&1 || true)"
 if [ -f "$TMPDIR_ROOT/$FEATURE.state.json" ]; then
   record_pass "workflow init creates state file"
 else
@@ -246,7 +246,7 @@ fi
 #     Fire several appends in parallel via background jobs.
 if [ -f "$EVENTS_FILE" ]; then
   for i in 1 2 3 4 5 6; do
-    exarchos event append --stream "$FEATURE" \
+    remit event append --stream "$FEATURE" \
       --type "agent.message" \
       --data "{\"i\":$i}" >/dev/null 2>&1 &
   done
@@ -262,9 +262,9 @@ if [ -f "$EVENTS_FILE" ]; then
 fi
 
 # C3. #1191 Fix 1 — pipeline view filters infra streams (no phantom rows)
-if ! PIPELINE_OUT="$(exarchos view pipeline 2>&1)"; then
+if ! PIPELINE_OUT="$(remit view pipeline 2>&1)"; then
   record_fail "view pipeline runs on the RC.2 binary" "$PIPELINE_OUT"
-elif echo "$PIPELINE_OUT" | grep -qE "exarchos-init|exarchos-doctor|^telemetry\b"; then
+elif echo "$PIPELINE_OUT" | grep -qE "remit-init|remit-doctor|^telemetry\b"; then
   record_fail "view pipeline filters infra streams (#1191 Fix 1)" "phantom infra row present:$(echo "$PIPELINE_OUT" | head -5)"
 else
   record_pass "view pipeline filters infra streams (#1191 Fix 1)"
@@ -274,7 +274,7 @@ fi
 #     A reachability probe: dispatch returns either a structured handler
 #     result or a domain-level error, NOT a schema-validation rejection
 #     about unrecognized keys (which was the rc.1 symptom).
-TDD_OUT="$(exarchos orchestrate check-tdd-compliance --featureId "$FEATURE" --taskId smoke 2>&1 || true)"
+TDD_OUT="$(remit orchestrate check-tdd-compliance --featureId "$FEATURE" --taskId smoke 2>&1 || true)"
 if echo "$TDD_OUT" | grep -qiE "Unrecognized key|Unknown option .*nativeIsolation|Unknown option .*outputFormat"; then
   record_fail "check_tdd_compliance reachable (#1191 Fix 2)" "sibling-default leak still present: $(echo "$TDD_OUT" | head -5)"
 else
@@ -284,7 +284,7 @@ fi
 # C5. The generic append refuses gate.executed. Only a gate handler writes that row,
 #     because task_complete reads it as proof that the gate ran. A forged row must
 #     get RESERVED_EVENT_TYPE. Any other output fails the check.
-GATE_APPEND_OUT="$(exarchos event append --stream "$FEATURE" \
+GATE_APPEND_OUT="$(remit event append --stream "$FEATURE" \
   --event '{"type":"gate.executed","data":{"gateName":"static-analysis","layer":"verification-ladder","passed":true,"details":{"taskId":"smoke-1"}}}' \
   2>&1 || true)"
 if echo "$GATE_APPEND_OUT" | grep -q "RESERVED_EVENT_TYPE"; then
@@ -294,10 +294,10 @@ else
 fi
 
 # C6. #1197 — readonly capability handshake surfaces in describe.
-#     The mcp:exarchos:readonly tier should appear in capability metadata.
-DESCRIBE_OUT="$(exarchos schema 2>&1 || true)"
-if echo "$DESCRIBE_OUT" | grep -q "mcp:exarchos:readonly"; then
-  record_pass "schema/describe surfaces mcp:exarchos:readonly tier (#1197)"
+#     The mcp:remit:readonly tier should appear in capability metadata.
+DESCRIBE_OUT="$(remit schema 2>&1 || true)"
+if echo "$DESCRIBE_OUT" | grep -q "mcp:remit:readonly"; then
+  record_pass "schema/describe surfaces mcp:remit:readonly tier (#1197)"
 else
   yellow "  INFO  readonly tier may not surface via 'schema' alone — verify via subagent dispatch (manual)"
 fi
@@ -312,10 +312,10 @@ cat <<'EOF'
 
   #1185 Fix 2 — rehydration includes pending tasks:
     Drive a workflow with mixed pending/assigned/completed tasks, suspend,
-    rehydrate. Verify pending tasks appear in `exarchos view tasks`.
+    rehydrate. Verify pending tasks appear in `remit view tasks`.
 
   #1191 Fix 4 — prepare_delegation precondition hint:
-    Run `exarchos orchestrate prepare-delegation` WITHOUT pre-emitting
+    Run `remit orchestrate prepare-delegation` WITHOUT pre-emitting
     task.assigned events. The blocker payload should contain a hint
     pointing at Step 0 of the delegation skill.
 
@@ -332,7 +332,7 @@ cat <<'EOF'
   #1197 — readonly capability is enforced server-side (security boundary):
     Spawn the REVIEWER subagent. Have it attempt a mutating MCP action
     (workflow set / event append / task assign).
-    Expect: dispatch-layer rejection citing mcp:exarchos:readonly mismatch.
+    Expect: dispatch-layer rejection citing mcp:remit:readonly mismatch.
     DO NOT trust prompt-level refusal alone — the whole point is the
     boundary moved out of the prompt.
 EOF

@@ -20,10 +20,10 @@ import {
 } from '../../src/registry.js';
 
 const VISIBLE_TOOL_NAMES = [
-  'exarchos_event',
-  'exarchos_orchestrate',
-  'exarchos_view',
-  'exarchos_workflow',
+  'remit_event',
+  'remit_orchestrate',
+  'remit_view',
+  'remit_workflow',
 ] as const;
 
 const okVerdict: AuthorityVerdict = { ok: true, violations: [], report: 'ok (stub)' };
@@ -71,7 +71,7 @@ function withDeclaredContract(action: ToolAction, contract: unknown): ToolAction
 }
 
 function compileSynthetic(actions: readonly ToolAction[]) {
-  const model = deriveMetaModel([makeTool('exarchos_probe', actions)]);
+  const model = deriveMetaModel([makeTool('remit_probe', actions)]);
   const outcome = compile(model, OK);
   if (!outcome.ok) {
     throw new Error(outcome.diagnostics.map((diagnostic) => diagnostic.message).join('\n'));

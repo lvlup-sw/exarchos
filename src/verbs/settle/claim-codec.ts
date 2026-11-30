@@ -14,7 +14,7 @@
 
 import { InvariantAuditReviewSchema } from '../../contract/capsule/invariant-policy.js';
 import { z } from 'zod';
-import { MAX_CRITIC_DIMENSIONS } from '../../contract/capsule/exarchos-capsule.js';
+import { MAX_CRITIC_DIMENSIONS } from '../../contract/capsule/remit-capsule.js';
 
 import {
   CLAIM_STATUSES,

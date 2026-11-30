@@ -12,7 +12,7 @@ import type { SettlementReceipt, SettlementVerificationTrace } from './types.js'
 
 /** The export invocation that locates the full settlement behind a capped receipt. */
 export const SettlementDetailInvocationSchema = z.object({
-  tool: z.literal('exarchos_view'),
+  tool: z.literal('remit_view'),
   action: z.literal('export'),
   arguments: z.object({ featureId: FeatureIdSchema }).strict(),
 }).strict();

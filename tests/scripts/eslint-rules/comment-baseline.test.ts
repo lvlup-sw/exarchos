@@ -15,7 +15,7 @@ const RULE_ID = 'comments/comment-baseline';
 const OFFENDER = '// DR-7: fsync before rename';
 
 afterEach(() => {
-  delete process.env.EXARCHOS_COMMENT_BASELINE;
+  delete process.env.REMIT_COMMENT_BASELINE;
   resetCaches();
 });
 
@@ -23,7 +23,7 @@ afterEach(() => {
 function lintWithBaseline(code: string, lines: string[]): Linter.LintMessage[] {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'comment-baseline-')), 'baseline.tsv');
   fs.writeFileSync(file, `${lines.join('\n')}\n`);
-  process.env.EXARCHOS_COMMENT_BASELINE = file;
+  process.env.REMIT_COMMENT_BASELINE = file;
   resetCaches();
   const linter = new Linter({ configType: 'flat', cwd: REPO_ROOT });
   return linter.verify(
@@ -60,7 +60,7 @@ it('BaselineRule_EntryForAnExemptFile_IsStale', () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'comment-baseline-')), 'baseline.tsv');
   const rel = 'tools/audit/__fixtures__/comment-hygiene/offenders.ts';
   fs.writeFileSync(file, `${rel}\t${fingerprint(OFFENDER)}\t1\n`);
-  process.env.EXARCHOS_COMMENT_BASELINE = file;
+  process.env.REMIT_COMMENT_BASELINE = file;
   resetCaches();
   const linter = new Linter({ configType: 'flat', cwd: REPO_ROOT });
   const messages = linter.verify(

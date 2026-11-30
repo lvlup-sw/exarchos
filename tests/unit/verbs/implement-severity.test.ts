@@ -2,7 +2,7 @@
 //
 // 1. Severity is per workflow. A failing ladder gate is advisory for `oneshot`, and blocks for `debug`, `feature` and `refactor`.
 // 2. In `audit` mode, a failing ladder gate becomes advisory for any severity.
-// 3. A `.exarchos.yml` `review.gates.<gate>` override applies to IMPLEMENT phases.
+// 3. A `.remit.yml` `review.gates.<gate>` override applies to IMPLEMENT phases.
 //
 // The subject of the first describe is `withGateSeverity`. The wrapper takes the workflow type from its resolver, and the mode from that type.
 // The mode map is per workflow, so it stays out of the kind table.

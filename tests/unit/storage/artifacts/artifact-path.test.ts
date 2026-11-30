@@ -7,7 +7,7 @@ import {
   resolveContainedArtifactPath,
 } from '../../../../src/storage/artifacts/artifact-path.js';
 
-const ROOT = path.resolve('/srv/exarchos/artifacts');
+const ROOT = path.resolve('/srv/remit/artifacts');
 
 /** Hostile keys that must never be resolved into a filesystem path. */
 const TRAVERSAL_KEYS: readonly string[] = [

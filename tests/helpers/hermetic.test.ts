@@ -41,7 +41,7 @@ describe('withHermeticEnv', () => {
     let captured: HermeticEnv | undefined;
 
     const originalHome = process.env.HOME;
-    const originalState = process.env.EXARCHOS_STATE_DIR;
+    const originalState = process.env.REMIT_STATE_DIR;
     const originalCwd = process.cwd();
 
     await expect(
@@ -56,30 +56,30 @@ describe('withHermeticEnv', () => {
     expect(existsSync(parent)).toBe(false);
 
     expect(process.env.HOME).toBe(originalHome);
-    expect(process.env.EXARCHOS_STATE_DIR).toBe(originalState);
+    expect(process.env.REMIT_STATE_DIR).toBe(originalState);
     expect(process.cwd()).toBe(originalCwd);
   });
 
   it('WithHermeticEnv_CallbackSucceeds_RestoresOriginalHomeAndCwd', async () => {
     const originalHome = process.env.HOME;
-    const originalState = process.env.EXARCHOS_STATE_DIR;
+    const originalState = process.env.REMIT_STATE_DIR;
     const originalCwd = process.cwd();
 
     await withHermeticEnv(async (env) => {
       expect(process.env.HOME).toBe(env.homeDir);
-      expect(process.env.EXARCHOS_STATE_DIR).toBe(env.stateDir);
+      expect(process.env.REMIT_STATE_DIR).toBe(env.stateDir);
       expect(process.cwd()).toBe(env.cwdDir);
     });
 
     expect(process.env.HOME).toBe(originalHome);
-    expect(process.env.EXARCHOS_STATE_DIR).toBe(originalState);
+    expect(process.env.REMIT_STATE_DIR).toBe(originalState);
     expect(process.cwd()).toBe(originalCwd);
   });
 
   /**
    * The helper holds a FIFO mutex, so each callback under `Promise.all` sees the process
    * state of its own call. The test checks that the temp directories are unique, and that
-   * `HOME`, `EXARCHOS_STATE_DIR` and the working directory match the `env` of the call.
+   * `HOME`, `REMIT_STATE_DIR` and the working directory match the `env` of the call.
    * The `setImmediate` lets other callers run. Then the test checks `HOME` and the working
    * directory again. Without the mutex, these assertions fail intermittently.
    * The timeout is long because 100 serialized `git init` spawns are slow on Windows.
@@ -93,7 +93,7 @@ describe('withHermeticEnv', () => {
       Array.from({ length: COUNT }, () =>
         withHermeticEnv(async (env) => {
           expect(process.env.HOME).toBe(env.homeDir);
-          expect(process.env.EXARCHOS_STATE_DIR).toBe(env.stateDir);
+          expect(process.env.REMIT_STATE_DIR).toBe(env.stateDir);
           expect(process.cwd()).toBe(env.cwdDir);
 
           ids.push(env.testId);
@@ -114,7 +114,7 @@ describe('withHermeticEnv', () => {
   it('WithHermeticEnv_EnvVarsSet_HomeAndStateDirMatchTmp', async () => {
     await withHermeticEnv(async (env) => {
       expect(process.env.HOME).toBe(env.homeDir);
-      expect(process.env.EXARCHOS_STATE_DIR).toBe(env.stateDir);
+      expect(process.env.REMIT_STATE_DIR).toBe(env.stateDir);
       expect(env.homeDir.startsWith(os.tmpdir())).toBe(true);
       expect(env.stateDir.startsWith(os.tmpdir())).toBe(true);
     });

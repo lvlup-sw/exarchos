@@ -3,7 +3,7 @@
 #
 # The `.test.ts` cases of the gate run only in path-filtered CI jobs. This
 # script runs in the unfiltered `grep-gates` job. It drives the real CLI and
-# sets EXARCHOS_DEPCRUISE_BIN, so it does not need to uninstall
+# sets REMIT_DEPCRUISE_BIN, so it does not need to uninstall
 # dependency-cruiser.
 #
 #   - tool-missing: the binary path does not exist. The gate must exit 2 and
@@ -37,7 +37,7 @@ grep_cause() { # <description> <needle> <file>
 
 # ── tool-missing: depcruise binary absent → FAIL CLOSED (exit 2) ─────────────
 set +e
-EXARCHOS_DEPCRUISE_BIN="$TMP/no-such-depcruise" npx --no-install tsx "$GATE" \
+REMIT_DEPCRUISE_BIN="$TMP/no-such-depcruise" npx --no-install tsx "$GATE" \
   >/dev/null 2>"$TMP/missing.err"
 missing_exit=$?
 set -e
@@ -46,7 +46,7 @@ grep_cause "tool-missing" "tool-missing" "$TMP/missing.err"
 
 # ── unparseable-output: depcruise emits garbage → FAIL CLOSED (exit 2) ───────
 set +e
-EXARCHOS_DEPCRUISE_BIN="$TMP/garbage-bin.sh" npx --no-install tsx "$GATE" \
+REMIT_DEPCRUISE_BIN="$TMP/garbage-bin.sh" npx --no-install tsx "$GATE" \
   >/dev/null 2>"$TMP/garbage.err"
 garbage_exit=$?
 set -e

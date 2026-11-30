@@ -73,7 +73,7 @@ describe('repo-local skills', () => {
 
   /** The prose checks cite rule numbers, and an author follows each citation to the skill. */
   it('RepoLocalSkills_EveryRuleThatThePolicyCites_IsInTheVendoredSkill', () => {
-    const prose = loadPolicy(path.join(REPO_ROOT, '.exarchos/comment-policy.json')).prose!;
+    const prose = loadPolicy(path.join(REPO_ROOT, '.remit/comment-policy.json')).prose!;
     const skill = fs.readFileSync(path.join(REPO_ROOT, prose.skill.canonical), 'utf8');
     const cited = prose.steChecks.flatMap((check) => (check.steRule === undefined ? [] : [check.steRule]));
 

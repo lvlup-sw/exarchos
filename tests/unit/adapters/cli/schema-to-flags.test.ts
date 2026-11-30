@@ -333,11 +333,11 @@ describe('validateRequiredBooleans', () => {
       mergeVerified: z.boolean(),
     });
 
-    const parent = new Command('exarchos').exitOverride();
+    const parent = new Command('remit').exitOverride();
     const sub = parent.command('cleanup');
     addFlagsFromSchema(sub, schema);
 
-    parent.parse(['node', 'exarchos', 'cleanup', '--no-merge-verified']);
+    parent.parse(['node', 'remit', 'cleanup', '--no-merge-verified']);
     expect(sub.opts()['mergeVerified']).toBe(false);
   });
 
@@ -351,11 +351,11 @@ describe('validateRequiredBooleans', () => {
       mergeVerified: z.boolean(),
     });
 
-    const parent = new Command('exarchos').exitOverride();
+    const parent = new Command('remit').exitOverride();
     const sub = parent.command('cleanup');
     addFlagsFromSchema(sub, schema);
 
-    parent.parse(['node', 'exarchos', 'cleanup']);
+    parent.parse(['node', 'remit', 'cleanup']);
     const opts = sub.opts();
 
     expect(opts['mergeVerified']).toBeUndefined();
@@ -369,11 +369,11 @@ describe('validateRequiredBooleans', () => {
       mergeVerified: z.boolean(),
     });
 
-    const parent = new Command('exarchos').exitOverride();
+    const parent = new Command('remit').exitOverride();
     const sub = parent.command('cleanup');
     addFlagsFromSchema(sub, schema);
 
-    parent.parse(['node', 'exarchos', 'cleanup', '--merge-verified']);
+    parent.parse(['node', 'remit', 'cleanup', '--merge-verified']);
     const opts = sub.opts();
 
     expect(opts['mergeVerified']).toBe(true);

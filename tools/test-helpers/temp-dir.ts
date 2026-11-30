@@ -161,7 +161,7 @@ export async function rmrfAsync(dir: string, seams: AsyncRemovalSeams = {}): Pro
 }
 
 /** Creates a unique temp directory under the OS temp root and returns its path. */
-export function makeTempDir(prefix = 'exarchos-'): string {
+export function makeTempDir(prefix = 'remit-'): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 

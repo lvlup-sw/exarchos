@@ -24,10 +24,10 @@ let stateDir: string;
 let eventStore: EventStore;
 
 function cliStore(): string {
-  return path.join(home, '.exarchos', 'state', 'exarchos.db');
+  return path.join(home, '.remit', 'state', 'remit.db');
 }
 function pluginStore(): string {
-  return path.join(home, '.claude', 'workflow-state', 'exarchos.db');
+  return path.join(home, '.claude', 'workflow-state', 'remit.db');
 }
 
 /** Creates an empty store file, so the existence check finds it. */
@@ -47,11 +47,11 @@ function ctx(): DispatchContext {
  */
 beforeEach(async () => {
   home = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'store-divergence-'));
-  stateDir = path.join(home, '.exarchos', 'state');
+  stateDir = path.join(home, '.remit', 'state');
   fs.mkdirSync(stateDir, { recursive: true });
   vi.stubEnv('HOME', home);
   vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-  vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
+  vi.stubEnv('REMIT_PLUGIN_ROOT', '');
   vi.stubEnv('WORKFLOW_STATE_DIR', '');
   vi.stubEnv('XDG_STATE_HOME', '');
   vi.stubEnv(ALLOW_STORE_DIVERGENCE_ENV, '');
@@ -77,7 +77,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(pluginStore());
 
     const result = await dispatch(
-      'exarchos_workflow',
+      'remit_workflow',
       { action: 'feedback', message: 'divergence-probe' },
       ctx(),
     );
@@ -100,7 +100,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(cliStore());
 
     const result = await dispatch(
-      'exarchos_workflow',
+      'remit_workflow',
       { action: 'feedback', message: 'lone-cli' },
       ctx(),
     );
@@ -113,7 +113,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     vi.stubEnv(ALLOW_STORE_DIVERGENCE_ENV, '1');
 
     const result = await dispatch(
-      'exarchos_workflow',
+      'remit_workflow',
       { action: 'feedback', message: 'deliberate-two-stores' },
       ctx(),
     );
@@ -125,7 +125,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(cliStore());
     createStore(pluginStore());
 
-    const result = await dispatch('exarchos_view', { action: 'inspect', featureId: 'divergent-read' }, ctx());
+    const result = await dispatch('remit_view', { action: 'inspect', featureId: 'divergent-read' }, ctx());
 
     expect(result.error?.code).not.toBe('STORE_PATH_DIVERGENCE');
     const warnings = result.warnings ?? [];
@@ -151,7 +151,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     await store.initialize();
 
     const result = await dispatch(
-      'exarchos_workflow',
+      'remit_workflow',
       { action: 'init', featureId: 'explicit-store', workflowType: 'feature' },
       { stateDir: explicit, eventStore: store, enableTelemetry: false },
     );
@@ -165,7 +165,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(cliStore());
     createStore(pluginStore());
 
-    const result = await dispatch('exarchos_view', { action: 'inspect', featureId: 'divergent-read' }, ctx());
+    const result = await dispatch('remit_view', { action: 'inspect', featureId: 'divergent-read' }, ctx());
     const warnings = result.warnings ?? [];
     expect(warnings.join(' ')).not.toContain('Event-store divergence');
   });

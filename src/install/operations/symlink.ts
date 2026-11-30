@@ -1,7 +1,7 @@
 /**
  * Symlink operations for dev-mode installation.
  *
- * In dev mode, the installer links `~/.claude/` back into the Exarchos repo. Edits to commands, skills,
+ * In dev mode, the installer links `~/.claude/` back into the Remit repo. Edits to commands, skills,
  * and rules then take effect with no new install.
  */
 

@@ -575,7 +575,7 @@ const ABSENT = '<absent>';
 const tempRoots: string[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-dr16-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-dr16-'));
   tempRoots.push(dir);
   return dir;
 }
@@ -620,9 +620,9 @@ function diskDigest(dir: string): string {
   return fs.existsSync(dir) ? digestTree(readTree(dir)) : ABSENT;
 }
 
-const stageDir = (root: string): string => path.join(root, '.skills.exarchos-stage');
-const backupDir = (root: string): string => path.join(root, '.skills.exarchos-backup');
-const journalPath = (root: string): string => path.join(root, '.skills.exarchos-promote.json');
+const stageDir = (root: string): string => path.join(root, '.skills.remit-stage');
+const backupDir = (root: string): string => path.join(root, '.skills.remit-backup');
+const journalPath = (root: string): string => path.join(root, '.skills.remit-promote.json');
 
 function expectNoScaffolding(root: string): void {
   expect(fs.existsSync(stageDir(root))).toBe(false);
@@ -778,7 +778,7 @@ function recordingPromotionIo(root: string, log: PromotionOp[]): PromotionIo {
  * Without that twin, a predicate that always returns `true` looks like a passing test.
  */
 function journalIsDurableBeforeBackup(log: readonly PromotionOp[]): boolean {
-  const backupAt = log.findIndex((e) => e.op === 'rename' && e.to.includes('.exarchos-backup'));
+  const backupAt = log.findIndex((e) => e.op === 'rename' && e.to.includes('.remit-backup'));
   const journalDurableAt = log.findIndex((e) => e.op === 'syncDirectory' && e.journalOnDisk);
   return backupAt >= 0 && journalDurableAt >= 0 && journalDurableAt < backupAt;
 }
@@ -789,7 +789,7 @@ function journalIsDurableBeforeBackup(log: readonly PromotionOp[]): boolean {
  */
 function withJournalDurabilityMovedAfterBackup(log: readonly PromotionOp[]): PromotionOp[] {
   const journalAt = log.findIndex((e) => e.op === 'syncDirectory' && e.journalOnDisk);
-  const backupAt = log.findIndex((e) => e.op === 'rename' && e.to.includes('.exarchos-backup'));
+  const backupAt = log.findIndex((e) => e.op === 'rename' && e.to.includes('.remit-backup'));
   const moved = log[journalAt];
   if (moved === undefined || backupAt < 0) throw new Error('log has no journal sync / backup rename');
   const rest = log.filter((_, index) => index !== journalAt);
@@ -811,7 +811,7 @@ describe('atomic promotion — DR-16 constructed ordering', () => {
 
     promoteTreeSync({ target, entries: NEW_TREE }, recordingPromotionIo(root, log));
 
-    const backupAt = log.findIndex((e) => e.op === 'rename' && e.to.includes('.exarchos-backup'));
+    const backupAt = log.findIndex((e) => e.op === 'rename' && e.to.includes('.remit-backup'));
     const journalDurableAt = log.findIndex((e) => e.op === 'syncDirectory' && e.journalOnDisk);
 
     expect(backupAt).toBeGreaterThanOrEqual(0);
@@ -862,7 +862,7 @@ describe('atomic promotion — DR-16 constructed ordering', () => {
       );
 
     expect(renames.map(({ entry }) => path.basename(entry.to))).toEqual([
-      '.skills.exarchos-backup',
+      '.skills.remit-backup',
       'skills',
     ]);
     for (const { entry, index } of renames) {
@@ -940,7 +940,7 @@ function childSource(): string {
     `const io = {`,
     `  ...base,`,
     `  rename: (from, to) => {`,
-    `    const isCommitRename = from.indexOf('.exarchos-stage') >= 0;`,
+    `    const isCommitRename = from.indexOf('.remit-stage') >= 0;`,
     `    if (isCommitRename && killPoint === 'between-renames') halt('between-renames');`,
     `    base.rename(from, to);`,
     `    if (isCommitRename && killPoint === 'after-commit') halt('after-commit');`,
@@ -1099,7 +1099,7 @@ describe('afterDurable — the DR-16 durability precondition', () => {
 
     expect(() =>
       afterDurable(
-        { published: path.join(root, '.skills.exarchos-promote.json'), directory: { directory: root, status: 'synced' } },
+        { published: path.join(root, '.skills.remit-promote.json'), directory: { directory: root, status: 'synced' } },
         root,
       ),
     ).not.toThrow();
@@ -1116,7 +1116,7 @@ describe('afterDurable — the DR-16 durability precondition', () => {
     let thrown: unknown;
     try {
       afterDurable(
-        { published: path.join(elsewhere, '.skills.exarchos-promote.json'), directory: { directory: root, status: 'synced' } },
+        { published: path.join(elsewhere, '.skills.remit-promote.json'), directory: { directory: root, status: 'synced' } },
         root,
       );
     } catch (err) {
@@ -1141,7 +1141,7 @@ describe('afterDurable — the DR-16 durability precondition', () => {
     let thrown: unknown;
     try {
       afterDurable(
-        { published: path.join(root, '.skills.exarchos-promote.json'), directory: { directory: elsewhere, status: 'synced' } },
+        { published: path.join(root, '.skills.remit-promote.json'), directory: { directory: elsewhere, status: 'synced' } },
         root,
       );
     } catch (err) {

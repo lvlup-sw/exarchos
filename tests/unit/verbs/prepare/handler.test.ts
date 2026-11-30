@@ -20,9 +20,9 @@ import { tmpdir } from 'node:os';
 
 import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import {
-  ExarchosCapsuleV1Schema,
-  type ExarchosCapsuleV1,
-} from '../../../../src/contract/capsule/exarchos-capsule.js';
+  RemitCapsuleV1Schema,
+  type RemitCapsuleV1,
+} from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
@@ -75,7 +75,7 @@ import { scopedRepository, type ScopedRepository } from '../../../helpers/scoped
 const STREAM = 'feat-prepare-unit';
 const COMPILED_AT = '2026-09-12T00:00:00.000Z';
 /** The capabilities of a runtime that can settle what it dispatches. The execution profile is a subset of them. */
-const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'subagent:spawn'];
+const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'subagent:spawn'];
 let stateDir: string;
 let store: EventStore;
 let repo: ScopedRepository;
@@ -292,7 +292,7 @@ async function bindingFor(artifacts: Readonly<Record<string, unknown>>, referenc
 }
 
 /** The compiler name that the build before the design version counter stamped. */
-const EARLIER_COMPILER_VERSION = 'exarchos-prepare-1';
+const EARLIER_COMPILER_VERSION = 'remit-prepare-1';
 
 /**
  * The design version id that the earlier compiler stamped for a design reference.
@@ -306,7 +306,7 @@ function earlierDesignVersionId(designRef: string | null): string {
 async function settle(raw: Record<string, unknown>): Promise<SettlementReceipt> {
   const result = await runWithDispatchContext(correlation(), () =>
     handleSettle({ featureId: STREAM, ...raw }, stateDir, wiring(), {
-      execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate'),
+      execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
     }),
   );
   expect(result.success, JSON.stringify(result)).toBe(true);
@@ -897,14 +897,14 @@ describe('prepare — the compilation endpoint', () => {
     });
     const before = first.capsule.knowledge.patterns.map((p) => p.statement);
 
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'verification:\n  policy:\n    high: [check_contract_drift]\n');
+    await writeFile(path.join(checkout, '.remit.yml'), 'verification:\n  policy:\n    high: [check_contract_drift]\n');
     const elsewhere = receiptOf(await prepare({ featureId: STREAM }));
     expect(elsewhere.capsuleVersion).toBe(2);
     expect(elsewhere.capsule.settlementContract.scope?.configDigest).not.toBe(first.capsule.settlementContract.scope?.configDigest);
     expect(elsewhere.capsule.knowledge.patterns.map((p) => p.statement)).toStrictEqual([...before]);
     expect(await preparedRows()).toHaveLength(2);
 
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'verification:\n  policy:\n    medium: [check_contract_drift]\n');
+    await writeFile(path.join(checkout, '.remit.yml'), 'verification:\n  policy:\n    medium: [check_contract_drift]\n');
     const next = receiptOf(await prepare({ featureId: STREAM }));
     expect(next.capsuleVersion).toBe(3);
     const after = next.capsule.knowledge.patterns.map((p) => p.statement);
@@ -1067,7 +1067,7 @@ describe('prepare — the compilation endpoint', () => {
   it('Prepare_AnUnapprovedProfile_DoesNotProduceACapsule', async () => {
     await seedDelegatingFeature(PLAN);
     const input = withRoot({ featureId: STREAM });
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'lint: eslint .\n');
+    await writeFile(path.join(checkout, '.remit.yml'), 'lint: eslint .\n');
 
     const refused = await prepare(input);
     expect(refusalCodeOf(refused)).toBe('VERIFICATION_APPROVAL_REQUIRED');
@@ -1101,7 +1101,7 @@ describe('prepare — the compilation endpoint', () => {
     expect(earlierId).toMatch(/^design-[0-9a-f]{16}$/);
     expect(current.capsule.identity.designVersion).not.toBe(earlierId);
 
-    const earlier: ExarchosCapsuleV1 = {
+    const earlier: RemitCapsuleV1 = {
       ...current.capsule,
       identity: { ...current.capsule.identity, designVersion: earlierId, capsuleVersion: 2 },
       provenance: { ...current.capsule.provenance, compilerVersion: EARLIER_COMPILER_VERSION },
@@ -1121,7 +1121,7 @@ describe('prepare — the compilation endpoint', () => {
 
     const found = await findPreparedCapsule(wiring(), STREAM, 2);
     if (!found.found) throw new Error('the capsule in the earlier identity form was not found');
-    expect(ExarchosCapsuleV1Schema.parse(found.capsule)).toEqual(earlier);
+    expect(RemitCapsuleV1Schema.parse(found.capsule)).toEqual(earlier);
     expect(found.capsule.identity.designVersion).toBe(earlierId);
     expect(found.record.designVersion).toBe(earlierId);
     expect(found.record.compilerVersion).toBe(EARLIER_COMPILER_VERSION);
@@ -1183,7 +1183,7 @@ describe('prepare — the compilation endpoint', () => {
     const profile = receipt.capsule.executionProfile;
     expect(profile).toBeDefined();
     expect(profile?.capabilities).toEqual(planeExecutionCapabilities());
-    expect(profile?.capabilities).toEqual(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']);
+    expect(profile?.capabilities).toEqual(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']);
     expect(receipt.capsule.knowledge.patterns.map((p) => p.statement)).toEqual([
       'A task at riskTier=medium, boundaryTouching=false is verified at settlement by: check_static_analysis.',
       `Each task forks from ${INTEGRATION_BRANCH} at ${repo.baseCommit}. Settlement refuses a worktree that does not hold ${repo.baseCommit}.`,
@@ -1197,7 +1197,7 @@ describe('prepare — the compilation endpoint', () => {
   it('Prepare_ARuntimeThatCannotSettleTheBatch_IsRefusedBeforeFanOut', async () => {
     await seedDelegatingFeature(PLAN);
     const blobs = await bundleBlobCount();
-    const result = await prepare({ featureId: STREAM }, [], ['fs:read', 'fs:write', 'mcp:exarchos']);
+    const result = await prepare({ featureId: STREAM }, [], ['fs:read', 'fs:write', 'mcp:remit']);
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.code).toBe('RUNTIME_UNFIT');
@@ -1366,7 +1366,7 @@ describe('prepare — the continuation after a design revision', () => {
     expect(next.recompile).toStrictEqual(NAMED_RECOMPILE);
     expect(await recompileRows()).toMatchObject([NAMED_RECOMPILE]);
 
-    const declared = findActionInRegistry('exarchos_orchestrate', 'prepare')?.outputSchema;
+    const declared = findActionInRegistry('remit_orchestrate', 'prepare')?.outputSchema;
     if (declared === undefined) throw new Error('the registry declares no output schema for prepare');
     expect(declared.safeParse(wireEnvelopeOf(first)).success).toBe(true);
     expect(declared.safeParse(wireEnvelopeOf(next)).success).toBe(true);
@@ -2211,14 +2211,14 @@ describe('prepare — the accepted design changes as knowledge', () => {
 
     expect(estimateOutputTokens(next)).toBeLessThan(PREPARE_ECONOMY_BUDGET_TOKENS);
     const result: ToolResult = { success: true, data: next };
-    expect(enforceResponseEconomy(result, 'exarchos_orchestrate', 'prepare')).toBe(result);
+    expect(enforceResponseEconomy(result, 'remit_orchestrate', 'prepare')).toBe(result);
   });
 });
 
 describe('prepare — the registered action', () => {
   /** An agent reads the refusals of an action from its description, so the description names each code. */
   it('PrepareAction_ItsDescription_NamesTheUnreadableRevisionRefusal', () => {
-    const description = findActionInRegistry('exarchos_orchestrate', 'prepare')?.description ?? '';
+    const description = findActionInRegistry('remit_orchestrate', 'prepare')?.description ?? '';
     expect(PREPARE_REFUSAL_CODES).toContain('REVISION_UNREADABLE');
     expect(description).toContain('REVISION_UNREADABLE');
     expect(PREPARE_REFUSAL_CODES.filter((code) => !description.includes(code))).toEqual([]);

@@ -14,17 +14,17 @@ import { it, expect } from 'vitest';
 const realLoader: CompositeHandlerLoader = async () => async () => ({ success: true });
 
 /** Positive control: the compiler accepts a real function loader. */
-const ok: ImplementationBinding = implementationBinding('exarchos_workflow', realLoader);
+const ok: ImplementationBinding = implementationBinding('remit_workflow', realLoader);
 void ok;
 
 // @ts-expect-error — a string name is not a handler-loader function.
-implementationBinding('exarchos_workflow', 'handleWorkflow');
+implementationBinding('remit_workflow', 'handleWorkflow');
 
 // @ts-expect-error — a serializable descriptor object is not a handler-loader.
-implementationBinding('exarchos_workflow', { module: './workflow/composite.js' });
+implementationBinding('remit_workflow', { module: './workflow/composite.js' });
 
 // @ts-expect-error — a plain object cannot satisfy the opaque branded holder.
-const forged: ImplementationBinding = { tool: 'exarchos_workflow', load: realLoader };
+const forged: ImplementationBinding = { tool: 'remit_workflow', load: realLoader };
 void forged;
 
 it('binding-table type-test anchor', () => {

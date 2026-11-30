@@ -7,7 +7,7 @@
  *      and to which expanded destination. `installSkills()` creates the real
  *      destination root itself, so a temp dir stands in for `$HOME`. An injected
  *      `copyDir` recorder captures each skill copy.
- *   2. The JSON object that `registerExarchosInClaudeJson()` merges into
+ *   2. The JSON object that `registerRemitInClaudeJson()` merges into
  *      `~/.claude.json`.
  *
  * The tests replace the absolute home path with a `<HOME>` token, so the pinned
@@ -21,14 +21,14 @@ import * as path from 'node:path';
 import type { RuntimeMap } from '../../../src/install/runtimes/types.js';
 import {
   installSkills,
-  registerExarchosInClaudeJson,
+  registerRemitInClaudeJson,
   type SpawnResult,
 } from '../../../src/install/install-skills.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 /** Create a fresh, writable temp dir to stand in for `$HOME`. */
 function makeTmpHome(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-char-home-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'remit-char-home-'));
 }
 
 /** Build a normalizer that replaces each occurrence of `home` with a `<HOME>` token. */
@@ -43,18 +43,14 @@ function homeNormalizer(home: string): (value: string) => string {
 function makeRuntime(overrides: Partial<RuntimeMap> = {}): RuntimeMap {
   return {
     name: 'claude',
-    capabilities: {
-      hasSubagents: true,
-      hasSlashCommands: true,
-      hasSkillChaining: true,
-      mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
-    },
+
+    capabilities: {},
     skillsInstallPath: '~/.claude/skills',
     detection: {
       binaries: ['claude'],
       envVars: ['CLAUDE_CODE_SESSION'],
     },
-    placeholders: {},
+
     ...overrides,
   };
 }
@@ -66,17 +62,16 @@ function fakeSpawn(): (cmd: string, args: string[]) => Promise<SpawnResult> {
 
 /**
  * Build a temporary `skills/` source tree with one
- * `<root>/<runtime>/<skill>/SKILL.md` file for each skill. Return the source
+ * `<root>/standard/<skill>/SKILL.md` file for each skill. Return the source
  * root and a disposer.
  */
 function makeSkillsSource(
-  runtimeName: string,
   skills: string[],
 ): { skillsSource: string; dispose: () => void } {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-char-skills-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-char-skills-'));
   const skillsSource = path.join(tmp, 'skills');
   for (const skill of skills) {
-    const dir = path.join(skillsSource, runtimeName, skill);
+    const dir = path.join(skillsSource, 'standard', skill);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'SKILL.md'), `# ${skill}\n`, 'utf8');
   }
@@ -103,7 +98,7 @@ describe('install-skills characterization (DR-9, task 003)', () => {
   it('InstallSkills_LocalCopy_PinnedWrites', async () => {
     const home = makeTmpHome();
     const normalizeHome = homeNormalizer(home);
-    const { skillsSource, dispose } = makeSkillsSource('claude', [
+    const { skillsSource, dispose } = makeSkillsSource([
       'beta-skill',
       'alpha-skill',
     ]);
@@ -140,11 +135,11 @@ describe('install-skills characterization (DR-9, task 003)', () => {
     );
     expect(sortedCopies).toEqual([
       {
-        src: `${path.sep}claude${path.sep}alpha-skill`,
+        src: `${path.sep}standard${path.sep}alpha-skill`,
         dest: `<HOME>${path.sep}.claude${path.sep}skills${path.sep}alpha-skill`,
       },
       {
-        src: `${path.sep}claude${path.sep}beta-skill`,
+        src: `${path.sep}standard${path.sep}beta-skill`,
         dest: `<HOME>${path.sep}.claude${path.sep}skills${path.sep}beta-skill`,
       },
     ]);
@@ -154,7 +149,7 @@ describe('install-skills characterization (DR-9, task 003)', () => {
   it('InstallSkills_LocalCopyNonClaude_DoesNotRegisterMcp', async () => {
     const home = makeTmpHome();
     const normalizeHome = homeNormalizer(home);
-    const { skillsSource, dispose } = makeSkillsSource('codex', ['only-skill']);
+    const { skillsSource, dispose } = makeSkillsSource(['only-skill']);
 
     const copyDirCalls: Array<{ src: string; dest: string }> = [];
     const copyDir = (src: string, dest: string): void => {
@@ -190,7 +185,7 @@ describe('install-skills characterization (DR-9, task 003)', () => {
 
     expect(copyDirCalls).toEqual([
       {
-        src: `${path.sep}codex${path.sep}only-skill`,
+        src: `${path.sep}standard${path.sep}only-skill`,
         dest: `<HOME>${path.sep}.codex${path.sep}skills${path.sep}only-skill`,
       },
     ]);

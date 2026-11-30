@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * The entry point of the Exarchos CLI.
+ * The entry point of the Remit CLI.
  * The top-level imports are light, to keep CLI startup fast.
  * The store, the registry, the dispatch context and the CLI builder load with a dynamic import after the fast-path checks.
  * `tests/architecture/entry-static-imports.test.ts` keeps them out of the static import graph.
@@ -98,6 +98,16 @@ export async function resolveStateDir(): Promise<string> {
   return resolveStateDirFromPaths();
 }
 
+async function emitStoreResult(storeResult: import('./format.js').ToolResult, args: string[]): Promise<void> {
+  const [{ toCliResult }, { toEnvelope }, { exitCodeForResult }] = await Promise.all([
+    import('./adapters/cli/cli-format.js'),
+    import('./format.js'),
+    import('./contract/error-families.js'),
+  ]);
+  toCliResult(toEnvelope(storeResult), args.includes('--json') ? 'json' : 'tree');
+  process.exitCode = exitCodeForResult(storeResult);
+}
+
 /**
  * Runs the binary. Some commands take a fast path and never open the SQLite backend.
  *
@@ -123,7 +133,7 @@ async function main() {
     return;
   }
 
-  if (firstArg === 'skills' || firstArg === 'testgen') {
+  if (firstArg === 'skills' || firstArg === 'testgen' || firstArg === 'plugin') {
     const { runComponentCommand } = await import('./adapters/cli/component-commands.js');
     process.exitCode = await runComponentCommand(firstArg, process.argv.slice(3));
     return;
@@ -141,25 +151,32 @@ async function main() {
   const { refuseRetiredCliCall } = await import('./adapters/cli/retired-call.js');
   if (await refuseRetiredCliCall(process.argv)) return;
 
+  const args = process.argv.slice(2);
+  if (args[0] === 'doctor' && args.includes('--import-store')) {
+    const index = args.indexOf('--import-store');
+    const source = args[index + 1];
+    const valid = source && !source.startsWith('-') && args.slice(1).every((arg, i) =>
+      i + 1 === index || i === index || arg === '--json' || arg === '--dry-run');
+    const { importStore } = await import('./storage/import-store.js');
+    const result: import('./format.js').ToolResult = valid ? importStore(source, args.includes('--dry-run')) : {
+      success: false, error: { code: 'INVALID_INPUT', message: 'Use doctor --import-store <database> [--dry-run] [--json].' },
+    };
+    return emitStoreResult(result, args);
+  }
   const stateDir = await resolveStateDir();
   const { legacyStorePreflight, migrateLegacyState } = await import('./storage/legacy-state.js');
-  const args = process.argv.slice(2);
   const migrationFlags = args[0] === 'doctor' && args.includes('--migrate-store')
     && args.slice(1).every((arg) => arg === '--migrate-store' || arg === '--json');
   const storeResult = migrationFlags ? migrateLegacyState(stateDir) : legacyStorePreflight(stateDir);
-  if (storeResult !== undefined) {
-    const [{ toCliResult }, { toEnvelope }, { exitCodeForResult }] = await Promise.all([
-      import('./adapters/cli/cli-format.js'),
-      import('./format.js'),
-      import('./contract/error-families.js'),
-    ]);
-    toCliResult(toEnvelope(storeResult), args.includes('--json') ? 'json' : 'tree');
-    process.exitCode = exitCodeForResult(storeResult);
-    return;
-  }
+  if (storeResult !== undefined) return emitStoreResult(storeResult, args);
 
   fs.mkdirSync(stateDir, { recursive: true });
 
+  const { withImportedCustody } = await import('./storage/imported-custody.js');
+  return withImportedCustody(stateDir, () => runStoreCli(stateDir));
+}
+
+async function runStoreCli(stateDir: string): Promise<void> {
   const backend = await initializeBackend(stateDir);
   registerBackendCleanup(backend);
 
@@ -174,7 +191,7 @@ async function main() {
       backend,
       projectRoot: process.cwd(),
     })),
-    enableTelemetry: process.env.EXARCHOS_TELEMETRY === 'true',
+    enableTelemetry: process.env.REMIT_TELEMETRY === 'true',
   };
 
   const program = buildCli(ctx);
@@ -206,7 +223,7 @@ export function isDirectExecution(metaUrl: string, argv1: string | undefined): b
 
 if (isDirectExecution(import.meta.url, process.argv[1])) {
   main().catch((err) => {
-    logger.fatal({ err }, 'Exarchos CLI failed');
+    logger.fatal({ err }, 'Remit CLI failed');
     process.exit(1);
   });
 }

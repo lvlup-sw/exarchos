@@ -28,6 +28,6 @@ pipeline from `main`, so a change takes effect for other PRs after it merges.
 
 Pin the public `@lvlup-sw/strategos-contracts` version exactly and commit the resulting npm lockfile. The lane validates its package sources and installs without registry credentials.
 
-To bump Bun, publish a new `ci-worker-exarchos-validation` image, put its
+To bump Bun, publish a new `ci-worker-remit-validation` image, put its
 digest in `.buildkite/pipeline.yml`, and merge that first. Then merge the
 `.bun-version` change.

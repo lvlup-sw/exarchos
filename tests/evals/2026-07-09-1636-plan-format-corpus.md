@@ -1,8 +1,8 @@
 # Plan-Format Corpus Benchmark (#1636) — deterministic arm
 
-Runs the production `classifyTask` / `renderImplementerPrompt` over every stamped plan-format spec in `docs/specs/`. Arms: **E** (exarchos, plan-honoring — the fix) · **H0** (true production, `{id,title}` only — the current #1636 dispatched behavior) · **H1** (heuristic ceiling, files+testLayer but no stamp) · **N** (native flat model).
+Runs the production `classifyTask` / `renderImplementerPrompt` over every stamped plan-format spec in `docs/specs/`. Arms: **E** (remit, plan-honoring — the fix) · **H0** (true production, `{id,title}` only — the current #1636 dispatched behavior) · **H1** (heuristic ceiling, files+testLayer but no stamp) · **N** (native flat model).
 
-> 📊 **Modeled deterministic arm — partly superseded by the executed [#1670 benchmark](2026-07-09-1670-delegation-pipeline-empirical.md).** This calls the pure `classifyTask` directly (not the MCP schema/CLI/binary). **Executed & superseded:** the **verification depth** conclusion (Dimension 2, E-vs-H0) — measured through the real spawned binary, **90/124** corpus tasks corrected, #1669 the sole cause (causal pair equals released pair, so #1659 is neutral). **NOT resolved — the native model baseline (Dimension 1) is still open:** #1670's Exp 2 pinned `--model sonnet` and so could not measure native's routing; native plan mode / dynamic workflows *do* dispatch models per subtask, and this arm's own routing (Dimension 1) collapses to `opus` because model selection ignores the risk tier — filed as a defect ([#1672](https://github.com/lvlup-sw/exarchos/issues/1672)). **Still modeled (not re-executed) — read as directional:** the Dimension-1 model mix, the **H1 heuristic-ceiling** comparison, and the **model × risk-tier cross-tab**.
+> 📊 **Modeled deterministic arm — partly superseded by the executed [#1670 benchmark](2026-07-09-1670-delegation-pipeline-empirical.md).** This calls the pure `classifyTask` directly (not the MCP schema/CLI/binary). **Executed & superseded:** the **verification depth** conclusion (Dimension 2, E-vs-H0) — measured through the real spawned binary, **90/124** corpus tasks corrected, #1669 the sole cause (causal pair equals released pair, so #1659 is neutral). **NOT resolved — the native model baseline (Dimension 1) is still open:** #1670's Exp 2 pinned `--model sonnet` and so could not measure native's routing; native plan mode / dynamic workflows *do* dispatch models per subtask, and this arm's own routing (Dimension 1) collapses to `opus` because model selection ignores the risk tier — filed as a defect ([#1672](https://github.com/lvlup-sw/remit/issues/1672)). **Still modeled (not re-executed) — read as directional:** the Dimension-1 model mix, the **H1 heuristic-ceiling** comparison, and the **model × risk-tier cross-tab**.
 
 ## Corpus
 
@@ -13,13 +13,13 @@ Runs the production `classifyTask` / `renderImplementerPrompt` over every stampe
 
 ## Dimension 1 — model & agent selection (arm E)
 
-Exarchos routes model via `classifyTaskCore` (scaffolding-keyword / testLayer / deps / file-count), **independent of `riskTier`**. Defaults: `scaffolder→haiku`, `implementer→opus`.
+Remit routes model via `classifyTaskCore` (scaffolding-keyword / testLayer / deps / file-count), **independent of `riskTier`**. Defaults: `scaffolder→haiku`, `implementer→opus`.
 
 - Agent mix: {"implementer":99,"scaffolder":1}
 - Model mix: {"opus":99,"haiku":1}
 - **vs native flat `opus`:** 1/100 tasks (1%) routed to the cheaper `haiku` — the cost saving from per-task routing.
 
-> **Update ([#1670](2026-07-09-1670-delegation-pipeline-empirical.md) · Exp 2 — DEFERRED):** the native baseline is **still not measured**. #1670's spike pinned `--model sonnet`, which forces a flat result, so it could not observe native's routing (Claude Code plan mode / dynamic workflows *do* dispatch models per subtask). Worse, this arm's own routing — 99/100 → `opus` — ignores the risk tier entirely, a defect filed as [#1672](https://github.com/lvlup-sw/exarchos/issues/1672). The "vs native" model comparison is blocked until #1672 is fixed and native's real unpinned routing is measured. Read the Dimension-1 numbers below as **modeled and unvalidated**.
+> **Update ([#1670](2026-07-09-1670-delegation-pipeline-empirical.md) · Exp 2 — DEFERRED):** the native baseline is **still not measured**. #1670's spike pinned `--model sonnet`, which forces a flat result, so it could not observe native's routing (Claude Code plan mode / dynamic workflows *do* dispatch models per subtask). Worse, this arm's own routing — 99/100 → `opus` — ignores the risk tier entirely, a defect filed as [#1672](https://github.com/lvlup-sw/remit/issues/1672). The "vs native" model comparison is blocked until #1672 is fixed and native's real unpinned routing is measured. Read the Dimension-1 numbers below as **modeled and unvalidated**.
 
 Model × risk-tier cross-tab (does the model track blast radius?):
 

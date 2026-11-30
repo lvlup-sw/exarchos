@@ -197,7 +197,7 @@ function main(): void {
   out.push('');
   out.push(
     `Runs the production \`classifyTask\` / \`renderImplementerPrompt\` over every stamped ` +
-      `plan-format spec in \`docs/specs/\`. Arms: **E** (exarchos, plan-honoring — the fix) · ` +
+      `plan-format spec in \`docs/specs/\`. Arms: **E** (remit, plan-honoring — the fix) · ` +
       `**H0** (true production, \`{id,title}\` only — the current #1636 dispatched behavior) · ` +
       `**H1** (heuristic ceiling, files+testLayer but no stamp) · **N** (native flat model).`,
   );
@@ -221,7 +221,7 @@ function main(): void {
   out.push('');
   out.push('## Dimension 1 — model & agent selection (arm E)');
   out.push('');
-  out.push('Exarchos routes model via the tier policy (`resolveModelForTask` keyed on the resolved `riskTier`; planner stamps win per #1669), applied on top of `classifyTaskCore` (scaffolding-keyword / testLayer / deps / file-count), which still selects the agent lane. Defaults (`tierModels`): `low→haiku`, `medium→sonnet`, `high→opus` (#1672).');
+  out.push('Remit routes model via the tier policy (`resolveModelForTask` keyed on the resolved `riskTier`; planner stamps win per #1669), applied on top of `classifyTaskCore` (scaffolding-keyword / testLayer / deps / file-count), which still selects the agent lane. Defaults (`tierModels`): `low→haiku`, `medium→sonnet`, `high→opus` (#1672).');
   out.push('');
   out.push(`- Agent mix: ${JSON.stringify(agentDist)}`);
   out.push(`- Model mix: ${JSON.stringify(modelDist)}`);

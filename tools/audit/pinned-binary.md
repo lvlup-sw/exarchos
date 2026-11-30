@@ -5,7 +5,7 @@
 ## What this was for
 
 This repository runs its own workflow engine on itself while that engine's source is being
-moved. The mitigation is to pin a pre-refactor `exarchos` binary and drive the refactor with
+moved. The mitigation is to pin a pre-refactor `remit` binary and drive the refactor with
 it, so the tool doing the work is never the tree being changed. Without the pin, a mid-flight
 breakage in the moved source becomes an outage of the thing performing the move — and the
 recovery path runs through the same broken tool.

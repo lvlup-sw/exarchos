@@ -1,4 +1,4 @@
-/** The `doctor` registration of `exarchos_orchestrate`: the local environment diagnosis and its `--fix` repair. */
+/** The `doctor` registration of `remit_orchestrate`: the local environment diagnosis and its `--fix` repair. */
 import { vacuityWaiver } from '../../../output-schema-declaration.js';
 import { z } from 'zod';
 import { declared, none, withActionContract } from '../../action-contract.js';
@@ -14,7 +14,7 @@ export const doctorActions: readonly BuiltinToolAction[] = [
   contracted(
     {
       name: 'doctor',
-      description: 'Run exarchos environment diagnostics — checks across runtime, storage, VCS, agent config, plugin, env, and remote surfaces. Read-only by default; emits diagnostic.executed on completion. Pass --fix to repair reconcilable drift through the shared onboarding reconciler (the same apply onboard uses) — under --fix it emits onboard.requested then onboard.executed with trigger doctor-fix (NOT diagnostic.executed) and re-runs the checks to report residuals. Do not use --fix for a read-only diagnosis; omit it.',
+      description: 'Run remit environment diagnostics — checks across runtime, storage, VCS, agent config, plugin, env, and remote surfaces. Read-only by default; emits diagnostic.executed on completion. Pass --fix to repair reconcilable drift through the shared onboarding reconciler (the same apply onboard uses) — under --fix it emits onboard.requested then onboard.executed with trigger doctor-fix (NOT diagnostic.executed) and re-runs the checks to report residuals. Do not use --fix for a read-only diagnosis; omit it.',
       schema: z.object({
         timeoutMs: z.number().int().positive().optional(),
         format: z.enum(['table', 'json']).optional(),
@@ -26,7 +26,7 @@ export const doctorActions: readonly BuiltinToolAction[] = [
       }),
       phases: ALL_PHASES,
       roles: ROLE_ANY,
-      outputSchema: vacuityWaiver('exarchos_orchestrate.doctor'),
+      outputSchema: vacuityWaiver('remit_orchestrate.doctor'),
       /**
        * `doctor` appends an event on each call, so the annotation is a local mutation. A read-only
        * annotation lets a read-only client cause event-store writes.
@@ -40,9 +40,9 @@ export const doctorActions: readonly BuiltinToolAction[] = [
       touches: {
         frame: 'single-machine',
         resources: declared(
-          { kind: 'stream', selector: 'exarchos-doctor' },
-          { kind: 'stream', selector: 'exarchos-onboard' },
-          { kind: 'path', selector: '.exarchos' },
+          { kind: 'stream', selector: 'remit-doctor' },
+          { kind: 'stream', selector: 'remit-onboard' },
+          { kind: 'path', selector: '.remit' },
         ),
       },
       executionAuthority: { kind: 'local' },

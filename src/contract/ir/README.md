@@ -8,7 +8,7 @@ surface that `Strategos.Contracts` / `WorkflowDefinitionV1` conceptually own:
 admission-policy definitions and references, the **closed edge-condition node
 set**, evidence-requirement models, waiver + approval wire models, and **action
 references**. It is data-only: it carries no shell command, arbitrary closure,
-harness-specific syntax, or Exarchos implementation binding.
+harness-specific syntax, or Remit implementation binding.
 
 ## No TypeSpec toolchain — authored Zod is the single source
 
@@ -22,11 +22,11 @@ and the portable JSON Schema artifact is **derived** from it deterministically.
 ```
                     ┌──────────────────────────────────────────────┐
                     │  admission-ir.ts   (SINGLE authored source)   │
-                    │  Zod schemas  =  Exarchos runtime validators  │
+                    │  Zod schemas  =  Remit runtime validators  │
                     └───────────────┬─────────────────┬────────────┘
      derive (zodToJsonSchema)       │                 │  parse()  (consume)
                     ┌───────────────▼───────┐   ┌─────▼───────────────────┐
-                    │ generated/             │   │ Exarchos runtime (Zod)  │
+                    │ generated/             │   │ Remit runtime (Zod)  │
                     │ admission-ir.schema.json│  │ validators              │
                     │ (checked-in artifact)  │   └─────────────────────────┘
                     └───────────────┬───────┘
@@ -70,7 +70,7 @@ Consequences, each pinned by a test:
   is rejected.
 
 The IR carries **references** (stable string ids), never bindings. Resolving a
-reference to a real Exarchos action/handler is the consumer's job; the wire never
+reference to a real Remit action/handler is the consumer's job; the wire never
 carries the binding itself.
 
 ## The two exit-proof halves
@@ -105,7 +105,7 @@ checked-in artifact diverges from a fresh generation. To regenerate after an
 intentional change to the authored source:
 
 ```
-# from servers/exarchos-mcp
+# from servers/remit-mcp
 npx tsx src/contract/ir/admission-ir-schema-cli.ts
 ```
 

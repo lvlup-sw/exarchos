@@ -1,6 +1,6 @@
 // Pins the governing wording of the invariant catalog that the authority freeze locks.
 //
-// `.exarchos/invariants.md` is a frozen authority, and `contract-authority.lock.json` holds its
+// `.remit/invariants.md` is a frozen authority, and `contract-authority.lock.json` holds its
 // digest. `authority-collector.test.ts` proves that the locked digest equals the live digest.
 // That test cannot tell which wording the lock approved. This file asserts the governing wording
 // of four catalog entries, and that shipped source does not cite the retired parity framing.
@@ -8,7 +8,7 @@
 // Two independent sources judge the wording: the catalog file, and the deviation ledger
 // `CLI_CONTRACT_DEVIATIONS` together with the expectations in this file.
 //
-// @oracle-sources: ../../../.exarchos/invariants.md, shipped-src-corpus
+// @oracle-sources: ../../../.remit/invariants.md, shipped-src-corpus
 
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** `src` — the shipped production source root. */
 const SHIPPED_SRC_ROOT = path.resolve(HERE, '../../../src');
 const REPO_ROOT = path.resolve(HERE, '../../..');
-const CATALOG_FILE = path.join(REPO_ROOT, '.exarchos/invariants.md');
+const CATALOG_FILE = path.join(REPO_ROOT, '.remit/invariants.md');
 const CATALOG_CONFIG = {
   invariants: { catalogs: [{ path: CATALOG_FILE, tier: 'dev' as const }] },
 };

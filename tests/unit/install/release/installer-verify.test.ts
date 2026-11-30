@@ -26,18 +26,18 @@ const CONTRACT: ContractIdentity = {
   approvedBy: 'P03-01',
   authorityCount: 6,
 };
-const ASSET_NAME = 'exarchos-linux-x64';
+const ASSET_NAME = 'remit-linux-x64';
 const ASSET_BYTES = new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0x0d, 0x0a]);
 const ASSET_DIGEST = digestAssetBytes(ASSET_BYTES);
 
 function makeManifest(): ReleaseManifest {
   const install = buildInstallIdentity({
     binaryVersion: '2.12.0-preview.3',
-    binaryEntries: [{ path: 'bin/exarchos', content: 'binary-content' }],
-    pluginManifest: '{"name":"exarchos"}',
+    binaryEntries: [{ path: 'bin/remit', content: 'binary-content' }],
+    pluginManifest: '{"name":"remit"}',
     skillEntries: [{ path: 'skills/a/SKILL.md', content: '# skill' }],
     schemaVersion: 7,
-    cacheLocation: '/home/u/.cache/exarchos',
+    cacheLocation: '/home/u/.cache/remit',
     cacheEntries: [{ path: 'cache/x', content: 'y' }],
   });
   return ReleaseManifestSchema.parse({
@@ -176,7 +176,7 @@ describe('verifyReleaseInstall — exit-proof (e): asset digest mismatch rejecte
   it('DownloadedAssetNotInManifest_Rejected', () => {
     const f = makeFixture();
     const observedAssets = new Map<string, ObservedAsset>([
-      ['exarchos-darwin-arm64', { digest: ASSET_DIGEST }],
+      ['remit-darwin-arm64', { digest: ASSET_DIGEST }],
     ]);
     const result = verifyReleaseInstall({ ...validInputs(f), observedAssets });
     expect(result.ok).toBe(false);

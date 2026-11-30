@@ -1,11 +1,11 @@
 /**
- * The `exarchos` extension of a kernel workflow definition, and the reference rules that hold
+ * The `remit` extension of a kernel workflow definition, and the reference rules that hold
  * for any definition.
  *
  * This module also holds the one check path of a definition document. Each source of definitions
  * calls it with its own rules, so each source runs the same parses and the same reference rules.
  *
- * The kernel schema is a loose object, so it keeps any `exarchos` value. The strict parse of
+ * The kernel schema is a loose object, so it keeps any `remit` value. The strict parse of
  * this module is the only check of the extension. Every object is strict, and no field has a
  * default. So an absent optional field stays absent. The extension restates no kernel field.
  *
@@ -27,7 +27,7 @@ import {
 import { EdgeConditionNodeSchema, SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
 
 /** The key of the extension in a definition document. */
-const EXTENSION_KEY = 'exarchos';
+const EXTENSION_KEY = 'remit';
 
 /** The effects that a state entry, a state exit or a transition runs. */
 const EffectSchema = z.enum(['checkpoint', 'log', 'increment-fix-cycle']);
@@ -109,8 +109,8 @@ const UniversalEdgeSchema = z.discriminatedUnion('edgeKind', [
   z.object({ edgeKind: z.literal('cleanup'), to: StepIdSchema, guardId: GuardIdSchema }).strict(),
 ]);
 
-/** The strict schema of the `exarchos` extension. The kernel `transitionId` is the key of each edge. */
-export const ExarchosExtensionSchema = z
+/** The strict schema of the `remit` extension. The kernel `transitionId` is the key of each edge. */
+export const RemitExtensionSchema = z
   .object({
     extensionVersion: z.literal('1'),
     groups: z.array(GroupSchema),
@@ -119,10 +119,10 @@ export const ExarchosExtensionSchema = z
   })
   .strict();
 
-export type ExarchosExtension = z.infer<typeof ExarchosExtensionSchema>;
+export type RemitExtension = z.infer<typeof RemitExtensionSchema>;
 
 /** A checked definition: the parsed kernel with its parsed extension. */
-export type ExarchosDefinition = WorkflowDefinitionV1 & { readonly exarchos: ExarchosExtension };
+export type RemitDefinition = WorkflowDefinitionV1 & { readonly remit: RemitExtension };
 
 /** One refusal of a definition: the id of the rule, and the keys and indices from the root of the document. */
 export interface DefinitionFinding {
@@ -132,7 +132,7 @@ export interface DefinitionFinding {
 
 /** The result of the strict parse of the extension of one document. */
 export type ExtensionParseResult =
-  | { readonly ok: true; readonly extension: ExarchosExtension }
+  | { readonly ok: true; readonly extension: RemitExtension }
   | { readonly ok: false; readonly findings: readonly DefinitionFinding[] };
 
 /**
@@ -152,7 +152,7 @@ function pathKey(key: PropertyKey): string | number {
 }
 
 /**
- * Converts one zod issue of the extension parse into findings under the `exarchos` key. An unknown
+ * Converts one zod issue of the extension parse into findings under the `remit` key. An unknown
  * key gives one finding for each key, with that key at the end of the path.
  */
 function issueFindings(issue: z.core.$ZodIssue): DefinitionFinding[] {
@@ -163,14 +163,14 @@ function issueFindings(issue: z.core.$ZodIssue): DefinitionFinding[] {
   return [{ rule: 'extension-schema', path }];
 }
 
-/** Parses the `exarchos` value of a raw document with the strict schema. Each refusal names its path. */
+/** Parses the `remit` value of a raw document with the strict schema. Each refusal names its path. */
 export function parseExtension(raw: unknown): ExtensionParseResult {
-  const parsed = ExarchosExtensionSchema.safeParse(isRecord(raw) ? raw[EXTENSION_KEY] : undefined);
+  const parsed = RemitExtensionSchema.safeParse(isRecord(raw) ? raw[EXTENSION_KEY] : undefined);
   if (parsed.success) return { ok: true, extension: parsed.data };
   return { ok: false, findings: parsed.error.issues.flatMap(issueFindings) };
 }
 
-/** The `kernel-keys` rule: each top-level key of the raw document is a kernel key or `exarchos`. */
+/** The `kernel-keys` rule: each top-level key of the raw document is a kernel key or `remit`. */
 function kernelKeyFindings(raw: unknown): DefinitionFinding[] {
   if (!isRecord(raw)) return [{ rule: 'kernel-keys', path: [] }];
   return Object.keys(raw)
@@ -184,7 +184,7 @@ function kernelKeyFindings(raw: unknown): DefinitionFinding[] {
  */
 function edgeKeyFindings(
   kernel: WorkflowDefinitionV1,
-  extension: ExarchosExtension,
+  extension: RemitExtension,
 ): DefinitionFinding[] {
   const findings: DefinitionFinding[] = [];
   const transitionIds = new Set<string>();
@@ -215,7 +215,7 @@ function edgeKeyFindings(
  */
 function groupFindings(
   kernel: WorkflowDefinitionV1,
-  extension: ExarchosExtension,
+  extension: RemitExtension,
 ): DefinitionFinding[] {
   const findings: DefinitionFinding[] = [];
   const stepIds = new Set(kernel.steps.map((step) => step.stepId));
@@ -252,7 +252,7 @@ function groupFindings(
 /** The `universal-targets` rule: each universal edge goes to a terminal step, and each kind occurs once at most. */
 function universalFindings(
   kernel: WorkflowDefinitionV1,
-  extension: ExarchosExtension,
+  extension: RemitExtension,
 ): DefinitionFinding[] {
   const findings: DefinitionFinding[] = [];
   const terminals = new Set(
@@ -277,7 +277,7 @@ function universalFindings(
 export function validateExtension(
   raw: unknown,
   kernel: WorkflowDefinitionV1,
-  extension: ExarchosExtension,
+  extension: RemitExtension,
 ): readonly DefinitionFinding[] {
   return [
     ...kernelKeyFindings(raw),
@@ -289,7 +289,7 @@ export function validateExtension(
 
 /** The result of the checks of one raw document: the definition, or the findings. */
 type DefinitionCheck =
-  | { readonly ok: true; readonly definition: ExarchosDefinition }
+  | { readonly ok: true; readonly definition: RemitDefinition }
   | { readonly ok: false; readonly findings: readonly DefinitionFinding[] };
 
 /**
@@ -312,5 +312,5 @@ export function checkDefinitionDocument(
   if (!parsed.ok) return { ok: false, findings: parsed.findings };
   const findings = [...validateExtension(raw, kernel.data, parsed.extension), ...ownRules(raw)];
   if (findings.length > 0) return { ok: false, findings };
-  return { ok: true, definition: { ...kernel.data, exarchos: parsed.extension } };
+  return { ok: true, definition: { ...kernel.data, remit: parsed.extension } };
 }

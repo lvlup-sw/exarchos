@@ -1,5 +1,5 @@
 /**
- * RESERVED(issue: #1744, owner: exarchos, expires: 2027-02-28)
+ * RESERVED(issue: #1744, owner: remit, expires: 2027-02-28)
  * No production code imports this module. The module-intent gate requires its deletion at expiry
  * if no caller adopts it.
  *
@@ -122,7 +122,7 @@ export type AdmissionIrValidation =
   | { readonly ok: false; readonly stage: 'references'; readonly references: ReferenceVerdict };
 
 /**
- * The entry point for an Exarchos consumer of the shared IR. It validates the structure of an
+ * The entry point for a Remit consumer of the shared IR. It validates the structure of an
  * untrusted value, then resolves its references. A document must pass both checks.
  */
 export function validateAdmissionIrDocument(

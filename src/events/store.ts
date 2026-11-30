@@ -87,7 +87,7 @@ export interface EventStoreOptions {
   backend?: StorageBackend | undefined;
   /**
    * Value for the SQLite `PRAGMA synchronous`. The lifecycle reads it from `storage.synchronous`
-   * in `.exarchos.yml`. When it is absent, the backend uses `'normal'`.
+   * in `.remit.yml`. When it is absent, the backend uses `'normal'`.
    */
   synchronous?: 'normal' | 'full' | undefined;
 }
@@ -174,7 +174,7 @@ export class EventStore {
 
   /**
    * Sets the durability posture after construction, because the lifecycle builds the store
-   * before it loads `.exarchos.yml`. A call after `getAppender()` creates the appender has
+   * before it loads `.remit.yml`. A call after `getAppender()` creates the appender has
    * no effect on the open connection.
    */
   setStorageDurability(synchronous: 'normal' | 'full'): void {

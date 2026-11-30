@@ -43,7 +43,7 @@ const OK = 'node -e ""';
 
 /** The green fixture: a Node project whose static-analysis scripts each exit 0. */
 const GREEN_PROJECT: FixtureFiles = {
-  '.gitignore': 'approved-fixture-plan.md\n.exarchos.yml\n',
+  '.gitignore': 'approved-fixture-plan.md\n.remit.yml\n',
   'package.json': JSON.stringify(
     {
       name: 'task-complete-scope-fixture',
@@ -85,7 +85,7 @@ function withShippedObserver(): DispatchContext {
     eventStore,
     enableTelemetry: true,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']),
   };
 }
 
@@ -98,7 +98,7 @@ const CallResultSchema = z.object({
 type CallResult = z.infer<typeof CallResultSchema>;
 
 async function call(action: string, args: Record<string, unknown>): Promise<CallResult> {
-  return CallResultSchema.parse(await dispatch('exarchos_orchestrate', { action, ...args }, withShippedObserver()));
+  return CallResultSchema.parse(await dispatch('remit_orchestrate', { action, ...args }, withShippedObserver()));
 }
 
 /** The fields of a prepare reply that the cases read. */

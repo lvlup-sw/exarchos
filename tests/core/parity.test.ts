@@ -1,5 +1,5 @@
 /**
- * The CLI and MCP parity gate for the `exarchos_workflow` composite. Each action in `ACTION_TABLE`
+ * The CLI and MCP parity gate for the `remit_workflow` composite. Each action in `ACTION_TABLE`
  * must give the same envelope through the CLI adapter and through MCP dispatch, after the
  * normalization of durations, timestamps and UUIDs.
  *

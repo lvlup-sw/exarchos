@@ -8,7 +8,7 @@
 
 import { z } from 'zod';
 
-import { CapsuleBaseRefSchema, TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import { CapsuleBaseRefSchema, TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 
 /**
  * Arguments for `task-completion`: five per-task gates, then `task_complete`.

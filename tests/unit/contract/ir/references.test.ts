@@ -22,9 +22,9 @@ function parse(raw: unknown) {
 
 /**
  * A fixed action-id set, so the dangling and resolve assertions do not depend on the live registry.
- * The base fixture references `exarchos_event.append`.
+ * The base fixture references `remit_event.append`.
  */
-const ACTION_IDS = new Set(['exarchos_event.append', 'exarchos_event.query']);
+const ACTION_IDS = new Set(['remit_event.append', 'remit_event.query']);
 
 function kinds(violations: readonly { kind: ReferenceViolationKind }[]): ReferenceViolationKind[] {
   return violations.map((v) => v.kind);

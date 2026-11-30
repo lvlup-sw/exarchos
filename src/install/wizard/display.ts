@@ -1,5 +1,5 @@
 /**
- * Display formatting helpers for the Exarchos installer.
+ * Display formatting helpers for the Remit installer.
  *
  * Provides functions to format headers, prerequisite reports,
  * install summaries, and progress lines for terminal output.

@@ -1,5 +1,5 @@
 // @oracle-sources: ../../../../src/adapters/cli/cli.ts, the fixture installation on disk and expected command results from this test
-// End-to-end tests of the `exarchos doctor` CLI adapter: Commander routing, the exit code, the
+// End-to-end tests of the `remit doctor` CLI adapter: Commander routing, the exit code, the
 // `--json` envelope, and the shebang of the entry module.
 //
 // The sibling `cli-doctor.test.ts` pins the exit-code mapping, but it mocks `dispatch` and
@@ -35,7 +35,7 @@ interface DoctorCliRun {
 }
 
 /**
- * Runs the top-level `exarchos doctor` verb in-process and captures stdout and `process.exitCode`.
+ * Runs the top-level `remit doctor` verb in-process and captures stdout and `process.exitCode`.
  * `exitOverride` stops a Commander parse exit from ending the worker. The function restores the
  * earlier exit code, so a non-zero value does not leak into other tests.
  */
@@ -57,7 +57,7 @@ async function runDoctorCli(
   const savedExitCode = process.exitCode;
   process.exitCode = undefined;
   try {
-    await program.parseAsync(['node', 'exarchos', 'doctor', ...extraArgs]);
+    await program.parseAsync(['node', 'remit', 'doctor', ...extraArgs]);
   } finally {
     stdoutSpy.mockRestore();
   }
@@ -111,7 +111,7 @@ describe('doctor CLI-adapter — Commander routing (#1337)', () => {
   it('DoctorCli_CommanderRouting_RegistersTopLevelDoctorVerb', () => {
     const program = buildCli(ctx);
     const doctorCmd = program.commands.find((c) => c.name() === 'doctor');
-    expect(doctorCmd, 'exarchos doctor top-level verb not registered').toBeDefined();
+    expect(doctorCmd, 'remit doctor top-level verb not registered').toBeDefined();
 
     const optionFlags = doctorCmd?.options.map((o) => o.flags) ?? [];
     expect(optionFlags.some((f) => f.includes('--json'))).toBe(true);
@@ -125,7 +125,7 @@ describe('doctor CLI-adapter — Commander routing (#1337)', () => {
     await runDoctorCli(ctx, ['--json']);
 
     expect(dispatchSpy).toHaveBeenCalledWith(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       expect.objectContaining({ action: 'doctor' }),
       expectedTrustedContext(ctx),
     );
@@ -218,7 +218,7 @@ function findHostBinary(): string | null {
     repoRoot,
     'dist',
     'bin',
-    `exarchos-${platform}-${arch}${ext}`,
+    `remit-${platform}-${arch}${ext}`,
   );
   return fs.existsSync(candidate) ? candidate : null;
 }

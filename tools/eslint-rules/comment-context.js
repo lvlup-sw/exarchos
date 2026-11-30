@@ -4,7 +4,7 @@
  *
  * All comment rules read one analysis per file, so they agree on blocks, findings and suppression.
  * The policy and the baseline resolve from the working directory first, then from this module's
- * repository. The `EXARCHOS_COMMENT_POLICY` and `EXARCHOS_COMMENT_BASELINE` variables override both.
+ * repository. The `REMIT_COMMENT_POLICY` and `REMIT_COMMENT_BASELINE` variables override both.
  */
 
 import fs from 'node:fs';
@@ -39,7 +39,7 @@ function resolveRepoFile(relDefault, envName, cwd) {
  * @returns {string}
  */
 export function resolvePolicyPath(cwd = process.cwd()) {
-  return resolveRepoFile(DEFAULT_POLICY_PATH, 'EXARCHOS_COMMENT_POLICY', cwd);
+  return resolveRepoFile(DEFAULT_POLICY_PATH, 'REMIT_COMMENT_POLICY', cwd);
 }
 
 /**
@@ -49,7 +49,7 @@ export function resolvePolicyPath(cwd = process.cwd()) {
  * @returns {string}
  */
 export function resolveBaselinePath(cwd = process.cwd()) {
-  return resolveRepoFile(DEFAULT_BASELINE_PATH, 'EXARCHOS_COMMENT_BASELINE', cwd);
+  return resolveRepoFile(DEFAULT_BASELINE_PATH, 'REMIT_COMMENT_BASELINE', cwd);
 }
 
 /** @type {Map<string, ReturnType<typeof loadPolicy>>} */

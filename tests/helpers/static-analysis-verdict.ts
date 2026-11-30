@@ -31,7 +31,7 @@ const SEED_PHASE_ATTEMPT_ID = 'phase-attempt:static-analysis-seed';
  * The state directory that the seed producer identity derives from. It is fixed, so two stores
  * seeded in one test hold the same producer, and no file is read or written there.
  */
-const SEED_OPERATOR_STATE_DIR = '/exarchos/static-analysis-seed';
+const SEED_OPERATOR_STATE_DIR = '/remit/static-analysis-seed';
 
 /** A run outcome in the shape of `runStaticAnalysis`. The seed fills the counts and the report that the test leaves out. */
 export type StaticAnalysisSeedOutcome = Pick<StaticAnalysisResult, 'status'> & Partial<StaticAnalysisResult>;

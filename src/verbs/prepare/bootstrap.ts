@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { isDeepStrictEqual } from 'node:util';
 import { capsuleDigest, contentDigest } from '../../contract/capsule/capsule-digest.js';
-import { ExarchosCapsuleV1Schema, type ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema, type RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import { requestDigest } from '../../contract/request-context.js';
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
@@ -110,7 +110,7 @@ export function buildBootstrapPlan(
 
 /** Bootstrap claims use the historical receipt shape with required typed contents. */
 const BootstrapReceipt = PreparedCapsuleReceiptData.extend({
-  capsule: ExarchosCapsuleV1Schema,
+  capsule: RemitCapsuleV1Schema,
   bundleRefs: z.tuple([BundleRefV1Schema], BundleRefV1Schema),
   recompile: z.undefined().optional(),
 }).strict();
@@ -146,7 +146,7 @@ function claimCoversPrefix(
  * A capsule with a stage list ends the route at its first stage step. Each other capsule ends it at the first `IMPLEMENT` entry.
  */
 function bootstrapTrailPhase(
-  rows: readonly WorkflowEvent[], start: WorkflowStartedV11, request: BootstrapRequest, capsule: ExarchosCapsuleV1,
+  rows: readonly WorkflowEvent[], start: WorkflowStartedV11, request: BootstrapRequest, capsule: RemitCapsuleV1,
 ): string {
   const types = rows.map(({ type }) => type);
   if (types[1] !== 'state.patched' || types[2] !== 'phase.entered') {

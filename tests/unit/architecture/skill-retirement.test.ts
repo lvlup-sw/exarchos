@@ -1,7 +1,7 @@
 // Retirement guard for the `design-invariants` skill.
 //
 // The `check_invariant_conformance` gate owns the audit behavior of the skill.
-// The vocabulary is in `.exarchos/invariants.md`, and the grounding prose is in the documents repository.
+// The vocabulary is in `.remit/invariants.md`, and the grounding prose is in the documents repository.
 // This guard fails if the skill returns or if a `references:` pointer of the catalog dangles.
 
 import { describe, it, expect } from 'vitest';
@@ -13,13 +13,13 @@ import { loadInvariants } from '../../../src/architecture/invariants-loader.js';
 /** The directory of this file. The repository root is three levels up. */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../../..');
-const INVARIANTS_DOC = path.join(REPO_ROOT, '.exarchos/invariants.md');
+const INVARIANTS_DOC = path.join(REPO_ROOT, '.remit/invariants.md');
 const DESIGN_INVARIANTS_SKILL = path.join(
   REPO_ROOT,
   '.claude/skills/design-invariants/SKILL.md',
 );
 
-/** Registers the catalog as a dev source, so the loader does not depend on the `.exarchos.yml` of the repo. */
+/** Registers the catalog as a dev source, so the loader does not depend on the `.remit.yml` of the repo. */
 const ENABLED_CONFIG = {
   invariants: { catalogs: [{ path: INVARIANTS_DOC, tier: 'dev' as const }] },
 };

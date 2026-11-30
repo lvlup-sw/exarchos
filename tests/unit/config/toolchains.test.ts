@@ -13,7 +13,7 @@ import {
   type Toolchain,
   type HermeticDependencyClass,
 } from '../../../src/config/toolchains.js';
-import { ExarchosConfigSchema } from '../../../src/config/exarchos-config-schema.js';
+import { RemitConfigSchema } from '../../../src/config/remit-config-schema.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 let dir: string;
@@ -118,7 +118,7 @@ describe('detectToolchain — user extra entries (tier 3 override)', () => {
   });
 });
 
-describe('toolchainFromConfig — .exarchos.yml toolchains: → registry', () => {
+describe('toolchainFromConfig — .remit.yml toolchains: → registry', () => {
   it('maps id/markers/commands and defaults projectType to the id', () => {
     const tc = toolchainFromConfig({
       id: 'zig',
@@ -244,8 +244,8 @@ describe('testFailureExitCodesFor — the red exit codes of a test run', () => {
     const entry = { id: 'rust-ws', markers: ['Cargo.toml'], commands: { test: 'cargo test --workspace' } };
 
     expect(testFailureExitCodesFor(toolchainFromConfig(entry))).toEqual([1]);
-    expect(ExarchosConfigSchema.safeParse({ toolchains: [entry] }).success).toBe(true);
-    expect(ExarchosConfigSchema.safeParse({ toolchains: [{ ...entry, testFailureExitCodes: [101] }] }).success).toBe(false);
+    expect(RemitConfigSchema.safeParse({ toolchains: [entry] }).success).toBe(true);
+    expect(RemitConfigSchema.safeParse({ toolchains: [{ ...entry, testFailureExitCodes: [101] }] }).success).toBe(false);
   });
 });
 
@@ -256,7 +256,7 @@ describe('BUILTIN_TOOLCHAINS — verification command seeds (task 016)', () => {
     return tc.commands;
   }
 
-  /** Exarchos runs no mutation testing, so no built-in row carries a mutation command. */
+  /** Remit runs no mutation testing, so no built-in row carries a mutation command. */
   it('BuiltinToolchains_Node_SeedsNoMutationCommand', () => {
     expect('mutation' in commandsFor('node')).toBe(false);
   });

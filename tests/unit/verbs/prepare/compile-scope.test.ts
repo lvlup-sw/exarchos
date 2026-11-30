@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   compileDelegationCapsule,
   PREPARE_COMPILER_VERSION,
@@ -81,8 +81,8 @@ describe('the compiler pins the scope and the base commit', () => {
       'T-1': { riskTier: 'high', boundaryTouching: true, baseRef: BASE_REF, baseCommit: BASE_COMMIT },
       'T-2': { riskTier: 'medium', boundaryTouching: false, baseRef: BASE_REF, baseCommit: BASE_COMMIT },
     });
-    expect(ExarchosCapsuleV1Schema.parse(outcome.capsule).settlementContract.scope?.checkout).toBe('/repos/compile-scope');
-    expect(outcome.capsule.provenance.compilerVersion).toBe('exarchos-prepare-7');
+    expect(RemitCapsuleV1Schema.parse(outcome.capsule).settlementContract.scope?.checkout).toBe('/repos/compile-scope');
+    expect(outcome.capsule.provenance.compilerVersion).toBe('remit-prepare-7');
   });
 
   /**

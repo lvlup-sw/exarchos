@@ -9,7 +9,7 @@
  * `cli` surface and gives an advisory on other surfaces.
  *
  * `onboardMigrate` removes an old-name skill directory only when provenance proves that
- * Exarchos installed it.
+ * Remit installed it.
  */
 
 import { describe, it, expect, vi } from 'vitest';
@@ -117,12 +117,12 @@ function applyCtx(fx: Fixture, surface: ApplyCtx['surface'] = 'cli'): ApplyCtx {
 }
 
 /**
- * Writes a fake skills source at `<base>/skills/claude/ideate/` for the local-copy fast path.
+ * Writes a fake skills source at `<base>/skills/standard/ideate/` for the local-copy fast path.
  * Returns the parent `skills/` directory.
  */
 async function seedSkillsSource(fx: Fixture): Promise<string> {
   const skillsRoot = path.join(fx.base, 'skills');
-  const runtimeDir = path.join(skillsRoot, 'claude', 'ideate');
+  const runtimeDir = path.join(skillsRoot, 'standard', 'ideate');
   await mkdir(runtimeDir, { recursive: true });
   await writeFile(path.join(runtimeDir, 'SKILL.md'), '# ideate\n', 'utf8');
   return skillsRoot;
@@ -131,7 +131,7 @@ async function seedSkillsSource(fx: Fixture): Promise<string> {
 describe('installStep (local skills copy)', () => {
   /**
    * A fake copy records its calls. The test sets `agent` to skip runtime detection, and a stub `registerMcp` writes no `~/.claude.json`.
-   * The local source gives a copy, and a missing source gives the refusal that names the plugin and `exarchos skills get`.
+   * The local source gives a copy, and a missing source gives the refusal that names the plugin and `remit skills get`.
    * The step forwards `localSourceOnly`, so `installSkills` never reaches `npx skills add`, and the repo gets no `node_modules`.
    * A `PATH` with no programs makes a regression fail on a missing `npx`, and not install skills into the real home of the user.
    */
@@ -185,7 +185,7 @@ describe('installStep (local skills copy)', () => {
         copyDir: copyDir2,
       });
       await expect(missingSourceStep(step, ctx)).rejects.toThrow(
-        /No local skills source was found for runtime "claude"[\s\S]*Exarchos plugin[\s\S]*`exarchos skills get`/,
+        /No local skills source was found for runtime "claude"[\s\S]*Remit plugin[\s\S]*`remit skills get`/,
       );
       expect(copyDir2).not.toHaveBeenCalled();
       expect(nodeFs.existsSync(path.join(fx.repoRoot, 'node_modules'))).toBe(false);
@@ -278,7 +278,7 @@ describe('installStep (local skills copy)', () => {
         writerDeps: fixtureWriterDeps(fx),
         writers: [],
         runDoctorChecks,
-        seed: vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.exarchos.yml') })),
+        seed: vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.remit.yml') })),
         detectOptions: { detectRuntimes: async () => [], vcs: 'git' },
       };
 

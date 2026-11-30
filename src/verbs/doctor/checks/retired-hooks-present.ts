@@ -1,4 +1,4 @@
-/** Reports Exarchos hook bindings that an older install left in Claude Code settings. */
+/** Reports Remit hook bindings that an older install left in Claude Code settings. */
 
 import type { CheckFn } from './__shared__/make-stub-probes.js';
 import {
@@ -35,8 +35,8 @@ export const retiredHooksPresent: CheckFn = async (probes) => {
       return {
         ...base,
         status: 'Warning',
-        message: `Retired Exarchos hooks are still installed in ${path}`,
-        fix: 'Run exarchos onboard or exarchos doctor --fix to remove the retired hooks',
+        message: `Retired Remit hooks are still installed in ${path}`,
+        fix: 'Run remit onboard or remit doctor --fix to remove the retired hooks',
         durationMs: Date.now() - start,
       };
     }
@@ -45,7 +45,7 @@ export const retiredHooksPresent: CheckFn = async (probes) => {
   return {
     ...base,
     status: 'Pass',
-    message: 'No retired Exarchos hooks installed',
+    message: 'No retired Remit hooks installed',
     durationMs: Date.now() - start,
   };
 };

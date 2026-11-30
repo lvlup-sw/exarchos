@@ -56,7 +56,7 @@ describe('auditDescriptionBudgets — planted over-budget descriptions', () => {
   it('FAILS when an action description exceeds the action budget', () => {
     const overBy = DESCRIPTION_BUDGETS['action']! * 4 + 4;
     const tool = makeTool({
-      name: 'exarchos_planted',
+      name: 'remit_planted',
       actions: [makeAction('bloated', 'z'.repeat(overBy))],
     });
 
@@ -66,7 +66,7 @@ describe('auditDescriptionBudgets — planted over-budget descriptions', () => {
     expect(report.offenders).toHaveLength(1);
     expect(report.offenders[0]).toMatchObject({
       kind: 'action',
-      name: 'exarchos_planted.bloated',
+      name: 'remit_planted.bloated',
       overBudget: true,
     });
     expect(report.offenders[0].tokens).toBeGreaterThan(DESCRIPTION_BUDGETS['action']!);
@@ -75,7 +75,7 @@ describe('auditDescriptionBudgets — planted over-budget descriptions', () => {
   it('FAILS when a slim tool description exceeds the slim budget', () => {
     const overBy = DESCRIPTION_BUDGETS['tool.slim']! * 4 + 4;
     const tool = makeTool({
-      name: 'exarchos_planted',
+      name: 'remit_planted',
       slimDescription: 'z'.repeat(overBy),
     });
 
@@ -88,7 +88,7 @@ describe('auditDescriptionBudgets — planted over-budget descriptions', () => {
   it('FAILS when a base tool description exceeds the base budget', () => {
     const overBy = DESCRIPTION_BUDGETS['tool.base']! * 4 + 4;
     const tool = makeTool({
-      name: 'exarchos_planted',
+      name: 'remit_planted',
       description: 'z'.repeat(overBy),
     });
 
@@ -106,7 +106,7 @@ describe('auditDescriptionBudgets — planted over-budget descriptions', () => {
     const actions = Array.from({ length: 40 }, (_, i) =>
       makeAction(`a${i}`, 'short action description well under budget'),
     );
-    const tool = makeTool({ name: 'exarchos_wide', actions });
+    const tool = makeTool({ name: 'remit_wide', actions });
 
     const report = auditDescriptionBudgets([tool], buildToolDescription);
 
@@ -152,18 +152,18 @@ describe('formatBudgetReport', () => {
   it('flags offenders and names the ratchet target when over budget', () => {
     const overBy = DESCRIPTION_BUDGETS['action']! * 4 + 4;
     const tool = makeTool({
-      name: 'exarchos_planted',
+      name: 'remit_planted',
       actions: [makeAction('bloated', 'z'.repeat(overBy))],
     });
     const text = formatBudgetReport(auditDescriptionBudgets([tool], buildToolDescription));
     expect(text).toContain('OVER budget');
-    expect(text).toContain('exarchos_planted.bloated');
+    expect(text).toContain('remit_planted.bloated');
     expect(text).toContain(String(ACTION_BUDGET_RATCHET_TARGET));
   });
 
   it('reports clean when all descriptions are within budget', () => {
     const tool = makeTool({
-      name: 'exarchos_clean',
+      name: 'remit_clean',
       slimDescription: 'short',
       actions: [makeAction('ok', 'a concise action description')],
     });

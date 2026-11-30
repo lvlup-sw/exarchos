@@ -65,7 +65,7 @@ export const ErrorEnvelopeSchema = z.object({
   _perf: PerfMetricsSchema,
   /**
    * A handler can attach `warnings` and `_corrections` to a failure result too. The CLI stderr
-   * sidebar then shows them in the table, tree, and `EXARCHOS_CLI_ENVELOPE=0` modes.
+   * sidebar then shows them in the table, tree, and `REMIT_CLI_ENVELOPE=0` modes.
    */
   warnings: z.array(z.string()).optional(),
   _corrections: z.object({

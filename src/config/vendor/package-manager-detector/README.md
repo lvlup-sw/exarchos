@@ -34,7 +34,7 @@ To refresh against a newer upstream release:
 
 1. Bump `VENDOR_VERSION` (and `VENDOR_COMMIT`) in
    [`scripts/sync-vendor-pm-detector.ts`](../../../../scripts/sync-vendor-pm-detector.ts).
-2. From `servers/exarchos-mcp/`, run:
+2. From `servers/remit-mcp/`, run:
    ```bash
    npm run vendor:sync:pm-detector
    ```
@@ -53,6 +53,6 @@ so it is safe to wire into CI without becoming a network-flake source.
 ## License
 
 The vendored data and `./LICENSE` are MIT, © Anthony Fu and contributors. Our
-generated wrapper and the sync script are part of Exarchos and covered by the
+generated wrapper and the sync script are part of Remit and covered by the
 repository license; the upstream attribution is preserved here and in the
 generated file header per the MIT terms.

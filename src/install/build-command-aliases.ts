@@ -50,7 +50,7 @@ function readCommandDescription(commandPath: string): string {
 }
 
 /**
- * Render the body of one alias command file, in the style of the opencode `CHAIN` placeholder.
+ * Render the body of one alias command file.
  * It names each mapped skill in `COMMAND_TO_SKILL` order and passes `$ARGUMENTS`, so the argument substitution of the runtime reaches the skill.
  */
 function renderAliasBody(command: string, skills: readonly string[]): string {
@@ -61,7 +61,7 @@ function renderAliasBody(command: string, skills: readonly string[]): string {
   return (
     `# /${command}\n` +
     `\n` +
-    `Canonical alias for the Exarchos \`/${command}\` workflow command.\n` +
+    `Canonical alias for the Remit \`/${command}\` workflow command.\n` +
     `\n` +
     `Invoke ${skillList} to handle: $ARGUMENTS\n`
   );
@@ -135,7 +135,7 @@ export function buildCommandAliases(opts: {
 /**
  * Remove each file under `root` that is not in `keep`, then remove the directories that become empty.
  * The caller scopes `root` to one `command-aliases/<runtime>/` subtree.
- * Unlike `cleanStaleFiles` in `build-skills/out-dir.ts`, a failed read, stat, or remove throws with the path, because drift correctness depends on the cleanup.
+ * A failed read, stat, or remove throws with the path, because drift correctness depends on the cleanup.
  */
 function cleanStaleAliasFiles(root: string, keep: Set<string>): void {
   if (!existsSync(root)) return;

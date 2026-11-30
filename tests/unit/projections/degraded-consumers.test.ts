@@ -105,7 +105,7 @@ describe('#1855 — every readiness and workflow consumer answers', () => {
     readonly run: () => Promise<ToolResult>;
   }> = [
     {
-      label: 'exarchos_view inspect',
+      label: 'remit_view inspect',
       run: () => handleView({ action: 'inspect', featureId: STREAM }, ctx),
     },
   ];
@@ -173,15 +173,15 @@ describe('#1855 — the reserved code still separates its neighbours', () => {
   it('SuggestedFix_NeverNamesTheCallThatFailed', () => {
     expect(
       isSameCall(
-        { tool: 'exarchos_view', params: { action: 'export', featureId: STREAM } },
-        { tool: 'exarchos_view', action: 'export' },
+        { tool: 'remit_view', params: { action: 'export', featureId: STREAM } },
+        { tool: 'remit_view', action: 'export' },
       ),
       'a remedy identical to the failing call must be recognised as circular',
     ).toBe(true);
     expect(
       isSameCall(
-        { tool: 'exarchos_view', params: { action: 'export', featureId: STREAM } },
-        { tool: 'exarchos_view', action: 'inspect' },
+        { tool: 'remit_view', params: { action: 'export', featureId: STREAM } },
+        { tool: 'remit_view', action: 'inspect' },
       ),
     ).toBe(false);
   });

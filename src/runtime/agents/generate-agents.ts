@@ -9,7 +9,7 @@
  * - A file-write error names the failing path.
  *
  * `npm run generate:agents` runs this file with `tsx`. The output root is `process.argv[2]`, then
- * `EXARCHOS_OUTPUT_ROOT`, then `process.cwd()`.
+ * `REMIT_OUTPUT_ROOT`, then `process.cwd()`.
  */
 
 import * as fs from 'node:fs';
@@ -205,7 +205,7 @@ function preflightPluginJson(pluginJsonPath: string): void {
         capability: '<n/a>',
         reason: `plugin manifest not found at ${pluginJsonPath}`,
         fixHint:
-          'Create `.claude-plugin/plugin.json` with at minimum `{ "name": "exarchos", "agents": [] }`, or pass an explicit pluginJsonPath option.',
+          'Create `.claude-plugin/plugin.json` with at minimum `{ "name": "remit", "agents": [] }`, or pass an explicit pluginJsonPath option.',
       },
     ]);
   }
@@ -348,7 +348,7 @@ function isCliInvocation(): boolean {
 
 if (isCliInvocation()) {
   const outputRoot =
-    process.argv[2] ?? process.env.EXARCHOS_OUTPUT_ROOT ?? process.cwd();
+    process.argv[2] ?? process.env.REMIT_OUTPUT_ROOT ?? process.cwd();
   try {
     const result = generateAgents({ outputRoot });
     process.stderr.write(

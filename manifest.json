@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0-rc.1",
+  "version": "3.0.0-rc.2",
   "components": {
     "core": [
       {
@@ -12,8 +12,8 @@
     "mcpServers": [],
     "plugins": [
       {
-        "id": "exarchos@lvlup-sw",
-        "name": "Exarchos",
+        "id": "remit@lvlup-sw",
+        "name": "Remit",
         "description": "Local design verification and workflow skills",
         "required": true,
         "default": true

@@ -49,7 +49,7 @@ describe('CheckResultSchema', () => {
       category: 'runtime',
       name: 'node-version',
       status: 'Fail',
-      message: 'Node.js 18.17.0 detected. Exarchos requires Node.js >= 20.',
+      message: 'Node.js 18.17.0 detected. Remit requires Node.js >= 20.',
       fix: 'Upgrade Node via nvm install 20 or your package manager',
       durationMs: 6,
     };

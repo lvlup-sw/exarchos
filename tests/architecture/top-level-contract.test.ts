@@ -22,7 +22,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const ALLOWED_DIRS: Record<string, string> = {
   src: 'The shipped product source.',
   content: 'Authored content: skills, commands and their references, by domain.',
-  rendered: 'Generated per-runtime projections of content/. Never edited by hand.',
+  rendered: 'Generated shared skills and host integration artifacts from content/.',
   tests: 'The single test tree (DR-5). Every tier lives here.',
   tools: 'Repo automation: gates, build/publish scripts, conformance suite, lint rules.',
   docs: 'The two documents that describe the system, the mount point for the relocated ones, and the published site skeleton.',
@@ -37,11 +37,12 @@ const ALLOWED_DOT_DIRS: Record<string, string> = {
   '.buildkite': 'The Buildkite pull request pipeline, read from main by the lvlup-sw admission build.',
   '.agents': 'Skills vendored for every agent that works on this repository. Codex reads `.agents/skills`.',
   '.claude': 'Claude Code harness config and worktrees.',
+  '.codex-plugin': 'Codex marketplace plugin manifest.',
   '.claude-plugin': 'Plugin packaging manifest.',
   '.codex': 'Codex harness config.',
   '.cursor': 'Cursor harness config.',
   '.opencode': 'OpenCode harness config.',
-  '.exarchos': 'Exarchos dev catalog: invariants, comment policy, topology.',
+  '.remit': 'Remit dev catalog: invariants, comment policy, topology.',
 };
 
 /**
@@ -181,7 +182,9 @@ describe('top-level contract', () => {
     );
 
     const empties: string[] = [];
+    const generatedSiteDirs = new Set([path.join('docs', '.astro'), path.join('docs', '.cloudflare')]);
     const walk = (rel: string): number => {
+      if (generatedSiteDirs.has(rel)) return 0;
       let count = 0;
       for (const e of fs.readdirSync(path.join(REPO_ROOT, rel), { withFileTypes: true })) {
         if (e.isDirectory()) count += walk(path.join(rel, e.name));

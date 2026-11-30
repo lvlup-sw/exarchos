@@ -45,7 +45,7 @@ describe('withBuildLock (T-38 / DR-29 mutual-exclusion primitive)', () => {
    * The lock file must be gone after the last release.
    */
   it('WithBuildLock_NConcurrentCallers_NeverOverlapAndAllRun', async () => {
-    const dir = await makeTempDir('exarchos-buildlock-');
+    const dir = await makeTempDir('remit-buildlock-');
     const lockPath = path.join(dir, 'artifact.lock');
 
     const CONCURRENCY = 8;
@@ -81,7 +81,7 @@ describe('withBuildLock (T-38 / DR-29 mutual-exclusion primitive)', () => {
    * the call is 1 s, so the lock counts as abandoned.
    */
   it('WithBuildLock_StaleLock_IsReclaimedRatherThanHanging', async () => {
-    const dir = await makeTempDir('exarchos-buildlock-stale-');
+    const dir = await makeTempDir('remit-buildlock-stale-');
     const lockPath = path.join(dir, 'artifact.lock');
 
     fs.writeFileSync(lockPath, '999999');
@@ -108,7 +108,7 @@ describe('withBuildLock (T-38 / DR-29 mutual-exclusion primitive)', () => {
    * must throw after `timeoutMs`.
    */
   it('WithBuildLock_GenuinelyHeldLock_TimesOutWithClearError', async () => {
-    const dir = await makeTempDir('exarchos-buildlock-timeout-');
+    const dir = await makeTempDir('remit-buildlock-timeout-');
     const lockPath = path.join(dir, 'artifact.lock');
 
     fs.writeFileSync(lockPath, String(process.pid));
@@ -134,7 +134,7 @@ describe('ensureBinaryBuilt (T-38 / DR-29 serialized build)', () => {
    * `BUILD_SCRATCH_PREFIX` must remain.
    */
   it('EnsureBinaryBuilt_NConcurrentCallers_BuildsExactlyOnceAndNeverOverlaps', async () => {
-    const repoRoot = await makeTempDir('exarchos-ensure-built-repo-');
+    const repoRoot = await makeTempDir('remit-ensure-built-repo-');
     const expectedBinaryPath = hostBinaryPath(repoRoot);
     const expectedContent = 'FAKE-BINARY-PAYLOAD-v1';
 
@@ -198,7 +198,7 @@ describe('ensureBinaryBuilt (T-38 / DR-29 serialized build)', () => {
    * build that writes straight to the final path shows a partial file to the observer loop.
    */
   it('EnsureBinaryBuilt_SlowBuilder_NeverExposesAPartiallyWrittenBinary', async () => {
-    const repoRoot = await makeTempDir('exarchos-ensure-built-partial-');
+    const repoRoot = await makeTempDir('remit-ensure-built-partial-');
     const expectedBinaryPath = hostBinaryPath(repoRoot);
     const chunks = ['AAAA', 'BBBB', 'CCCC', 'DDDD', 'EEEE'];
     const fullContent = chunks.join('');
@@ -240,7 +240,7 @@ describe('ensureBinaryBuilt (T-38 / DR-29 serialized build)', () => {
   });
 
   it('EnsureBinaryBuilt_AlreadyFreshBinary_SkipsBuildEntirely', async () => {
-    const repoRoot = await makeTempDir('exarchos-ensure-built-fresh-');
+    const repoRoot = await makeTempDir('remit-ensure-built-fresh-');
     const binaryPath = hostBinaryPath(repoRoot);
     fs.mkdirSync(path.dirname(binaryPath), { recursive: true });
     fs.writeFileSync(binaryPath, 'already-built');

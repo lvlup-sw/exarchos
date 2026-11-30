@@ -16,7 +16,7 @@ const RECORD_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 /** Read a selected decision once. The canonical path must stay under the checkout's knowledge directory. */
 async function readDecision(checkout: string, id: string) {
   if (!RECORD_ID.test(id)) throw new Error(`Invalid knowledge decision id '${id}'.`);
-  const reference = `.exarchos/knowledge/${id}.md`;
+  const reference = `.remit/knowledge/${id}.md`;
   const root = await realpath(checkout);
   const expected = path.resolve(root, reference);
   const absolute = await realpath(expected);

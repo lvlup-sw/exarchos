@@ -1,7 +1,7 @@
 /**
  * Acceptance suite for the installers and the signed release manifest.
- * It runs the real installers, `tools/release/get-exarchos.sh` under bash and
- * `tools/release/get-exarchos.ps1` under pwsh, against a signed fixture release.
+ * It runs the real installers, `tools/release/get-remit.sh` under bash and
+ * `tools/release/get-remit.ps1` under pwsh, against a signed fixture release.
  *
  * Only the origin is a stub: a `node:http` server on loopback serves the fixture.
  * The build-identity banner, the Ed25519-signed manifest, the SHA-512 sidecars and the verifier are real.
@@ -34,8 +34,8 @@ import { makeRepoSandbox, type RepoSandbox } from '../../tools/test-helpers/repo
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '../..');
-const SH_INSTALLER = join(REPO_ROOT, 'tools', 'release', 'get-exarchos.sh');
-const PS1_INSTALLER = join(REPO_ROOT, 'tools', 'release', 'get-exarchos.ps1');
+const SH_INSTALLER = join(REPO_ROOT, 'tools', 'release', 'get-remit.sh');
+const PS1_INSTALLER = join(REPO_ROOT, 'tools', 'release', 'get-remit.ps1');
 
 /** The repo-relative path that package.json builds the verifier to and ships. */
 const SHIPPED_VERIFIER_PATH = 'dist/release-verify.js';
@@ -53,8 +53,8 @@ function packageCopyRoot(): string {
   return packageCopy.root;
 }
 
-const LINUX_ASSET = 'exarchos-linux-x64';
-const WINDOWS_ASSET = 'exarchos-windows-x64.exe';
+const LINUX_ASSET = 'remit-linux-x64';
+const WINDOWS_ASSET = 'remit-windows-x64.exe';
 
 /**
  * On Windows, `bun` is a `.cmd` or `.ps1` shim, so a spawn without a shell cannot find it by name.
@@ -219,6 +219,7 @@ interface InstallerRun {
   /** Runs this copy of the installer instead of the shipped one. */
   readonly script?: string;
   readonly allowModifiedSource?: boolean;
+  readonly cliOnly?: boolean;
   /** The tag that the installer requests. The default is the tag of the fixture. */
   readonly requestTag?: string;
   /**
@@ -259,7 +260,7 @@ function withPath(env: NodeJS.ProcessEnv, value: string): void {
 }
 
 /**
- * Drives `get-exarchos.sh`. A bash prelude puts a `uname` shim first on PATH, so the installer detects Linux on each host.
+ * Drives `get-remit.sh`. A bash prelude puts a `uname` shim first on PATH, so the installer detects Linux on each host.
  * On Windows, git-bash reports `MINGW64_NT-…`.
  * The prelude creates the shim directory inside bash, so the path needs no translation to POSIX form.
  */
@@ -282,7 +283,7 @@ function runShInstaller(run: InstallerRun): Promise<RunResult> {
       'EOF',
       'chmod +x "$FAKEBIN/uname"',
       'export PATH="$FAKEBIN:$PATH"',
-      run.piped === true ? 'cat "$EXARCHOS_SCRIPT" | bash -s -- "$@"' : 'exec bash "$EXARCHOS_SCRIPT" "$@"',
+      run.piped === true ? 'cat "$REMIT_SCRIPT" | bash -s -- "$@"' : 'exec bash "$REMIT_SCRIPT" "$@"',
       '',
     ].join('\n'),
     { encoding: 'utf8' },
@@ -290,56 +291,62 @@ function runShInstaller(run: InstallerRun): Promise<RunResult> {
 
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    EXARCHOS_SCRIPT: toShellPath(run.script ?? SH_INSTALLER),
-    EXARCHOS_RELEASE_BASE_URL: run.baseUrl,
-    EXARCHOS_LATEST_VERSION: run.requestTag ?? run.fixture.tag,
-    EXARCHOS_INSTALL_DIR: toShellPath(run.installDir),
+    REMIT_PLUGIN_TARGETS: 'none',
+    REMIT_SCRIPT: toShellPath(run.script ?? SH_INSTALLER),
+    REMIT_RELEASE_BASE_URL: run.baseUrl,
+    REMIT_LATEST_VERSION: run.requestTag ?? run.fixture.tag,
+    REMIT_INSTALL_DIR: toShellPath(run.installDir),
     HOME: toShellPath(run.home),
   };
-  delete env['EXARCHOS_RELEASE_VERIFIER'];
-  delete env['EXARCHOS_TRUST_ROOT_PEM_FILE'];
-  if (run.verifier !== undefined) env['EXARCHOS_RELEASE_VERIFIER'] = toShellPath(run.verifier);
+  delete env['REMIT_RELEASE_VERIFIER'];
+  delete env['REMIT_TRUST_ROOT_PEM_FILE'];
+  if (run.verifier !== undefined) env['REMIT_RELEASE_VERIFIER'] = toShellPath(run.verifier);
   if (run.trustRootPem !== undefined)
-    env['EXARCHOS_TRUST_ROOT_PEM_FILE'] = toShellPath(run.trustRootPem);
-  if (run.piped === true) withPath(env, run.path ?? pathWithout('exarchos-release-verify'));
+    env['REMIT_TRUST_ROOT_PEM_FILE'] = toShellPath(run.trustRootPem);
+  if (run.piped === true) withPath(env, run.path ?? pathWithout('remit-release-verify'));
   else if (run.path !== undefined) withPath(env, run.path);
 
   const args = [toShellPath(prelude)];
   if (run.allowModifiedSource === true) args.push('--allow-modified-source');
+  if (run.cliOnly === true) args.push('--cli-only');
 
   return runAsync(BASH, args, env).finally(() => {
     rmrf(preludeDir);
   });
 }
 
-/** Drives `get-exarchos.ps1` with the same fixture release. */
+/** Drives `get-remit.ps1` with the same fixture release. */
 function runPs1Installer(run: InstallerRun): Promise<RunResult> {
   if (PWSH === undefined) throw new Error('pwsh unavailable');
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    EXARCHOS_RELEASE_BASE_URL: run.baseUrl,
-    EXARCHOS_LATEST_VERSION: run.requestTag ?? run.fixture.tag,
-    EXARCHOS_INSTALL_DIR: run.installDir,
+    REMIT_PLUGIN_TARGETS: 'none',
+    REMIT_RELEASE_BASE_URL: run.baseUrl,
+    REMIT_LATEST_VERSION: run.requestTag ?? run.fixture.tag,
+    REMIT_INSTALL_DIR: run.installDir,
+    USERPROFILE: run.home,
+    GITHUB_PATH: join(run.home, 'github-path'),
     PROCESSOR_ARCHITECTURE: 'AMD64',
   };
-  delete env['EXARCHOS_RELEASE_VERIFIER'];
-  delete env['EXARCHOS_TRUST_ROOT_PEM_FILE'];
-  if (run.verifier !== undefined) env['EXARCHOS_RELEASE_VERIFIER'] = run.verifier;
-  if (run.trustRootPem !== undefined) env['EXARCHOS_TRUST_ROOT_PEM_FILE'] = run.trustRootPem;
+  delete env['REMIT_RELEASE_VERIFIER'];
+  delete env['REMIT_TRUST_ROOT_PEM_FILE'];
+  if (run.verifier !== undefined) env['REMIT_RELEASE_VERIFIER'] = run.verifier;
+  if (run.trustRootPem !== undefined) env['REMIT_TRUST_ROOT_PEM_FILE'] = run.trustRootPem;
 
   if (run.piped === true) {
     const pwsh = onPath(PWSH);
-    env['EXARCHOS_SCRIPT'] = run.script ?? PS1_INSTALLER;
-    withPath(env, run.path ?? pathWithout('exarchos-release-verify'));
+    env['REMIT_SCRIPT'] = run.script ?? PS1_INSTALLER;
+    withPath(env, run.path ?? pathWithout('remit-release-verify'));
     return runAsync(
       pwsh,
-      ['-NoProfile', '-NonInteractive', '-Command', 'Get-Content -Raw -LiteralPath $env:EXARCHOS_SCRIPT | Invoke-Expression'],
+      ['-NoProfile', '-NonInteractive', '-Command', 'Get-Content -Raw -LiteralPath $env:REMIT_SCRIPT | Invoke-Expression'],
       env,
     );
   }
 
   const args = ['-NoProfile', '-NonInteractive', '-File', run.script ?? PS1_INSTALLER];
   if (run.allowModifiedSource === true) args.push('-AllowModifiedSource');
+  if (run.cliOnly === true) args.push('-CliOnly');
 
   return runAsync(PWSH, args, env);
 }
@@ -398,7 +405,7 @@ function freshTarget(name: string): { installDir: string; home: string } {
   return { installDir, home };
 }
 
-const UNPINNED_SENTINEL = '__EXARCHOS_PUBLISHER_TRUST_ROOT_PEM_UNPINNED__';
+const UNPINNED_SENTINEL = '__REMIT_PUBLISHER_TRUST_ROOT_PEM_UNPINNED__';
 
 /** A copy of an installer whose trust-root assignment holds the unpinned sentinel again. */
 function unpinnedCopyOf(installer: string, name: string): string {
@@ -415,11 +422,11 @@ function unpinnedCopyOf(installer: string, name: string): string {
 }
 
 function installedNames(installDir: string): string[] {
-  return ['exarchos', 'exarchos.exe'].filter((n) => existsSync(join(installDir, n)));
+  return ['remit', 'remit.exe'].filter((n) => existsSync(join(installDir, n)));
 }
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'exarchos-installer-dr20-'));
+  scratch = mkdtempSync(join(tmpdir(), 'remit-installer-dr20-'));
 
   const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as {
     scripts: Record<string, string>;
@@ -516,7 +523,7 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
       files?: string[];
       scripts: Record<string, string>;
     };
-    expect(pkg.bin?.['exarchos-release-verify']).toBe('dist/release-verify.js');
+    expect(pkg.bin?.['remit-release-verify']).toBe('dist/release-verify.js');
     expect(pkg.files).toContain('dist/release-verify.js');
     expect(pkg.scripts['build']).toContain('build:release-verifier');
     expect(existsSync(SHIPPED_VERIFIER)).toBe(true);
@@ -557,7 +564,7 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
 
   describe('the built-in verifier both installers carry', () => {
     const shCopy = (): string =>
-      builtInVerifierOf(SH_INSTALLER, `    cat > "$1" <<'EXARCHOS_EMBEDDED_VERIFIER'`, 'EXARCHOS_EMBEDDED_VERIFIER');
+      builtInVerifierOf(SH_INSTALLER, `    cat > "$1" <<'REMIT_EMBEDDED_VERIFIER'`, 'REMIT_EMBEDDED_VERIFIER');
     const ps1Copy = (): string =>
       builtInVerifierOf(PS1_INSTALLER, "$script:EmbeddedReleaseVerifier = @'", "'@");
 
@@ -602,10 +609,27 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
     }, 180_000);
   });
 
-  describe.skipIf(BASH === undefined)(shellSuite('tools/release/get-exarchos.sh', BASH, 'bash'), () => {
+  for (const [host, shell, runner, asset, executable] of [
+    ['Bash', BASH, runShInstaller, LINUX_ASSET, 'remit'],
+    ['PowerShell', PWSH, runPs1Installer, WINDOWS_ASSET, 'remit.exe'],
+  ] as const) {
+    it.skipIf(shell === undefined)(`${host} upgrades and reinstalls the same signed executable`, async () => {
+      const { fixture, origin } = await scenario(`upgrade-${host}`, { assets: [asset] });
+      const target = freshTarget(`upgrade-${host}`);
+      const destination = join(target.installDir, executable);
+      writeFileSync(destination, 'previous installation');
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const result = await runner({ ...target, fixture, baseUrl: origin.baseUrl, trustRootPem: fixture.trustRootPem });
+        expect(result.status, result.output).toBe(0);
+        expect(readFileSync(destination)).toEqual(readFileSync(join(fixture.releaseDir, asset)));
+      }
+    }, 180_000);
+  }
+
+  describe.skipIf(BASH === undefined)(shellSuite('tools/release/get-remit.sh', BASH, 'bash'), () => {
     /** The verified path must still write the PATH block to `.bashrc`. */
     it('installs a release whose signed manifest verifies on all four dimensions', async () => {
-      const binary = process.env['EXARCHOS_PR_INSTALL_BINARY'];
+      const binary = process.env['REMIT_PR_INSTALL_BINARY'];
       const { fixture, origin } = await scenario('sh-happy', {
         ...(binary === undefined ? {} : { assetFiles: { [LINUX_ASSET]: binary } }),
       });
@@ -618,10 +642,10 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
       });
       expect(result.status, result.output).toBe(0);
       expect(result.output).toContain('release manifest verified');
-      expect(installedNames(target.installDir)).toContain('exarchos');
-      expect(readFileSync(join(target.home, '.bashrc'), 'utf8')).toContain('>>> exarchos >>>');
+      expect(installedNames(target.installDir)).toContain('remit');
+      expect(readFileSync(join(target.home, '.bashrc'), 'utf8')).toContain('>>> remit >>>');
       if (binary !== undefined) {
-        const installed = await spawnAsync(join(target.installDir, 'exarchos'), ['--version'], {
+        const installed = await spawnAsync(join(target.installDir, 'remit'), ['--version'], {
           cwd: target.home,
           env: { ...process.env, HOME: target.home },
           timeout: 15_000,
@@ -779,12 +803,12 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
         allowModifiedSource: true,
       });
       expect(escaped.status, escaped.output).toBe(0);
-      expect(installedNames(allowed.installDir)).toContain('exarchos');
+      expect(installedNames(allowed.installDir)).toContain('remit');
     }, 240_000);
 
     it('a v1 build-identity banner is treated as untrustworthy, not as clean', async () => {
       const { fixture, origin } = await scenario('sh-v1', {
-        marker: 'exarchos-build-identity/v1',
+        marker: 'remit-build-identity/v1',
       });
       const target = freshTarget('sh-v1');
       const result = await runShInstaller({
@@ -824,10 +848,10 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
         piped: true,
       });
       expect(result.status, result.output).toBe(0);
-      expect(result.output).toContain('exarchos-release-verify.cjs');
+      expect(result.output).toContain('remit-release-verify.cjs');
       expect(result.output).toContain('(built-in verifier)');
       expect(result.output).toContain('release manifest verified');
-      expect(installedNames(target.installDir)).toContain('exarchos');
+      expect(installedNames(target.installDir)).toContain('remit');
     }, 180_000);
 
     it('curl | bash: the built-in verifier rejects a tampered signature', async () => {
@@ -841,13 +865,13 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
         piped: true,
       });
       expect(result.status, result.output).not.toBe(0);
-      expect(result.output).toContain('exarchos-release-verify.cjs');
+      expect(result.output).toContain('remit-release-verify.cjs');
       expect(result.output).toContain('manifest-signature');
       expect(installedNames(target.installDir)).toEqual([]);
     }, 180_000);
   });
 
-  describe.skipIf(PWSH === undefined)(shellSuite('tools/release/get-exarchos.ps1', PWSH, 'pwsh'), () => {
+  describe.skipIf(PWSH === undefined)(shellSuite('tools/release/get-remit.ps1', PWSH, 'pwsh'), () => {
     it('installs a release whose signed manifest verifies on all four dimensions', async () => {
       const { fixture, origin } = await scenario('ps-happy', {});
       const target = freshTarget('ps-happy');
@@ -859,7 +883,7 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
       });
       expect(result.status, result.output).toBe(0);
       expect(result.output).toContain('Release manifest verified');
-      expect(installedNames(target.installDir)).toContain('exarchos.exe');
+      expect(installedNames(target.installDir)).toContain('remit.exe');
     }, 180_000);
 
     it('Installer_ManifestMismatch_RejectsInstall — a tampered signature aborts', async () => {
@@ -1000,11 +1024,11 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
         allowModifiedSource: true,
       });
       expect(escaped.status, escaped.output).toBe(0);
-      expect(installedNames(allowed.installDir)).toContain('exarchos.exe');
+      expect(installedNames(allowed.installDir)).toContain('remit.exe');
     }, 240_000);
 
     it('a v1 build-identity banner is treated as untrustworthy, not as clean', async () => {
-      const { fixture, origin } = await scenario('ps-v1', { marker: 'exarchos-build-identity/v1' });
+      const { fixture, origin } = await scenario('ps-v1', { marker: 'remit-build-identity/v1' });
       const target = freshTarget('ps-v1');
       const result = await runPs1Installer({
         fixture,
@@ -1043,10 +1067,10 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
         piped: true,
       });
       expect(result.status, result.output).toBe(0);
-      expect(result.output).toContain('exarchos-release-verify.cjs');
+      expect(result.output).toContain('remit-release-verify.cjs');
       expect(result.output).toContain('(built-in verifier)');
       expect(result.output).toContain('Release manifest verified');
-      expect(installedNames(target.installDir)).toContain('exarchos.exe');
+      expect(installedNames(target.installDir)).toContain('remit.exe');
     }, 180_000);
 
     it('irm | iex: the built-in verifier rejects a tampered signature', async () => {
@@ -1060,7 +1084,7 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
         piped: true,
       });
       expect(result.status, result.output).not.toBe(0);
-      expect(result.output).toContain('exarchos-release-verify.cjs');
+      expect(result.output).toContain('remit-release-verify.cjs');
       expect(result.output).toContain('manifest-signature');
       expect(installedNames(target.installDir)).toEqual([]);
     }, 180_000);

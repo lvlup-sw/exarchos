@@ -244,7 +244,7 @@ describe('Runbook autoEmits ⇄ step-derived emissions (bijection)', () => {
     const conditionalUnderDeclarer: RunbookDefinition = {
       ...TASK_FIX,
       id: 'conditional-fixture',
-      steps: [{ tool: 'exarchos_orchestrate', action: 'doctor', onFail: 'stop' }],
+      steps: [{ tool: 'remit_orchestrate', action: 'doctor', onFail: 'stop' }],
       autoEmits: [],
     };
     expect(stepDerivedAutoEmits(conditionalUnderDeclarer, 'every')).toContain('diagnostic.executed');

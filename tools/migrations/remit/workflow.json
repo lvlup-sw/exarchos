@@ -1,0 +1,60 @@
+{
+  "name": "Release Remit",
+  "stages": [
+    {
+      "id": "contract",
+      "prompt": "Record release and rollback owners, candidate version, signed upgrade fixtures and the previous product spelling for the inventory."
+    },
+    {
+      "id": "runtime",
+      "after": [
+        "contract"
+      ],
+      "prompt": "Convert the CLI, configuration, protocol, package and plugins to Remit. Import previous stores from explicit paths. Regenerate projections and verify custody and replay."
+    },
+    {
+      "id": "distribution",
+      "after": [
+        "contract"
+      ],
+      "prompt": "Implement signed native installers and host selection. Build the public Astro site with both scripts at its root. Stage marketplace changes."
+    },
+    {
+      "id": "integrate",
+      "after": [
+        "runtime",
+        "distribution"
+      ],
+      "prompt": "Publish one implementation PR above the planning PR. Run the full tracked-path and blob census, typecheck, render, build and package validation locally."
+    },
+    {
+      "id": "upgrade-proof",
+      "after": [
+        "integrate"
+      ],
+      "prompt": "Run the previous signed release and seed a workflow. Import into Remit, compare receipt and evidence bytes, settle active work and verify rollback."
+    },
+    {
+      "id": "install-proof",
+      "after": [
+        "integrate"
+      ],
+      "prompt": "Exercise fresh, repeat, CLI-only, selected hosts and partial failure on Bash and PowerShell. Verify the signed release and record artifact digests."
+    },
+    {
+      "id": "rehearse",
+      "after": [
+        "upgrade-proof",
+        "install-proof"
+      ],
+      "prompt": "Fetch both installer scripts from the public site without credentials. Verify release downloads and plugin registration. Record exact revision and host evidence."
+    },
+    {
+      "id": "cutover",
+      "after": [
+        "rehearse"
+      ],
+      "prompt": "Release owner publishes the signed release, repository name and catalog after the gates pass. Verify public endpoints and restore the previous default if a check fails."
+    }
+  ]
+}

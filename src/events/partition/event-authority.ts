@@ -1,4 +1,4 @@
-// RESERVED(issue: #1876, owner: exarchos, expires: 2027-03-31) — production code
+// RESERVED(issue: #1876, owner: remit, expires: 2027-03-31) — production code
 // with no production importer yet. It is the shipped classification, not test
 // infrastructure. A doctor check, a retention policy, and an append-path refusal
 // will read it, and none of them exist yet.

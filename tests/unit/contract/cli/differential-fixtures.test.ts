@@ -33,7 +33,7 @@ import { FAILURE_LAYERS, CONTRACT_EXIT_CODES } from '../../../../src/contract/er
 
 function createContext(): DispatchContext {
   return {
-    stateDir: '/tmp/exarchos-differential',
+    stateDir: '/tmp/remit-differential',
     eventStore: {} as DispatchContext['eventStore'],
     enableTelemetry: false,
   };
@@ -119,7 +119,7 @@ describe('CLI ⇄ MCP differential (end-to-end through buildCli)', () => {
       const program = buildCli(ctx);
       const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
 
-      await program.parseAsync(['node', 'exarchos', ...differential.argv, '--json']);
+      await program.parseAsync(['node', 'remit', ...differential.argv, '--json']);
 
       const stdoutText = stdoutSpy.mock.calls.map(([s]) => s).join('');
       stdoutSpy.mockRestore();
@@ -140,7 +140,7 @@ describe('CLI ⇄ MCP differential (end-to-end through buildCli)', () => {
     vi.mocked(dispatch).mockResolvedValueOnce(successCase.result);
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'exarchos', ...successCase.argv, '--json']);
+    await program.parseAsync(['node', 'remit', ...successCase.argv, '--json']);
     stdoutSpy.mockRestore();
     expect(dispatch).toHaveBeenCalledTimes(1);
   });

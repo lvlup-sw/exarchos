@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #
-# Cloud Agent install phase for Exarchos.
+# Cloud Agent install phase for Remit.
 #
 # Idempotent repository bootstrap: it may run repeatedly and against cached or
 # partially-prepared state, so every step is safe to re-run. It installs the one
 # toolchain the default base image lacks (Bun), refreshes both npm workspaces,
-# and compiles the host CLI so `exarchos` is on PATH out of the box.
+# and compiles the host CLI so `remit` is on PATH out of the box.
 #
 # Node (>= 20; the base image ships Node 22 via nvm) and the C/C++ toolchain
 # that better-sqlite3 needs (gcc/g++/make/python3) already come from the base
@@ -25,7 +25,7 @@ BUN_VERSION="1.3.13"
 # we meant to run. Bumping BUN_VERSION means bumping this line with it.
 BUN_SHA256="79c0771fa8b92c33aae41e15a0e0d307ea99d0e2f00317c71c6c53237a78e25a"
 
-echo "==> Exarchos install: node $(node --version), npm $(npm --version)"
+echo "==> Remit install: node $(node --version), npm $(npm --version)"
 
 export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 export PATH="$BUN_INSTALL/bin:$PATH"
@@ -103,12 +103,12 @@ echo "==> Installing dependencies"
 bash tools/release/npm-ci-retry.sh
 
 # 3. Compile the host CLI + MCP server into a single binary and expose it on
-#    PATH. This makes `exarchos` usable immediately and lets the process-fidelity
+#    PATH. This makes `remit` usable immediately and lets the process-fidelity
 #    suite (`npm run test:process`) resolve the binary. The output is a durable
 #    file, appropriate for the install phase.
 echo "==> Building host binary (linux-x64)"
 bun run tools/release/build-binary.ts --target linux-x64
-sudo ln -sf "$REPO_ROOT/dist/bin/exarchos-linux-x64" /usr/local/bin/exarchos
-echo "==> exarchos $(exarchos --version) on PATH at $(command -v exarchos)"
+sudo ln -sf "$REPO_ROOT/dist/bin/remit-linux-x64" /usr/local/bin/remit
+echo "==> remit $(remit --version) on PATH at $(command -v remit)"
 
-echo "==> Exarchos install complete"
+echo "==> Remit install complete"

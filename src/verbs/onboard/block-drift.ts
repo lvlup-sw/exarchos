@@ -81,7 +81,7 @@ export function checkBlockDrift(projectRoot: string, deps: BlockDriftDeps = {}):
       ...base,
       status: 'Warning',
       message: `${AGENTS_MD_FILENAME} on-ramp block is not installed.`,
-      fix: 'Run `exarchos onboard` to install the Exarchos on-ramp block.',
+      fix: 'Run `remit onboard` to install the Remit on-ramp block.',
       durationMs: Date.now() - start,
     };
   }
@@ -94,7 +94,7 @@ export function checkBlockDrift(projectRoot: string, deps: BlockDriftDeps = {}):
       ...base,
       status: 'Warning',
       message: `Could not read ${agentsPath} to check on-ramp block drift.`,
-      fix: `Ensure ${AGENTS_MD_FILENAME} is readable, then re-run \`exarchos doctor\`.`,
+      fix: `Ensure ${AGENTS_MD_FILENAME} is readable, then re-run \`remit doctor\`.`,
       durationMs: Date.now() - start,
     };
   }
@@ -116,7 +116,7 @@ export function checkBlockDrift(projectRoot: string, deps: BlockDriftDeps = {}):
     message:
       `${AGENTS_MD_FILENAME} on-ramp block drifted from the canonical binding block ` +
       `(installed ${installedHash} vs expected ${canonicalHash}).`,
-    fix: 'Run `exarchos onboard` to re-write the on-ramp block from binding/standard/block.md.',
+    fix: 'Run `remit onboard` to re-write the on-ramp block from binding/standard/block.md.',
     durationMs: Date.now() - start,
   };
 }

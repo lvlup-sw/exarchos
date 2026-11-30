@@ -8,7 +8,7 @@
  *     The cost of the deep rung (a discover bridge and a brainstorm loop) is opt-in.
  */
 
-// RESERVED(issue: #1581, owner: exarchos, expires: 2027-01-31) — dead stub, deleted at expiry if no caller adopts it.
+// RESERVED(issue: #1581, owner: remit, expires: 2027-01-31) — dead stub, deleted at expiry if no caller adopts it.
 
 import type { DesignDepth } from './plan-depth-policy.js';
 

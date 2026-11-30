@@ -86,7 +86,7 @@ export function checkStaleSkillDirs(deps: StaleSkillDirsDeps = {}): CheckResult 
       `${found.length} stale renamed skill director${found.length === 1 ? 'y' : 'ies'} ` +
       `present: ${found.join(', ')}.`,
     fix:
-      'Run `exarchos onboard` (or `exarchos doctor --fix`) to remove the ' +
+      'Run `remit onboard` (or `remit doctor --fix`) to remove the ' +
       'provenance-matched old-name skill directories; any modified or unrecognized ' +
       'directory is preserved and must be reviewed and removed by hand.',
     durationMs: Date.now() - start,

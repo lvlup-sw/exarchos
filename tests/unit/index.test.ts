@@ -54,7 +54,7 @@ describe('initializeBackend', () => {
     const path = await import('node:path');
     mkdirSync(tmpDir, { recursive: true });
 
-    const dbPath = path.join(tmpDir, 'exarchos.db');
+    const dbPath = path.join(tmpDir, 'remit.db');
     writeFileSync(dbPath, 'this is not a valid sqlite database');
 
     await expect(initializeBackend(tmpDir)).rejects.toBeInstanceOf(SqliteCorruptError);
@@ -107,8 +107,8 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
   it('matches a POSIX direct invocation', () => {
     expect(
       isDirectExecution(
-        'file:///Users/foo/.npm/bin/exarchos.js',
-        '/Users/foo/.npm/bin/exarchos.js',
+        'file:///Users/foo/.npm/bin/remit.js',
+        '/Users/foo/.npm/bin/remit.js',
       ),
     ).toBe(true);
   });
@@ -116,8 +116,8 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
   it('matches a Windows direct invocation despite backslash separators', () => {
     expect(
       isDirectExecution(
-        'file:///C:/Users/foo/AppData/Roaming/npm/node_modules/@lvlup-sw/exarchos/dist/exarchos.js',
-        'C:\\Users\\foo\\AppData\\Roaming\\npm\\node_modules\\@lvlup-sw\\exarchos\\dist\\exarchos.js',
+        'file:///C:/Users/foo/AppData/Roaming/npm/node_modules/@lvlup-sw/remit/dist/remit.js',
+        'C:\\Users\\foo\\AppData\\Roaming\\npm\\node_modules\\@lvlup-sw\\remit\\dist\\remit.js',
       ),
     ).toBe(true);
   });
@@ -126,8 +126,8 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
   it('matches when argv[1] is a .ts source path but the module loads as .js', () => {
     expect(
       isDirectExecution(
-        'file:///Users/foo/repo/src/exarchos.js',
-        '/Users/foo/repo/src/exarchos.ts',
+        'file:///Users/foo/repo/src/remit.js',
+        '/Users/foo/repo/src/remit.ts',
       ),
     ).toBe(true);
   });
@@ -135,8 +135,8 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
   it('matches a Windows .ts → .js invocation (normalize + extension swap)', () => {
     expect(
       isDirectExecution(
-        'file:///C:/Users/foo/repo/src/exarchos.js',
-        'C:\\Users\\foo\\repo\\src\\exarchos.ts',
+        'file:///C:/Users/foo/repo/src/remit.js',
+        'C:\\Users\\foo\\repo\\src\\remit.ts',
       ),
     ).toBe(true);
   });
@@ -144,22 +144,22 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
   it('returns false when the module is imported by an unrelated script', () => {
     expect(
       isDirectExecution(
-        'file:///Users/foo/repo/dist/exarchos.js',
+        'file:///Users/foo/repo/dist/remit.js',
         '/Users/foo/repo/tests/run-tests.js',
       ),
     ).toBe(false);
   });
 
   it('returns false when argv[1] is missing', () => {
-    expect(isDirectExecution('file:///Users/foo/repo/dist/exarchos.js', undefined)).toBe(false);
+    expect(isDirectExecution('file:///Users/foo/repo/dist/remit.js', undefined)).toBe(false);
   });
 
   /** `import.meta.url` percent-encodes a space, and `process.argv[1]` is a raw path. `fileURLToPath()` must decode the URL before the comparison. */
   it('matches a POSIX path containing a space (percent-encoded in import.meta.url)', () => {
     expect(
       isDirectExecution(
-        'file:///Users/Reed%20Salus/repo/dist/exarchos.js',
-        '/Users/Reed Salus/repo/dist/exarchos.js',
+        'file:///Users/Reed%20Salus/repo/dist/remit.js',
+        '/Users/Reed Salus/repo/dist/remit.js',
       ),
     ).toBe(true);
   });
@@ -167,8 +167,8 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
   it('matches a Windows path containing a space (percent-encoded + backslash separators)', () => {
     expect(
       isDirectExecution(
-        'file:///C:/Users/John%20Doe/repo/dist/exarchos.js',
-        'C:\\Users\\John Doe\\repo\\dist\\exarchos.js',
+        'file:///C:/Users/John%20Doe/repo/dist/remit.js',
+        'C:\\Users\\John Doe\\repo\\dist\\remit.js',
       ),
     ).toBe(true);
   });
@@ -181,7 +181,7 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
     let scratch: string;
 
     beforeEach(() => {
-      scratch = mkdtempSync(join(tmpdir(), 'exarchos-symlink-test-'));
+      scratch = mkdtempSync(join(tmpdir(), 'remit-symlink-test-'));
     });
 
     afterEach(() => {
@@ -191,12 +191,12 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
     it('matches when argv[1] is a symlink to the real module', () => {
       const realDir = join(scratch, 'dist');
       mkdirSync(realDir, { recursive: true });
-      const realScript = join(realDir, 'exarchos.js');
+      const realScript = join(realDir, 'remit.js');
       writeFileSync(realScript, '// fixture\n');
 
       const binDir = join(scratch, 'bin');
       mkdirSync(binDir, { recursive: true });
-      const linkPath = join(binDir, 'exarchos');
+      const linkPath = join(binDir, 'remit');
       symlinkSync(realScript, linkPath);
 
       const metaUrl = pathToFileURL(realScript).href;
@@ -208,8 +208,8 @@ describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () =>
     it('falls back to raw argv[1] when realpath fails (path does not exist)', () => {
       expect(
         isDirectExecution(
-          'file:///Users/foo/.npm/bin/exarchos.js',
-          '/Users/foo/.npm/bin/exarchos.js',
+          'file:///Users/foo/.npm/bin/remit.js',
+          '/Users/foo/.npm/bin/remit.js',
         ),
       ).toBe(true);
     });

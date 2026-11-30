@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 226" role="img" aria-labelledby="title desc">
+  <title id="title">What settle checks</title>
+  <desc id="desc">The approved capsule and the harness’s evidence meet at settle. The receipt records which requirements the revision meets.</desc>
+  <style>
+    svg {color:#752b39;background:#f7d8af}
+    @media (prefers-color-scheme:dark) {svg {color:#f3be65;background:#342823}}
+    text {font:16px system-ui,sans-serif;fill:currentColor}
+    .label {font-weight:bold}
+    path {fill:none;stroke:currentColor;stroke-width:2}
+  </style>
+  <text x="20" y="32" class="label">Prepare</text>
+  <text x="20" y="57">Approved checks</text>
+  <text x="178" y="32" class="label">Your harness</text>
+  <text x="178" y="57">Claims + evidence</text>
+  <path d="M80 72v22h160V72M160 94v24m-5-5 5 5 5-5"/>
+  <text x="160" y="148" text-anchor="middle" class="label">settle</text>
+  <text x="160" y="175" text-anchor="middle">Check the target revision</text>
+  <text x="160" y="201" text-anchor="middle">and record a receipt</text>
+</svg>

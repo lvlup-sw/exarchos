@@ -39,11 +39,11 @@ describe('AgentSpec capability declarations', () => {
     }
   });
 
-  /** The `mcp:exarchos:readonly` capability tier enforces the trust boundary of the reviewer. */
+  /** The `mcp:remit:readonly` capability tier enforces the trust boundary of the reviewer. */
   it('AgentSpec_ReviewerCapabilities_ReadOnly', () => {
     const caps = resolveCapabilities(REVIEWER.posture, REVIEWER.id);
     expect(caps.has('fs:read')).toBe(true);
-    expect(caps.has('mcp:exarchos:readonly')).toBe(false);
+    expect(caps.has('mcp:remit:readonly')).toBe(false);
     expect(caps.has('fs:write')).toBe(false);
   });
 
@@ -51,7 +51,7 @@ describe('AgentSpec capability declarations', () => {
   it('REVIEWER_SystemPrompt_LacksForbiddenActionsBlock', () => {
     expect(REVIEWER.systemPrompt).not.toContain('Forbidden MCP Actions');
     expect(REVIEWER.systemPrompt).not.toContain('You MUST NOT call any other MCP action');
-    expect(REVIEWER.systemPrompt).not.toContain('exarchos_event append/batch_append');
+    expect(REVIEWER.systemPrompt).not.toContain('remit_event append/batch_append');
   });
 
   /**
@@ -140,19 +140,19 @@ describe('AgentSpec capability declarations', () => {
   });
 
   /**
-   * `exarchos run-tests` resolves the test command of the consumer at runtime, from its cwd. The
+   * `remit run-tests` resolves the test command of the consumer at runtime, from its cwd. The
    * agent files ship static, so a toolchain command resolved at generation time fails for a
    * consumer on another toolchain.
    */
-  it('Hooks_PostTestCommand_IsRuntimeResolvingExarchosRunTests_NotBakedToolchain', () => {
+  it('Hooks_PostTestCommand_IsRuntimeResolvingRemitRunTests_NotBakedToolchain', () => {
     for (const spec of ALL_AGENT_SPECS) {
       const postTestRules = (spec.validationRules ?? []).filter(
         (r) => r.trigger === 'post-test' && typeof r.command === 'string',
       );
       for (const rule of postTestRules) {
         const cmd = rule.command as string;
-        expect(cmd, `${spec.id} post-test command must be 'exarchos run-tests'`).toBe(
-          'exarchos run-tests',
+        expect(cmd, `${spec.id} post-test command must be 'remit run-tests'`).toBe(
+          'remit run-tests',
         );
         expect(
           /npm |yarn |pnpm |cargo |pytest|dotnet |\{\{testCommand\}\}/.test(cmd),

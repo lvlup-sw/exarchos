@@ -1,5 +1,5 @@
 /**
- * The `exarchos version --check-plugin-root <path>` subcommand. It calls
+ * The `remit version --check-plugin-root <path>` subcommand. It calls
  * `checkPluginRootCompatibility` for a plugin root and returns an exit code:
  *   - 0: the binary satisfies `metadata.compat.minBinaryVersion`, or the plugin has
  *     no usable compat metadata. The second case writes an advisory to stderr.
@@ -17,7 +17,7 @@ export interface VersionCheckOptions {
 }
 
 /**
- * Entry point for `exarchos version --check-plugin-root <path>`. It returns the exit
+ * Entry point for `remit version --check-plugin-root <path>`. It returns the exit
  * code and does not call `process.exit()`, so tests can assert the code. A compatible
  * result writes one line to stdout. An advisory or a drift writes to stderr, so a CI
  * log shows it when stdout goes to a file.
@@ -28,12 +28,12 @@ export async function handleVersionCheck(
   const result = checkPluginRootCompatibility(opts.pluginRoot, opts.binaryVersion);
 
   if (result.minRequired === null) {
-    process.stderr.write(`exarchos version: ${result.message}\n`);
+    process.stderr.write(`remit version: ${result.message}\n`);
     return 0;
   }
 
   if (!result.compatible) {
-    process.stderr.write(`exarchos version: ${result.message}\n`);
+    process.stderr.write(`remit version: ${result.message}\n`);
     return 1;
   }
 

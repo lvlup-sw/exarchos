@@ -22,14 +22,14 @@ let stateDir: string;
 let installDir: string;
 
 function seedInstall(overrides?: Partial<{ pkg: string }>): void {
-  const pkg = overrides?.pkg ?? JSON.stringify({ name: 'exarchos', version: '2.11.0' });
+  const pkg = overrides?.pkg ?? JSON.stringify({ name: 'remit', version: '2.11.0' });
   fs.mkdirSync(path.join(root, '.claude-plugin'), { recursive: true });
   fs.mkdirSync(path.join(root, 'skills', 'claude', 'skill-a'), { recursive: true });
   fs.mkdirSync(cacheDir, { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), pkg);
-  fs.writeFileSync(path.join(root, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'exarchos' }));
+  fs.writeFileSync(path.join(root, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'remit' }));
   fs.writeFileSync(path.join(root, 'skills', 'claude', 'skill-a', 'SKILL.md'), '# A\nbody\n');
-  fs.writeFileSync(path.join(cacheDir, CACHE_DESCRIPTOR_FILENAME), JSON.stringify({ owner: 'exarchos@2.11.0' }));
+  fs.writeFileSync(path.join(cacheDir, CACHE_DESCRIPTOR_FILENAME), JSON.stringify({ owner: 'remit@2.11.0' }));
 }
 
 /** Installed-posture probes, driven purely by injected env (no fs fallback). */
@@ -39,13 +39,13 @@ function installedProbes(): DoctorProbes {
 
 /**
  * Env for an installed posture, with the identity lock in the temp tree.
- * Without `EXARCHOS_INSTALL_STATE_DIR`, these tests read and write the lock in the real home directory.
+ * Without `REMIT_INSTALL_STATE_DIR`, these tests read and write the lock in the real home directory.
  */
 function lockEnv(): Record<string, string> {
   return {
-    EXARCHOS_PLUGIN_ROOT: root,
-    EXARCHOS_CACHE_DIR: cacheDir,
-    EXARCHOS_INSTALL_STATE_DIR: installDir,
+    REMIT_PLUGIN_ROOT: root,
+    REMIT_CACHE_DIR: cacheDir,
+    REMIT_INSTALL_STATE_DIR: installDir,
   };
 }
 
@@ -112,7 +112,7 @@ describe('doctor install-freshness check', () => {
    */
   it('reports Pass with no plugin-root env (source checkout is not a corrupt install)', async () => {
     const r = await installFreshness(
-      makeStubProbes({ env: { EXARCHOS_INSTALL_STATE_DIR: installDir }, stateDir }),
+      makeStubProbes({ env: { REMIT_INSTALL_STATE_DIR: installDir }, stateDir }),
       signal,
     );
     expect(r.status).toBe('Pass');

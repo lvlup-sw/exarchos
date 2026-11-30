@@ -19,7 +19,7 @@ whatever floats in at build time.
 | `mcp-sdk`              | `package`  | `@modelcontextprotocol/sdk` dependency    | — (version-only; must be an **exact** pin)         |
 | `action-id-registry`   | `registry` | — (digest-only)                           | sorted `<tool>.<action>` ActionIds from `registry` |
 | `compatibility-policy` | `policy`   | `COMPATIBILITY_POLICY_VERSION`            | `src/lib/plugin-compat.ts`                         |
-| `invariant-catalog`    | `catalog`  | `.exarchos/invariants.md` `schema-version`| `.exarchos/invariants.md`                          |
+| `invariant-catalog`    | `catalog`  | `.remit/invariants.md` `schema-version`| `.remit/invariants.md`                          |
 | `contract-surface`     | `schema`   | `CONTRACT_SURFACE_VERSION` (P03-02)       | canonical `serializeContractSurface()` (P03-02)    |
 
 Each authority is one of: **version-only** (`digest: null`), **digest-only**
@@ -113,7 +113,7 @@ After any **intentional** change to a frozen authority the verify test goes red.
 Review the change, then re-approve by regenerating the lock:
 
 ```sh
-# from servers/exarchos-mcp
+# from servers/remit-mcp
 npx tsx src/contract/authority-lock-cli.ts
 ```
 

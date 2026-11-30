@@ -14,8 +14,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { canonicalJson } from '../../../../src/contract/request-context.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -69,10 +69,10 @@ function worktreeOf(taskId: string): string {
   return repository.treeOf(taskId);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 
 /** The base capsule with a second task beside `task-verify`. Both tasks are required, and both have terms. */
-function twoTaskCapsule(): ExarchosCapsuleV1 {
+function twoTaskCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -151,7 +151,7 @@ function gateLeaf(options: { readonly refuse?: string; readonly before?: (taskId
 
 /** The collaborators of the executor, with the mock-boundary leaf of the case. */
 function executeDeps(gate: LeafHandler): ExecuteIntentDeps {
-  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate }, 'exarchos_orchestrate');
+  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate }, 'remit_orchestrate');
   return {
     ...production,
     runbookTable: ALL_RUNBOOKS.map((runbook) => runbook.id === 'task-completion' ? {

@@ -1,12 +1,12 @@
 {
-  "name": "exarchos",
+  "name": "remit",
   "description": "A local-first SDLC workflow harness \u2014 structured, durable state for coding agents, with convergence gates, agent teams, and full audit trail.",
   "version": "2.9.0-rc.1",
   "author": {
     "name": "LevelUp Software"
   },
-  "homepage": "https://github.com/lvlup-sw/exarchos",
-  "repository": "https://github.com/lvlup-sw/exarchos",
+  "homepage": "https://github.com/lvlup-sw/remit",
+  "repository": "https://github.com/lvlup-sw/remit",
   "license": "Apache-2.0",
   "keywords": [
     "workflow",
@@ -22,15 +22,15 @@
   "commands": "./rendered/commands/",
   "skills": "./rendered/skills/",
   "mcpServers": {
-    "exarchos": {
+    "remit": {
       "type": "stdio",
-      "command": "exarchos",
+      "command": "remit",
       "args": [
         "mcp"
       ],
       "env": {
         "WORKFLOW_STATE_DIR": "~/.claude/workflow-state",
-        "EXARCHOS_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}"
+        "REMIT_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}"
       }
     }
   },

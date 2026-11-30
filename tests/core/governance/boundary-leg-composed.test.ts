@@ -72,7 +72,7 @@ interface FixtureOptions {
   readonly root: 'src' | 'lib';
   readonly violation: boolean;
   readonly localInstall: boolean;
-  readonly exarchosYml?: string;
+  readonly remitYml?: string;
   readonly cleanSrcToo?: boolean;
   /** The boundary config text. The default is {@link CRUISER_CONFIG}. */
   readonly cruiserConfig?: string;
@@ -119,7 +119,7 @@ async function fixture(opts: FixtureOptions): Promise<string> {
     ...modules(opts.root, opts.violation),
     ...(opts.cleanSrcToo === true ? modules('src', false) : {}),
     ...(opts.docsOnly === true ? { 'docs/README.md': '# notes\n' } : {}),
-    ...(opts.exarchosYml === undefined ? {} : { '.exarchos.yml': opts.exarchosYml }),
+    ...(opts.remitYml === undefined ? {} : { '.remit.yml': opts.remitYml }),
   };
   const repository = await scopedRepository({ integrationBranch: 'gov-boundary-fixture', files });
   scratchDirs.push(repository.root);
@@ -135,7 +135,7 @@ async function fixture(opts: FixtureOptions): Promise<string> {
 /** Runs `check_static_analysis` for one task, and returns the reply data and the `gate.executed` rows of the task. */
 async function runGate(taskId: string, repoRoot: string): Promise<{ readonly data: Rec; readonly rows: readonly Rec[] }> {
   const obs = await harness.runAction(
-    'exarchos_orchestrate',
+    'remit_orchestrate',
     'check_static_analysis',
     { featureId: FEATURE_ID, taskId, repoRoot },
     { timeoutMs: 180_000 },
@@ -210,7 +210,7 @@ describe('governance — the boundary leg through the production composition', (
   }, 400_000);
 
   /**
-   * A project `.exarchos.yml` that does not load is never read as no config.
+   * A project `.remit.yml` that does not load is never read as no config.
    * BLOCKING ARM: the leg fails, and the report names the file and the error. It does not scan the default roots, where
    * `src/` is clean, so a silent fallback gives a PASS here.
    * NEGATIVE TWIN: the same tree with a valid config scans the configured `lib/` root, and its violation fails the leg.
@@ -223,14 +223,14 @@ describe('governance — the boundary leg through the production composition', (
       violation: true,
       localInstall: true,
       cleanSrcToo: true,
-      exarchosYml: "ownership:\n  firstParty:\n    - 'lib/**'\nnotARealKey: true\n",
+      remitYml: "ownership:\n  firstParty:\n    - 'lib/**'\nnotARealKey: true\n",
     });
 
     const refused = await runGate('T-config-does-not-load', broken);
     const report = String(refused.data.report);
     expect(refused.data).toMatchObject({ passed: false, verdict: 'fail' });
     expect(report).toContain(
-      `- **FAIL**: Import boundaries — the project config ${path.join(broken, '.exarchos.yml')} does not load`,
+      `- **FAIL**: Import boundaries — the project config ${path.join(broken, '.remit.yml')} does not load`,
     );
     expect(report).toContain('notARealKey');
     expect(report).not.toContain('- **PASS**: Import boundaries');
@@ -242,7 +242,7 @@ describe('governance — the boundary leg through the production composition', (
       violation: true,
       localInstall: true,
       cleanSrcToo: true,
-      exarchosYml: "ownership:\n  firstParty:\n    - 'lib/**'\n",
+      remitYml: "ownership:\n  firstParty:\n    - 'lib/**'\n",
     });
     const scoped = await runGate('T-config-loads', valid);
     const scopedReport = String(scoped.data.report);
@@ -348,7 +348,7 @@ describe('governance — the boundary leg through the production composition', (
       violation: true,
       localInstall: true,
       docsOnly: true,
-      exarchosYml: "ownership:\n  firstParty:\n    - 'docs/**'\n",
+      remitYml: "ownership:\n  firstParty:\n    - 'docs/**'\n",
     });
     expectTheFixtureBin(emptyRoot);
 
@@ -371,7 +371,7 @@ describe('governance — the boundary leg through the production composition', (
       violation: true,
       localInstall: true,
       docsOnly: true,
-      exarchosYml: "ownership:\n  firstParty:\n    - 'src/**'\n",
+      remitYml: "ownership:\n  firstParty:\n    - 'src/**'\n",
     });
     expectTheFixtureBin(srcRoot);
     const checked = await runGate('T-boundary-src-root', srcRoot);

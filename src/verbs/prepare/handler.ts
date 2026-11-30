@@ -26,7 +26,7 @@ import { ZodError } from 'zod';
 import path from 'node:path';
 
 import { capsuleDigest, contentDigest } from '../../contract/capsule/capsule-digest.js';
-import { CapsuleBaseRefSchema } from '../../contract/capsule/exarchos-capsule.js';
+import { CapsuleBaseRefSchema } from '../../contract/capsule/remit-capsule.js';
 import { requestDigest as canonicalRequestDigest } from '../../contract/request-context.js';
 import type { ResolvedProjectConfig } from '../../config/resolve.js';
 import { resolveVerificationProfile } from '../../config/verification-profile.js';
@@ -95,7 +95,7 @@ import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
 import { compilableSteps, locateStages, locateStep, locateWorkflowStages, stageKindOf, type LocatedStage, type StepFindingRule } from './step-locator.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from './types.js';
 import {
-  compilerPolicy, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, WORKFLOW_COMPILER_VERSION,
+  compilerPolicy, currentCompilerName, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, WORKFLOW_COMPILER_VERSION,
 } from '../../contract/capsule/compiler-policy.js';
 import { projectStateToFacts } from '../../workflow/admission/legacy-state-translation.js';
 import type { FactScalar } from '../../workflow/admission/edge-condition.js';
@@ -118,7 +118,7 @@ export function planeExecutionCapabilities(): readonly string[] {
     if (declared?.kind !== 'declared') return;
     for (const capability of declared.values) needs.add(capability);
   };
-  collect('exarchos_orchestrate', 'settle');
+  collect('remit_orchestrate', 'settle');
   const segment = ALL_RUNBOOKS.find((runbook) => runbook.id === SETTLEMENT_SEGMENT_INTENT);
   for (const step of segment?.steps ?? []) {
     if (step.tool === 'none' || step.tool.startsWith('native:')) continue;
@@ -363,7 +363,7 @@ async function readBoundChanges(
 
 /** The supported way to pin an integration branch when a stream has no usable recorded base. */
 const BOOTSTRAP_INTEGRATION_BRANCH =
-  'Start a new workflow with exarchos prepare in bootstrap mode and set intent.baseRef to the branch the tasks fork from.';
+  'Start a new workflow with remit prepare in bootstrap mode and set intent.baseRef to the branch the tasks fork from.';
 
 /**
  * The branch that each task of the batch forks from: the recorded integration branch of the workflow.
@@ -516,7 +516,7 @@ const KEPT_COMPILERS: ReadonlySet<string> = new Set([IMMUTABLE_COMPILER_VERSION,
  */
 function typedCompilerOf(authority: PreparedAuthoritySelection | undefined): string {
   if (authority?.kind !== 'typed') return WORKFLOW_COMPILER_VERSION;
-  const kept = authority.record.compilerVersion;
+  const kept = currentCompilerName(authority.record.compilerVersion);
   return KEPT_COMPILERS.has(kept) ? kept : WORKFLOW_COMPILER_VERSION;
 }
 
@@ -704,7 +704,7 @@ function gateSeverityOf(
   config: ResolvedProjectConfig,
   workflowType: string,
 ): 'blocking' | 'warning' | 'disabled' {
-  const dimension = findStepOrAction('exarchos_orchestrate', gate)?.gate?.dimension ?? '';
+  const dimension = findStepOrAction('remit_orchestrate', gate)?.gate?.dimension ?? '';
   return resolveGateSeverity(gate, dimension, config, workflowType);
 }
 

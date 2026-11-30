@@ -22,9 +22,6 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
 
-/** The key the destination repository files this project's documents under. */
-const DESTINATION_KEY = 'exarchos';
-
 function parseArgs(argv) {
   const out = { docsRepo: undefined, unmount: false };
   for (let i = 0; i < argv.length; i++) {
@@ -36,7 +33,7 @@ function parseArgs(argv) {
 
 /**
  * Where the documents repository is checked out. The default is a sibling of the main checkout:
- * `<workspace>/exarchos` and `<workspace>/docs`. A git worktree lives at
+ * `<workspace>/remit` and `<workspace>/docs`. A git worktree lives at
  * `<repo>/.claude/worktrees/<name>`, so the walk goes up to the main checkout first.
  */
 function resolveDocsRepo(explicit) {
@@ -50,7 +47,7 @@ function resolveDocsRepo(explicit) {
 function main() {
   const { docsRepo: explicit, unmount } = parseArgs(process.argv.slice(2));
   const docsRepo = resolveDocsRepo(explicit);
-  const sourceRoot = path.join(docsRepo, DESTINATION_KEY, 'docs');
+  const sourceRoot = path.join(docsRepo, 'remit', 'docs');
 
   if (!unmount && !existsSync(sourceRoot)) {
     console.error(

@@ -38,7 +38,7 @@ const IMPLEMENTER_FIXTURE: AgentSpec = {
   validationRules: [],
   resumable: true,
   memoryScope: 'project',
-  mcpServers: ['exarchos'],
+  mcpServers: ['remit'],
 };
 
 /**
@@ -94,7 +94,7 @@ describe('CopilotAdapter', () => {
 
   /**
    * The Copilot CLI registers MCP servers outside the agent file, and its loader ignores an MCP block in the frontmatter.
-   * Thus the `mcp__exarchos` tool entry is the only gate for the server.
+   * Thus the `mcp__remit` tool entry is the only gate for the server.
    */
   it('CopilotAdapter_LowerImplementer_OmitsMcpFrontmatterBlock', () => {
     const { contents } = adapter.lowerSpec(IMPLEMENTER_FIXTURE);
@@ -109,7 +109,7 @@ describe('CopilotAdapter', () => {
       'fs:read',
       'fs:write',
       'shell:exec',
-      'mcp:exarchos',
+      'mcp:remit',
       'isolation:worktree',
       'session:resume',
       'subagent:start-signal',
@@ -125,7 +125,7 @@ describe('CopilotAdapter', () => {
       'fs:read',
       'fs:write',
       'shell:exec',
-      'mcp:exarchos',
+      'mcp:remit',
       'isolation:worktree',
       'session:resume',
       'team:agent-teams',

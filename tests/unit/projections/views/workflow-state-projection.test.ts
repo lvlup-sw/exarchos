@@ -757,7 +757,7 @@ describe('WorkflowStateProjection passthrough events', () => {
 
       const toolInvoked = workflowStateProjection.apply(
         state,
-        makeEvent('tool.invoked', { tool: 'exarchos_workflow' }),
+        makeEvent('tool.invoked', { tool: 'remit_workflow' }),
       );
       expect(toolInvoked).toEqual(state);
 

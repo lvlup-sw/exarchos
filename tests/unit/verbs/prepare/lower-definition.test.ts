@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import { ExarchosCapsuleAuthorityV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleAuthorityV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 
@@ -62,7 +62,7 @@ describe('built-in definitions lowered into the kernel', () => {
    */
   it.each(BUILT_INS)('LowerDefinition_%s_CarriesAnAuthorityACapsuleCanSettleAgainst', (type) => {
     const authority = lowerBuiltInDefinition(type)?.definition.authority;
-    expect(ExarchosCapsuleAuthorityV1Schema.safeParse(authority).success).toBe(true);
+    expect(RemitCapsuleAuthorityV1Schema.safeParse(authority).success).toBe(true);
   });
 
   it('LowerDefinition_ACustomWorkflowType_IsNotLowered', () => {

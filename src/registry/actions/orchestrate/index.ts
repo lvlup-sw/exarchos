@@ -1,5 +1,5 @@
 /**
- * The `exarchos_orchestrate` action list, assembled from its families in a fixed order.
+ * The `remit_orchestrate` action list, assembled from its families in a fixed order.
  * The order is part of the surface: it sets the sequence in `describe`, and the recorded action
  * snapshot compares against it. The shared `describe` action comes last, as in each visible
  * composite tool.
@@ -19,5 +19,5 @@ export const orchestrateActions: readonly BuiltinToolAction[] = [
   ...prepareActions,
   ...readPreparedCapsuleActions,
   ...settleActions,
-  makeDescribeAction('exarchos_orchestrate.describe'),
+  makeDescribeAction('remit_orchestrate.describe'),
 ];

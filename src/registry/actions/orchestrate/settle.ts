@@ -270,10 +270,10 @@ export const settleActions: readonly BuiltinToolAction[] = [
     ),
     /**
      * `fs:write` is the custody write under the state directory, before the record commits.
-     * `mcp:exarchos` and `shell:exec` belong to the composed segment, which runs the ladder gates
+     * `mcp:remit` and `shell:exec` belong to the composed segment, which runs the ladder gates
      * and the completion leaf. A posture that denies either one must deny this action.
      */
-    needs: declared('fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec'),
+    needs: declared('fs:read', 'fs:write', 'mcp:remit', 'shell:exec'),
     /**
      * Each accepted claim names the worktree that its segment runs against and the branch that its
      * gates diff. Both are inside the claim, not at the top of the request.

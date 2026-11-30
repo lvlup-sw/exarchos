@@ -59,7 +59,7 @@ export async function installFreshness(
         status: 'Warning',
         message: `Installation freshness is UNDETERMINED (${observedSummary}). ${result.reason}`,
         fix:
-          `Reinstall via scripts/get-exarchos.{sh,ps1} so the install carries a readable ` +
+          `Reinstall via scripts/get-remit.{sh,ps1} so the install carries a readable ` +
           `version, or verify ${posture.pluginRoot}/package.json is present and readable.`,
         durationMs: Date.now() - start,
       };
@@ -91,7 +91,7 @@ export async function installFreshness(
       message: `Could not read the installed identity under ${posture.pluginRoot}: ${message}`,
       fix:
         `Verify the plugin install at ${posture.pluginRoot} is complete and readable, ` +
-        `or reinstall via scripts/get-exarchos.{sh,ps1}.`,
+        `or reinstall via scripts/get-remit.{sh,ps1}.`,
       durationMs: Date.now() - start,
     };
   }

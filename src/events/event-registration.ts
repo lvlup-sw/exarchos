@@ -111,7 +111,7 @@ export type ReconcilerId = 'worktree' | 'branch' | 'pr';
 export type GroundTruthSource = Extract<EffectClass, 'process' | 'network'>;
 
 /**
- * The key under `ExarchosConfig.workflows` that owns a `workflow-local` event. It is a plain
+ * The key under `RemitConfig.workflows` that owns a `workflow-local` event. It is a plain
  * `string`, because users author definitions at runtime. `keyof Record<string, T>` is
  * `string | number`, which is wider.
  */

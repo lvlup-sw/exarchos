@@ -38,7 +38,7 @@ function entry(over: Partial<ShimEntry> = {}): ShimEntry {
     runtime: 'cursor',
     capability: 'slash-command-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-01-31',
     ...over,
   };
@@ -358,7 +358,7 @@ function rendererEntry(over: Partial<ShimEntry> = {}): ShimEntry {
     runtime: 'newharness',
     capability: 'agent-definition-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-06-30',
     ...over,
   };

@@ -1,9 +1,9 @@
 // Characterization oracle for the effective catalog that the real repository config resolves.
 //
-// The subject is `resolveEffectiveCatalog`. The tests drive it with the real `.exarchos.yml`,
-// validated through `FullExarchosConfigSchema`.
+// The subject is `resolveEffectiveCatalog`. The tests drive it with the real `.remit.yml`,
+// validated through `FullRemitConfigSchema`.
 // The expectation is an independent derivation in this file. It slices the frontmatter of
-// `.exarchos/invariants.md` by hand and applies the affinity rules.
+// `.remit/invariants.md` by hand and applies the affinity rules.
 // It shares no code with `loadInvariants`, `resolveCatalogSources` or `projectCatalog`, so the two can disagree.
 //
 // The tests assert that the catalog is the same with and without the `invariants.devCatalog` flag.
@@ -15,15 +15,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { resolveEffectiveCatalog } from '../../../src/architecture/resolve-effective-catalog.js';
-import type { ExarchosConfigInput } from '../../../src/config/exarchos-config-schema.js';
-import { FullExarchosConfigSchema } from '../../../src/config/yaml-schema.js';
+import type { RemitConfigInput } from '../../../src/config/remit-config-schema.js';
+import { FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 
 /** The repository root. */
 const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../..');
-const REPO_CONFIG_PATH = path.join(REPO_ROOT, '.exarchos.yml');
-const DEV_CATALOG_FILE = path.join(REPO_ROOT, '.exarchos', 'invariants.md');
+const REPO_CONFIG_PATH = path.join(REPO_ROOT, '.remit.yml');
+const DEV_CATALOG_FILE = path.join(REPO_ROOT, '.remit', 'invariants.md');
 
 /**
  * The projection key of the comparison. `ideate` with `feature` is a broad working set.
@@ -35,24 +35,24 @@ const WORKFLOW_TYPE = 'feature';
 /** A loose view of the `invariants:` block. A variant can add or remove a key that the schema type does not hold. */
 type InvariantsBlock = Record<string, unknown>;
 
-/** Reads the real `.exarchos.yml` from disk and validates it with the production schema. */
+/** Reads the real `.remit.yml` from disk and validates it with the production schema. */
 function readRealRepoInvariantsBlock(): InvariantsBlock {
   expect(
     fs.existsSync(REPO_CONFIG_PATH),
     `real repo config missing at ${REPO_CONFIG_PATH}`,
   ).toBe(true);
   const doc: unknown = parseYaml(fs.readFileSync(REPO_CONFIG_PATH, 'utf8'));
-  const parsed = FullExarchosConfigSchema.safeParse(doc);
+  const parsed = FullRemitConfigSchema.safeParse(doc);
   expect(
     parsed.success,
-    `real .exarchos.yml failed the production config schema: ` +
+    `real .remit.yml failed the production config schema: ` +
       (parsed.success ? '' : JSON.stringify(parsed.error.issues)),
   ).toBe(true);
   if (!parsed.success) throw new Error('unreachable');
   const invariants = parsed.data.invariants;
   expect(
     invariants,
-    'real .exarchos.yml declares no `invariants:` block — the subject of this ' +
+    'real .remit.yml declares no `invariants:` block — the subject of this ' +
       'oracle does not exist',
   ).toBeDefined();
   return structuredClone(invariants) as InvariantsBlock;
@@ -62,10 +62,10 @@ function readRealRepoInvariantsBlock(): InvariantsBlock {
 function configWith(
   block: InvariantsBlock,
   mutate: (b: InvariantsBlock) => void,
-): ExarchosConfigInput {
+): RemitConfigInput {
   const next = structuredClone(block);
   mutate(next);
-  return { invariants: next } as ExarchosConfigInput;
+  return { invariants: next } as RemitConfigInput;
 }
 
 /**
@@ -74,7 +74,7 @@ function configWith(
  * `resolveEffectiveCatalog` turns a load error into a warning, so this function asserts that no warning exists.
  * An unexpected warning weakens every assertion that uses the result.
  */
-function resolveDevLayerIds(config: ExarchosConfigInput): string[] {
+function resolveDevLayerIds(config: RemitConfigInput): string[] {
   const { entries, warnings } = resolveEffectiveCatalog({
     config,
     phase: PHASE,
@@ -139,7 +139,7 @@ describe('resolveEffectiveCatalog — real-repo-config characterization (DR-31 /
   /** The floor on `expected` matters: an empty expectation equals the output of a resolver that returns nothing. */
   it('RealRepoConfig_EffectiveCatalog_MatchesIndependentlyDerivedCatalog', () => {
     const block = readRealRepoInvariantsBlock();
-    const resolved = resolveDevLayerIds({ invariants: block } as ExarchosConfigInput);
+    const resolved = resolveDevLayerIds({ invariants: block } as RemitConfigInput);
     const expected = independentlyProjectedIds();
 
     expect(expected.length).toBeGreaterThan(0);

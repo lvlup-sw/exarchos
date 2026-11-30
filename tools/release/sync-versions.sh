@@ -34,6 +34,7 @@ PLUGIN_JSON="${REPO_ROOT}/.claude-plugin/plugin.json"
 MANIFEST_JSON="${REPO_ROOT}/manifest.json"
 PACKAGE_JSON="${REPO_ROOT}/package.json"
 PORTABLE_PLUGIN_JSON="${REPO_ROOT}/plugin.json"
+CODEX_PLUGIN_JSON="${REPO_ROOT}/.codex-plugin/plugin.json"
 CHECK_MODE=false
 
 require_arg() {
@@ -50,6 +51,7 @@ while [[ $# -gt 0 ]]; do
     --plugin-json)   require_arg "$1" "${2:-}"; PLUGIN_JSON="$2"; shift 2 ;;
     --manifest-json) require_arg "$1" "${2:-}"; MANIFEST_JSON="$2"; shift 2 ;;
     --package-json)  require_arg "$1" "${2:-}"; PACKAGE_JSON="$2"; shift 2 ;;
+    --codex-plugin-json) require_arg "$1" "${2:-}"; CODEX_PLUGIN_JSON="$2"; shift 2 ;;
     --portable-plugin-json)   require_arg "$1" "${2:-}"; PORTABLE_PLUGIN_JSON="$2"; shift 2 ;;
     --check) CHECK_MODE=true; shift ;;
     --help)
@@ -63,6 +65,7 @@ Options:
   --plugin-json    PATH    Override .claude-plugin/plugin.json
   --manifest-json  PATH    Override manifest.json
   --package-json   PATH    Override the source-of-truth package.json
+  --codex-plugin-json PATH       Override the Codex plugin manifest
   --portable-plugin-json PATH    Override the root Agent Plugins manifest
   --check                  Verify all sinks; exit 1 on drift, do not modify.
   --help                   Show this message.
@@ -101,11 +104,13 @@ if [[ "$CHECK_MODE" == "true" ]]; then
     echo "MISMATCH: manifest.json version=${MANIFEST_VER}, expected=${VERSION}" >&2
     ERRORS=$((ERRORS + 1))
   fi
-  PORTABLE_VER=$(jq -r '.version' "$PORTABLE_PLUGIN_JSON")
-  if [[ "$PORTABLE_VER" != "$VERSION" ]]; then
-    echo "MISMATCH: portable plugin.json version=${PORTABLE_VER}, expected=${VERSION}" >&2
-    ERRORS=$((ERRORS + 1))
-  fi
+  for file in "$PORTABLE_PLUGIN_JSON" "$CODEX_PLUGIN_JSON"; do
+    actual=$(jq -r '.version' "$file")
+    if [[ "$actual" != "$VERSION" ]]; then
+      echo "MISMATCH: $file version=$actual, expected=$VERSION" >&2
+      ERRORS=$((ERRORS + 1))
+    fi
+  done
 
   if [[ $ERRORS -gt 0 ]]; then
     echo "Version check failed: ${ERRORS} mismatch(es)" >&2
@@ -133,10 +138,13 @@ mv "${PLUGIN_JSON}.tmp" "$PLUGIN_JSON"
 jq --arg v "$VERSION" '.version = $v' "$MANIFEST_JSON" > "${MANIFEST_JSON}.tmp"
 mv "${MANIFEST_JSON}.tmp" "$MANIFEST_JSON"
 
-jq --arg v "$VERSION" '.version = $v' "$PORTABLE_PLUGIN_JSON" > "${PORTABLE_PLUGIN_JSON}.tmp"
-mv "${PORTABLE_PLUGIN_JSON}.tmp" "$PORTABLE_PLUGIN_JSON"
+for file in "$PORTABLE_PLUGIN_JSON" "$CODEX_PLUGIN_JSON"; do
+  jq --arg v "$VERSION" '.version = $v' "$file" > "${file}.tmp"
+  mv "${file}.tmp" "$file"
+done
 
 echo "Synced version ${VERSION} to:"
 echo "  - ${PLUGIN_JSON#${REPO_ROOT}/} (.version, .metadata.compat.minBinaryVersion)"
 echo "  - ${MANIFEST_JSON#${REPO_ROOT}/} (.version)"
 echo "  - ${PORTABLE_PLUGIN_JSON#${REPO_ROOT}/} (.version)"
+echo "  - ${CODEX_PLUGIN_JSON#${REPO_ROOT}/} (.version)"

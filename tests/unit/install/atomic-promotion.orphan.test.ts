@@ -48,7 +48,7 @@ let root: string;
 let target: string;
 
 beforeEach(() => {
-  root = makeTempDir('exarchos-orphan-');
+  root = makeTempDir('remit-orphan-');
   target = path.join(root, 'skills');
 });
 
@@ -56,9 +56,9 @@ afterEach(() => {
   rmrf(root);
 });
 
-const stageDir = (): string => path.join(root, '.skills.exarchos-stage');
-const backupDir = (): string => path.join(root, '.skills.exarchos-backup');
-const journalFile = (): string => path.join(root, '.skills.exarchos-promote.json');
+const stageDir = (): string => path.join(root, '.skills.remit-stage');
+const backupDir = (): string => path.join(root, '.skills.remit-backup');
+const journalFile = (): string => path.join(root, '.skills.remit-promote.json');
 
 /** Materialize a tree on disk under `dir`. */
 function writeTree(dir: string, entries: readonly DigestEntry[]): void {
@@ -116,8 +116,8 @@ class InjectedFault extends Error {}
 function crashBetweenRenames(): void {
   writeTree(target, OLD_TREE);
   const io = wrapIo(defaultPromotionIo(), (op, from) => {
-    if (op === 'rename' && from.includes('.exarchos-stage')) throw new InjectedFault('commit killed');
-    if (op === 'rename' && from.includes('.exarchos-backup')) throw new InjectedFault('rollback killed');
+    if (op === 'rename' && from.includes('.remit-stage')) throw new InjectedFault('commit killed');
+    if (op === 'rename' && from.includes('.remit-backup')) throw new InjectedFault('rollback killed');
   });
 
   expect(() => promoteTreeSync({ target, entries: NEW_TREE }, io)).toThrow(PromotionError);

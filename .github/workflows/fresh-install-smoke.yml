@@ -9,7 +9,7 @@ on:
       version:
         description: 'Published release tag to smoke-test'
         required: false
-        default: 'v2.15.0'
+        default: 'v3.0.0-rc.2'
         type: string
   schedule:
     # Weekly Monday 04:00 UTC — off-peak for both the release pipeline
@@ -44,5 +44,5 @@ jobs:
       - name: Run fresh-install smoke
         env:
           ENABLE_E2E_SMOKE: '1'
-          EXARCHOS_SMOKE_VERSION: ${{ inputs.version || 'v2.15.0' }}
+          REMIT_SMOKE_VERSION: ${{ inputs.version || 'v3.0.0-rc.2' }}
         run: npx vitest run tests/e2e/fresh-install-bootstrap.test.ts

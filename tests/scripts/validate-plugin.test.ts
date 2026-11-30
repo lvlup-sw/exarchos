@@ -55,7 +55,7 @@ function samplePolicy(): Record<string, unknown> {
       path: '.claude-plugin/plugin.json',
       requiredFields: ['name', 'version', 'commands', 'skills'].map((field) => ({ field })),
       forbiddenFields: [{ field: 'hooks', because: 'One location for hooks', decidedIn: 'e334a392b' }],
-      mcpServers: { expected: [{ name: 'exarchos' }], exact: true },
+      mcpServers: { expected: [{ name: 'remit' }], exact: true },
     },
     requiredFiles: [{ path: 'hooks/hooks.json' }],
     forbiddenFiles: [{ path: '.mcp.json', because: 'One location for MCP registration', decidedIn: '2b62e1bf3' }],
@@ -79,17 +79,17 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 function conformingFiles(): Record<string, string> {
   return {
     '.claude-plugin/plugin.json': JSON.stringify({
-      name: 'exarchos',
+      name: 'remit',
       version: '9.9.9',
       commands: './rendered/commands/',
       skills: './rendered/skills/',
-      mcpServers: { exarchos: { type: 'stdio', command: 'exarchos', args: ['mcp'] } },
+      mcpServers: { remit: { type: 'stdio', command: 'remit', args: ['mcp'] } },
     }),
     'binding/standard/block.md': 'Orientation',
     'hooks/hooks.json': JSON.stringify({
       hooks: {
-        SessionStart: [{ matcher: 'startup|resume', hooks: [{ type: 'command', command: 'exarchos session-start' }] }],
-        SubagentStop: [{ matcher: '*', hooks: [{ type: 'command', command: 'exarchos subagent-stop' }] }],
+        SessionStart: [{ matcher: 'startup|resume', hooks: [{ type: 'command', command: 'remit session-start' }] }],
+        SubagentStop: [{ matcher: '*', hooks: [{ type: 'command', command: 'remit subagent-stop' }] }],
       },
     }),
   };
@@ -157,7 +157,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
 
   it('ValidatePlugin_ForbiddenFilePresent_Fails', () => {
     const files = conformingFiles();
-    files['.mcp.json'] = JSON.stringify({ mcpServers: { exarchos: {} } });
+    files['.mcp.json'] = JSON.stringify({ mcpServers: { remit: {} } });
     const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     const failed = check(report, 'forbidden-file..mcp.json');
     expect(failed?.passed).toBe(false);
@@ -177,13 +177,13 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
     files['.claude-plugin/plugin.json'] = JSON.stringify(manifest);
     const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'manifest.mcp-servers.exact')?.passed).toBe(false);
-    expect(check(report, 'manifest.mcp-server.exarchos')?.passed).toBe(true);
+    expect(check(report, 'manifest.mcp-server.remit')?.passed).toBe(true);
   });
 
   it('ValidatePlugin_RetiredHookReintroduced_Fails', () => {
     const files = conformingFiles();
     const hooks = JSON.parse(fileAt(files, 'hooks/hooks.json')) as { hooks: Record<string, unknown> };
-    hooks.hooks.PreToolUse = [{ hooks: [{ type: 'command', command: 'exarchos guard' }] }];
+    hooks.hooks.PreToolUse = [{ hooks: [{ type: 'command', command: 'remit guard' }] }];
     files['hooks/hooks.json'] = JSON.stringify(hooks);
     const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'hooks.retired.PreToolUse')?.passed).toBe(false);
@@ -197,7 +197,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
   it('ValidatePlugin_UnlistedHookType_FailsTheExactnessClause', () => {
     const files = conformingFiles();
     const hooks = JSON.parse(fileAt(files, 'hooks/hooks.json')) as { hooks: Record<string, unknown> };
-    hooks.hooks.Notification = [{ hooks: [{ type: 'command', command: 'exarchos whatever' }] }];
+    hooks.hooks.Notification = [{ hooks: [{ type: 'command', command: 'remit whatever' }] }];
     files['hooks/hooks.json'] = JSON.stringify(hooks);
     const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
     expect(check(report, 'hooks.exact')?.passed).toBe(false);
@@ -216,7 +216,7 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
   it('ValidatePlugin_UnsubstitutedCliPathPlaceholder_Fails', () => {
     const files = conformingFiles();
     files['hooks/hooks.json'] = fileAt(files, 'hooks/hooks.json').replace(
-      'exarchos session-start',
+      'remit session-start',
       'node "{{CLI_PATH}}" session-start',
     );
     const report: Report = evaluatePackaging(samplePolicy(), memoryTree(files));
@@ -479,7 +479,7 @@ describe('validate-plugin — CLI (task 064, DR-24)', () => {
       for (const file of ['.claude-plugin/plugin.json', 'plugin.json', 'binding/standard/block.md']) {
         fs.copyFileSync(path.join(REPO_ROOT, file), path.join(dir, file));
       }
-      fs.writeFileSync(path.join(dir, '.mcp.json'), '{"mcpServers":{"exarchos":{}}}');
+      fs.writeFileSync(path.join(dir, '.mcp.json'), '{"mcpServers":{"remit":{}}}');
 
       const { status, stdout } = await runGate([
         '--repo-root',

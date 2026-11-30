@@ -1,4 +1,4 @@
-/** Exercises cleanup of old Exarchos hooks with isolated host settings. */
+/** Exercises cleanup of old Remit hooks with isolated host settings. */
 
 import { describe, it, expect } from 'vitest';
 import { mkdtemp, writeFile, mkdir, readFile } from 'node:fs/promises';
@@ -103,7 +103,7 @@ const REMOVE_STEP = {
   kind: 'hook' as const,
   surface: 'any' as const,
   key: RETIRED_HOOKS_CHECK_NAME,
-  description: 'remove retired Exarchos hooks',
+  description: 'remove retired Remit hooks',
 };
 
 async function seedSettings(fx: Fixture, settings: unknown): Promise<void> {
@@ -126,14 +126,14 @@ describe('DR-7 retired-hook uninstall (removeRetiredHooks, Task 017)', () => {
           SessionStart: [
             {
               matcher: 'startup|resume',
-              hooks: [{ type: 'command', command: "exarchos session-start --directive 'x'" }],
+              hooks: [{ type: 'command', command: "remit session-start --directive 'x'" }],
             },
           ],
           SessionEnd: [
-            { matcher: 'auto', hooks: [{ type: 'command', command: 'exarchos session-end' }] },
+            { matcher: 'auto', hooks: [{ type: 'command', command: 'remit session-end' }] },
           ],
           SubagentStop: [
-            { matcher: '*', hooks: [{ type: 'command', command: 'exarchos subagent-stop' }] },
+            { matcher: '*', hooks: [{ type: 'command', command: 'remit subagent-stop' }] },
           ],
           PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'my-own-linter' }] }],
         },
@@ -142,9 +142,9 @@ describe('DR-7 retired-hook uninstall (removeRetiredHooks, Task 017)', () => {
       await removeRetiredHooks(REMOVE_STEP, hookCtx(fx));
 
       const settings = await readSettings(fx);
-      expect(bindingCount(settings, 'SessionStart', 'exarchos session-start')).toBe(0);
-      expect(bindingCount(settings, 'SessionEnd', 'exarchos session-end')).toBe(0);
-      expect(bindingCount(settings, 'SubagentStop', 'exarchos subagent-stop')).toBe(0);
+      expect(bindingCount(settings, 'SessionStart', 'remit session-start')).toBe(0);
+      expect(bindingCount(settings, 'SessionEnd', 'remit session-end')).toBe(0);
+      expect(bindingCount(settings, 'SubagentStop', 'remit subagent-stop')).toBe(0);
       expect(bindingCount(settings, 'PreToolUse', 'my-own-linter')).toBe(1);
       expect(settings?.model).toBe('opus');
     } finally {
@@ -152,7 +152,7 @@ describe('DR-7 retired-hook uninstall (removeRetiredHooks, Task 017)', () => {
     }
   });
 
-  /** User-only case: with no Exarchos hooks, the remover keeps the user hooks. */
+  /** User-only case: with no Remit hooks, the remover keeps the user hooks. */
   it('removeRetiredHooks_UserOnly_LeavesUserHooksUntouched', async () => {
     const fx = await createFixture();
     try {
@@ -192,11 +192,11 @@ describe('DR-7 retired-hook uninstall (removeRetiredHooks, Task 017)', () => {
           SessionStart: [
             {
               matcher: 'startup|resume',
-              hooks: [{ type: 'command', command: 'exarchos session-start --directive x' }],
+              hooks: [{ type: 'command', command: 'remit session-start --directive x' }],
             },
           ],
           SessionEnd: [
-            { matcher: 'auto', hooks: [{ type: 'command', command: 'exarchos session-end' }] },
+            { matcher: 'auto', hooks: [{ type: 'command', command: 'remit session-end' }] },
           ],
         },
       });
@@ -208,8 +208,8 @@ describe('DR-7 retired-hook uninstall (removeRetiredHooks, Task 017)', () => {
       const afterSecond = await readFile(settingsPath(fx), 'utf8');
 
       const settings = JSON.parse(afterFirst) as Record<string, unknown>;
-      expect(bindingCount(settings, 'SessionStart', 'exarchos session-start')).toBe(0);
-      expect(bindingCount(settings, 'SessionEnd', 'exarchos session-end')).toBe(0);
+      expect(bindingCount(settings, 'SessionStart', 'remit session-start')).toBe(0);
+      expect(bindingCount(settings, 'SessionEnd', 'remit session-end')).toBe(0);
       expect(afterSecond).toBe(afterFirst);
     } finally {
       await cleanup(fx);
@@ -225,7 +225,7 @@ describe('DR-7 retired-hook uninstall (removeRetiredHooks, Task 017)', () => {
           SessionStart: [
             {
               matcher: 'startup|resume',
-              hooks: [{ type: 'command', command: 'exarchos session-start --directive x' }],
+              hooks: [{ type: 'command', command: 'remit session-start --directive x' }],
             },
           ],
         },
@@ -234,7 +234,7 @@ describe('DR-7 retired-hook uninstall (removeRetiredHooks, Task 017)', () => {
       await cleanupLegacyWiring(REMOVE_STEP, hookCtx(fx));
 
       const settings = await readSettings(fx);
-      expect(bindingCount(settings, 'SessionStart', 'exarchos session-start')).toBe(0);
+      expect(bindingCount(settings, 'SessionStart', 'remit session-start')).toBe(0);
     } finally {
       await cleanup(fx);
     }

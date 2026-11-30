@@ -39,7 +39,7 @@ const DOC_FILES = [
  * each prefix is absent, so the list cannot forbid a path that exists.
  */
 const REMOVED_ROOTS = [
-  'servers/exarchos-mcp',
+  'servers/remit-mcp',
   'skills-src/',
   'eslint-rules/',
 ] as const;

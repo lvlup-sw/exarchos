@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "Packaging policy (task 064, DR-24). The SHAPE the shipped Exarchos plugin",
+    "Packaging policy (task 064, DR-24). The SHAPE the shipped Remit plugin",
     "package must have, expressed as DATA so exactly one artifact states it.",
     "",
     "Why this file exists. Before task 064 the policy lived in two places that",
@@ -42,12 +42,12 @@
     "forbiddenFields": [
       {
         "field": "hooks",
-        "because": "Exarchos runs as a local CLI.",
+        "because": "Remit runs as a local CLI.",
         "decidedIn": "#2219"
       },
       {
         "field": "mcpServers",
-        "because": "Exarchos runs as a local CLI.",
+        "because": "Remit runs as a local CLI.",
         "decidedIn": "#2219"
       },
       {
@@ -75,30 +75,30 @@
   "forbiddenFiles": [
     {
       "path": ".mcp.json",
-      "because": "Retired Exarchos launch surface.",
+      "because": "Retired Remit launch surface.",
       "decidedIn": "#2219"
     },
     {
       "path": "hooks/hooks.json",
-      "because": "Retired Exarchos launch surface.",
+      "because": "Retired Remit launch surface.",
       "decidedIn": "#2219"
     },
     {
-      "path": "dist/exarchos-mcp.js",
-      "because": "Retired Exarchos launch surface.",
+      "path": "dist/remit-mcp.js",
+      "because": "Retired Remit launch surface.",
       "decidedIn": "#2219"
     },
     {
       "path": "mcp.json",
-      "because": "The plugin loads its workflows through the local Exarchos CLI."
+      "because": "The plugin loads its workflows through the local Remit CLI."
     },
     {
       "path": "dist/testgen-cli.js",
-      "because": "The plugin loads its workflows through the local Exarchos CLI."
+      "because": "The plugin loads its workflows through the local Remit CLI."
     },
     {
       "path": "dist/testgen-mcp.js",
-      "because": "The plugin loads its workflows through the local Exarchos CLI."
+      "because": "The plugin loads its workflows through the local Remit CLI."
     }
   ]
 }

@@ -98,13 +98,13 @@ function defaultOptions(overrides?: Partial<WriteOptions>): WriteOptions {
   };
 }
 
-/** The plugin manifest of this repository. Its `mcpServers.exarchos` entry is the one registration that the writer must copy. */
+/** The plugin manifest of this repository. Its `mcpServers.remit` entry is the one registration that the writer must copy. */
 const PLUGIN_MANIFEST = path.resolve(import.meta.dirname, '../../../../../.claude-plugin/plugin.json');
 
 /** The entry that the writer must put in `/home/user/.claude.json`. */
 const EXPECTED_ENTRY = {
   type: 'stdio',
-  command: 'exarchos',
+  command: 'remit',
   args: ['mcp', '--operator'],
   env: { WORKFLOW_STATE_DIR: '/home/user/.claude/workflow-state' },
 };
@@ -116,12 +116,12 @@ function stagedJson(written: Readonly<Record<string, string>>, p: string): unkno
   return JSON.parse(raw);
 }
 
-/** The `mcpServers.exarchos` value of a parsed config, or `undefined` when the config has none. */
-function exarchosEntryOf(config: unknown): unknown {
+/** The `mcpServers.remit` value of a parsed config, or `undefined` when the config has none. */
+function remitEntryOf(config: unknown): unknown {
   if (typeof config !== 'object' || config === null || !('mcpServers' in config)) return undefined;
   const servers = config.mcpServers;
-  if (typeof servers !== 'object' || servers === null || !('exarchos' in servers)) return undefined;
-  return servers.exarchos;
+  if (typeof servers !== 'object' || servers === null || !('remit' in servers)) return undefined;
+  return servers.remit;
 }
 
 /** The `command` and `args` of an MCP server entry. A value that is not an object gives two `undefined` fields. */
@@ -134,31 +134,31 @@ function commandAndArgs(entry: unknown): { command: unknown; args: unknown } {
 }
 
 /**
- * The files of an installed `exarchos` plugin under `/home/user`, with a manifest that declares `mcpServers`.
+ * The files of an installed `remit` plugin under `/home/user`, with a manifest that declares `mcpServers`.
  * `record` replaces the scope fields of the `installed_plugins.json` record. The default is a `user` install.
  */
 function pluginFiles(
   mcpServers: Record<string, unknown>,
   record: Record<string, unknown> = { scope: 'user' },
 ): Record<string, string> {
-  const installPath = '/home/user/.claude/plugins/cache/lvlup-sw/exarchos/2.12.1';
+  const installPath = '/home/user/.claude/plugins/cache/lvlup-sw/remit/2.12.1';
   return {
     '/home/user/.claude/plugins/installed_plugins.json': JSON.stringify({
       version: 2,
       plugins: {
-        'exarchos@lvlup-sw': [{ ...record, installPath, version: '2.12.1' }],
+        'remit@lvlup-sw': [{ ...record, installPath, version: '2.12.1' }],
       },
     }),
-    [`${installPath}/.claude-plugin/plugin.json`]: JSON.stringify({ name: 'exarchos', mcpServers }),
+    [`${installPath}/.claude-plugin/plugin.json`]: JSON.stringify({ name: 'remit', mcpServers }),
   };
 }
 
-/** A settings file at `p` whose `enabledPlugins` gives `value` for the `exarchos@lvlup-sw` plugin. */
+/** A settings file at `p` whose `enabledPlugins` gives `value` for the `remit@lvlup-sw` plugin. */
 function pluginSetting(p: string, value: unknown): Record<string, string> {
-  return { [p]: JSON.stringify({ enabledPlugins: { 'exarchos@lvlup-sw': value } }) };
+  return { [p]: JSON.stringify({ enabledPlugins: { 'remit@lvlup-sw': value } }) };
 }
 
-/** The user settings file that turns on the `exarchos@lvlup-sw` plugin. */
+/** The user settings file that turns on the `remit@lvlup-sw` plugin. */
 const ENABLED_IN_USER_SETTINGS = pluginSetting('/home/user/.claude/settings.json', true);
 
 describe('atomicWriteJson', () => {
@@ -192,10 +192,10 @@ describe('claudeCodeWriter', () => {
     expect(claudeCodeWriter.runtime).toBe('claude-code');
   });
 
-  it('ClaudeCodeWriter_ExistingExarchosEntry_SkipsWhenNotForced', async () => {
+  it('ClaudeCodeWriter_ExistingRemitEntry_SkipsWhenNotForced', async () => {
     const existingConfig = JSON.stringify({
       mcpServers: {
-        exarchos: {
+        remit: {
           type: 'stdio',
           command: 'node',
           args: ['old-path.js'],
@@ -241,10 +241,10 @@ describe('claudeCodeWriter', () => {
   it('ClaudeCodeWriter_NodeEntryOutsideTheBundleDir_IsKeptWithoutForce', async () => {
     const existingConfig = JSON.stringify({
       mcpServers: {
-        exarchos: {
+        remit: {
           type: 'stdio',
           command: 'node',
-          args: ['/home/user/.claude/mcp-servers-dev/exarchos-mcp.js'],
+          args: ['/home/user/.claude/mcp-servers-dev/remit-mcp.js'],
         },
       },
     });
@@ -270,10 +270,10 @@ describe('claudeCodeWriter', () => {
   it('ClaudeCodeWriter_NonNodeEntryInTheBundleDir_IsKeptWithoutForce', async () => {
     const existingConfig = JSON.stringify({
       mcpServers: {
-        exarchos: {
+        remit: {
           type: 'stdio',
           command: 'bun',
-          args: ['/home/user/.claude/mcp-servers/exarchos-mcp.js'],
+          args: ['/home/user/.claude/mcp-servers/remit-mcp.js'],
         },
       },
     });
@@ -293,14 +293,14 @@ describe('claudeCodeWriter', () => {
   });
 
   /**
-   * The older installer wrote only `exarchos-mcp.js` in the bundle directory.
+   * The older installer wrote only `remit-mcp.js` in the bundle directory.
    * A `node` entry that starts another file there is a hand edit, so the writer keeps it without `forceOverwrite`.
    */
   it('ClaudeCodeWriter_NodeEntryForAnotherFileInTheBundleDir_IsKeptWithoutForce', async () => {
     const fs = makeMemFs({
       '/home/user/.claude.json': JSON.stringify({
         mcpServers: {
-          exarchos: { type: 'stdio', command: 'node', args: ['/home/user/.claude/mcp-servers/my-exarchos.js'] },
+          remit: { type: 'stdio', command: 'node', args: ['/home/user/.claude/mcp-servers/my-remit.js'] },
         },
       }),
     });
@@ -320,7 +320,7 @@ describe('claudeCodeWriter', () => {
   it('ClaudeCodeWriter_NodeEntryWithNoStringFirstArgument_IsKeptWithoutForce', async () => {
     const fs = makeMemFs({
       '/home/user/.claude.json': JSON.stringify({
-        mcpServers: { exarchos: { type: 'stdio', command: 'node', args: [] } },
+        mcpServers: { remit: { type: 'stdio', command: 'node', args: [] } },
       }),
     });
     const deps = makeStubWriterDeps({
@@ -403,7 +403,7 @@ describe('claudeCodeWriter', () => {
 
   it('ClaudeCodeWriter_SkippedMcpButHasContent_StillDeploysContent', async () => {
     const existingConfig = JSON.stringify({
-      mcpServers: { exarchos: { type: 'stdio', command: 'node', args: ['old.js'] } },
+      mcpServers: { remit: { type: 'stdio', command: 'node', args: ['old.js'] } },
     });
     const fs = makeMemFs({
       '/home/user/.claude.json': existingConfig,
@@ -426,7 +426,7 @@ describe('claudeCodeWriter', () => {
 
   it('ClaudeCodeWriter_NothingToDo_ReturnsSkipped', async () => {
     const existingConfig = JSON.stringify({
-      mcpServers: { exarchos: { type: 'stdio', command: 'node', args: ['old.js'] } },
+      mcpServers: { remit: { type: 'stdio', command: 'node', args: ['old.js'] } },
     });
     const fs = makeMemFs({
       '/home/user/.claude.json': existingConfig,
@@ -489,7 +489,7 @@ describe('claudeCodeWriter on-ramp phase (DR-5)', () => {
     const onramp: OnrampSeam = () => ({
       wrote: false,
       failed: true,
-      warnings: ['Failed to write the Exarchos managed block to /project/AGENTS.md.'],
+      warnings: ['Failed to write the Remit managed block to /project/AGENTS.md.'],
     });
 
     const result = await writeClaudeCode(deps, defaultOptions(), onramp);

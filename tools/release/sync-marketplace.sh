@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # sync-marketplace.sh — Update the lvlup-sw marketplace clone with the current version,
-# commit, push, and prune stale cache entries.
+# commit and push the Remit catalog entry.
 #
 # Called by the /release command after npm publish and local cache sync.
 # Can also be run standalone to fix drift: `bash tools/release/sync-marketplace.sh`
@@ -13,8 +13,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 MARKETPLACE_DIR="${HOME}/.claude/plugins/marketplaces/lvlup-sw"
-MARKETPLACE_JSON="${MARKETPLACE_DIR}/.claude-plugin/marketplace.json"
-CACHE_DIR="${HOME}/.claude/plugins/cache/lvlup-sw/exarchos"
+CATALOGS=(.claude-plugin/marketplace.json .agents/plugins/marketplace.json)
+CACHE_DIR="${HOME}/.claude/plugins/cache/lvlup-sw/remit"
 INSTALLED_JSON="${HOME}/.claude/plugins/installed_plugins.json"
 
 CHECK_MODE=false
@@ -33,36 +33,49 @@ if ! command -v jq &>/dev/null; then
   exit 2
 fi
 
-VERSION=$(node -e "console.log(require('${REPO_ROOT}/package.json').version)")
+VERSION=$(jq -er .version "$REPO_ROOT/package.json")
 
 if [[ ! -d "$MARKETPLACE_DIR" ]]; then
   echo "Error: marketplace clone not found at ${MARKETPLACE_DIR}" >&2
   exit 2
 fi
 
-if [[ ! -f "$MARKETPLACE_JSON" ]]; then
-  echo "Error: marketplace.json not found at ${MARKETPLACE_JSON}" >&2
-  exit 2
-fi
-
-CURRENT_MKT_VERSION=$(jq -r '.plugins[] | select(.name=="exarchos") | .version' "$MARKETPLACE_JSON")
+cd "$MARKETPLACE_DIR"
+# Validate both descriptors before changing either catalog. Other plugins can
+# have different source types or additional pins.
+for catalog in "${CATALOGS[@]}"; do
+  if ! jq -e '
+    [.plugins[] | select(.name == "remit")] |
+    length == 1 and (.[0].source | .source == "url" and
+      .url == "https://github.com/lvlup-sw/remit.git" and
+      (.ref | type == "string") and (has("sha") | not))
+  ' "$catalog" >/dev/null; then
+    echo "Expected one release-tagged Remit Git source in $catalog" >&2
+    exit 1
+  fi
+done
 
 if [[ "$CHECK_MODE" == "true" ]]; then
   ERRORS=0
-
-  if [[ "$CURRENT_MKT_VERSION" != "$VERSION" ]]; then
-    echo "DRIFT: marketplace declares exarchos ${CURRENT_MKT_VERSION}, repo is ${VERSION}" >&2
-    ((ERRORS++)) || true
-  fi
+  for catalog in "${CATALOGS[@]}"; do
+    if ! jq -e --arg v "$VERSION" --arg path "$catalog" '
+      .plugins[] | select(.name == "remit") |
+      .source.ref == ("v" + $v) and (.source | has("version") | not) and
+        ($path != ".claude-plugin/marketplace.json" or .version == $v)
+    ' "$catalog" >/dev/null; then
+      echo "DRIFT: $catalog does not pin remit v$VERSION" >&2
+      ERRORS=$((ERRORS + 1))
+    fi
+  done
 
   # Check installed_plugins.json
   if [[ -f "$INSTALLED_JSON" ]]; then
-    INSTALLED_VERSION=$(jq -r '.plugins["exarchos@lvlup-sw"][0].version' "$INSTALLED_JSON")
+    INSTALLED_VERSION=$(jq -r '.plugins["remit@lvlup-sw"][0].version' "$INSTALLED_JSON")
     if [[ "$INSTALLED_VERSION" != "$VERSION" ]]; then
       echo "DRIFT: installed_plugins.json points to ${INSTALLED_VERSION}, repo is ${VERSION}" >&2
       ((ERRORS++)) || true
     fi
-    INSTALLED_PATH=$(jq -r '.plugins["exarchos@lvlup-sw"][0].installPath' "$INSTALLED_JSON")
+    INSTALLED_PATH=$(jq -r '.plugins["remit@lvlup-sw"][0].installPath' "$INSTALLED_JSON")
     if [[ ! -d "$INSTALLED_PATH" ]]; then
       echo "BROKEN: installed_plugins.json points to missing path ${INSTALLED_PATH}" >&2
       ((ERRORS++)) || true
@@ -82,62 +95,37 @@ if [[ "$CHECK_MODE" == "true" ]]; then
     echo "Marketplace check FAILED (${ERRORS} issue(s))" >&2
     exit 1
   fi
-  echo "Marketplace in sync: exarchos v${VERSION}"
+  echo "Marketplace in sync: remit v${VERSION}"
   exit 0
 fi
 
 # --- Update mode ---
 
-echo "Syncing marketplace to exarchos v${VERSION}..."
+echo "Syncing marketplace to remit v${VERSION}..."
 
-# 1. Update marketplace.json — only the exarchos entry
-jq --arg v "$VERSION" '
-  .plugins = [.plugins[] |
-    if .name == "exarchos" then
-      .version = $v | .source.version = $v
-    else .
-    end
-  ]
-' "$MARKETPLACE_JSON" > "${MARKETPLACE_JSON}.tmp"
-mv "${MARKETPLACE_JSON}.tmp" "$MARKETPLACE_JSON"
-
-echo "  Updated marketplace.json: exarchos → v${VERSION}"
-
-# 2. Commit and push if there are changes
-cd "$MARKETPLACE_DIR"
-if ! git diff --quiet .claude-plugin/marketplace.json 2>/dev/null; then
-  git add .claude-plugin/marketplace.json
-  git commit -m "chore: bump exarchos to ${VERSION} in marketplace"
-
-  if [[ "$NO_PUSH" == "false" ]]; then
-    git push origin main 2>&1 | tail -3
-    echo "  Pushed marketplace update to remote"
-  else
-    echo "  Committed locally (--no-push)"
+for catalog in "${CATALOGS[@]}"; do
+  scratch=$(mktemp "${catalog}.XXXXXX")
+  jq --arg v "$VERSION" --arg path "$catalog" '
+    (.plugins[] | select(.name == "remit")) |=
+      (.source.ref = ("v" + $v) | del(.source.version) |
+       if $path == ".claude-plugin/marketplace.json" then .version = $v else . end)
+  ' "$catalog" > "$scratch"
+  if ! cmp -s "$catalog" "$scratch"; then
+    cat "$scratch" > "$catalog"
   fi
-else
-  echo "  marketplace.json already at v${VERSION}, no commit needed"
-fi
+  rm -f "$scratch"
+done
 
-# 3. Prune stale cache entries
-if [[ -d "$CACHE_DIR" ]]; then
-  PRUNED=0
-  for entry in "$CACHE_DIR"/*/; do
-    entry_name=$(basename "$entry")
-    if [[ "$entry_name" != "$VERSION" ]]; then
-      rm -rf "$entry"
-      echo "  Pruned stale cache: ${entry_name}"
-      ((PRUNED++)) || true
-    fi
-  done
-  if [[ $PRUNED -eq 0 ]]; then
-    echo "  No stale cache entries to prune"
+if ! git diff --quiet HEAD -- "${CATALOGS[@]}"; then
+  git commit --only -m "chore: bump remit to ${VERSION} in marketplaces" -- "${CATALOGS[@]}"
+  if [[ "$NO_PUSH" == "false" ]]; then
+    git push origin main
   fi
 fi
 
 # 4. Verify installed_plugins.json
 if [[ -f "$INSTALLED_JSON" ]]; then
-  INSTALLED_VERSION=$(jq -r '.plugins["exarchos@lvlup-sw"][0].version' "$INSTALLED_JSON")
+  INSTALLED_VERSION=$(jq -r '.plugins["remit@lvlup-sw"][0].version' "$INSTALLED_JSON")
   if [[ "$INSTALLED_VERSION" != "$VERSION" ]]; then
     echo "  WARNING: installed_plugins.json still points to v${INSTALLED_VERSION}"
     echo "  Run step 5 of /release to update it"

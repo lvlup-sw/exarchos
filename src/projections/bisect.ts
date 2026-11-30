@@ -12,7 +12,7 @@
  * No public verb exposes `bisect`.
  */
 
-// RESERVED(issue: #1555, owner: exarchos, expires: 2027-01-31) — dead stub, deleted at expiry if no caller adopts it.
+// RESERVED(issue: #1555, owner: remit, expires: 2027-01-31) — dead stub, deleted at expiry if no caller adopts it.
 
 import type { EventStore } from '../events/store.js';
 import type { ProjectionReducer } from './types.js';

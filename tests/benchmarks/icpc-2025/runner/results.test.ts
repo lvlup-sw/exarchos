@@ -99,8 +99,8 @@ describe('buildArmResult', () => {
       iterationCount: 1,
       linesOfCode: 10,
     };
-    const result = buildArmResult('exarchos', samples, metrics, 'print(1)', 'first try');
-    expect(result.arm).toBe('exarchos');
+    const result = buildArmResult('remit', samples, metrics, 'print(1)', 'first try');
+    expect(result.arm).toBe('remit');
     expect(result.verdict).toBe('pass');
     expect(result.sampleResults).toEqual(samples);
     expect(result.metrics).toEqual(metrics);
@@ -125,7 +125,7 @@ describe('aggregateResults', () => {
         problemId: 'p1',
         title: 'Problem 1',
         arms: [
-          { arm: 'exarchos', verdict: 'pass', sampleResults: [], metrics: makeMetrics(150, 1.0) },
+          { arm: 'remit', verdict: 'pass', sampleResults: [], metrics: makeMetrics(150, 1.0) },
           { arm: 'vanilla-plan', verdict: 'pass', sampleResults: [], metrics: makeMetrics(300, 2.0) },
           { arm: 'hn-manual', verdict: 'fail', sampleResults: [], metrics: makeMetrics(450, 3.0) },
         ],
@@ -134,7 +134,7 @@ describe('aggregateResults', () => {
         problemId: 'p2',
         title: 'Problem 2',
         arms: [
-          { arm: 'exarchos', verdict: 'fail', sampleResults: [], metrics: makeMetrics(150, 1.0) },
+          { arm: 'remit', verdict: 'fail', sampleResults: [], metrics: makeMetrics(150, 1.0) },
           { arm: 'vanilla-plan', verdict: 'pass', sampleResults: [], metrics: makeMetrics(300, 2.0) },
           { arm: 'hn-manual', verdict: 'pass', sampleResults: [], metrics: makeMetrics(450, 3.0) },
         ],
@@ -143,7 +143,7 @@ describe('aggregateResults', () => {
         problemId: 'p3',
         title: 'Problem 3',
         arms: [
-          { arm: 'exarchos', verdict: 'pass', sampleResults: [], metrics: makeMetrics(150, 1.0) },
+          { arm: 'remit', verdict: 'pass', sampleResults: [], metrics: makeMetrics(150, 1.0) },
           { arm: 'vanilla-plan', verdict: 'fail', sampleResults: [], metrics: makeMetrics(300, 2.0) },
           { arm: 'hn-manual', verdict: 'pass', sampleResults: [], metrics: makeMetrics(450, 3.0) },
         ],
@@ -153,13 +153,13 @@ describe('aggregateResults', () => {
     const stats = aggregateResults(problems);
 
     expect(stats.totalProblems).toBe(3);
-    expect(stats.totalSolved.exarchos).toBe(2);
+    expect(stats.totalSolved.remit).toBe(2);
     expect(stats.totalSolved['vanilla-plan']).toBe(2);
     expect(stats.totalSolved['hn-manual']).toBe(2);
-    expect(stats.meanTokens.exarchos).toBe(150);
+    expect(stats.meanTokens.remit).toBe(150);
     expect(stats.meanTokens['vanilla-plan']).toBe(300);
     expect(stats.meanTokens['hn-manual']).toBe(450);
-    expect(stats.meanTime.exarchos).toBe(1.0);
+    expect(stats.meanTime.remit).toBe(1.0);
     expect(stats.meanTime['vanilla-plan']).toBe(2.0);
     expect(stats.meanTime['hn-manual']).toBe(3.0);
   });

@@ -19,7 +19,7 @@ import { withHermeticEnv } from '../hermetic.js';
 
 export const STREAM = 's6-process-race';
 export const PLAN = 'design.md';
-const DEFINITION = '.exarchos/workflows/release-check.json';
+const DEFINITION = '.remit/workflows/release-check.json';
 export const BASE = 'integration';
 export const TASKS = ['T-01', 'T-02'] as const;
 export const DRIVER = fileURLToPath(new URL('./s6-race-driver.mjs', import.meta.url));
@@ -177,7 +177,7 @@ export async function withRaceRepository<T>(
     });
     const controls = path.join(repository.root, 'controls');
     const database = path.join(env.stateDir, STORE_DB_FILENAME);
-    const vars = { WORKFLOW_STATE_DIR: env.stateDir, EXARCHOS_STATE_DIR: env.stateDir, EXARCHOS_TELEMETRY: 'false' };
+    const vars = { WORKFLOW_STATE_DIR: env.stateDir, REMIT_STATE_DIR: env.stateDir, REMIT_TELEMETRY: 'false' };
     const cli = async (args: string[], extra: Record<string, string> = {}, cwd = env.cwdDir) => {
       const result = await runCli({ args: [...args, '--json'], cwd, env: { ...vars, ...extra }, timeout: 35_000 });
       try {
