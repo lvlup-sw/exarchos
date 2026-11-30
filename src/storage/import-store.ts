@@ -39,7 +39,6 @@ export function importStore(file: string, preview: boolean): ToolResult {
     reader.query('SELECT streamId, sequence, type FROM events LIMIT 0').all();
     if (preview) return { success: true, data: { status: 'would-import', source, destination } };
 
-    // Hold writers while copying the evidence and taking a WAL-aware SQLite snapshot.
     lock = new Database(source, { readwrite: true, create: false });
     lock.exec('BEGIN IMMEDIATE');
     mkdirSync(path.dirname(destination), { recursive: true, mode: 0o700 });

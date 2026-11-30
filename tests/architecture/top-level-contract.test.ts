@@ -182,7 +182,6 @@ describe('top-level contract', () => {
     );
 
     const empties: string[] = [];
-    // Astro and Cloudflare create internal directories even when there are no collections or bindings.
     const generatedSiteDirs = new Set([path.join('docs', '.astro'), path.join('docs', '.cloudflare')]);
     const walk = (rel: string): number => {
       if (generatedSiteDirs.has(rel)) return 0;

@@ -25,8 +25,7 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close(); });
 
-// The released fixtures are immutable. Read the two product-qualified payloads
-// from their pinned RC1 Git blob so their original signatures and hashes survive.
+/** The RC1 blob retains the original fixture signatures and hashes. */
 const { stdout: releaseSource } = await promisify(execFile)('git', [
   'cat-file', 'blob', '79968b0dc46181eca8ff2cae61f6e9b8bdfecad2',
 ], { cwd: import.meta.dirname, encoding: 'utf8' });

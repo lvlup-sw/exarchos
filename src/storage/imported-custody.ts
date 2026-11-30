@@ -37,6 +37,5 @@ export function recordImportedCustody(reader: Database, snapshot: string): void 
     }
     accepted.push(candidate.data);
   }
-  // Replace any manifest carried from an earlier import with the verified inventory.
   writeFileSync(path.join(snapshot, filename), JSON.stringify(accepted), { mode: 0o600 });
 }
