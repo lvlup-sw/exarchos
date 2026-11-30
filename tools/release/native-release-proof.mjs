@@ -139,12 +139,11 @@ async function withOrigin(directory, version, names, work) {
   }
 }
 
-async function install(target, version, directory, names, trust) {
+async function install(target, version, directory, names) {
   await withOrigin(directory, version, names, async (origin) => {
     const env = environment(target, {
       EXARCHOS_RELEASE_BASE_URL: origin,
       EXARCHOS_INSTALL_DIR: target.installDir,
-      ...(trust ? { EXARCHOS_TRUST_ROOT_PEM_FILE: trust } : {}),
     });
     const installer = windows
       ? ['pwsh', ['-NoProfile', '-NonInteractive', '-File', 'tools/release/get-exarchos.ps1', '-Version', 'v' + version, '-GithubActions']]
@@ -169,8 +168,6 @@ async function installScenarios() {
   assert.equal(signed.manifest.version, candidateVersion);
   const actualCommit = (await checked('git', ['rev-parse', 'HEAD'], { env: process.env })).trim();
   assert.equal(signed.manifest.source.commit, actualCommit);
-  const trust = process.env.EXARCHOS_PROOF_PUBLISHER === 'true' ? undefined : path.join(candidate, 'fixture-trust-root.pem');
-
   await mkdir(root);
   await Promise.all([initScenario(clean), initScenario(upgrade)]);
   const stable = path.join(root, 'stable');
@@ -191,8 +188,8 @@ async function installScenarios() {
     { hooks: [{ type: 'command', command: 'exarchos session-start' }] },
   ] } }));
   await Promise.all([
-    install(clean, candidateVersion, candidate, names, trust),
-    install(upgrade, candidateVersion, candidate, names, trust),
+    install(clean, candidateVersion, candidate, names),
+    install(upgrade, candidateVersion, candidate, names),
   ]);
   const component = signed.manifest.assets.find((item) => item.name === helperName);
   assert(component, 'The signed manifest must cover the opt-in native Testgen helper');

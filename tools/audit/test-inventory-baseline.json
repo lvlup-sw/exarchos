@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1092,
-    "parsedFiles": 1048,
+    "testFiles": 1093,
+    "parsedFiles": 1049,
     "shellFiles": 44,
-    "cases": 11229,
+    "cases": 11231,
     "dynamicTitles": 234,
     "unparseableFiles": 0
   },
@@ -6877,6 +6877,17 @@
         {
           "suite": "Phase2_PersistedIdentifiers_MatchTheTask047Snapshot",
           "name": "the comparison that uses it is still collected",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/architecture/pr-validation-host.test.ts": {
+      "file": "tests/architecture/pr-validation-host.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "",
+          "name": "reserves PR events and feature branch pushes for Buildkite validation",
           "dynamic": false
         }
       ]
@@ -15508,6 +15519,11 @@
         {
           "suite": "pull request lane selection",
           "name": "runs the acceptance suite in full when shipped content changes, and the process tiers only for binary inputs",
+          "dynamic": false
+        },
+        {
+          "suite": "pull request lane selection",
+          "name": "scopes signed installer coverage and skips binary tiers for release site changes",
           "dynamic": false
         },
         {

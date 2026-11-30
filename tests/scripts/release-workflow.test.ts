@@ -242,6 +242,12 @@ describe('Release workflow (task 2.7)', () => {
 
   it('ReleaseWorkflow_NativeProof_CoversEveryReleaseTarget', () => {
     const proof = yaml.load(readFileSync(NATIVE_PROOF_PATH, 'utf8')) as WorkflowShape;
+    expect(proof.on).toEqual({
+      workflow_call: { inputs: { 'signed-artifact': expect.objectContaining({ required: true, type: 'string' }) } },
+    });
+    expect(Object.keys(proof.jobs ?? {})).toEqual(['native-proof']);
+    expect(proof.jobs?.['native-proof']?.steps?.find(({ uses }) => uses?.startsWith('actions/download-artifact@'))?.with?.name)
+      .toBe('${{ inputs.signed-artifact }}');
     const include = proof.jobs?.['native-proof']?.strategy?.matrix?.['include'];
     expect(include).toEqual(expect.arrayContaining(TARGETS.map(({ os, arch }) =>
       expect.objectContaining({ target: `${os}-${arch}` }))));
