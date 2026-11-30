@@ -1100,6 +1100,8 @@ interface SettlementCall {
   readonly recoveredInputs: Map<string, Record<string, unknown>>;
   /** Exact proof closures selected for this call, retained for transaction fencing. */
   readonly standingProofs: Map<string, StandingProof>;
+  /** Accepted settlement rows added after this read can change a named task's standing. */
+  affectedStanding?: { readonly taskIds: ReadonlySet<string>; readonly through: number };
   readonly heldOrigin?: HeldOriginFence;
   inputs: SettlementInputs;
   checkout?: CheckoutReading;
@@ -1405,6 +1407,15 @@ async function acceptedStandingFor(call: SettlementCall, rows: readonly Workflow
   call.standingProofs.clear();
   const accepted = new Map<string, StandingProof>();
   const tasks = new Set([...call.inputs.capsule.graph.tasks, ...call.latestAuthority.capsule.graph.tasks].map(task => task.taskId));
+  const affected = new Set(call.inputs.deviations.flatMap(deviation => deviation.affectedTasks ?? []));
+  if (affected.size > 0) {
+    const plan = new Map(call.latestAuthority.kind === 'typed'
+      ? call.latestAuthority.snapshot.tasks.map(task => [task.id, task.blockedBy]) : []);
+    call.inputs = { ...call.inputs, approvedPlanTasks: new Set(plan.keys()) };
+    call.affectedStanding = { taskIds: affected, through: rows.at(-1)?.sequence ?? 0 };
+    for (const taskId of affected) if (plan.has(taskId)) tasks.add(taskId);
+    for (const taskId of tasks) for (const blocker of plan.get(taskId) ?? []) tasks.add(blocker);
+  }
   for (const taskId of tasks) {
     const task = { taskId };
     const run = call.runs.get(task.taskId);
@@ -2096,6 +2107,12 @@ async function commitJudgement(
             if (!recheckPreparedAuthority(call.latestAuthority.selection, rows)) {
               throw new SettlementReadsChanged(batchLabel);
             }
+            const affected = call.affectedStanding;
+            if (affected !== undefined && rows.some(row => row.sequence > affected.through
+                && row.type === EXECUTION_SETTLED_SETTLEMENT.type && Array.isArray(row.data?.acceptedTasks)
+                && row.data.acceptedTasks.some(taskId => typeof taskId === 'string' && affected.taskIds.has(taskId)))) {
+              throw new SettlementReadsChanged(batchLabel);
+            }
             if (compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).immutable) {
               const backend = ctx.eventStore.getAppender().ensureSqliteBackendSync();
               for (const [taskId, run] of runs) {
@@ -2523,7 +2540,8 @@ export async function handleSettle(
     let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations,
       ...(critic === undefined ? {} : { critic }),
       ...(documents === undefined || documentObservations === undefined ? {} : { documents, documentObservations }) };
-    if (deviations.some((deviation) => deviation.affectedTasks !== undefined)) {
+    if (!compilerPolicy(capsule.provenance.compilerVersion).immutable
+        && deviations.some((deviation) => deviation.affectedTasks !== undefined)) {
       const standing = await planStandingLookup(ctx, streamId);
       if (standing.ok) inputs = { ...inputs, planStanding: standing.standingOf };
       else if (!deciding) return standing.error;

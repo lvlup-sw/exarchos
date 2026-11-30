@@ -646,6 +646,19 @@ function typeOfValue(value: unknown): string {
   return primitive;
 }
 
+/** The affected task has no readable entry in the plan. */
+function unknownAffectedTask(named: string, taskId: string, at: string, unreadable?: string): SettlementFinding {
+  const task = JSON.stringify(taskId);
+  return {
+    kind: 'deviation-unknown-task',
+    subject: taskId,
+    at,
+    message: unreadable === undefined
+      ? `${named} names task ${task} as affected, and the current plan holds no such task`
+      : `${named} names task ${task} as affected, and the plan entry for that task could not be read: ${unreadable}`,
+  };
+}
+
 /**
  * The finding for a task that a deviation names and that is finished.
  * `named` is the deviation kind as JSON, and `taskAt` is the place of the task in the deviation.
@@ -952,7 +965,9 @@ export function adjudicateSettlement(
       }
       if (standingOf === undefined) return;
       for (const { taskId, taskAt } of affected) {
-        if (standingOf(taskId).kind === 'finished') findings.push(namesFinishedTask(named, taskId, taskAt));
+        const standing = standingOf(taskId);
+        if (standing.kind === 'unknown') findings.push(unknownAffectedTask(named, taskId, taskAt, standing.unreadable));
+        if (standing.kind === 'finished') findings.push(namesFinishedTask(named, taskId, taskAt));
       }
       return;
     }
@@ -961,18 +976,7 @@ export function adjudicateSettlement(
       for (const { taskId, taskAt } of affected) {
         const task = JSON.stringify(taskId);
         const standing = standingOf(taskId);
-        if (standing.kind === 'unknown') {
-          findings.push({
-            kind: 'deviation-unknown-task',
-            subject: taskId,
-            at: taskAt,
-            message:
-              standing.unreadable === undefined
-                ? `${named} names task ${task} as affected, and the current plan holds no such task`
-                : `${named} names task ${task} as affected, and the plan entry for that task could ` +
-                  `not be read: ${standing.unreadable}`,
-          });
-        }
+        if (standing.kind === 'unknown') findings.push(unknownAffectedTask(named, taskId, taskAt, standing.unreadable));
         if (standing.kind === 'finished') findings.push(namesFinishedTask(named, taskId, taskAt));
         if (claimedAsCompleted.has(taskId)) {
           findings.push({
@@ -1030,7 +1034,7 @@ export function adjudicateSettlement(
  * A deviation is in the list when the decision accepted it and the pinned capsule lists its kind as material.
  * A capsule with no list of material kinds selects none, so a capsule stored without the list keeps its meaning.
  * The kinds come from the capsule that judges the batch, never from the current compiler.
- * With `standingOf`, a deviation that names a finished task is not in the list, because a finished task is not revised.
+ * When standing is available, each affected task must still be pending in the plan.
  */
 export function acceptedMaterialDeviations(
   capsule: ExarchosCapsuleV1,
@@ -1039,10 +1043,10 @@ export function acceptedMaterialDeviations(
   standingOf?: (taskId: string) => TaskStanding,
 ): ProposedDeviation[] {
   const material = new Set(capsule.contracts.deviationEnvelope.materialDeviationKinds ?? []);
-  const namesFinished = (deviation: ProposedDeviation): boolean =>
-    standingOf !== undefined && (deviation.affectedTasks ?? []).some((taskId) => standingOf(taskId).kind === 'finished');
+  const namesNonpending = (deviation: ProposedDeviation): boolean =>
+    standingOf !== undefined && (deviation.affectedTasks ?? []).some(taskId => standingOf(taskId).kind !== 'pending');
   return deviations.filter(
     (deviation) =>
-      material.has(deviation.deviationKind) && decided(deviation) === 'accepted' && !namesFinished(deviation),
+      material.has(deviation.deviationKind) && decided(deviation) === 'accepted' && !namesNonpending(deviation),
   );
 }

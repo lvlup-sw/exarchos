@@ -648,6 +648,20 @@ describe('settlement adjudication', () => {
     expect(first.outcome).toBe('rejected');
   });
 
+  it('Adjudicate_AcceptedDeviationWhoseTaskIsNoLongerInThePlan_DoesNotRevise', () => {
+    const capsule = withMaterialKinds(['invalidated-assumption']);
+    const deviation = affecting('removed-task');
+    const taskStanding = (): TaskStanding => ({ kind: 'unknown' });
+    const decided = (): 'accepted' => 'accepted';
+    const verdict = adjudicateSettlement(capsule, [passingClaim()], [deviation], {
+      evidenceResolves: () => true, taskStanding, decided,
+    });
+    expect(verdict).toMatchObject({ outcome: 'rejected', findings: [
+      expect.objectContaining({ kind: 'deviation-unknown-task', subject: 'removed-task' }),
+    ] });
+    expect(acceptedMaterialDeviations(capsule, [deviation], decided, taskStanding)).toEqual([]);
+  });
+
   /** A deviation outside the envelope is refused whole, and its affected tasks get no findings. */
   it('Adjudicate_ADeviationOutsideTheEnvelope_GetsNoFindingAboutItsAffectedTasks', () => {
     const verdict = adjudicateSettlement(
