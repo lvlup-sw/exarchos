@@ -1007,11 +1007,17 @@ function Install-Binary {
         $aliasPath = Join-Path $InstallDir 'remit.exe'
         $aliasName = $AssetName -replace '^exarchos-', 'remit-'
         $manifest = Get-SignedManifest -Path $tmpManifest
-        $hasRemit = $manifest.manifest.assets.name -contains $aliasName
+        $aliasAssets = @($manifest.manifest.assets | Where-Object { $_.name -ceq $aliasName })
+        $hasRemit = $aliasAssets.Count -gt 0
+        if ($hasRemit -and ($aliasAssets.Count -ne 1 -or $aliasAssets[0].digest -cne $verifiedDigest)) {
+            throw "Release REJECTED [alias-digest]: $aliasName must identify the verified binary."
+        }
         $updateAlias = $hasRemit
         if (Test-Path -LiteralPath $aliasPath) {
             $existing = Get-AssetSha256 -Path $aliasPath
             $managed = (Test-Path -LiteralPath $finalPath) -and ((Get-AssetSha256 -Path $finalPath) -eq $existing)
+            # A retry after the alias move but before the final move sees two
+            # digests. Accept the alias already at this signed candidate.
             if ($hasRemit -and !$managed -and $existing -ne $verifiedDigest) {
                 throw "remit.exe already exists in $InstallDir. Choose another install directory."
             }

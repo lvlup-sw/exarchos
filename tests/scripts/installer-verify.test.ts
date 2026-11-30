@@ -605,6 +605,20 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
     }, 180_000);
   });
 
+  for (const [host, shell, runner, legacy, alias] of [
+    ['Bash', BASH, runShInstaller, LINUX_ASSET, 'remit-linux-x64'],
+    ['PowerShell', PWSH, runPs1Installer, WINDOWS_ASSET, 'remit-windows-x64.exe'],
+  ] as const) {
+    it.skipIf(shell === undefined)(`${host} rejects a signed alias whose digest differs from the CLI`, async () => {
+      const { fixture, origin } = await scenario(`alias-digest-${host}`, { assets: [legacy, alias], mismatchedAlias: true });
+      const target = freshTarget(`alias-digest-${host}`);
+      const result = await runner({ ...target, fixture, baseUrl: origin.baseUrl, trustRootPem: fixture.trustRootPem, cliOnly: true });
+      expect(result.status).not.toBe(0);
+      expect(result.output).toContain('alias-digest');
+      expect(installedNames(target.installDir)).toEqual([]);
+    }, 180_000);
+  }
+
   describe.skipIf(BASH === undefined)(shellSuite('tools/release/get-exarchos.sh', BASH, 'bash'), () => {
     /** The verified path must still write the PATH block to `.bashrc`. */
     it('installs a release whose signed manifest verifies on all four dimensions', async () => {
@@ -889,6 +903,17 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
         expect(result.status, result.output).toBe(0);
         expect(readFileSync(alias)).toEqual(readFileSync(join(target.installDir, 'exarchos.exe')));
       }
+    }, 180_000);
+
+    it('finishes an interrupted Windows update when only the alias contains the candidate', async () => {
+      const { fixture, origin } = await scenario('ps-resume', { assets: [WINDOWS_ASSET, 'remit-windows-x64.exe'] });
+      const target = freshTarget('ps-resume');
+      const bytes = readFileSync(join(fixture.releaseDir, WINDOWS_ASSET));
+      writeFileSync(join(target.installDir, 'remit.exe'), bytes);
+      writeFileSync(join(target.installDir, 'exarchos.exe'), 'previous installation');
+      const result = await runPs1Installer({ ...target, fixture, baseUrl: origin.baseUrl, trustRootPem: fixture.trustRootPem, cliOnly: true });
+      expect(result.status, result.output).toBe(0);
+      for (const name of ['remit.exe', 'exarchos.exe']) expect(readFileSync(join(target.installDir, name))).toEqual(bytes);
     }, 180_000);
 
     it('Installer_ManifestMismatch_RejectsInstall — a tampered signature aborts', async () => {

@@ -501,6 +501,26 @@ verify_release_or_die() {
         warn "artifact reports sourceState=${_vr_state} — accepted only because --allow-modified-source was given"
     fi
 
+    # Ask the verifier to find the exact alias in the signed asset array and
+    # bind it to the same file. An absent entry is valid in pre-rename releases.
+    HAS_REMIT=0
+    _vr_alias="remit-${_vr_asset#exarchos-}"
+    if command -v node >/dev/null 2>&1; then
+        HAS_REMIT="$(node -e '
+            const [file, name, digest] = process.argv.slice(1);
+            const { manifest } = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
+            const matches = manifest.assets.filter(asset => asset.name === name);
+            if (matches.length > 1 || (matches.length === 1 && matches[0].digest !== digest)) process.exit(1);
+            console.log(matches.length);
+        ' "$_vr_manifest" "$_vr_alias" "$_vr_digest")" || die "release REJECTED [alias-digest]: ${_vr_alias} must identify the verified binary"
+    # A standalone verifier can run without a local Node installation.
+    elif _vr_report="$(run_release_verifier "$_vr_verifier" "$_vr_manifest" "$_vr_key_id" "$_vr_pem" \
+            "${_vr_commit}#${_vr_tree}" "$_vr_contract" "$_vr_alias" "$_vr_bin" 2>&1)"; then
+        HAS_REMIT=1
+    elif [ "$_vr_report" != "release REJECTED [asset-digest]: downloaded asset '${_vr_alias}' is not in the signed manifest" ]; then
+        die "release REJECTED [alias-digest]: cannot bind ${_vr_alias} to the verified binary: $_vr_report"
+    fi
+
     VERIFIED_ASSET_DIGEST="$_vr_digest"
     log "release manifest verified — signature, source, contract, asset digest, release binding and source state all match"
 }
@@ -782,14 +802,8 @@ verify_release_or_die "$TMP_WORK" "$TMP_BIN" "$TMP_MANIFEST" "$ASSET_NAME" "$VER
 mkdir -p "$INSTALL_DIR"
 # Copy into a staging file inside the install dir, then rename it in place:
 # the copy works across mounts, and the rename is on one filesystem.
-# Only new release manifests advertise the second CLI name. Old signed pins
-# remain installable with their original filenames and verification policy.
-HAS_REMIT=0
-if grep -Fq "\"remit-${ASSET_NAME#exarchos-}\"" "$TMP_MANIFEST"; then
-    HAS_REMIT=1
-    if [ -e "$INSTALL_DIR/remit" ] || [ -L "$INSTALL_DIR/remit" ]; then
-        [ "$(readlink "$INSTALL_DIR/remit" || true)" = exarchos ] || die "remit already exists in $INSTALL_DIR; choose another install directory"
-    fi
+if [ "$HAS_REMIT" -eq 1 ] && { [ -e "$INSTALL_DIR/remit" ] || [ -L "$INSTALL_DIR/remit" ]; }; then
+    [ "$(readlink "$INSTALL_DIR/remit" || true)" = exarchos ] || die "remit already exists in $INSTALL_DIR; choose another install directory"
 fi
 install_verified_binary "$TMP_BIN" "$BINARY_PATH" "$VERIFIED_ASSET_DIGEST"
 if [ "$HAS_REMIT" -eq 1 ] && [ ! -L "$INSTALL_DIR/remit" ]; then

@@ -88,6 +88,8 @@ export interface ReleaseFixtureOptions {
   readonly marker?: string;
   /** Version stamped into the artifact (default root package.json version). */
   readonly embeddedVersion?: string;
+  /** Sign distinct bytes under the Remit alias to seed an invalid release pair. */
+  readonly mismatchedAlias?: boolean;
   /** Emit an artifact with NO build-identity banner at all. */
   readonly omitIdentity?: boolean;
 
@@ -209,10 +211,12 @@ export function buildReleaseFixture(options: ReleaseFixtureOptions): ReleaseFixt
 
   for (let i = 0; i < options.assets.length; i++) {
     const name = options.assets[i] as string;
+    const primary = options.assets.indexOf(name.replace(/^remit-/, 'exarchos-'));
+    const seed = options.mismatchedAlias || primary < 0 ? i : primary;
     const bytes = Buffer.concat([
-      padding(0x5eed0001 + i, 512),
+      padding(0x5eed0001 + seed, 512),
       Buffer.from(banner, 'latin1'),
-      padding(0x5eed1001 + i, 512),
+      padding(0x5eed1001 + seed, 512),
     ]);
     writeAsset(join(releaseDir, name), bytes);
   }

@@ -160,7 +160,8 @@ stage_release_fixture() {
         printf '%s\n' "$banner"
     } > "$fixtures/$asset"
     sha512sum "$fixtures/$asset" | awk '{print $1}' > "$fixtures/$asset.sha512"
-    printf '{"stub":"signed manifest — the real signature check is delegated"}\n' \
+    # A string outside the asset list must never advertise a Remit executable.
+    printf '{"manifest":{"assets":[],"install":{"cache":{"location":"remit-linux-x64"}}}}\n' \
         > "$fixtures/exarchos-release-manifest.json"
 }
 
