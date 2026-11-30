@@ -169,9 +169,9 @@ design:
 
   non_goals: [per-tool eventing, a central scheduler, a hard security boundary (local authority guides cooperating runtimes)]
   kept_constraints:
-    - Four visible tools stay four (prepare and settle are actions on exarchos_orchestrate).
+    - Prepare and settle are the two public workflow verbs.
     - No daemon. Every request is bounded.
-    - Exarchos is an MCP server, never an MCP client.
+    - Exarchos ships one local CLI with an in-process request wire.
     - History is append-only.
     - Human approval for material design change is the default.
     - No caller-authored generic batch. The batch is result submission against a typed settlement contract.
@@ -1611,9 +1611,9 @@ milestones:
       - C2 binds per-task knowledge slices from repo-local records; workers never fetch design knowledge.
       - Workers never call MCP; agent-teams mode re-designed or excluded.
       - "Every #1898 item landed or withdrawn."
-      - prepare/settle on the 2026-07-28 stateless MCP spec; long-running settle handled.
+      - Prepare and settle use the in-process request wire.
       - Launcher retired; plugin primary; release pipeline pinned.
-      - Four visible tools stay four.
+      - Exarchos exposes no MCP server or tool registration.
   v3.1.0:
     title: Portability and proof
     outcome: "One definition runs on two runtimes with equivalent settlement records; #1249 laws harden on real settlements; evals measure the plane."

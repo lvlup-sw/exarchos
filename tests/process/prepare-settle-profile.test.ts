@@ -20,9 +20,8 @@ import * as path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
-import { withHermeticEnv } from '../helpers/hermetic.js';
-import { spawnMcpClient } from '../helpers/mcp-client.js';
-import { driveSaga, type SagaCall, type SagaToolClient } from '../helpers/saga-driver.js';
+import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
+import { runCliAction } from '../helpers/cli-action.js';
 import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
@@ -95,29 +94,14 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** The result of one tool call: the JSON of its first content block. */
-function payloadOf(result: unknown): Readonly<Record<string, unknown>> {
-  const content = isRecord(result) ? result.content : undefined;
-  const block: unknown = Array.isArray(content) ? content[0] : undefined;
-  if (!isRecord(block) || typeof block.text !== 'string') throw new Error(`the call returned no text block: ${JSON.stringify(result)}`);
-  const payload: unknown = JSON.parse(block.text);
-  if (!isRecord(payload)) throw new Error(`the call returned no object: ${block.text}`);
-  return payload;
-}
-
-/** Runs one call and returns its `data`. A call that fails stops the case and names the call. */
-async function dataOf(mcp: SagaToolClient, call: SagaCall): Promise<Readonly<Record<string, unknown>>> {
-  const { steps } = await driveSaga(mcp, [call]);
-  const [step] = steps;
-  if (step?.kind !== 'success') throw new Error(`the transport failed on ${JSON.stringify(call)}: ${JSON.stringify(step)}`);
-  const payload = payloadOf(step.result);
-  if (payload.success !== true || !isRecord(payload.data)) throw new Error(`the call failed: ${JSON.stringify(call)}: ${JSON.stringify(payload)}`);
-  return payload.data;
-}
-
-/** One action of the orchestrate tool. */
-function orchestrate(action: string, fields: Readonly<Record<string, unknown>>): SagaCall {
-  return { tool: 'exarchos_orchestrate', arguments: { action, featureId: FEATURE, ...fields } };
+async function dataOf(env: HermeticEnv, action: string, fields: Readonly<Record<string, unknown>>) {
+  const result = await runCliAction('orchestrate', { action, featureId: FEATURE, ...fields }, {
+    env: { WORKFLOW_STATE_DIR: env.stateDir },
+  });
+  const { data, success } = result.envelope;
+  if (success !== true || !isRecord(data)) throw new Error(result.stdout);
+  expect(result.exitCode).toBe(action === 'settle' ? 7 : 0);
+  return data;
 }
 
 /** Seeds the workflow in the delegate phase, with the high-tier task and the base of the task, in the state directory. */
@@ -140,35 +124,28 @@ describe('the packaged chain of prepare and settle', () => {
     await withHermeticEnv(async (env) => {
       const worktree = await taskFixture(env.gitDir);
       await seedDelegation(env.stateDir);
-      const mcp = await spawnMcpClient({ stateDir: env.stateDir });
-      try {
+      const prepared = await dataOf(env, 'prepare', { repoRoot: env.gitDir });
+      expect(prepared.capsule).toMatchObject({
+        provenance: { compilerVersion: 'exarchos-prepare-7' },
+        settlementContract: {
+          verificationProfile: { integration: { command: { state: 'resolved', argv: ['npm', 'run', 'test:run'] } } },
+        },
+      });
+      expect(prepared.capsule).toMatchObject({ identity: { definitionVersion: FEATURE_DEFINITION_VERSION } });
 
-        const prepared = await dataOf(mcp, orchestrate('prepare', { repoRoot: env.gitDir }));
-        expect(prepared.capsule).toMatchObject({
-          provenance: { compilerVersion: 'exarchos-prepare-7' },
-          settlementContract: {
-            verificationProfile: { integration: { command: { state: 'resolved', argv: ['npm', 'run', 'test:run'] } } },
-          },
-        });
-        expect(prepared.capsule).toMatchObject({ identity: { definitionVersion: FEATURE_DEFINITION_VERSION } });
+      const settled = await dataOf(
+        env, 'settle', {
+          capsuleVersion: prepared.capsuleVersion,
+          batchId: 'batch-1',
+          claims: [{ taskId: TASK, fields: { worktreePath: worktree, files: ['src/a.js', 'src/b.js'] }, evidence: [] }],
+        },
+      );
 
-        const settled = await dataOf(
-          mcp,
-          orchestrate('settle', {
-            capsuleVersion: prepared.capsuleVersion,
-            batchId: 'batch-1',
-            claims: [{ taskId: TASK, fields: { worktreePath: worktree, files: ['src/a.js', 'src/b.js'] }, evidence: [] }],
-          }),
-        );
-
-        expect(settled).toMatchObject({
-          outcome: 'corrective-capsule',
-          acceptedTasks: [],
-          verification: [{ taskId: TASK, outcome: 'failed', failedLeaf: 'check_integration_suite' }],
-        });
-      } finally {
-        await mcp.terminate();
-      }
+      expect(settled).toMatchObject({
+        outcome: 'corrective-capsule',
+        acceptedTasks: [],
+        verification: [{ taskId: TASK, outcome: 'failed', failedLeaf: 'check_integration_suite' }],
+      });
     });
   }, CASE_TIMEOUT_MS);
 });

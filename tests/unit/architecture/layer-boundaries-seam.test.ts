@@ -133,7 +133,7 @@ describe('layerOf / isRootFile', () => {
 
   it('LayerOf_ExactLayerId_AndLiveDeclaredIds_ResolveTheSameNestedLayer', () => {
     expect(layerOf('adapters/mcp', ['adapters', 'adapters/mcp'])).toBe('adapters/mcp');
-    expect(layerOf('adapters/mcp/mcp.ts', declaredLayerIds())).toBe('adapters/mcp');
+    expect(layerOf('adapters/cli/cli.ts', declaredLayerIds())).toBe('adapters/cli');
     expect(layerOf('registry/tools.ts', declaredLayerIds())).toBe('registry');
     expect(layerOf('registry.ts', declaredLayerIds())).toBe(ROOT_LAYER);
   });
@@ -434,12 +434,11 @@ describe('EXIT PROOF — live allowed-dependency layering', () => {
     expect(parent?.allow).toEqual(['events']);
 
     const mcp = LAYER_ALLOWED_IMPORTS.find((a) => a.layer === 'adapters/mcp');
-    expect(mcp, 'the adapters/mcp row is missing').toBeDefined();
-    expect(mcp?.allow).not.toContain('adapters/cli');
+    expect(mcp).toBeUndefined();
 
     const cli = LAYER_ALLOWED_IMPORTS.find((a) => a.layer === 'adapters/cli');
     expect(cli, 'the adapters/cli row is missing').toBeDefined();
-    expect(cli?.allow).toContain('adapters/mcp');
+    expect(cli?.allow).toContain('contract');
   });
 
   it('LayerAllowance_EveryGovernedIdExceptRoot_IsPlaceableOnTheFirstLevelMap', () => {
@@ -1051,7 +1050,6 @@ describe('DR-26 — SDK seam rule: fail-closed teeth', () => {
    */
   it('SdkSeamRule_ShippedExemptions_AreProcessHarnessesOnly_AndFullyGoverned', () => {
     expect(SDK_SEAM_BOUNDARY.exemptions.map((e) => e.module).sort()).toEqual([
-      'tests/core/process/_helpers.ts',
       'tests/helpers/__helpers__/mock-mcp-server.mjs',
       'tests/helpers/mcp-client.ts',
     ]);

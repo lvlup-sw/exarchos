@@ -62,7 +62,7 @@ async function withActivation(work: (a: Activation) => Promise<void>): Promise<v
 describe('packaged typed activation', () => {
   /**
    * A harness landing puts the task head on the integration tip. The packaged settle accepts and runs the suite once at that tip.
-   * The settlement bundle names the tip and the digest of the stored local suite observation. An MCP replay returns the same receipt with no suite run.
+   * The settlement bundle names the tip and the digest of the stored local suite observation. A stdin replay returns the same receipt with no suite run.
    */
   it('TypedActivation_FreshPrepareHarnessLandingAndSettle_AcceptsAtTheTip', async () => {
     await withActivation(async ({ f, env, capsuleVersion, args, suiteTips }) => {
@@ -82,7 +82,7 @@ describe('packaged typed activation', () => {
       expect(bundle.integration?.suiteEvidenceDigest).toMatch(/^[a-f0-9]{64}$/);
       const rows = f.ledger().rows;
       const claims = allClaims(f.database);
-      const replay = await f.mcp('exarchos_orchestrate', { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'activation',
+      const replay = await f.action('orchestrate', { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'activation',
         claims: [{ taskId: id, fields: { worktreePath: await f.repository.worktreeFor(id), files: [`src/${id}.js`] }, evidence: [] }] }, env);
       expect(data(replay)).toEqual(original);
       expect(await suiteTips()).toEqual([tip]);
@@ -99,7 +99,7 @@ describe('packaged typed activation', () => {
     await withActivation(async ({ f, env, args, suiteTips }) => {
       const id = TASKS[0];
       const settled = await f.cli(args, env);
-      expect(settled.exitCode, JSON.stringify(settled.envelope)).toBe(0);
+      expect(settled.exitCode, JSON.stringify(settled.envelope)).toBe(7);
       const outcome = data(settled.envelope);
       expect(outcome).toMatchObject({ acceptedTasks: [], unresolved: [{ taskId: id, cause: 'verification-failed' }],
         findings: [{ kind: 'verification-failed', subject: id, at: 'settlementContract.integration.ref' }] });

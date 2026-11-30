@@ -169,7 +169,7 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      # `compiled-binary-mcp.test.ts` shells out to
+      # `compiled-binary-cli.test.ts` shells out to
       # `bun run tools/release/build-binary.ts` from the repo root — bun must
       # be on PATH or the spawn fails with `exit null`.
       - uses: oven-sh/setup-bun@v2

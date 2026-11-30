@@ -103,7 +103,6 @@ export interface DispatchContext {
   readonly callerIdentity?: CallerIdentity;
   readonly config?: ExarchosConfig;
   readonly projectConfig?: ResolvedProjectConfig;
-  readonly slimRegistration?: boolean;
   readonly channelEmitter?: ChannelEmitter;
   /**
    * The runtime capability resolver. A composite tool that emits cache-control hints asks it whether

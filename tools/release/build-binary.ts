@@ -12,7 +12,7 @@
  * The signed release manifest uses the same collectors. So an installer can reject a signed
  * manifest that describes a different source or contract than the binary.
  *
- * `tests/core/process/compiled-binary-mcp.test.ts` runs the host artifact. If the output path or
+ * `tests/core/process/compiled-binary-cli.test.ts` runs the host artifact. If the output path or
  * the target matrix changes, update that test.
  */
 import { $ } from 'bun';

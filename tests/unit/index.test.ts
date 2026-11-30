@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { InMemoryBackend } from '../../src/storage/memory-backend.js';
 import type { StorageBackend } from '../../src/storage/backend.js';
-import { isMcpServerInvocation, isDirectExecution } from '../../src/index.js';
+import { isDirectExecution } from '../../src/index.js';
 import { rmrf } from '../../tools/test-helpers/temp-dir.js';
 
 /** The home variables of the run. The file restores them after its last test. */
@@ -32,46 +32,6 @@ afterAll(() => {
   rmrf(scratchHome);
 });
 
-describe('createServer Backend Wiring', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  /** `createServer` reads no file under `os.homedir()`. The home of this file is still its scratch home and never the real one. */
-  it('CreateServer_HomeDirectory_IsTheScratchHomeOfThisFile', () => {
-    expect(homedir()).toBe(scratchHome);
-    expect(scratchHome).not.toBe(ORIGINAL_HOME.HOME);
-  });
-
-  it('createServer_WithBackend_ConfiguresStateStoreBackend', async () => {
-    const { createServer } = await import('../../src/index.js');
-    const backend = new InMemoryBackend();
-    await backend.initialize();
-
-    await createServer('/tmp/test-state-dir', { backend });
-
-  });
-
-  it('createServer_WithBackend_PassesBackendToEventStore', async () => {
-    const { createServer } = await import('../../src/index.js');
-    const backend = new InMemoryBackend();
-    await backend.initialize();
-
-    const server = await createServer('/tmp/test-state-dir', { backend });
-
-    expect(server).toBeDefined();
-  });
-
-  it('createServer_WithoutBackend_ConfiguresStateStoreWithUndefined', async () => {
-    const { createServer } = await import('../../src/index.js');
-
-    const server = await createServer('/tmp/test-state-dir');
-
-    expect(server).toBeDefined();
-  });
-});
-
-/** `initializeBackend` returns a SQLite backend or throws. It has no fallback that returns `undefined`. */
 describe('initializeBackend', () => {
   it('initializeBackend_Success_ReturnsInitializedBackend', async () => {
     const { initializeBackend } = await import('../../src/index.js');
@@ -142,56 +102,6 @@ describe('Process Cleanup', () => {
 /**
  * Only the first positional argument (`argv[2] === 'mcp'`) marks MCP server mode.
  * A loose `argv.includes('mcp')` check also matches `mcp` as a flag value, and then a CLI command runs with server semantics.
- */
-describe('isMcpServerInvocation (F-022-2)', () => {
-  /** Flags after `mcp` do not change the result. */
-  it('returns true when mcp is the first positional argument', () => {
-    expect(isMcpServerInvocation(['/usr/bin/node', '/path/to/exarchos', 'mcp'])).toBe(true);
-    expect(
-      isMcpServerInvocation(['/usr/bin/node', '/path/to/exarchos', 'mcp', '--debug']),
-    ).toBe(true);
-  });
-
-  /** The first case has a feature id named "mcp", and the second case has a view named "mcp". */
-  it('returns false for CLI invocations that mention "mcp" as a flag value', () => {
-    expect(
-      isMcpServerInvocation([
-        '/usr/bin/node',
-        '/path/to/exarchos',
-        'event',
-        'append',
-        '-f',
-        'mcp',
-        '-t',
-        'task.completed',
-        '-d',
-        '{}',
-      ]),
-    ).toBe(false);
-    expect(
-      isMcpServerInvocation([
-        '/usr/bin/node',
-        '/path/to/exarchos',
-        'view',
-        '--view',
-        'mcp',
-      ]),
-    ).toBe(false);
-  });
-
-  it('returns false for empty or non-mcp invocations', () => {
-    expect(isMcpServerInvocation(['/usr/bin/node', '/path/to/exarchos'])).toBe(false);
-    expect(isMcpServerInvocation(['/usr/bin/node', '/path/to/exarchos', 'event'])).toBe(false);
-    expect(isMcpServerInvocation([])).toBe(false);
-  });
-});
-
-/**
- * `import.meta.url` is a file URL with forward slashes, and `process.argv[1]` on Windows uses backslashes.
- * Without normalization the guard never matches on Windows, and `main()` does not run.
- *
- * The suite does not run on Windows. `fileURLToPath` rejects the POSIX file URLs of these fixtures there, because they have no drive letter.
- * In production the URL is always a real platform URL.
  */
 describe.skipIf(process.platform === 'win32')('isDirectExecution (#1085)', () => {
   it('matches a POSIX direct invocation', () => {

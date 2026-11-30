@@ -118,7 +118,6 @@ export const HOST_LOCAL_COMMANDS: readonly string[] = Object.freeze([
   'version',
   'schema',
   'emissions',
-  'mcp',
   'init',
   'install-skills',
 ]);

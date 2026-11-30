@@ -39,11 +39,7 @@ vi.mock('../../../../src/adapters/cli/cli-format.js', () => ({
   }),
 }));
 
-vi.mock('../../../../src/adapters/mcp/mcp.js', () => ({
-  createMcpServer: vi.fn(() => ({
-    connect: vi.fn(async () => {}),
-  })),
-}));
+
 
 vi.mock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
   StdioServerTransport: vi.fn(() => ({})),
