@@ -39,3 +39,17 @@ The inventory found 29 open issues. Each body contained the old name. GitHub Pro
 | Project #3, labels, milestones | A project reader must inspect saved views and filters plus `.github/workflows/project-automation.yml`. The three version milestones contain no product name. No visible matching label needed a rename. |
 
 Record each external change’s PR or release URL, verified revision, owner and probe result in #2316. A failed probe keeps that destination on its last verified release.
+
+## Stage the branded endpoint
+
+The public host is `remit.lvlup.software`. Its assets-only Worker follows the organization’s `lvlup-sw/docs/devops/cloudflare.config.ts` pattern. The existing `docs.lvlup.software` handbook requires Cloudflare Access. Remit’s public installers require anonymous HTTPS. The read-only production DNS lookup returned zero exact records for the proposed hostname. Select the organization’s production account when using a multi-account login. Use the existing Cloudflare zone and keep the GitHub Pages project serving its current installers.
+
+From a reviewed implementation checkout with its root dependencies installed, build the site at the domain root and check the deployment plan. This build copies both installer names from the same release source. Pages continues to build with its repository-specific base.
+
+```sh
+site=$(bash tools/release/remit-site/build.sh)
+cd "$site"
+npm exec --yes --package=node@24.22.0 --package=cf@1.0.0-rc.2 -- cf deploy ./dist --mode production --dry-run
+```
+
+After both install and upgrade gates pass, the release owner checks the hostname for conflicting DNS and Access rules. Use credentials authorized to attach a Worker custom domain to the `lvlup.software` zone. Confirm the reviewed revision and previous Worker version. Run the same command without `--dry-run` from that verified directory, tagging the deployment with the reviewed commit. Fetch all four installer paths without credentials and compare the response bytes with the source scripts. Check the homepage, logo and missing-file response. Keep the previous deployment available for rollback; revert public instructions to the tested Pages URLs if the new hostname fails.

@@ -44,7 +44,7 @@ function mountedSubtrees(): string[] {
 
 // Pages serves a project under its repository name. Keep previews on the same base.
 const repository = process.env.GITHUB_REPOSITORY || 'lvlup-sw/exarchos'
-const base = '/' + repository.split('/').pop() + '/'
+const base = process.env.REMIT_DOCS_ROOT === '1' ? '/' : '/' + repository.split('/').pop() + '/'
 const repositoryUrl = 'https://github.com/' + repository
 
 export default defineConfig({
