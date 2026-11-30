@@ -136,9 +136,9 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
     const tree = await repo.worktreeFor(id); trees.set(id, tree);
     await repo.commitIn(id, { [`src/${id}.cjs`]: options.source ?? 'module.exports = 1;\n', [`tests/${id}.test.cjs`]: `require('../src/${id}.cjs');\n` });
   }
-  const settle = (claimed: readonly string[], batchId: string, critic?: Record<string, unknown>) => {
+  const settle = (claimed: readonly string[], batchId: string, critic?: Record<string, unknown>, capsuleVersion = record.capsuleVersion) => {
     calls.settle += 1;
-    return runAsTrustedCaller(stateDir, () => handleSettle({ featureId: stream, capsuleVersion: record.capsuleVersion, batchId,
+    return runAsTrustedCaller(stateDir, () => handleSettle({ featureId: stream, capsuleVersion, batchId,
       ...(critic === undefined ? {} : { critic }),
       ...(claimed.length === 0 ? {} : { claims: claimed.map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) }) },
     stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
@@ -172,7 +172,17 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
       .map(id => [id, { passed: true, findingCount: 0 }]));
     return { stageId: 'review', reviewedTip, high: 0, medium: 0, low: 1, dimensionResults, ...overrides };
   };
-  return { calls, capsule, scope, stream, settle, critic, land, commitOnIntegration, rows, phase, suiteTips, queue, bundleOf };
+  const reprepare = async (nextTasks = tasks) => {
+    const next = textOf(nextTasks);
+    if (await readFile(join(repo.checkout, 'design.md'), 'utf8') !== next) await commitOnIntegration('design.md', next);
+    calls.prepare += 1;
+    return runAsTrustedCaller(stateDir, () => handlePrepare({
+      ...args, intent: { ...args.intent, mode: 'compile', approval: {
+        ...args.intent.approval, designDigest: createHash('sha256').update(next).digest('hex'),
+      } },
+    }, stateDir, fixtureWiring(stateDir, events)));
+  };
+  return { calls, capsule, scope, stream, settle, critic, land, commitOnIntegration, rows, phase, suiteTips, queue, bundleOf, tasks, reprepare };
 }
 
 /** The phase rows of the stream that settle appended, in order, as `from->to`. */
@@ -185,6 +195,40 @@ function settleHops(rows: readonly { readonly type: string; readonly data?: unkn
 }
 
 describe('the two-call feature workflow', () => {
+  it('Prepare_AnAdvancedIntegrationRetainsTheApprovedRootAndAcceptedStanding', async () => {
+    const f = await fixture(['alpha', 'beta']);
+    const root = f.capsule.settlementContract.taskVerification?.alpha?.baseCommit;
+    const advanced = await f.land('alpha');
+    expect(advanced).not.toBe(root);
+    expect((await f.settle(['alpha'], 'first')).data).toMatchObject({ outcome: 'settled', acceptedTasks: ['alpha'] });
+
+    const result = await f.reprepare(f.tasks.map(entry => entry.id === 'beta' ? { ...entry, title: 'Updated beta' } : entry));
+    expect(result.success, JSON.stringify(result)).toBe(true);
+    const prepared = PreparedCapsuleReceiptData.parse(result.data);
+    expect(prepared.capsule).toMatchObject({ settlementContract: {
+      requiredResults: ['beta'], taskVerification: { alpha: { baseCommit: root }, beta: { baseCommit: root } },
+    } });
+    const final = await f.land('beta');
+    const settled = await f.settle(['beta'], 'last', f.critic(final), prepared.capsuleVersion);
+    expect(settled.success, JSON.stringify(settled)).toBe(true);
+    expect(settled.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['beta'], boundary: { tip: final } });
+    expect(await f.phase()).toBe('completed');
+    expect((await f.rows()).filter(row => row.type === 'task.completed' && row.data?.taskId === 'alpha')).toHaveLength(1);
+  });
+
+  it('Prepare_IntegrationRewrittenAwayFromTheApprovedRoot_Refuses', async () => {
+    const f = await fixture(['alpha']);
+    const tree = await git(f.scope.checkout, 'rev-parse', 'HEAD^{tree}');
+    const rewritten = await git(f.scope.checkout, 'commit-tree', tree, '-m', 'Unrelated history');
+    await git(f.scope.checkout, 'update-ref', 'refs/heads/integration', rewritten);
+    const rows = await f.rows();
+    const result = await f.reprepare();
+    expect(result).toMatchObject({ success: false, error: {
+      code: 'BASE_UNRESOLVED', message: expect.stringContaining('does not prove ancestry from the workflow base'),
+    } });
+    expect(await f.rows()).toEqual(rows);
+  });
+
   /**
    * Prepare then settle (every task and the critic claim) reaches completed with two Exarchos calls and no transition call.
    * A retry of the batch replays its receipt, and the same batch with another critic claim is a different request.

@@ -476,13 +476,20 @@ function authenticPreparedClaim(
   return true;
 }
 
-/** The latest accepted claim can supply the base for replay before the custody read. */
-function claimedBaseOf(ctx: DispatchContext, selection: PreparedAuthoritySelection, exactRows?: readonly WorkflowEvent[]): string | undefined {
+/** The latest accepted claim can supply the frozen capsule coordinates before the custody read. */
+function claimedCapsuleOf(
+  ctx: DispatchContext, selection: PreparedAuthoritySelection, exactRows?: readonly WorkflowEvent[],
+): PreparedCapsuleReceipt['capsule'] | undefined {
   const claim = ctx.eventStore.getAppender().ensureSqliteBackendSync()
     .lookupOperationClaim<PreparedCapsuleReceipt>(selection.record.operationId);
-  return authenticPreparedClaim(claim, selection, exactRows) ? capsuleBaseOf(claim.result.capsule) : undefined;
+  return authenticPreparedClaim(claim, selection, exactRows) ? claim.result.capsule : undefined;
 }
 
+/** The common root commit of a prepared task graph. A document-only capsule has no root. */
+function capsuleBaseCommitOf(capsule: PreparedCapsuleReceipt['capsule']): string | undefined {
+  const commits = new Set(Object.values(capsule.settlementContract.taskVerification ?? {}).map(task => task.baseCommit));
+  return commits.size === 1 ? commits.values().next().value : undefined;
+}
 /**
  * Fold lifecycle rows and the recorded branch. Other state patches do not supply typed compile inputs.
  */
@@ -977,6 +984,7 @@ async function prepareFromSnapshot(
 
   const bundles = deps.bundleStore ?? ctx.eventStore.bundleStore;
   let checkedPin: Awaited<ReturnType<typeof loadPreparedCustody>> | undefined;
+  let claimedCapsule: PreparedCapsuleReceipt['capsule'] | undefined;
   let authenticatedReplayBase = false;
   const emptyStandingHistory = compilerPolicy(compilerVersion).immutable && authority?.kind === 'typed'
     && compilerPolicy(authority.record.compilerVersion).immutable
@@ -986,7 +994,8 @@ async function prepareFromSnapshot(
     if (authority !== undefined && (authority.kind === 'typed' || branch == null)) {
       let pinnedBase: string | undefined;
       try {
-        pinnedBase = claimedBaseOf(ctx, authority, emptyStandingHistory ? events : undefined);
+        claimedCapsule = claimedCapsuleOf(ctx, authority, emptyStandingHistory ? events : undefined);
+        pinnedBase = claimedCapsule === undefined ? undefined : capsuleBaseOf(claimedCapsule);
         authenticatedReplayBase = pinnedBase !== undefined;
         if (pinnedBase === undefined) {
           checkedPin = await loadPreparedCustody(authority, bundles);
@@ -1038,7 +1047,24 @@ async function prepareFromSnapshot(
     ...(checkoutLocation !== undefined ? { located: checkoutLocation } : {}),
   });
   if (!observed.ok) return refused(observed.refusal);
-  const { checkout, repository, baseCommit } = observed.observed;
+  const { checkout, repository, baseCommit: integrationTip } = observed.observed;
+  let baseCommit = integrationTip;
+  const prior = checkedPin?.capsule ?? claimedCapsule;
+  if (compilerPolicy(compilerVersion).workflowStages && prior?.settlementContract.scope?.repository === repository
+      && capsuleBaseOf(prior) === baseRef) {
+    const root = capsuleBaseCommitOf(prior);
+    if (root !== undefined && root !== integrationTip) {
+      const ancestry = await git.isAncestor(checkout, root, integrationTip);
+      if (ancestry.kind !== 'ancestor') {
+        return refused({
+          code: 'BASE_UNRESOLVED',
+          message: `The integration branch '${baseRef}' at ${integrationTip} does not prove ancestry from the workflow base ${root}. ` +
+            'Restore that history or start a new workflow with an approved plan.',
+        });
+      }
+      baseCommit = root;
+    }
+  }
   const configDigest = bootstrapConfigDigest ?? await configDigestAt(checkout);
   const loaded = bootstrapConfig ?? loadCheckoutConfig(checkout);
   if (!loaded.ok) return refused(loaded.refusal);
