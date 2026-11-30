@@ -61,7 +61,8 @@ const CONFIG = JSON.stringify({ verification: { staticAnalysis: { lint: 'node co
 
 /**
  * The command of the fixture. The suite appends the tip that it sees to the log that `FIXTURE_SUITE_LOG` names.
- * A `commit` line in the queue that `FIXTURE_SUITE_ACTIONS` names adds an empty commit during the suite. The suite fails while the checkout holds a FAIL file.
+ * The queue at `FIXTURE_SUITE_ACTIONS` can add an empty commit or edit the project config during the suite.
+ * The suite fails while the checkout holds a FAIL file.
  */
 const COMMAND = [
   "const fs=require('node:fs');const cp=require('node:child_process');",
@@ -70,7 +71,8 @@ const COMMAND = [
   "const queue=process.env.FIXTURE_SUITE_ACTIONS;",
   "if(queue&&fs.existsSync(queue)){const lines=fs.readFileSync(queue,'utf8').split('\\n').filter(Boolean);const next=lines.shift();",
   "fs.writeFileSync(queue,lines.join('\\n')+(lines.length?'\\n':''));const id=['-c','user.name=Fixture','-c','user.email=fixture@example.invalid'];",
-  "if(next==='commit')cp.execFileSync('git',[...id,'commit','-q','--allow-empty','-m','moved during the suite']);}",
+  "if(next==='commit')cp.execFileSync('git',[...id,'commit','-q','--allow-empty','-m','moved during the suite']);",
+  "if(next==='config')fs.writeFileSync('.exarchos.yaml','# added during integration\\n');}",
   "if(fs.existsSync('FAIL'))process.exit(1);}",
 ].join('');
 
@@ -448,5 +450,18 @@ describe('the two-call feature workflow', () => {
     expect(tips).toHaveLength(2);
     expect(result.data).toMatchObject({ acceptedTasks: ['alpha'], unresolved: [{ taskId: 'review', cause: 'critic-stale-tip' }] });
     expect(await f.phase()).toBe('review');
+  }, 180000);
+
+  /** The alternate config is ignored by Git and still part of the prepared config digest. */
+  it('TwoCallFeature_ConfigChangedDuringIntegration_RefusesCritic', async () => {
+    const f = await fixture(['alpha'], { files: { '.gitignore': '.exarchos.yaml\n' } });
+    const tip = await f.land('alpha');
+    await f.queue('config');
+    const result = await f.settle(['alpha'], 'config-edited', f.critic(tip));
+
+    expect(await f.suiteTips()).toEqual([tip]);
+    expect(result, JSON.stringify(result)).toMatchObject({ success: false, error: { code: 'CAPSULE_UNRESOLVED' } });
+    expect(JSON.stringify(result)).toContain('changed after prepare');
+    expect(await f.phase()).toBe('delegate');
   }, 180000);
 });
