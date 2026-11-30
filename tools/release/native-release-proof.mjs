@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -157,6 +157,16 @@ async function install(target, version, directory, names, trust) {
   assert.equal(stdout.trim(), version);
 }
 
+async function homeFileHashes(home) {
+  const files = await readdir(home, { recursive: true, withFileTypes: true });
+  const hashes = {};
+  for (const file of files.filter((entry) => entry.isFile())) {
+    const absolute = path.join(file.parentPath, file.name);
+    hashes[path.relative(home, absolute)] = await bytesHash(absolute);
+  }
+  return hashes;
+}
+
 async function installScenarios() {
   const osTarget = windows ? 'windows' : process.platform;
   const nativeTarget = osTarget + '-' + os.arch();
@@ -200,6 +210,21 @@ async function installScenarios() {
     install(clean, candidateVersion, candidate, names, trust),
     install(upgrade, candidateVersion, candidate, names, trust),
   ]);
+  // The upgrade home contains a real v2 workflow and user-owned host settings.
+  const saved = await homeFileHashes(upgrade.home);
+  assert(Object.keys(saved).some((name) => name.startsWith(path.relative(upgrade.home, legacyState) + path.sep)));
+  assert(Object.hasOwn(saved, '.claude.json'));
+  const alias = path.join(upgrade.installDir, windows ? 'remit.exe' : 'remit');
+  await install(upgrade, candidateVersion, candidate, names, trust);
+  assert.equal(await bytesHash(alias), await bytesHash(upgrade.binary));
+  assert.deepEqual(await homeFileHashes(upgrade.home), saved);
+  await unlink(alias);
+  await unlink(upgrade.binary);
+  await assertMissing(alias);
+  await assertMissing(upgrade.binary);
+  assert.deepEqual(await homeFileHashes(upgrade.home), saved);
+  await install(upgrade, candidateVersion, candidate, names, trust);
+  assert.deepEqual(await homeFileHashes(upgrade.home), saved);
   const component = signed.manifest.assets.find((item) => item.name === helperName);
   assert(component, 'The signed manifest must cover the opt-in native Testgen helper');
   const source = path.join(candidate, helperName);
@@ -215,7 +240,7 @@ async function installScenarios() {
     await cp(path.join(repo, 'plugin.json'), path.join(target.packageRoot, 'plugin.json'));
     await cp(path.join(repo, 'skills'), path.join(target.packageRoot, 'skills'), { recursive: true });
   }
-  console.log('Verified signed ' + nativeTarget + ' installs for ' + actualCommit + ', including an upgrade from v' + stableVersion);
+  console.log('Verified signed ' + nativeTarget + ' installs for ' + actualCommit + ', including upgrade from v' + stableVersion + ', repeated install and uninstall/reinstall');
 }
 
 async function assertMissing(file) {
