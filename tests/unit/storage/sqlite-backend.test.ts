@@ -824,22 +824,6 @@ describe('SqliteBackend Cleanup Operations', () => {
     backend.close();
   });
 
-  it('SqliteBackend_deleteStream_RemovesAllEventsAndSequence', () => {
-    for (let i = 1; i <= 5; i++) {
-      backend.appendEvent('stream-to-delete', makeEvent({ streamId: 'stream-to-delete', sequence: i }));
-    }
-    backend.appendEvent('other-stream', makeEvent({ streamId: 'other-stream', sequence: 1 }));
-
-    expect(backend.queryEvents('stream-to-delete')).toHaveLength(5);
-
-    backend.deleteStream('stream-to-delete');
-
-    expect(backend.queryEvents('stream-to-delete')).toHaveLength(0);
-    expect(backend.getSequence('stream-to-delete')).toBe(0);
-    expect(backend.listStreams()).not.toContain('stream-to-delete');
-    expect(backend.queryEvents('other-stream')).toHaveLength(1);
-  });
-
   it('SqliteBackend_deleteState_RemovesStateForFeature', () => {
     const state1 = makeState({ featureId: 'feature-to-delete' });
     const state2 = makeState({ featureId: 'other-feature' });
@@ -852,44 +836,6 @@ describe('SqliteBackend Cleanup Operations', () => {
 
     expect(backend.getState('feature-to-delete')).toBeNull();
     expect(backend.getState('other-feature')).not.toBeNull();
-  });
-
-  it('SqliteBackend_pruneEvents_RemovesEventsBeforeTimestamp', () => {
-    const oldTimestamp = '2024-01-01T00:00:00.000Z';
-    const newTimestamp = '2025-06-15T00:00:00.000Z';
-
-    for (let i = 1; i <= 3; i++) {
-      backend.appendEvent('telemetry', makeEvent({
-        streamId: 'telemetry',
-        sequence: i,
-        timestamp: oldTimestamp,
-        type: 'tool.invoked',
-      }));
-    }
-    for (let i = 4; i <= 6; i++) {
-      backend.appendEvent('telemetry', makeEvent({
-        streamId: 'telemetry',
-        sequence: i,
-        timestamp: newTimestamp,
-        type: 'tool.invoked',
-      }));
-    }
-
-    expect(backend.queryEvents('telemetry')).toHaveLength(6);
-
-    const pruned = backend.pruneEvents('telemetry', '2025-01-01T00:00:00.000Z');
-
-    expect(pruned).toBe(3);
-    const remaining = backend.queryEvents('telemetry');
-    expect(remaining).toHaveLength(3);
-    for (const event of remaining) {
-      expect(event.timestamp).toBe(newTimestamp);
-    }
-  });
-
-  it('SqliteBackend_pruneEvents_NoEventsForStream_ReturnsZero', () => {
-    const pruned = backend.pruneEvents('nonexistent', '2025-01-01T00:00:00.000Z');
-    expect(pruned).toBe(0);
   });
 });
 

@@ -15,9 +15,7 @@ describe('StorageBackend Interface Contract', () => {
       listStates: (): Array<{ featureId: string; state: WorkflowState }> => [],
       getViewCache: (_streamId: string, _viewName: string): ViewCacheEntry | null => null,
       setViewCache: (_streamId: string, _viewName: string, _state: unknown, _hwm: number): void => {},
-      deleteStream: (_streamId: string): void => {},
       deleteState: (_featureId: string): void => {},
-      pruneEvents: (_streamId: string, _beforeTimestamp: string): number => 0,
       initialize: (): void => {},
       close: (): void => {},
     };
@@ -31,9 +29,7 @@ describe('StorageBackend Interface Contract', () => {
     expect(typeof backend.listStates).toBe('function');
     expect(typeof backend.getViewCache).toBe('function');
     expect(typeof backend.setViewCache).toBe('function');
-    expect(typeof backend.deleteStream).toBe('function');
     expect(typeof backend.deleteState).toBe('function');
-    expect(typeof backend.pruneEvents).toBe('function');
     expect(typeof backend.initialize).toBe('function');
     expect(typeof backend.close).toBe('function');
   });

@@ -279,40 +279,8 @@ export class InMemoryBackend implements StorageBackend {
     this.viewCache.set(key, { state, highWaterMark: hwm });
   }
 
-  /**
-   * Delete a stream with its view-cache and snapshot entries, as
-   * `SqliteBackend.deleteStream` does. Without the cache cleanup, a new stream
-   * with the same id gets stale views and folds against old snapshots.
-   */
-  deleteStream(streamId: string): void {
-    this.events.delete(streamId);
-    const streamPrefix = `${streamId}:`;
-    for (const key of this.viewCache.keys()) {
-      if (key.startsWith(streamPrefix)) this.viewCache.delete(key);
-    }
-    for (const key of this.projectionSnapshots.keys()) {
-      if (key.startsWith(streamPrefix)) this.projectionSnapshots.delete(key);
-    }
-  }
-
   deleteState(featureId: string): void {
     this.states.delete(featureId);
-  }
-
-  pruneEvents(streamId: string, beforeTimestamp: string): number {
-    const stream = this.events.get(streamId);
-    if (!stream) return 0;
-
-    const kept = stream.filter((e) => e.timestamp >= beforeTimestamp);
-    const pruned = stream.length - kept.length;
-
-    if (kept.length === 0) {
-      this.events.delete(streamId);
-    } else {
-      this.events.set(streamId, kept);
-    }
-
-    return pruned;
   }
 
   /**
