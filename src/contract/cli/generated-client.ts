@@ -1,15 +1,12 @@
 /**
- * The generated CLI client. It is the one CLI-side module that imports the runtime `dispatch` value.
- * The CLI addresses an action by its contract `ActionId` (`<tool>.<action>`). The seam checks the id
- * against `generated/cli-action-ids.ts` before any dispatch runs. An id that the compiled contract
- * does not contain fails at the seam, and nothing is dispatched.
+ * The generated CLI client addresses actions by contract ActionId. It checks the generated
+ * address list before it opens the in-process connection.
  *
  * The addressing set is a static generated module that the bundler inlines. The seam does not
  * compile the contract, because the compiler pulls several MB that the CLI keeps out of its
  * cold-start import graph.
  */
 
-import { dispatch } from '../../dispatch/core/dispatch.js';
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
 import type { ToolResult } from '../../format.js';
 import { CLI_ACTION_IDS } from './generated/cli-action-ids.js';
@@ -75,5 +72,6 @@ export async function invokeContractAction(
   const separator = actionId.indexOf('.');
   const tool = actionId.slice(0, separator);
   const action = actionId.slice(separator + 1);
-  return dispatch(tool, { action, ...args }, ctx);
+  const { callLinkedAction } = await import('./linked-request.js');
+  return callLinkedAction(tool, { ...args, action }, ctx);
 }

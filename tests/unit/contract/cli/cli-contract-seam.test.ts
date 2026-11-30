@@ -263,8 +263,7 @@ describe('Dispatch-seam containment census', () => {
   /** A planted direct-dispatch path that no projection claims fails the census. */
   it('PlantedUnauthorizedDispatchSite_FailsCensus', () => {
     const diagnostics = runDispatchSeamCensus([
-      { module: 'adapters/mcp/mcp.ts' },
-      { module: 'contract/cli/generated-client.ts' },
+      { module: 'contract/action-request.ts' },
       { module: 'cli-commands/rogue-direct-dispatch.ts' },
     ]);
     expect(diagnostics.some((d) => d.code === 'UNAUTHORIZED_DISPATCH_SITE')).toBe(true);
@@ -278,8 +277,7 @@ describe('Dispatch-seam containment census', () => {
   /** No deviation covers `adapters/cli/cli.ts`. A dispatch import in that adapter is an unauthorized bypass. */
   it('RegressedCliAdapterDispatchImport_FailsCensus', () => {
     const diagnostics = runDispatchSeamCensus([
-      { module: 'adapters/mcp/mcp.ts' },
-      { module: 'contract/cli/generated-client.ts' },
+      { module: 'contract/action-request.ts' },
       { module: 'adapters/cli/cli.ts' },
     ]);
     expect(diagnostics).toContainEqual(
@@ -291,7 +289,7 @@ describe('Dispatch-seam containment census', () => {
   it('StaleProjection_FailsCensus', () => {
     const diagnostics = runDispatchSeamCensus([{ module: 'contract/cli/generated-client.ts' }]);
     expect(
-      diagnostics.some((d) => d.code === 'STALE_DISPATCH_PROJECTION' && d.module === 'adapters/mcp/mcp.ts'),
+      diagnostics.some((d) => d.code === 'STALE_DISPATCH_PROJECTION' && d.module === 'contract/action-request.ts'),
     ).toBe(true);
   });
 });

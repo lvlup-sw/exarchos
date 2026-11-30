@@ -328,7 +328,7 @@ describe('createMcpServer', () => {
     expect(result.content).toHaveLength(1);
     expect(result.content[0].type).toBe('text');
     expect(result.content[0].text).toBe(JSON.stringify(env));
-    expect(result.structuredContent).toBe(env);
+    expect(result.structuredContent).toStrictEqual(env);
     expect(result.isError).toBe(false);
   });
 
@@ -342,7 +342,7 @@ describe('createMcpServer', () => {
     const result = toMcpResult(env);
 
     expect(result.content[0].text).toBe(JSON.stringify(env));
-    expect(result.structuredContent).toBe(env);
+    expect(result.structuredContent).toStrictEqual(env);
     expect(result.isError).toBe(true);
   });
 
@@ -388,7 +388,7 @@ describe('createMcpServer', () => {
       expect(result.content).toHaveLength(1);
       expect(result.content[0].type).toBe('text');
       expect(result.content[0].text).toBe(JSON.stringify(env));
-      expect(result.structuredContent).toBe(env);
+      expect(result.structuredContent).toStrictEqual(env);
     }
   });
 

@@ -56,7 +56,7 @@
       "kind": "schema",
       "version": "1.0.0",
       "versionSpec": "1.0.0",
-      "digest": "sha256:59d39e75366336a6811a6b0cdc0df3d4f9a781ad5df21fd5ee7dccb9ea9f8bbb",
+      "digest": "sha256:9740a721c6588d82c5f05584e171a135449ce70936217240e4ef564de82ac81a",
       "source": "src/contract/{error-families,envelope,request-context,compatibility}.ts closed contract surface (P03-02), pinned at CONTRACT_SURFACE_VERSION",
       "approved": true
     }

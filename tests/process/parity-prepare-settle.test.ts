@@ -72,7 +72,7 @@ function isRecord(value: unknown): value is Envelope {
 
 /** Starts an MCP server on the state directory, runs `work` and stops the server, also when `work` throws. */
 async function withMcp<T>(env: HermeticEnv, work: (call: (tool: string, args: Envelope) => Promise<Envelope>) => Promise<T>): Promise<T> {
-  const mcp = await spawnMcpClient({ stateDir: env.stateDir });
+  const mcp = await spawnMcpClient({ stateDir: env.stateDir, env: { EXARCHOS_TELEMETRY: 'true' } });
   try {
     return await work(async (tool, args) => {
       const envelope = extractEnvelope(await mcp.client.callTool({ name: tool, arguments: { ...args } }));
@@ -88,7 +88,7 @@ async function withMcp<T>(env: HermeticEnv, work: (call: (tool: string, args: En
 async function cli(env: HermeticEnv, args: readonly string[]): Promise<{ exitCode: number; envelope: Envelope }> {
   const result = await runCli({
     args: [...args, '--json'],
-    env: { WORKFLOW_STATE_DIR: env.stateDir, EXARCHOS_STATE_DIR: env.stateDir },
+    env: { WORKFLOW_STATE_DIR: env.stateDir, EXARCHOS_STATE_DIR: env.stateDir, EXARCHOS_TELEMETRY: 'true' },
     timeout: CASE_TIMEOUT_MS,
   });
   const envelope: unknown = JSON.parse(result.stdout);

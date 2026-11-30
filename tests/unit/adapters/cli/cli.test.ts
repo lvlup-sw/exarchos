@@ -29,6 +29,21 @@ vi.mock('../../../../src/dispatch/core/dispatch.js', () => ({
   ),
 }));
 
+vi.mock('../../../../src/contract/action-request.js', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../../../../src/contract/action-request.js')>();
+  const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
+  const { toEnvelope } = await import('../../../../src/format.js');
+  return {
+    ...original,
+    handleActionRequest: async (
+      tool: string,
+      _actions: unknown,
+      args: Record<string, unknown>,
+      ctx: DispatchContext,
+    ) => toEnvelope(await dispatch(tool, args, ctx)),
+  };
+});
+
 vi.mock('../../../../src/adapters/cli/cli-format.js', () => ({
   prettyPrint: vi.fn(),
   printError: vi.fn(),
@@ -1234,10 +1249,9 @@ describe('DR-25: CLI api-action dispatch path is generated, and the deviation is
     const sites = await scanDispatchSites();
     const moduleNames = sites.map((s) => s.module);
     expect(moduleNames).not.toContain('adapters/cli.ts');
-    expect(moduleNames).toContain('contract/cli/generated-client.ts');
-    expect(moduleNames).toContain('adapters/mcp/mcp.ts');
+    expect(moduleNames).toContain('contract/action-request.ts');
     expect([...moduleNames].sort()).toEqual([...AUTHORIZED_DISPATCH_PROJECTIONS].sort());
-    expect(CONTRACT_PROJECTIONS).toContain('contract/cli/generated-client.ts');
+    expect(CONTRACT_PROJECTIONS).toContain('contract/action-request.ts');
 
     expect(CLI_CONTRACT_DEVIATIONS).toEqual([]);
     const annotations = await collectDeviationAnnotations();
@@ -1429,7 +1443,7 @@ describe('DR-25: generated client addresses only compiled contract actions', () 
       { action: 'inspect', featureId: 'wcfix' },
       ctx,
     );
-    expect(result).toEqual({ success: true, data: { mocked: true } });
+    expect(result).toMatchObject({ success: true, data: { mocked: true } });
   });
 });
 
@@ -1462,6 +1476,7 @@ describe('DR-25: generated CLI client agrees with MCP through a real handler', (
    */
   it('Cli_GeneratedClient_AgreesWithMcpViaRealHandler', async () => {
     const mockedDispatchCallsBefore = vi.mocked(dispatch).mock.calls.length;
+    vi.doUnmock('../../../../src/contract/action-request.js');
     vi.doUnmock('../../../../src/dispatch/core/dispatch.js');
     vi.doUnmock('../../../../src/adapters/cli/cli-format.js');
     vi.doUnmock('../../../../src/adapters/mcp/mcp.js');

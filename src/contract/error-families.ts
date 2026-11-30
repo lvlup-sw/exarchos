@@ -12,8 +12,7 @@
 // At runtime, `assertNever` throws when an unsound cast reaches it.
 // The module has no I/O and no clock, so the contract authority can digest it.
 
-import { PREPARE_REFUSAL_CODES } from '../verbs/prepare/types.js';
-import type { SettlementOutcome } from '../verbs/settle/adjudicate.js';
+import type { SettlementOutcome } from './settlement-outcomes.js';
 
 /**
  * Compile-time exhaustiveness guard. After a chain narrows a union to nothing, the residual value is `never`.
@@ -278,6 +277,12 @@ export const STABLE_ERROR_REGISTRY = {
     retry: 'none',
     description: 'The presentation projection threw while rendering an envelope.',
   },
+  UNCAUGHT_EXCEPTION: {
+    layer: 'handler',
+    exitCode: CONTRACT_EXIT_CODES.UNCAUGHT_EXCEPTION,
+    retry: 'none',
+    description: 'An exception escaped the shared action handler.',
+  },
 } as const satisfies Readonly<Record<string, StableErrorSpec>>;
 
 export type StableErrorCode = keyof typeof STABLE_ERROR_REGISTRY;
@@ -355,6 +360,52 @@ export interface ExitCodeSubject {
     readonly settlementReceipt?: unknown;
   } | undefined;
 }
+
+export const PREPARE_REFUSAL_CODES = [
+  /** No workflow is recorded for the subject. */
+  'WORKFLOW_NOT_FOUND',
+  'BOOTSTRAP_UNSUPPORTED',
+  'BOOTSTRAP_CONFLICT',
+  'BOOTSTRAP_INTEGRITY',
+  'STATE_SYNC_FAILED',
+  'PREPARE_INTENT_REQUIRED',
+  'DESIGN_APPROVAL_MISMATCH',
+  'PLAN_UNSOUND',
+  'PREPARED_AUTHORITY_INVALID',
+  'INTERNAL_ERROR',
+  /** The workflow type has no definition this compiler can lower. */
+  'WORKFLOW_TYPE_UNSUPPORTED',
+  /** The workflow is not in a phase whose work this compiler knows how to batch. */
+  'PHASE_NOT_PREPARABLE',
+  /** Every planned task is already complete, so there is no batch to compile. */
+  'NOTHING_TO_PREPARE',
+  /** Tasks are pending, but each waits on a task that is not complete. */
+  'NO_READY_TASKS',
+  /**
+   * No task has a base that it can fork from. The workflow records no integration branch, or the branch names no commit in the checkout.
+   * Or the commit of the branch does not hold the landed commit of a completed blocker.
+   */
+  'BASE_UNRESOLVED',
+  /**
+   * The repository of `repoRoot` cannot be pinned. The directory is not in a git work tree,
+   * or the latest capsule of the workflow pins another repository.
+   */
+  'SCOPE_UNRESOLVED',
+  /** A planned task id is not a stable id a capsule can name. */
+  'INVALID_TASK_ID',
+  /** A task waits on a task the plan does not contain. */
+  'UNKNOWN_DEPENDENCY',
+  /** A planner stamp on a task — its risk tier or boundary flag — is outside its vocabulary. */
+  'INVALID_TASK_STAMP',
+  /** The compiled capsule does not validate — a cyclic plan, or a compiler defect. */
+  'CAPSULE_UNSOUND',
+  /** The calling runtime lacks a capability the batch's execution profile requires. */
+  'RUNTIME_UNFIT',
+  /** The settlement bundle of a bound design revision cannot be read, or it lacks an accepted change that the row names. */
+  'REVISION_UNREADABLE',
+] as const;
+
+export type PrepareRefusalCode = (typeof PREPARE_REFUSAL_CODES)[number];
 
 const PREPARE_REFUSALS: ReadonlySet<string> = new Set(
   PREPARE_REFUSAL_CODES.filter((code) => code !== 'INTERNAL_ERROR'),

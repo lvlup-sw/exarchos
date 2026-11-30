@@ -273,6 +273,9 @@ async function main() {
       backend,
       projectRoot: process.cwd(),
     })),
+    enableTelemetry: isMcpServerInvocation(process.argv)
+      ? process.env.EXARCHOS_TELEMETRY !== 'false'
+      : process.env.EXARCHOS_TELEMETRY === 'true',
     slimRegistration: true,
   };
 

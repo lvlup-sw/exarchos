@@ -67,6 +67,7 @@ describe('Runtime addressing (packaged-binary environment)', () => {
    * The attempt log must be empty, because a `try/catch` can hide a failed read from a no-throw assertion.
    */
   it('DispatchPathAddressing_InAPackagedBinary_ReadsNoFilesystem', async () => {
+    await import('../../../../src/contract/cli/linked-request.js');
     const fsMock = mockPackagedFilesystem();
 
     const known = await contractActionIds();
