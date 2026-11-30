@@ -792,13 +792,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     ),
     rule(
       'process',
-      'install/hooks-guard.ts',
-      `${INSTALL_PROBE_OWNER_PREFIX}hooks-drift-guard`,
-      'idempotent: git diff --exit-code over the rendered hook paths is a read',
-      'none: the guard reads, and the next run recomputes the drift',
-    ),
-    rule(
-      'process',
       'install/install-skills.ts',
       `${INSTALL_PROBE_OWNER_PREFIX}npx-skills-fallback`,
       'not idempotent: spawnCommand starts npx skills add --copy only when the caller does not set localSourceOnly; ' +
@@ -913,7 +906,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     rule('filesystem', 'runtime/agents/', 'agents-fs', 'agent definition reads; read-only', 'none'),
     rule('filesystem', 'runtime/', 'runtime-fs', 'runtime resource reads; read-only', 'none'),
     rule('filesystem', 'projections/telemetry/', 'telemetry-fs', 'append-only telemetry; best-effort', 'none: telemetry is advisory'),
-    rule('filesystem', 'lifecycle/', 'cli-fs', 'worktree reads/writes; per-command', 'none: read-mostly'),
     rule('filesystem', 'adapters/', 'adapters-fs', 'adapter io; caller owns idempotency', 'caller-owned'),
     rule('filesystem', 'install/onramp/', 'onramp-fs', 'onboarding scaffold writes; idempotent', 'scaffold is re-runnable'),
     rule('filesystem', 'runtime/workspace/', 'workspace-fs', 'workspace reads/writes; idempotent by path', 'caller-owned'),

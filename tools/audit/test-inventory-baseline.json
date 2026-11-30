@@ -11102,7 +11102,7 @@
       "cases": [
         {
           "suite": "onboard outcome",
-          "name": "Onboard_claude_DrivesRepoGreenAndInstallsSubagentStopHook",
+          "name": "Onboard_claude_RemovesRetiredHooksAndPreservesOtherHooks",
           "dynamic": false
         }
       ]

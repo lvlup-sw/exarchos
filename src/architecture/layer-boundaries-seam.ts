@@ -390,8 +390,8 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   ),
   allowance(
     'lifecycle',
-    ['config', 'events', 'projections', 'runtime', 'verbs'],
-    'Process lifecycle; no root-surface edge.',
+    ['config', 'runtime'],
+    'Runtime version and verification command entry points.',
   ),
   allowance(
     'mcp',
