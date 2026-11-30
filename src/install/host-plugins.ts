@@ -61,7 +61,6 @@ async function install(host: Host, run: RunHost): Promise<void> {
   const installed = claudePlugin.array().parse(raw).filter(p => p.scope === 'user');
   const current = installed.find(p => p.id === plugin);
   const old = installed.find(p => p.id === legacy);
-  // Keep explicit disablement and other scopes intact. The old registration can be used for rollback.
   if ((!current && old && !old.enabled) || (current && !current.enabled)) return;
   if (!current) {
     await run(host, ['plugin', 'marketplace', 'update', catalog]);

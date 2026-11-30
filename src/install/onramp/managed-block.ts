@@ -231,7 +231,6 @@ export function insertManagedBlock(
     const blockRegion = existing.slice(location.startIdx, location.blockEnd);
     const existingHash = parseEmbeddedHash(blockRegion);
 
-    // Check the installed bytes as well as the stamp. Preserve user edits on an upgrade.
     const lines = blockRegion.replaceAll('\r\n', '\n').split('\n');
     if (existingHash && contentHash(lines.slice(2, -1).join('\n')) !== existingHash) {
       warnings.push('The managed block contains local edits. Review it before updating the Remit instructions.');
