@@ -318,7 +318,7 @@ describe('authority topology — the rows', () => {
       { boundary: 'cli-surface', authoritative: 2, bound: 1, unbound: 0 },
       { boundary: 'effect-event', authoritative: 1, bound: 0, unbound: 1 },
       { boundary: 'event-catalog', authoritative: 1, bound: 0, unbound: 2 },
-      { boundary: 'phase-events', authoritative: 1, bound: 2, unbound: 0 },
+      { boundary: 'phase-events', authoritative: 1, bound: 1, unbound: 0 },
       { boundary: 'phase-sequencing', authoritative: 1, bound: 0, unbound: 2 },
       { boundary: 'response-shape', authoritative: 1, bound: 0, unbound: 2 },
       { boundary: 'sdk-generation', authoritative: 2, bound: 0, unbound: 0 },
