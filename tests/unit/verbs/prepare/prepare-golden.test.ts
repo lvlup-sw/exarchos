@@ -1,13 +1,4 @@
-// These tests compare one feature wave of `prepare` with a golden. A scratch capture wrote the golden
-// once, before the compile path became generic over the registered definitions. No test writes it.
-//
-// Each case seeds the inputs that the golden holds and runs `prepare` on the live code. The live wave differs
-// from the golden at the named paths of the full definition pin, compiler name and frozen skips.
-// A recapture runs on main only, never on a feature branch.
-//
-// The capture uses a fake git at a fixed absent checkout, a fixed clock and a fixed catalog.
-// So the golden holds no path that the platform builds.
-//
+// The historical capture stays fixed. Live preparation uses its task descriptions in an approved typed plan.
 // @oracle-sources: ./__fixtures__/feature-wave.prepare.golden.json, ../../../../src/verbs/prepare/handler.ts
 
 import fs from 'node:fs';
@@ -22,10 +13,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
 import { canonicalJson } from '../../../../src/contract/request-context.js';
-import {
-  deriveMcpCallerIdentity,
-  snapshotCallerAuthorization,
-} from '../../../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import {
   mintDispatchContext,
@@ -35,7 +23,7 @@ import { WorkflowPreparedData, type WorkflowPrepared } from '../../../../src/eve
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
 import type { CatalogInvariant } from '../../../../src/verbs/prepare/bind-authority.js';
-import { PREPARE_COMPILER_VERSION } from '../../../../src/verbs/prepare/compile-capsule.js';
+import { WORKFLOW_COMPILER_VERSION } from '../../../../src/contract/capsule/compiler-policy.js';
 import { handlePrepare } from '../../../../src/verbs/prepare/handler.js';
 import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import {
@@ -45,6 +33,7 @@ import {
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
 /** The golden file that the scratch capture wrote once. */
 const GOLDEN_PATH = path.resolve(
@@ -103,75 +92,18 @@ const CATALOG: readonly CatalogInvariant[] = listAt(INPUTS.catalog, 'inputs.cata
   };
 });
 
-/**
- * The paths at which a live wave differs from the golden. The pin of the full definition moves the digests,
- * the claim key and the bundle reference, and the definition gains the `exarchos` key. The compiler name moves twice.
- * The retirement of the source-revert kill probe drops `test-adequacy` from the evidence kinds and from the two pattern texts.
- * The deletion of the merge-pending step drops it from the definition steps and transitions and from the non-goals.
- * The deletion of the checkpoint skill moves the fix text of the two unresolved command reasons to `exarchos doctor`.
- */
-const NAMED_DELTA: readonly string[] = [
-  '.capsule.contracts.evidenceKinds',
-  '.capsule.identity.definitionVersion',
-  '.capsule.intent.nonGoals',
-  '.capsule.knowledge.patterns[0].statement',
-  '.capsule.knowledge.patterns[1].statement',
-  '.capsule.provenance.compilerVersion',
-  '.capsule.provenance.sources[0].digest',
-  '.capsule.settlementContract',
-  '.capsule.settlementContract.verificationProfile.integration.command.reason',
-  '.capsule.settlementContract.verificationProfile.tests.probe.command.reason',
-  '.capsuleDigest',
-  '.definition',
-  '.definition.steps',
-  '.definition.transitions',
-  '.definitionVersion',
-  '.operationId',
-  '.prepared.bundleRefs[0].digest.value',
-  '.prepared.capsuleDigest',
-  '.prepared.compilerVersion',
-  '.prepared.definitionVersion',
-  '.prepared.operationId',
-  '.prepared.requestDigest',
-  '.requestDigest',
-];
-
-/**
- * Returns each path at which two JSON values differ, sorted.
- * A record whose key set differs gives its own path, and the walk also goes into the keys that both sides hold.
- * A list whose length differs gives its own path. Each other leaf that differs gives its path.
- */
-function differingPaths(left: unknown, right: unknown, at = ''): string[] {
-  if (isRecord(left) && isRecord(right)) {
-    const leftKeys = Object.keys(left).sort();
-    const rightKeys = Object.keys(right).sort();
-    const shared = leftKeys.filter((key) => key in right);
-    const own = shared.length === leftKeys.length && shared.length === rightKeys.length ? [] : [at];
-    return [...own, ...shared.flatMap((key) => differingPaths(left[key], right[key], `${at}.${key}`))].sort();
-  }
-  if (Array.isArray(left) && Array.isArray(right)) {
-    if (left.length !== right.length) return [at];
-    return left.flatMap((item, index) => differingPaths(item, right[index], `${at}[${index}]`)).sort();
-  }
-  return canonicalJson(left) === canonicalJson(right) ? [] : [at];
-}
-
-/** The golden without its inputs: the part that one live capture gives. */
-function goldenWave(): Record<string, unknown> {
-  const { inputs: _inputs, ...wave } = GOLDEN;
-  return wave;
-}
-
 /** The capabilities of the calling runtime of the capture. */
 const CAPABILITIES: readonly string[] = listAt(INPUTS.capabilities, 'inputs.capabilities').map((entry, index) =>
   textAt(entry, `inputs.capabilities.${index}`),
 );
 
 let stateDir: string;
+let checkout: string;
 let store: EventStore;
 
 beforeEach(async () => {
   stateDir = await mkdtemp(path.join(tmpdir(), STATE_PREFIX));
+  checkout = await mkdtemp(path.join(tmpdir(), 'prepare-golden-checkout-'));
   store = new EventStore(stateDir);
   await store.initialize();
 });
@@ -179,12 +111,13 @@ beforeEach(async () => {
 afterEach(async () => {
   store.close();
   await rmrfAsync(stateDir);
+  await rmrfAsync(checkout);
 });
 
-/** The three git reads of the scope. The repository is the fixed absent checkout, and the base resolves to the fixed commit. */
-function scopeGit(): ScopeGit {
+/** Git answers for either the fixed historical path or the current fixture checkout. */
+function scopeGit(root: string): ScopeGit {
   return {
-    observe: async () => ({ kind: 'repository', toplevel: REPO_ROOT, repository: REPOSITORY }),
+    observe: async () => ({ kind: 'repository', toplevel: root, repository: root === REPO_ROOT ? REPOSITORY : path.posix.join(root, '.git') }),
     commitOf: async (_checkout, ref) =>
       ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: BASE_COMMIT },
     isAncestor: async () => ({ kind: 'ancestor' }),
@@ -198,7 +131,7 @@ function wiring(): DispatchContext {
 
 /** The dispatch context of the calling runtime, with the capabilities of the capture. */
 function correlation(): ReturnType<typeof mintDispatchContext> {
-  const identity = deriveMcpCallerIdentity({ sessionId: textAt(INPUTS.sessionId, 'inputs.sessionId') });
+  const identity = deriveLocalOperatorIdentity(stateDir);
   return mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(CAPABILITIES)));
 }
 
@@ -227,13 +160,23 @@ async function seed(): Promise<number> {
   return rows[rows.length - 1]?.sequence ?? 0;
 }
 
-/** One `prepare` call of the seeded stream, with the seams of the capture. */
+/** Compile the golden's authored tasks using a locally approved plan. */
 async function prepareOnce(): Promise<ToolResult> {
+  const tasks = listAt(INPUTS.plan, 'inputs.plan').map((entry) => {
+    const plan = recordAt(entry, 'task');
+    return task(textAt(plan.id, 'task.id'), {
+      title: textAt(plan.title, 'task.title'),
+      blockedBy: listAt(plan.blockedBy, 'task.blockedBy').map((id) => textAt(id, 'blocker')),
+      riskTier: 'medium',
+      boundaryTouching: plan.boundaryTouching === true,
+    });
+  });
+  const intent = await approvedPlanIntent(checkout, tasks, textAt(INPUTS.integrationBranch, 'inputs.integrationBranch'));
   return runWithDispatchContext(correlation(), () =>
-    handlePrepare({ featureId: STREAM, repoRoot: REPO_ROOT }, stateDir, wiring(), {
+    handlePrepare({ featureId: STREAM, repoRoot: checkout, intent }, stateDir, wiring(), {
       catalogInvariants: () => CATALOG,
       now: () => COMPILED_AT,
-      scopeGit: scopeGit(),
+      scopeGit: scopeGit(checkout),
     }),
   );
 }
@@ -251,10 +194,7 @@ interface Capture {
   readonly definition: unknown;
 }
 
-/**
- * Seeds the stream, prepares it once, and reads the prepared row and the bundle definition back from custody.
- * It asserts that the live wave differs from the golden at exactly the named paths.
- */
+/** Read the live definition back from durable custody after a typed prepare. */
 async function capture(): Promise<Capture> {
   await seed();
   const result = await prepareOnce();
@@ -266,16 +206,7 @@ async function capture(): Promise<Capture> {
   const found = await findPreparedCapsule(wiring(), STREAM, prepared.capsuleVersion);
   if (!found.found) throw new Error('the prepared capsule is not in custody');
   const receipt = recordAt(result.data, 'receipt');
-  const live = {
-    operationId: receipt.operationId,
-    requestDigest: prepared.requestDigest,
-    capsuleDigest: receipt.capsuleDigest,
-    definitionVersion: receipt.definitionVersion,
-    capsule: receipt.capsule,
-    definition: found.definition,
-    prepared,
-  };
-  expect(differingPaths(JSON.parse(canonicalJson(live)), goldenWave())).toStrictEqual([...NAMED_DELTA].sort());
+  expect(found.capsule).toEqual(receipt.capsule);
   return { receipt, prepared, definition: found.definition };
 }
 
@@ -297,22 +228,24 @@ function goldenKernelWithoutMergePending(): Record<string, unknown> {
   };
 }
 
-describe('the golden of one feature wave of prepare', () => {
-  /**
-   * The capsule that the call returns differs from the golden capsule at the named paths.
-   * The capsule names the compiler of this build and the pinned digest of the full definition.
-   */
-  it('PrepareGolden_AFeatureWave_CompilesTheGoldenCapsule', async () => {
-    const { receipt } = await capture();
-    expect(differingPaths(JSON.parse(canonicalJson(receipt.capsule)), GOLDEN.capsule, '.capsule')).toStrictEqual(
-      NAMED_DELTA.filter((at) => at.startsWith('.capsule.')),
-    );
+describe('prepare against recorded feature terms', () => {
+  /** The same approved task descriptions now compile as a single DAG. */
+  it('PrepareGolden_AnApprovedPlan_BindsTheFullGoldenGraph', async () => {
+    const { receipt, prepared } = await capture();
     const capsule = ExarchosCapsuleV1Schema.parse(receipt.capsule);
-    expect(capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
-    expect(capsule.settlementContract.skipPhases).toStrictEqual([]);
-    await expect(preparedRows().then(([row]) => row?.planRecordDigest)).resolves.toBeUndefined();
+    expect(capsule.provenance.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
+    expect(capsule.graph.tasks.map(({ taskId, title }) => ({ taskId, title }))).toEqual([
+      { taskId: 'T-1', title: 'title of T-1' }, { taskId: 'T-2', title: 'title of T-2' },
+      { taskId: 'T-3', title: 'title of T-3' }, { taskId: 'T-4', title: 'title of T-4' },
+    ]);
+    expect(capsule.graph.dependencies).toEqual([{ from: 'T-1', to: 'T-2' }, { from: 'T-3', to: 'T-4' }]);
+    expect(capsule.settlementContract.requiredResults).toEqual(['T-1', 'T-2', 'T-3', 'T-4']);
+    expect(capsule.settlementContract.skipPhases).toEqual([]);
+    expect(capsule.settlementContract.taskVerification?.['T-3']).toMatchObject({ boundaryTouching: true, baseCommit: BASE_COMMIT });
+    expect(capsule.authority.invariants).toContainEqual({ id: 'INV-golden', statement: 'The golden catalog binds one fixed invariant.' });
+    expect(prepared.planRecordDigest).toMatch(/^[a-f0-9]{64}$/);
+    expect(capsule.provenance.sources).toContainEqual({ sourceId: 'design-record', digest: prepared.planRecordDigest });
     expect(capsule.identity.definitionVersion).toBe(receipt.definitionVersion);
-    expect(capsule.provenance.sources[0]).toStrictEqual({ sourceId: 'workflow-definition', digest: receipt.definitionVersion });
   });
 
   /** The claim key and the three digests of the call move from the golden values, and the row and the receipt agree on each. */
@@ -334,14 +267,11 @@ describe('the golden of one feature wave of prepare', () => {
     expect(canonicalJson(kernelPart(definition))).toBe(canonicalJson(goldenKernelWithoutMergePending()));
     expect(recordAt(definition, 'definition').exarchos).toStrictEqual(builtInDefinition('feature').exarchos);
     expect(prepared.definitionVersion).toBe(contentDigest(definition));
-    expect(prepared.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
+    expect(prepared.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
   });
 
-  /**
-   * The golden capsule of the earlier compiler, committed under the golden key, does not answer a retry of this build.
-   * The claim key holds the compiler name and the definition digest, so the retry compiles capsule version 2 under a new key.
-   */
-  it('PrepareGolden_AFiveClaim_DoesNotAnswerASixRetry', async () => {
+  /** A new untyped invocation cannot replace the original capsule in custody. */
+  it('PrepareGolden_TheArchivedClaim_RemainsReadableAfterAnUntypedRefusal', async () => {
     const tail = await seed();
     const capsule = ExarchosCapsuleV1Schema.parse(GOLDEN.capsule);
     const definition = WorkflowDefinitionV1Schema.parse(GOLDEN.definition);
@@ -360,14 +290,18 @@ describe('the golden of one feature wave of prepare', () => {
       }),
     );
 
-    const retry = await prepareOnce();
-    expect(retry.success, JSON.stringify(retry.error)).toBe(true);
-    const receipt = recordAt(retry.data, 'receipt');
-    expect(receipt.operationId).not.toBe(recorded.operationId);
-    expect(receipt.capsuleVersion).toBe(2);
-    expect((await preparedRows()).map((row) => [row.capsuleVersion, row.compilerVersion])).toStrictEqual([
-      [1, 'exarchos-prepare-5'],
-      [2, PREPARE_COMPILER_VERSION],
+    const untyped = await runWithDispatchContext(correlation(), () =>
+      handlePrepare({ featureId: STREAM, repoRoot: REPO_ROOT }, stateDir, wiring(), {
+        catalogInvariants: () => CATALOG,
+        now: () => COMPILED_AT,
+        scopeGit: scopeGit(REPO_ROOT),
+      }),
+    );
+    expect(untyped).toMatchObject({ success: false, error: { code: 'PREPARE_INTENT_REQUIRED' } });
+    const original = await findPreparedCapsule(wiring(), STREAM, 1);
+    expect(original).toMatchObject({ found: true, capsule, definition });
+    expect((await preparedRows()).map((row) => [row.operationId, row.compilerVersion])).toEqual([
+      [recorded.operationId, 'exarchos-prepare-5'],
     ]);
   });
 
