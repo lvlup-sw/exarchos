@@ -3,26 +3,28 @@
   <img src="docs/public/brand/remit/light-lockup.svg" alt="Remit" width="300">
 </picture>
 
-# Verify an agent's work against the design you approved
+# Verify an agent's work against the design you planned
 
-Remit verifies **semantic design intent**: does the change preserve the behavior you approved? It checks requirements against evidence from a specific Git revision and records the result in a receipt.
+Does the change implement the behavior you planned? Remit verifies that **semantic design intent** against the code. For each requirement, it records the evidence from the revision it checked.
 
 **Release preview.** This page describes the planned Remit commands and plugin setup. For a released version, use its [installation instructions](https://github.com/lvlup-sw/exarchos/releases).
 
 ## What is design verification?
 
-Suppose you ask an agent to change how your app stores receipts. People who already use the app should still be able to export their receipts exactly as before.
+You ask an agent to add a **Download PDF** button to an invoice page. The plan says what a customer must be able to do and leaves the implementation choices to the agent.
 
-- **Invariant.** Exporting any receipt in the approved test set must produce the same bytes before and after the change.
-- **Delegated choice.** The agent can choose the database layout. You care about what users can export.
-- **Evidence.** A test exports each receipt at the new revision and compares its bytes with the saved original. An extra newline is enough to fail that comparison.
+- **Required behavior.** Clicking the button downloads a PDF of the selected invoice, including its invoice number, every line item, and the total.
+- **Delegated choice.** The agent chooses the PDF library and page layout.
+- **Evidence.** An end-to-end test clicks the button on a known invoice, opens the downloaded PDF, and compares its contents with the expected values.
+
+A button with no download handler fails the download check. A PDF missing the last line item fails the content check even if its total is correct.
 
 ## How does Remit check the work?
 
 | Step | What happens |
 | --- | --- |
 | **Prepare** | `remit prepare` saves the approved requirements and checks in a versioned record called a **capsule**. |
-| **Execute the work** | The agent implements the change within the capsule’s terms and submits its claims for settlement. |
+| **Execute the work** | The agent uses the native tools of any harness that can call the CLI to implement the plan and report its work for settlement. |
 | **Settle** | `remit settle` checks those claims at the target revision against the pinned capsule and records the findings. |
 
 A receipt shows which tasks passed and which still need work. If the design itself needs to change, you approve the revision before Remit prepares a new capsule.
@@ -31,9 +33,21 @@ A receipt shows which tasks passed and which still need work. If the design itse
 
 The planned installer sets up the local CLI and offers the workflow plugin for the coding apps it detects. Choose **Codex**, **Claude Code**, or the local **Code** tab in **Claude Desktop**.
 
-- **macOS and Linux:** use the [shell installer](https://lvlup-sw.github.io/exarchos/get-exarchos.sh).
-- **Windows:** use the [PowerShell installer](https://lvlup-sw.github.io/exarchos/get-exarchos.ps1).
-- **Upgrading from v2:** close older sessions and back up the state directory before the one-way store upgrade. Follow the [upgrade instructions](CHANGELOG.md#v300-rc1-upgrade).
+Install the published CLI with the command for your platform.
+
+**macOS and Linux**
+
+```sh
+curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash
+```
+
+**Windows PowerShell**
+
+```powershell
+irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
+```
+
+Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. [Upgrade instructions](CHANGELOG.md#v300-rc1-upgrade)
 
 The installers use Node.js 20 or later to verify the signed release manifest. For the current release, follow the [published setup steps](https://github.com/lvlup-sw/exarchos/blob/v2.15.0/README.md#install).
 
