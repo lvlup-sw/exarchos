@@ -9,14 +9,13 @@
  * @oracle-sources: ../../../../src/verbs/settle/handler.ts, the rows a real event store holds after the batch, read back by type rather than off the receipt
  */
 
-import { mkdtemp, realpath, writeFile } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -29,7 +28,10 @@ import { handleSettle } from '../../../../src/verbs/settle/handler.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { scopedRepository, type ScopedRepository } from '../../../helpers/scoped-repository.js';
 import { UNRESOLVED_LINT_REASON, unresolvedLintProfile } from '../../../helpers/verification-profile.js';
 
 vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
@@ -53,12 +55,10 @@ const OK = 'node -e ""';
 let stateDir: string;
 let store: EventStore;
 let worktreePath: string;
-/** The scope that the seeded capsule pins: a temp checkout with no config, so its digest matches. */
-let scope: CapsuleScope;
+let repository: ScopedRepository;
 
-/** The wiring of one call. The observer of a claimed worktree finds each claimed path in the pinned scope. */
 function wiring(): DispatchContext {
-  return { stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) };
+  return { stateDir, eventStore: store, enableTelemetry: false };
 }
 
 /** A caller with the capabilities of the composed leaves. */
@@ -83,14 +83,27 @@ function pinnedCapsule(): ExarchosCapsuleV1 {
 
 /** Records the capsule as prepared, through the production commit. */
 async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+  const profile = capsule.settlementContract.verificationProfile;
+  if (profile === undefined) throw new Error('Fixture has no profile');
+  const terms = capsule.settlementContract.taskVerification?.[TASK];
+  if (terms === undefined) throw new Error('Fixture has no task terms');
+  const fixture = settlementFixture({
+    capsule,
+    scope: await scopeOfCheckout(repository.checkout),
+    baseCommit: repository.baseCommit,
+    baseRef: repository.integrationBranch,
+    profile,
+    tasks: [task(TASK, { riskTier: terms.riskTier, boundaryTouching: terms.boundaryTouching })],
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-      capsule: withScope(capsule, scope),
-      definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      workflowType: fixture.definition.name,
+      capsule: fixture.capsule,
+      definition: fixture.definition,
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
 }
@@ -114,18 +127,23 @@ beforeEach(async () => {
   stateDir = await mkdtemp(path.join(tmpdir(), 'settle-pinned-unresolved-'));
   store = new EventStore(stateDir);
   await store.initialize();
-  await seedActivePhaseAttempt(store, STREAM);
-  scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
-  worktreePath = await realpath(await mkdtemp(path.join(tmpdir(), 'settle-pinned-unresolved-worktree-')));
   const scripts = { lint: OK, typecheck: OK, 'quality-check': OK };
-  await writeFile(path.join(worktreePath, 'package.json'), JSON.stringify({ name: 'fixture', private: true, scripts }), 'utf-8');
+  repository = await scopedRepository({
+    integrationBranch: 'feature/settlement',
+    files: {
+      'package.json': JSON.stringify({ name: 'fixture', private: true, scripts }),
+      'src/task.mjs': 'export const value = 1;\n',
+    },
+  });
+  await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
+  worktreePath = await repository.worktreeFor(TASK, { 'src/task.mjs': 'export const value = 2;\n' });
   await seedPrepared(pinnedCapsule());
 });
 
 afterEach(async () => {
   store.close();
   await rmrfAsync(stateDir);
-  await rmrfAsync(worktreePath);
+  await rmrfAsync(repository.root);
 });
 
 describe('settle — a pinned unresolved check', () => {

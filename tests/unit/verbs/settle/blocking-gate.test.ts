@@ -12,15 +12,13 @@
 // @oracle-sources: ../../../../src/verbs/settle/handler.ts, the rows a real event store holds after the batch, read back by type rather than off the receipt
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
 import {
   baseValidCapsule as corpusCapsule,
-  baseValidDefinition,
 } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import {
   deriveMcpCallerIdentity,
@@ -45,8 +43,11 @@ import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { scopedRepository, type ScopedRepository } from '../../../helpers/scoped-repository.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
 
 vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../../../src/verbs/verification/check-executor.js')>(),
@@ -67,13 +68,10 @@ const OK = 'node -e ""';
 
 let stateDir: string;
 let store: EventStore;
-const scratchDirs: string[] = [];
-/** The scope that each seeded capsule pins: a temp checkout with no config, so its digest matches. */
-let scope: CapsuleScope;
+let repository: ScopedRepository;
 
-/** The wiring of one call. The observer of a claimed worktree finds each claimed path in the pinned scope. */
 function wiring(): DispatchContext {
-  return { stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) };
+  return { stateDir, eventStore: store, enableTelemetry: false };
 }
 
 function correlation(): ReturnType<typeof mintDispatchContext> {
@@ -84,38 +82,12 @@ function correlation(): ReturnType<typeof mintDispatchContext> {
   );
 }
 
-async function git(cwd: string, args: readonly string[]): Promise<void> {
-  await execFileAsync('git', args, { cwd, timeout: 30_000 });
-}
-
 /** A task branch that changes the source and ships a test that fails on the change. */
-async function failingTaskWorktree(): Promise<string> {
-  const dir = await realpath(await mkdtemp(path.join(tmpdir(), 'settle-blocking-gate-worktree-')));
-  scratchDirs.push(dir);
-  const scripts = { 'test:files': 'node --test', 'test:run': 'node --test', lint: OK, typecheck: OK, 'quality-check': OK };
-  await writeFile(
-    path.join(dir, 'package.json'),
-    JSON.stringify({ name: 'settle-blocking-gate', version: '1.0.0', private: true, scripts }, null, 2),
-    'utf-8',
-  );
-  await mkdir(path.join(dir, 'src'));
-  await writeFile(path.join(dir, 'src', 'answer.mjs'), 'export const answer = 41;\n', 'utf-8');
-  await git(dir, ['init', '--initial-branch=main', '-q']);
-  await git(dir, ['config', 'user.email', 'test@example.com']);
-  await git(dir, ['config', 'user.name', 'Test']);
-  await git(dir, ['config', 'commit.gpgsign', 'false']);
-  await git(dir, ['add', '.']);
-  await git(dir, ['commit', '-q', '-m', 'base']);
-  await git(dir, ['checkout', '-q', '-b', 'task/failing']);
-  await writeFile(path.join(dir, 'src', 'answer.mjs'), 'export const answer = 42;\n', 'utf-8');
-  await writeFile(
-    path.join(dir, 'src', 'answer.test.mjs'),
-    "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { answer } from './answer.mjs';\n\ntest('answer', () => {\n  assert.strictEqual(answer, 41);\n});\n",
-    'utf-8',
-  );
-  await git(dir, ['add', '.']);
-  await git(dir, ['commit', '-q', '-m', 'ship the change with a test that fails on it']);
-  return dir;
+function failingTaskWorktree(): Promise<string> {
+  return repository.worktreeFor('task-verify', {
+    'src/answer.mjs': 'export const answer = 42;\n',
+    'src/answer.test.mjs': "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { answer } from './answer.mjs';\n\ntest('answer', () => {\n  assert.strictEqual(answer, 41);\n});\n",
+  });
 }
 
 /**
@@ -135,14 +107,26 @@ function highTierCapsule(): ExarchosCapsuleV1 {
 }
 
 async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+  const profile = nodeTestProfile();
+  const terms = capsule.settlementContract.taskVerification?.['task-verify'];
+  if (terms === undefined) throw new Error('Fixture has no task terms');
+  const fixture = settlementFixture({
+    capsule,
+    scope: await scopeOfCheckout(repository.checkout),
+    baseCommit: repository.baseCommit,
+    baseRef: repository.integrationBranch,
+    profile,
+    tasks: [task('task-verify', { riskTier: terms.riskTier, boundaryTouching: terms.boundaryTouching, testFiles: ['src/answer.test.mjs'] })],
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-      capsule: withScope(capsule, scope),
-      definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      workflowType: fixture.definition.name,
+      capsule: fixture.capsule,
+      definition: fixture.definition,
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
 }
@@ -171,15 +155,22 @@ beforeEach(async () => {
   stateDir = await mkdtemp(path.join(tmpdir(), 'settle-blocking-gate-'));
   store = new EventStore(stateDir);
   await store.initialize();
-  await seedActivePhaseAttempt(store, STREAM);
-  scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
+  const scripts = { 'test:files': 'node --test', 'test:run': 'node --test', lint: OK, typecheck: OK, 'quality-check': OK };
+  repository = await scopedRepository({
+    integrationBranch: 'feature/settlement',
+    files: {
+      'package.json': JSON.stringify({ name: 'settle-blocking-gate', private: true, scripts }),
+      'src/answer.mjs': 'export const answer = 41;\n',
+    },
+  });
+  await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
   await seedPrepared(highTierCapsule());
 });
 
 afterEach(async () => {
   store.close();
   await rmrfAsync(stateDir);
-  for (const dir of scratchDirs.splice(0)) await rmrfAsync(dir);
+  await rmrfAsync(repository.root);
 });
 
 describe('settle — a blocking gate that blocks', () => {

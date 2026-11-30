@@ -13,24 +13,18 @@
  */
 
 import { createHash } from 'node:crypto';
-import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { DesignRevisedData, DeviationDecidedData, type DesignRevised, type DeviationDecided } from '../../../../src/events/schemas.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findStepOrAction } from '../../../../src/registry.js';
-import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
-import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
-import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
-import type { ExecuteIntentDeps, LeafHandler } from '../../../../src/verbs/execute/executor.js';
+import { productionExecuteDeps, type ExecuteIntentDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import { resolveWorkflowState } from '../../../../src/verbs/resolve-state.js';
 import {
@@ -43,8 +37,17 @@ import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+
+vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/verbs/verification/check-executor.js')>(),
+  runApprovedCheck: (await import('../../../helpers/verification/check-executor.js'))
+    .fakeExecutor(() => ({ exitCode: 0, stdout: '', stderr: '' })).executor,
+}));
 
 const STREAM = 'feat-settle-decision-standing';
 
@@ -61,22 +64,11 @@ const NAMED = 'task-named';
 const OTHER = 'task-other';
 /** The capsule of the held batches. It lists `invalidated-assumption` as a material kind. */
 const HELD_VERSION = 7;
-/** The capsule of the second batch, which requires the named task and finishes it. */
-const FINISHING_VERSION = 8;
-/** Where the claims say the work is. Bare, so the one gate that runs passes advisory. */
-const WORKTREE = '/nonexistent-settle-decision-standing-worktree';
-
-/**
- * The worktree that the claim, the seed and the completion of one task name. Each task has a path of its own.
- * `task-verify` keeps the bare path.
- */
 function worktreeOf(taskId: string): string {
-  return taskId === VERIFY ? WORKTREE : `${WORKTREE}/${taskId}`;
+  return repository.treeOf(taskId);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
-/** The shipped runbook, cut to the leaves that decide without leaving the process. */
-const NO_SHELL_LEAVES = ['check_mock_boundary', 'task_complete'];
 const MATERIAL: ProposedDeviation = { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' };
 const OTHER_MATERIAL: ProposedDeviation = { deviationKind: 'invalidated-assumption', statement: 'the branch was not main' };
 const ACTOR = 'human:reviewer';
@@ -116,43 +108,14 @@ function heldCapsule(): ExarchosCapsuleV1 {
   };
 }
 
-/** The capsule of the second batch. It requires the named task only. */
-function finishingCapsule(): ExarchosCapsuleV1 {
-  const base = baseValidCapsule();
-  return {
-    ...base,
-    identity: { ...base.identity, capsuleVersion: FINISHING_VERSION },
-    graph: { ...base.graph, tasks: [...base.graph.tasks, { taskId: NAMED, title: 'the named task' }] },
-    contracts: {
-      ...base.contracts,
-      taskResults: {
-        ...base.contracts.taskResults,
-        [NAMED]: [
-          { name: 'passed', type: 'boolean', required: true },
-          { name: 'worktreePath', type: 'string', required: false },
-        ],
-      },
-    },
-    settlementContract: {
-      requiredResults: [NAMED],
-      taskVerification: {
-        [VERIFY]: { riskTier: 'low', boundaryTouching: false, baseRef: 'feature/capsule-corpus' },
-        [NAMED]: { riskTier: 'low', boundaryTouching: false, baseRef: 'feature/capsule-corpus' },
-      },
-    },
-  };
-}
-
 const WORKFLOW_ID = heldCapsule().identity.workflowId;
 
 let stateDir: string;
 let store: EventStore;
-/** The scope that each seeded capsule pins: a temp checkout with no config, so its digest matches. */
-let scope: CapsuleScope;
+let repository: Awaited<ReturnType<typeof settlementRepository>>;
 
-/** The wiring of one call. The observer of a claimed worktree finds each claimed path in the pinned scope. */
 function wiring(): DispatchContext {
-  return { stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) };
+  return { stateDir, eventStore: store, enableTelemetry: false };
 }
 
 /** A caller with the capabilities of the composed leaves. */
@@ -170,16 +133,6 @@ function liveHandler(action: string): LeafHandler {
   const handler = ACTION_HANDLERS[action];
   if (handler === undefined) throw new Error(`the orchestrate table has no ${action}`);
   return handler;
-}
-
-/** The task-completion runbook, cut to the mock-boundary step and the completion step. */
-function noShellTaskCompletion(): RunbookDefinition {
-  const shipped = ALL_RUNBOOKS.find((entry) => entry.id === 'task-completion');
-  if (shipped === undefined) throw new Error('the task-completion runbook is missing');
-  const steps = shipped.steps
-    .filter((step) => NO_SHELL_LEAVES.includes(step.action))
-    .map((step): RunbookStep => (step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step));
-  return { ...shipped, steps };
 }
 
 /** The mock-boundary leaf of one call, and the task of each run of it in order. */
@@ -200,20 +153,16 @@ function gateLeaf(): GateLeaf {
 
 /** The collaborators of the executor, with the mock-boundary leaf of the case. */
 function executeDeps(gate: LeafHandler): ExecuteIntentDeps {
-  const schema = INTENT_ARG_SCHEMAS['task-completion'];
-  if (schema === undefined) throw new Error('no argument schema for task-completion');
-  return {
-    runbookTable: [noShellTaskCompletion()],
-    findAction: findStepOrAction,
-    argSchemas: { 'task-completion': schema },
-    handlers: { ...ACTION_HANDLERS, check_mock_boundary: gate },
-    handlerTool: 'exarchos_orchestrate',
-  };
+  return productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate }, 'exarchos_orchestrate');
 }
 
 /** A claim that its task is complete, with the result fields of the task. */
 function completedClaim(taskId: string): Record<string, unknown> {
-  return { taskId, fields: { passed: true, worktreePath: worktreeOf(taskId) }, evidence: [] };
+  return {
+    taskId,
+    fields: { ...(taskId === NAMED ? {} : { passed: true }), worktreePath: worktreeOf(taskId) },
+    evidence: [],
+  };
 }
 
 /** A claim that its task waits for a change outside the task. */
@@ -280,21 +229,18 @@ async function decide(
 /** A second batch on the finishing capsule verifies the named task and completes it. */
 async function finishByASecondBatch(): Promise<void> {
   const finished = receiptOf(
-    await settle({ capsuleVersion: FINISHING_VERSION, batchId: 'batch-finishes-the-named-task', claims: [completedClaim(NAMED)] }),
+    await settle({ capsuleVersion: HELD_VERSION, batchId: 'batch-finishes-the-named-task', claims: [completedClaim(NAMED)] }),
   );
   expect(finished).toMatchObject({ outcome: 'settled', acceptedTasks: [NAMED] });
 }
 
-/** Another writer completes a task through the live completion leaf, outside any settle call, on the worktree of the task. */
 async function completeTask(taskId: string): Promise<void> {
-  const completed = await runWithDispatchContext(correlation(), () =>
-    liveHandler('task_complete')(
-      { taskId, featureId: STREAM, result: { worktreePath: worktreeOf(taskId) } },
-      stateDir,
-      wiring(),
-    ),
-  );
-  expect(completed.success, JSON.stringify(completed)).toBe(true);
+  const finished = receiptOf(await settle({
+    capsuleVersion: HELD_VERSION,
+    batchId: `completes-${taskId}`,
+    claims: [completedClaim(taskId)],
+  }));
+  expect(finished.acceptedTasks).toContain(taskId);
 }
 
 /** The settle commits that the spy saw. */
@@ -311,10 +257,14 @@ function raceSettleCommits(times: number, race: () => Promise<void>): SettleComm
   const appender = store.getAppender();
   const commit = appender.decideOnce.bind(appender);
   let commits = 0;
+  let racing = false;
   vi.spyOn(appender, 'decideOnce').mockImplementation(async (operationId, requestDigest, closure) => {
-    if (operationId.startsWith('settle:')) {
+    if (operationId.startsWith('settle:') && !racing) {
       commits += 1;
-      if (commits <= times) await race();
+      if (commits <= times) {
+        racing = true;
+        try { await race(); } finally { racing = false; }
+      }
     }
     return commit(operationId, requestDigest, closure);
   });
@@ -344,14 +294,20 @@ async function decisionRows(): Promise<DeviationDecided[]> {
 
 /** Records one capsule as prepared, through the production commit. */
 async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+  const fixture = settlementFixture({
+    capsule, scope: await scopeOfCheckout(repository.checkout),
+    baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
+    profile: nodeTestProfile(), tasks: [VERIFY, SECOND, NAMED, OTHER].map((id) => task(id)),
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-      capsule: withScope(capsule, scope),
-      definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      workflowType: fixture.definition.name,
+      capsule: fixture.capsule,
+      definition: fixture.definition,
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
 }
@@ -360,11 +316,9 @@ beforeEach(async () => {
   stateDir = makeTempDir('settle-decision-standing-');
   store = new EventStore(stateDir);
   await store.initialize();
-  const phaseAttemptId = await seedActivePhaseAttempt(store, STREAM);
-  scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
-  for (const taskId of [VERIFY, SECOND, NAMED, OTHER]) {
-    await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId, stateDir, phaseAttemptId, worktreePath: worktreeOf(taskId) });
-  }
+  repository = await settlementRepository('feature/settlement');
+  for (const taskId of [VERIFY, SECOND, NAMED, OTHER]) await repository.addTask(taskId);
+  await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
   await store.append(STREAM, {
     type: 'state.patched',
     data: {
@@ -374,13 +328,13 @@ beforeEach(async () => {
     },
   });
   await seedPrepared(heldCapsule());
-  await seedPrepared(finishingCapsule());
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
   store.close();
   await rmrfAsync(stateDir);
+  await rmrfAsync(repository.root);
 });
 
 describe('settle — the decision round reads the standing of the named tasks', () => {
@@ -473,10 +427,10 @@ describe('settle — the decision round reads the standing of the named tasks', 
 
   /**
    * A keyed patch makes the fold of the plan throw, so the workflow state does not resolve on the decision round.
-   * The completion row of `task-named` still refuses the deviation that names it, and the call does not fail.
+   * The accepted standing of `task-named` still refuses the deviation that names it, and the call does not fail.
    * A blocked batch whose deviation names the pending `task-other` is decided, and it records its revision.
    */
-  it('Settle_ADecisionWhenThePlanDoesNotResolve_UsesTheCompletionRows', async () => {
+  it('Settle_ADecisionWhenTheMutableFoldFails_UsesApprovedMembershipAndDurableStanding', async () => {
     const named = await hold('batch-names-the-finished-task', [completedClaim(VERIFY)], [{ ...MATERIAL, affectedTasks: [NAMED] }]);
     const pending = await hold('batch-names-a-pending-task', [blockedClaim(VERIFY)], [{ ...OTHER_MATERIAL, affectedTasks: [OTHER] }]);
     await finishByASecondBatch();
@@ -545,17 +499,17 @@ describe('settle — a named task that completes before the commit of the decisi
     const decided = receiptOf(await decide('batch-held-completed', held, () => 'accepted', gate));
 
     expect(commits.count()).toBe(2);
-    expect(gate.runs).toEqual([SECOND, VERIFY]);
+    expect(gate.runs).toEqual([VERIFY, SECOND]);
     expect(decided.outcome).toBe('rejected');
     expect(findingsOf(decided)).toEqual([['deviation-names-finished-task', NAMED, 'deviations[0].affectedTasks[0]']]);
     expect(decided.acceptedTasks).toEqual([SECOND, VERIFY]);
     expect(decided.verification).toEqual([
-      expect.objectContaining({ taskId: SECOND, outcome: 'verified', operationId: segmentOperationOf(decided.operationId, SECOND) }),
       expect.objectContaining({ taskId: VERIFY, outcome: 'verified', operationId: segmentOperationOf(decided.operationId, VERIFY) }),
+      expect.objectContaining({ taskId: SECOND, outcome: 'verified', operationId: segmentOperationOf(decided.operationId, SECOND) }),
     ]);
     expect(decided).not.toHaveProperty('designRevision');
     expect(await revisionRows()).toEqual([]);
-    expect(await completionRows()).toEqual([SECOND, VERIFY, NAMED]);
+    expect(await completionRows()).toEqual([VERIFY, SECOND, NAMED]);
   });
 });
 
