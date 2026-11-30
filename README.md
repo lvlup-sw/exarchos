@@ -5,7 +5,7 @@
 
 # Verify an agent's work against the design you planned
 
-Remit verifies **semantic design intent** by checking each requirement against evidence from a specific Git revision. Its receipt shows which tasks passed and which still need work.
+Remit helps you verify an agent's work against an approved design. It prepares tasks and checks from the plan, then evaluates the agent's results and evidence. A receipt records what passed and what needs attention.
 
 ## What is design verification?
 
@@ -17,7 +17,7 @@ Imagine you ask an agent to add a **Download PDF** button to an invoice page.
 
 ## How does Remit check the work?
 
-`remit prepare` compiles the approved plan into a **capsule**. The same capsule supplies task packets to the agent and fixes the criteria that `remit settle` uses to judge the result.
+`remit prepare` compiles the approved plan into a versioned **capsule**. The capsule gives the agent task packets and pins the checks that `remit settle` uses to evaluate the results.
 
 ![Settle checks the harness’s claims at the target revision against the requirements pinned by prepare and records the findings in a receipt.](docs/public/brand/remit/verification-handoff.svg)
 
@@ -25,13 +25,13 @@ Imagine you ask an agent to add a **Download PDF** button to an invoice page.
 | --- | --- |
 | **Prepare** | `remit prepare` pins the approved requirements, tasks, and checks in a versioned capsule. |
 | **Execute the work** | Agents carry out the tasks using the native tools of any harness that can call the CLI. |
-| **Settle** | `remit settle` checks the harness’s claims against that capsule at the target revision and records which tasks passed or still need work. |
+| **Settle** | `remit settle` checks the harness's claims and evidence against the capsule, runs the applicable checks, and records the outcome. |
 
-If the design changes during implementation, you approve the revised requirements before Remit prepares a new capsule.
+If the design changes during implementation, review and approve the revised requirements. Remit prepares a new capsule when the revision affects the work being settled.
 
 ## Install
 
-**Release preview.** This page uses the planned `remit` command name. The planned installer offers the workflow plugin for **Codex**, **Claude Code**, and local **Code** sessions in **Claude Desktop**. The commands below install the published CLI and require Node.js 20 or later to verify its signed release manifest.
+This page uses the planned `remit` command name. The commands below install the published **Exarchos** CLI, which uses `exarchos` as its command name. The installer needs Node.js 20 or later to verify the signed release manifest. The workflow plugin supports Codex, Claude Code, and local Code sessions in Claude Desktop.
 
 **macOS and Linux**
 
@@ -45,17 +45,19 @@ curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash
 irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
 ```
 
-Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. [Upgrade instructions](CHANGELOG.md#v300-rc1-upgrade)
+After installation, run `exarchos --version` and `exarchos doctor` to check the installation. The examples on this page describe the v3 workflow. Their availability depends on the installed release. While the CLI uses its current name, replace `remit` with `exarchos` in those examples.
+
+Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. See the [upgrade instructions](CHANGELOG.md#v300-rc1-upgrade).
 
 ## From your design to a capsule
 
-Start with the design you already have: an issue, a sketch, a prototype, or a specification. In the proposed plugin workflow, you give your agent that artifact and ask it to **prepare this design**.
+Start with a design: an issue, a sketch, a prototype, or a specification. Give it to your agent and ask it to **prepare this design**.
 
 1. **Extract the intent.** The agent identifies what users must be able to do and which decisions you leave open. If the artifact is ambiguous, it asks you to resolve the specific question.
-2. **Review the decomposition.** For each requirement, the agent proposes a task and an observable check. For the PDF button, one check clicks it, opens the download, and compares its contents with the invoice.
+2. **Review the decomposition.** The agent proposes tasks and observable checks for the requirements. For the PDF button, one check clicks it, opens the download, and compares its contents with the invoice.
 3. **Prepare the capsule.** You approve that decomposition and its checks. The agent passes the approved typed plan to `remit prepare` and gives the resulting task packets to your harness.
 
-After execution, the coordinator calls `remit settle` with the capsule version and task results. The receipt tells you what the evidence supports.
+After execution, the coordinator calls `remit settle` with the capsule version, a batch ID, and the task results. The receipt records the outcome and any findings. The quality of the result depends on the approved checks and the evidence they examine.
 
 For a CLI integration, inspect the request and response schemas for your installed version:
 
@@ -64,7 +66,11 @@ remit describe prepare --json
 remit describe settle --json
 ```
 
-Pass each request file with `--input`, for example `remit prepare --input prepare-request.json --json`.
+Pass a request file with `--input`, for example:
+
+```sh
+remit prepare --input prepare-request.json --json
+```
 
 ## Build and contribute
 
