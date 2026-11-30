@@ -269,21 +269,8 @@ const SETTLE_OWNED_ROW_TYPES: readonly string[] = [
 ];
 
 /**
- * Whether a row of the feature stream is a telemetry row. Under the shipped default the telemetry
- * wrapper of the dispatcher runs the emissions check after each call, and the check appends this
- * gate row. The row is older than the settlement vocabulary, and it is by design.
- */
-function isTelemetryRow(event: { readonly type: string; readonly data?: unknown }): boolean {
-  const data: { readonly gateName?: unknown } =
-    typeof event.data === 'object' && event.data !== null ? event.data : {};
-  return event.type === 'gate.executed' && data.gateName === 'event-emissions';
-}
-
-/**
  * Sends a `settle` call a second time and compares the answer with the first one.
- * A replay returns the receipt that the first call persisted. The `settle` action appends no row
- * and writes no blob, so no row of a settle-owned type is new. With telemetry off the tail of the
- * stream does not move. With the shipped default each new row is a telemetry row.
+ * A replay returns the receipt that the first call persisted. It appends no row and writes no blob.
  */
 async function expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(
   args: Readonly<Record<string, unknown>>,
@@ -291,19 +278,13 @@ async function expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(
   context: DispatchContext = callerContext(),
 ): Promise<void> {
   const before = await eventStore.query(STREAM);
-  const owned = (events: readonly { readonly sequence: number; readonly type: string }[]): unknown[] =>
-    events.filter((event) => SETTLE_OWNED_ROW_TYPES.includes(event.type)).map((event) => [event.sequence, event.type]);
   const blobs = await blobCount();
   expect(before.length).toBeGreaterThan(0);
 
   const replayed = await call('exarchos_orchestrate', { ...args }, context);
   expect(replayed.success, JSON.stringify(replayed)).toBe(true);
   expect(replayed.data).toEqual(first.data);
-  const after = await eventStore.query(STREAM);
-  expect(owned(after)).toEqual(owned(before));
-  const added = after.slice(before.length);
-  expect(added.filter((event) => !isTelemetryRow(event)).map((event) => event.type)).toEqual([]);
-  if (!context.enableTelemetry) expect(added.map((event) => event.type)).toEqual([]);
+  expect(await eventStore.query(STREAM)).toEqual(before);
   expect(await blobCount()).toBe(blobs);
 }
 
@@ -627,13 +608,8 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(await blobCount()).toBe(blobs);
   });
 
-  /**
-   * The twin of the retry under the shipped telemetry default. The dispatcher then wraps each call.
-   * The wrapper appends its counters to the telemetry stream, and its emissions check appends a gate
-   * row to the feature stream. A retry of a settled batch returns the persisted receipt. The `settle`
-   * action appends no row, so each new row of the feature stream is a telemetry row.
-   */
-  it('PrepareSettle_ARetryUnderTheShippedTelemetryDefault_AddsOnlyTelemetryRows', async () => {
+  /** Response measurement leaves the ledger untouched on replay. */
+  it('PrepareSettle_ARetryWithResponseMeasurements_LeavesTheLedgerUntouched', async () => {
     await seedDelegatingFeature();
     const shipped = callerContext({ telemetry: true });
     const prepared = await prepareApprovedBatch(TASKS, shipped);
@@ -643,17 +619,10 @@ describe('prepare then settle, through the dispatcher', () => {
     const first = await call('exarchos_orchestrate', args, shipped);
     expect(first.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['task-a', 'task-b', 'task-c'] });
 
-    const telemetryRowsOf = async (): Promise<number> => (await eventStore.query(STREAM)).filter(isTelemetryRow).length;
-    await vi.waitFor(async () => expect(await telemetryRowsOf()).toBeGreaterThanOrEqual(2), { timeout: 10_000 });
-    const counters = (await eventStore.query(TELEMETRY_STREAM)).length;
-    const emissionRows = await telemetryRowsOf();
-    const snapshot = (await eventStore.query(STREAM)).length;
-
+    expect(first._perf?.bytes).toBeGreaterThan(0);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(args, first, shipped);
-    expect((await eventStore.query(TELEMETRY_STREAM)).length).toBeGreaterThan(counters);
-    await vi.waitFor(async () => expect(await telemetryRowsOf()).toBeGreaterThan(emissionRows), { timeout: 10_000 });
+    expect(await eventStore.query(TELEMETRY_STREAM)).toEqual([]);
     const after = await eventStore.query(STREAM);
-    expect(after.slice(snapshot).filter((event) => !isTelemetryRow(event)).map((event) => event.type)).toEqual([]);
     expect(after.filter((event) => SETTLE_OWNED_ROW_TYPES.includes(event.type)).map((event) => event.type).sort()).toEqual(
       ['execution.settled', 'task.completed', 'task.completed', 'task.completed', 'workflow.prepared'].sort(),
     );
