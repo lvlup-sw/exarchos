@@ -191,6 +191,13 @@ const ROLES: readonly RoleEntry[] = [
   {
     file: HANDLER,
     fn: 'commitJudgement',
+    read: 'event:execution.settled',
+    role: 'in-commit',
+    reason: 'new accepted results for affected tasks invalidate the decision snapshot and force a fresh standing read',
+  },
+  {
+    file: HANDLER,
+    fn: 'commitJudgement',
     read: 'helper:readStream',
     role: 'in-commit',
     reason: 'the rows of the write transaction, from which the commit judges the batch again',
