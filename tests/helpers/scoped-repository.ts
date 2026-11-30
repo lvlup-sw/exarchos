@@ -134,6 +134,7 @@ export async function scopedRepository(options: ScopedRepositoryOptions): Promis
   await git(checkoutDir, ['config', 'user.email', 'test@example.com']);
   await git(checkoutDir, ['config', 'user.name', 'Test']);
   await git(checkoutDir, ['config', 'commit.gpgsign', 'false']);
+  await git(checkoutDir, ['config', 'core.autocrlf', 'false']);
   await commitFiles(checkoutDir, options.files, 'the fixture of the integration branch');
   await git(checkoutDir, ['switch', '-q', '-c', options.integrationBranch]);
   const checkout = canonicalPath(checkoutDir);
