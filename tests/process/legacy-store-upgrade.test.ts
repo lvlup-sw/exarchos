@@ -98,7 +98,7 @@ async function seedArchivedPrepare(store: EventStore, repo: ScopedRepository): P
     verificationSequence: () => gateSequence, compiledAt: ARCHIVED_AT,
   });
   if (!compiled.ok) throw new Error(compiled.refusal.message);
-  return commitPreparedCapsule({ stateDir: store.dir, eventStore: store }, {
+  return commitPreparedCapsule({ stateDir: store.dir, eventStore: store, enableTelemetry: false }, {
     streamId: ARCHIVED_FEATURE, operationId: `prepare:${contentDigest(archivedInputs)}`, requestDigest: requestDigest(archivedInputs),
     workflowType: 'feature', capsule: compiled.capsule, definition: lowered.definition,
     announce: [{ taskId: ARCHIVED_TASK, title: 'Archived task' }],
