@@ -1231,7 +1231,7 @@ async function prepareFromSnapshot(
         && matchesReceipt(claim.result, streamId, operationId) ? receiptResult(claim.result) : claimMismatch();
     }
 
-    if (approvedIntent === undefined) {
+    if (approvedIntent === undefined || snapshot === undefined || !compilerPolicy(compilerVersion).immutable) {
       return refused({
         code: 'PREPARE_INTENT_REQUIRED',
         message: 'New preparation needs an approved typed plan and a compile intent. Start a new typed workflow if this stream cannot be compiled.',

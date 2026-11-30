@@ -478,16 +478,17 @@ describe('standing transaction fences', () => {
     expect(await f.commands()).toEqual(commands); expect((await f.rows()).filter(row => row.type === 'execution.settled')).toHaveLength(1);
   });
 
-  /** Historical compilers retain completion-based standing and exact outer replay without a checkout. */
-  it('Old567_RemainHistorical', async () => {
+  /** A completion from a historical compiler cannot authorize a fresh settlement. */
+  it('Old567_CompletionRemainsReadableAndConfersNoWriteAuthority', async () => {
     for (const compiler of ['exarchos-prepare-5', 'exarchos-prepare-6', 'exarchos-prepare-7']) {
       const f = await fixture({ a: [] }, compiler);
       await f.events.append(f.capsule.identity.workflowId, { type: 'task.completed', data: { taskId: 'a' } });
-      const result = await f.call([f.claim('a')]); expect(result.success, JSON.stringify(result)).toBe(true);
-      expect(result.data).toMatchObject({ verification: [{ taskId: 'a', outcome: 'already-complete' }] });
-      const rows = await f.rows(); const tree = f.trees.get('a'); if (tree === undefined) throw new Error('Missing tree'); await rmrfAsync(tree);
-      expect((await f.call([f.claim('a')])).data).toEqual(result.data); expect(await f.rows()).toEqual(rows);
-      expect(rows.some(row => row.type === 'orchestrate.intent_executed')).toBe(false);
+      const before = await f.rows();
+      expect(before).toContainEqual(expect.objectContaining({ type: 'task.completed', data: { taskId: 'a' } }));
+      expect(await f.call([f.claim('a')])).toMatchObject({ success: false, error: {
+        code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy'),
+      } });
+      expect(await f.rows()).toEqual(before);
     }
   });
 

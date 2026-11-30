@@ -2439,7 +2439,7 @@ export async function handleSettle(
     );
   }
 
-  if (!compilerPolicy(capsule.provenance.compilerVersion).immutable) {
+  if (namedAuthority.kind !== 'typed' || !compilerPolicy(capsule.provenance.compilerVersion).immutable) {
     return refused('CAPSULE_UNRESOLVED',
       'This capsule uses a retired verification policy. Prepare an approved typed plan before settling new results.');
   }
