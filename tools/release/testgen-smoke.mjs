@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnCommandSync } from '../../src/utils/process.js';
 import { checkNativeV2 } from './testgen-native-smoke.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -34,7 +35,7 @@ function npm(args, cwd, expectedStatus) {
 }
 
 function exarchos(args, expectedStatus = 0) {
-  return checkedOutput(spawnSync(binary, args, { ...options(), env }), `exarchos ${args.join(' ')}`, expectedStatus);
+  return checkedOutput(spawnCommandSync(binary, args, { ...options(), env }), `exarchos ${args.join(' ')}`, expectedStatus);
 }
 
 function testgen(args, expectedStatus) {
