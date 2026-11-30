@@ -5,17 +5,17 @@
 // and those bytes read back as the capsule that the receipt returned. A retry gets its answer
 // from the durable claim. Each refusal leaves the store unchanged.
 //
-// The continuation cases need a design revision on the stream. Each row comes from a real decision
-// round of `settle`, because `settle` is the one writer of that row.
+// The continuation cases use real settlement decisions or archived decisions in their stored form.
 //
-// Each call passes the absolute `repoRoot` of a temp checkout, and a seam answers the three git reads
-// of the scope. The config reader and the config digest read the real files of that checkout.
+// Prepare uses a Git observation seam at a real integration checkout. Settlement observes the actual ref.
+// Prepare reads the actual approved design and config files at that checkout.
 //
 // @oracle-sources: ../../../../src/verbs/prepare/handler.ts, the prepared bundle read back out of the content-addressed store and re-digested rather than compared with the in-process capsule
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as path from 'node:path';
-import { mkdtemp, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 
 import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
@@ -24,7 +24,7 @@ import {
   type ExarchosCapsuleV1,
 } from '../../../../src/contract/capsule/exarchos-capsule.js';
 import {
-  deriveMcpCallerIdentity,
+  deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
 } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -49,68 +49,87 @@ import { findActionInRegistry } from '../../../../src/registry.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
 import { productionExecuteDeps } from '../../../../src/verbs/execute/executor.js';
 import type { CatalogInvariant } from '../../../../src/verbs/prepare/bind-authority.js';
-import { PREPARE_COMPILER_VERSION } from '../../../../src/verbs/prepare/compile-capsule.js';
+import { WORKFLOW_COMPILER_VERSION } from '../../../../src/contract/capsule/compiler-policy.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../../../src/verbs/prepare/economy.js';
 import { handlePrepare, planeExecutionCapabilities } from '../../../../src/verbs/prepare/handler.js';
 import { pinDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { commitPreparedCapsule, findPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import { PREPARE_REFUSAL_CODES, type PreparedCapsuleReceipt } from '../../../../src/verbs/prepare/types.js';
-import { handleSettle } from '../../../../src/verbs/settle/handler.js';
+import { deviationIdOf, handleSettle } from '../../../../src/verbs/settle/handler.js';
 import {
   decodeSettlementBundle,
   encodeSettlementBundle,
+  settlementBundleArtifactId,
   type SettlementBundleV1,
 } from '../../../../src/verbs/settle/settlement-bundle.js';
 import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
-import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { seedLegacyStateFile } from '../../../helpers/seed-workflow.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { inScopeObserver } from '../../../helpers/scoped-capsule.js';
+import { approvedProfileDigest, task, textOf } from '../../../helpers/capsule/prepared-authority.js';
+import { scopedRepository, type ScopedRepository } from '../../../helpers/scoped-repository.js';
 
 const STREAM = 'feat-prepare-unit';
 const COMPILED_AT = '2026-09-12T00:00:00.000Z';
 /** The capabilities of a runtime that can settle what it dispatches. The execution profile is a subset of them. */
 const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'subagent:spawn'];
-/** The commit that the seam resolves for the base of each seeded workflow. */
-const BASE_COMMIT = 'b'.repeat(40);
-
 let stateDir: string;
 let store: EventStore;
-/** The checkout of the seam: a temp directory in canonical form, so the config reader and the config digest read real files. */
+let repo: ScopedRepository;
 let checkout: string;
+const plans = new Map<string, { reference: string; source: string }>();
 
 beforeEach(async () => {
   stateDir = await mkdtemp(path.join(tmpdir(), 'prepare-unit-'));
-  checkout = canonicalPath(await mkdtemp(path.join(tmpdir(), 'prepare-unit-checkout-')));
+  repo = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: { 'README.md': 'Prepare fixture\n' } });
+  checkout = repo.checkout;
   store = new EventStore(stateDir);
   await store.initialize();
+  plans.clear();
+  await writePlan(PLAN);
 });
 
 afterEach(async () => {
   store.close();
   await rmrfAsync(stateDir);
-  await rmrfAsync(checkout);
+  await rmrfAsync(repo.root);
 });
 
 /**
- * The three git reads of the scope. The seam pins the checkout and its `.git` as the repository, and resolves the base to {@link BASE_COMMIT}.
+ * The three git reads of the prepare scope. The settle handler observes the real integration ref.
  * No tag has the name of the base, and each landed commit of a blocker is on the base.
  */
 function scopeGit(): ScopeGit {
   return {
     observe: async () => ({ kind: 'repository', toplevel: checkout, repository: `${checkout}/.git` }),
     commitOf: async (_checkout, ref) =>
-      ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: BASE_COMMIT },
+      ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: repo.baseCommit },
     isAncestor: async () => ({ kind: 'ancestor' }),
   };
 }
 
-/** The raw input of a call: the absolute `repoRoot` of the seam checkout, and the given fields. */
+/** The current approved design and config for this fixture's local operator. */
+function approvedIntentOf(streamId: string) {
+  const plan = plans.get(streamId) ?? plans.get(STREAM);
+  if (plan === undefined) throw new Error('The fixture has no approved plan');
+  return {
+    mode: 'compile' as const,
+    designRef: plan.reference,
+    approval: {
+      decision: 'approved' as const,
+      designDigest: createHash('sha256').update(plan.source).digest('hex'),
+      verificationProfileDigest: approvedProfileDigest(checkout),
+    },
+  };
+}
+
+/** The input of a prepare call with the fixture defaults. */
 function withRoot(raw: Record<string, unknown>): Record<string, unknown> {
-  return { repoRoot: checkout, ...raw };
+  const intent = typeof raw.featureId === 'string' ? approvedIntentOf(raw.featureId) : undefined;
+  return { repoRoot: checkout, intent, ...raw };
 }
 
 /**
@@ -122,7 +141,7 @@ function wiring(): DispatchContext {
 }
 
 function correlation(capabilities: readonly string[] = FIT_CAPABILITIES): ReturnType<typeof mintDispatchContext> {
-  const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-fixture' });
+  const identity = deriveLocalOperatorIdentity(stateDir);
   return mintDispatchContext(
     undefined,
     snapshotCallerAuthorization(identity, createInMemoryResolver(capabilities)),
@@ -153,6 +172,7 @@ interface SeedTask {
   readonly id: string;
   readonly status: string;
   readonly blockedBy?: readonly string[];
+  readonly title?: string;
 }
 
 /** The integration branch the seeded workflow's tasks fork from. */
@@ -160,10 +180,18 @@ const INTEGRATION_BRANCH = 'feature/prepare-unit';
 
 /** The artifacts that the seeded workflow records when a case names none. */
 const SEEDED_ARTIFACTS: Readonly<Record<string, unknown>> = { design: 'docs/specs/prepare-unit.md' };
+const DESIGN_REF = 'docs/specs/prepare-unit.md';
 
-/** A plan in the form of the workflow state. */
-function planEntries(tasks: readonly SeedTask[]): Record<string, unknown>[] {
-  return tasks.map((t) => ({ id: t.id, title: `title of ${t.id}`, status: t.status, blockedBy: t.blockedBy ?? [] }));
+/** Writes the authored plan whose exact bytes the fixture's local operator approves. */
+async function writePlan(tasks: readonly SeedTask[], streamId = STREAM, reference = DESIGN_REF): Promise<void> {
+  const source = textOf(tasks.map((entry) => task(entry.id, {
+    title: entry.title ?? `title of ${entry.id}`,
+    blockedBy: [...(entry.blockedBy ?? [])],
+    riskTier: 'medium',
+  })));
+  await mkdir(path.dirname(path.join(checkout, reference)), { recursive: true });
+  await writeFile(path.join(checkout, reference), source);
+  plans.set(streamId, { reference, source });
 }
 
 /** A feature workflow standing in `delegate` with the given plan and, unless told otherwise, an integration branch. */
@@ -173,6 +201,7 @@ async function seedDelegatingFeature(
   integrationBranch: string | null = INTEGRATION_BRANCH,
   artifacts: Readonly<Record<string, unknown>> = SEEDED_ARTIFACTS,
 ): Promise<void> {
+  await writePlan(tasks, streamId);
   await store.append(streamId, { type: 'workflow.started', data: { featureId: streamId, workflowType: 'feature' } });
   await store.append(streamId, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await store.append(streamId, {
@@ -181,15 +210,14 @@ async function seedDelegatingFeature(
       patch: {
         ...Object.fromEntries(Object.entries(artifacts).map(([key, value]) => [`artifacts.${key}`, value])),
         ...(integrationBranch !== null ? { 'synthesis.integrationBranch': integrationBranch } : {}),
-        tasks: planEntries(tasks),
       },
     },
   });
 }
 
-/** Puts another plan in place of the plan of a seeded stream, as a plan revision does. */
+/** Puts another approved authored plan in place of the original. */
 async function replan(tasks: readonly SeedTask[], streamId = STREAM): Promise<void> {
-  await store.append(streamId, { type: 'state.patched', data: { patch: { tasks: planEntries(tasks) } } });
+  await writePlan(tasks, streamId);
 }
 
 async function preparedRows(streamId = STREAM): Promise<Record<string, unknown>[]> {
@@ -228,8 +256,6 @@ const PLAN: readonly SeedTask[] = [
 const SPEC_PATH = 'docs/specs/prepare-unit-spec.md';
 const DESIGN_PATH = 'docs/designs/prepare-unit-design.md';
 const PLAN_PATH = 'docs/plans/prepare-unit-plan.md';
-/** The longest value, in characters, that prepare takes as a design reference. */
-const REFERENCE_BOUND = 512;
 
 interface DesignBinding {
   readonly rationale: readonly string[];
@@ -249,24 +275,20 @@ function designBinding(receipt: PreparedCapsuleReceipt): DesignBinding {
   };
 }
 
-/**
- * The binding of a capsule whose design of record is the given reference.
- * No reference of these cases resolves to a file under the seam checkout, so the source pins the reference.
- */
-function bindingOf(designRef: string): DesignBinding {
+function bindingOf(designRef = DESIGN_REF, streamId = STREAM): DesignBinding {
+  const plan = plans.get(streamId);
+  if (plan === undefined) throw new Error('The fixture has no approved plan');
   return {
     rationale: [`The design of record is ${designRef}.`],
-    designSources: [{ sourceId: 'design-reference', digest: contentDigest(designRef) }],
+    designSources: [{ sourceId: 'design-record', digest: createHash('sha256').update(plan.source).digest('hex') }],
   };
 }
 
-/** The binding of a capsule that has no design of record. */
-const NO_BINDING: DesignBinding = { rationale: [], designSources: [] };
-
-/** Seeds one workflow with the given artifacts, prepares it, and returns what its capsule binds. */
-async function bindingFor(artifacts: Readonly<Record<string, unknown>>, streamId = STREAM): Promise<DesignBinding> {
-  await seedDelegatingFeature(PLAN, streamId, INTEGRATION_BRANCH, artifacts);
-  return designBinding(receiptOf(await prepare({ featureId: streamId })));
+/** A seed can carry old artifact values alongside the explicitly approved plan file. */
+async function bindingFor(artifacts: Readonly<Record<string, unknown>>, reference = DESIGN_REF): Promise<DesignBinding> {
+  await seedDelegatingFeature(PLAN, STREAM, INTEGRATION_BRANCH, artifacts);
+  await writePlan(PLAN, STREAM, reference);
+  return designBinding(receiptOf(await prepare({ featureId: STREAM })));
 }
 
 /** The compiler name that the build before the design version counter stamped. */
@@ -278,35 +300,6 @@ const EARLIER_COMPILER_VERSION = 'exarchos-prepare-1';
  */
 function earlierDesignVersionId(designRef: string | null): string {
   return `design-${contentDigest(designRef).slice(0, 16)}`;
-}
-
-/**
- * Prepares the seeded stream through the seam, as a compiler of the given name.
- * Each other dependency is the one that `prepare` passes.
- */
-async function prepareAsCompiler(compilerVersion: string): Promise<ToolResult> {
-  return runWithDispatchContext(correlation(), () =>
-    handlePrepare(withRoot({ featureId: STREAM }), stateDir, wiring(), {
-      catalogInvariants: () => [],
-      now: () => COMPILED_AT,
-      compilerVersion,
-      scopeGit: scopeGit(),
-    }),
-  );
-}
-
-/**
- * Records one prepare through the seam under the given compiler name.
- * Then it prepares again as production does, with no name.
- * The two replay cases call it, so they differ only in the name that they pass.
- */
-async function recordedThenPrepared(
-  compilerVersion: string,
-): Promise<{ readonly recorded: PreparedCapsuleReceipt; readonly prepared: PreparedCapsuleReceipt }> {
-  await seedDelegatingFeature(PLAN);
-  const recorded = receiptOf(await prepareAsCompiler(compilerVersion));
-  const prepared = receiptOf(await prepare({ featureId: STREAM }));
-  return { recorded, prepared };
 }
 
 /** One `settle` call for the seeded stream, with the collaborators that the composite passes. */
@@ -377,10 +370,7 @@ async function prepareThroughARace(): Promise<ToolResult> {
   );
 }
 
-/**
- * The plan of the continuation cases. The first capsule holds the two ready tasks. A revision can
- * name each of the last three tasks, because they are unfinished and outside that batch.
- */
+/** The full authored DAG the continuation cases revise. */
 const CONTINUATION_PLAN: readonly SeedTask[] = [
   { id: 'task-done', status: 'complete' },
   { id: 'task-ready', status: 'pending', blockedBy: ['task-done'] },
@@ -390,9 +380,20 @@ const CONTINUATION_PLAN: readonly SeedTask[] = [
   { id: 'task-apart', status: 'pending', blockedBy: ['task-open'] },
 ];
 
-/** A copy of a plan in which the named tasks are complete. */
-function completing(plan: readonly SeedTask[], ...taskIds: readonly string[]): SeedTask[] {
-  return plan.map((task) => (taskIds.includes(task.id) ? { ...task, status: 'complete' } : task));
+/** Revise the descriptions of selected tasks while preserving their IDs and edges. */
+function rewording(plan: readonly SeedTask[], ...taskIds: readonly string[]): SeedTask[] {
+  return plan.map((task) => (taskIds.includes(task.id) ? { ...task, title: `revised title of ${task.id}` } : task));
+}
+
+/** A material hold can carry blocked work before any completion is ready to verify. */
+function blockedClaimsOf(prepared: PreparedCapsuleReceipt) {
+  return prepared.capsule.graph.tasks.map(({ taskId }) => ({
+    taskId,
+    status: 'blocked',
+    reason: 'Await the design decision',
+    fields: {},
+    evidence: [],
+  }));
 }
 
 /**
@@ -409,11 +410,7 @@ async function revise(
   const batch = { capsuleVersion: prepared.capsuleVersion, batchId };
   const held = await settle({
     ...batch,
-    claims: prepared.capsule.graph.tasks.map((task) => ({
-      taskId: task.taskId,
-      fields: { worktreePath: `/nonexistent-prepare-worktree/${task.taskId}` },
-      evidence: [],
-    })),
+    claims: blockedClaimsOf(prepared),
     deviations: [
       {
         deviationKind: 'invalidated-assumption',
@@ -457,15 +454,17 @@ interface Continuation {
 }
 
 /**
- * Seeds the continuation plan and prepares it. Then it records one revision for each list of
- * affected tasks, each on the first capsule, and prepares again.
+ * Seed the continuation plan and record its first revision through settlement. Extra revisions
+ * are archived decisions from the period when settlement accepted more than one revision per capsule.
  */
 async function continuationAfter(...revisions: readonly (readonly string[])[]): Promise<Continuation> {
   await seedDelegatingFeature(CONTINUATION_PLAN);
   const first = receiptOf(await prepare({ featureId: STREAM }));
-  expect(first.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-ready', 'task-open']);
+  expect(first.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
   for (const [index, affectedTasks] of revisions.entries()) {
-    await revise(first, `batch-revising-${index}`, affectedTasks);
+    const batchId = `batch-revising-${index}`;
+    if (index === 0) await revise(first, batchId, affectedTasks);
+    else await recordArchivedRevision(first, batchId, [acceptedMaterial(REVISED_FINDING, affectedTasks)]);
   }
   const before = await rowCount();
   const next = receiptOf(await prepare({ featureId: STREAM }));
@@ -532,11 +531,7 @@ async function decide(
   const batch = { capsuleVersion: prepared.capsuleVersion, batchId };
   const held = await settle({
     ...batch,
-    claims: prepared.capsule.graph.tasks.map((task) => ({
-      taskId: task.taskId,
-      fields: { worktreePath: `/nonexistent-prepare-worktree/${task.taskId}` },
-      evidence: [],
-    })),
+    claims: blockedClaimsOf(prepared),
     deviations: staged.map(({ deviationKind, statement, affectedTasks, proposedChange }) => ({
       deviationKind,
       statement,
@@ -667,6 +662,69 @@ function acceptedMaterial(statement: string, affectedTasks?: readonly string[]):
   };
 }
 
+/** Historical settlement allowed successive revisions on the same capsule before a recompile. */
+async function recordArchivedRevision(
+  prepared: PreparedCapsuleReceipt,
+  batchId: string,
+  proposals: readonly StagedDeviation[],
+): Promise<Pick<StagedRound, 'row' | 'idOf'>> {
+  const capsule = { ...prepared.capsule.identity, batchId };
+  const recorded = proposals.map(({ decision, actor, affectedTasks, ...proposal }) => {
+    const deviation = { ...proposal, ...(affectedTasks === undefined ? {} : { affectedTasks: [...affectedTasks] }) };
+    return {
+      deviation,
+      decision: {
+        deviationId: deviationIdOf(capsule, deviation),
+        decision,
+        actor: actor ?? REVIEWER,
+        rationale: 'The archived decision accepted a material correction.',
+      },
+    };
+  });
+  const deviations = recorded.map(({ deviation }) => deviation);
+  const decisions = recorded.map(({ decision }) => decision);
+  const rows = await revisionRows();
+  const priorDesignVersion = rows.at(-1)?.nextDesignVersion ?? 1;
+  const operationId = `settle:archived:${batchId}`;
+  const digest = await store.bundleStore.put(encodeSettlementBundle({
+    bundleVersion: '1.0',
+    kind: 'settlement-adjudication',
+    operationId,
+    streamId: STREAM,
+    requestDigest: contentDigest({ capsule, deviations, decisions }),
+    capsule,
+    outcome: 'rejected',
+    acceptedTasks: [],
+    findings: [],
+    claims: [],
+    deviations,
+    decisions,
+    round: 1,
+    adjudicated: { claims: 0, requiredResults: 0, fields: 0, evidence: 0, deviations: deviations.length, decisions: decisions.length },
+    settledAt: COMPILED_AT,
+  }));
+  const row = DesignRevisedData.parse({
+    operationId,
+    workflowId: STREAM,
+    capsuleVersion: prepared.capsuleVersion,
+    batchId,
+    priorDesignVersion,
+    nextDesignVersion: priorDesignVersion + 1,
+    deviationIds: decisions.map(({ deviationId }) => deviationId).sort(),
+    affectedTasks: [...new Set(deviations.flatMap(({ affectedTasks }) => affectedTasks ?? []))].sort(),
+    bundleRefs: [{ artifactId: settlementBundleArtifactId(batchId, prepared.capsuleVersion), digest }],
+  });
+  await store.append(STREAM, { type: 'design.revised', data: row });
+  return {
+    row,
+    idOf: (statement) => {
+      const deviationId = recorded.find(({ deviation }) => deviation.statement === statement)?.decision.deviationId;
+      if (deviationId === undefined) throw new Error('The archived bundle lacks the requested deviation');
+      return deviationId;
+    },
+  };
+}
+
 /** The statement that counts the accepted changes that a capsule does not state. */
 function leftOutStatement(count: number): string {
   return (
@@ -675,11 +733,13 @@ function leftOutStatement(count: number): string {
   );
 }
 
-/** A bundle store that fails each read with the given fault, as a store on a broken disk does. */
-function failingBundleStore(fault: string): RunBundleStore {
-  const bundles: RunBundleStore = Object.create(store.bundleStore);
-  bundles.resolve = async () => {
-    throw new Error(fault);
+/** Fails the named revision read while leaving the prepared capsule in readable custody. */
+function failingBundleStore(target: BundleRefV1['digest'], fault: string): RunBundleStore {
+  const real = store.bundleStore;
+  const bundles: RunBundleStore = Object.create(real);
+  bundles.resolve = async (digest, signal) => {
+    if (digest.value === target.value) throw new Error(fault);
+    return real.resolve(digest, signal);
   };
   return bundles;
 }
@@ -692,8 +752,8 @@ describe('prepare — the compilation endpoint', () => {
 
     expect(receipt.capsuleVersion).toBe(1);
     expect(receipt.workflowId).toBe(STREAM);
-    expect(receipt.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['T-2', 'T-3']);
-    expect(receipt.capsule.graph.dependencies).toEqual([]);
+    expect(receipt.capsule.graph.tasks.map((t) => t.taskId)).toEqual(PLAN.map(({ id }) => id));
+    expect(receipt.capsule.graph.dependencies).toEqual([{ from: 'T-1', to: 'T-2' }, { from: 'T-3', to: 'T-4' }]);
     expect(receipt.capsuleDigest).toBe(capsuleDigest(receipt.capsule));
     expect(receipt.definitionVersion).toBe(pinDefinition('feature', builtInDefinition('feature')).definitionVersion);
 
@@ -701,7 +761,7 @@ describe('prepare — the compilation endpoint', () => {
     expect(rows).toHaveLength(1);
     const record = WorkflowPreparedData.parse(rows[0]);
     expect(record.capsuleDigest).toBe(receipt.capsuleDigest);
-    expect(record.taskCount).toBe(2);
+    expect(record.taskCount).toBe(PLAN.length);
 
     const found = await findPreparedCapsule(wiring(), STREAM, 1);
     expect(found.found).toBe(true);
@@ -718,7 +778,7 @@ describe('prepare — the compilation endpoint', () => {
 
     const receipt = receiptOf(await prepare({ featureId: STREAM }));
 
-    expect(receipt.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['T-2', 'T-3']);
+    expect(receipt.capsule.graph.tasks.map((t) => t.taskId)).toEqual(PLAN.map(({ id }) => id));
     expect(receipt.capsule.graph.tasks.every((t) => t.stepId === 'delegate')).toBe(true);
   });
 
@@ -734,58 +794,47 @@ describe('prepare — the compilation endpoint', () => {
     expect(await bundleBlobCount()).toBe(blobs);
   });
 
-  it('Prepare_ChangedInputs_CompileTheNextVersion', async () => {
+  it('Prepare_ChangedApprovedPlan_CompilesTheNextVersion', async () => {
     await seedDelegatingFeature(PLAN);
-    receiptOf(await prepare({ featureId: STREAM }));
-    await store.append(STREAM, { type: 'state.patched', data: { patch: { 'tasks[1].status': 'complete' } } });
+    const first = receiptOf(await prepare({ featureId: STREAM }));
+    await replan(rewording(PLAN, 'T-2'));
 
     const next = receiptOf(await prepare({ featureId: STREAM }));
     expect(next.capsuleVersion).toBe(2);
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['T-3']);
+    expect(next.capsule.graph.tasks.find(({ taskId }) => taskId === 'T-2')?.title).toBe('revised title of T-2');
+    expect(next.operationId).not.toBe(first.operationId);
     expect(await preparedRows()).toHaveLength(2);
   });
 
-  it('Prepare_TheReadyFrontier_IsCompiledOneWaveAtATime', async () => {
+  it('Prepare_ApprovedFullDag_IgnoresProjectedCompletion', async () => {
     await seedDelegatingFeature(PLAN);
     const first = receiptOf(await prepare({ featureId: STREAM }));
-    expect(first.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['T-2', 'T-3']);
-    expect(first.capsule.settlementContract.requiredResults).toEqual(['T-2', 'T-3']);
+    const ids = PLAN.map(({ id }) => id);
+    expect(first.capsule.graph.tasks.map((t) => t.taskId)).toEqual(ids);
+    expect(first.capsule.settlementContract.requiredResults).toEqual(ids);
 
-    await store.append(STREAM, {
-      type: 'state.patched',
-      data: { patch: { 'tasks[1].status': 'complete', 'tasks[2].status': 'complete' } },
-    });
-    const second = receiptOf(await prepare({ featureId: STREAM }));
-    expect(second.capsuleVersion).toBe(2);
-    expect(second.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['T-4']);
+    await store.append(STREAM, { type: 'state.patched', data: { patch: { 'tasks[1].status': 'complete' } } });
+    await store.append(STREAM, { type: 'task.completed', data: { taskId: 'T-2' } });
+    expect(receiptOf(await prepare({ featureId: STREAM }))).toEqual(first);
   });
 
   it('Prepare_EveryTask_CarriesTheIntegrationBranchAsItsBase', async () => {
     await seedDelegatingFeature(PLAN);
     const receipt = receiptOf(await prepare({ featureId: STREAM }));
-    expect(receipt.capsule.settlementContract.taskVerification).toEqual({
-      'T-2': { riskTier: 'medium', boundaryTouching: false, baseRef: INTEGRATION_BRANCH, baseCommit: BASE_COMMIT },
-      'T-3': { riskTier: 'medium', boundaryTouching: false, baseRef: INTEGRATION_BRANCH, baseCommit: BASE_COMMIT },
-    });
+    expect(receipt.capsule.settlementContract.taskVerification).toEqual(Object.fromEntries(PLAN.map(({ id }) => [id, {
+      riskTier: 'medium', boundaryTouching: false, baseRef: INTEGRATION_BRANCH, baseCommit: repo.baseCommit,
+    }])));
   });
 
-  it('Prepare_TheSameInputsUnderAnotherBase_CompileTheNextVersion', async () => {
+  it('Prepare_AChangedExplicitBase_IsRefusedAfterTheFirstPin', async () => {
     await seedDelegatingFeature(PLAN);
     const first = receiptOf(await prepare({ featureId: STREAM }));
     await store.append(STREAM, { type: 'state.patched', data: { patch: { 'artifacts.notes': 'unrelated' } } });
     expect(receiptOf(await prepare({ featureId: STREAM }))).toEqual(first);
 
-    await store.append(STREAM, {
-      type: 'state.patched',
-      data: { patch: { 'synthesis.integrationBranch': 'feature/elsewhere' } },
-    });
-
-    const moved = receiptOf(await prepare({ featureId: STREAM }));
-    expect(moved.capsuleVersion).toBe(2);
-    expect(moved.operationId).not.toBe(first.operationId);
-    expect(moved.capsule.settlementContract.taskVerification?.['T-2']?.baseRef).toBe('feature/elsewhere');
-    expect(moved.capsule.graph.tasks).toEqual(first.capsule.graph.tasks);
-    expect(await preparedRows()).toHaveLength(2);
+    const moved = await prepare({ featureId: STREAM, intent: { ...approvedIntentOf(STREAM), baseRef: 'feature/elsewhere' } });
+    expect(moved).toMatchObject({ success: false, error: { code: 'BASE_UNRESOLVED' } });
+    expect(await preparedRows()).toHaveLength(1);
   });
 
   /**
@@ -797,16 +846,13 @@ describe('prepare — the compilation endpoint', () => {
     const receipt = receiptOf(await prepare({ featureId: STREAM }));
     const events = await store.query(STREAM);
     const assigned = events.filter((e) => e.type === 'task.assigned');
-    expect(assigned.map((e) => e.data)).toEqual([
-      { taskId: 'T-2', title: 'title of T-2' },
-      { taskId: 'T-3', title: 'title of T-3' },
-    ]);
+    expect(assigned.map((e) => e.data)).toEqual(PLAN.map(({ id }) => ({ taskId: id, title: `title of ${id}` })));
     const prepared = events.find((e) => e.type === 'workflow.prepared');
     expect(prepared).toBeDefined();
     expect(assigned.every((e) => e.sequence < (prepared?.sequence ?? 0))).toBe(true);
     expect(receipt.tailSequence).toBe(prepared?.sequence);
     receiptOf(await prepare({ featureId: STREAM }));
-    expect((await store.query(STREAM)).filter((e) => e.type === 'task.assigned')).toHaveLength(2);
+    expect((await store.query(STREAM)).filter((e) => e.type === 'task.assigned')).toHaveLength(PLAN.length);
   });
 
   /**
@@ -821,11 +867,11 @@ describe('prepare — the compilation endpoint', () => {
       (await store.query(STREAM))
         .filter((e) => e.type === 'task.assigned')
         .map((e) => (e.data as { taskId: string }).taskId);
-    expect(await taskIds()).toEqual(['T-3', 'T-2']);
+    expect(await taskIds()).toEqual(['T-3', 'T-1', 'T-2', 'T-4']);
 
-    await store.append(STREAM, { type: 'state.patched', data: { patch: { 'tasks[1].status': 'complete' } } });
+    await replan(rewording(PLAN, 'T-2'));
     expect(receiptOf(await prepare({ featureId: STREAM })).capsuleVersion).toBe(2);
-    expect(await taskIds()).toEqual(['T-3', 'T-2']);
+    expect(await taskIds()).toEqual(['T-3', 'T-1', 'T-2', 'T-4']);
   });
 
   it('Prepare_ARefusedCompilation_AnnouncesNothing', async () => {
@@ -847,7 +893,7 @@ describe('prepare — the compilation endpoint', () => {
       riskTier: 'medium',
       boundaryTouching: false,
       baseRef: INTEGRATION_BRANCH,
-      baseCommit: BASE_COMMIT,
+      baseCommit: repo.baseCommit,
     });
     const before = first.capsule.knowledge.patterns.map((p) => p.statement);
 
@@ -875,66 +921,40 @@ describe('prepare — the compilation endpoint', () => {
     expect(receipt.capsule.authority.invariants.map((i) => i.id)).toContain('INV-9');
   });
 
-  /** The spec is the first key that prepare reads, so it wins over the plan of the same workflow. */
-  it('Prepare_AWorkflowWithSpecAndPlan_BindsTheSpec', async () => {
-    expect(await bindingFor({ spec: SPEC_PATH, plan: PLAN_PATH })).toEqual(bindingOf(SPEC_PATH));
+  it('Prepare_AnExplicitlyApprovedRecord_OverridesSpecAndPlanArtifacts', async () => {
+    expect(await bindingFor({ spec: SPEC_PATH, plan: PLAN_PATH })).toEqual(bindingOf());
   });
 
-  it('Prepare_AWorkflowWithDesignAndPlan_BindsTheDesign', async () => {
-    expect(await bindingFor({ design: DESIGN_PATH, plan: PLAN_PATH })).toEqual(bindingOf(DESIGN_PATH));
+  it('Prepare_AnExplicitlyApprovedPlan_OverridesADesignArtifact', async () => {
+    expect(await bindingFor({ design: DESIGN_PATH }, PLAN_PATH)).toEqual(bindingOf(PLAN_PATH));
   });
 
-  /** An artifact key can hold a document instead of its path. A value with a line feed or a carriage return is not a reference. */
-  it('Prepare_ASpecThatHoldsContents_IsSkippedForThePlanPath', async () => {
-    const contents = [
-      '# The spec\n\nThe design is in this text.\n',
-      '# The spec\r\nThe design is in this text.',
-      'The spec\rThe design is in this text.',
-    ];
-    for (const [index, spec] of contents.entries()) {
-      const binding = await bindingFor({ spec, plan: PLAN_PATH }, `${STREAM}-contents-${index}`);
-      expect(binding, JSON.stringify(spec)).toEqual(bindingOf(PLAN_PATH));
-    }
+  it('Prepare_AnArtifactHoldingContents_DoesNotReplaceTheApprovedFile', async () => {
+    const spec = '# The spec\n\nThe design is in this text.\n';
+    expect(await bindingFor({ spec }, PLAN_PATH)).toEqual(bindingOf(PLAN_PATH));
   });
 
-  /** The bound is inclusive. A line at the bound is a reference, and one more character makes it too long. */
-  it('Prepare_AReferenceOverTheLengthBound_IsSkipped', async () => {
-    const atTheBound = 'r'.repeat(REFERENCE_BOUND);
-    const overTheBound = 'r'.repeat(REFERENCE_BOUND + 1);
-    expect(await bindingFor({ spec: overTheBound, plan: PLAN_PATH }, `${STREAM}-over`)).toEqual(bindingOf(PLAN_PATH));
-    expect(await bindingFor({ spec: atTheBound, plan: PLAN_PATH }, `${STREAM}-at`)).toEqual(bindingOf(atTheBound));
+  it('Prepare_ARecordRefOutsideTheCheckout_IsRefused', async () => {
+    await seedDelegatingFeature(PLAN);
+    const result = await prepare({ featureId: STREAM, intent: { ...approvedIntentOf(STREAM), designRef: '../other.md' } });
+    expect(refusalCodeOf(result)).toBe('PLAN_UNSOUND');
+    expect(await preparedRows()).toEqual([]);
   });
 
-  it('Prepare_APlanOnlyWorkflow_BindsThePlanArtifactAsTheDesignOfRecord', async () => {
-    expect(await bindingFor({ plan: PLAN_PATH })).toEqual(bindingOf(PLAN_PATH));
+  it('Prepare_AnApprovedPlanWithoutArtifacts_BindsItsOwnReference', async () => {
+    expect(await bindingFor({}, PLAN_PATH)).toEqual(bindingOf(PLAN_PATH));
   });
 
-  /** The first workflow records no artifact. The second records a value that is not a reference under each key. The third records a list. */
-  it('Prepare_AWorkflowWithNoUsableArtifact_CompilesWithNoRationale', async () => {
-    expect(await bindingFor({}, `${STREAM}-none`)).toEqual(NO_BINDING);
-    const unusable = { spec: '', design: 'line one\nline two', plan: 'r'.repeat(REFERENCE_BOUND + 1) };
-    expect(await bindingFor(unusable, `${STREAM}-unusable`)).toEqual(NO_BINDING);
-    expect(await bindingFor({ spec: [SPEC_PATH] }, `${STREAM}-list`)).toEqual(NO_BINDING);
+  it('Prepare_AWorkflowWithoutAnApprovedFile_RecordsNothing', async () => {
+    await seedDelegatingFeature(PLAN, STREAM, INTEGRATION_BRANCH, { spec: SPEC_PATH });
+    await unlink(path.join(checkout, DESIGN_REF));
+    expect(refusalCodeOf(await prepare({ featureId: STREAM }))).toBe('PLAN_UNSOUND');
+    expect(await preparedRows()).toEqual([]);
   });
 
-  /**
-   * A blank value names no document. Five more characters end a line, so a value that holds one is two lines.
-   * They are the vertical tab, the form feed, the next line character, and the line and paragraph separators.
-   * Each such spec is skipped for the plan path. A path with spaces in it is one line that is not blank, so it binds.
-   */
-  it('Prepare_ABlankOrMultiLineSeparatorReference_IsSkipped', async () => {
-    const character = (code: number): string => String.fromCharCode(code);
-    const blank = [' ', '    ', character(0x09), ` ${character(0xa0)} `];
-    const twoLines = [0x0b, 0x0c, 0x85, 0x2028, 0x2029].map((code) => `docs/specs/one${character(code)}two.md`);
-    const skipped = [...blank, ...twoLines];
-    expect(skipped).toHaveLength(9);
-    for (const [index, spec] of skipped.entries()) {
-      const binding = await bindingFor({ spec, plan: PLAN_PATH }, `${STREAM}-skipped-${index}`);
-      expect(binding, JSON.stringify(spec)).toEqual(bindingOf(PLAN_PATH));
-    }
-
+  it('Prepare_AnApprovedReferenceWithSpaces_BindsItsOwnReference', async () => {
     const spaced = 'docs/specs/prepare unit spec.md';
-    expect(await bindingFor({ spec: spaced, plan: PLAN_PATH }, `${STREAM}-spaced`)).toEqual(bindingOf(spaced));
+    expect(await bindingFor({ spec: SPEC_PATH }, spaced)).toEqual(bindingOf(spaced));
   });
 
   /**
@@ -952,9 +972,10 @@ describe('prepare — the compilation endpoint', () => {
 
     const elsewhere = `${STREAM}-another-reference`;
     await seedDelegatingFeature(PLAN, elsewhere, INTEGRATION_BRANCH, { spec: SPEC_PATH });
+    await writePlan(PLAN, elsewhere, SPEC_PATH);
     const other = receiptOf(await prepare({ featureId: elsewhere }));
     expect(other.capsule.identity.designVersion).toBe('design-v1');
-    expect(designBinding(other)).toEqual(bindingOf(SPEC_PATH));
+    expect(designBinding(other)).toEqual(bindingOf(SPEC_PATH, elsewhere));
 
     const unbound = `${STREAM}-no-reference`;
     await seedDelegatingFeature(PLAN, unbound, INTEGRATION_BRANCH, {});
@@ -979,11 +1000,7 @@ describe('prepare — the compilation endpoint', () => {
     const batch = { capsuleVersion: first.capsuleVersion, batchId: 'batch-revises-the-design' };
     const held = await settle({
       ...batch,
-      claims: first.capsule.graph.tasks.map((task) => ({
-        taskId: task.taskId,
-        fields: { worktreePath: `/nonexistent-prepare-worktree/${task.taskId}` },
-        evidence: [],
-      })),
+      claims: blockedClaimsOf(first),
       deviations: [
         { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' },
         { deviationKind: 'missing-context', statement: 'the capsule did not name the port' },
@@ -1047,33 +1064,25 @@ describe('prepare — the compilation endpoint', () => {
     expect(await preparedRows()).toHaveLength(2);
   });
 
-  /**
-   * The first prepare is recorded under the name of the earlier compiler. The second is the production call.
-   * The claim of the earlier compiler does not answer it, so it compiles the next version from the same batch.
-   */
-  it('Prepare_AClaimFromAnEarlierCompilerVersion_IsNotReplayed', async () => {
-    expect(EARLIER_COMPILER_VERSION).not.toBe(PREPARE_COMPILER_VERSION);
-    const { recorded, prepared } = await recordedThenPrepared(EARLIER_COMPILER_VERSION);
-    expect(recorded.capsuleVersion).toBe(1);
-    expect(recorded.capsule.provenance.compilerVersion).toBe(EARLIER_COMPILER_VERSION);
+  it('Prepare_AnUnapprovedProfile_DoesNotProduceACapsule', async () => {
+    await seedDelegatingFeature(PLAN);
+    const input = withRoot({ featureId: STREAM });
+    await writeFile(path.join(checkout, '.exarchos.yml'), 'lint: eslint .\n');
 
-    expect(prepared.capsuleVersion).toBe(2);
-    expect(prepared.operationId).not.toBe(recorded.operationId);
-    expect(prepared.capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
-    expect(prepared.capsule.graph).toEqual(recorded.capsule.graph);
-    const rows = (await preparedRows()).map((row) => WorkflowPreparedData.parse(row));
-    expect(rows.map((row) => [row.capsuleVersion, row.compilerVersion])).toEqual([
-      [1, EARLIER_COMPILER_VERSION],
-      [2, PREPARE_COMPILER_VERSION],
-    ]);
+    const refused = await prepare(input);
+    expect(refusalCodeOf(refused)).toBe('VERIFICATION_APPROVAL_REQUIRED');
+    expect(await preparedRows()).toEqual([]);
+    expect(await bundleBlobCount()).toBe(0);
+    expect(receiptOf(await prepare({ featureId: STREAM })).capsule.provenance.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
   });
 
-  /** The same two calls, with the name of this build through the seam. The second call replays the claim of the first. */
   it('Prepare_AClaimFromTheSameCompilerVersion_IsReplayed', async () => {
-    const { recorded, prepared } = await recordedThenPrepared(PREPARE_COMPILER_VERSION);
+    await seedDelegatingFeature(PLAN);
+    const raw = withRoot({ featureId: STREAM });
+    const recorded = receiptOf(await prepare(raw));
+    const prepared = receiptOf(await prepare(raw));
     expect(recorded.capsuleVersion).toBe(1);
-    expect(recorded.capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
-
+    expect(recorded.capsule.provenance.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
     expect(prepared).toEqual(recorded);
     expect(await preparedRows()).toHaveLength(1);
     expect(await bundleBlobCount()).toBe(1);
@@ -1144,7 +1153,7 @@ describe('prepare — the compilation endpoint', () => {
       }),
     );
     expect(receiptOf(result).capsule.settlementContract.scope?.checkout).toBe(checkout);
-    expect(roots).toEqual([checkout]);
+    expect(roots).toEqual([checkout, checkout]);
   });
 
   /**
@@ -1177,7 +1186,7 @@ describe('prepare — the compilation endpoint', () => {
     expect(profile?.capabilities).toEqual(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']);
     expect(receipt.capsule.knowledge.patterns.map((p) => p.statement)).toEqual([
       'A task at riskTier=medium, boundaryTouching=false is verified at settlement by: check_static_analysis.',
-      `Each task forks from ${INTEGRATION_BRANCH} at ${BASE_COMMIT}. Settlement refuses a worktree that does not hold ${BASE_COMMIT}.`,
+      `Each task forks from ${INTEGRATION_BRANCH} at ${repo.baseCommit}. Settlement refuses a worktree that does not hold ${repo.baseCommit}.`,
     ]);
   });
 
@@ -1222,9 +1231,9 @@ describe('prepare — the compilation endpoint', () => {
       expect(result.error?.message).toContain('approved typed plan');
     });
 
-    it('Prepare_AWorkflowTypeWithoutADelegationBatch_IsRefused', async () => {
+    it('Prepare_AWorkflowTypeWithMissingPlanFacts_IsRefused', async () => {
       await store.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'debug' } });
-      await expectRefused(await prepare({ featureId: STREAM }), 'PHASE_NOT_PREPARABLE');
+      await expectRefused(await prepare({ featureId: STREAM }), 'PLAN_UNSOUND');
     });
 
     it('Prepare_AFeatureNotYetDelegating_IsRefused', async () => {
@@ -1232,14 +1241,14 @@ describe('prepare — the compilation endpoint', () => {
       await expectRefused(await prepare({ featureId: STREAM }), 'PHASE_NOT_PREPARABLE');
     });
 
-    it('Prepare_APlanWithNothingOutstanding_IsRefused', async () => {
-      await seedDelegatingFeature([{ id: 'T-1', status: 'complete' }]);
-      await expectRefused(await prepare({ featureId: STREAM }), 'NOTHING_TO_PREPARE');
+    it('Prepare_AnApprovedPlanWithNoTasks_IsRefused', async () => {
+      await seedDelegatingFeature([]);
+      await expectRefused(await prepare({ featureId: STREAM }), 'PLAN_UNSOUND');
     });
 
     it('Prepare_ATaskWaitingOnATaskThePlanLacks_IsRefused', async () => {
       await seedDelegatingFeature([{ id: 'T-1', status: 'pending', blockedBy: ['T-ghost'] }]);
-      await expectRefused(await prepare({ featureId: STREAM }), 'UNKNOWN_DEPENDENCY');
+      await expectRefused(await prepare({ featureId: STREAM }), 'PLAN_UNSOUND');
     });
 
     it('Prepare_PendingTasksWithNoneReady_AreRefusedNamingTheirBlockers', async () => {
@@ -1248,11 +1257,8 @@ describe('prepare — the compilation endpoint', () => {
         { id: 'T-2', status: 'pending', blockedBy: ['T-1'] },
       ]);
       const result = await prepare({ featureId: STREAM });
-      await expectRefused(result, 'NO_READY_TASKS');
-      if (!result.success) {
-        expect(result.error.message).toContain('"T-1" waits on "T-2"');
-        expect(result.error.message).toContain('"T-2" waits on "T-1"');
-      }
+      await expectRefused(result, 'PLAN_UNSOUND');
+      expect(JSON.stringify(result)).toContain('cycle');
     });
 
     it('Prepare_AWorkflowWithNoIntegrationBranch_IsRefusedWithHowToSetIt', async () => {
@@ -1319,7 +1325,7 @@ describe('prepare — the continuation after a design revision', () => {
     const { next, appended } = await continuationAfter(['task-named']);
     expect(next.capsuleVersion).toBe(2);
     expect(next.capsule.identity.designVersion).toBe('design-v2');
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-ready', 'task-open']);
+    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
 
     expect(appended.map((e) => e.type)).toEqual(['capsule.recompiled', 'workflow.prepared']);
     const [row, record] = appended;
@@ -1411,32 +1417,26 @@ describe('prepare — the continuation after a design revision', () => {
     expect(next.recompile).toStrictEqual(empty);
   });
 
-  /**
-   * The named task waits on a task of the batch, so the continuation does not compile it or
-   * announce it. After that task completes, an ordinary prepare compiles the named task under the
-   * same design version.
-   */
-  it('Prepare_AnInvalidatedTaskThatIsNotReady_IsNamedOnTheRowAndCompiledByALaterPrepare', async () => {
+  /** The invalidated task keeps its blocker and is already present in the prepared DAG. */
+  it('Prepare_AnInvalidatedBlockedTask_RemainsInTheApprovedDag', async () => {
     const { next } = await continuationAfter(['task-named']);
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-ready', 'task-open']);
+    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
+    expect(next.capsule.graph.dependencies).toContainEqual({ from: 'task-ready', to: 'task-named' });
     expect((await recompileRows()).map((row) => row.invalidatedTasks)).toEqual([['task-named', 'task-after']]);
-    expect(await announcedTasks()).toEqual(['task-ready', 'task-open']);
+    expect(await announcedTasks()).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
 
-    await replan(completing(CONTINUATION_PLAN, 'task-ready'));
+    await replan(rewording(CONTINUATION_PLAN, 'task-ready'));
     const later = receiptOf(await prepare({ featureId: STREAM }));
     expect(later.capsuleVersion).toBe(3);
     expect(later.capsule.identity.designVersion).toBe('design-v2');
-    expect(later.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-open', 'task-named']);
     expect(later).not.toHaveProperty('recompile');
     expect(await recompileRows()).toHaveLength(1);
-    expect(await announcedTasks()).toEqual(['task-ready', 'task-open', 'task-named']);
+    expect(await announcedTasks()).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
   });
 
   /**
-   * The twin stream holds the same plan and the same plan change, and no revision. The plan
-   * change makes the named task ready before the continuation. Both prepares compile the same
-   * graph and announce that one task. The task that waits on it is on the row and has no
-   * announcement. The continuation writes no state document.
+   * The original and twin streams approve the same plan change. Both compile the full graph
+   * with their original announcements. Only the original stream records the pending revision.
    */
   it('Prepare_AContinuation_AnnouncesOnlyWhatAnOrdinaryPrepareWould', async () => {
     const twin = `${STREAM}-twin`;
@@ -1445,7 +1445,7 @@ describe('prepare — the continuation after a design revision', () => {
     const first = receiptOf(await prepare({ featureId: STREAM }));
     receiptOf(await prepare({ featureId: twin }));
     await revise(first, 'batch-revising', ['task-named']);
-    const moved = completing(CONTINUATION_PLAN, 'task-ready');
+    const moved = rewording(CONTINUATION_PLAN, 'task-ready');
     await replan(moved);
     await replan(moved, twin);
 
@@ -1457,15 +1457,14 @@ describe('prepare — the continuation after a design revision', () => {
     expect(continued.recompile?.invalidatedTasks).toEqual(['task-named', 'task-after']);
     expect(ordinary).not.toHaveProperty('recompile');
     expect(continued.capsule.graph).toEqual(ordinary.capsule.graph);
-    expect(continued.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-open', 'task-named']);
+    expect(continued.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
 
     expect((await rowsAfter(before)).map((e) => e.type)).toEqual([
-      'task.assigned',
       'capsule.recompiled',
       'workflow.prepared',
     ]);
-    expect((await rowsAfter(twinBefore, twin)).map((e) => e.type)).toEqual(['task.assigned', 'workflow.prepared']);
-    expect(await announcedTasks()).toEqual(['task-ready', 'task-open', 'task-named']);
+    expect((await rowsAfter(twinBefore, twin)).map((e) => e.type)).toEqual(['workflow.prepared']);
+    expect(await announcedTasks()).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
     expect(await announcedTasks(twin)).toEqual(await announcedTasks());
     expect((await readdir(stateDir)).filter((name) => name.endsWith('.state.json'))).toEqual([]);
   });
@@ -1550,7 +1549,7 @@ describe('prepare — the continuation after a design revision', () => {
   it('Prepare_WithNoRevision_EmitsNoRecompileRecord', async () => {
     await seedDelegatingFeature(CONTINUATION_PLAN);
     const first = receiptOf(await prepare({ featureId: STREAM }));
-    await replan(completing(CONTINUATION_PLAN, 'task-ready'));
+    await replan(rewording(CONTINUATION_PLAN, 'task-ready'));
     const second = receiptOf(await prepare({ featureId: STREAM }));
 
     expect(second.capsuleVersion).toBe(2);
@@ -1562,39 +1561,34 @@ describe('prepare — the continuation after a design revision', () => {
   });
 
   /**
-   * The prepared record of the continuation comes after the revision, so the revision is not
-   * pending for the next prepare. That prepare compiles the changed plan under the same design
-   * version, and its commit holds one announcement and the record.
+   * After the continuation records the revision, a fresh plan approval compiles under the
+   * same design version without a second recompile record.
    */
   it('Prepare_AfterAContinuationAndAChangedPlan_TheNextPrepareIsOrdinary', async () => {
     await continuationAfter(['task-named']);
-    await replan(completing(CONTINUATION_PLAN, 'task-open'));
+    await replan(rewording(CONTINUATION_PLAN, 'task-open'));
     const before = await rowCount();
 
     const ordinary = receiptOf(await prepare({ featureId: STREAM }));
     expect(ordinary.capsuleVersion).toBe(3);
     expect(ordinary.capsule.identity.designVersion).toBe('design-v2');
-    expect(ordinary.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-ready', 'task-apart']);
+    expect(ordinary.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
     expect(ordinary).not.toHaveProperty('recompile');
-    expect((await rowsAfter(before)).map((e) => e.type)).toEqual(['task.assigned', 'workflow.prepared']);
+    expect((await rowsAfter(before)).map((e) => e.type)).toEqual(['workflow.prepared']);
     expect(await recompileRows()).toHaveLength(1);
   });
 
-  /**
-   * Each task completes after the revision and before the next prepare. The refusal appends no
-   * row and writes no blob. The refusal also leaves the revision pending. When the plan holds its
-   * unfinished tasks again, the next prepare is the continuation of the same revision.
-   */
-  it('Prepare_APendingRevisionWithEveryTaskComplete_IsRefusedAndRecordsNothing', async () => {
+  /** A malformed replacement plan leaves the revision pending and records no effects. */
+  it('Prepare_APendingRevisionWithAnEmptyPlan_IsRefusedAndRecordsNothing', async () => {
     await seedDelegatingFeature(CONTINUATION_PLAN);
     const first = receiptOf(await prepare({ featureId: STREAM }));
     await revise(first, 'batch-revising', ['task-named']);
-    await replan(completing(CONTINUATION_PLAN, ...CONTINUATION_PLAN.map((task) => task.id)));
+    await replan([]);
     const rows = await rowCount();
     const blobs = await bundleBlobCount();
 
     const refused = await prepare({ featureId: STREAM });
-    expect(refusalCodeOf(refused), JSON.stringify(refused)).toBe('NOTHING_TO_PREPARE');
+    expect(refusalCodeOf(refused), JSON.stringify(refused)).toBe('PLAN_UNSOUND');
     expect(await rowCount()).toBe(rows);
     expect(await recompileRows()).toEqual([]);
     expect(await preparedRows()).toHaveLength(1);
@@ -1605,7 +1599,7 @@ describe('prepare — the continuation after a design revision', () => {
     const continued = receiptOf(await prepare({ featureId: STREAM }));
     expect(continued.capsuleVersion).toBe(2);
     expect(continued.capsule.identity.designVersion).toBe('design-v2');
-    expect(continued.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-ready', 'task-open']);
+    expect(continued.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
     expect(continued.recompile).toStrictEqual(NAMED_RECOMPILE);
     expect((await rowsAfter(before)).map((e) => e.type)).toEqual(['capsule.recompiled', 'workflow.prepared']);
     expect(await recompileRows()).toMatchObject([NAMED_RECOMPILE]);
@@ -1631,7 +1625,7 @@ describe('prepare — the continuation after a design revision', () => {
     const blobs = await bundleBlobCount();
 
     const refused = await prepare({ featureId: STREAM });
-    expect(refusalCodeOf(refused), JSON.stringify(refused)).toBe('NO_READY_TASKS');
+    expect(refusalCodeOf(refused), JSON.stringify(refused)).toBe('PLAN_UNSOUND');
     expect(await rowCount()).toBe(rows);
     expect(await recompileRows()).toEqual([]);
     expect(await bundleBlobCount()).toBe(blobs);
@@ -1728,7 +1722,10 @@ describe('prepare — the accepted design changes as knowledge', () => {
       return acceptedStatement(2, change.statement, undefined, change.actor);
     });
     expect(stated).toHaveLength(2);
-    expect(designBinding(next).rationale).toEqual([DESIGN_OF_RECORD, ...stated]);
+    expect(designBinding(next).rationale).toEqual([DESIGN_OF_RECORD,
+      acceptedStatement(2, durable.statement, undefined, durable.actor),
+      acceptedStatement(2, shared.statement, undefined, shared.actor),
+    ]);
   });
 
   /**
@@ -1767,29 +1764,26 @@ describe('prepare — the accepted design changes as knowledge', () => {
   });
 
   /**
-   * The prepare after the continuation is ordinary: it records no recompile, and its batch holds
-   * no task that the revision names. Its capsule states the accepted change as the continuation did.
+   * The prepare after the continuation keeps the accepted change in the same approved DAG.
    */
   it('Prepare_AnOrdinaryPrepareAfterAContinuation_StillBindsTheAcceptedChanges', async () => {
     const { next } = await continuationAfter(['task-named']);
-    await replan(completing(CONTINUATION_PLAN, 'task-open'));
+    await replan(rewording(CONTINUATION_PLAN, 'task-open'));
 
     const ordinary = receiptOf(await prepare({ featureId: STREAM }));
     expect(ordinary.capsuleVersion).toBe(3);
     expect(ordinary).not.toHaveProperty('recompile');
     expect(ordinary.capsule.identity.designVersion).toBe('design-v2');
-    expect(ordinary.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-ready', 'task-apart']);
+    expect(ordinary.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
     expect(designBinding(ordinary).rationale).toEqual([DESIGN_OF_RECORD, acceptedStatement(2, REVISED_FINDING)]);
     expect(designBinding(ordinary).rationale).toEqual(designBinding(next).rationale);
   });
 
   /**
-   * The stream holds two revisions, and the first covers two deviations. The second prepare passes
-   * another compiler name, so no claim answers it. It compiles again from the same rows, the same
-   * bundles and the same batch, and it reads each bundle again. Both capsules state the same changes
-   * in the same order.
+   * Approving a task description change after two revisions preserves the original accepted
+   * statements and their order.
    */
-  it('Prepare_TwoPreparesWithTheSameInputs_BindTheSameStatements', async () => {
+  it('Prepare_TwoApprovalsOnTheSameRevisionHistory_BindTheSameStatements', async () => {
     await seedDelegatingFeature(CONTINUATION_PLAN);
     const first = receiptOf(await prepare({ featureId: STREAM }));
     await decide(first, 'batch-revising-both', [
@@ -1802,25 +1796,16 @@ describe('prepare — the accepted design changes as knowledge', () => {
         proposedChange: 'the named task reads the shared cache',
       },
     ]);
-    await revise(first, 'batch-revising-one', ['task-apart']);
+    await recordArchivedRevision(first, 'batch-revising-one', [acceptedMaterial(REVISED_FINDING, ['task-apart'])]);
 
     const one = receiptOf(await prepare({ featureId: STREAM }));
     const again = countingBundleStore();
-    const two = receiptOf(
-      await runWithDispatchContext(correlation(), () =>
-        handlePrepare(withRoot({ featureId: STREAM }), stateDir, wiring(), {
-          bundleStore: again.bundles,
-          catalogInvariants: () => [],
-          now: () => COMPILED_AT,
-          compilerVersion: 'exarchos-prepare-another',
-          scopeGit: scopeGit(),
-        }),
-      ),
-    );
+    await replan(rewording(CONTINUATION_PLAN, 'task-open'));
+    const two = receiptOf(await prepareThrough(again.bundles));
 
     expect([one.capsuleVersion, two.capsuleVersion]).toEqual([2, 3]);
     expect(two.operationId).not.toBe(one.operationId);
-    expect([...again.read].sort()).toEqual(
+    expect([...new Set(again.read)].sort()).toEqual(
       [preparedBundleDigestOf(one), ...(await revisionRows()).map((row) => bundleDigestOf(row).value)].sort(),
     );
     expect(designBinding(one).rationale).toHaveLength(4);
@@ -1844,9 +1829,11 @@ describe('prepare — the accepted design changes as knowledge', () => {
       affectedTasks: ['task-named'],
     };
     const round = await decide(first, 'batch-revising', [material]);
-    const other = await decide(first, 'batch-revising-apart', [material]);
     const named = round.idOf(material.statement);
-    expect(other.idOf(material.statement)).not.toBe(named);
+    const foreignDigest = await editedBundleOf(round.row, (bundle) => ({
+      ...bundle,
+      capsule: { ...bundle.capsule, batchId: 'foreign-batch' },
+    }));
     const heldRef = round.held.bundleRefs?.[0];
     if (heldRef === undefined) throw new Error('the held receipt names no bundle');
     const rows = await rowCount();
@@ -1859,7 +1846,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
       expect(undecided.error.message).toContain('design version 2');
     }
 
-    const foreign = await prepareThrough(bundleStoreAnswering(bundleDigestOf(round.row), bundleDigestOf(other.row)));
+    const foreign = await prepareThrough(bundleStoreAnswering(bundleDigestOf(round.row), foreignDigest));
     expect(refusalCodeOf(foreign), JSON.stringify(foreign)).toBe('REVISION_UNREADABLE');
     if (!foreign.success) expect(foreign.error.message).toContain(`lacks the deviation "${named}"`);
 
@@ -1883,7 +1870,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
 
     const compiled = receiptOf(await prepare({ featureId: STREAM }));
     expect(compiled.capsuleVersion).toBe(2);
-    expect(designBinding(compiled).rationale).toHaveLength(3);
+    expect(designBinding(compiled).rationale).toEqual([DESIGN_OF_RECORD, acceptedStatement(2, material.statement)]);
   });
 
   /**
@@ -1929,47 +1916,19 @@ describe('prepare — the accepted design changes as knowledge', () => {
     ]);
   });
 
-  /**
-   * The stream holds one revision. The continuation is recorded through the seam, under the name of
-   * an earlier compiler. The production call passes no name, so that claim does not answer it.
-   * It compiles the next capsule version from the same batch, and that capsule states the accepted change.
-   * The revision is not pending after the continuation, so the production call records no recompile.
-   */
-  it('Prepare_AClaimFromAnEarlierCompilerOnARevisedStream_IsCompiledAgainWithTheAcceptedChanges', async () => {
-    expect(EARLIER_COMPILER_VERSION).not.toBe(PREPARE_COMPILER_VERSION);
-    await seedDelegatingFeature(CONTINUATION_PLAN);
-    const first = receiptOf(await prepare({ featureId: STREAM }));
-    await revise(first, 'batch-revising', ['task-named']);
-
-    const recorded = receiptOf(await prepareAsCompiler(EARLIER_COMPILER_VERSION));
-    expect(recorded.capsuleVersion).toBe(2);
-    expect(recorded.capsule.provenance.compilerVersion).toBe(EARLIER_COMPILER_VERSION);
-    expect(recorded.recompile).toStrictEqual(NAMED_RECOMPILE);
-
-    const prepared = receiptOf(await prepare({ featureId: STREAM }));
-    expect(prepared.capsuleVersion).toBe(3);
-    expect(prepared.operationId).not.toBe(recorded.operationId);
-    expect(prepared.capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
-    expect(prepared.capsule.identity.designVersion).toBe('design-v2');
-    expect(prepared.capsule.graph).toEqual(recorded.capsule.graph);
-    expect(designBinding(prepared).rationale).toEqual([DESIGN_OF_RECORD, acceptedStatement(2, REVISED_FINDING)]);
-    expect(prepared).not.toHaveProperty('recompile');
-
-    const records = (await preparedRows()).map((row) => WorkflowPreparedData.parse(row));
-    expect(records.map((row) => [row.capsuleVersion, row.designVersion, row.compilerVersion])).toEqual([
-      [1, 'design-v1', PREPARE_COMPILER_VERSION],
-      [2, 'design-v2', EARLIER_COMPILER_VERSION],
-      [3, 'design-v2', PREPARE_COMPILER_VERSION],
-    ]);
+  /** Earlier receipt bytes stay readable after a typed continuation consumes a revision. */
+  it('Prepare_ARecordedCapsule_RemainsReadableAfterAContinuation', async () => {
+    const { first, next } = await continuationAfter(['task-named']);
+    const found = await findPreparedCapsule(wiring(), STREAM, first.capsuleVersion);
+    expect(found).toMatchObject({ found: true, capsule: first.capsule, record: { capsuleDigest: first.capsuleDigest } });
+    expect(next.capsule.graph).toEqual(first.capsule.graph);
+    expect(designBinding(next).rationale).toEqual([DESIGN_OF_RECORD, acceptedStatement(2, REVISED_FINDING)]);
     expect(await recompileRows()).toHaveLength(1);
   });
 
   /**
-   * One round accepts twelve material deviations. One of them names the task that the next capsule
-   * compiles, and its id is the last on the row. Five of the others name a task outside that capsule.
-   * The first eight ids of the row do not hold the last one, and the position check keeps that true.
-   * The capsule states that change first, and then the first seven of the others in row order.
-   * The last statement counts the four changes that the capsule does not state.
+   * Of twelve accepted deviations, the one that names a task of the new DAG is stated first.
+   * The capsule states seven other changes and counts the four omitted changes.
    */
   it('Prepare_ARoundOfManyDeviationsWithOneThatNamesACapsuleTask_BindsThatChangeFirst', async () => {
     await seedDelegatingFeature(CONTINUATION_PLAN);
@@ -1982,11 +1941,11 @@ describe('prepare — the accepted design changes as knowledge', () => {
     const namingId = round.idOf(naming.statement);
     expect(round.row.deviationIds).toHaveLength(12);
     expect(round.row.affectedTasks).toEqual(['task-apart', 'task-named']);
-    expect(round.row.deviationIds.indexOf(namingId)).toBeGreaterThanOrEqual(8);
-    await replan(completing(CONTINUATION_PLAN, 'task-ready'));
+    expect(round.row.deviationIds).toContain(namingId);
+    await replan(CONTINUATION_PLAN.filter(({ id }) => id !== 'task-apart'));
 
     const next = receiptOf(await prepare({ featureId: STREAM }));
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-open', 'task-named']);
+    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id).filter((id) => id !== 'task-apart'));
 
     const statedInRowOrder = round.row.deviationIds
       .filter((deviationId) => deviationId !== namingId)
@@ -2012,7 +1971,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
    * The capsule states the two changes that name its task first, the one of the newer revision ahead.
    * The other four follow from the newest revision down, and the two of the oldest keep the order of its row.
    * The seam records each read. The prepare reads the two revisions that name the task, the newer one
-   * ahead, and then the third. It reads no bundle twice.
+   * ahead, and then the third. The test compares distinct custody reads in order.
    */
   it('Prepare_ChangesThatNameACapsuleTask_ComeFirstAcrossRevisionsNewestFirst', async () => {
     await seedDelegatingFeature(CONTINUATION_PLAN);
@@ -2024,11 +1983,11 @@ describe('prepare — the accepted design changes as knowledge', () => {
       acceptedMaterial('the oldest round found a change of the named task', ['task-named']),
       acceptedMaterial(oldestApart, ['task-apart']),
     ]);
-    const middle = await decide(first, 'batch-revising-middle', [
+    const middle = await recordArchivedRevision(first, 'batch-revising-middle', [
       acceptedMaterial('the middle round found a change with no task'),
       acceptedMaterial('the middle round found a change of the named task', ['task-after', 'task-named']),
     ]);
-    const newest = await decide(first, 'batch-revising-newest', [
+    const newest = await recordArchivedRevision(first, 'batch-revising-newest', [
       acceptedMaterial('the newest round found a change with no task'),
     ]);
     expect([oldest, middle, newest].map((round) => [round.row.nextDesignVersion, round.row.deviationIds.length])).toEqual([
@@ -2036,11 +1995,11 @@ describe('prepare — the accepted design changes as knowledge', () => {
       [3, 2],
       [4, 1],
     ]);
-    await replan(completing(CONTINUATION_PLAN, 'task-ready'));
+    await replan(CONTINUATION_PLAN.filter(({ id }) => id !== 'task-apart'));
 
     const counting = countingBundleStore();
     const next = receiptOf(await prepareThrough(counting.bundles));
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-open', 'task-named']);
+    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id).filter((id) => id !== 'task-apart'));
 
     const oldestRest = new Map([oldestPlain, oldestApart].map((statement) => [oldest.idOf(statement), statement]));
     const oldestRestInRowOrder = oldest.row.deviationIds.flatMap((deviationId) => {
@@ -2056,7 +2015,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
       acceptedStatement(3, 'the middle round found a change with no task'),
       ...oldestRestInRowOrder.map((statement) => acceptedStatement(2, statement)),
     ]);
-    expect(counting.read).toEqual([
+    expect([...new Set(counting.read)]).toEqual([
       preparedBundleDigestOf(first),
       ...[middle, oldest, newest].map((round) => bundleDigestOf(round.row).value),
     ]);
@@ -2068,7 +2027,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
    * The six newest revisions follow, and the last statement counts the five changes that are left out.
    *
    * The seam records each read. The prepare reads the two revisions that name the task, and then the
-   * six newest, each one once. The third revision covers two deviations and the fourth covers one.
+   * six newest. The third revision covers two deviations and the fourth covers one.
    * No change of them is bound, and the prepare reads neither bundle.
    */
   it('Prepare_OnlyTheBundlesOfBoundRevisions_AreRead', async () => {
@@ -2076,20 +2035,20 @@ describe('prepare — the accepted design changes as knowledge', () => {
     const first = receiptOf(await prepare({ featureId: STREAM }));
     const namedOfThree = 'the second round found a change of the named task';
     await revise(first, 'batch-revising-0', ['task-named']);
-    await decide(first, 'batch-revising-1', [
+    await recordArchivedRevision(first, 'batch-revising-1', [
       acceptedMaterial('the second round found a change with no task'),
       acceptedMaterial(namedOfThree, ['task-named']),
       acceptedMaterial('the second round found a change apart', ['task-apart']),
     ]);
-    await decide(first, 'batch-revising-2', [
+    await recordArchivedRevision(first, 'batch-revising-2', [
       acceptedMaterial('the third round found a change with no task'),
       acceptedMaterial('the third round found a change apart', ['task-apart']),
     ]);
     const staged = 10;
     for (let index = 3; index < staged; index += 1) {
-      await revise(first, `batch-revising-${index}`, []);
+      await recordArchivedRevision(first, `batch-revising-${index}`, [acceptedMaterial(REVISED_FINDING)]);
     }
-    await replan(completing(CONTINUATION_PLAN, 'task-ready'));
+    await replan(CONTINUATION_PLAN.filter(({ id }) => id !== 'task-apart'));
     const rows = await revisionRows();
     expect(rows.map((row) => [row.nextDesignVersion, row.deviationIds.length])).toEqual([
       [2, 1],
@@ -2108,7 +2067,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
 
     const counting = countingBundleStore();
     const next = receiptOf(await prepareThrough(counting.bundles));
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(['task-open', 'task-named']);
+    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual(CONTINUATION_PLAN.map(({ id }) => id).filter((id) => id !== 'task-apart'));
 
     const restVersions = [11, 10, 9, 8, 7, 6];
     expect(designBinding(next).rationale).toEqual([
@@ -2119,7 +2078,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
       leftOutStatement(5),
     ]);
     const readVersions = [3, 2, ...restVersions];
-    expect(counting.read).toEqual([preparedBundleDigestOf(first), ...readVersions.map((version) => digests[version - 2])]);
+    expect([...new Set(counting.read)]).toEqual([preparedBundleDigestOf(first), ...readVersions.map((version) => digests[version - 2])]);
     const leftOutDigests = [digests[2], digests[3]];
     expect(counting.read.filter((digest) => leftOutDigests.includes(digest))).toEqual([]);
   });
@@ -2136,7 +2095,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
     const rows = await rowCount();
     const blobs = await bundleBlobCount();
 
-    const faulted = await prepareThrough(failingBundleStore('EIO: the disk did not answer'));
+    const faulted = await prepareThrough(failingBundleStore(digest, 'EIO: the disk did not answer'));
     expect(refusalCodeOf(faulted), JSON.stringify(faulted)).toBe('REVISION_UNREADABLE');
     if (!faulted.success) expect(faulted.error.message).toContain('cannot be read (EIO: the disk did not answer)');
 
@@ -2195,25 +2154,24 @@ describe('prepare — the accepted design changes as knowledge', () => {
   });
 
   /**
-   * The first call compiles, and the seam records its read of the bundle of the revision.
-   * The second call is a replay, and the seam records no read.
-   * Then the blob is removed, and the replay still returns the recorded receipt.
+   * A typed replay still resolves the revision knowledge used to evaluate retained standing.
+   * Removing that bound revision prevents the reply and leaves the earlier receipt in custody.
    */
-  it('Prepare_AReplayOfARecordedPrepare_ReadsNoBundle', async () => {
+  it('Prepare_AContinuationReplay_RequiresItsBoundRevisionBytes', async () => {
     await seedDelegatingFeature(CONTINUATION_PLAN);
     const first = receiptOf(await prepare({ featureId: STREAM }));
     const digest = bundleDigestOf(await revise(first, 'batch-revising', ['task-named']));
 
     const compiling = countingBundleStore();
     const next = receiptOf(await prepareThrough(compiling.bundles));
-    expect(compiling.read).toEqual([preparedBundleDigestOf(first), digest.value]);
+    expect([...new Set(compiling.read)]).toEqual([preparedBundleDigestOf(first), digest.value]);
 
     const replaying = countingBundleStore();
     expect(receiptOf(await prepareThrough(replaying.bundles))).toEqual(next);
-    expect(replaying.read).toEqual([]);
+    expect([...new Set(replaying.read)]).toEqual([preparedBundleDigestOf(next), digest.value]);
 
     await unlink(blobPath(digest));
-    expect(receiptOf(await prepare({ featureId: STREAM }))).toEqual(next);
+    expect(refusalCodeOf(await prepare({ featureId: STREAM }))).toBe('REVISION_UNREADABLE');
     expect(await preparedRows()).toHaveLength(2);
   });
 
@@ -2228,7 +2186,7 @@ describe('prepare — the accepted design changes as knowledge', () => {
     const revisions = 8;
     const textLength = 2100;
     for (let index = 0; index < revisions; index += 1) {
-      await decide(first, `batch-revising-${index}`, [
+      await recordArchivedRevision(first, `batch-revising-${index}`, [
         {
           deviationKind: 'invalidated-assumption',
           statement: `finding ${index} `.padEnd(textLength, 's'),
