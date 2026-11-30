@@ -1,5 +1,4 @@
-// Progress discipline for long-running CLI actions. Under MCP the host can show progress, but a
-// CLI process that is silent for about 5 seconds looks broken. The heartbeat interval is 2 seconds.
+// Progress discipline for long-running CLI actions. The heartbeat interval is 2 seconds.
 //
 // The suite pins two invariants:
 // 1. The registry flags an exact set of orchestrate actions with `longRunning`, the signal that
@@ -14,13 +13,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ToolResult } from '../../../../src/format.js';
 
-/** The delay of the mocked dispatch. A test sets it to simulate a slow handler with no real command. */
-const dispatchDelayMs = { current: 0 };
+/** Give the CLI this fixture's request client even when another CLI suite ran in the same worker. */
+const requestDelayMs = vi.hoisted(() => {
+  vi.resetModules();
+  return { current: 0 };
+});
 
-vi.mock('../../../../src/dispatch/core/dispatch.js', () => ({
-  dispatch: vi.fn<(tool: string, args: Record<string, unknown>, ctx: unknown) => Promise<ToolResult>>(
+vi.mock('../../../../src/contract/cli/generated-client.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/contract/cli/generated-client.js')>(),
+  invokeContractAction: vi.fn<() => Promise<ToolResult>>(
     async () => {
-      const delay = dispatchDelayMs.current;
+      const delay = requestDelayMs.current;
       if (delay > 0) {
         await new Promise((resolve) => setTimeout(resolve, delay));
       }
@@ -38,13 +41,6 @@ vi.mock('../../../../src/adapters/cli/cli-format.js', () => ({
     }
   }),
 }));
-
-
-
-vi.mock('@modelcontextprotocol/sdk/server/stdio.js', () => ({
-  StdioServerTransport: vi.fn(() => ({})),
-}));
-
 import { buildCli } from '../../../../src/adapters/cli/cli.js';
 import { TOOL_REGISTRY } from '../../../../src/registry.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -128,7 +124,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
     vi.clearAllMocks();
     vi.useRealTimers();
     ctx = createTestContext();
-    dispatchDelayMs.current = 0;
+    requestDelayMs.current = 0;
     originalExitCode = process.exitCode;
     process.exitCode = undefined;
     stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
@@ -138,7 +134,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
   afterEach(() => {
     stderrSpy.mockRestore();
     stdoutSpy.mockRestore();
-    dispatchDelayMs.current = 0;
+    requestDelayMs.current = 0;
     process.exitCode = originalExitCode;
   });
 
@@ -161,7 +157,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
           `${actionName} must carry longRunning: true`,
         ).toBe(true);
 
-        dispatchDelayMs.current = 2600;
+        requestDelayMs.current = 2600;
 
         const program = buildCli(ctx);
 
@@ -187,7 +183,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
 
         expect(
           heartbeatMatches.length,
-          `expected a heartbeat on stderr before the ${dispatchDelayMs.current}ms handler returned; ` +
+          `expected a heartbeat on stderr before the ${requestDelayMs.current}ms handler returned; ` +
             `action=${actionName}, stderr=${JSON.stringify(stderrText).slice(0, 200)}`,
         ).toBeGreaterThanOrEqual(1);
 
@@ -213,7 +209,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
     expect(nonFlagged, 'need read_prepared_capsule for control case').toBeDefined();
     expect(nonFlagged!.longRunning).not.toBe(true);
 
-    dispatchDelayMs.current = 2400;
+    requestDelayMs.current = 2400;
 
     const program = buildCli(ctx);
     await program.parseAsync([
