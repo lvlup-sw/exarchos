@@ -20,7 +20,7 @@ assert(root && path.isAbsolute(root), 'EXARCHOS_PROOF_ROOT must be an absolute s
 const repo = process.cwd();
 const candidateVersion = JSON.parse(await readFile('package.json', 'utf8')).version;
 const legacyFeature = 'upgrade-from-2-15';
-const skillTargets = ['.claude/skills', '.agents/skills'];
+const runtimeNames = ['claude', 'codex'];
 
 function scenario(name) {
   const dir = path.join(root, name);
@@ -193,11 +193,26 @@ async function installScenarios() {
   ]);
   for (const target of [clean, upgrade]) {
     await cp(path.join(repo, 'rendered', 'skills'), path.join(target.packageRoot, 'rendered', 'skills'), { recursive: true });
+    await cp(path.join(repo, '.claude-plugin'), path.join(target.packageRoot, '.claude-plugin'), { recursive: true });
   }
+  console.log('Verified signed ' + nativeTarget + ' installs for ' + actualCommit + ', including an upgrade from v' + stableVersion);
 }
 
 async function assertMissing(file) {
   await assert.rejects(() => readFile(file), { code: 'ENOENT' });
+}
+
+async function verifyPackagedRuntimes(target) {
+  const manifest = JSON.parse(await readFile(path.join(target.packageRoot, '.claude-plugin', 'plugin.json'), 'utf8'));
+  assert.equal(Object.hasOwn(manifest, 'hooks'), false);
+  assert.equal(Object.hasOwn(manifest, 'mcpServers'), false);
+  for (const runtime of runtimeNames) {
+    const delegate = await readFile(path.join(target.packageRoot, 'rendered', 'skills', runtime, 'delegate', 'SKILL.md'), 'utf8');
+    assert.match(delegate, /exarchos settle/);
+    assert.doesNotMatch(delegate, /^(hooks|mcpServers):/m);
+  }
+  const rehydrate = await readFile(path.join(target.packageRoot, 'rendered', 'skills', 'standard', 'rehydrate', 'SKILL.md'), 'utf8');
+  assert.match(rehydrate, /^name: rehydrate/m);
 }
 
 async function verifyInstalled() {
@@ -213,11 +228,7 @@ async function verifyInstalled() {
     for (const name of ['retired-mcp-present', 'retired-hooks-present', 'onramp-block-drift']) {
       assert.equal(doctor.checks.find((check) => check.name === name)?.status, 'Pass', name);
     }
-    for (const dir of skillTargets) {
-      const contents = await readFile(path.join(target.home, dir, 'delegate', 'SKILL.md'), 'utf8');
-      assert.match(contents, /exarchos settle/);
-      assert.doesNotMatch(contents, /^(hooks|mcpServers):/m);
-    }
+    await verifyPackagedRuntimes(target);
     for (const command of ['mcp', 'session-start', 'session-end', 'subagent-stop', 'verify-worktree-boundary']) {
       const result = await run(target.binary, [command], { env: environment(target), cwd: target.checkout });
       assert.notEqual(result.code, 0, 'Retired command must refuse: ' + command);
