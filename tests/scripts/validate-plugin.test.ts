@@ -95,7 +95,7 @@ function conformingFiles(): Record<string, string> {
   };
 }
 
-const CONFORMING_DIRS = ['rendered/commands', 'rendered/skills'];
+const CONFORMING_DIRS = ['skills'];
 
 /**
  * An in-memory `TreeReader` over a file map and a directory list. `readText` narrows with
@@ -165,8 +165,8 @@ describe('validate-plugin — the interpreter (task 064, DR-24)', () => {
   });
 
   it('ValidatePlugin_MissingRequiredDirectory_Fails', () => {
-    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(conformingFiles(), ['rendered/commands']));
-    expect(check(report, 'dir.rendered/skills')?.passed).toBe(false);
+    const report: Report = evaluatePackaging(samplePolicy(), memoryTree(conformingFiles(), []));
+    expect(check(report, 'dir.skills')?.passed).toBe(false);
   });
 
   /** The named server stays present, so only the exactness clause fails. */
@@ -468,18 +468,17 @@ describe('validate-plugin — CLI (task 064, DR-24)', () => {
   }, 20000);
 
   /**
-   * The tree on disk has no `rendered/skills` directory and holds a forbidden `.mcp.json`.
+   * The tree on disk has no `skills` directory and holds a forbidden `.mcp.json`.
    * One run must report the two failures.
    */
   it('ValidatePluginCli_SeededBrokenTree_ExitsOneAndNamesEveryFailure', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-plugin-fixture-'));
     try {
       fs.mkdirSync(path.join(dir, '.claude-plugin'), { recursive: true });
-      fs.mkdirSync(path.join(dir, 'rendered', 'commands'), { recursive: true });
-      fs.mkdirSync(path.join(dir, 'hooks'), { recursive: true });
-      const files = conformingFiles();
-      fs.writeFileSync(path.join(dir, '.claude-plugin/plugin.json'), fileAt(files, '.claude-plugin/plugin.json'));
-      fs.writeFileSync(path.join(dir, 'hooks/hooks.json'), fileAt(files, 'hooks/hooks.json'));
+      fs.mkdirSync(path.join(dir, 'binding', 'standard'), { recursive: true });
+      for (const file of ['.claude-plugin/plugin.json', 'plugin.json', 'binding/standard/block.md']) {
+        fs.copyFileSync(path.join(REPO_ROOT, file), path.join(dir, file));
+      }
       fs.writeFileSync(path.join(dir, '.mcp.json'), '{"mcpServers":{"exarchos":{}}}');
 
       const { status, stdout } = await runGate([
@@ -493,8 +492,7 @@ describe('validate-plugin — CLI (task 064, DR-24)', () => {
       const parsed = JSON.parse(stdout) as Report & { ok: boolean };
       expect(parsed.ok).toBe(false);
       const failedIds = parsed.checks.filter((c) => !c.passed).map((c) => c.id);
-      expect(failedIds).toContain('dir.rendered/skills');
-      expect(failedIds).toContain('forbidden-file..mcp.json');
+      expect(failedIds.sort()).toEqual(['dir.skills', 'forbidden-file..mcp.json']);
     } finally {
       rmrf(dir);
     }
