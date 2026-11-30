@@ -1,23 +1,3 @@
-/** Manifest entry recording a session's startup metadata */
-export interface SessionManifestEntry {
-  readonly sessionId: string;
-  readonly workflowId?: string | undefined;
-  readonly transcriptPath: string;
-  readonly startedAt: string;
-  readonly cwd: string;
-  readonly branch?: string | undefined;
-}
-
-/** Completion metadata appended by SessionEnd hook */
-export interface SessionManifestCompletion {
-  readonly sessionId: string;
-  readonly extractedAt: string;
-  readonly endReason?: string;
-  readonly toolCalls: number;
-  readonly turns: number;
-  readonly totalTokens: number;
-}
-
 /** Compact event: one per tool call */
 export interface SessionToolEvent {
   readonly t: 'tool';

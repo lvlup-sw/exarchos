@@ -172,12 +172,6 @@ export const RuntimeMapSchema = z
 /** Type of a validated runtime map. */
 export type RuntimeMap = z.infer<typeof RuntimeMapSchema>;
 
-/** Validated lifecycle-hook profile. */
-export type HooksDescriptor = z.infer<typeof HooksDescriptorSchema>;
-
-/** The hook renderer key of a runtime. */
-export type HooksProfile = HooksDescriptor['profile'];
-
 /**
  * Preferred skill-authoring facade of a runtime:
  * - `mcp`: agents call Exarchos through MCP tools.
