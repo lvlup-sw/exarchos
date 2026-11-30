@@ -216,12 +216,12 @@
     },
     {
       "type": "comment.posted",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
       "type": "comment.resolved",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -391,7 +391,7 @@
     },
     {
       "type": "merge.executed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -412,7 +412,7 @@
     },
     {
       "type": "merge.requested",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -630,27 +630,27 @@
     },
     {
       "type": "remediation.attempted",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "remediation.succeeded",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "review.completed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "review.escalated",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
       "type": "review.finding",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
@@ -666,7 +666,7 @@
     },
     {
       "type": "session.tagged",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -719,7 +719,7 @@
     },
     {
       "type": "stack.submitted",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -787,7 +787,7 @@
     },
     {
       "type": "task.progressed",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -833,7 +833,7 @@
     },
     {
       "type": "test.result",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
@@ -874,7 +874,7 @@
     },
     {
       "type": "typecheck.result",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "judgment"
     },
     {
@@ -975,7 +975,7 @@
     },
     {
       "type": "workflow.handoff_summarized",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -1045,7 +1045,7 @@
     },
     {
       "type": "worktree.baseline",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {
@@ -1062,7 +1062,7 @@
     },
     {
       "type": "worktree.created",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "workflow-local"
     },
     {

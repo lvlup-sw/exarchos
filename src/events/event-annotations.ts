@@ -740,57 +740,53 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
    */
   'benchmark.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
 
+  /** V3 retires model-owned appends. The schemas and read paths preserve the history. */
   'review.completed': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'judgment',
     gate: 'review-verdict',
     contentSchema: ReviewCompletedData,
   },
   'review.finding': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'judgment',
     gate: 'review-verdict',
     contentSchema: ReviewFindingData,
   },
   'review.escalated': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'judgment',
     gate: 'review-verdict',
     contentSchema: ReviewEscalatedData,
   },
   'remediation.attempted': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'judgment',
     gate: 'review-verdict',
     contentSchema: RemediationAttemptedDataSchema,
   },
   'remediation.succeeded': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'judgment',
     gate: 'review-verdict',
     contentSchema: RemediationSucceededDataSchema,
   },
   'test.result': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'judgment',
     gate: 'test-adequacy',
     contentSchema: TestResultData,
   },
   'typecheck.result': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'judgment',
     gate: 'static-analysis',
     contentSchema: TypecheckResultData,
   },
 
-  /**
-   * A model-walked runbook step of the `feature` workflow appends each `workflow-local` event.
-   * `PHASE_EVENT_CONTRACTS` maps each one to the phase that owns it. An event leaves this tier
-   * when a handler seam takes its append.
-   */
-  'task.progressed': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
+  'task.progressed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
   'workflow.handoff_summarized': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'workflow-local',
     workflow: 'feature',
   },
@@ -817,19 +813,15 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'shepherd.escalated': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
   /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but nothing writes this event. */
   'shepherd.completed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'session.tagged': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'worktree.created': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'worktree.baseline': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'stack.submitted': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'comment.posted': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'comment.resolved': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'merge.requested': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  /**
-   * The coordinator appends it with `exarchos_event` for a blocker that landed by a squash or a rebase,
-   * and `prepare` reads it. No action appends it. The retired `merge_orchestrate` action also wrote it,
-   * and old rows of both writers fold the same.
-   */
-  'merge.executed': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
+  'session.tagged': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'worktree.created': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'worktree.baseline': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'stack.submitted': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'comment.posted': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'comment.resolved': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'merge.requested': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  /** Historical prepare reads recorded landings after a squash or rebase. */
+  'merge.executed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
 });
 
 /**

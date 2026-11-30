@@ -4,7 +4,6 @@
  * The report-coupling census and its shrink-only ratchet. The guard
  * `tools/audit/core/report-coupling-ratchet-guard.ts` runs the verdict, and the co-located vitest
  * runs the kill fixtures. No production code imports this module, because it governs the registry.
- * Delete it when the seed reaches its floor.
  *
  * A registered event type is report-coupled when its coupling derives the emission source
  * `'model'`. No handler appends it, so the record exists only if the model makes a dedicated
@@ -285,8 +284,8 @@ function seedLedgerSubject(
       'Re-couple the event (give it a handler-owned append and MOVE its entry to ' +
       'REPORT_COUPLING_RETIRED)',
     zeroState:
-      'If the debt really did reach its DR-20 floor, the seed module, its pin and this audit ' +
-      'are DELETED in the same commit.',
+      'An empty seed requires a complete registry census with no report-coupled entries and ' +
+      'all archived seed ids still registered.',
     annotate: (eventType: string): string => {
       const blockedBy = seed[eventType]?.blockedBy;
       return blockedBy === undefined ? '' : `, blockedBy: ${blockedBy}`;
@@ -311,6 +310,11 @@ export function auditReportCouplingSeed(
 ): ReportCouplingSeedAudit {
   const findings: ReportCouplingSeedFinding[] = [];
 
+  const registered = new Set(report.records.map((r) => r.eventType));
+  const reachedFloor =
+    report.ok &&
+    report.reportCoupled.length === 0 &&
+    REPORT_COUPLING_RETIRED_IDS.every((eventType) => registered.has(eventType));
   const ledger = auditWaiverLedger(today, seed, horizon, seedLedgerSubject(seed));
   const perEntry: ReportCouplingSeedFinding[] = [];
   for (const finding of ledger.findings) {
@@ -323,7 +327,7 @@ export function auditReportCouplingSeed(
         findings.push({ code: 'MALFORMED_HORIZON', message: finding.message });
         break;
       case 'EMPTY_LEDGER':
-        findings.push({ code: 'EMPTY_SEED', message: finding.message });
+        if (!reachedFloor) findings.push({ code: 'EMPTY_SEED', message: finding.message });
         break;
       case 'MALFORMED_ENTRY':
         perEntry.push({ code: 'MALFORMED_SEED_ENTRY', eventType, message: finding.message });
@@ -367,7 +371,6 @@ export function auditReportCouplingSeed(
   const seeded = [...new Set(Object.keys(seed))].sort();
   const coupledSet = new Set(reportCoupled);
   const seededSet = new Set(seeded);
-  const registered = new Set(report.records.map((r) => r.eventType));
 
   const unseeded = reportCoupled.filter((eventType) => !seededSet.has(eventType));
   const stale = seeded.filter((eventType) => !coupledSet.has(eventType));

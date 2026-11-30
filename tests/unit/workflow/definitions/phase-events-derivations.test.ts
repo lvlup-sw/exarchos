@@ -20,7 +20,7 @@ describe('the gate table projects the contract', () => {
     const expectingPhases = Object.entries(PHASE_EVENT_CONTRACTS)
       .filter(([, contract]) => contract.expects.length > 0)
       .map(([phase]) => phase);
-    expect(expectingPhases.length).toBeGreaterThan(0);
+    expect(Object.keys(PHASE_EVENT_CONTRACTS).length).toBeGreaterThan(0);
     expect(Object.keys(PHASE_EXPECTED_EVENTS)).toEqual(expectingPhases);
     for (const phase of expectingPhases) {
       expect(PHASE_EXPECTED_EVENTS[phase], phase).toEqual(expectedTypes(phase));
@@ -28,8 +28,8 @@ describe('the gate table projects the contract', () => {
   });
 
   /** Team and shepherd events remain readable in history and no phase expects them. */
-  it('PhaseExpectedEvents_RetainsOnlyDelegateProgress', () => {
-    expect(PHASE_EXPECTED_EVENTS).toEqual({ delegate: ['task.progressed'] });
+  it('PhaseExpectedEvents_HasNoModelOwnedExpectations', () => {
+    expect(PHASE_EXPECTED_EVENTS).toEqual({});
   });
 
   it('EventDescriptions_NameExactlyTheExpectedTypes', () => {

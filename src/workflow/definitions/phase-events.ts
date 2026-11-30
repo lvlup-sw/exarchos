@@ -70,16 +70,9 @@ const REVIEW_GATE_EXECUTED: PhaseRuntimeEmissionRow = {
  */
 export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>> = Object.freeze({
   delegate: {
-    expects: [
-      {
-        type: 'task.progressed',
-        when: 'After each TDD phase transition (red/green/refactor)',
-        emitter: 'subagent',
-      },
-    ],
+    expects: [],
     runtimeEmits: [TASK_ASSIGNED_BY_RUNTIME, TASK_COMPLETED_BY_RUNTIME],
   },
-  /** The delegation of the refactor track does not run TDD, so it has no progression events. */
   'overhaul-delegate': {
     expects: [],
     runtimeEmits: [TASK_ASSIGNED_BY_RUNTIME, TASK_COMPLETED_BY_RUNTIME],
