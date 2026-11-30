@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { runCli } from '../helpers/cli-runner.js';
 import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
 
-const TESTGEN = { command: 'testgen-mcp', args: [] };
+const RETIRED_TESTGEN = { command: 'testgen-mcp', args: [] };
+const OTHER_SERVER = { command: 'my-local-server', args: [] };
+const CUSTOM_TESTGEN = { type: 'http', url: 'https://example.invalid/testgen' };
 const RETIRED = { command: 'exarchos', args: ['mcp', '--operator'] };
 const OTHER_HOOK = { type: 'command', command: 'my-own-check' };
 
@@ -70,8 +72,8 @@ describe('CLI-only installed behavior', () => {
 
   it('repairs upgraded settings and preserves unrelated wiring across a retry', async () => {
     await withHermeticEnv(async (env) => {
-      const shared = { testgen: TESTGEN, exarchos: RETIRED };
-      const custom = { exarchos: { type: 'http', url: 'https://example.invalid/custom' } };
+      const shared = { testgen: RETIRED_TESTGEN, exarchos: RETIRED, other: OTHER_SERVER };
+      const custom = { exarchos: { type: 'http', url: 'https://example.invalid/custom' }, testgen: CUSTOM_TESTGEN };
       const userConfig = path.join(env.homeDir, '.claude.json');
       const otherProject = path.join(env.cwdDir, 'other-project');
       const stateConfig = path.join(env.homeDir, '.claude', 'settings.json');
@@ -102,7 +104,12 @@ describe('CLI-only installed behavior', () => {
       });
       await seed(projectMcp, { mcpServers: shared });
       await seed(cursorMcp, { mcpServers: { ...custom, 'exarchos-readonly': { command: 'exarchos', args: ['mcp'] } } });
-      await seed(vscodeMcp, { servers: shared });
+      await seed(vscodeMcp, { servers: { ...shared, 'testgen-mcp': { command: 'testgen-mcp' } } });
+
+      const diagnostic = await cli(env, ['doctor', '--json']);
+      expect(JSON.parse(diagnostic.stdout).data.checks).toContainEqual(expect.objectContaining({
+        name: 'retired-mcp-present', status: 'Warning',
+      }));
 
       await repair(env, ['doctor', '--fix']);
       await checkRetirement(env);
@@ -111,17 +118,17 @@ describe('CLI-only installed behavior', () => {
       expect(repaired.map((text) => JSON.parse(text))).toEqual([
         {
           theme: 'dark',
-          mcpServers: { testgen: TESTGEN },
+          mcpServers: { other: OTHER_SERVER },
           projects: {
-            [env.gitDir]: { mcpServers: { testgen: TESTGEN }, trusted: true },
+            [env.gitDir]: { mcpServers: { other: OTHER_SERVER }, trusted: true },
             [otherProject]: { mcpServers: shared },
           },
         },
         { hooks: { SubagentStop: [{ matcher: '*', hooks: [OTHER_HOOK] }] } },
         { hooks: { PostToolUse: [{ hooks: [OTHER_HOOK] }] } },
-        { mcpServers: { testgen: TESTGEN } },
+        { mcpServers: { other: OTHER_SERVER } },
         { mcpServers: custom },
-        { servers: { testgen: TESTGEN } },
+        { servers: { other: OTHER_SERVER } },
       ]);
 
       await repair(env, ['doctor', '--fix']);

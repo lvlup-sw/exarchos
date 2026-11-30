@@ -1,4 +1,4 @@
-/** Identifies registrations written by Exarchos releases that hosted a stdio server. */
+/** Identifies the retired Exarchos and Testgen stdio registrations. */
 
 import { join } from 'node:path';
 
@@ -10,9 +10,14 @@ function object(value: unknown): JsonObject | undefined {
     : undefined;
 }
 
-function isRetiredServer(value: unknown, home: string): boolean {
+function isRetiredServer(id: string, value: unknown, home: string): boolean {
   const server = object(value);
-  if (!server || !Array.isArray(server.args)) return false;
+  if (server === undefined) return false;
+  if (id === 'testgen' || id === 'testgen-mcp') {
+    return server.command === 'testgen-mcp' && (server.args === undefined ||
+      (Array.isArray(server.args) && server.args.length === 0));
+  }
+  if (!['exarchos', 'exarchos-readonly'].includes(id) || !Array.isArray(server.args)) return false;
   const args: unknown[] = server.args;
   if (server.command === 'exarchos') {
     return args[0] === 'mcp' && (args.length === 1 || (args.length === 2 && args[1] === '--operator'));
@@ -32,7 +37,7 @@ export function stripLegacyMcp(config: JsonObject, home: string): JsonObject {
     const servers = object(config[key]);
     if (!servers) continue;
     const kept = Object.entries(servers).filter(
-      ([id, value]) => !(['exarchos', 'exarchos-readonly'].includes(id) && isRetiredServer(value, home)),
+      ([id, value]) => !isRetiredServer(id, value, home),
     );
     if (kept.length !== Object.keys(servers).length) {
       next = { ...next, [key]: Object.fromEntries(kept) };
