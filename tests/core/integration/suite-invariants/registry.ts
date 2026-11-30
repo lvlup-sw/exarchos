@@ -57,8 +57,8 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
  */
 export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: number }[] =
   Object.freeze([
-    /** Hook retirement leaves 644 unit suites. The floor keeps the existing four-file margin. */
-    { root: 'tests/unit', floor: 640 },
+    /** The v3 cutover leaves 630 unit suites in this scan after the old telemetry and extension suites retire. */
+    { root: 'tests/unit', floor: 630 },
     { root: 'tests/integration', floor: 11 },
     /**
      * The floor is the sum of the floors of the two trees that are now this
