@@ -11,7 +11,7 @@
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -58,7 +58,7 @@ function markdownFiles(root: string): string[] {
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
       if (statSync(full).isDirectory()) walk(full);
-      else if (entry.endsWith('.md')) out.push(relative(REPO_ROOT, full));
+      else if (entry.endsWith('.md')) out.push(relative(REPO_ROOT, full).split(sep).join('/'));
     }
   };
   walk(join(REPO_ROOT, root));
