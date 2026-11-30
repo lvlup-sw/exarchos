@@ -3,10 +3,9 @@
  *
  * The canonical copy of each skill is in `.agents/skills/`, which Codex reads. Claude Code reads
  * only `.claude/skills/`, so that directory holds a byte-identical mirror. A symlink is not used,
- * because a checkout without symlink support turns it into a plain file. The upstream `skills`
- * installer scans these directories first, so each skill is marked `metadata.internal: true`.
- * The installer skips an internal skill. When it finds no other skill there, it scans the whole
- * repository, and the Exarchos install fallback depends on that scan to find `rendered/` skills.
+ * because a checkout without symlink support turns it into a plain file. Each vendored skill is
+ * internal. The root `skills/` tree comes from the plugin stub generator and belongs to the
+ * public plugin instead of the repository-only configuration.
  */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -18,7 +17,7 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const CANONICAL_DIR = '.agents/skills';
 const MIRROR_DIR = '.claude/skills';
-const SCANNED_DIRS = [CANONICAL_DIR, MIRROR_DIR, '.github/skills', 'skills'];
+const SCANNED_DIRS = [CANONICAL_DIR, MIRROR_DIR, '.github/skills'];
 
 /** The tracked files under a directory, relative to it. Untracked output from other tools is out of scope. */
 async function trackedUnder(dir: string): Promise<string[]> {
@@ -50,7 +49,7 @@ describe('repo-local skills', () => {
     expect(skillFiles).toContain(`${MIRROR_DIR}/simple-english/SKILL.md`);
   });
 
-  /** An installer that finds one skill that is not internal stops its search, and the Exarchos install fallback gets only that skill. */
+  /** Agents can load the vendored files while installers skip them. */
   it('RepoLocalSkills_EverySkill_IsMarkedInternal', () => {
     for (const file of skillFiles) {
       const metadata = frontmatter(file).metadata as Record<string, unknown> | undefined;

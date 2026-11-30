@@ -1,5 +1,5 @@
 {
-  "note": "P05-02 packaged action/CLI proof coverage baseline. Regenerate with EXARCHOS_WRITE_PACKAGED_BASELINE=1 npx vitest run --project core tests/core/process/packaged-proof.test.ts from the repo root. 'missing' entries are accepted, documented gaps the ratchet holds the line at; the compiled-process test fails if any NEW denominator item goes unexercised through the shipped binary.",
+  "note": "P05-02 packaged action/CLI proof coverage baseline. Regenerate with EXARCHOS_WRITE_PACKAGED_BASELINE=1 npx vitest run --project core tests/core/process/packaged-proof.test.ts from the repo root. 'missing' entries are accepted, documented gaps that the ratchet permits. The optional Testgen release download requires a published asset. The local suite installs the same verified bytes offline. The compiled-process test fails if any other new denominator item goes unexercised through the shipped binary.",
   "dimensions": {
     "actions": {
       "total": 12,
@@ -28,9 +28,9 @@
       ]
     },
     "effectFamilies": {
-      "total": 2,
+      "total": 3,
       "covered": 2,
-      "missing": []
+      "missing": ["network"]
     },
     "cancellationPaths": {
       "total": 1,

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
-import { readSkillLibrary } from '../../src/install/skill-library.js';
+import { readSkillLibrary } from '../../src/install/build-skills/library.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = join(root, 'skills');

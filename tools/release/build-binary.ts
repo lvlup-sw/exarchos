@@ -29,7 +29,7 @@ import {
 } from './build-release-manifest.js';
 
 import { readRenderedBinding } from '../../src/install/build-binding.js';
-import { readSkillLibrary } from '../../src/install/skill-library.js';
+import { readSkillLibrary } from '../../src/install/build-skills/library.js';
 
 /** Default output directory for compiled artifacts. */
 export const DEFAULT_OUTDIR = 'dist/bin';

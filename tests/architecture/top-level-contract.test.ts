@@ -16,7 +16,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 
 /**
  * The directories that carry the structure of the repository. The first six are that
- * structure. `binding`, `hooks` and `scripts` are here because a consumer outside this
+ * structure. `binding`, `skills` and `scripts` are here because a consumer outside this
  * repository requires each path.
  */
 const ALLOWED_DIRS: Record<string, string> = {
@@ -27,6 +27,7 @@ const ALLOWED_DIRS: Record<string, string> = {
   tools: 'Repo automation: gates, build/publish scripts, conformance suite, lint rules.',
   docs: 'The two documents that describe the system, the mount point for the relocated ones, and the published site skeleton.',
   binding: 'Harness binding descriptors.',
+  skills: 'The generated stubs in the root discovery directory required by Agent Plugins 1.0.',
   scripts: 'The scripts/ci/ steps of the Buildkite pull request pipeline, at the path the lvlup-sw CI contract fixes.',
 };
 

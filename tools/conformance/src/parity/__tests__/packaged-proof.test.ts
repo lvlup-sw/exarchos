@@ -90,7 +90,7 @@ const EMPTY_LEDGER: DimensionSets = {
 describe('packaged-proof denominators are derived from the live registry', () => {
   /**
    * The `actions` denominator is every registered action. The error families are the failure
-   * layers, and the effect families are the effect-ledger classes that a rule owns: filesystem and process. Each dimension is
+   * layers, and the effect families are the effect-ledger classes that a rule owns: filesystem, network, and process. Each dimension is
    * non-empty, because an empty dimension reads as full coverage and hides a gap. The presentation aliases are the one
    * exception. No kept action declares a CLI alias since the pipeline view retired, so that set is empty and pinned.
    */
@@ -102,7 +102,7 @@ describe('packaged-proof denominators are derived from the live registry', () =>
 
     expect([...d.errorFamilies].sort()).toEqual([...FAILURE_LAYERS].sort());
 
-    expect(d.effectFamilies).toEqual(['filesystem', 'process']);
+    expect(d.effectFamilies).toEqual(['filesystem', 'network', 'process']);
 
     for (const dim of COVERAGE_DIMENSIONS) {
       if (dim === 'presentationAliases') continue;
