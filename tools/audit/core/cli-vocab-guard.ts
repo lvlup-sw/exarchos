@@ -114,13 +114,13 @@ const BANNED_FLAGS: readonly BannedFlag[] = [
  * format, so they are not debt. The guard sees only the token string.
  */
 const KNOWN_EXCEPTIONS: ReadonlySet<string> = new Set([
-  'exarchos vw ls::ls',
-  'exarchos doctor::--format',
-  'exarchos onboard::--format',
-  'exarchos orch doctor::--format',
-  'exarchos orch onboard::--format',
-  'exarchos vw export::--output',
-  'exarchos export::--output',
+  'remit vw ls::ls',
+  'remit doctor::--format',
+  'remit onboard::--format',
+  'remit orch doctor::--format',
+  'remit orch onboard::--format',
+  'remit vw export::--output',
+  'remit export::--output',
 ]);
 
 export interface SurfaceVerb {

@@ -411,7 +411,7 @@ describe('init command (DR-5 rename stub)', () => {
 
     const written = stderrSpy.mock.calls.map((c) => String(c[0])).join('');
     expect(written).toMatch(/renamed/i);
-    expect(written).toContain("exarchos onboard");
+    expect(written).toContain("remit onboard");
 
     stderrSpy.mockRestore();
   });
