@@ -312,7 +312,7 @@ describe('CLI command classification census', () => {
    */
   it('HostLocalCommands_AreClassifiedNotFlagged', async () => {
     const classification = deriveCliClassification();
-    for (const hostLocal of ['version', 'mcp', 'init']) {
+    for (const hostLocal of ['version', 'init']) {
       expect(classification.hostLocal).toContain(hostLocal);
     }
     const liveCommands = await collectLiveCliCommands();

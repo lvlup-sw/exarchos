@@ -22,9 +22,7 @@
 
 export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/correlation-acceptance.test.ts',
-  'tests/integration/cli-parity.test.ts',
   'tests/integration/cli-table-tree-regression.test.ts',
-  'tests/integration/tools-call.test.ts',
   // Moved with `src/stack/` when the stack module joined `verbs/`. The entry is
   // re-pointed rather than dropped: the file still carries the same unannotated
   // assertion shape, so removing it would be a silent shrink of a shrink-only
@@ -145,7 +143,6 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/projections/store.test.ts',
   'tests/unit/projections/workflow-state/reducer.test.ts',
   'tests/unit/projections/quality/skill-example-validator.test.ts',
-  'tests/unit/registration-parity.test.ts',
   'tests/unit/registry.onboard.test.ts',
   'tests/unit/registry.test.ts',
   'tests/unit/runbooks/definitions.test.ts',
@@ -156,12 +153,10 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/runtime/runtimes/opencode.test.ts',
   'tests/unit/projections/session/transcript-parser.test.ts',
   'tests/unit/storage/backend-contract.test.ts',
-  'tests/unit/storage/lifecycle-sqlite.test.ts',
   'tests/unit/storage/no-legacy-runtime-deps.test.ts',
   'tests/unit/storage/wal-concurrency.test.ts',
   'tests/unit/storage/backend.test.ts',
   'tests/unit/storage/memory-backend.test.ts',
-  'tests/unit/storage/sidecar-scheduler.test.ts',
   'tests/unit/storage/sqlite-backend.test.ts',
   'tests/unit/projections/task-store/event-sourced-task-store.test.ts',
   'tests/unit/projections/task-store/production-wiring.test.ts',

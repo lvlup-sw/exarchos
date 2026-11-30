@@ -52,6 +52,8 @@ const MIN_FILES_OUTSIDE_TESTS = 60;
 const MIN_FILES_COLLECTED = 1033;
 
 const RETIRED_COLLECTION = [
+  { test: 'tests/integration/elicitation-roundtrip.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { test: 'tests/unit/index.slim-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { test: 'tests/integration/cli-parity.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { test: 'tests/integration/mcp-reviewer-capability-grant.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { test: 'tests/integration/tools-list-2020-12.test.ts', subject: 'src/adapters/mcp/mcp.ts' },

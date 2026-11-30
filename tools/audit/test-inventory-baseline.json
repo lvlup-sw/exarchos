@@ -56158,7 +56158,7 @@
         },
         {
           "suite": "Package scaffold > exports",
-          "name": "exports SERVER_NAME and SERVER_VERSION matching package.json",
+          "name": "reports the CLI version from package.json",
           "dynamic": false
         }
       ]
@@ -56922,7 +56922,7 @@
         },
         {
           "suite": "resolveStateDir fallback",
-          "name": "should fall back to ~/.claude/workflow-state in plugin mode",
+          "name": "keeps the canonical state path in plugin mode",
           "dynamic": false
         },
         {

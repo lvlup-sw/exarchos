@@ -395,8 +395,8 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   ),
   allowance(
     'mcp',
-    ['cli', 'contract', 'dispatch', 'events', 'ndjson', 'projections', 'workflow'],
-    'The MCP surface. Its edge to `cli` is the one worth watching: two sibling front-ends coupled directly.',
+    ['cli', 'contract', 'events', 'ndjson', 'projections'],
+    'Local task request handling and its progress projection.',
   ),
   allowance(
     ROOT_LAYER,

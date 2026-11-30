@@ -137,6 +137,8 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
  * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
+  { path: 'tests/integration/elicitation-roundtrip.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
+  { path: 'tests/unit/index.slim-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { path: 'tests/core/process/compiled-binary-mcp.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { path: 'tests/integration/cli-parity.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { path: 'tests/integration/mcp-reviewer-capability-grant.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
