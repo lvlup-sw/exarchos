@@ -3,7 +3,7 @@
  * stdout and stderr output. The renderer tests are in `build-skills.test.ts`.
  */
 
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { main } from '../../../src/install/build-skills.js';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,6 +18,7 @@ function makeTempDir(): string {
 }
 /** Remove each temp directory. A removal error does not fail the test. */
 afterEach(() => {
+  vi.restoreAllMocks();
   while (tempDirs.length > 0) {
     const d = tempDirs.pop()!;
     try {
@@ -136,12 +137,16 @@ describe('build-skills CLI — task 008', () => {
   it('BuildSkillsCli_NoArgs_UsesDefaultPaths', async () => {
     const root = makeTempDir();
     writeHappyFixture(root);
-    const deps = makeDeps(root);
+    vi.spyOn(process, 'cwd').mockReturnValue(root);
+    const stdout = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const unexpectedExit = new Error('The build exited on success');
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => { throw unexpectedExit; });
 
-    await runMain([], deps);
+    main([]);
 
     expect(existsSync(join(root, 'rendered', 'skills', 'claude', 'foo', 'SKILL.md'))).toBe(true);
-    expect(deps.exitCode).toBeNull();
+    expect(stdout).toHaveBeenCalledWith(expect.stringContaining('build:skills'));
+    expect(exit).not.toHaveBeenCalled();
   });
 
   /** The tree has no `content/harness/runtimes` directory, so the runtime load throws and `main()` exits with code 1. */
@@ -149,12 +154,15 @@ describe('build-skills CLI — task 008', () => {
     const root = makeTempDir();
     mkdirSync(join(root, 'content', 'foo'), { recursive: true });
     writeFileSync(join(root, 'content', 'foo', 'SKILL.md'), 'Hello {{AGENT_LABEL}}');
-    const deps = makeDeps(root);
+    vi.spyOn(process, 'cwd').mockReturnValue(root);
+    const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const exited = new Error('The build exited');
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => { throw exited; });
 
-    await runMain([], deps);
+    expect(() => main([])).toThrow(exited);
 
-    expect(deps.exitCode).toBe(1);
-    expect(deps.stderr.join('\n')).toMatch(/runtime/i);
+    expect(exit).toHaveBeenCalledWith(1);
+    expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/runtime/i));
   });
 
   it('BuildSkillsCli_Success_PrintsSummary', async () => {
