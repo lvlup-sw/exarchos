@@ -920,7 +920,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     rule('filesystem', 'runtime/lib/', 'lib-fs', 'pure fs helpers; caller owns idempotency', 'caller-owned'),
     rule('filesystem', 'runtime/agents/', 'agents-fs', 'agent definition reads; read-only', 'none'),
     rule('filesystem', 'runtime/', 'runtime-fs', 'runtime resource reads; read-only', 'none'),
-    rule('filesystem', 'projections/telemetry/', 'telemetry-fs', 'append-only telemetry; best-effort', 'none: telemetry is advisory'),
     rule('filesystem', 'adapters/', 'adapters-fs', 'adapter io; caller owns idempotency', 'caller-owned'),
     rule('filesystem', 'install/onramp/', 'onramp-fs', 'onboarding scaffold writes; idempotent', 'scaffold is re-runnable'),
     rule('filesystem', 'runtime/workspace/', 'workspace-fs', 'workspace reads/writes; idempotent by path', 'caller-owned'),
@@ -930,13 +929,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
       'contract-authority-fs',
       'authority digests recomputed from content; lock writes are whole-file replacements',
       'a failed lock write leaves the previous approved lock intact',
-    ),
-    rule(
-      'filesystem',
-      'runtime/extensions/',
-      'extension-trust-fs',
-      'version-ledger high-water marks advance monotonically; re-record is a no-op',
-      'a corrupt or failed ledger write fails closed and blocks admission',
     ),
     rule(
       'filesystem',
