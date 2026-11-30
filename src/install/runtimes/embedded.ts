@@ -28,11 +28,11 @@ const RAW_RUNTIMES = [
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "",
       "EXARCHOS_CLI": "exarchos",
-      "TASK_TOOL": "[sequential execution]",
+      "TASK_TOOL": "the agent's native subagent tool, or sequential execution when unavailable",
       "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
-      "SPAWN_AGENT_CALL": "Execute each task sequentially in the current session, one at a time, against the prepared worktrees.",
-      "SUBAGENT_COMPLETION_HOOK": "in-session checkpoint (no subagent channel)",
-      "SUBAGENT_RESULT_API": "[task output is the assistant's next message]"
+      "SPAWN_AGENT_CALL": "Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available.",
+      "SUBAGENT_COMPLETION_HOOK": "native subagent completion notification or in-session checkpoint",
+      "SUBAGENT_RESULT_API": "[Collect the native subagent result, or record the result in the current session.]"
     }
   },
   {

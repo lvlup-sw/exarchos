@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "exarchos",
+  "version": "2.15.0",
+  "description": "Local design verification and workflow skills for coding agents, through the separately installed Exarchos CLI.",
+  "author": {
+    "name": "LevelUp Software"
+  },
+  "homepage": "https://github.com/lvlup-sw/exarchos",
+  "repository": "https://github.com/lvlup-sw/exarchos",
+  "license": "Apache-2.0",
+  "keywords": ["workflow", "verification", "agent-skills"]
+}

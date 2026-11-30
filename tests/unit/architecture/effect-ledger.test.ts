@@ -731,15 +731,12 @@ describe('DR-13 live tree — the widened census is green and load-bearing', () 
     expect(result.ok).toBe(true);
   });
 
-  /**
-   * The shipped tree is a local CLI. No rule owns a network effect, and the scan finds no network occurrence.
-   * So any network client that a change adds fails the census as an indeterminate owner.
-   */
-  it('EffectLedger_LiveTree_HasNoNetworkOwnerAndNoNetworkOccurrence', async () => {
+  it('EffectLedger_LiveTree_OnlyTheOptInTestgenInstallerUsesNetwork', async () => {
     const scan = await scanEffectTree(SRC_ROOT, lexModule);
-    expect(scan.occurrences.length).toBeGreaterThan(0);
-    expect(scan.occurrences.filter((o) => o.effectClass === 'network')).toEqual([]);
-    expect(EFFECT_OWNERSHIP.filter((r) => r.effectClass === 'network')).toEqual([]);
+    const occurrences = scan.occurrences.filter((site) => site.effectClass === 'network');
+    expect(occurrences.map(({ module }) => module)).toEqual(['install/testgen-component.ts']);
+    expect(EFFECT_OWNERSHIP.filter((rule) => rule.effectClass === 'network').map(({ match }) => match))
+      .toEqual(['install/testgen-component.ts']);
   });
 
   /**
@@ -762,6 +759,7 @@ describe('DR-13 live tree — the widened census is green and load-bearing', () 
       'install/install-skills.ts',
       'install/runtimes/detect.ts',
       'install/skills-guard.ts',
+      'install/testgen-component.ts',
       'install/wizard/prerequisites.ts',
       'testgen/inspection/collect.ts',
       'utils/git-tree.ts',

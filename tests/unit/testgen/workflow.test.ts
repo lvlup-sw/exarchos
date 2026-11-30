@@ -5,8 +5,6 @@ import { expect, it } from 'vitest';
 import { makeTempDir, rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { dispatch, describeOperations } from '../../../src/testgen/index.js';
 import { runCli } from '../../../src/testgen/adapters/cli.js';
-import { createTestgenServer } from '../../../src/testgen/adapters/mcp.js';
-import { connectV2Client, connectV2Server, createV2Client, createV2LinkedTransportPair } from '../../../src/contract/sdk/seam.js';
 
 it.each(['tunit', 'vitest'])('scaffolds each supported method for %s with throwing stubs', (framework) => {
   for (const method of ['property', 'metamorphic', 'differential', 'stateful']) {
@@ -47,22 +45,16 @@ it('replays concrete stateless and stateful records and rejects mismatched evide
   expect(dispatch('replay_tests', { request, fixture: stateRecord })).toMatchObject({ ok: false });
 });
 
-it('uses the same scaffold and replay contracts through aliases and MCP', async () => {
+it('uses the same scaffold and replay contracts through CLI aliases', async () => {
   const directory = makeTempDir('testgen workflow ');
-  const [serverTransport, clientTransport] = createV2LinkedTransportPair();
-  const server = createTestgenServer();
-  const client = createV2Client({ name: 'workflow-parity', version: '1' });
   try {
-    await connectV2Server(server, serverTransport);
-    await connectV2Client(client, clientTransport);
     let stdout = '';
     let stderr = '';
     const exit = await runCli(['init', 'Example', '--framework', 'vitest', '--json'],
       (value) => { stdout += value; }, (value) => { stderr += value; });
     expect(exit).toBe(0);
     expect(stderr).toBe('');
-    const mcp = await client.callTool({ name: 'scaffold_tests', arguments: { name: 'Example', framework: 'vitest' } });
-    expect(mcp.structuredContent).toEqual(JSON.parse(stdout));
+    expect(JSON.parse(stdout)).toEqual(dispatch('scaffold_tests', { name: 'Example', framework: 'vitest' }));
     const scaffold = JSON.parse(stdout);
     const fixture = { version: 2, method: 'property', caseId: 'Case_1', signature: 'property/oracle-false', propertyRef: scaffold.request.propertyRef, domain: scaffold.request.domain, cases: ['ab'] };
     const inputPath = join(directory, 'request file.json');
@@ -72,16 +64,13 @@ it('uses the same scaffold and replay contracts through aliases and MCP', async 
     stdout = '';
     expect(await runCli(['replay', '--input', inputPath, '--fixture', fixturePath, '--case', 'Case_1', '--json'],
       (value) => { stdout += value; }, (value) => { stderr += value; })).toBe(0);
-    const replay = await client.callTool({ name: 'replay_tests', arguments: { request: scaffold.request, fixture } });
-    expect(replay.structuredContent).toEqual(JSON.parse(stdout));
+    expect(JSON.parse(stdout)).toEqual(dispatch('replay_tests', { request: scaffold.request, fixture }));
     await writeFile(fixturePath, `TESTGEN_REPLAY ${JSON.stringify(fixture)}\nTESTGEN_REPLAY ${JSON.stringify({ ...fixture, caseId: 'Case_2' })}\n`);
     stdout = '';
     expect(await runCli(['replay', '--input', inputPath, '--fixture', fixturePath, '--json'],
       (value) => { stdout += value; }, () => {})).toBe(2);
     expect(JSON.parse(stdout).error.message).toMatch(/exactly one/);
   } finally {
-    await client.close();
-    await server.close();
     await rmrfAsync(directory);
   }
 });

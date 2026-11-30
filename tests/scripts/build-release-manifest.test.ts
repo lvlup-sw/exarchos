@@ -241,6 +241,7 @@ describe('DR-20 release manifest producer', () => {
   let expectedTreeDigest: string;
   let expectedContractDigest: string;
   let expectedAssetDigest: string;
+  let expectedHelperDigest: string;
 
   /**
    * Compiles the host target, copies the binary into an assets directory, and signs a manifest over it.
@@ -274,6 +275,9 @@ describe('DR-20 release manifest producer', () => {
     embedded = extractEmbeddedBuildIdentity(artifactBytes);
 
     copyFileSync(builtBinary, join(assetsDir, assetName));
+    const helper = assetName.replace(/^exarchos-/, 'testgen-');
+    copyFileSync(join(`${binDir}-testgen`, helper), join(assetsDir, helper));
+    expectedHelperDigest = independentRawDigest(join(assetsDir, helper));
 
     const { privateKey, publicKey } = generateKeyPairSync('ed25519');
     const privatePem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
@@ -324,6 +328,9 @@ describe('DR-20 release manifest producer', () => {
     expect(asset?.digest).toBe(expectedAssetDigest);
     expect(asset?.size).toBe(statSync(builtBinary).size);
     expect(asset?.size).toBeGreaterThan(1_000_000);
+    const helper = signed.manifest.assets.find((entry) => entry.name === assetName.replace(/^exarchos-/, 'testgen-'));
+    expect(helper?.digest).toBe(expectedHelperDigest);
+    expect(helper?.size).toBeGreaterThan(1_000_000);
 
     expect(signed.manifest.source.commit).toBe(expectedCommit);
     expect(signed.manifest.source.treeDigest).toBe(expectedTreeDigest);

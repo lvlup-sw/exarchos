@@ -168,7 +168,8 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     .description('Agent governance for AI coding — event-sourced SDLC workflows')
     .version(packageVersion)
     .enablePositionalOptions()
-    .option('--json', 'List commands and options as JSON');
+    .option('--json', 'List commands and options as JSON')
+    .addHelpText('after', '\n  skills list | get    Read the skills built in to this release.\n  testgen get          Install the optional Testgen helper.');
 
   const cliRegistry = options?.registry ?? getFullRegistry();
 

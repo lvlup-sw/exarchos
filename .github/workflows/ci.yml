@@ -1212,7 +1212,7 @@ jobs:
           dotnet-version: '10.0.x'
       - run: npm ci --ignore-scripts
       - run: bun tools/release/codegen-testgen.ts --check
-      - run: npm run build:testgen
+      - run: bun run tools/release/build-binary.ts
       - run: npm run testgen:smoke
       - name: Run generated tests against Exarchos bindings
         shell: bash
@@ -1224,7 +1224,7 @@ jobs:
             target=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).target.path' "$request")
             test ! -e "$target"
             trap 'rm -f "$target"' EXIT
-            node dist/testgen-cli.js "generate_${kind}_tests" --input "$request" | git apply
+            bun src/testgen/entry-cli.ts "generate_${kind}_tests" --input "$request" | git apply
             npm exec --no -- vitest run "$target"
             rm "$target"
           done

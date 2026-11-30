@@ -25,7 +25,7 @@
     "./rendered/agents/scaffolder.md"
   ],
   "commands": "./rendered/commands/",
-  "skills": "./rendered/skills/",
+  "skills": "./skills/",
   "metadata": {
     "compat": {
       "minBinaryVersion": "2.15.0"

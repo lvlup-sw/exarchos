@@ -2,7 +2,7 @@
  * Lists the cross-compile targets of the release binary.
  *
  * The tuple is in its own file so that tests can import it without the `bun` SDK.
- * The vitest loader cannot resolve `import { $ } from 'bun'` in `tools/release/build-binary.ts`.
+ * The Vitest loader cannot resolve the Bun build API imported by `tools/release/build-binary.ts`.
  *
  * `tools/release/build-binary.ts` reads this tuple. The `matrix.target` lists in
  * `.github/workflows/ci.yml` and `.github/workflows/release.yml` must match it.

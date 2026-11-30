@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkPackagedMcp } from './testgen-mcp-smoke.mjs';
 import { checkNativeV2 } from './testgen-native-smoke.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'testgen install '));
 const npmCli = process.env.npm_execpath;
-const release = process.env.TESTGEN_SMOKE_VERSION;
-if (release !== undefined && !/^\d+\.\d+\.\d+$/.test(release)) {
-  throw new Error('TESTGEN_SMOKE_VERSION must name an exact published release.');
-}
-const origin = ['--registry=https://registry.npmjs.org/', '--@lvlup-sw:registry=https://registry.npmjs.org/'];
+const os = process.platform === 'win32' ? 'windows' : process.platform;
+const ext = os === 'windows' ? '.exe' : '';
+const target = `${os}-${process.arch}${ext}`;
+const helper = join(root, 'dist', 'testgen', `testgen-${target}`);
+const binary = join(scratch, `exarchos${ext}`);
+const home = join(scratch, 'home');
+const env = { ...process.env, HOME: home, USERPROFILE: home };
 
 function options(cwd = scratch) {
   return { cwd, encoding: 'utf8', timeout: 180_000 };
@@ -32,32 +33,22 @@ function npm(args, cwd, expectedStatus) {
   return checkedOutput(result, `npm ${args.join(' ')}`, expectedStatus);
 }
 
+function exarchos(args, expectedStatus = 0) {
+  return checkedOutput(spawnSync(binary, args, { ...options(), env }), `exarchos ${args.join(' ')}`, expectedStatus);
+}
+
 function testgen(args, expectedStatus) {
-  return JSON.parse(npm(['run', '--silent', 'testgen', '--', ...args, '--json'], scratch, expectedStatus));
+  return JSON.parse(exarchos(['testgen', ...args, '--json'], expectedStatus));
 }
 
 try {
-  const packageName = `@lvlup-sw/exarchos@${release}`;
-  const [pack] = JSON.parse(npm(['pack', '--ignore-scripts', '--json', '--pack-destination', scratch,
-    ...(release ? [...origin, packageName] : [])], release ? scratch : root));
-  if (release) {
-    const published = JSON.parse(npm(['view', packageName, 'version', 'dist.integrity', 'gitHead', '--json', ...origin]));
-    assert.equal(published.version, release);
-    assert.equal(published['dist.integrity'], pack.integrity);
-    process.stdout.write(`${JSON.stringify(published)}\n`);
-  }
-  assert.equal(typeof pack.integrity, 'string');
-  process.stdout.write(`${JSON.stringify({ packageIntegrity: pack.integrity, packageShasum: pack.shasum, node: process.version, platform: process.platform, arch: process.arch })}\n`);
-  writeFileSync(join(scratch, 'package.json'), JSON.stringify({
-    name: 'testgen-smoke',
-    private: true,
-    scripts: { testgen: 'testgen' },
-  }));
-  npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-online', join(scratch, pack.filename)]);
-
-  const bundle = readFileSync(join(scratch, 'node_modules/@lvlup-sw/exarchos/dist/testgen-cli.js'), 'utf8');
-  assert.doesNotMatch(bundle, /@modelcontextprotocol\/|better-sqlite3|exarchos\.db/);
-  await checkPackagedMcp(join(scratch, 'node_modules/@lvlup-sw/exarchos/dist/testgen-mcp.js'), scratch, testgen(['describe']));
+  mkdirSync(home);
+  copyFileSync(join(root, 'dist', 'bin', `exarchos-${target}`), binary);
+  writeFileSync(join(scratch, 'package.json'), JSON.stringify({ name: 'testgen-smoke', private: true }));
+  exarchos(['testgen', 'describe'], 3);
+  const installed = exarchos(['testgen', 'get', '--from', helper]);
+  assert.equal(exarchos(['testgen', 'get']), installed);
+  assert.ok(testgen(['describe']).capabilities.frameworks.length > 0);
 
   const requestPath = join(scratch, 'input file.json');
   const project = 'Smoke.csproj';

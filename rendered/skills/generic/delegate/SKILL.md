@@ -43,7 +43,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: `[sequential execution]`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: `the agent's native subagent tool, or sequential execution when unavailable`. Exarchos supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -208,7 +208,7 @@ Every verification claim has **exactly one owner**. A second run of a claim that
 Collect the results with the result-collection primitive of the runtime:
 
 ```text
-[task output is the assistant's next message]
+[Collect the native subagent result, or record the result in the current session.]
 ```
 
 **Do NOT trust the self-assessment of the implementer.** The claim says where the work is. Settlement decides whether it is done.
@@ -388,7 +388,7 @@ A correction is another `settle` on the same capsule, under a new `batchId`. The
 Dispatch a fresh fixer with the failure context and the original task context:
 
 ```typescript
-Execute each task sequentially in the current session, one at a time, against the prepared worktrees.
+Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available.
 ```
 
 

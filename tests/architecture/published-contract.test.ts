@@ -18,11 +18,11 @@ const REPO_ROOT = resolve(__dirname, '../../');
 /**
  * The `files[]` entries that `npm run build` writes and `prepare` (tsc) does
  * not. A checkout that ran only `prepare` lacks them. `dist/bin` comes from
- * `build:binary`. The release verifier and testgen have their own build steps.
+ * `build:binary`. The release verifier has its own build step.
  * `tests/scripts/installer-verify.test.ts` runs that script in a sandbox, so
  * it leaves no file in the checkout.
  */
-const BUILD_ONLY_ENTRIES: readonly string[] = ['dist/bin', 'dist/release-verify.js', 'dist/testgen-cli.js', 'dist/testgen-mcp.js'];
+const BUILD_ONLY_ENTRIES: readonly string[] = ['dist/bin', 'dist/release-verify.js'];
 
 const readJson = (rel: string): Record<string, unknown> =>
   JSON.parse(readFileSync(join(REPO_ROOT, rel), 'utf8')) as Record<string, unknown>;
@@ -65,8 +65,8 @@ describe('PluginManifest', () => {
     }
 
     const nonRendered = declared
-      .map((r) => r.replace(/^\.\//, ''))
-      .filter((r) => !r.startsWith('rendered/') && !r.startsWith('hooks'));
+      .map((r) => r.replace(/^\.\//, '').replace(/\/$/, ''))
+      .filter((r) => r !== 'skills' && !r.startsWith('rendered/') && !r.startsWith('hooks'));
     expect(nonRendered, 'declared generated paths outside rendered/').toEqual([]);
   });
 });

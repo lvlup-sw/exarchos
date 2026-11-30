@@ -145,7 +145,7 @@ describe('Release workflow (task 2.7)', () => {
       ...TARGETS.flatMap((t) => {
         const ext = t.os === 'windows' ? '.exe' : '';
         const binary = `dist/release/exarchos-${t.os}-${t.arch}${ext}`;
-        return [binary, `${binary}.sha512`];
+        return [binary, `${binary}.sha512`, binary.replace('/exarchos-', '/testgen-')];
       }),
       'dist/release/exarchos-release-manifest.json',
     ];

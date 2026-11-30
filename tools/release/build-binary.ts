@@ -1,9 +1,7 @@
 #!/usr/bin/env bun
 /**
- * Compiles the Exarchos CLI and MCP server into one self-contained native binary with
- * `bun build --compile`. The binary is the only distribution artifact.
- *
- * The entry is `src/index.ts`, which dispatches the MCP server, the hook commands and the CLI.
+ * Compiles the Exarchos CLI and its optional Testgen helper as separate native executables.
+ * The main CLI contains the exact byte digest and size of the matching helper.
  * Usage: `bun run tools/release/build-binary.ts [--all | --target <os-arch>] [--outdir <dir>]`.
  * With no flag it builds the host target. CI passes `--target`, and a test passes `--outdir`.
  * The build runs only when this file is the entry point, so an import does not start a build.
@@ -15,7 +13,8 @@
  * `tests/core/process/compiled-binary-cli.test.ts` runs the host artifact. If the output path or
  * the target matrix changes, update that test.
  */
-import { $ } from 'bun';
+import { build } from 'bun';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +29,7 @@ import {
 } from './build-release-manifest.js';
 
 import { readRenderedBinding } from '../../src/install/build-binding.js';
+import { readSkillLibrary } from '../../src/install/skill-library.js';
 
 /** Default output directory for compiled artifacts. */
 export const DEFAULT_OUTDIR = 'dist/bin';
@@ -125,9 +125,7 @@ function identityBanner(): string {
 }
 
 /**
- * The release tag of this build, read once per process like the identity banner. It is
- * `v<version>` when HEAD is at that tag, and empty when it is not or when git cannot answer.
- * `installSkills` pins the skills of that tag only when the tag is present.
+ * The release tag of this build, or an empty string for untagged source builds.
  */
 let cachedReleaseTag: string | undefined;
 function buildReleaseTag(version: string): string {
@@ -135,8 +133,8 @@ function buildReleaseTag(version: string): string {
     cachedReleaseTag = readReleaseTag(repoRootFromHere(), version);
     console.log(
       cachedReleaseTag.length > 0
-        ? `Release build: HEAD is at ${cachedReleaseTag}, so the binary pins the skills of that tag.`
-        : `Not a release build: HEAD is not at v${version}, so the binary installs skills from the default branch.`,
+        ? `Release build: Testgen downloads are pinned to ${cachedReleaseTag}.`
+        : `Source build: Testgen installation requires the matching local asset.`,
     );
   }
   return cachedReleaseTag;
@@ -155,13 +153,36 @@ async function buildOne(target: Target, outdir: string = DEFAULT_OUTDIR): Promis
   mkdirSync(outdir, { recursive: true });
 
   const version = readBuildVersion();
-  const versionDefine = `EXARCHOS_BUILD_VERSION=${JSON.stringify(version)}`;
-  const releaseTagDefine = `EXARCHOS_BUILD_RELEASE_TAG=${JSON.stringify(buildReleaseTag(version))}`;
-  const bindingDefine = `EXARCHOS_EMBEDDED_BINDING=${JSON.stringify(readRenderedBinding(repoRootFromHere()))}`;
-  const banner = identityBanner();
-  await $`bun build src/index.ts --compile --target=${target.bunTarget} --define ${versionDefine} --define ${releaseTagDefine} --define ${bindingDefine} --banner ${banner} --outfile ${outfile}`;
+  const tag = buildReleaseTag(version);
+  const file = `testgen-${target.os}-${target.arch}${ext}`;
+  const helperDir = resolve(outdir) === resolve(DEFAULT_OUTDIR)
+    ? resolve('dist/testgen')
+    : `${resolve(outdir)}-testgen`;
+  const helperPath = join(helperDir, file);
+  mkdirSync(helperDir, { recursive: true });
+  await build({
+    entrypoints: ['src/testgen/entry-cli.ts'],
+    compile: { target: target.bunTarget, outfile: helperPath },
+    throw: true,
+  });
+  const helper = readFileSync(helperPath);
+  const asset = { file, version, tag, size: helper.length, sha512: createHash('sha512').update(helper).digest('hex') };
+  const root = repoRootFromHere();
 
-  console.log(`Built ${outfile}`);
+  await build({
+    entrypoints: ['src/index.ts'],
+    compile: { target: target.bunTarget, outfile },
+    banner: identityBanner(),
+    define: {
+      EXARCHOS_BUILD_VERSION: JSON.stringify(version),
+      EXARCHOS_BUILD_RELEASE_TAG: JSON.stringify(tag),
+      EXARCHOS_EMBEDDED_BINDING: JSON.stringify(readRenderedBinding(root)),
+      EXARCHOS_SKILL_LIBRARY: JSON.stringify(JSON.stringify(readSkillLibrary(root))),
+      EXARCHOS_TESTGEN_ASSET: JSON.stringify(JSON.stringify(asset)),
+    },
+    throw: true,
+  });
+  console.log(`Built ${outfile} and optional ${helperPath}`);
 }
 
 /** Reads the value of a flag in the form `--flag value` or `--flag=value`. */

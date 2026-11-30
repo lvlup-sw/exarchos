@@ -78,8 +78,8 @@ git worktree add --detach .worktrees/task-002-domain 4f1c2e9a
 ```
 
 ```typescript
-Execute each task sequentially in the current session, one at a time, against the prepared worktrees.
-Execute each task sequentially in the current session, one at a time, against the prepared worktrees.
+Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available.
+Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available.
 ```
 
 Each worker starts its own branch with `git switch -c task/task-001 4f1c2e9a` (and `task/task-002`). The workers make no Exarchos call.

@@ -52,13 +52,14 @@ export function repoRootFromHere(): string {
  */
 export const SOURCE_TREE_ROOTS = [
   'src',
-  'src',
   'tools/audit',
   'tools/release',
-  'runtimes',
+  'content/harness/runtimes',
   'content/harness/binding',
-  'package.json',
-  'package-lock.json',
+  'rendered/skills',
+  'plugin.json',
+  '.claude-plugin/plugin.json',
+  'skills',
   'package.json',
   'package-lock.json',
 ] as const;
@@ -99,7 +100,7 @@ export const PLUGIN_MANIFEST_PATH = '.claude-plugin/plugin.json';
 export const SCHEMA_VERSION_SOURCE = 'src/storage/sqlite/schema.ts';
 
 /** Filename shape of a published binary asset. `.sha512` sidecars are skipped. */
-export const RELEASE_ASSET_NAME_RE = /^exarchos-(linux|darwin|windows)-(x64|arm64)(\.exe)?$/;
+export const RELEASE_ASSET_NAME_RE = /^(?:exarchos|testgen)-(linux|darwin|windows)-(x64|arm64)(\.exe)?$/;
 
 /** The release filename the workflow publishes the signed manifest under. */
 export const RELEASE_MANIFEST_FILENAME = 'exarchos-release-manifest.json';

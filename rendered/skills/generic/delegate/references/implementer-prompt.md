@@ -354,7 +354,7 @@ If you did not complete the task, report the status and the reason in place of i
 Build the prompt body (worktree path, task description, files, TDD phases, expected test, success criteria) following the template above, then dispatch via the runtime's spawn primitive. The macro expands to whichever invocation form your runtime uses (`Task({ description, prompt })` on Claude/Cursor/OpenCode, `spawn_agent({ message })` on Codex, `task --agent <name> '<message>'` on Copilot):
 
 ```typescript
-Execute each task sequentially in the current session, one at a time, against the prepared worktrees.
+Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available.
 ```
 
 The prompt body itself is what makes the dispatch self-contained. A worked example payload follows:

@@ -1,13 +1,13 @@
 # Legacy integer-vector requests
 
-Both generation operations support TUnit 1.2.11 for C# and Vitest 3.2.7 for TypeScript. Set `framework` and `frameworkVersion` to the target's supported values. Inspect the installed package with `testgen describe --json` for its actual release capabilities. Use this contract for existing vector bindings; new application domains should use version 2.
+Both generation operations support TUnit 1.2.11 for C# and Vitest 3.2.7 for TypeScript. Set `framework` and `frameworkVersion` to the target's supported values. Inspect the installed package with `exarchos testgen describe --json` for its actual release capabilities. Use this contract for existing vector bindings; new application domains should use version 2.
 
 Request text must contain Unicode scalar values. Reserved own `__proto__` keys are rejected before parsing. Keep reviewed bindings, requests, and emitted tests in the target repository. The native runner discovers and executes each `Case_N`. Inputs are finite signed 64-bit vectors, with at most 256 expanded cases. The generator does not infer a domain or oracle.
 
 ```sh
-testgen describe generate_property_tests --json
-testgen generate_property_tests --input request.json --json
-testgen generate_metamorphic_tests --input request.json --json
+exarchos testgen describe generate_property_tests --json
+exarchos testgen generate_property_tests --input request.json --json
+exarchos testgen generate_metamorphic_tests --input request.json --json
 ```
 
 A C# request names the test project and a new C# file, an accepted property reference, assumptions, cases, and fully qualified methods already available to the test assembly. Encode signed 64-bit inputs as decimal strings. Each optional boundary axis varies a single field of the first case at the declared minimum, maximum, and their adjacent values. Supply explicit cases for dependent inputs. The case budget includes expanded cases.
@@ -45,7 +45,7 @@ Export `isValid(input: readonly bigint[]): boolean` and `observe(input: readonly
 Metamorphic tests reject null, wrong-width, noninteger, out-of-range, out-of-domain, and identical follow-up inputs before target execution. A rejected case fails explicitly. A relation must return true. Keep bindings pure apart from target execution in `observe`.
 
 ```sh
-testgen generate_property_tests --input request.json > candidate.patch
+exarchos testgen generate_property_tests --input request.json > candidate.patch
 git apply --check candidate.patch
 git apply candidate.patch
 npm exec --no -- vitest run tests/generated/property.test.ts
