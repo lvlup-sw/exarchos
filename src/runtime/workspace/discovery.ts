@@ -78,7 +78,7 @@ const EVENT_DB_FILENAMES = new Set(['exarchos.db', 'events.db']);
  */
 export function isExarchosWorkspace(dir: string): boolean {
   try {
-    if (fsSync.existsSync(path.join(dir, '.exarchos.yml'))) return true;
+    if (['.remit.yml', '.exarchos.yml'].some(name => fsSync.existsSync(path.join(dir, name)))) return true;
   } catch {
   }
   try {

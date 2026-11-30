@@ -192,15 +192,16 @@ const DEFAULT_GIT: DoctorGit = {
  * ancestor.
  */
 async function findRepoRoot(
-  marker: string,
+  marker: string | string[],
   startDir: string = dirname(fileURLToPath(import.meta.url)),
 ): Promise<string | null> {
   let dir = startDir;
   for (let i = 0; i < 8; i++) {
-    try {
-      await nodeFs.access(join(dir, marker), fsConstants.F_OK);
-      return dir;
-    } catch {
+    for (const candidate of typeof marker === 'string' ? [marker] : marker) {
+      try {
+        await nodeFs.access(join(dir, candidate), fsConstants.F_OK);
+        return dir;
+      } catch {}
     }
     const parent = resolve(dir, '..');
     if (parent === dir) return null;
@@ -342,7 +343,7 @@ export async function resolveInvariantsCatalog(
   warnings: string[];
 }> {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-  const root = await findRepoRoot('.exarchos.yml', process.cwd());
+  const root = await findRepoRoot(['.remit.yml', '.exarchos.yml'], process.cwd());
   if (root === null) return { configured: false, warnings: [] };
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   let config;
@@ -420,7 +421,7 @@ export async function resolveVerificationToolchain(
 
   const cwd = process.cwd();
   const repoRoot =
-    (await findRepoRoot('.exarchos.yml', cwd)) ?? (await findRepoRoot('.git', cwd)) ?? cwd;
+    (await findRepoRoot(['.remit.yml', '.exarchos.yml'], cwd)) ?? (await findRepoRoot('.git', cwd)) ?? cwd;
 
   const runtime = resolveRuntime(repoRoot);
 

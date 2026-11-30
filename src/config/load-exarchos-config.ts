@@ -7,7 +7,7 @@ import {
   type ConfigDeprecation,
 } from './exarchos-config-schema.js';
 
-const CONFIG_FILENAME = '.exarchos.yml';
+import { projectConfigNames } from './project-names.js';
 
 export interface LoadResult {
   /**
@@ -85,6 +85,15 @@ export type ExarchosConfigOutcome =
   | { readonly kind: 'loaded'; readonly result: LoadResult }
   | ({ readonly kind: 'invalid' } & ExarchosConfigLoadFailure);
 
+function localConfig(root: string): string | null {
+  const names = projectConfigNames(root);
+  for (const name of names) {
+    const file = resolve(root, name);
+    if (existsSync(file)) return file;
+  }
+  return null;
+}
+
 /**
  * Finds the config file for `worktreePath`: the worktree file, or else the file at
  * the git repo root when that root is a different directory. Returns null when
@@ -94,9 +103,9 @@ function findConfigFile(worktreePath: string, options?: LoadOptions): string | n
   const findRepoRoot = options?.findRepoRoot ?? walkToRepoRoot;
 
   const worktreeAbs = resolve(worktreePath);
-  const worktreeCfg = resolve(worktreeAbs, CONFIG_FILENAME);
+  const worktreeCfg = localConfig(worktreeAbs);
 
-  if (existsSync(worktreeCfg)) {
+  if (worktreeCfg !== null) {
     return worktreeCfg;
   }
 
@@ -108,8 +117,7 @@ function findConfigFile(worktreePath: string, options?: LoadOptions): string | n
     return null;
   }
 
-  const repoCfg = resolve(repoRootAbs, CONFIG_FILENAME);
-  return existsSync(repoCfg) ? repoCfg : null;
+  return localConfig(repoRootAbs);
 }
 
 /**
@@ -141,12 +149,13 @@ export function loadExarchosConfigOutcome(
   worktreePath: string,
   options?: LoadOptions,
 ): ExarchosConfigOutcome {
-  const file = findConfigFile(worktreePath, options);
-  if (file === null) return { kind: 'absent' };
+  let file: string | null = worktreePath;
   try {
+    file = findConfigFile(worktreePath, options);
+    if (file === null) return { kind: 'absent' };
     return { kind: 'loaded', result: readAndValidate(file) };
   } catch (err) {
-    return { kind: 'invalid', source: file, message: err instanceof Error ? err.message : String(err) };
+    return { kind: 'invalid', source: file ?? worktreePath, message: err instanceof Error ? err.message : String(err) };
   }
 }
 

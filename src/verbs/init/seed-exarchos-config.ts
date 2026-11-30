@@ -13,11 +13,11 @@ import {
   type ResolvedVerificationRuntime,
 } from '../../config/test-runtime-resolver.js';
 
-const CONFIG_FILENAME = '.exarchos.yml';
+import { projectConfigNames } from '../../config/project-names.js';
 
-const HEADER = `# .exarchos.yml — Exarchos project configuration.
+const HEADER = `# .remit.yml — Remit project configuration.
 #
-# This file declares the commands Exarchos uses for gates and worktree setup —
+# This file declares the commands Remit uses for gates and worktree setup —
 # test, typecheck, install, plus the verification-ladder command lint (seeded
 # only when detection resolved one). Auto-seeded from detection
 # at workflow init time. Edit freely; subsequent inits will not overwrite it.
@@ -35,7 +35,7 @@ const HEADER = `# .exarchos.yml — Exarchos project configuration.
 const INVARIANTS_STANZA = `
 # Architectural invariants (opt-in). Authoring guide:
 # docs/guides/authoring-invariants.md. After uncommenting, validate with
-# \`exarchos doctor\` (invariants-catalog check).
+# \`remit doctor\` (invariants-catalog check).
 # invariants:
 #   # Register catalog files to load (paths relative to this file). A catalog
 #   # surfaces at /ideate and the check_invariant_conformance gate ONLY when it
@@ -43,7 +43,7 @@ const INVARIANTS_STANZA = `
 #   # \`tier: user\` (the default) marks a consumer one. User ids must NOT reuse
 #   # the reserved INV-* / SDLC-* prefixes.
 #   catalogs:
-#     - { path: .exarchos/invariants.md, tier: user }
+#     - { path: .remit/invariants.md, tier: user }
 `;
 
 export interface SeedResult {
@@ -74,12 +74,13 @@ export function seedExarchosConfig(
   repoRoot: string,
   options?: SeedOptions,
 ): SeedResult {
-  const target = path.join(repoRoot, CONFIG_FILENAME);
   const exists = options?.exists ?? existsSync;
+  const existing = projectConfigNames(repoRoot, exists).find(name => exists(path.join(repoRoot, name)));
+  const target = path.join(repoRoot, existing ?? '.remit.yml');
   const write = options?.write ?? ((p, contents) => writeFileSync(p, contents, 'utf8'));
   const resolve = options?.resolve ?? ((root: string) => resolveVerificationRuntime(root));
 
-  if (exists(target)) {
+  if (existing !== undefined) {
     return { wrote: false, path: target, reason: 'already-exists' };
   }
 

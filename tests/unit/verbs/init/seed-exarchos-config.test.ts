@@ -1,5 +1,5 @@
 /**
- * Tests that `seedExarchosConfig` writes a starter `.exarchos.yml` from
+ * Tests that `seedExarchosConfig` writes a starter `.remit.yml` from
  * detection results, never overwrites an existing file, and writes YAML that
  * `loadExarchosConfig` reads back.
  */
@@ -48,13 +48,13 @@ describe('seedExarchosConfig', () => {
 
     expect(result.wrote).toBe(true);
     expect(result.reason).toBe('created');
-    expect(result.path).toBe(path.join('/repo', '.exarchos.yml'));
+    expect(result.path).toBe(path.join('/repo', '.remit.yml'));
     expect(writes).toHaveLength(1);
-    expect(writes[0].p).toBe(path.join('/repo', '.exarchos.yml'));
+    expect(writes[0].p).toBe(path.join('/repo', '.remit.yml'));
     expect(writes[0].contents).toContain('test: npm run test:run');
     expect(writes[0].contents).toContain('typecheck: tsc --noEmit');
     expect(writes[0].contents).toContain('install: npm install');
-    expect(writes[0].contents).toContain('# .exarchos.yml');
+    expect(writes[0].contents).toContain('# .remit.yml');
   });
 
   it('seed_NoExistingConfig_BunDetection_WritesYamlWithBunCommands', () => {
@@ -75,14 +75,14 @@ describe('seedExarchosConfig', () => {
   it('seed_ExistingConfig_DoesNotOverwrite', () => {
     const writeSpy = vi.fn<(p: string, contents: string) => void>();
     const result = seedExarchosConfig('/repo', {
-      exists: () => true,
+      exists: file => file.endsWith('.remit.yml'),
       write: writeSpy,
       resolve: () => npmResolve(),
     });
 
     expect(result.wrote).toBe(false);
     expect(result.reason).toBe('already-exists');
-    expect(result.path).toBe(path.join('/repo', '.exarchos.yml'));
+    expect(result.path).toBe(path.join('/repo', '.remit.yml'));
     expect(writeSpy).not.toHaveBeenCalled();
   });
 
@@ -192,8 +192,8 @@ describe('seedExarchosConfig', () => {
     });
 
     const body = writes[0].contents;
-    expect(body).toContain('# .exarchos.yml — Exarchos project configuration.');
-    expect(body).toContain('# This file declares the commands Exarchos uses for gates and worktree setup —');
+    expect(body).toContain('# .remit.yml — Remit project configuration.');
+    expect(body).toContain('# This file declares the commands Remit uses for gates and worktree setup —');
     expect(body).toContain('# test, typecheck, install, plus the verification-ladder command lint (seeded');
     expect(body).toContain('# at workflow init time. Edit freely; subsequent inits will not overwrite it.');
     expect(body).toContain('https://github.com/lvlup-sw/exarchos/issues/1199');
@@ -258,7 +258,7 @@ describe('seedExarchosConfig', () => {
   it('seed_InvariantsStanza_IsIdempotent_NeverOverwrites', () => {
     const writeSpy = vi.fn<(p: string, contents: string) => void>();
     const result = seedExarchosConfig('/repo', {
-      exists: () => true,
+      exists: file => file.endsWith('.remit.yml'),
       write: writeSpy,
       resolve: () => npmResolve(),
     });
@@ -284,7 +284,7 @@ describe('seedExarchosConfig', () => {
       });
       expect(result.wrote).toBe(true);
 
-      const cfgPath = path.join(tempDir, '.exarchos.yml');
+      const cfgPath = path.join(tempDir, '.remit.yml');
       await writeFile(cfgPath, seeded, 'utf8');
 
       const load = loadExarchosConfig(tempDir, {

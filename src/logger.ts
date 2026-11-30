@@ -4,7 +4,7 @@
  */
 import pino from 'pino';
 
-const level = process.env.EXARCHOS_LOG_LEVEL ?? 'warn';
+const level = process.env.REMIT_LOG_LEVEL ?? process.env.EXARCHOS_LOG_LEVEL ?? 'warn';
 
 export const logger = pino(
   { level },

@@ -2,6 +2,7 @@
  * Doctor check that warns on unknown `EXARCHOS_*` names in the environment snapshot.
  */
 
+import { RUNTIME_SETTINGS } from '../../../utils/remit-environment.js';
 import type { CheckResult } from '../schema.js';
 import type { DoctorProbes } from '../probes.js';
 import { PLUGIN_MODE_ENV_KEYS, STORE_LOCATION_ENV_KEYS } from '../../../utils/paths.js';
@@ -13,6 +14,7 @@ import { PLUGIN_MODE_ENV_KEYS, STORE_LOCATION_ENV_KEYS } from '../../../utils/pa
  * Keep the literal names sorted, so that a duplicate is easy to see.
  */
 const KNOWN: ReadonlySet<string> = new Set([
+  ...RUNTIME_SETTINGS.flatMap(setting => [`EXARCHOS_${setting}`, `REMIT_${setting}`]),
   ...[...Object.values(STORE_LOCATION_ENV_KEYS), ...PLUGIN_MODE_ENV_KEYS].filter((key) => key.startsWith('EXARCHOS_')),
   'EXARCHOS_ALLOW_STORE_DIVERGENCE',
   'EXARCHOS_BUILD_RELEASE_TAG',
@@ -40,7 +42,7 @@ export async function envVariables(
 ): Promise<CheckResult> {
   const base = { category: 'env' as const, name: 'variables', durationMs: 0 };
   const unknown = Object.keys(probes.env)
-    .filter((k) => k.startsWith('EXARCHOS_') && !KNOWN.has(k))
+    .filter((k) => /^(?:EXARCHOS|REMIT)_/.test(k) && !KNOWN.has(k))
     .sort();
 
   if (unknown.length === 0) {

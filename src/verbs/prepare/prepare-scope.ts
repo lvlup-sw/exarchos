@@ -24,7 +24,8 @@ import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-ca
 import { loadExarchosConfigOutcome, type ExarchosConfigOutcome } from '../../config/load-exarchos-config.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../config/resolve.js';
 import type { FullExarchosConfig } from '../../config/yaml-schema.js';
-import { loadProjectConfig, parseProjectConfig, PROJECT_CONFIG_FILENAMES } from '../../config/yaml-loader.js';
+import { projectConfigNames } from '../../config/project-names.js';
+import { loadProjectConfig, parseProjectConfig } from '../../config/yaml-loader.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import type { CapsuleScope, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
@@ -140,7 +141,7 @@ type CheckoutConfigSnapshot = {
  */
 export async function checkoutConfigSnapshot(checkout: string): Promise<CheckoutConfigSnapshot> {
   const entries: ConfigEntry[] = [];
-  for (const name of PROJECT_CONFIG_FILENAMES) entries.push(await configEntryOf(checkout, name));
+  for (const name of projectConfigNames(checkout)) entries.push(await configEntryOf(checkout, name));
   const selected = entries.find(({ bytes, term }) => bytes !== undefined || term.unreadable !== undefined);
   return {
     digest: contentDigest(entries.map(({ term }) => term)),

@@ -12,6 +12,7 @@ import * as fs from 'node:fs';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { applyRemitEnvironment } from './utils/remit-environment.js';
 import { logger } from './logger.js';
 import { resolveStateDir as resolveStateDirFromPaths, STORE_DB_FILENAME } from './utils/paths.js';
 
@@ -98,6 +99,16 @@ export async function resolveStateDir(): Promise<string> {
   return resolveStateDirFromPaths();
 }
 
+async function emitStoreResult(storeResult: import('./format.js').ToolResult, args: string[]): Promise<void> {
+  const [{ toCliResult }, { toEnvelope }, { exitCodeForResult }] = await Promise.all([
+    import('./adapters/cli/cli-format.js'),
+    import('./format.js'),
+    import('./contract/error-families.js'),
+  ]);
+  toCliResult(toEnvelope(storeResult), args.includes('--json') ? 'json' : 'tree');
+  process.exitCode = exitCodeForResult(storeResult);
+}
+
 /**
  * Runs the binary. Some commands take a fast path and never open the SQLite backend.
  *
@@ -112,6 +123,7 @@ export async function resolveStateDir(): Promise<string> {
  * Before the context starts, it primes the observational Git path from PATH only, with no process. It reads no provisioning file.
  */
 async function main() {
+  applyRemitEnvironment(process.env);
   const firstArg = process.argv[2];
   if (firstArg === '--version' || firstArg === '-V') {
     process.stdout.write(`${resolvePackageVersion()}\n`);
@@ -141,22 +153,21 @@ async function main() {
   const { refuseRetiredCliCall } = await import('./adapters/cli/retired-call.js');
   if (await refuseRetiredCliCall(process.argv)) return;
 
+  const args = process.argv.slice(2);
+  if (args[0] === 'doctor' && args.includes('--migrate-name')) {
+    const valid = args.slice(1).every(arg => ['--migrate-name', '--dry-run', '--json'].includes(arg));
+    const { migrateInstallationName } = await import('./storage/name-migration.js');
+    const result = valid ? migrateInstallationName(args.includes('--dry-run')) : {
+      success: false as const, error: { code: 'INVALID_INPUT', message: 'Use doctor --migrate-name [--dry-run] [--json].' },
+    };
+    return emitStoreResult(result, args);
+  }
   const stateDir = await resolveStateDir();
   const { legacyStorePreflight, migrateLegacyState } = await import('./storage/legacy-state.js');
-  const args = process.argv.slice(2);
   const migrationFlags = args[0] === 'doctor' && args.includes('--migrate-store')
     && args.slice(1).every((arg) => arg === '--migrate-store' || arg === '--json');
   const storeResult = migrationFlags ? migrateLegacyState(stateDir) : legacyStorePreflight(stateDir);
-  if (storeResult !== undefined) {
-    const [{ toCliResult }, { toEnvelope }, { exitCodeForResult }] = await Promise.all([
-      import('./adapters/cli/cli-format.js'),
-      import('./format.js'),
-      import('./contract/error-families.js'),
-    ]);
-    toCliResult(toEnvelope(storeResult), args.includes('--json') ? 'json' : 'tree');
-    process.exitCode = exitCodeForResult(storeResult);
-    return;
-  }
+  if (storeResult !== undefined) return emitStoreResult(storeResult, args);
 
   fs.mkdirSync(stateDir, { recursive: true });
 

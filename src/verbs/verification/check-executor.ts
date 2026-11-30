@@ -58,7 +58,8 @@ export function probeTestEnvironment(
   scratchDir: string,
   platform: NodeJS.Platform = process.platform,
 ): NodeJS.ProcessEnv {
-  const storeKeys = Object.entries(STORE_LOCATION_ENV_KEYS);
+  const storeKeys = Object.entries(STORE_LOCATION_ENV_KEYS).flatMap(([location, key]) =>
+    key.startsWith('EXARCHOS_') ? [[location, key], [location, key.replace('EXARCHOS_', 'REMIT_')]] as const : [[location, key]] as const);
   const removed = [...PLUGIN_MODE_ENV_KEYS, ...storeKeys.map(([, key]) => key)];
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(parent)) {

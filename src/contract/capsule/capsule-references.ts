@@ -363,8 +363,10 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
     const guidance = context.boundKnowledge;
     if (guidance !== undefined) {
       const decisions = guidance.decisions.map(({ reference, digest, text }) => ({ reference, digest, text }));
-      const references = context.knowledgeSlice.adrRefs.map(id => `.exarchos/knowledge/${id}.md`);
-      if (JSON.stringify(decisions.map(({ reference }) => reference)) !== JSON.stringify(references)
+      const ids = context.knowledgeSlice.adrRefs;
+      const referencesMatch = ['.exarchos', '.remit'].some(root => decisions.length === ids.length &&
+        decisions.every(({ reference }, index) => reference === `${root}/knowledge/${ids[index]}.md`));
+      if (!referencesMatch
           || decisions.some(({ digest, text }) => digest !== contentDigest(text))) {
         fail(task.taskId, at, 'The bound decisions must resolve the exact declared references and contents.');
       }

@@ -38,7 +38,7 @@ const FEATURE = 'legacy-upgrade-feature';
 function stores(env: HermeticEnv) {
   return {
     legacy: path.join(env.homeDir, '.claude', 'workflow-state'),
-    canonical: path.join(env.homeDir, '.exarchos', 'state'),
+    canonical: path.join(env.homeDir, '.remit', 'state'),
   };
 }
 

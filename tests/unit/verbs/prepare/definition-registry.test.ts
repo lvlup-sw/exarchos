@@ -575,6 +575,7 @@ describe('the registry of workflow definitions', () => {
     expect(read.findings).toStrictEqual([]);
     expect([...read.entries.keys()]).toStrictEqual([USER_TYPE]);
     expect(reads.lstat.mock.calls.map(([file]) => path.basename(file))).toStrictEqual([
+      '.remit',
       '.exarchos',
       'workflows',
       'release-check.json',
@@ -615,6 +616,7 @@ describe('the registry of workflow definitions', () => {
     });
 
     expect(reads.lstat.mock.calls.map(([file]) => file)).toStrictEqual([
+      path.join(checkout, '.remit'),
       path.join(checkout, '.exarchos'),
       path.join(checkout, '.exarchos', 'workflows'),
       path.join(checkout, '.exarchos', 'workflows', 'release-check.json'),

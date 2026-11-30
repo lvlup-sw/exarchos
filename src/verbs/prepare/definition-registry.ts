@@ -30,8 +30,6 @@ const DOT_DIRECTORY = '.exarchos';
 /** The directory under {@link DOT_DIRECTORY} that holds the user definition files. */
 const WORKFLOWS_DIRECTORY = 'workflows';
 
-/** The path of the definition directory from the checkout, with `/` separators. */
-const DEFINITIONS_FILE = `${DOT_DIRECTORY}/${WORKFLOWS_DIRECTORY}`;
 
 /** The name suffix of a definition file. The read ignores each other entry. */
 const DEFINITION_SUFFIX = '.json';
@@ -228,11 +226,12 @@ async function directoryFinding(
  */
 async function readDefinitionFile(
   checkout: string,
+  directory: string,
   name: string,
   reads: DefinitionReads,
 ): Promise<{ readonly ok: true; readonly definition: ExarchosDefinition } | { readonly ok: false; readonly findings: readonly RegistryFinding[] }> {
-  const file = `${DEFINITIONS_FILE}/${name}`;
-  const full = path.join(checkout, DOT_DIRECTORY, WORKFLOWS_DIRECTORY, name);
+  const file = `${directory}/${WORKFLOWS_DIRECTORY}/${name}`;
+  const full = path.join(checkout, file);
   let bytes: Buffer;
   try {
     const stats = await reads.lstat(full);
@@ -263,28 +262,35 @@ export async function readCheckoutDefinitions(
   checkout: string,
   reads: DefinitionReads = FILE_READS,
 ): Promise<CheckoutDefinitions> {
-  for (const keys of [[DOT_DIRECTORY], [DOT_DIRECTORY, WORKFLOWS_DIRECTORY]]) {
+  const current = await directoryFinding(checkout, ['.remit'], reads);
+  if (current !== 'absent' && current !== 'directory') return { entries: new Map(), findings: [current] };
+  const dot = current === 'directory' ? '.remit' : DOT_DIRECTORY;
+  if (dot === '.remit' && await directoryFinding(checkout, [DOT_DIRECTORY, WORKFLOWS_DIRECTORY], reads) !== 'absent') {
+    return { entries: new Map(), findings: [fileFinding('.remit/workflows', 'conflicting-definition-roots')] };
+  }
+  const definitions = `${dot}/${WORKFLOWS_DIRECTORY}`;
+  for (const keys of [[dot], [dot, WORKFLOWS_DIRECTORY]]) {
     const directory = await directoryFinding(checkout, keys, reads);
     if (directory === 'absent') return { entries: new Map(), findings: [] };
     if (directory !== 'directory') return { entries: new Map(), findings: [directory] };
   }
   let names: string[];
   try {
-    names = await reads.readdir(path.join(checkout, DOT_DIRECTORY, WORKFLOWS_DIRECTORY));
+    names = await reads.readdir(path.join(checkout, definitions));
   } catch (error) {
-    return { entries: new Map(), findings: [fileFinding(DEFINITIONS_FILE, errorCodeOf(error))] };
+    return { entries: new Map(), findings: [fileFinding(definitions, errorCodeOf(error))] };
   }
   let entries: ReadonlyMap<string, RegisteredDefinition> = new Map();
   const findings: RegistryFinding[] = [];
   for (const name of names.filter((entry) => entry.endsWith(DEFINITION_SUFFIX)).sort(compareCodeUnits)) {
-    const read = await readDefinitionFile(checkout, name, reads);
+    const read = await readDefinitionFile(checkout, dot, name, reads);
     if (!read.ok) {
       findings.push(...read.findings);
       continue;
     }
     const registered = registerDefinition(entries, {
       workflowType: read.definition.name,
-      source: { kind: 'checkout', file: `${DEFINITIONS_FILE}/${name}` },
+      source: { kind: 'checkout', file: `${definitions}/${name}` },
       digest: contentDigest(read.definition),
       definition: read.definition,
     });

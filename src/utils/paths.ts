@@ -194,7 +194,7 @@ export function expandTilde(p: string, home: string = os.homedir()): string {
 /**
  * The environment keys that turn on plugin mode. A child process that must not select the plugin store gets none of them.
  */
-export const PLUGIN_MODE_ENV_KEYS: readonly string[] = ['CLAUDE_PLUGIN_ROOT', 'EXARCHOS_PLUGIN_ROOT'];
+export const PLUGIN_MODE_ENV_KEYS: readonly string[] = ['CLAUDE_PLUGIN_ROOT', 'EXARCHOS_PLUGIN_ROOT', 'REMIT_PLUGIN_ROOT'];
 
 /**
  * True when the process runs as a Claude Code plugin, which a key of
@@ -203,7 +203,7 @@ export const PLUGIN_MODE_ENV_KEYS: readonly string[] = ['CLAUDE_PLUGIN_ROOT', 'E
 export function isClaudeCodePlugin(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean {
-  return PLUGIN_MODE_ENV_KEYS.some((key) => !!env[key]);
+  return !!(env.CLAUDE_PLUGIN_ROOT || (env.REMIT_PLUGIN_ROOT ?? env.EXARCHOS_PLUGIN_ROOT));
 }
 
 /**
@@ -240,6 +240,25 @@ export const STORE_LOCATION_ENV_KEYS: Readonly<Record<StoreLocation, string>> = 
   installIdentity: 'EXARCHOS_INSTALL_STATE_DIR',
 };
 
+/** Alternative public roots for one installation. Both executables share the selected root. */
+export function installationRoots(env: Readonly<NodeJS.ProcessEnv>, home: string) {
+  const xdg = env.XDG_STATE_HOME;
+  return xdg
+    ? { legacy: path.join(expandTilde(xdg, home), 'exarchos'), remit: path.join(expandTilde(xdg, home), 'remit') }
+    : { legacy: path.join(home, '.exarchos'), remit: path.join(home, '.remit') };
+}
+
+export function installationRoot(env: Readonly<NodeJS.ProcessEnv>, home: string): string {
+  const { legacy, remit } = installationRoots(env, home);
+  if (fs.lstatSync(legacy, { throwIfNoEntry: false })) {
+    if (fs.lstatSync(remit, { throwIfNoEntry: false }) && fs.realpathSync(legacy) !== fs.realpathSync(remit)) {
+      throw new Error(`Conflicting installation roots: ${remit} and ${legacy}. Select the intended store explicitly.`);
+    }
+    return legacy;
+  }
+  return remit;
+}
+
 /**
  * Resolve a directory with this precedence:
  *   1. The explicit env var, with `~` expanded.
@@ -260,7 +279,7 @@ function resolveDir(
   const home = inputs.homedir ?? os.homedir();
   const pluginMode = inputs.pluginMode ?? isClaudeCodePlugin(env);
 
-  const envValue = env[envKey];
+  const envValue = env[envKey.replace(/^EXARCHOS_/, 'REMIT_')] ?? env[envKey];
   if (envValue) {
     return toPosix(expandTilde(envValue, home));
   }
@@ -269,12 +288,7 @@ function resolveDir(
     return toPosix(path.join(home, '.claude', claudeSubdir));
   }
 
-  const xdgStateHome = env['XDG_STATE_HOME'];
-  if (xdgStateHome) {
-    return toPosix(path.join(expandTilde(xdgStateHome, home), 'exarchos', exarchosSubdir));
-  }
-
-  return toPosix(path.join(home, '.exarchos', exarchosSubdir));
+  return toPosix(path.join(installationRoot(env, home), exarchosSubdir));
 }
 
 /**
@@ -398,7 +412,7 @@ export function detectActiveStoreDivergence(
   const activePath = base.cliPath;
   const otherPath = base.pluginPath;
   const otherExists = base.diverges && exists(otherPath);
-  const raw = (env[ALLOW_STORE_DIVERGENCE_ENV] ?? '').trim().toLowerCase();
+  const raw = (env.REMIT_ALLOW_STORE_DIVERGENCE ?? env[ALLOW_STORE_DIVERGENCE_ENV] ?? '').trim().toLowerCase();
   const acknowledged = raw !== '' && raw !== '0' && raw !== 'false' && raw !== 'no' && raw !== 'off';
 
   return {
@@ -464,13 +478,8 @@ export function resolveInstallIdentityDir(
   const env = inputs?.env ?? process.env;
   const home = inputs?.homedir ?? os.homedir();
 
-  const explicit = env[STORE_LOCATION_ENV_KEYS.installIdentity];
+  const explicit = env.REMIT_INSTALL_STATE_DIR ?? env[STORE_LOCATION_ENV_KEYS.installIdentity];
   if (explicit) return toPosix(expandTilde(explicit, home));
 
-  const xdgStateHome = env['XDG_STATE_HOME'];
-  if (xdgStateHome) {
-    return toPosix(path.join(expandTilde(xdgStateHome, home), 'exarchos', 'install'));
-  }
-
-  return toPosix(path.join(home, '.exarchos', 'install'));
+  return toPosix(path.join(installationRoot(env, home), 'install'));
 }

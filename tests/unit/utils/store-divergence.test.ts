@@ -1,6 +1,6 @@
 /**
  * A store divergence must not be silent on the write path.
- * With no pinned store, the CLI resolves `~/.exarchos/state` and the plugin resolves
+ * With no pinned store, the CLI resolves `~/.remit/state` and the plugin resolves
  * `~/.claude/workflow-state`. So each standalone CLI call diverges, and divergence alone
  * cannot trigger a refusal. The split is active only when the other store exists.
  */
@@ -20,7 +20,7 @@ import {
 } from '../../../src/utils/paths.js';
 
 const HOME = '/home/u';
-const CLI_STORE = '/home/u/.exarchos/state/exarchos.db';
+const CLI_STORE = '/home/u/.remit/state/exarchos.db';
 const PLUGIN_STORE = '/home/u/.claude/workflow-state/exarchos.db';
 
 /** Existence oracle over an explicit set of paths, with no filesystem access. */
@@ -60,7 +60,7 @@ describe('The ambient-cascade comparison holds on the real dispatch path', () =>
    * The test above covers only the platform that runs it.
    */
   it('AmbientCascade_WindowsShapedPath_SurvivesTheSameNormalization', () => {
-    const resolverOutput = 'C:/Users/runneradmin/.exarchos/state';
+    const resolverOutput = 'C:/Users/runneradmin/.remit/state';
     expect(toPosix(path.win32.resolve(resolverOutput))).toBe(resolverOutput);
   });
 });

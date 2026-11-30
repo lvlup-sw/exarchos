@@ -93,22 +93,22 @@ describe('resolveStateDir', () => {
 
   it('keeps the canonical path when CLAUDE_PLUGIN_ROOT is set', () => {
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '/some/path');
-    expect(resolveStateDir()).toBe('/home/testuser/.exarchos/state');
+    expect(resolveStateDir()).toBe('/home/testuser/.remit/state');
   });
 
   it('returns XDG path when XDG_STATE_HOME is set', () => {
     vi.stubEnv('XDG_STATE_HOME', '/home/testuser/.local/state');
-    expect(resolveStateDir()).toBe('/home/testuser/.local/state/exarchos/state');
+    expect(resolveStateDir()).toBe('/home/testuser/.local/state/remit/state');
   });
 
   /** A leading `~` in `XDG_STATE_HOME` must not give a path relative to the cwd. */
   it('expands tilde when XDG_STATE_HOME contains tilde', () => {
     vi.stubEnv('XDG_STATE_HOME', '~/state');
-    expect(resolveStateDir()).toBe('/home/testuser/state/exarchos/state');
+    expect(resolveStateDir()).toBe('/home/testuser/state/remit/state');
   });
 
   it('returns universal default when no env vars are set', () => {
-    expect(resolveStateDir()).toBe('/home/testuser/.exarchos/state');
+    expect(resolveStateDir()).toBe('/home/testuser/.remit/state');
   });
 
   it('prefers env var over plugin root', () => {
@@ -149,11 +149,11 @@ describe('resolveTeamsDir', () => {
 
   it('returns XDG path when XDG_STATE_HOME is set', () => {
     vi.stubEnv('XDG_STATE_HOME', '/home/testuser/.local/state');
-    expect(resolveTeamsDir()).toBe('/home/testuser/.local/state/exarchos/teams');
+    expect(resolveTeamsDir()).toBe('/home/testuser/.local/state/remit/teams');
   });
 
   it('returns default fallback when no env vars set', () => {
-    expect(resolveTeamsDir()).toBe('/home/testuser/.exarchos/teams');
+    expect(resolveTeamsDir()).toBe('/home/testuser/.remit/teams');
   });
 });
 
@@ -188,11 +188,11 @@ describe('resolveTasksDir', () => {
 
   it('returns XDG path when XDG_STATE_HOME is set', () => {
     vi.stubEnv('XDG_STATE_HOME', '/home/testuser/.local/state');
-    expect(resolveTasksDir()).toBe('/home/testuser/.local/state/exarchos/tasks');
+    expect(resolveTasksDir()).toBe('/home/testuser/.local/state/remit/tasks');
   });
 
   it('returns default fallback when no env vars set', () => {
-    expect(resolveTasksDir()).toBe('/home/testuser/.exarchos/tasks');
+    expect(resolveTasksDir()).toBe('/home/testuser/.remit/tasks');
   });
 });
 
@@ -221,13 +221,13 @@ describe('resolveCacheDir', () => {
   });
 
   it('returns default fallback when no env vars set', () => {
-    expect(resolveCacheDir()).toBe('/home/testuser/.exarchos/cache');
+    expect(resolveCacheDir()).toBe('/home/testuser/.remit/cache');
   });
 
   it('honors injected env/homedir seams (DR-11)', () => {
     expect(
       resolveCacheDir({ env: {}, homedir: '/injected/home', pluginMode: false }),
-    ).toBe('/injected/home/.exarchos/cache');
+    ).toBe('/injected/home/.remit/cache');
   });
 });
 
@@ -379,7 +379,7 @@ describe('resolveStorePath (shared CLI/plugin resolver)', () => {
   it('composes the state-dir cascade with the single-source-of-truth filename', () => {
     expect(STORE_DB_FILENAME).toBe('exarchos.db');
     const p = resolveStorePath({ env: {}, homedir: HOME, pluginMode: false });
-    expect(p).toBe(`${HOME}/.exarchos/state/${STORE_DB_FILENAME}`);
+    expect(p).toBe(`${HOME}/.remit/state/${STORE_DB_FILENAME}`);
     expect(p).toBe(
       `${resolveStateDir({ env: {}, homedir: HOME, pluginMode: false })}/${STORE_DB_FILENAME}`,
     );
@@ -409,7 +409,7 @@ describe('computeStorePathDivergence (DR-11 B-5 detection core)', () => {
   it('reports divergence when no env override pins the two surfaces', () => {
     const d = computeStorePathDivergence({ env: {}, homedir: HOME });
     expect(d.diverges).toBe(true);
-    expect(d.cliPath).toBe(`${HOME}/.exarchos/state/${STORE_DB_FILENAME}`);
+    expect(d.cliPath).toBe(`${HOME}/.remit/state/${STORE_DB_FILENAME}`);
     expect(d.pluginPath).toBe(`${HOME}/.claude/workflow-state/${STORE_DB_FILENAME}`);
   });
 

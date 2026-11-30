@@ -164,8 +164,8 @@ export interface BuildCliOptions {
 export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Command {
   ctx = createCliDispatchContext(ctx);
   const packageVersion = resolvePackageVersion();
-  const program = new Command('exarchos')
-    .description('Agent governance for AI coding — event-sourced SDLC workflows')
+  const program = new Command('remit')
+    .description('Verify an implementation against its prepared design')
     .version(packageVersion)
     .enablePositionalOptions()
     .option('--json', 'List commands and options as JSON')
@@ -202,6 +202,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     const doctorCmd = program
       .command('doctor')
       .description(doctorAction.description)
+      .option('--migrate-name', 'Back up an existing installation and link its Remit name (preview with --dry-run)')
       .option('--migrate-store', 'Move a closed legacy plugin store to the canonical state directory');
     addFlagsFromSchema(doctorCmd, doctorAction.schema, doctorAction.cli?.flags);
 
@@ -398,26 +399,26 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
 
   program
     .command('init')
-    .description("[renamed] use 'exarchos onboard' — init was consolidated into the onboard verb (DR-5)")
+    .description("[renamed] use 'remit onboard' — init was consolidated into the onboard verb (DR-5)")
     .allowUnknownOption(true)
     .allowExcessArguments(true)
     .argument('[ignored...]', 'legacy init arguments (ignored by the rename stub)')
     .action(() => {
       process.stderr.write(
-        "exarchos init: renamed → use 'exarchos onboard'\n",
+        "exarchos init: renamed → use 'remit onboard'\n",
       );
       process.exitCode = CLI_EXIT_CODES.HANDLER_ERROR;
     });
 
   program
     .command('install-skills')
-    .description("[renamed] use 'exarchos onboard' — install-skills was consolidated into the onboard verb (DR-5)")
+    .description("[renamed] use 'remit onboard' — install-skills was consolidated into the onboard verb (DR-5)")
     .allowUnknownOption(true)
     .allowExcessArguments(true)
     .argument('[ignored...]', 'legacy install-skills arguments (ignored by the rename stub)')
     .action(() => {
       process.stderr.write(
-        "exarchos install-skills: renamed → use 'exarchos onboard'\n",
+        "exarchos install-skills: renamed → use 'remit onboard'\n",
       );
       process.exitCode = CLI_EXIT_CODES.HANDLER_ERROR;
     });

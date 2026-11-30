@@ -1,4 +1,5 @@
 /** Binds approved design rationale and the local guidance needed by each task. */
+import { existsSync } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
@@ -16,7 +17,9 @@ const RECORD_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 /** Read a selected decision once. The canonical path must stay under the checkout's knowledge directory. */
 async function readDecision(checkout: string, id: string) {
   if (!RECORD_ID.test(id)) throw new Error(`Invalid knowledge decision id '${id}'.`);
-  const reference = `.exarchos/knowledge/${id}.md`;
+  const remit = existsSync(path.join(checkout, '.remit', 'knowledge'));
+  if (remit && existsSync(path.join(checkout, '.exarchos', 'knowledge'))) throw new Error('Both knowledge directories exist.');
+  const reference = `${remit ? '.remit' : '.exarchos'}/knowledge/${id}.md`;
   const root = await realpath(checkout);
   const expected = path.resolve(root, reference);
   const absolute = await realpath(expected);
