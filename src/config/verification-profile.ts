@@ -31,6 +31,7 @@ import {
   type Toolchain,
 } from './toolchains.js';
 import type { FullExarchosConfig } from './yaml-schema.js';
+import { compileLinearTest, GlobTooLongError, MAX_GLOB_LENGTH } from '../glob-to-regexp.js';
 import {
   PROFILE_SOURCES,
   VerificationProfileSchema,
@@ -179,15 +180,17 @@ export function isTestNameGlob(glob: string): boolean {
  * A `*` at the end of the last segment matches no `.`, so it matches one extension. Thus a glob that ends in `*.test.*` does not match `a.test.ts.snap`.
  */
 export function matchesTestName(file: string, globs: readonly string[]): boolean {
-  return globs.some((glob) => isTestNameGlob(glob) && testNameRegExp(glob).test(file));
+  return globs.some((glob) => isTestNameGlob(glob) && testNameMatcher(glob)(file));
 }
 
 /**
- * Translates one test-name glob into a RegExp that is anchored to the whole path.
+ * Compiles one test-name glob into a test that is anchored to the whole path. The test runs with the linear-time RE2 engine.
  * `**` followed by `/` matches any number of directories, and `*` matches a run of characters that holds no `/`.
  * A `*` at the end of the glob also matches no `.`. Each other character matches itself.
+ * A glob with more than {@link MAX_GLOB_LENGTH} characters throws {@link GlobTooLongError}.
  */
-function testNameRegExp(glob: string): RegExp {
+function testNameMatcher(glob: string): (path: string) => boolean {
+  if (glob.length > MAX_GLOB_LENGTH) throw new GlobTooLongError(glob.length);
   const finalStar = glob.endsWith('*') ? glob.length - 1 : -1;
   let out = '^';
   for (let i = 0; i < glob.length; i++) {
@@ -201,7 +204,7 @@ function testNameRegExp(glob: string): RegExp {
       out += ch.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
     }
   }
-  return new RegExp(`${out}$`);
+  return compileLinearTest(`${out}$`);
 }
 
 /** The context of a root: the user toolchains of `config`, each matched toolchain, and the built-in toolchains among them. */
@@ -384,7 +387,8 @@ function seededTestGlobs(builtins: readonly Toolchain[]): string[] {
 }
 
 /**
- * The test-glob term. `verification.tests.globs` replaces every seed, and an empty list is unresolved.
+ * The test-glob term. `verification.tests.globs` replaces every seed. An empty list is unresolved.
+ * A glob longer than {@link MAX_GLOB_LENGTH} characters is also unresolved.
  * In a root where more than one toolchain matches, the configured term keeps the test-name globs of the seeds as `replacedSeeds`.
  */
 function testGlobsTerm(ctx: ProfileContext): VerificationProfile['tests']['globs'] {
@@ -395,6 +399,13 @@ function testGlobsTerm(ctx: ProfileContext): VerificationProfile['tests']['globs
     return unresolved(
       'tests.globs',
       'verification.tests.globs is empty, so no changed file is a test. Set at least one glob, or remove the key to use the seeds.',
+    );
+  }
+  const tooLong = configured.find((glob) => glob.length > MAX_GLOB_LENGTH);
+  if (tooLong !== undefined) {
+    return unresolved(
+      'tests.globs',
+      `verification.tests.globs holds a glob of ${tooLong.length} characters, more than the bound of ${MAX_GLOB_LENGTH}. Shorten the glob.`,
     );
   }
   const replacedSeeds = ctx.polyglot ? seeds.filter(isTestNameGlob) : [];
@@ -585,7 +596,8 @@ function boundaryChecksTerm(ctx: ProfileContext): VerificationProfile['boundaryC
 
 /**
  * The `firstParty` term from `ownership.firstParty`. `[]` resolves to no glob.
- * More than 64 globs, or a glob that is not a relative path with no `..` segment, gives an unresolved term.
+ * More than 64 globs gives an unresolved term. A glob longer than {@link MAX_GLOB_LENGTH} characters also gives one.
+ * A glob that is not a relative path with no `..` segment also gives one.
  */
 function firstPartyTerm(ctx: ProfileContext): VerificationProfile['firstParty'] {
   const globs = ctx.config?.ownership.firstParty ?? DEFAULT_FIRST_PARTY_GLOBS;
@@ -595,6 +607,13 @@ function firstPartyTerm(ctx: ProfileContext): VerificationProfile['firstParty'] 
     return unresolved(
       'firstParty',
       `ownership.firstParty holds ${globs.length} globs, more than the bound of ${MAX_FIRST_PARTY_GLOBS}. Keep at most ${MAX_FIRST_PARTY_GLOBS} globs.`,
+    );
+  }
+  const tooLong = globs.find((glob) => glob.length > MAX_GLOB_LENGTH);
+  if (tooLong !== undefined) {
+    return unresolved(
+      'firstParty',
+      `ownership.firstParty holds a glob of ${tooLong.length} characters, more than the bound of ${MAX_GLOB_LENGTH}. Shorten the glob.`,
     );
   }
   const outside = globs.find((glob) => !FIRST_PARTY_TERM.safeParse({ state: 'resolved', globs: [glob], source }).success);

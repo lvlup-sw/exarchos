@@ -2,7 +2,7 @@
  * The risk tier and the boundary flag of one plan task, for the verification terms that prepare freezes.
  * A planner stamp wins over the file heuristics.
  */
-import { globToRegExp } from '../../architecture/glob-to-regexp.js';
+import { compileGlob } from '../../glob-to-regexp.js';
 import type { RiskTier } from '../../workflow/verification-policy.js';
 
 export type { RiskTier };
@@ -70,19 +70,19 @@ export const BOUNDARY_GLOBS: readonly string[] = [
  * On overflow the cache clears, because recompilation is cheap.
  */
 const GLOB_MATCHER_CACHE_MAX = 256;
-const globMatcherCache = new Map<string, RegExp>();
+const globMatcherCache = new Map<string, (path: string) => boolean>();
 
-function compileGlob(pattern: string): RegExp {
+function cachedGlob(pattern: string): (path: string) => boolean {
   const cached = globMatcherCache.get(pattern);
   if (cached) return cached;
-  const compiled = globToRegExp(pattern);
+  const compiled = compileGlob(pattern);
   if (globMatcherCache.size >= GLOB_MATCHER_CACHE_MAX) globMatcherCache.clear();
   globMatcherCache.set(pattern, compiled);
   return compiled;
 }
 
 function fileMatchesAny(file: string, globs: readonly string[]): boolean {
-  return globs.some((g) => compileGlob(g).test(file));
+  return globs.some((g) => cachedGlob(g)(file));
 }
 
 /**

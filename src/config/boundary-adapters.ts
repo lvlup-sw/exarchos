@@ -10,6 +10,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { compileLinearTest } from '../glob-to-regexp.js';
 import { capFailDetail } from '../verbs/pure/fail-detail.js';
 import type {
   BoundaryNoVerdictCause,
@@ -233,15 +234,18 @@ function directoryEntries(repoRoot: string, rel: string): string[] {
   }
 }
 
-/** Compiles a glob segment that holds only `*` and `?` to an anchored matcher for one entry name. */
-function segmentMatcher(segment: string): RegExp {
+/**
+ * Compiles a glob segment that holds only `*` and `?` to an anchored matcher for one entry name.
+ * The matcher runs with the linear-time RE2 engine, because repeated `*` makes the JavaScript engine backtrack without end.
+ */
+function segmentMatcher(segment: string): (name: string) => boolean {
   let source = '';
   for (const ch of segment) {
     if (ch === '*') source += '[^/]*';
     else if (ch === '?') source += '[^/]';
     else source += ch.replace(/[.+^$|\\]/g, '\\$&');
   }
-  return new RegExp(`^${source}$`);
+  return compileLinearTest(`^${source}$`);
 }
 
 /**
@@ -264,7 +268,7 @@ function scanRootsOfGlob(repoRoot: string, glob: string): string[] {
     candidates = candidates.flatMap((parent) =>
       (matcher === undefined
         ? [segment]
-        : directoryEntries(repoRoot, parent).filter((name) => matcher.test(name))
+        : directoryEntries(repoRoot, parent).filter((name) => matcher(name))
       )
         .map((name) => path.posix.join(parent, name))
         .filter((rel) => {
