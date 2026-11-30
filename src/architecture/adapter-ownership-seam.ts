@@ -5,8 +5,7 @@
  * the effect is a `STALE_ADAPTER_OWNER`.
  *
  * Only the network adapter is declared. The `filesystem` and `process` classes have
- * many owners in `effect-ledger.ts`. The network adapter has no owner, so each
- * network occurrence in the shipped tree is a bypass.
+ * many owners in `effect-ledger.ts`. The Testgen installer owns the release download.
  */
 import {
   scanEffectOccurrences,
@@ -135,8 +134,7 @@ export const ADAPTER_OWNERSHIP: readonly AdapterOwnershipRule[] = Object.freeze(
   adapter(
     'network-adapter',
     'network',
-    [],
-    'Exarchos is a local CLI with no remote integration, so no module owns network I/O ' +
-      '(http/https/net/tls/dgram/undici/fetch). An owner is a conscious ADAPTER_OWNERSHIP change, not a silent bypass.',
+    ['install/testgen-component.ts'],
+    'The explicit testgen get command downloads the version-pinned optional helper.',
   ),
 ]);
