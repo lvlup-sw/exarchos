@@ -33,6 +33,9 @@ function scenario(name) {
 
 const forgeDir = path.join(root, 'forge-guard');
 const forgeLog = path.join(root, 'forge-commands.log');
+const forgeCommands = ['gh', 'glab', 'az'];
+const helperName = 'testgen-' + (windows ? 'windows' : process.platform) + '-' + os.arch() + (windows ? '.exe' : '');
+const helperAsset = path.join(root, helperName);
 let blockForge = false;
 
 const clean = scenario('clean');
@@ -191,9 +194,15 @@ async function installScenarios() {
     install(clean, candidateVersion, candidate, names, trust),
     install(upgrade, candidateVersion, candidate, names, trust),
   ]);
+  const component = signed.manifest.assets.find((item) => item.name === helperName);
+  assert(component, 'The signed manifest must cover the opt-in native Testgen helper');
+  const source = path.join(candidate, helperName);
+  assert.equal('sha256:' + await bytesHash(source), component.digest);
+  await cp(source, helperAsset);
   for (const target of [clean, upgrade]) {
     await cp(path.join(repo, 'rendered', 'skills'), path.join(target.packageRoot, 'rendered', 'skills'), { recursive: true });
     await cp(path.join(repo, '.claude-plugin'), path.join(target.packageRoot, '.claude-plugin'), { recursive: true });
+    await cp(path.join(repo, 'skills'), path.join(target.packageRoot, 'skills'), { recursive: true });
   }
   console.log('Verified signed ' + nativeTarget + ' installs for ' + actualCommit + ', including an upgrade from v' + stableVersion);
 }
@@ -206,6 +215,16 @@ async function verifyPackagedRuntimes(target) {
   const manifest = JSON.parse(await readFile(path.join(target.packageRoot, '.claude-plugin', 'plugin.json'), 'utf8'));
   assert.equal(Object.hasOwn(manifest, 'hooks'), false);
   assert.equal(Object.hasOwn(manifest, 'mcpServers'), false);
+  assert.equal(manifest.name, 'exarchos');
+  assert.equal(manifest.version, candidateVersion);
+  assert.equal(manifest.skills, './skills/');
+  const stub = await readFile(path.join(target.packageRoot, 'skills', 'delegate', 'SKILL.md'), 'utf8');
+  assert.match(stub, /exarchos skills get delegate/);
+  assert.doesNotMatch(stub, /^(hooks|mcpServers):/m);
+  const body = await checked(target.binary, ['skills', 'get', 'delegate'], {
+    env: environment(target), cwd: target.checkout,
+  });
+  assert.match(body, /exarchos settle/);
   for (const runtime of runtimeNames) {
     const delegate = await readFile(path.join(target.packageRoot, 'rendered', 'skills', runtime, 'delegate', 'SKILL.md'), 'utf8');
     assert.match(delegate, /exarchos settle/);
@@ -217,11 +236,14 @@ async function verifyPackagedRuntimes(target) {
 
 async function verifyInstalled() {
   await mkdir(forgeDir);
-  const shim = windows
-    ? '@echo off\r\necho gh>>"%EXARCHOS_PROOF_FORGE_LOG%"\r\nexit /b 94\r\n'
-    : '#!/bin/sh\nprintf "gh\\n" >> "$EXARCHOS_PROOF_FORGE_LOG"\nexit 94\n';
-  await writeFile(path.join(forgeDir, windows ? 'gh.cmd' : 'gh'), shim, { mode: 0o755 });
+  for (const forge of forgeCommands) {
+    const shim = windows
+      ? '@echo off\r\necho ' + forge + '>>"%EXARCHOS_PROOF_FORGE_LOG%"\r\nexit /b 94\r\n'
+      : '#!/bin/sh\nprintf "%s\\n" ' + forge + ' >> "$EXARCHOS_PROOF_FORGE_LOG"\nexit 94\n';
+    await writeFile(path.join(forgeDir, forge + (windows ? '.cmd' : '')), shim, { mode: 0o755 });
+  }
   blockForge = true;
+  await call(upgrade, ['doctor', '--migrate-store']);
   for (const target of [clean, upgrade]) {
     await call(target, ['onboard', '--runtime', 'claude,codex']);
     const doctor = await call(target, ['doctor']);
@@ -246,8 +268,19 @@ async function verifyInstalled() {
   const userConfig = JSON.parse(await readFile(path.join(upgrade.home, '.claude.json'), 'utf8'));
   assert.deepEqual(userConfig.mcpServers, { other: { command: 'unrelated-helper', args: [] } });
 
+  const testgenOptions = { env: environment(clean), cwd: clean.checkout };
+  await assertMissing(path.join(clean.home, '.exarchos', 'testgen'));
+  const absent = await run(clean.binary, ['testgen', 'describe'], testgenOptions);
+  assert.equal(absent.code, 3);
+  assert.match(absent.stderr, /exarchos testgen get/);
+  const installed = (await checked(clean.binary, ['testgen', 'get', '--from', helperAsset], testgenOptions)).trim();
+  assert.equal(await bytesHash(installed), await bytesHash(helperAsset));
+  const description = JSON.parse(await checked(clean.binary, ['testgen', 'describe', '--json'], testgenOptions));
+  assert(description.capabilities.frameworks.length > 0);
+
   const env = {
     ...environment(clean),
+    PATH: [clean.installDir, environment(clean).PATH].join(path.delimiter),
     EXARCHOS_RC_BINARY: clean.binary,
   };
   const result = await checked(process.execPath, [
