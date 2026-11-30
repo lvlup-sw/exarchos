@@ -10,7 +10,7 @@ const RuleSourceSchema = z.object({
   revision: z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/).optional(),
 }).strict();
 
-// The authoring record keeps the predicate object. Prepare validates it with the catalog evaluator's schema.
+/** The authoring record keeps the predicate object. Prepare validates it with the catalog evaluator's schema. */
 export const AuthoredPolicyCheckSchema = z.object({
   id: SharedStableIdSchema,
   summary: z.string().trim().min(1).max(4_096),

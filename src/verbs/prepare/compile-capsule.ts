@@ -1,4 +1,3 @@
-import type { CapsuleInvariantPolicy } from '../../contract/capsule/invariant-policy.js';
 /**
  * Compiles one delegation batch into a capsule. The module is pure: the handler reads state, resolves the catalog, and passes in the versions and the timestamp.
  *
@@ -12,6 +11,7 @@ import type { CapsuleInvariantPolicy } from '../../contract/capsule/invariant-po
  * A capsule that fails validation is refused, never repaired. The cause is a plan that the batch cannot express, such as a dependency cycle, or a compiler defect.
  */
 
+import type { CapsuleInvariantPolicy } from '../../contract/capsule/invariant-policy.js';
 import { z } from 'zod';
 import { preparedDetailDeliverable } from './economy.js';
 

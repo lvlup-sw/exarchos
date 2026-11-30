@@ -1,4 +1,3 @@
-import { InvariantAuditReviewSchema } from '../../contract/capsule/invariant-policy.js';
 /**
  * The claim codec: the one normal form of a settlement claim, and each conversion of it.
  * `claimOfRequest` reads one request entry into the normal form.
@@ -13,6 +12,7 @@ import { InvariantAuditReviewSchema } from '../../contract/capsule/invariant-pol
  * The critic claim and the document claims of a batch have their own normal form, request reader and stored trace here.
  */
 
+import { InvariantAuditReviewSchema } from '../../contract/capsule/invariant-policy.js';
 import { z } from 'zod';
 import { MAX_CRITIC_DIMENSIONS } from '../../contract/capsule/exarchos-capsule.js';
 

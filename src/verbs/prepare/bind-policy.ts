@@ -92,6 +92,10 @@ function namedEnforcement(term: { mode: 'check'; check: unknown } | { mode: 'aud
     : { mode: 'audit', rubric: term['audit-prompt'] };
 }
 
+/**
+ * Selects review rules that can apply to this batch. Shipped audit prompts remain guidance.
+ * Exact opposite predicates at the same scope are decidable without a general solver.
+ */
 export function bindInvariantPolicy(input: {
   checkout: string;
   config: CheckoutConfig;
@@ -112,7 +116,6 @@ export function bindInvariantPolicy(input: {
   for (const entry of effective) {
     if (entry.enforcement === undefined) continue;
     const registered = captured.byId.get(entry.id);
-    // The shipped prompts stay in workflow guidance while their automated judgment is calibrated.
     if (registered === undefined && entry.enforcement.mode === 'audit') continue;
     const source = registered ?? {
       kind: 'shipped' as const, reference: 'exarchos:shipped-sdlc', digest: contentDigest(entry.raw),
@@ -140,7 +143,6 @@ export function bindInvariantPolicy(input: {
   }
   rules.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-  // Exact inversions of a check at the same scope are decidable without a general solver.
   const predicates = new Map<string, string>();
   for (const rule of rules) {
     if (rule.effect !== 'blocking' || rule.enforcement.mode !== 'check') continue;
