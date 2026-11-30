@@ -15,7 +15,12 @@ const { title, description, canonical } = Astro.props;
   </head>
   <body>
     <header>
-      <a href="/" aria-label="Remit home"><img src="/brand/remit/dark-lockup.svg" alt="" width="604" height="110" /></a>
+      <a href="/" aria-label="Remit home">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/brand/remit/dark-lockup.svg" />
+          <img src="/brand/remit/light-lockup.svg" alt="" width="664" height="150" />
+        </picture>
+      </a>
       <slot name="navigation" />
     </header>
     <main><slot /></main>
