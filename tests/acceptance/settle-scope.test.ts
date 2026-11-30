@@ -18,13 +18,15 @@ import * as path from 'node:path';
 import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
 import { canonicalPath } from '../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository, type FixtureFiles, type ScopedRepository } from '../helpers/scoped-repository.js';
 
 const STREAM = 'feat-settle-scope-acceptance';
@@ -37,8 +39,9 @@ const OK = 'node -e ""';
 
 /** The green fixture: a Node project whose static-analysis scripts each exit 0. */
 const GREEN_PROJECT: FixtureFiles = {
+  '.gitignore': 'approved-fixture-plan.md\n.exarchos.yml\n',
   'package.json': JSON.stringify(
-    { name: 'settle-scope-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'quality-check': OK } },
+    { name: 'settle-scope-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'test:run': OK } },
     null,
     2,
   ),
@@ -72,7 +75,7 @@ function withShippedTreeObserver(): DispatchContext {
     stateDir,
     eventStore,
     enableTelemetry: true,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'settle-scope-acceptance' }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
     capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
   };
 }
@@ -115,7 +118,7 @@ function planRows(taskIds: readonly string[]): Record<string, unknown>[] {
 
 /** A feature workflow in `delegate` with the given ready tasks, as rows of the event store only. */
 async function seed(taskIds: readonly string[]): Promise<void> {
-  await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature' } });
+  await seedActivePhaseAttempt(eventStore, STREAM);
   await eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await eventStore.append(STREAM, {
     type: 'state.patched',
@@ -129,7 +132,8 @@ async function prepareFrom(
   taskIds: readonly string[],
 ): Promise<{ readonly capsuleVersion: number; readonly scope: { readonly repository: string; readonly checkout: string } }> {
   await seed(taskIds);
-  const prepared = await call('prepare', { featureId: STREAM, repoRoot }, withShippedTreeObserver());
+  const intent = await approvedPlanIntent(repoRoot, taskIds.map(id => task(id)), INTEGRATION_BRANCH);
+  const prepared = await call('prepare', { featureId: STREAM, repoRoot, intent }, withShippedTreeObserver());
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const receipt = PreparedView.parse(prepared.data);
   return { capsuleVersion: receipt.capsuleVersion, scope: receipt.capsule.settlementContract.scope };
@@ -230,14 +234,17 @@ describe('settle checks each claimed worktree against the pinned scope', () => {
    * The checkout is the primary worktree on `main`, and a linked worktree holds the base branch. That linked worktree is
    * neither the checkout nor the primary worktree, and it is on the base branch.
    */
-  it('SettleScope_ALinkedWorktreeOfTheBaseBranchThatIsNotTheCheckout_IsUnresolvedAsOnTheBaseBranch', async () => {
+  it('SettleScope_SeparateIntegrationCheckout_RefusesBeforeVerification', async () => {
     const { primary, linked } = await repository.baseInLinkedWorktree();
     const { capsuleVersion, scope } = await prepareFrom(primary, ['task-a']);
     expect(scope.checkout).toBe(primary);
     expect(await git(linked, ['symbolic-ref', '--short', 'HEAD'])).toBe(INTEGRATION_BRANCH);
-    const receipt = await settle(capsuleVersion, [claimOn('task-a', linked)]);
-    const message = await unresolvedBeforeVerification(receipt, 'task-a', 'on-the-base-branch');
-    expect(message).toContain(JSON.stringify(INTEGRATION_BRANCH));
+    const result = await call('settle',
+      { featureId: STREAM, capsuleVersion, batchId: 'wrong-checkout', claims: [claimOn('task-a', linked)] },
+      withShippedTreeObserver());
+    expect(result).toMatchObject({ success: false, error: { code: 'INTEGRATION_REFUSED' } });
+    expect(await tasksWithGateRows()).toEqual([]);
+    expect(await completedTasks()).toEqual([]);
   }, CASE_TIMEOUT_MS);
 
   /**
@@ -283,7 +290,8 @@ describe('settle checks each claimed worktree against the pinned scope', () => {
    */
   it('SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst', async () => {
     const { capsuleVersion } = await prepareFrom(repository.checkout, ['task-a', 'task-b']);
-    const worktree = await repository.worktreeFor('task-a');
+    const worktree = await repository.worktreeFor('task-a', { 'task-a.ts': 'export {};' });
+    await repository.land('task-a');
     const receipt = await settle(
       capsuleVersion,
       [claimOn('task-a', worktree), claimOn('task-b', repository.checkout)],

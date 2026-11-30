@@ -1,7 +1,7 @@
 /**
  * A walk through the real dispatcher that leaves one settled feature stream with each ledger kind.
  *
- * The walk seeds a feature workflow with the seed helper, plans two tasks and prepares. It holds the first batch on a material deviation
+ * The walk seeds a feature workflow with the seed helper, approves a three-task plan and prepares. It holds the first batch on a material deviation
  * that names a third planned task, and it accepts the deviation. Then it prepares the continuation and settles the third task.
  * That settle moves the phase to `review`.
  * It keeps the shipped defaults: the SQLite backend of the composition root, telemetry on and the default capability grant.
@@ -13,7 +13,7 @@ import { readdir } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
-import { deriveMcpCallerIdentity } from '../../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identity.js';
 import { initializeContext } from '../../../src/dispatch/core/context.js';
 import { dispatch, type DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import type { EventStore } from '../../../src/events/store.js';
@@ -23,14 +23,13 @@ import { resolveWorkflowState } from '../../../src/verbs/resolve-state.js';
 import { deriveRepoKey } from '../../../src/utils/paths.js';
 import { SETTLEMENT_OUTCOMES, type SettlementOutcome } from '../../../src/verbs/settle/adjudicate.js';
 import { SettlementReceiptData } from '../../../src/verbs/settle/schemas.js';
+import { approvedPlanIntent, task } from '../capsule/prepared-authority.js';
 import { scopedRepository, type ScopedRepository } from '../scoped-repository.js';
+import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
 import { seedPatch, seedTransition, seedWorkflowStart } from '../seed-workflow.js';
 
 /** The stream of the walk. The emissions check refuses a stream id outside `/^[a-z0-9-]+$/`. */
 const WALK_STREAM = 'feat-workflow-replay-walk';
-
-/** The session of the MCP caller identity of the walk. */
-const WALK_SESSION = 'workflow-replay-walk';
 
 /** The branch that each task forks from. */
 const INTEGRATION_BRANCH = 'feature/workflow-replay';
@@ -136,12 +135,13 @@ export async function walkRepository(): Promise<ScopedRepository> {
     name: 'workflow-replay-walk',
     version: '1.0.0',
     private: true,
-    scripts: { lint: OK, typecheck: OK, 'quality-check': OK },
+    scripts: { lint: OK, typecheck: OK, 'test:run': OK },
   };
   return scopedRepository({
     integrationBranch: INTEGRATION_BRANCH,
     files: {
       'package.json': JSON.stringify(manifest, null, 2),
+      '.gitignore': '/approved-fixture-plan.md\n',
       [DESIGN_RECORD]: '# Replay walk\n\nThe design record of the settled feature walk.\n',
     },
   });
@@ -181,7 +181,7 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
   const context: DispatchContext = {
     ...base,
     enableTelemetry: true,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: WALK_SESSION }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
   };
   const store = context.eventStore;
   const streamId = WALK_STREAM;
@@ -239,7 +239,9 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
 
   const preparations: WalkPreparation[] = [];
   const prepare = async (): Promise<WalkPreparation> => {
-    const receipt = PreparedReceiptSchema.parse(await call('prepare', 'exarchos_orchestrate', { action: 'prepare', repoRoot: repository.checkout }));
+    const intent = await approvedPlanIntent(repository.checkout,
+      [task(first), task(second), task(third, { blockedBy: [first] })], INTEGRATION_BRANCH);
+    const receipt = PreparedReceiptSchema.parse(await call('prepare', 'exarchos_orchestrate', { action: 'prepare', repoRoot: repository.checkout, intent }));
     const phase = receipt.capsule.graph.tasks[0]?.stepId;
     if (phase === undefined) throw new Error('The prepared replay fixture has no task step.');
     const preparation = {
@@ -273,28 +275,29 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
   const claimedTrees = new Map<string, string>();
   const claimsOf = async (taskIds: readonly string[]): Promise<Record<string, unknown>[]> => {
     const claims: Record<string, unknown>[] = [];
+    for (const taskId of taskIds) await repository.worktreeFor(taskId, { [`${taskId}.ts`]: 'export {};' });
     for (const taskId of taskIds) {
       const worktreePath = await repository.worktreeFor(taskId);
       claimedTrees.set(taskId, worktreePath);
-      claims.push({ taskId, fields: { worktreePath, files: [`src/${taskId}.ts`] }, evidence: [] });
+      let forkCommit: string | undefined;
+      if (taskId === third) forkCommit = (await execFileAsync('git', ['rev-parse', 'HEAD^'], { cwd: worktreePath })).trim();
+      await repository.land(taskId);
+      claims.push({ taskId, fields: { worktreePath, ...(forkCommit === undefined ? {} : { forkCommit }) }, evidence: [] });
     }
     return claims;
   };
 
-  await seedWorkflowStart(store, streamId, { workflowType: 'feature', repoRoot: deriveRepoKey(process.cwd()) });
+  await seedWorkflowStart(store, streamId, { workflowType: 'feature', repoRoot: deriveRepoKey(repository.checkout) });
   await update({ 'artifacts.plan': DESIGN_RECORD });
   await move('plan-review');
   await update({ planReview: { approved: true } });
   await move('delegate');
   await update({
     'synthesis.integrationBranch': INTEGRATION_BRANCH,
-    tasks: [plannedTask(first, 'first', []), plannedTask(second, 'second', [])],
+    tasks: [plannedTask(first, 'first', []), plannedTask(second, 'second', []), plannedTask(third, 'third', [first])],
   });
 
   const compiled = await prepare();
-  await update({
-    tasks: [plannedTask(first, 'first', []), plannedTask(second, 'second', []), plannedTask(third, 'third', [first])],
-  });
 
   const deviationTasks = [third];
   const held = await settle('batch-1', compiled.capsuleVersion, {
