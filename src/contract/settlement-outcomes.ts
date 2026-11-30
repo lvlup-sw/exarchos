@@ -21,4 +21,3 @@ export const SETTLEMENT_OUTCOMES = Object.freeze([
 
 /** How a batch stands after adjudication. */
 export type SettlementOutcome = (typeof SETTLEMENT_OUTCOMES)[number];
-
