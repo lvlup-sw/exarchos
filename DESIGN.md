@@ -19,7 +19,7 @@ Match the artwork to its immediate background. For Markdown that follows the rea
 
 Use the [Astro homepage](docs/src/pages/index.astro) as the reference for public pages. Its dark canvas is `#251E1C`, primary text is `#FFF1DC`, supporting text is `#DBCDBD`, and links are underlined in `#F6BE65`. Commands sit on a recessed `#362C27` surface. Reserve the brighter accent for links, the mark and details that guide the eye.
 
-Set the public page title in Georgia and body text in the system sans serif at a 1.5 line height. Use monospace for commands, revision IDs and literal output. On the homepage, the title scales from 2.6 to 5rem and the introduction is limited to 46ch. Keep installation commands selectable and let long commands scroll within their own block.
+Set the public page title in Georgia and body text in the system sans serif at a 1.5 line height. Use monospace for commands, revision IDs and literal output. On the homepage, the title can use the full content width. Set it at 2.6–4.25rem with a 1.17 line height, and allow up to 64ch for the introduction. Keep installation commands selectable and let long commands scroll within their own block.
 
 For a sequence such as Prepare, Execute and Settle, keep the steps in reading order when columns collapse. For a receipt or technical report, align requirements, findings and evidence in rows so readers can compare them directly.
 
