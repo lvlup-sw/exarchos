@@ -33,6 +33,21 @@ describe('public Remit site', () => {
     expect(html).not.toContain('| bash');
   });
 
+  it('uses the README introduction and workflow descriptions verbatim', () => {
+    const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
+    const page = readFileSync(path.join(output, 'index.html'), 'utf8');
+    const plainText = (value: string) => value.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const intro = page.match(/<p class="intro"[^>]*>([\s\S]*?)<\/p>/)?.[1];
+    const rows = [...page.matchAll(/<li[^>]*>\s*<h2[^>]*>(.*?)<\/h2>\s*<p[^>]*>(.*?)<\/p>/gs)];
+    expect(intro).toBeTruthy();
+    expect(rows).toHaveLength(3);
+    const copy = readme.replace(/\*\*|`/g, '');
+    expect(copy).toContain(plainText(intro ?? ''));
+    for (const [, label, description] of rows) {
+      expect(copy).toContain(`| ${plainText(label!)} | ${plainText(description!)} |`);
+    }
+  });
+
   it('keeps repository documents and mounted archives out of the public site', () => {
     const mounted = readdirSync(docs, { withFileTypes: true }).filter(file => file.isSymbolicLink()).map(file => file.name);
     const publicPaths = readdirSync(output);

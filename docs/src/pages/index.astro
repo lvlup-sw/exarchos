@@ -2,21 +2,20 @@
 import ProductPage from '../layouts/ProductPage.astro';
 const published = process.env.REMIT_SITE_RELEASE === 'verified';
 const host = Astro.site!.origin;
-const steps = [
-  ['Prepare', 'Remit pins your requirements and checks in a versioned capsule.'],
-  ['Execute', 'Your agent builds the feature in its own harness and returns evidence.'],
-  ['Settle', 'Remit checks the target Git revision against the capsule and issues a receipt.'],
-];
 ---
-<ProductPage title="Remit — Verify an agent’s work against your design" description="Check an implementation against your approved design and trace each finding to evidence at a Git revision." canonical={Astro.site}>
+<ProductPage title="Remit — Verify an agent’s work against your design" description="Remit verifies semantic design intent by checking whether an implementation delivers the behavior you planned. Its receipt ties each finding to a requirement and the evidence from the Git revision under review." canonical={Astro.site}>
   <a slot="navigation" href="#install">{published ? 'Install' : 'Installers'}</a>
   <h1>Verify an agent’s work against your design.</h1>
-  <p class="intro">Each receipt shows which requirements the evidence supports and which still need work.</p>
-  <ol aria-label="Verification workflow">{steps.map(([step, description]) => <li><h2>{step}</h2><p>{description}</p></li>)}</ol>
+  <p class="intro">Remit verifies <strong>semantic design intent</strong> by checking whether an implementation delivers the behavior you planned. Its receipt ties each finding to a requirement and the evidence from the Git revision under review.</p>
+  <ol aria-label="Verification workflow">
+    <li><h2>Prepare</h2><p><code>remit prepare</code> pins the approved requirements, tasks, and checks in a versioned capsule.</p></li>
+    <li><h2>Execute the work</h2><p>Your agent implements the tasks with its harness’s native tools and returns claims and evidence.</p></li>
+    <li><h2>Settle</h2><p><code>remit settle</code> checks the claims and evidence at the target Git revision against the capsule and records a receipt.</p></li>
+  </ol>
   <section aria-labelledby="install">
     <h2 id="install">{published ? 'Install Remit' : 'Upcoming release'}</h2>
     {published ? <>
-    <p>Requires Node.js 20 or later.</p>
+    <p>The installer verifies the signed release, installs the Remit CLI, and offers the workflow plugin for the coding apps it detects. Choose Codex, Claude Code, or both. Local Code sessions in Claude Desktop use the Claude Code registration. The installer requires Node.js 20 or later.</p>
     <h3>macOS and Linux</h3>
     <pre><code>curl -fsSL {host}/get-remit.sh | bash</code></pre>
     <h3>Windows PowerShell</h3>
