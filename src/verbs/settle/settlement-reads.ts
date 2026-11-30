@@ -226,6 +226,8 @@ export interface SettlementInputs {
    * On the decision round, it is also absent when the plan does not resolve.
    */
   readonly planStanding?: (taskId: string) => TaskStanding;
+  /** Membership of the latest approved plan, read from authenticated custody. */
+  readonly approvedPlanTasks?: ReadonlySet<string>;
   /** The blob checks of the cited records, by evidence key. */
   readonly evidenceChecks: ReadonlyMap<string, EvidenceCheck>;
   /**
@@ -361,16 +363,20 @@ function boundaryOf(inputs: SettlementInputs, verdict: SettlementVerdict): Synth
 }
 
 /**
- * How a task that a deviation names stands on the round of the inputs, or undefined when the round reads no standing.
- * A task that the facts show complete is finished, whatever the plan says.
- * On the round that submits the batch, each other task stands as the plan says, and there is no standing without the plan.
- * On the decision round, each other task is finished when the plan shows it complete, and pending in all other cases.
- * Thus a decision still settles after a later plan drops a named task, and when the plan does not resolve.
+ * Typed membership comes from the latest approved plan, and authenticated accepted proofs give completion.
+ * A legacy submission uses the projected plan. A legacy decision treats every task without completion as pending.
  */
 function roundStanding(
   inputs: SettlementInputs,
   completed: ReadonlySet<string>,
 ): ((taskId: string) => TaskStanding) | undefined {
+  const approved = inputs.approvedPlanTasks;
+  if (approved !== undefined) {
+    return taskId => {
+      if (!approved.has(taskId)) return { kind: 'unknown' };
+      return completed.has(taskId) ? { kind: 'finished' } : { kind: 'pending' };
+    };
+  }
   const plan = inputs.planStanding;
   if (inputs.round === 0) {
     if (plan === undefined) return undefined;
