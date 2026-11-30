@@ -11,7 +11,7 @@ Between the two calls, the work uses the tools of the harness: subagents, git, t
 
 | Command | Use it to |
 |---------|-----------|
-| `exarchos prepare --input <file>` | Start a workflow from its approved plan, or compile a continuation after an approved edit |
+| `exarchos prepare --input <file>` | Start or continue a workflow with a typed plan and verification profile that the operator approved |
 | `exarchos settle --input <file>` | Submit a batch of task claims, a critic claim or the decisions of a held batch |
 | `exarchos capsule --stream-id <id> --capsule-version <n>` | Read a page of a capsule whose prepare receipt was capped |
 | `exarchos describe -f <featureId>` | Read one workflow: its phase, tasks, artifacts and recent events |
