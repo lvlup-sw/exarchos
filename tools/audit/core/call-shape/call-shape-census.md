@@ -169,7 +169,7 @@ Exception `corrective-capsule`: a task or a stage is unresolved after settlement
 
 - Registry: 12 actions over 4 tools (4 visible), action ids sha256 `cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6` from `tools/audit/registered-actions-snapshot.json`.
 - Contract authority `action-id-registry` digest `sha256:cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6` from `src/contract/contract-authority.lock.json`.
-- `content/delivery/skills/delegate/SKILL.md` sha256 `4a09640967581c0bd153cc7e5acbda60688509b3c6caf14f2b5932e50b0b574c`
+- `content/delivery/skills/delegate/SKILL.md` sha256 `99f7b441957924f599a9ebe68515e9f00ec15537d50367655e3a442933c3ed63`
 - `content/delivery/skills/oneshot/SKILL.md` sha256 `00e2153da68fc69f6b21bfb07bff56e33b6100d362fb84e8e788207560cf4850`
 - `content/design/skills/discover/SKILL.md` sha256 `266cff64734ab93f89145be6cd3b049574bec01327ebd6edb3421d578eb03e93`
 - `content/design/skills/ideate/SKILL.md` sha256 `99e501c1adc94757de5243ff4e6bb6d8b2108a5f913ed2b1f06c588160eb9cd3`

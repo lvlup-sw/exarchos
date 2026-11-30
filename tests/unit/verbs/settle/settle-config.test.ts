@@ -305,7 +305,7 @@ describe('settle — retired custody', () => {
     ]) {
       expect(refusalOf(await settle(request, gate))).toMatchObject({
         code: 'CAPSULE_UNRESOLVED',
-        message: expect.stringContaining('retired verification policy'),
+        message: expect.stringContaining('Prepare an approved typed plan before settling new results.'),
       });
     }
     expect(snapshotReads.checkouts).toEqual([]);

@@ -140,7 +140,7 @@ Check `capsule.provenance.compilerVersion` before dispatch. A fresh prepare comp
 | `PHASE_NOT_PREPARABLE` | The stream is at a phase that prepare cannot compile | Read the stream with `exarchos describe -f <featureId>`, and report the phase to a person |
 | `NOTHING_TO_PREPARE` | Every planned task is complete | Go to Step 4 (Review) |
 | `NO_READY_TASKS` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
-| `BASE_UNRESOLVED` | No usable integration branch, or a completed blocker landed on a commit that the base does not hold | Supply the actual integration branch in `intent.baseRef`, or land the blocker through the harness (Step 3), then prepare again |
+| `BASE_UNRESOLVED` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in `intent.baseRef` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
 | `SCOPE_UNRESOLVED` | `repoRoot` is not in a git work tree or is in another repository, the config does not load, a registered catalog does not resolve, or the config does not make static analysis blocking | Correct the cause that the message names, then prepare again (`references/troubleshooting.md`) |
 | `UNKNOWN_DEPENDENCY`, `INVALID_TASK_ID`, `INVALID_TASK_STAMP`, `CAPSULE_UNSOUND` | The plan cannot be expressed as a capsule | Fix the plan, approve the edited bytes and prepare again |
 | `DESIGN_APPROVAL_MISMATCH`, `PLAN_UNSOUND` | The approved bytes differ from the file, or the typed plan is invalid | Correct the source, get approval for its exact bytes and prepare again |
