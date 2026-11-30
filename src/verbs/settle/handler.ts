@@ -2439,8 +2439,11 @@ export async function handleSettle(
     );
   }
 
-  if (compilerPolicy(capsule.provenance.compilerVersion).immutable && capsule.graph.tasks.length > 0
-      && capsule.settlementContract.verificationProfileApproval === undefined) {
+  if (!compilerPolicy(capsule.provenance.compilerVersion).immutable) {
+    return refused('CAPSULE_UNRESOLVED',
+      'This capsule uses a retired verification policy. Prepare an approved typed plan before settling new results.');
+  }
+  if (capsule.settlementContract.verificationProfileApproval === undefined) {
     return refused('CAPSULE_UNRESOLVED',
       'The capsule has no approved verification profile. Prepare again with the approved profile digest before settling new results.');
   }

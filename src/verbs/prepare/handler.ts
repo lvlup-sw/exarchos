@@ -1231,8 +1231,14 @@ async function prepareFromSnapshot(
         && matchesReceipt(claim.result, streamId, operationId) ? receiptResult(claim.result) : claimMismatch();
     }
 
-    if (approvedIntent !== undefined && (verificationProfileApproval !== resolvedProfileDigest
-        || getDispatchContext()?.authorization?.identity.kind !== 'local-operator')) {
+    if (approvedIntent === undefined) {
+      return refused({
+        code: 'PREPARE_INTENT_REQUIRED',
+        message: 'New preparation needs an approved typed plan and a compile intent. Start a new typed workflow if this stream cannot be compiled.',
+      });
+    }
+    if (verificationProfileApproval !== resolvedProfileDigest
+        || getDispatchContext()?.authorization?.identity.kind !== 'local-operator') {
       return refused({
         code: 'VERIFICATION_APPROVAL_REQUIRED',
         message: 'Approve the resolved verification profile as a local operator before preparing. ' +

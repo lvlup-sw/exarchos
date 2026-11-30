@@ -3854,8 +3854,10 @@ describe('settle — a required result that the stream shows complete', () => {
     expect(unavailable).not.toHaveBeenCalled();
     unavailable.mockRestore();
     const fresh = await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-claimless-now' });
-    expect(fresh.success).toBe(false);
-    expect(fresh.error?.code).toBe('INVALID_INPUT');
+    expect(fresh).toMatchObject({
+      success: false,
+      error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy') },
+    });
     expect(await store.query(STREAM)).toHaveLength(tail);
   });
 });
