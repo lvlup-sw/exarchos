@@ -23,6 +23,7 @@ import {
   EdgeConditionNodeSchema,
   SharedStableIdSchema,
 } from '../ir/admission-ir.js';
+import { CapsuleInvariantPolicySchema } from './invariant-policy.js';
 import { deepStrictify, requireNonEmptyArrayFields, unwrapOptional } from './kernel-derivation.js';
 
 /** The capsule format version. It versions the shape of this file, not one compilation. */
@@ -514,6 +515,8 @@ export const CapsuleSettlementContractSchema = z
     verificationProfile: VerificationProfileSchema.optional(),
     /** The approved content address of the profile. Older recorded capsules have no approval. */
     verificationProfileApproval: KernelDigestSchema.optional(),
+    invariantPolicy: CapsuleInvariantPolicySchema.optional(),
+    invariantPolicyApproval: KernelDigestSchema.optional(),
     /**
      * The integration terms. Only compiler 8-vcs, compiler 9 and compiler 10 pin them, and the reference pass refuses them for each other compiler.
      * A compiler 10 capsule with no task stage pins none, because no task head lands on an integration ref.

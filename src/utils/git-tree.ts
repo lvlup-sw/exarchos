@@ -378,6 +378,10 @@ export async function createConstrainedGitReads(executable: string) {
     requireCommit: (gitDir: string, checkout: string, id: string) => run(gitDir, checkout, ['cat-file', '-e', `${constrainedCommitId(id)}^{commit}`]),
     ancestry: (gitDir: string, checkout: string, ancestor: string, descendant: string) => run(gitDir, checkout, ['merge-base', '--is-ancestor', constrainedCommitId(ancestor), constrainedCommitId(descendant)]),
     diff: (gitDir: string, checkout: string, base: string, head: string) => run(gitDir, checkout, ['diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--submodule=short', constrainedCommitId(base), constrainedCommitId(head), '--']),
+    policyDiff: (gitDir: string, checkout: string, base: string, head: string, paths: readonly string[]) => run(gitDir, checkout, [
+      '-c', 'core.quotePath=false', 'diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--submodule=short',
+      constrainedCommitId(base), constrainedCommitId(head), '--', ...paths.map(file => `:(literal)${file}`),
+    ]),
     nameStatus: (gitDir: string, checkout: string, base: string, head: string) => run(gitDir, checkout, [
       'diff', '--name-status', '-z', '--no-ext-diff', '--no-textconv', '--no-renames',
       constrainedCommitId(base), constrainedCommitId(head), '--',

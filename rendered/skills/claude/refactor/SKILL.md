@@ -91,7 +91,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit `verificationProfileDigest` from the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit `verificationProfileDigest` from the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as `intent.approval.invariantPolicyDigest`.
 
 ```json
 {

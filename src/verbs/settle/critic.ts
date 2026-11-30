@@ -1,3 +1,4 @@
+import type { InvariantAuditReview, InvariantEvidence } from '../../contract/capsule/invariant-policy.js';
 /**
  * The critic stage of a settlement. A compiler 9 capsule names one critic stage, and one critic claim of a batch judges it.
  * The verdict comes from the review verdict rule over the claim counts, at the integration tip that settle observes.
@@ -25,6 +26,7 @@ export interface CriticClaim {
   readonly low: number;
   readonly blockedReason?: string;
   readonly dimensionResults?: Readonly<Record<string, CriticDimensionResult>>;
+  readonly invariantAudit?: InvariantAuditReview;
   readonly pluginFindings?: readonly Readonly<Record<string, unknown>>[];
 }
 
@@ -42,6 +44,7 @@ export interface CriticLeafResult {
 export interface CriticSegmentOutcome {
   readonly tip: string;
   readonly leaves: readonly CriticLeafResult[];
+  readonly invariantEvidence?: InvariantEvidence;
   readonly failedLeaf?: CriticLeaf;
   readonly message?: string;
 }

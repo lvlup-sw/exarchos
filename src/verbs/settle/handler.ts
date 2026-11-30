@@ -1,3 +1,5 @@
+import { getDispatchContext } from '../../dispatch/dispatch-context.js';
+import { evaluatePinnedPolicy } from './evaluate-policy.js';
 /**
  * `settle`: the adjudication endpoint. One call judges one batch of claims against the capsule that the batch ran under,
  * and records one verdict. A refused batch is still a settlement: it returns success with `outcome: 'rejected'`.
@@ -1659,9 +1661,16 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
         const diff = base === undefined ? undefined : await observeIntegrationDiff(gitPath, scope, ref, base, final.tip);
         const reading = await readCheckout(call, scope, verificationProfile, true);
         if (reading.kind === 'changed') return { kind: 'refused', result: changedConfig(call, reading) };
-        call.inputs = { ...call.inputs, criticSegment: runCriticSegment({ claim: critic, tip: final.tip, diff, checkout: scope.checkout,
-          workflowType: call.workflowType, phase: stage.stepId, invariantIds: stage.reviewContext.invariantIds,
-          auditInvariantIds: stage.reviewContext.auditInvariantIds ?? [] }) };
+        const policyResult = base === undefined || diff === undefined
+          ? { failure: 'The reviewed diff could not be observed.' }
+          : await evaluatePinnedPolicy({
+            capsule, claim: critic, localOperator: getDispatchContext()?.authorization?.identity.kind === 'local-operator',
+            gitPath, scope, ref, base, tip: final.tip, phase: stage.stepId,
+          });
+        call.inputs = { ...call.inputs, criticSegment: runCriticSegment({ claim: critic, tip: final.tip, diff,
+          ...(policyResult.failure === undefined ? {} : { invariantFailure: policyResult.failure }),
+          ...(policyResult.evidence === undefined ? {} : { invariantEvidence: policyResult.evidence }),
+        }) };
       }
     }
     if (failure === undefined && !staged) return { kind: 'judged', judgement };
@@ -2011,6 +2020,7 @@ async function commitJudgement(
     verification: traces.map((trace) => bundleTraceOf(trace, runs.get(trace.taskId))),
     ...(call.integration === undefined ? {} : { integration: call.integration }),
     ...(inputs.critic === undefined ? {} : { criticClaim: criticTraceOf(inputs.critic) }),
+    ...(inputs.criticSegment?.invariantEvidence === undefined ? {} : { invariantEvidence: inputs.criticSegment.invariantEvidence }),
     ...(settledCritic === undefined ? {} : { critic: settledCritic }),
     ...(settledBoundary === undefined ? {} : { boundary: settledBoundary }),
     ...(inputs.documents === undefined ? {} : { documentClaims: documentTracesOf(inputs.documents) }),
@@ -2446,6 +2456,12 @@ export async function handleSettle(
   if (capsule.settlementContract.verificationProfileApproval === undefined) {
     return refused('CAPSULE_UNRESOLVED',
       'The capsule has no approved verification profile. Prepare again with the approved profile digest before settling new results.');
+  }
+
+  if (capsule.settlementContract.invariantPolicy === undefined
+      && capsule.graph.stages?.some(stage => stage.kind === 'critic' && stage.reviewContext.invariantIds.length > 0)) {
+    return refused('CAPSULE_UNRESOLVED',
+      'This capsule has no approved invariant policy. Prepare again before settling new results.');
   }
 
   const precheck = await integrationPrecheck(capsule);

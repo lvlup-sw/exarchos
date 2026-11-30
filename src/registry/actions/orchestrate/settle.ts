@@ -1,3 +1,4 @@
+import { InvariantAuditReviewSchema } from '../../../contract/capsule/invariant-policy.js';
 /**
  * The registration of the `settle` action: schema, contract, and economy. `settle` judges one batch
  * of returned claims against the capsule that was pinned at compile time. The judge and the custody
@@ -166,6 +167,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
             dimensionResults: z
               .record(z.string(), z.object({ passed: z.boolean(), findingCount: z.number().int().min(0) }).strict())
               .optional(),
+            invariantAudit: InvariantAuditReviewSchema.optional(),
             pluginFindings: z.array(z.record(z.string(), z.unknown())).max(MAX_CRITIC_PLUGIN_FINDINGS).optional(),
           })
           .strict()
