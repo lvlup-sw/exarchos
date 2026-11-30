@@ -9,16 +9,15 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
 import { z } from 'zod';
 
-import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
 import {
-  deriveMcpCallerIdentity,
+  deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
 } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -30,6 +29,8 @@ import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+
+import { approvedPlanIntent, approvedProfileDigest, task, textOf } from '../../../helpers/capsule/prepared-authority.js';
 
 const STREAM = 'feat-prepare-config';
 const INTEGRATION_BRANCH = 'feature/prepare-config';
@@ -76,7 +77,7 @@ function wiring(): DispatchContext {
 }
 
 function correlation(): ReturnType<typeof mintDispatchContext> {
-  const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-config-unit' });
+  const identity = deriveLocalOperatorIdentity(stateDir);
   return mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(CAPABILITIES)));
 }
 
@@ -100,9 +101,15 @@ async function seed(design?: string): Promise<void> {
 }
 
 /** One prepare of the stream from the given checkout, through its seam, with the real catalog resolver. */
-async function prepareFrom(checkout: string): Promise<ToolResult> {
+async function prepareFrom(checkout: string, designRef?: string): Promise<ToolResult> {
+  const intent = designRef === undefined
+    ? await approvedPlanIntent(checkout, [task('T-1'), task('T-2')], INTEGRATION_BRANCH)
+    : { mode: 'compile', designRef, baseRef: INTEGRATION_BRANCH, approval: {
+        decision: 'approved', designDigest: sha256(await readFile(path.resolve(checkout, designRef), 'utf8')),
+        verificationProfileDigest: approvedProfileDigest(checkout),
+      } };
   return runWithDispatchContext(correlation(), () =>
-    handlePrepare({ featureId: STREAM, repoRoot: checkout }, stateDir, wiring(), {
+    handlePrepare({ featureId: STREAM, repoRoot: checkout, intent }, stateDir, wiring(), {
       now: () => COMPILED_AT,
       scopeGit: seamAt(checkout),
     }),
@@ -229,21 +236,21 @@ describe('prepare pins the bytes of a design record under the checkout', () => {
   it('Prepare_AnEditedDesignRecord_CompilesTheNextCapsuleVersionAndAnUnchangedOneReplays', async () => {
     const checkout = await tempDir('prepare-config-record-');
     await mkdir(path.join(checkout, 'docs', 'specs'), { recursive: true });
-    await writeFile(path.join(checkout, 'docs', 'specs', 'record.md'), '# The first design\n');
+    await writeFile(path.join(checkout, 'docs', 'specs', 'record.md'), `# The first design\n${textOf([task('T-1')])}`);
     await seed('docs/specs/record.md');
 
-    const first = receiptOf(await prepareFrom(checkout));
+    const first = receiptOf(await prepareFrom(checkout, 'docs/specs/record.md'));
     expect(first.capsuleVersion).toBe(1);
-    expect(designSourcesOf(first)).toEqual([{ sourceId: 'design-record', digest: sha256('# The first design\n') }]);
+    expect(designSourcesOf(first)).toEqual([{ sourceId: 'design-record', digest: sha256(`# The first design\n${textOf([task('T-1')])}`) }]);
 
-    const replayed = receiptOf(await prepareFrom(checkout));
+    const replayed = receiptOf(await prepareFrom(checkout, 'docs/specs/record.md'));
     expect(replayed.capsuleVersion).toBe(1);
     expect(replayed.operationId).toBe(first.operationId);
 
-    await writeFile(path.join(checkout, 'docs', 'specs', 'record.md'), '# The second design\n');
-    const next = receiptOf(await prepareFrom(checkout));
+    await writeFile(path.join(checkout, 'docs', 'specs', 'record.md'), `# The second design\n${textOf([task('T-1')])}`);
+    const next = receiptOf(await prepareFrom(checkout, 'docs/specs/record.md'));
     expect(next.capsuleVersion).toBe(2);
-    expect(designSourcesOf(next)).toEqual([{ sourceId: 'design-record', digest: sha256('# The second design\n') }]);
+    expect(designSourcesOf(next)).toEqual([{ sourceId: 'design-record', digest: sha256(`# The second design\n${textOf([task('T-1')])}`) }]);
     expect((await store.query(STREAM)).filter((event) => event.type === 'workflow.prepared')).toHaveLength(2);
   });
 
@@ -257,35 +264,29 @@ describe('prepare pins the bytes of a design record under the checkout', () => {
     const mount = await tempDir('prepare-config-mount-');
     await mkdir(path.join(checkout, 'docs'));
     await symlink(mount, path.join(checkout, 'docs', 'specs'), process.platform === 'win32' ? 'junction' : 'dir');
-    await writeFile(path.join(mount, 'linked.md'), '# The linked design\n');
+    await writeFile(path.join(mount, 'linked.md'), `# The linked design\n${textOf([task('T-1')])}`);
     await seed('docs/specs/linked.md');
 
-    const first = receiptOf(await prepareFrom(checkout));
-    expect(designSourcesOf(first)).toEqual([{ sourceId: 'design-record', digest: sha256('# The linked design\n') }]);
+    const first = receiptOf(await prepareFrom(checkout, 'docs/specs/linked.md'));
+    expect(designSourcesOf(first)).toEqual([{ sourceId: 'design-record', digest: sha256(`# The linked design\n${textOf([task('T-1')])}`) }]);
 
-    await writeFile(path.join(mount, 'linked.md'), '# The linked design, edited\n');
-    const next = receiptOf(await prepareFrom(checkout));
+    await writeFile(path.join(mount, 'linked.md'), `# The linked design, edited\n${textOf([task('T-1')])}`);
+    const next = receiptOf(await prepareFrom(checkout, 'docs/specs/linked.md'));
     expect(next.capsuleVersion).toBe(2);
     expect(designSourcesOf(next)).toEqual([
-      { sourceId: 'design-record', digest: sha256('# The linked design, edited\n') },
+      { sourceId: 'design-record', digest: sha256(`# The linked design, edited\n${textOf([task('T-1')])}`) },
     ]);
   });
 
-  /**
-   * The reference is `../outside.md`, and that file exists beside the checkout. Only the text rule refuses the read.
-   * The design source pins the reference, and the rationale still names it.
-   */
-  it('Prepare_ADesignReferenceWhoseTextLeavesTheCheckout_IsPinnedByItsReference', async () => {
+  it('Prepare_ADesignReferenceWhoseTextLeavesTheCheckout_RefusesTheApprovedPlan', async () => {
     const parent = await tempDir('prepare-config-parent-');
     const checkout = path.posix.join(parent, 'checkout');
     await mkdir(checkout);
-    await writeFile(path.join(parent, 'outside.md'), '# A design outside the checkout\n');
+    await writeFile(path.join(parent, 'outside.md'), textOf([task('T-1')]));
     await seed('../outside.md');
 
-    const receipt = receiptOf(await prepareFrom(checkout));
-    expect(designSourcesOf(receipt)).toEqual([{ sourceId: 'design-reference', digest: contentDigest('../outside.md') }]);
-    expect(receipt.capsule.knowledge.rationale.map((entry) => entry.statement)).toEqual([
-      'The design of record is ../outside.md.',
-    ]);
+    const result = await prepareFrom(checkout, '../outside.md');
+    expect(result).toMatchObject({ success: false, error: { code: 'PLAN_UNSOUND' } });
+    expect((await store.query(STREAM)).filter(event => event.type === 'workflow.prepared')).toEqual([]);
   });
 });

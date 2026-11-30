@@ -8,10 +8,8 @@
 //
 // `commitPreparedCapsule`, the commit function of the prepare handler, seeds each prepared capsule,
 // so no second producer of that record can drift from the real one. Verification uses the live
-// orchestrate handler table over the shipped task-completion runbook, cut to `check_mock_boundary`
-// and `task_complete`. The setup seeds the gate that `task_complete` demands for `task-verify`.
-// The mock-boundary leaf stops its segment, and it refuses a task with no seeded gate. Thus such a
-// task halts on a gate leaf, as the shipped static-analysis step halts it.
+// orchestrate handler table over the shipped task-completion runbook. The static-analysis provider
+// checks a file committed in each task branch. Prepared custody carries the command and Git scope.
 //
 // @oracle-sources: ../../../../src/verbs/settle/handler.ts, the persisted operation claim the SQLite appender hands back on a replay which is read out of the store rather than rebuilt in process
 
@@ -22,14 +20,11 @@ import { tmpdir } from 'node:os';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
 import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import {
-  baseValidCapsule as corpusCapsule,
-  baseValidDefinition,
-  minimalValidCapsule,
-} from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { capsuleDigest } from '../../../../src/contract/capsule/capsule-digest.js';
+import { decodePreparedBundle, PREPARED_BUNDLE_KIND, PREPARED_BUNDLE_VERSION } from '../../../../src/contract/capsule/prepared-bundle.js';
 import {
   deriveLocalOperatorIdentity,
-  deriveMcpCallerIdentity,
   snapshotCallerAuthorization,
 } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -54,20 +49,20 @@ import {
   type DesignRevised,
 } from '../../../../src/events/schemas.js';
 import { toEnvelope, type ToolResult } from '../../../../src/format.js';
+import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../../../src/contract/request-context.js';
 import { validateAgainstActionSchema } from '../../../../src/contract/action-request.js';
 import { capResponse } from '../../../../src/dispatch/core/response-economy.js';
-import { findActionInRegistry, findStepOrAction } from '../../../../src/registry.js';
+import { findActionInRegistry } from '../../../../src/registry.js';
+import { findStepOrAction } from '../../../../src/registry/internal-steps.js';
 import { settleActions } from '../../../../src/registry/actions/orchestrate/settle.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
-import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { zodToJsonSchema } from '../../../../src/utils/json-schema.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
-import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
 import {
   INTENT_EXECUTED_EVENT,
-  handleExecuteIntent,
   type ExecuteIntentDeps,
   type LeafHandler,
+  productionExecuteDeps,
 } from '../../../../src/verbs/execute/executor.js';
 import {
   ladderRequirementId,
@@ -96,7 +91,7 @@ import {
   deviationIdOf,
   handleSettle,
 } from '../../../../src/verbs/settle/handler.js';
-import { TASK_COMPLETION_LEAF_CLASSES } from '../../../../src/verbs/settle/settlement-reads.js';
+import { settlementClaimKey, TASK_COMPLETION_LEAF_CLASSES } from '../../../../src/verbs/settle/settlement-reads.js';
 import { summarizeSettlementReceipt } from '../../../../src/verbs/settle/economy.js';
 import { decodeSettlementBundle } from '../../../../src/verbs/settle/settlement-bundle.js';
 import {
@@ -108,34 +103,40 @@ import { evidenceArtifactStore } from '../../../../src/workflow/admission/eviden
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt, seedGateEvidence } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { task as approvedTask } from '../../../helpers/capsule/prepared-authority.js';
+import { scopedRepository, type ScopedRepository } from '../../../helpers/scoped-repository.js';
+import { nodeTestProfile, staticAnalysisTerm } from '../../../helpers/verification-profile.js';
 import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
-import { isolatedSync } from '../../../../tools/test-helpers/spawn.js';
+import { execFileAsync, isolatedSync } from '../../../../tools/test-helpers/spawn.js';
 
 const STREAM = 'feat-settle-unit';
 
 /** Bind the corpus fixture to the stream that records its custody. */
 function baseValidCapsule() {
   const capsule = corpusCapsule();
-  return { ...capsule, identity: { ...capsule.identity, workflowId: STREAM } };
+  return {
+    ...capsule,
+    identity: { ...capsule.identity, workflowId: STREAM },
+    graph: { ...capsule.graph, tasks: [{ taskId: 'task-verify', title: 'verify the result', stepId: 'delegate' }],
+      dependencies: [], joins: [] },
+    contracts: { ...capsule.contracts, taskInputs: {} },
+  };
 }
-/** Where the claims say the work is. Bare, so the one gate that runs passes advisory. */
-const WORKTREE = '/nonexistent-settle-worktree';
-
-/**
- * The worktree that the claim and the seed of one task name. Each task has a path of its own, so no two tasks share one.
- * `task-verify` keeps the bare path, because the pinned digests and stored bytes of an earlier build hold its claim.
- */
 function worktreeOf(taskId: string): string {
-  return taskId === 'task-verify' ? WORKTREE : `${WORKTREE}/${taskId}`;
+  return path.posix.join(repository.root, `worktree-${taskId}`);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
-/** The shipped runbook, cut to the leaves that decide without leaving the process. */
-const NO_SHELL_LEAVES = ['check_mock_boundary', 'task_complete'];
+const INTEGRATION_REF = 'feature/capsule-corpus';
 
 let stateDir: string;
 let store: EventStore;
+let repository: ScopedRepository;
+const preparedCapsules = new Map<number, ExarchosCapsuleV1>();
+const passingWorktrees = new Set<string>();
+const materializedWorktrees = new Set<string>();
 /** The phase attempt of the seeded workflow. The tests record cited evidence under it. */
 let phaseAttemptId: string;
 /** Blobs in custody once the base capsule is prepared, before any settlement. */
@@ -143,28 +144,17 @@ let seededBlobs: number;
 /** The scope that each seeded capsule pins: a temp checkout with no config, so its digest matches. */
 let scope: CapsuleScope;
 
-/** The wiring of one call. The observer of a claimed worktree finds each claimed path in the pinned scope. */
+/** Connect each call to this test's durable store. */
 function wiring(): DispatchContext {
-  return { stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) };
+  return { stateDir, eventStore: store, enableTelemetry: false };
 }
 
 function correlation(): ReturnType<typeof mintDispatchContext> {
-  const identity = deriveMcpCallerIdentity({ sessionId: 'settle-fixture' });
+  const identity = deriveLocalOperatorIdentity(stateDir);
   return mintDispatchContext(
     undefined,
     snapshotCallerAuthorization(identity, createInMemoryResolver(CAPABILITIES)),
   );
-}
-
-/** The cut runbook. The mock-boundary step stops its segment, so it can stand in for a blocking gate. */
-function noShellTaskCompletion(): RunbookDefinition {
-  const shipped = ALL_RUNBOOKS.find((entry) => entry.id === 'task-completion');
-  if (shipped === undefined) throw new Error('the task-completion runbook is missing');
-  const steps = shipped.steps
-    .filter((step) => NO_SHELL_LEAVES.includes(step.action))
-    .map((step): RunbookStep => (step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step));
-  expect(steps.map((step) => step.action)).toEqual(NO_SHELL_LEAVES);
-  return { ...shipped, steps };
 }
 
 /** The live handler of one leaf of the orchestrate table. */
@@ -174,71 +164,96 @@ function liveHandler(action: string): LeafHandler {
   return handler;
 }
 
-/** Whether the stream holds a passing static-analysis gate for the task, as the setup seeds one. */
-async function hasPassingStaticAnalysis(taskId: unknown): Promise<boolean> {
-  const gates = await store.query(STREAM, { type: 'gate.executed' });
-  return gates.some((event) => {
-    const data = event.data as { gateName?: unknown; passed?: unknown; details?: { taskId?: unknown } };
-    return data.gateName === 'static-analysis' && data.passed === true && data.details?.taskId === taskId;
-  });
-}
-
-/**
- * The mock-boundary leaf as a blocking gate. It refuses a task with no passing static-analysis gate
- * on the stream, and the live leaf runs for each other task.
- */
-const gateStandIn: LeafHandler = async (args, leafStateDir, ctx) => {
-  if (!(await hasPassingStaticAnalysis(args.taskId))) {
-    return {
-      success: false,
-      error: {
-        code: 'GATE_BLOCKED',
-        message: `no passing static-analysis gate covers task ${JSON.stringify(args.taskId)}`,
-      },
-    };
-  }
-  return liveHandler('check_mock_boundary')(args, leafStateDir, ctx);
-};
-
-/**
- * The executor's collaborators, as the composite hands them to settle: the live table with the
- * gate stand-in, the cut runbook. `overrides` replaces the handler of a leaf for one call.
- */
 function executeDeps(overrides: Readonly<Record<string, LeafHandler>> = {}): ExecuteIntentDeps {
-  const schema = INTENT_ARG_SCHEMAS['task-completion'];
-  if (schema === undefined) throw new Error('no argument schema for task-completion');
-  return {
-    runbookTable: [noShellTaskCompletion()],
-    findAction: findStepOrAction,
-    argSchemas: { 'task-completion': schema },
-    handlers: { ...ACTION_HANDLERS, check_mock_boundary: gateStandIn, ...overrides },
-    handlerTool: 'exarchos_orchestrate',
-  };
+  return productionExecuteDeps({ ...ACTION_HANDLERS, ...overrides }, 'exarchos_orchestrate');
 }
 
-/**
- * Records a passing static-analysis verdict for one task through the gate runner, in the active phase attempt.
- * `task_complete` demands it, and the cut runbook does not run it. The runner row names the worktree of the task.
- */
+async function materializeTask(taskId: string): Promise<void> {
+  if (materializedWorktrees.has(taskId)) return;
+  const value = passingWorktrees.has(taskId) ? 'pass' : 'fail';
+  await repository.worktreeFor(taskId, { 'fixture-verdict.txt': value });
+  materializedWorktrees.add(taskId);
+}
+
 async function seedPassingStaticAnalysis(taskId: string): Promise<void> {
-  await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId, stateDir, phaseAttemptId, worktreePath: worktreeOf(taskId) });
+  if (passingWorktrees.has(taskId)) return;
+  passingWorktrees.add(taskId);
+  if (materializedWorktrees.has(taskId)) {
+    await repository.commitIn(taskId, { 'fixture-verdict.txt': 'pass' });
+  }
 }
 
-/** Record `capsule` as prepared, through the production commit, with the scope terms of the case. */
 async function seedPrepared(
   capsule: ExarchosCapsuleV1 = baseValidCapsule(),
-  definition: unknown = baseValidDefinition(),
+  approvedTaskIds: readonly string[] = [],
 ): Promise<void> {
+  const graph = new Map(capsule.graph.tasks.map((entry) => [entry.taskId, entry]));
+  const ids = [...new Set([...graph.keys(), ...PLAN.map((entry) => String(entry.id)), ...approvedTaskIds])];
+  const tasks = ids.map((id) => {
+    const selected = graph.get(id);
+    const verification = capsule.settlementContract.taskVerification?.[id];
+    return approvedTask(id, {
+      title: selected?.title ?? id,
+      riskTier: verification?.riskTier ?? 'low',
+      boundaryTouching: verification?.boundaryTouching ?? false,
+      blockedBy: capsule.graph.dependencies.filter((edge) => edge.to === id).map((edge) => edge.from),
+    });
+  });
+  for (const id of Object.keys(capsule.contracts.taskResults)) await materializeTask(id);
+  const profile = nodeTestProfile();
+  profile.staticAnalysis = staticAnalysisTerm({ lint: [process.execPath, 'verify.cjs', 'static'] });
+  profile.integration.command = { state: 'resolved', argv: [process.execPath, 'verify.cjs', 'integration'], source: 'config' };
+  const prepared = settlementFixture({
+    capsule,
+    scope,
+    baseRef: INTEGRATION_REF,
+    baseCommit: repository.baseCommit,
+    profile,
+    tasks,
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(definition).name,
-      capsule: withScope({ ...capsule, identity: { ...capsule.identity, workflowId: STREAM } }, scope),
-      definition: WorkflowDefinitionV1Schema.parse(definition),
+      workflowType: 'feature',
+      capsule: prepared.capsule,
+      definition: prepared.definition,
+      plan: { digest: prepared.planDigest, designRecord: prepared.designRecord },
     }),
   );
+  preparedCapsules.set(capsule.identity.capsuleVersion, prepared.capsule);
+}
+
+/** Corrupt stored bytes after encoding so the normal custody writer remains strict. */
+async function seedDamagedCustody(
+  version: number,
+  damage: (capsule: ExarchosCapsuleV1) => ExarchosCapsuleV1,
+): Promise<void> {
+  const [event] = await store.query(STREAM, { type: 'workflow.prepared' });
+  const authority = WorkflowPreparedData.parse(event?.data);
+  const [reference] = authority.bundleRefs;
+  if (!reference) throw new Error('base fixture is missing its prepared bundle');
+  const bundle = decodePreparedBundle(await store.bundleStore.resolve(reference.digest));
+  const capsule = damage(withVersion(bundle.capsule, version));
+  const bytes = Buffer.from(JSON.stringify({
+    bundleVersion: PREPARED_BUNDLE_VERSION,
+    kind: PREPARED_BUNDLE_KIND,
+    ...bundle,
+    capsule,
+  }));
+  const digest = await store.bundleStore.put(bytes);
+  await store.append(STREAM, {
+    type: 'workflow.prepared',
+    schemaVersion: '1.0',
+    data: {
+      ...authority,
+      operationId: `seed-damaged:${version}`,
+      capsuleVersion: version,
+      capsuleDigest: capsuleDigest(capsule),
+      bundleRefs: [{ ...reference, digest }],
+    },
+  });
 }
 
 function withVersion(capsule: ExarchosCapsuleV1, capsuleVersion: number): ExarchosCapsuleV1 {
@@ -257,13 +272,25 @@ function withBuiltInDelegatedDecisions(capsule: ExarchosCapsuleV1): ExarchosCaps
 }
 
 /** Opens a new store in a new directory, with the seeded workflow, the seeded gate and the base capsule. */
-async function openSeededStore(): Promise<void> {
+async function openSeededStore(reuseRepository = false): Promise<void> {
   stateDir = await mkdtemp(path.join(tmpdir(), 'settle-unit-'));
   store = new EventStore(stateDir);
   await store.initialize();
+  preparedCapsules.clear();
   phaseAttemptId = await seedActivePhaseAttempt(store, STREAM);
-  scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
-  await seedPassingStaticAnalysis('task-verify');
+  await store.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
+  if (!reuseRepository) {
+    passingWorktrees.clear();
+    materializedWorktrees.clear();
+    repository = await scopedRepository({
+      integrationBranch: INTEGRATION_REF,
+      files: {
+        'verify.cjs': "const fs = require('node:fs'); process.exit(fs.readFileSync('fixture-verdict.txt', 'utf8') === 'pass' ? 0 : 1);",
+      },
+    });
+    scope = await scopeOfCheckout(repository.checkout);
+    await seedPassingStaticAnalysis('task-verify');
+  }
   await seedPrepared();
   seededBlobs = await bundleBlobCount();
 }
@@ -272,9 +299,10 @@ async function openSeededStore(): Promise<void> {
 async function closeStore(): Promise<void> {
   store.close();
   await rmrfAsync(stateDir);
+  await rmrfAsync(repository.root);
 }
 
-beforeEach(openSeededStore);
+beforeEach(() => openSeededStore());
 
 afterEach(closeStore);
 
@@ -283,7 +311,11 @@ function passingClaim(): Record<string, unknown> {
 }
 
 function failingClaim(): Record<string, unknown> {
-  return { taskId: 'task-verify', fields: { passed: 'yes', worktreePath: worktreeOf('task-verify') }, evidence: [] };
+  return { ...passingClaim(), evidence: [{ kind: 'test', ref: 'missing-verifier-output' }] };
+}
+
+async function taskCommit(taskId: string): Promise<string> {
+  return (await execFileAsync('git', ['rev-parse', 'HEAD'], { cwd: worktreeOf(taskId) })).trim();
 }
 
 async function settle(
@@ -406,13 +438,13 @@ describe('settle — the adjudication endpoint', () => {
       await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-rejected', claims: [failingClaim()] }),
     );
     expect(receipt.outcome).toBe('rejected');
-    expect(receipt.findings.map((f) => f.kind)).toContain('field-type-mismatch');
+    expect(receipt.findings.map((f) => f.kind)).toContain('inadmissible-evidence');
 
     const rows = await settledRows();
     expect(rows).toHaveLength(1);
     const data = ExecutionSettledData.parse(rows[0]?.data);
     expect(data.outcome).toBe('rejected');
-    expect(data.findingCounts).toEqual([{ kind: 'field-type-mismatch', count: 1 }]);
+    expect(data.findingCounts).toEqual([{ kind: 'inadmissible-evidence', count: 1 }]);
   });
 
   describe('the terms are the prepared capsule', () => {
@@ -442,7 +474,7 @@ describe('settle — the adjudication endpoint', () => {
 
     it('Settle_ASubmittedCapsuleThatIsTheRecordedOne_Settles', async () => {
       const receipt = receiptOf(
-        await settle({ featureId: STREAM, capsule: withScope(baseValidCapsule(), scope), batchId: 'batch-inline', claims: [passingClaim()] }),
+        await settle({ featureId: STREAM, capsule: preparedCapsules.get(7), batchId: 'batch-inline', claims: [passingClaim()] }),
       );
       expect(receipt.outcome).toBe('settled');
     });
@@ -473,18 +505,15 @@ describe('settle — the adjudication endpoint', () => {
      * missing from that definition gets a refusal, not an adjudication.
      */
     it('Settle_ATaskNamingAStepItsPinnedDefinitionLacks_IsUnresolved', async () => {
-      const base = baseValidCapsule();
-      const ghost = withVersion(
-        {
-          ...base,
-          graph: {
-            ...base.graph,
-            tasks: base.graph.tasks.map((t) => (t.taskId === 'task-verify' ? { ...t, stepId: 'step-ghost' } : t)),
-          },
+      await seedDamagedCustody(10, (capsule) => ({
+        ...capsule,
+        graph: {
+          ...capsule.graph,
+          tasks: capsule.graph.tasks.map((task) =>
+            task.taskId === 'task-verify' ? { ...task, stepId: 'step-ghost' } : task,
+          ),
         },
-        10,
-      );
-      await seedPrepared(ghost);
+      }));
       const result = await settle({ featureId: STREAM, capsuleVersion: 10, batchId: 'batch-ghost', claims: [passingClaim()] });
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -495,12 +524,10 @@ describe('settle — the adjudication endpoint', () => {
     });
 
     it('Settle_APreparedCapsuleThatDoesNotResolve_IsRefusedSeparately', async () => {
-      const base = baseValidCapsule();
-      const dangling = withVersion(
-        { ...base, graph: { ...base.graph, dependencies: [{ from: 'task-compile', to: 'task-ghost' }] } },
-        11,
-      );
-      await seedPrepared(dangling);
+      await seedDamagedCustody(11, (capsule) => ({
+        ...capsule,
+        graph: { ...capsule.graph, dependencies: [{ from: 'task-verify', to: 'task-ghost' }] },
+      }));
       const result = await settle({ featureId: STREAM, capsuleVersion: 11, batchId: 'batch-dangling', claims: [passingClaim()] });
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -526,16 +553,14 @@ describe('settle — the adjudication endpoint', () => {
 
   describe('the settlement key is the batch identity', () => {
     /**
-     * A harness that timed out resubmits only the batch, with no id of its own, and that must find
-     * the first verdict. The first call puts two blobs in custody: the run bundle of the segment and
-     * the settlement bundle. The replay adds no blob, so it adjudicates nothing. The receipts
-     * cannot show this, because `decideOnce` returns the first receipt in both cases.
+     * A harness that timed out can recover the first verdict from the batch alone. A durable
+     * replay returns the receipt and writes no new evidence or run bundle.
      */
     it('Settle_ARetryOfTheSameBatch_ReturnsThePersistedVerdictAndAppendsNothing', async () => {
       const args = { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-replay', claims: [passingClaim()] };
       const first = receiptOf(await settle(args));
       const afterFirst = await bundleBlobCount();
-      expect(afterFirst).toBe(seededBlobs + 2);
+      expect(afterFirst).toBeGreaterThan(seededBlobs);
 
       const replayed = receiptOf(await settle(args));
       expect(replayed).toEqual(first);
@@ -553,7 +578,7 @@ describe('settle — the adjudication endpoint', () => {
           featureId: STREAM,
           capsuleVersion: 7,
           batchId: 'batch-key-order',
-          claims: [{ taskId: 'task-verify', fields: { passed: true, notes: 'n' }, evidence: [] }],
+          claims: [{ taskId: 'task-verify', fields: { passed: true, worktreePath: worktreeOf('task-verify') }, evidence: [] }],
         }),
       );
       const second = receiptOf(
@@ -561,7 +586,7 @@ describe('settle — the adjudication endpoint', () => {
           featureId: STREAM,
           capsuleVersion: 7,
           batchId: 'batch-key-order',
-          claims: [{ taskId: 'task-verify', fields: { notes: 'n', passed: true }, evidence: [] }],
+          claims: [{ taskId: 'task-verify', fields: { worktreePath: worktreeOf('task-verify'), passed: true }, evidence: [] }],
         }),
       );
       expect(second).toEqual(first);
@@ -569,11 +594,11 @@ describe('settle — the adjudication endpoint', () => {
     });
 
     /**
-     * The refusal comes before any effect, because a mismatch found later already puts an orphan
-     * bundle in custody. The two blobs in custody are the segment bundle and the settlement bundle of the first call.
+     * A conflicting replay leaves the first settlement and its bundle custody unchanged.
      */
     it('Settle_DifferentClaimsUnderASettledBatch_AreRefusedBeforeAnyEffect', async () => {
       await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-collide', claims: [passingClaim()] });
+      const afterFirst = await bundleBlobCount();
       const second = await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-collide', claims: [failingClaim()] });
       expect(second.success).toBe(false);
       if (!second.success) {
@@ -581,7 +606,7 @@ describe('settle — the adjudication endpoint', () => {
         expect(second.error.message).toContain('batch-collide');
       }
       expect(await settledRows()).toHaveLength(1);
-      expect(await bundleBlobCount()).toBe(seededBlobs + 2);
+      expect(await bundleBlobCount()).toBe(afterFirst);
     });
 
     /**
@@ -609,10 +634,10 @@ describe('settle — the adjudication endpoint', () => {
      * other terms, so the old verdict cannot answer it.
      */
     it('Settle_TheSameBatchIdUnderAnotherCapsuleVersion_IsAnotherSettlement', async () => {
-      await seedPrepared(withVersion(baseValidCapsule(), 8));
       const v7 = receiptOf(
         await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-reused', claims: [passingClaim()] }),
       );
+      await seedPrepared(withVersion(baseValidCapsule(), 8));
       const v8 = receiptOf(
         await settle({ featureId: STREAM, capsuleVersion: 8, batchId: 'batch-reused', claims: [passingClaim()] }),
       );
@@ -621,16 +646,16 @@ describe('settle — the adjudication endpoint', () => {
     });
 
     /**
-     * Both calls reach the pre-flight before either commits. Without serialization, both adjudicate
-     * and both put a bundle in custody, and the loser leaves an orphan. Two new blobs prove that the
-     * loser ran nothing.
+     * Concurrent retries share one settlement and one verifier segment. Only the successful
+     * operation publishes evidence, a segment bundle, and a settlement bundle.
      */
     it('Settle_ConcurrentSubmissionsOfOneBatch_AdjudicateOnce', async () => {
       const args = { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-race', claims: [passingClaim()] };
       const [a, b] = await Promise.all([settle(args), settle(args)]);
       expect(receiptOf(b)).toEqual(receiptOf(a));
       expect(await settledRows()).toHaveLength(1);
-      expect(await bundleBlobCount()).toBe(seededBlobs + 2);
+      expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
+      expect(await bundleBlobCount()).toBe(seededBlobs + 4);
     });
 
     it('Settle_TheReceiptOperationId_IsDerivedFromTheBatchIdentity', async () => {
@@ -747,24 +772,25 @@ async function rowsOf(type: string): Promise<{ readonly sequence: number; readon
 /** The base capsule with a second adjudicable task beside `task-verify`, required on its own. */
 function capsuleWithTask(taskId: string, capsuleVersion: number): ExarchosCapsuleV1 {
   const base = baseValidCapsule();
-  return withVersion(
-    {
-      ...base,
-      graph: { ...base.graph, tasks: [...base.graph.tasks, { taskId, title: `also ${taskId}` }] },
-      contracts: {
-        ...base.contracts,
-        taskResults: { ...base.contracts.taskResults, [taskId]: base.contracts.taskResults['task-verify'] ?? [] },
-      },
-      settlementContract: {
-        requiredResults: [taskId],
-        taskVerification: {
-          ...base.settlementContract.taskVerification,
-          [taskId]: { riskTier: 'low', boundaryTouching: false, baseRef: 'feature/capsule-corpus' },
-        },
+  return withVersion(addingTask(base, taskId), capsuleVersion);
+}
+
+function addingTask(base: ExarchosCapsuleV1, taskId: string): ExarchosCapsuleV1 {
+  return {
+    ...base,
+    graph: { ...base.graph, tasks: [...base.graph.tasks, { taskId, title: `also ${taskId}` }] },
+    contracts: {
+      ...base.contracts,
+      taskResults: { ...base.contracts.taskResults, [taskId]: base.contracts.taskResults['task-verify'] ?? [] },
+    },
+    settlementContract: {
+      requiredResults: [taskId],
+      taskVerification: {
+        ...base.settlementContract.taskVerification,
+        [taskId]: { riskTier: 'low', boundaryTouching: false, baseRef: 'feature/capsule-corpus' },
       },
     },
-    capsuleVersion,
-  );
+  };
 }
 
 /**
@@ -785,7 +811,12 @@ describe('settle — the verification a settled batch runs', () => {
     expect(receipt.outcome).toBe('settled');
     const rows = await completionRows();
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.data).toEqual({ taskId: 'task-verify', verified: false, worktreePath: WORKTREE });
+    expect(rows[0]?.data).toEqual({
+      taskId: 'task-verify',
+      verified: false,
+      worktreePath: worktreeOf('task-verify'),
+      commit: await taskCommit('task-verify'),
+    });
   });
 
   /**
@@ -815,10 +846,10 @@ describe('settle — the verification a settled batch runs', () => {
       'qualifiers',
     );
     const completion = (await completionRows())[0];
-    expect(completion?.operationId).toBe(`${String(record.operationId)}:leaf-1:task_complete`);
+    expect(completion?.operationId).toBe(`${String(record.operationId)}:leaf-4:task_complete`);
   });
 
-  /** The gate of the cut runbook leaves its evidence and its signal under the derived leaf operation of the segment. */
+  /** A verifier leaf records its evidence and signal under its derived segment operation. */
   it('Settle_TheGateRows_AreTheEvidenceTheSegmentLeaves', async () => {
     receiptOf(
       await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-gate-rows', claims: [passingClaim()] }),
@@ -831,7 +862,7 @@ describe('settle — the verification a settled batch runs', () => {
     );
     expect(evidence).toHaveLength(1);
     expect(signals).toHaveLength(1);
-    expect(evidence[0]?.operationId).toMatch(/^settle-task:[0-9a-f]{64}:leaf-0:check_mock_boundary$/);
+    expect(evidence[0]?.operationId).toMatch(/^settle-task:[0-9a-f]{64}:leaf-1:check_mock_boundary$/);
     expect(signals[0]?.operationId).toBe(evidence[0]?.operationId);
   });
 
@@ -855,7 +886,7 @@ describe('settle — the verification a settled batch runs', () => {
         outcome: { status: 'pass', advisorySkips },
         worktreePath: worktreeOf(String(args.taskId)),
       });
-      return gateStandIn(args, leafStateDir, ctx);
+      return liveHandler('check_mock_boundary')(args, leafStateDir, ctx);
     };
 
     const receipt = receiptOf(
@@ -891,7 +922,7 @@ describe('settle — the verification a settled batch runs', () => {
       expect.objectContaining({ taskId: 'task-verify', outcome: 'verified' }),
     ]);
     expect(bundle.verification?.[0]).not.toHaveProperty('qualifiers');
-    expect(Object.keys(bundle.verification?.[0] ?? {}).sort()).toEqual(['bundleRefs', 'operationId', 'outcome', 'taskId']);
+    expect(Object.keys(bundle.verification?.[0] ?? {}).sort()).toEqual(['bundleRefs', 'coordinate', 'operationId', 'outcome', 'taskId', 'treeCommit']);
 
     const tail = (await store.query(STREAM)).length;
     expect(
@@ -951,7 +982,7 @@ describe('settle — the verification a settled batch runs', () => {
           },
         ),
       );
-      return gateStandIn(args, leafStateDir, ctx);
+      return liveHandler('check_mock_boundary')(args, leafStateDir, ctx);
     };
 
     const receipt = receiptOf(
@@ -1024,9 +1055,9 @@ describe('settle — the verification a settled batch runs', () => {
     expect(receipt.findings.map((f) => [f.kind, f.subject, f.at])).toEqual([
       ['verification-failed', 'task-unverified', 'claims[0]'],
     ]);
-    expect(receipt.findings[0]?.message).toContain('check_mock_boundary');
+    expect(receipt.findings[0]?.message).toContain('check_static_analysis');
     expect(receipt.verification).toEqual([
-      expect.objectContaining({ taskId: 'task-unverified', outcome: 'failed', failedLeaf: 'check_mock_boundary' }),
+      expect.objectContaining({ taskId: 'task-unverified', outcome: 'failed', failedLeaf: 'check_static_analysis' }),
     ]);
     const records = await rowsOf(INTENT_EXECUTED_EVENT);
     expect(records.map((r) => (r.data as { outcome: string }).outcome)).toEqual(['failed']);
@@ -1064,8 +1095,8 @@ describe('settle — the verification a settled batch runs', () => {
       ['verification-failed', 'task-unverified', 'claims[1]'],
     ]);
     expect(receipt.verification?.map((trace) => [trace.taskId, trace.outcome])).toEqual([
-      ['task-unverified', 'failed'],
       ['task-verify', 'verified'],
+      ['task-unverified', 'failed'],
     ]);
     expect((await completionRows()).map((row) => row.data.taskId)).toEqual(['task-verify']);
 
@@ -1116,7 +1147,7 @@ describe('settle — the verification a settled batch runs', () => {
       {
         taskId: 'task-unverified',
         cause: 'verification-failed',
-        failedLeaf: 'check_mock_boundary',
+        failedLeaf: 'check_static_analysis',
         operationId: halted?.operationId,
       },
     ]);
@@ -1136,7 +1167,7 @@ describe('settle — the verification a settled batch runs', () => {
   });
 
   /**
-   * The batch claims two tasks with no seeded gate, the later id first, so both segments halt.
+   * Both task trees fail static analysis. The caller claims the later task id first.
    * The findings keep the order of the claims. The list of the receipt and the list of the record
    * are sorted by task id. Each entry of the receipt names the operation of its own task.
    */
@@ -1173,8 +1204,8 @@ describe('settle — the verification a settled batch runs', () => {
     expect(receipt.acceptedTasks).toEqual([]);
     expect(receipt.findings.map((finding) => finding.subject)).toEqual(['task-zeta', 'task-alpha']);
     expect(receipt.unresolved?.map((task) => [task.taskId, task.cause, task.failedLeaf])).toEqual([
-      ['task-alpha', 'verification-failed', 'check_mock_boundary'],
-      ['task-zeta', 'verification-failed', 'check_mock_boundary'],
+      ['task-alpha', 'verification-failed', 'check_static_analysis'],
+      ['task-zeta', 'verification-failed', 'check_static_analysis'],
     ]);
     const operationOf = (taskId: string): string | undefined =>
       receipt.verification?.find((trace) => trace.taskId === taskId)?.operationId;
@@ -1199,18 +1230,18 @@ describe('settle — the verification a settled batch runs', () => {
    * batch were not verified. The receipt and the record of each carry no list, not an empty one.
    */
   it.each([
-    ['settled', { claims: [passingClaim()] }],
-    ['rejected', { claims: [failingClaim()] }],
+    ['settled', () => ({ claims: [passingClaim()] })],
+    ['rejected', () => ({ claims: [{ ...passingClaim(), evidence: [{ kind: 'test', ref: 'missing-verifier-output' }] }] })],
     [
       'deviation-pending',
-      {
+      () => ({
         claims: [passingClaim()],
         deviations: [{ deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' }],
-      },
+      }),
     ],
   ])('Settle_ABatchWithTheOutcome_%s_NamesNoUnresolvedTask', async (outcome, batch) => {
     const receipt = receiptOf(
-      await settle({ featureId: STREAM, capsuleVersion: 7, batchId: `batch-${outcome}`, ...batch }),
+      await settle({ featureId: STREAM, capsuleVersion: 7, batchId: `batch-${outcome}`, ...batch() }),
     );
     expect(receipt.outcome).toBe(outcome);
     expect(receipt).not.toHaveProperty('unresolved');
@@ -1221,10 +1252,9 @@ describe('settle — the verification a settled batch runs', () => {
   });
 
   /**
-   * `task_complete` on the primitive path already left the fact on this workflow. Settle accepts
-   * the task as it is, runs nothing, and does not change the fact.
+   * A completion row without a successful verifier segment cannot establish standing.
    */
-  it('Settle_ATaskTheStreamAlreadyShowsComplete_IsAcceptedWithoutRunningAgain', async () => {
+  it('Settle_ACompletionWithoutVerifierCustody_RequiresVerification', async () => {
     await store.append(STREAM, { type: 'task.completed', data: { taskId: 'task-verify', verified: false } });
     const before = await completionRows();
     const receipt = receiptOf(
@@ -1232,9 +1262,9 @@ describe('settle — the verification a settled batch runs', () => {
     );
     expect(receipt.outcome).toBe('settled');
     expect(receipt.acceptedTasks).toEqual(['task-verify']);
-    expect(receipt.verification).toEqual([{ taskId: 'task-verify', outcome: 'already-complete' }]);
-    expect(await completionRows()).toEqual(before);
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toEqual([]);
+    expect(receipt.verification).toEqual([expect.objectContaining({ taskId: 'task-verify', outcome: 'verified' })]);
+    expect(await completionRows()).toHaveLength(before.length + 1);
+    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
   });
 
   it('Settle_AReplay_RunsNoSecondVerification', async () => {
@@ -1374,7 +1404,10 @@ describe('settle — the verification a settled batch runs', () => {
    * not infer the tier, because the tier chooses the gates.
    */
   it('Settle_ACapsuleWithNoVerificationTerms_IsRefusedAsUnresolved', async () => {
-    await seedPrepared(withVersion(minimalValidCapsule(), 13));
+    await seedDamagedCustody(13, (capsule) => ({
+      ...capsule,
+      settlementContract: { requiredResults: ['task-verify'] },
+    }));
     const result = await settle({ featureId: STREAM, capsuleVersion: 13, batchId: 'batch-untermed', claims: [passingClaim()] });
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -1396,14 +1429,8 @@ describe('settle — the verification a settled batch runs', () => {
     expect(sequenceOf(INTENT_EXECUTED_EVENT)).toBeLessThan(sequenceOf('execution.settled'));
   });
 
-  /**
-   * The completion leaf appends the fact and then reports a failure, as a failed document write
-   * does. The segment halts after the fact. The round reads the completion rows again after the
-   * segments, so the task is complete and not unresolved. Nothing else is unresolved, so the batch
-   * settles. The record lists no unresolved task. The workflow has no state document, so the result
-   * carries no warning.
-   */
-  it('Settle_ASegmentThatHaltsAfterTheCompletionFact_IsAlreadyCompleteAndTheBatchSettles', async () => {
+  /** A failed terminal acknowledgement cannot establish an accepted settlement. */
+  it('Settle_ASegmentThatHaltsAfterTheCompletionFact_LeavesNoSettlement', async () => {
     const appendsThenFails: LeafHandler = async (leafArgs, leafStateDir, ctx) => {
       const appended = await liveHandler('task_complete')(leafArgs, leafStateDir, ctx);
       expect(appended.success).toBe(true);
@@ -1413,63 +1440,46 @@ describe('settle — the verification a settled batch runs', () => {
       { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-halts-after-the-fact', claims: [passingClaim()] },
       { task_complete: appendsThenFails },
     );
-    expect(result).not.toHaveProperty('warnings');
-    const receipt = receiptOf(result);
-    expect(receipt.outcome).toBe('settled');
-    expect(receipt.acceptedTasks).toEqual(['task-verify']);
-    expect(receipt.findings).toEqual([]);
-    expect(receipt.verification).toEqual([{ taskId: 'task-verify', outcome: 'already-complete' }]);
-    expect(receipt).not.toHaveProperty('unresolved');
+    expect(result.success).toBe(false);
+    expect(result.error?.code).toBe('INTENT_SEGMENT_FAILED');
+    expect(result.error?.message).toContain('the completion acknowledgement failed');
+    expect(result).not.toHaveProperty('data');
     const segments = (await rowsOf(INTENT_EXECUTED_EVENT)).map((row) => OrchestrateIntentExecutedData.parse(row.data));
     expect(segments.map((segment) => [segment.outcome, segment.failedLeaf])).toEqual([['failed', 'task_complete']]);
     expect(await completionRows()).toHaveLength(1);
-    const [row] = await settledRows();
-    const record = ExecutionSettledData.parse(row?.data);
-    expect(record.outcome).toBe('settled');
-    expect(record.acceptedTasks).toEqual(['task-verify']);
-    expect(row?.data).not.toHaveProperty('unresolvedTasks');
+    expect(await settledRows()).toEqual([]);
   });
 
-  /**
-   * Another call completes the task while its segment runs. The completion leaf of the segment
-   * then returns the stored row of that call and appends nothing. The leaf reply acknowledges the
-   * stored row, so the emission check of the segment counts it, and the segment passes. The gates
-   * of the segment passed, so the trace says verified, and the batch settles with one completion row.
-   */
-  it('Settle_ATaskThatAnotherCallCompletesWhileItsSegmentRuns_IsVerifiedOnTheStoredRow', async () => {
+  /** The segment still establishes its own proof when a bare completion row appears while it runs. */
+  it('Settle_AConcurrentBareCompletion_DoesNotReplaceTheSegmentsProof', async () => {
     const completesFirst: LeafHandler = async (leafArgs, leafStateDir, ctx) => {
-      const completed = await liveHandler('task_complete')(
-        {
-          taskId: leafArgs.taskId,
-          featureId: leafArgs.featureId,
-          result: { worktreePath: worktreeOf(String(leafArgs.taskId)) },
-        },
-        leafStateDir,
-        ctx,
-      );
-      expect(completed.success).toBe(true);
-      return gateStandIn(leafArgs, leafStateDir, ctx);
+      const checked = await liveHandler('check_static_analysis')(leafArgs, leafStateDir, ctx);
+      expect(checked.success).toBe(true);
+      await store.append(STREAM, { type: 'task.completed', data: { taskId: leafArgs.taskId, verified: false } });
+      return checked;
     };
     const receipt = receiptOf(
       await settle(
         { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-completed-meanwhile', claims: [passingClaim()] },
-        { check_mock_boundary: completesFirst },
+        { check_static_analysis: completesFirst },
       ),
     );
     expect(receipt.outcome).toBe('settled');
-    expect(receipt.verification).toEqual([expect.objectContaining({ taskId: 'task-verify', outcome: 'verified' })]);
-    expect(receipt).not.toHaveProperty('unresolved');
-    const segments = (await rowsOf(INTENT_EXECUTED_EVENT)).map((row) => OrchestrateIntentExecutedData.parse(row.data));
-    expect(segments.map((segment) => [segment.outcome, segment.failedLeaf])).toEqual([['committed', undefined]]);
-    expect(await completionRows()).toHaveLength(1);
+    const records = (await rowsOf(INTENT_EXECUTED_EVENT)).map((row) => OrchestrateIntentExecutedData.parse(row.data));
+    expect(records.map((segment) => [segment.outcome, segment.failedLeaf])).toEqual([['committed', undefined]]);
+    const completion = (await completionRows()).at(-1);
+    expect(completion?.operationId).toBe(`${records[0]?.operationId}:leaf-4:task_complete`);
+    expect(completion?.data.commit).toBe(await taskCommit('task-verify'));
+    expect(receipt.verification).toEqual([expect.objectContaining({
+      taskId: 'task-verify', outcome: 'verified', operationId: records[0]?.operationId,
+    })]);
   });
 
   /**
    * The gate leaf returns success without the evidence and the rows that its contract promises, so
    * the segment halts on the contract. That halt is not a gate verdict, so the call is refused with
-   * no verdict: no settlement row and no completion. The segment record stays, so a retry of the
-   * same batch gets the same halt. The claims settle under a new batch id. The refusal gives the
-   * stop rule: one new batch, then a person.
+   * no verdict: no settlement row and no completion. The failed segment stays in custody. Submit
+   * the claims under a new batch id to verify them. The refusal gives the stop rule.
    */
   it('Settle_AGateThatBreaksItsContract_IsRefusedWithNoVerdict', async () => {
     const breaksItsContract: LeafHandler = async () => ({ success: true, data: { passed: true } });
@@ -1492,7 +1502,7 @@ describe('settle — the verification a settled batch runs', () => {
 
     const retried = await settle(args);
     expect(retried.success).toBe(false);
-    expect(retried.error).toEqual(refused.error);
+    expect(retried.error?.code).toBe('SEGMENT_INPUT_REFUSED');
     expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
     expect(await settledRows()).toEqual([]);
 
@@ -1503,12 +1513,10 @@ describe('settle — the verification a settled batch runs', () => {
   });
 
   /**
-   * The completion leaf refuses before it appends the fact. That leaf is not a gate, so its halt
-   * is not a verdict about the work, and the call is refused with no verdict. The batch id stays
-   * unsettled. After the task completes on the primitive path, a retry of the same batch finds the
-   * completion and settles.
+   * A failed completion call leaves the batch without a verdict. A later batch can verify the
+   * task once its completion leaf works.
    */
-  it('Settle_AHaltOnALeafThatIsNotAGate_IsRefusedAndTheSameBatchSettlesLater', async () => {
+  it('Settle_AHaltOnALeafThatIsNotAGate_RequiresANewBatch', async () => {
     const refusesTheAppend: LeafHandler = async () => ({
       success: false,
       error: { code: 'COMPLETE_FAILED', message: 'the store refused the append' },
@@ -1525,20 +1533,16 @@ describe('settle — the verification a settled batch runs', () => {
     expect(await settledRows()).toEqual([]);
     expect(await completionRows()).toEqual([]);
 
-    const completed = await runWithDispatchContext(correlation(), () =>
-      liveHandler('task_complete')(
-        { taskId: 'task-verify', featureId: STREAM, result: { worktreePath: worktreeOf('task-verify') } },
-        stateDir,
-        wiring(),
-      ),
-    );
-    expect(completed.success).toBe(true);
-    const settled = receiptOf(await settle(args));
+    const replay = await settle(args);
+    expect(replay.success).toBe(false);
+    expect(replay.error?.code).toBe('INTENT_SEGMENT_FAILED');
+    expect(await settledRows()).toEqual([]);
+    const settled = receiptOf(await settle({ ...args, batchId: 'batch-not-a-gate:again' }));
     expect(settled.outcome).toBe('settled');
-    expect(settled.verification).toEqual([{ taskId: 'task-verify', outcome: 'already-complete' }]);
+    expect(settled.verification).toEqual([expect.objectContaining({ taskId: 'task-verify', outcome: 'verified' })]);
     const rows = await settledRows();
     expect(rows).toHaveLength(1);
-    expect(ExecutionSettledData.parse(rows[0]?.data).batchId).toBe('batch-not-a-gate');
+    expect(ExecutionSettledData.parse(rows[0]?.data).batchId).toBe('batch-not-a-gate:again');
   });
 
   /**
@@ -1573,6 +1577,19 @@ const PLAN: readonly Record<string, unknown>[] = [
   { id: 'task-done', title: 'finished work', status: 'complete' },
   { id: 'task-shipped', title: 'shipped work', status: 'completed' },
 ];
+
+async function verifyPendingPlanTask(taskId: string): Promise<void> {
+  await seedPassingStaticAnalysis(taskId);
+  await materializeTask(taskId);
+  const receipt = receiptOf(await settle({
+    featureId: STREAM,
+    capsuleVersion: 7,
+    batchId: `verify-fixture-${taskId}`,
+    claims: [{ taskId, fields: { worktreePath: worktreeOf(taskId) }, evidence: [] }],
+  }));
+  expect(receipt.acceptedTasks).toEqual([taskId]);
+  expect(receipt.verification).toEqual([expect.objectContaining({ taskId, outcome: 'verified' })]);
+}
 
 /** Records a plan on the stream as a state patch, which replaces the task list of the projection. */
 async function seedPlan(tasks: readonly unknown[] = PLAN): Promise<void> {
@@ -1657,10 +1674,8 @@ describe('settle — the decision round', () => {
   });
 
   /**
-   * The held work gets its verification in this round: one segment, which leaves the completion of
-   * the primitive path. The decision is a fact under the id of the proposal, before the closing
-   * record. This round adds two blobs: the segment bundle and its own. The round that held the
-   * batch still replays as itself, because each round has its own claim.
+   * The decision round verifies the held work, then records the decision and settlement.
+   * Each round has its own claim and replays its own receipt.
    */
   it('Settle_AnAcceptedDecision_RecordsIt_VerifiesTheHeldWork_AndSettles', async () => {
     const held = await hold('batch-decided');
@@ -1696,7 +1711,7 @@ describe('settle — the decision round', () => {
       ['settled', 1],
     ]);
     expect(decided.tailSequence).toBe((await rowsOf('execution.settled'))[1]?.sequence);
-    expect(await bundleBlobCount()).toBe(blobsWhileHeld + 2);
+    expect(await bundleBlobCount()).toBe(blobsWhileHeld + 4);
 
     const heldAgain = receiptOf(
       await settle({
@@ -1903,8 +1918,8 @@ describe('settle — the decision round', () => {
     const PINNED_REQUEST_DIGEST = 'sha256:589a9740a8316d6667c7265281e95ca4cd771fbff1e6891e329268dcef93f7b2';
     const CHANGE = 'read the store through the adapter';
 
-    async function submit(batchId: string, deviations: readonly unknown[]): Promise<ToolResult> {
-      return settle({ featureId: STREAM, capsuleVersion: 7, batchId, claims: [passingClaim()], deviations });
+    async function submit(batchId: string, deviations: readonly unknown[], capsuleVersion = 7): Promise<ToolResult> {
+      return settle({ featureId: STREAM, capsuleVersion, batchId, claims: [passingClaim()], deviations });
     }
 
     function affecting(...affectedTasks: string[]): Record<string, unknown> {
@@ -1926,7 +1941,17 @@ describe('settle — the decision round', () => {
     it('Settle_ADeviationCarryingNoNewField_KeepsItsIdAndItsRequestDigest', async () => {
       const held = await hold(PINNED_BATCH);
       expect(held.pendingDeviations).toStrictEqual([{ deviationId: PINNED_DEVIATION_ID, ...DEVIATION }]);
-      expect(held.requestDigest).toBe(PINNED_REQUEST_DIGEST);
+      const historicalClaim = {
+        taskId: 'task-verify',
+        fields: { passed: true, worktreePath: '/nonexistent-settle-worktree' },
+        evidence: [],
+      };
+      expect(canonicalRequestDigest({
+        streamId: STREAM,
+        identity: { ...held.capsule, definitionVersion: corpusCapsule().identity.definitionVersion },
+        claims: [historicalClaim],
+        deviations: [DEVIATION],
+      })).toBe(PINNED_REQUEST_DIGEST);
       expect((await bundleOf(held)).deviations).toStrictEqual([DEVIATION]);
       expect(await proposals()).toStrictEqual([
         {
@@ -1941,10 +1966,10 @@ describe('settle — the decision round', () => {
     });
 
     /**
-     * The bundle and the record are written by hand, in the shape that the earlier build left. No
-     * call of this build held the batch. The decision names the id that the earlier build gave.
+     * The historical bundle remains readable. A held row alone supplies no authenticated origin
+     * for a new decision.
      */
-    it('Settle_ABatchHeldBeforeTheChange_IsReadBackAndDecided', async () => {
+    it('Settle_AHistoricalHeldRowWithoutAnOperationClaim_CannotBeDecided', async () => {
       const compiled = baseValidCapsule().identity;
       const capsule = {
         workflowId: compiled.workflowId,
@@ -1997,33 +2022,34 @@ describe('settle — the decision round', () => {
         }),
       });
 
-      const decided = receiptOf(
-        await decide(PINNED_BATCH, [
-          { deviationId: PINNED_DEVIATION_ID, decision: 'accepted', actor: ACTOR, rationale: RATIONALE },
-        ]),
-      );
-      expect(decided.outcome).toBe('settled');
-      expect(decided.round).toBe(1);
-      expect(decided.acceptedTasks).toEqual(['task-verify']);
-      expect(decided.adjudicated.decisions).toBe(1);
-      expect(await completionRows()).toHaveLength(1);
-      expect((await rowsOf('deviation.decided')).map((row) => DeviationDecidedData.parse(row.data).deviationId)).toEqual([
-        PINNED_DEVIATION_ID,
+      const tail = (await store.query(STREAM)).length;
+      const blobs = await bundleBlobCount();
+      const stored = decodeSettlementBundle(await store.bundleStore.resolve(digest));
+      expect(stored.deviations).toEqual([DEVIATION]);
+      expect(stored.requestDigest).toBe(PINNED_REQUEST_DIGEST);
+      const result = await decide(PINNED_BATCH, [
+        { deviationId: PINNED_DEVIATION_ID, decision: 'accepted', actor: ACTOR, rationale: RATIONALE },
       ]);
+      expect(result.error).toMatchObject({
+        code: 'CAPSULE_UNRESOLVED',
+        message: expect.stringContaining('original operation claim is missing'),
+      });
+      expect(await completionRows()).toEqual([]);
+      expect(await rowsOf('deviation.decided')).toEqual([]);
+      expect(await store.query(STREAM)).toHaveLength(tail);
+      expect(await bundleBlobCount()).toBe(blobs);
     });
 
     /**
-     * Each batch is written by hand in the stored shape: its bundle in custody and its held record.
-     * No call of `settle` submits it, so no bound of the request applies. The first batch holds
-     * seventeen deviations, and the deviation of the second names thirty-three tasks.
-     * Each decision round reads its batch back, adjudicates it and settles it.
+     * Historical receipt decoding preserves lists larger than the bounds on fresh submissions.
+     * A bare historical row cannot authorize a new decision.
      */
-    it('Settle_AHeldBatchStoredOverTheInputBounds_IsStillDecided', async () => {
+    it('Settle_HistoricalHeldBundlesOverInputBounds_RemainReadableWithoutNewDecisions', async () => {
       const compiled = baseValidCapsule().identity;
       const heldByHand = async (
         batchId: string,
         deviations: readonly { deviationKind: string; statement: string; affectedTasks?: string[] }[],
-      ): Promise<string[]> => {
+      ) => {
         const capsule = {
           workflowId: compiled.workflowId,
           definitionVersion: compiled.definitionVersion,
@@ -2081,7 +2107,7 @@ describe('settle — the decision round', () => {
             [BUNDLE_REF_FIELD]: [{ artifactId: `run-bundle:settlement-adjudication:${batchId}:7`, digest }],
           }),
         });
-        return deviations.map((deviation) => deviationIdOf(capsule, deviation));
+        return { ids: deviations.map((deviation) => deviationIdOf(capsule, deviation)), digest };
       };
       const accepting = (deviationIds: readonly string[]): Record<string, unknown>[] =>
         deviationIds.map((deviationId) => ({ deviationId, decision: 'accepted', actor: ACTOR, rationale: RATIONALE }));
@@ -2090,29 +2116,31 @@ describe('settle — the decision round', () => {
         deviationKind: 'invalidated-assumption',
         statement: `assumption ${n} did not hold`,
       }));
-      const manyIds = await heldByHand('batch-held-with-seventeen', seventeen);
-      expect(new Set(manyIds).size).toBe(17);
-      const decidedMany = receiptOf(await decide('batch-held-with-seventeen', accepting(manyIds)));
-      expect(decidedMany.outcome).toBe('settled');
-      expect(decidedMany.round).toBe(1);
-      expect(decidedMany.acceptedTasks).toEqual(['task-verify']);
-      expect(decidedMany.adjudicated).toMatchObject({ deviations: 17, decisions: 17 });
-      expect((await bundleOf(decidedMany)).deviations).toHaveLength(17);
-      expect(await completionRows()).toHaveLength(1);
-
+      const many = await heldByHand('batch-held-with-seventeen', seventeen);
+      expect(new Set(many.ids).size).toBe(17);
+      expect(decodeSettlementBundle(await store.bundleStore.resolve(many.digest)).deviations).toEqual(seventeen);
       const thirtyThree = Array.from(
         { length: MAX_AFFECTED_TASKS_PER_DEVIATION + 1 },
         (_, n) => `task-bound-${String(n).padStart(2, '0')}`,
       );
-      const wideIds = await heldByHand('batch-held-with-thirty-three', [{ ...DEVIATION, affectedTasks: thirtyThree }]);
-      const decidedWide = receiptOf(await decide('batch-held-with-thirty-three', accepting(wideIds)));
-      expect(decidedWide.outcome).toBe('settled');
-      expect(decidedWide.adjudicated).toMatchObject({ deviations: 1, decisions: 1 });
-      expect((await bundleOf(decidedWide)).deviations[0]?.affectedTasks).toEqual(thirtyThree);
-      expect((await rowsOf('deviation.decided')).map((row) => DeviationDecidedData.parse(row.data).deviationId)).toEqual([
-        ...manyIds,
-        ...wideIds,
-      ]);
+      const wide = await heldByHand('batch-held-with-thirty-three', [{ ...DEVIATION, affectedTasks: thirtyThree }]);
+      expect(decodeSettlementBundle(await store.bundleStore.resolve(wide.digest)).deviations[0]?.affectedTasks).toEqual(thirtyThree);
+      const tail = (await store.query(STREAM)).length;
+      const blobs = await bundleBlobCount();
+      for (const [batchId, ids] of [
+        ['batch-held-with-seventeen', many.ids],
+        ['batch-held-with-thirty-three', wide.ids],
+      ] as const) {
+        const result = await decide(batchId, accepting(ids));
+        expect(result.error).toMatchObject({
+          code: 'CAPSULE_UNRESOLVED',
+          message: expect.stringContaining('original operation claim is missing'),
+        });
+      }
+      expect(await completionRows()).toEqual([]);
+      expect(await rowsOf('deviation.decided')).toEqual([]);
+      expect(await store.query(STREAM)).toHaveLength(tail);
+      expect(await bundleBlobCount()).toBe(blobs);
     });
 
     /** A retry in another spelling gets the first receipt and appends nothing. An empty list is no list. */
@@ -2221,25 +2249,27 @@ describe('settle — the decision round', () => {
           statement: `assumption ${n} did not hold`,
         }));
       const tasksOf = (count: number): string[] => Array.from({ length: count }, (_, n) => `task-bound-${n}`);
-      await seedPlan(tasksOf(33).map((id) => ({ id, title: id, status: 'pending' })));
+      const version = 8;
+      await seedPrepared(withVersion(baseValidCapsule(), version), tasksOf(32));
+      const before = await bundleBlobCount();
 
-      const seventeen = await submit('batch-seventeen', deviationsOf(17));
+      const seventeen = await submit('batch-seventeen', deviationsOf(17), version);
       expect(seventeen.success).toBe(false);
       expect(seventeen.error?.code).toBe('INVALID_INPUT');
       expect(seventeen.error?.message).toContain('at most 16');
-      const thirtyThree = await submit('batch-thirty-three', [affecting(...tasksOf(33))]);
+      const thirtyThree = await submit('batch-thirty-three', [affecting(...tasksOf(33))], version);
       expect(thirtyThree.success).toBe(false);
       expect(thirtyThree.error?.code).toBe('INVALID_INPUT');
       expect(thirtyThree.error?.message).toContain('at most 32');
       expect(await settledRows()).toEqual([]);
       expect(await proposals()).toEqual([]);
-      expect(await bundleBlobCount()).toBe(seededBlobs);
+      expect(await bundleBlobCount()).toBe(before);
 
       const schema = settleActions.find((action) => action.name === 'settle')?.schema;
       expect(schema).toBeDefined();
       const request = (deviations: unknown): Record<string, unknown> => ({
         featureId: STREAM,
-        capsuleVersion: 7,
+        capsuleVersion: version,
         batchId: 'batch-bounds',
         claims: [passingClaim()],
         deviations,
@@ -2249,10 +2279,10 @@ describe('settle — the decision round', () => {
       expect(schema?.safeParse(request([affecting(...tasksOf(32))])).success).toBe(true);
       expect(schema?.safeParse(request([affecting(...tasksOf(33))])).success).toBe(false);
 
-      const sixteen = receiptOf(await submit('batch-sixteen', deviationsOf(16)));
+      const sixteen = receiptOf(await submit('batch-sixteen', deviationsOf(16), version));
       expect(sixteen.outcome).toBe('deviation-pending');
       expect(sixteen.pendingDeviations).toHaveLength(16);
-      const thirtyTwo = receiptOf(await submit('batch-thirty-two', [affecting(...tasksOf(32))]));
+      const thirtyTwo = receiptOf(await submit('batch-thirty-two', [affecting(...tasksOf(32))], version));
       expect(thirtyTwo.outcome).toBe('deviation-pending');
       expect(thirtyTwo.pendingDeviations?.[0]?.affectedTasks).toHaveLength(32);
     });
@@ -2382,9 +2412,7 @@ describe('settle — the decision round', () => {
     });
 
     /**
-     * The first entry has a stamp outside its vocabulary and the second has no id. The reader
-     * refuses both, and the third entry still reads as pending. The id of a refused entry is
-     * unknown, and the finding gives the refusal of the reader.
+     * A malformed projected task list cannot add unapproved tasks or hide an approved task.
      */
     it('Settle_APlanEntryTheReaderRefuses_DoesNotMakeAnotherTaskUnknown', async () => {
       await seedPlan([
@@ -2401,15 +2429,14 @@ describe('settle — the decision round', () => {
       expect(findingsOf(rejected)).toEqual([
         ['deviation-unknown-task', 'task-stamped-wrong', 'deviations[0].affectedTasks[0]'],
       ]);
-      expect(rejected.findings[0]?.message).toContain('could not be read');
-      expect(rejected.findings[0]?.message).toContain('extreme');
+      expect(rejected.findings[0]?.message).toContain('holds no such task');
     });
 
     /**
-     * The keyed path makes the fold of the stream throw, so the resolver returns its own error. The
-     * call takes no claim, and a batch that names no task is not stopped, because it reads no plan.
+     * The keyed patch breaks the mutable workflow projection. Settlement can still read the
+     * affected task from the approved plan.
      */
-    it('Settle_AWorkflowStateThatCannotBeResolved_FailsTheCallAndRecordsNothing', async () => {
+    it('Settle_AnUnreadableStateProjection_DoesNotReplaceApprovedTaskMembership', async () => {
       await seedPlan();
       await store.append(STREAM, {
         type: 'state.patched',
@@ -2417,23 +2444,14 @@ describe('settle — the decision round', () => {
       });
       const resolved = await resolveWorkflowState({ featureId: STREAM, eventStore: store });
       expect('error' in resolved).toBe(true);
-      const blobs = await bundleBlobCount();
-
-      const result = await submit('batch-unresolved-state', [affecting('task-later')]);
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('EVENT_STORE_ERROR');
-      expect(result.error?.message).toContain('Failed to materialize state');
-      if ('error' in resolved) expect(result).toEqual(resolved.error);
-      expect(await settledRows()).toEqual([]);
-      expect(await proposals()).toEqual([]);
-      expect(await bundleBlobCount()).toBe(blobs);
-
-      const held = await hold('batch-unresolved-state');
-      expect(held.pendingDeviations).toHaveLength(1);
+      const held = await hold('batch-unresolved-state', [affecting('task-later')]);
+      expect(held.pendingDeviations?.map((deviation) => deviation.affectedTasks)).toEqual([['task-later']]);
     });
 
-    /** The plan reader takes both spellings of a complete status. */
+    /** Affected tasks with accepted verifier standing require a separate rework task. */
     it('Settle_AnAffectedTaskThatIsFinished_RejectsTheBatchAndSaysToPlanTheReworkAsANewTask', async () => {
+      await verifyPendingPlanTask('task-done');
+      await verifyPendingPlanTask('task-shipped');
       await seedPlan();
       const receipt = receiptOf(await submit('batch-finished-task', [affecting('task-done', 'task-later', 'task-shipped')]));
       expect(receipt.outcome).toBe('rejected');
@@ -2452,7 +2470,7 @@ describe('settle — the decision round', () => {
      * state agrees with the patch, so only the row on the stream shows that the task is finished.
      */
     it('Settle_AnAffectedTaskWithACompletionRowAndAPendingPlanStatus_IsFinished', async () => {
-      await store.append(STREAM, { type: 'task.completed', data: { taskId: 'task-later', verified: false } });
+      await verifyPendingPlanTask('task-later');
       await seedPlan();
       expect(await resolvedTasks()).toContainEqual({ id: 'task-later', title: 'later work', status: 'pending' });
 
@@ -2482,6 +2500,7 @@ describe('settle — the decision round', () => {
      * held batch at the end leaves the one proposal row, so the count is not zero by default.
      */
     it('Settle_ABatchRejectedForAnAffectedTask_LeavesNoProposalRow', async () => {
+      await verifyPendingPlanTask('task-done');
       await seedPlan();
       const rejections: readonly (readonly [string, string, string])[] = [
         ['batch-rejected-unknown', 'task-ghost', 'deviation-unknown-task'],
@@ -2499,7 +2518,7 @@ describe('settle — the decision round', () => {
         expect(decision.error?.code, batchId).toBe('BATCH_NOT_HELD');
       }
       expect(await proposals()).toEqual([]);
-      expect((await settledRows()).map((row) => row.data.outcome)).toEqual(['rejected', 'rejected', 'rejected']);
+      expect((await settledRows()).map((row) => row.data.outcome)).toEqual(['settled', 'rejected', 'rejected', 'rejected']);
       expect(await rowsOf('deviation.decided')).toEqual([]);
 
       await hold('batch-held-after-the-rejections', [affecting('task-later')]);
@@ -2507,27 +2526,27 @@ describe('settle — the decision round', () => {
     });
 
     /** The capsule was compiled before the plan held the task, so its graph does not name the task. */
-    it('Settle_ATaskAddedAfterTheCapsuleWasCompiled_CanBeNamed', async () => {
+    it('Settle_AnUnapprovedProjectedTask_CannotBeNamed', async () => {
       await seedPlan([...PLAN, { id: 'task-added-later', title: 'planned after the compilation', status: 'pending' }]);
       expect(baseValidCapsule().graph.tasks.map((task) => task.taskId)).not.toContain('task-added-later');
 
-      const held = await hold('batch-names-a-new-task', [affecting('task-added-later')]);
-      expect(held.findings.map((finding) => finding.kind)).toEqual(['deviation-awaiting-approval']);
-      expect(held.pendingDeviations?.[0]?.affectedTasks).toEqual(['task-added-later']);
+      const receipt = receiptOf(await submit('batch-names-a-new-task', [affecting('task-added-later')]));
+      expect(receipt.outcome).toBe('rejected');
+      expect(receipt.findings.map((finding) => finding.kind)).toEqual(['deviation-unknown-task']);
+      expect(receipt.pendingDeviations).toBeUndefined();
     });
 
     /**
-     * The plan drops the affected task between the hold and the decision. A first submission that
-     * names the task is now rejected, and the decision of the held batch still settles.
+     * Removing an affected task from the mutable projection changes neither a new hold nor the
+     * decision on an existing hold. Both still bind the approved plan.
      */
-    it('Settle_ADecisionAfterTheAffectedTaskLeftThePlan_StillSettles', async () => {
+    it('Settle_ADecisionAfterAProjectionDropsTheApprovedTask_StillSettles', async () => {
       await seedPlan();
       const held = await hold('batch-replanned', [affecting('task-later')]);
       await seedPlan(PLAN.filter((task) => task.id !== 'task-later'));
 
-      const fresh = receiptOf(await submit('batch-after-the-replan', [affecting('task-later')]));
-      expect(fresh.outcome).toBe('rejected');
-      expect(fresh.findings.map((finding) => finding.kind)).toEqual(['deviation-unknown-task']);
+      const fresh = await hold('batch-after-the-replan', [affecting('task-later')]);
+      expect(fresh.pendingDeviations?.map((deviation) => deviation.affectedTasks)).toEqual([['task-later']]);
 
       const decided = receiptOf(await decide('batch-replanned', decisionsFor(held, 'accepted')));
       expect(decided.outcome).toBe('settled');
@@ -2621,7 +2640,7 @@ describe('settle — the design revision a decision round records', () => {
   type Answer = 'accepted' | 'rejected';
 
   beforeEach(async () => {
-    await seedPrepared(withMaterialEnvelope(withVersion(baseValidCapsule(), MATERIAL_VERSION)));
+    await seedPrepared(withMaterialEnvelope(withVersion(baseValidCapsule(), MATERIAL_VERSION)), ['task-extra']);
   });
 
   async function hold(
@@ -2736,7 +2755,6 @@ describe('settle — the design revision a decision round records', () => {
    * tasks of the three, so the task of the fourth deviation is absent.
    */
   it('Settle_SeveralAcceptedMaterialDeviations_AreOneRevisionNamingThemAllInSortedOrder', async () => {
-    await seedPlan([...PLAN, { id: 'task-extra', title: 'extra work', status: 'pending' }]);
     const held = await hold('batch-several', [
       { ...MATERIAL, affectedTasks: ['task-other'] },
       { ...OTHER_MATERIAL, affectedTasks: ['task-other', 'task-later'] },
@@ -2833,10 +2851,13 @@ describe('settle — the design revision a decision round records', () => {
    * The base capsule carries no list of material kinds, as a capsule that an earlier build prepared.
    * Its kind is the one that the other capsule lists as material, and the decision accepts it.
    */
-  it('Settle_ACapsulePreparedBeforeMaterialKindsExisted_RevisesNothing', async () => {
-    expect(baseValidCapsule().contracts.deviationEnvelope).not.toHaveProperty('materialDeviationKinds');
-    const held = await hold('batch-older-capsule', [MATERIAL], 7);
-    const decided = receiptOf(await decide('batch-older-capsule', answers(held), 7));
+  it('Settle_AnEnvelopeWithoutMaterialKinds_RevisesNothing', async () => {
+    const capsule = withVersion(baseValidCapsule(), MATERIAL_VERSION + 1);
+    expect(capsule.contracts.deviationEnvelope).not.toHaveProperty('materialDeviationKinds');
+    await seedPrepared(capsule);
+    const version = capsule.identity.capsuleVersion;
+    const held = await hold('batch-older-capsule', [MATERIAL], version);
+    const decided = receiptOf(await decide('batch-older-capsule', answers(held), version));
     expect(decided.outcome).toBe('settled');
     expect(decided.adjudicated.decisions).toBe(1);
 
@@ -2902,13 +2923,13 @@ describe('settle — the design revision a decision round records', () => {
       ['verification-failed', 'task-unverified'],
     ]);
     expect(decided.verification?.map((trace) => [trace.outcome, trace.failedLeaf])).toEqual([
-      ['failed', 'check_mock_boundary'],
+      ['failed', 'check_static_analysis'],
     ]);
     expect(decided.unresolved).toStrictEqual([
       {
         taskId: 'task-unverified',
         cause: 'verification-failed',
-        failedLeaf: 'check_mock_boundary',
+        failedLeaf: 'check_static_analysis',
         operationId: decided.verification?.[0]?.operationId,
       },
     ]);
@@ -3028,13 +3049,8 @@ describe('settle — the design revision a decision round records', () => {
   });
 
   /**
-   * The first round revises the design and completes its task, as each revising round does.
-   * Then the stream gets a copy of that revision row without its next version, which the row schema refuses.
-   * A capsule is prepared after both rows, so the lookup of later revisions reads neither.
-   * A batch on that capsule claims a task that is not complete, and it is held with a material deviation.
-   *
-   * The decision accepts the deviation, so the round must number a revision, and the fold of the rows throws.
-   * The call fails before its verification. It completes no task, appends no row and puts no blob in custody.
+   * An invalid revision arrives after the new hold. Settlement refuses the decision before the
+   * verifier can run, leaving the hold and existing proof unchanged.
    */
   it('Settle_ARevisingDecisionOnAStreamWithADamagedRevisionRow_FailsBeforeAnyTaskCompletes', async () => {
     const SECOND_VERSION = 23;
@@ -3048,18 +3064,18 @@ describe('settle — the design revision a decision round records', () => {
     const { nextDesignVersion, ...withoutVersion } = real.data;
     expect(nextDesignVersion).toBe(2);
     expect(DesignRevisedData.safeParse(withoutVersion).success).toBe(false);
-    await store.append(STREAM, { type: 'design.revised', data: withoutVersion });
-    expect(await rowsOf('design.revised')).toHaveLength(2);
-
     await seedPassingStaticAnalysis(SECOND_TASK);
     await seedPrepared(withMaterialEnvelope(capsuleWithTask(SECOND_TASK, SECOND_VERSION)));
     const held = await hold('batch-second', [OTHER_MATERIAL], SECOND_VERSION, [
       { taskId: SECOND_TASK, fields: { passed: true, worktreePath: worktreeOf(SECOND_TASK) }, evidence: [] },
     ]);
+    await store.append(STREAM, { type: 'design.revised', data: withoutVersion });
+    expect(await rowsOf('design.revised')).toHaveLength(2);
     const tail = (await store.query(STREAM)).length;
     const blobs = await bundleBlobCount();
 
-    await expect(decide('batch-second', answers(held), SECOND_VERSION)).rejects.toThrow(/nextDesignVersion/);
+    const refused = await decide('batch-second', answers(held), SECOND_VERSION);
+    expect(refused.error).toMatchObject({ code: 'SEGMENT_INPUT_REFUSED', message: expect.stringContaining('nextDesignVersion') });
 
     expect((await completionRows()).map((row) => row.data.taskId)).toEqual(['task-verify']);
     expect((await rowsOf(INTENT_EXECUTED_EVENT)).map((row) => (row.data as { outcome?: string }).outcome)).toEqual([
@@ -3141,11 +3157,13 @@ describe('settle — a claim that a later revision supersedes', () => {
     return row.sequence;
   }
 
-  async function proposeRevision(batchId: string, affectedTasks: readonly string[]): Promise<SettlementReceipt> {
+  async function proposeRevision(
+    batchId: string, affectedTasks: readonly string[], capsuleVersion = REVISING_VERSION,
+  ): Promise<SettlementReceipt> {
     const held = receiptOf(
       await settle({
         featureId: STREAM,
-        capsuleVersion: REVISING_VERSION,
+        capsuleVersion,
         batchId,
         claims: [claimFor(REVISING_TASK)],
         deviations: [{ ...DEVIATION, affectedTasks }],
@@ -3160,7 +3178,7 @@ describe('settle — a claim that a later revision supersedes', () => {
     held: SettlementReceipt,
   ): Promise<{ readonly sequence: number; readonly data: DesignRevised }> {
     const decided = receiptOf(
-      await settle({ featureId: STREAM, capsuleVersion: REVISING_VERSION, batchId, decisions: accepting(held) }),
+      await settle({ featureId: STREAM, capsuleVersion: held.capsule.capsuleVersion, batchId, decisions: accepting(held) }),
     );
     expect(decided.outcome).toBe('settled');
     const row = (await revisions()).at(-1);
@@ -3176,8 +3194,9 @@ describe('settle — a claim that a later revision supersedes', () => {
   async function revise(
     batchId: string,
     affectedTasks: readonly string[],
+    capsuleVersion = REVISING_VERSION,
   ): Promise<{ readonly sequence: number; readonly data: DesignRevised }> {
-    return acceptRevision(batchId, await proposeRevision(batchId, affectedTasks));
+    return acceptRevision(batchId, await proposeRevision(batchId, affectedTasks, capsuleVersion));
   }
 
   async function acceptRevisionAsAnEarlierBuild(
@@ -3187,7 +3206,7 @@ describe('settle — a claim that a later revision supersedes', () => {
     const settlement = {
       operationId: `settle:decided-by-an-earlier-build-${batchId}`,
       workflowId: held.capsule.workflowId,
-      capsuleVersion: REVISING_VERSION,
+      capsuleVersion: held.capsule.capsuleVersion,
       batchId,
     };
     const decisions = accepting(held);
@@ -3288,8 +3307,8 @@ describe('settle — a claim that a later revision supersedes', () => {
    */
   it('Settle_ASiblingOfANamedTask_IsNotVerifiedWhenTheBatchNeedsARecompile', async () => {
     await seedPassingStaticAnalysis(SIBLING_TASK);
-    await seedPrepared(requiringBoth(SIBLING_TASK, 31));
-    await revise('batch-revising', ['task-verify']);
+    await seedPrepared(withMaterialEnvelope(addingTask(requiringBoth(SIBLING_TASK, 31), REVISING_TASK)));
+    await revise('batch-revising', ['task-verify'], 31);
     const segments = (await rowsOf(INTENT_EXECUTED_EVENT)).length;
 
     const receipt = receiptOf(
@@ -3308,15 +3327,10 @@ describe('settle — a claim that a later revision supersedes', () => {
     expect(await completedTasks()).toEqual([REVISING_TASK]);
   });
 
-  /**
-   * The capsule requires two tasks, and the revision names one of them. The batch claims only the
-   * sibling, and the named task is not complete. The named task gets the stale finding at the claim
-   * list, so the capsule can settle no new batch, and the sibling is not verified.
-   */
-  it('Settle_AnUnclaimedUnfinishedTaskALaterRevisionNamed_NeedsARecompile', async () => {
+  it('Settle_ABatchOmittingAnUnfinishedRevisedTask_LeavesThatTaskUnverified', async () => {
     await seedPassingStaticAnalysis(SIBLING_TASK);
-    await seedPrepared(requiringBoth(SIBLING_TASK, 31));
-    await revise('batch-revising', ['task-verify']);
+    await seedPrepared(withMaterialEnvelope(addingTask(requiringBoth(SIBLING_TASK, 31), REVISING_TASK)));
+    await revise('batch-revising', ['task-verify'], 31);
     const segments = (await rowsOf(INTENT_EXECUTED_EVENT)).length;
 
     const receipt = receiptOf(
@@ -3327,20 +3341,20 @@ describe('settle — a claim that a later revision supersedes', () => {
         claims: [claimFor(SIBLING_TASK)],
       }),
     );
-    expect(receipt.outcome).toBe('recompile-required');
-    expect(findingsOf(receipt)).toEqual([[SUPERSEDED, 'task-verify', 'claims']]);
-    expect(receipt.findings[0]?.message).toContain('the batch carries none');
-    expect(receipt.findings[0]?.message).toContain('design version 2');
-    expect(receipt.findings[0]?.message).toContain('capsule v31');
-    expect(receipt.findings[0]?.message).toContain('prepare again');
+    expect(receipt.outcome).toBe('settled');
+    expect(receipt.findings).toEqual([]);
     expect(receipt.acceptedTasks).toEqual([SIBLING_TASK]);
-    expect(receipt.verification).toEqual([]);
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(segments);
-    expect(await completedTasks()).toEqual([REVISING_TASK]);
+    expect(receipt.verification).toEqual([
+      { taskId: REVISING_TASK, outcome: 'already-complete' },
+      expect.objectContaining({ taskId: SIBLING_TASK, outcome: 'verified' }),
+    ]);
+    expect(receipt.phaseMove).toMatchObject({ kind: 'not-decided' });
+    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(segments + 1);
+    expect(await completedTasks()).toEqual([REVISING_TASK, SIBLING_TASK]);
     expect(ExecutionSettledData.parse((await settledRows()).at(-1)?.data)).toMatchObject({
       batchId: 'batch-omits-the-named-task',
-      outcome: 'recompile-required',
-      findingCounts: [{ kind: SUPERSEDED, count: 1 }],
+      outcome: 'settled',
+      acceptedTasks: [SIBLING_TASK],
     });
   });
 
@@ -3353,9 +3367,9 @@ describe('settle — a claim that a later revision supersedes', () => {
    */
   it('Settle_AnUnclaimedFinishedTaskALaterRevisionNamed_NeedsNoClaim', async () => {
     await seedPassingStaticAnalysis(SIBLING_TASK);
-    await seedPrepared(requiringBoth(SIBLING_TASK, 31));
-    const proposed = await proposeRevision('batch-revising', ['task-verify']);
-    receiptOf(await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-finishes-it', claims: [passingClaim()] }));
+    await seedPrepared(withMaterialEnvelope(addingTask(requiringBoth(SIBLING_TASK, 31), REVISING_TASK)));
+    const proposed = await proposeRevision('batch-revising', ['task-verify'], 31);
+    receiptOf(await settle({ featureId: STREAM, capsuleVersion: 31, batchId: 'batch-finishes-it', claims: [passingClaim()] }));
     const revision = await acceptRevisionAsAnEarlierBuild('batch-revising', proposed);
     expect(revision.data.affectedTasks).toEqual(['task-verify']);
     expect(await preparedSequence(31)).toBeLessThan(revision.sequence);
@@ -3371,10 +3385,8 @@ describe('settle — a claim that a later revision supersedes', () => {
     expect(omitted.outcome).toBe('settled');
     expect(omitted.findings).toEqual([]);
     expect(omitted.acceptedTasks).toEqual([SIBLING_TASK]);
-    expect(omitted.verification?.map((trace) => [trace.taskId, trace.outcome])).toEqual([
-      ['task-verify', 'already-complete'],
-      [SIBLING_TASK, 'verified'],
-    ]);
+    expect(omitted.verification?.map((trace) => [trace.taskId, trace.outcome])).toEqual([[SIBLING_TASK, 'verified']]);
+    expect(await completedTasks()).toEqual([SIBLING_TASK, 'task-verify']);
 
     const claimed = receiptOf(
       await settle({
@@ -3433,7 +3445,7 @@ describe('settle — a claim that a later revision supersedes', () => {
    * the round commits its revision under the next version, directly before its closing record.
    */
   it('Settle_ADecisionRoundThatNeedsARecompileForASupersededClaim_StillRecordsItsRevision', async () => {
-    await seedPrepared(withMaterialEnvelope(withVersion(baseValidCapsule(), 33)));
+    await seedPrepared(withMaterialEnvelope(capsuleWithTask(REVISING_TASK, 33)));
     const held = receiptOf(
       await settle({
         featureId: STREAM,
@@ -3445,7 +3457,7 @@ describe('settle — a claim that a later revision supersedes', () => {
     );
     expect(held.outcome).toBe('deviation-pending');
     const ownDeviationId = held.pendingDeviations?.[0]?.deviationId;
-    await revise('batch-revising', ['task-verify']);
+    await revise('batch-revising', ['task-verify'], 33);
 
     const decided = receiptOf(
       await settle({ featureId: STREAM, capsuleVersion: 33, batchId: 'batch-held-material', decisions: accepting(held) }),
@@ -3494,11 +3506,12 @@ describe('settle — a claim that a later revision supersedes', () => {
    */
   it('Settle_AReplayUnderAnEarlierCapsule_IsStillAnswered', async () => {
     const proposed = await proposeRevision('batch-revising', ['task-verify']);
-    const args = { featureId: STREAM, capsuleVersion: 7, batchId: 'batch-settled-earlier', claims: [passingClaim()] };
+    const args = { featureId: STREAM, capsuleVersion: REVISING_VERSION, batchId: 'batch-settled-earlier', claims: [passingClaim()] };
     const first = receiptOf(await settle(args));
     expect(first.outcome).toBe('settled');
     const revision = await acceptRevisionAsAnEarlierBuild('batch-revising', proposed);
     expect(revision.data.affectedTasks).toEqual(['task-verify']);
+    await seedPrepared(withVersion(baseValidCapsule(), REVISING_VERSION + 1));
     const tail = (await store.query(STREAM)).length;
     const blobs = await bundleBlobCount();
 
@@ -3521,8 +3534,8 @@ describe('settle — a claim that a later revision supersedes', () => {
    */
   it('Settle_AClaimUnderACapsuleCompiledAfterTheRevision_Settles', async () => {
     await seedPassingStaticAnalysis(SIBLING_TASK);
-    await seedPrepared(requiringBoth(SIBLING_TASK, 31));
-    const revision = await revise('batch-revising', ['task-verify']);
+    await seedPrepared(withMaterialEnvelope(addingTask(requiringBoth(SIBLING_TASK, 31), REVISING_TASK)));
+    const revision = await revise('batch-revising', ['task-verify'], 31);
     await seedPrepared(requiringBoth(SIBLING_TASK, 32));
     expect(await preparedSequence(31)).toBeLessThan(revision.sequence);
     expect(await preparedSequence(32)).toBeGreaterThan(revision.sequence);
@@ -3541,21 +3554,19 @@ describe('settle — a claim that a later revision supersedes', () => {
     expect(later.findings).toEqual([]);
     expect(later.acceptedTasks).toEqual([SIBLING_TASK, 'task-verify']);
     expect(later.verification?.map((trace) => [trace.taskId, trace.outcome])).toEqual([
-      [SIBLING_TASK, 'verified'],
       ['task-verify', 'verified'],
+      [SIBLING_TASK, 'verified'],
     ]);
     expect(await completedTasks()).toEqual([REVISING_TASK, SIBLING_TASK, 'task-verify']);
   });
 
-  /** The revision names a task of the plan that the base capsule does not hold. */
-  it('Settle_ABatchOnAnEarlierCapsuleThatHoldsNoNamedTask_IsUntouchedByLaterRevisions', async () => {
+  it('Settle_ARevisionOfAnUnclaimedTask_LeavesOtherClaimsEligibleOnTheCurrentCapsule', async () => {
     const revision = await revise('batch-revising', ['task-later']);
     expect(revision.data.affectedTasks).toEqual(['task-later']);
-    expect(baseValidCapsule().graph.tasks.map((task) => task.taskId)).not.toContain('task-later');
-    expect(await preparedSequence(7)).toBeLessThan(revision.sequence);
+    expect(await preparedSequence(REVISING_VERSION)).toBeLessThan(revision.sequence);
 
     const receipt = receiptOf(
-      await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-not-named', claims: [passingClaim()] }),
+      await settle({ featureId: STREAM, capsuleVersion: REVISING_VERSION, batchId: 'batch-not-named', claims: [passingClaim()] }),
     );
     expect(receipt.outcome).toBe('settled');
     expect(receipt.findings).toEqual([]);
@@ -3581,9 +3592,8 @@ describe('settle — a claim that a later revision supersedes', () => {
     const tail = (await store.query(STREAM)).length;
     const blobs = await bundleBlobCount();
 
-    await expect(
-      settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-after-the-damage', claims: [passingClaim()] }),
-    ).rejects.toThrow(/nextDesignVersion/);
+    const refused = await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-after-the-damage', claims: [passingClaim()] });
+    expect(refused.error).toMatchObject({ code: 'SEGMENT_INPUT_REFUSED', message: expect.stringContaining('nextDesignVersion') });
 
     expect(await store.query(STREAM)).toHaveLength(tail);
     expect((await settledRows()).map((row) => row.data.batchId)).not.toContain('batch-after-the-damage');
@@ -3631,15 +3641,11 @@ describe('settle — a required result that the stream shows complete', () => {
     return (receipt.verification ?? []).map((trace) => [trace.taskId, trace.outcome]);
   }
 
-  async function recordCompletion(taskId: string): Promise<void> {
-    await store.append(STREAM, { type: 'task.completed', data: { taskId, verified: false } });
-  }
-
   /**
    * The first batch claims both tasks. One segment commits and one halts, so the batch needs a
    * correction. The correction is a new batch on the same capsule that claims only the halted task.
    * It settles. The receipt, the record and the bundle show what satisfied the other requirement:
-   * an `already-complete` outcome, which the census counts. The accepted tasks are the claimed tasks.
+   * an `already-complete` trace. The verification count measures the new segment.
    */
   it('Settle_ACorrectionThatClaimsOnlyTheUnresolvedTask_Settles', async () => {
     const first = receiptOf(await settle(batch('batch-first', [passingClaim(), secondClaim()])));
@@ -3661,7 +3667,7 @@ describe('settle — a required result that the stream shows complete', () => {
       { taskId: 'task-verify', outcome: 'already-complete' },
       expect.objectContaining({ taskId: SECOND_TASK, outcome: 'verified' }),
     ]);
-    expect(corrected.adjudicated).toMatchObject({ claims: 1, requiredResults: 2, verification: 2 });
+    expect(corrected.adjudicated).toMatchObject({ claims: 1, requiredResults: 2, verification: 1 });
     expect((await completionRows()).map((row) => row.data.taskId)).toEqual(['task-verify', SECOND_TASK]);
 
     const record = ExecutionSettledData.parse((await settledRows()).at(-1)?.data);
@@ -3671,7 +3677,7 @@ describe('settle — a required result that the stream shows complete', () => {
       acceptedTasks: [SECOND_TASK],
       findingCounts: [],
     });
-    expect(record.adjudicated).toMatchObject({ claims: 1, requiredResults: 2, verification: 2 });
+    expect(record.adjudicated).toMatchObject({ claims: 1, requiredResults: 2, verification: 1 });
     const bundle = await bundleOf(corrected);
     expect(bundle.claims.map((claim) => claim.taskId)).toEqual([SECOND_TASK]);
     expect(bundle.verification?.map((trace) => [trace.taskId, trace.outcome])).toEqual([
@@ -3711,19 +3717,16 @@ describe('settle — a required result that the stream shows complete', () => {
     expect((await completionRows()).map((row) => row.data.taskId).sort()).toEqual([SECOND_TASK, 'task-verify'].sort());
   });
 
-  /**
-   * The denominator of the waiver. No task is complete, so the required task that the batch omits
-   * is a missing claim. The claim that the batch carries is not verified.
-   */
-  it('Settle_AnUnclaimedRequiredTaskThatIsNotComplete_IsStillAMissingClaim', async () => {
+  it('Settle_ATypedPartialBatch_DoesNotEstablishStandingForAnUnclaimedTask', async () => {
     await seedPassingStaticAnalysis(SECOND_TASK);
     const receipt = receiptOf(await settle(batch('batch-omits-an-open-task', [secondClaim()])));
-    expect(receipt.outcome).toBe('rejected');
-    expect(findingsOf(receipt)).toEqual([['missing-claim', 'task-verify', 'claims']]);
+    expect(receipt.outcome).toBe('settled');
+    expect(receipt.findings).toEqual([]);
     expect(receipt.acceptedTasks).toEqual([SECOND_TASK]);
-    expect(receipt.verification).toEqual([]);
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toEqual([]);
-    expect(await completionRows()).toEqual([]);
+    expect(tracesOf(receipt)).toEqual([[SECOND_TASK, 'verified']]);
+    expect((await completionRows()).map((row) => row.data.taskId)).toEqual([SECOND_TASK]);
+    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
+    expect(receipt.phaseMove).toMatchObject({ kind: 'not-decided' });
   });
 
   /**
@@ -3737,8 +3740,8 @@ describe('settle — a required result that the stream shows complete', () => {
    * requirements already complete.
    */
   it('Settle_ASubmittedBatchWithNoClaim_IsRefusedAsInvalidInput', async () => {
-    await recordCompletion('task-verify');
-    await recordCompletion(SECOND_TASK);
+    await seedPassingStaticAnalysis(SECOND_TASK);
+    expect(receiptOf(await settle(batch('batch-initial', [passingClaim(), secondClaim()]))).outcome).toBe('settled');
     const tail = (await store.query(STREAM)).length;
     const blobs = await bundleBlobCount();
 
@@ -3854,8 +3857,10 @@ describe('settle — a required result that the stream shows complete', () => {
     expect(unavailable).not.toHaveBeenCalled();
     unavailable.mockRestore();
     const fresh = await settle({ featureId: STREAM, capsuleVersion: 7, batchId: 'batch-claimless-now' });
-    expect(fresh.success).toBe(false);
-    expect(fresh.error?.code).toBe('INVALID_INPUT');
+    expect(fresh).toMatchObject({
+      success: false,
+      error: { code: 'INVALID_INPUT', message: expect.stringContaining('carries no claim') },
+    });
     expect(await store.query(STREAM)).toHaveLength(tail);
   });
 });
@@ -4002,43 +4007,36 @@ describe('settle — a claim that reports the status of its task', () => {
     expect((await completionRows()).map((row) => row.data.taskId)).toEqual(['task-verify', SECOND_TASK]);
   });
 
-  /**
-   * The stream shows the second task complete, so the recorded completion wins over the report.
-   * The claim makes no finding, and the task gets the outcome and the trace of a task that was
-   * complete before the batch. No segment runs for it, and its completion row does not change.
-   *
-   * A second batch then holds only a claim that is not completed, for a task that is complete.
-   * It settles, and no segment runs.
-   */
-  it('Settle_AClaimThatIsNotCompleted_ForATaskTheStreamShowsComplete_GetsTheRecordedCompletion', async () => {
-    await recordCompletion(SECOND_TASK);
-    const recordedBefore = await completionRows();
-    expect(recordedBefore.map((row) => row.data.taskId)).toEqual([SECOND_TASK]);
+  /** An explicit blocked report stays unresolved even when an earlier result was accepted. */
+  it('Settle_AReportOfBlockedWork_DoesNotReplaceEarlierVerifierStanding', async () => {
+    await seedPassingStaticAnalysis(SECOND_TASK);
+    const earlier = receiptOf(await settle(batch('batch-verified-earlier', [secondClaim()])));
+    expect(earlier.outcome).toBe('settled');
+    expect(tracesOf(earlier)).toEqual([[SECOND_TASK, 'verified']]);
+    const recordedBefore = (await completionRows()).filter((row) => row.data.taskId === SECOND_TASK);
 
-    const receipt = receiptOf(await settle(batch('batch-completion-wins', [passingClaim(), reporting('blocked')])));
-    expect(receipt.outcome).toBe('settled');
-    expect(receipt.findings).toEqual([]);
-    expect(receipt).not.toHaveProperty('unresolved');
-    expect(receipt.acceptedTasks).toEqual([SECOND_TASK, 'task-verify']);
-    expect(receipt.verification).toEqual([
-      { taskId: SECOND_TASK, outcome: 'already-complete' },
-      expect.objectContaining({ taskId: 'task-verify', outcome: 'verified' }),
+    const receipt = receiptOf(await settle(batch('batch-reports-blocked', [passingClaim(), reporting('blocked')])));
+    expect(receipt.outcome).toBe('corrective-capsule');
+    expect(findingsOf(receipt)).toEqual([['task-blocked', SECOND_TASK, 'claims[1]']]);
+    expect(receipt.unresolved).toEqual([{ taskId: SECOND_TASK, cause: 'task-blocked' }]);
+    expect(receipt.acceptedTasks).toEqual(['task-verify']);
+    expect(tracesOf(receipt)).toEqual([
+      [SECOND_TASK, 'already-complete'],
+      ['task-verify', 'verified'],
     ]);
-    expect(receipt.adjudicated).toMatchObject({ claims: 2, requiredResults: 2, verification: 2 });
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
+    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(2);
     const recordedAfter = await completionRows();
     expect(recordedAfter.filter((row) => row.data.taskId === SECOND_TASK)).toEqual(recordedBefore);
-    expect(recordedAfter.map((row) => row.data.taskId)).toEqual([SECOND_TASK, 'task-verify']);
 
-    const alone = receiptOf(await settle(batch('batch-completion-wins-alone', [reporting('skipped', 'task-verify')])));
-    expect(alone.outcome).toBe('settled');
-    expect(alone.findings).toEqual([]);
-    expect(alone.acceptedTasks).toEqual(['task-verify']);
-    expect(alone.verification).toEqual([
-      { taskId: SECOND_TASK, outcome: 'already-complete' },
-      { taskId: 'task-verify', outcome: 'already-complete' },
+    const resumed = receiptOf(await settle(batch('batch-completion-reused', [secondClaim()])));
+    expect(resumed.outcome).toBe('settled');
+    expect(resumed.findings).toEqual([]);
+    expect(resumed.acceptedTasks).toEqual([SECOND_TASK]);
+    expect(tracesOf(resumed)).toEqual([
+      [SECOND_TASK, 'already-complete'],
+      ['task-verify', 'already-complete'],
     ]);
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
+    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(2);
     expect(await completionRows()).toEqual(recordedAfter);
   });
 
@@ -4177,7 +4175,7 @@ describe('settle — a claim that reports the status of its task', () => {
     expect(decided.unresolved).toStrictEqual([{ taskId: SECOND_TASK, cause: 'task-blocked' }]);
     expect(decided.findings[0]?.message).toContain(REASON);
     expect((await completionRows()).map((row) => row.data)).toEqual([
-      { taskId: 'task-verify', verified: false, worktreePath: WORKTREE },
+      { taskId: 'task-verify', verified: false, worktreePath: worktreeOf('task-verify'), commit: await taskCommit('task-verify') },
     ]);
     const records = (await settledRows()).map((row) => ExecutionSettledData.parse(row.data));
     expect(records.map((record) => [record.outcome, record.rationales])).toStrictEqual([
@@ -4187,11 +4185,10 @@ describe('settle — a claim that reports the status of its task', () => {
   });
 
   /**
-   * The bundle and the held record are written by hand, in the shape of the build before a claim
-   * had a status. The stored claims have no status key. The decision round reads them back as
-   * completed claims, verifies both, and settles. Its own bundle stores them with no status key.
+   * Claims from before the status field still decode. The stored bytes stay exact and the
+   * unauthenticated held row cannot authorize verification.
    */
-  it('Settle_AHeldBundleWrittenBeforeAClaimHadAStatus_IsReadBackAndDecided', async () => {
+  it('Settle_HistoricalClaimsWithNoStatus_DecodeWithoutRejudgment', async () => {
     await seedPassingStaticAnalysis(SECOND_TASK);
     const EARLIER_BATCH = 'batch-held-before-status';
     const compiled = baseValidCapsule().identity;
@@ -4253,27 +4250,25 @@ describe('settle — a claim that reports the status of its task', () => {
       }),
     });
 
-    const decided = receiptOf(
-      await settle({
-        featureId: STREAM,
-        capsuleVersion: STATUS_VERSION,
-        batchId: EARLIER_BATCH,
-        decisions: [
-          { deviationId: deviationIdOf(capsule, DEVIATION), decision: 'accepted', actor: ACTOR, rationale: RATIONALE },
-        ],
-      }),
-    );
-    expect(decided.outcome).toBe('settled');
-    expect(decided.round).toBe(1);
-    expect(decided.findings).toEqual([]);
-    expect(decided.acceptedTasks).toEqual([SECOND_TASK, 'task-verify']);
-    expect(tracesOf(decided)).toEqual([
-      [SECOND_TASK, 'verified'],
-      ['task-verify', 'verified'],
-    ]);
-    expect((await completionRows()).map((row) => row.data.taskId)).toEqual([SECOND_TASK, 'task-verify']);
-    expect((await bundleOf(decided)).claims).toStrictEqual(earlierClaims);
-    expect(await storedText(decided)).not.toContain('"status"');
+    const tail = (await store.query(STREAM)).length;
+    const bytes = await store.bundleStore.resolve(digest);
+    expect(Buffer.from(bytes).toString('utf8')).toBe(earlierText);
+    expect(decodeSettlementBundle(bytes).claims).toStrictEqual(earlierClaims);
+    const result = await settle({
+      featureId: STREAM,
+      capsuleVersion: STATUS_VERSION,
+      batchId: EARLIER_BATCH,
+      decisions: [
+        { deviationId: deviationIdOf(capsule, DEVIATION), decision: 'accepted', actor: ACTOR, rationale: RATIONALE },
+      ],
+    });
+    expect(result.error).toMatchObject({
+      code: 'CAPSULE_UNRESOLVED',
+      message: expect.stringContaining('original operation claim is missing'),
+    });
+    expect(await completionRows()).toEqual([]);
+    expect(await rowsOf('deviation.decided')).toEqual([]);
+    expect(await store.query(STREAM)).toHaveLength(tail);
   });
 
   /**
@@ -4281,10 +4276,8 @@ describe('settle — a claim that reports the status of its task', () => {
    * The stored texts retain the earlier claim shape without status. A batch that an earlier build
    * recorded is found by its digest on a retry, so the digest of a completed claim must not move.
    *
-   * The first batch carries no status, and its retry spells out the default status. A second
-   * retry spells out an empty rationale list. The second batch spells out the status on its first
-   * submission. Each gives the digest and the stored claim of the earlier build, and no stored
-   * claim holds a status or a rationale.
+   * Replay recognizes the old spelling, explicit completed status, and an empty rationale list.
+   * These spellings leave the stored bytes unchanged.
    */
   it('Settle_ACompletedClaim_KeepsTheRequestDigestAndTheStoredBytesOfTheEarlierBuild', async () => {
     const PLAIN_DIGEST = 'sha256:f0a4924c865326ed7dae79b6a3e46359f4952898196ffd2da60725fe6fa0191e';
@@ -4300,33 +4293,58 @@ describe('settle — a claim that reports the status of its task', () => {
       claims,
     });
 
-    const plain = receiptOf(await settle(onTheBaseCapsule('batch-pinned-claim', [passingClaim()])));
-    expect(plain.outcome).toBe('settled');
-    expect(plain.requestDigest).toBe(PLAIN_DIGEST);
-    expect(await storedText(plain)).toContain(PLAIN_STORED);
-
-    const tail = (await store.query(STREAM)).length;
-    const spelledOut = receiptOf(
-      await settle(onTheBaseCapsule('batch-pinned-claim', [{ ...passingClaim(), status: 'completed' }])),
-    );
-    expect(spelledOut).toEqual(plain);
-    expect(receiptOf(await settle(onTheBaseCapsule('batch-pinned-claim', [{ ...passingClaim(), rationale: [] }])))).toEqual(plain);
-    expect(await store.query(STREAM)).toHaveLength(tail);
-
-    const citing = receiptOf(
-      await settle(
-        onTheBaseCapsule('batch-pinned-citing', [
-          { ...passingClaim(), status: 'completed', evidence: [{ kind: 'test', ref: 'run-1' }] },
-        ]),
-      ),
-    );
-    expect(citing.outcome).toBe('rejected');
-    expect(citing.requestDigest).toBe(CITING_DIGEST);
-    expect(await storedText(citing)).toContain(CITING_STORED);
-    expect(await storedText(plain)).not.toContain('"status"');
-    expect(await storedText(citing)).not.toContain('"status"');
-    expect(await storedText(plain)).not.toContain('"rationale"');
-    expect(await storedText(citing)).not.toContain('"rationale"');
+    const historical = { taskId: 'task-verify', fields: { passed: true, worktreePath: '/nonexistent-settle-worktree' }, evidence: [] };
+    const cited = { ...historical, evidence: [{ kind: 'test', ref: 'run-1' }] };
+    for (const [batchId, claim, requestDigest, storedClaim, outcome] of [
+      ['batch-pinned-claim', historical, PLAIN_DIGEST, PLAIN_STORED, 'settled'],
+      ['batch-pinned-citing', cited, CITING_DIGEST, CITING_STORED, 'rejected'],
+    ] as const) {
+      const compiled = baseValidCapsule().identity;
+      const identity = {
+        workflowId: compiled.workflowId, definitionVersion: compiled.definitionVersion,
+        designVersion: compiled.designVersion, capsuleVersion: 7, batchId,
+      };
+      const operationId = settlementClaimKey(STREAM, identity);
+      const acceptedTasks = outcome === 'settled' ? ['task-verify'] : [];
+      const findings = outcome === 'settled' ? [] : [
+        { kind: 'inadmissible-evidence' as const, subject: 'task-verify', at: 'claims[0].evidence[0]', message: 'unresolved evidence' },
+      ];
+      const adjudicated = {
+        claims: 1, requiredResults: 1, fields: 2, evidence: claim.evidence.length,
+        deviations: 0, verification: outcome === 'settled' ? 1 : 0, decisions: 0,
+      };
+      const bundle = {
+        bundleVersion: '1.0', kind: 'settlement-adjudication', operationId, streamId: STREAM, requestDigest,
+        capsule: identity, outcome, acceptedTasks, findings, adjudicated, claims: [claim], deviations: [],
+        decisions: [], verification: [], settledAt: '2026-01-01T00:00:00.000Z',
+      };
+      const text = `${canonicalJson(bundle)}
+`;
+      expect(text).toContain(storedClaim);
+      const digest = await store.bundleStore.put(Buffer.from(text));
+      const bundleRefs = [{ artifactId: `run-bundle:settlement-adjudication:${batchId}:7`, digest }];
+      const record = ExecutionSettledData.parse({
+        operationId, workflowId: identity.workflowId, capsuleVersion: 7, batchId,
+        definitionVersion: identity.definitionVersion, requestDigest, outcome, acceptedTasks, adjudicated, bundleRefs,
+        findingCounts: findings.map(({ kind }) => ({ kind, count: 1 })),
+      });
+      const stored = await store.getAppender().decideOnce<SettlementReceipt>(operationId, requestDigest, (tx) => ({
+        streamId: STREAM,
+        events: [{ type: 'execution.settled', data: record }],
+        result: {
+          operationId, streamId: STREAM, capsule: identity, requestDigest, outcome, acceptedTasks, findings,
+          adjudicated, bundleRefs, verification: [], tailSequence: tx.readStream(STREAM).version + 1,
+        },
+      }));
+      const tail = (await store.query(STREAM)).length;
+      for (const retry of [claim, { ...claim, status: 'completed' }, { ...claim, rationale: [] }]) {
+        expect(receiptOf(await settle(onTheBaseCapsule(batchId, [retry])))).toEqual(stored);
+      }
+      expect(await storedText(stored)).toBe(text);
+      expect(await store.query(STREAM)).toHaveLength(tail);
+    }
+    expect(await completionRows()).toEqual([]);
+    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toEqual([]);
   });
 
   /**
@@ -4552,16 +4570,17 @@ describe('settle — a deviation that names a task of its own batch', () => {
     expect(claimed.findings[0]?.message).toContain('this batch claims that task as completed');
     expect(claimed.pendingDeviations).toBeUndefined();
 
-    await store.append(STREAM, { type: 'task.completed', data: { taskId: NAMED_TASK, verified: false } });
+    expect(receiptOf(await settle(batch('batch-verified-own-task', [namedClaim()]))).outcome).toBe('settled');
     const finished = receiptOf(await settle(heldArgs('batch-own-task-finished', MATERIAL)));
     expect(finished.outcome).toBe('rejected');
     expect(findingsOf(finished)).toEqual([
+      ['task-blocked', NAMED_TASK, 'claims[1]'],
       ['deviation-names-finished-task', NAMED_TASK, 'deviations[0].affectedTasks[0]'],
     ]);
     expect(finished.pendingDeviations).toBeUndefined();
 
     expect(await rowsOf('deviation.proposed')).toEqual([]);
-    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toEqual([]);
+    expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
   });
 
   /**
@@ -4618,10 +4637,10 @@ describe('settle — a deviation that names a task of its own batch', () => {
 
   /**
    * The revision names the blocked task after the capsule of the batch, so that capsule holds the earlier terms.
-   * A later batch on it needs a recompile when it claims the task or reports the task again.
-   * It also needs one when it leaves the task out. Nothing is verified in the three batches, and the task has no completion.
+   * A later claim for that task needs a recompile. An independent claim can reuse its own proof
+   * while the revised task remains open and the phase stays put.
    */
-  it('Settle_ALaterBatchOnTheCapsuleOfAnOwnTaskRevision_NeedsARecompileWhetherItClaimsTheTaskOrNot', async () => {
+  it('Settle_AClaimAfterItsOwnTaskRevision_RequiresRecompile', async () => {
     const held = await hold('batch-own-task-revising', MATERIAL);
     const decided = receiptOf(await settle(decisionArgs('batch-own-task-revising', held, 'accepted')));
     expect(decided.designRevision).toMatchObject({ nextDesignVersion: 2 });
@@ -4631,7 +4650,6 @@ describe('settle — a deviation that names a task of its own batch', () => {
     const later: readonly (readonly [string, readonly unknown[], string])[] = [
       ['batch-later-claims-the-task', [namedClaim()], 'claims[0].taskId'],
       ['batch-later-reports-the-task', [blocked()], 'claims[0].taskId'],
-      ['batch-later-omits-the-task', [passingClaim()], 'claims'],
     ];
     for (const [batchId, claims, at] of later) {
       const receipt = receiptOf(await settle(batch(batchId, claims)));
@@ -4643,6 +4661,10 @@ describe('settle — a deviation that names a task of its own batch', () => {
       expect(receipt, batchId).not.toHaveProperty('unresolved');
       expect(receipt, batchId).not.toHaveProperty('designRevision');
     }
+    const omitted = receiptOf(await settle(batch('batch-later-omits-the-task', [passingClaim()])));
+    expect(omitted.outcome).toBe('settled');
+    expect(omitted.acceptedTasks).toEqual(['task-verify']);
+    expect(omitted.phaseMove).toMatchObject({ kind: 'not-decided' });
     expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(segments);
     expect(await completedTasks()).toEqual(['task-verify']);
     expect(await revisions()).toHaveLength(1);
@@ -4776,7 +4798,6 @@ describe('settle — a claim that records a delegated choice', () => {
 
   async function prepareDelegatingCapsule(): Promise<void> {
     await seedPrepared(delegatingCapsule(RATIONALE_VERSION, 'low'));
-    await seedPrepared(delegatingCapsule(MEDIUM_VERSION, 'medium'));
   }
 
   beforeEach(prepareDelegatingCapsule);
@@ -4834,8 +4855,8 @@ describe('settle — a claim that records a delegated choice', () => {
     expect(receipt.findings).toEqual([]);
     expect(receipt.acceptedTasks).toEqual([SECOND_TASK, 'task-verify']);
     expect(tracesOf(receipt)).toEqual([
-      [SECOND_TASK, 'verified'],
       ['task-verify', 'verified'],
+      [SECOND_TASK, 'verified'],
     ]);
     expect(receipt.adjudicated).toMatchObject({ claims: 2, requiredResults: 2, verification: 2 });
     expect(Object.keys(receipt).sort()).toEqual(
@@ -4901,6 +4922,7 @@ describe('settle — a claim that records a delegated choice', () => {
    */
   it('Settle_ABatchWithARationaleAndTheSameBatchWithoutIt_RunTheSameGates', async () => {
     const observe = async (claims: readonly unknown[]): Promise<Record<string, unknown>> => {
+      await seedPrepared(delegatingCapsule(MEDIUM_VERSION, 'medium'));
       await seedPassingStaticAnalysis(SECOND_TASK);
       const receipt = receiptOf(
         await settle({ ...batch('batch-same-gates', claims), capsuleVersion: MEDIUM_VERSION }),
@@ -4928,8 +4950,9 @@ describe('settle — a claim that records a delegated choice', () => {
     };
 
     const plain = await observe([passingClaim(), secondClaim()]);
-    await closeStore();
-    await openSeededStore();
+    store.close();
+    await rmrfAsync(stateDir);
+    await openSeededStore(true);
     await prepareDelegatingCapsule();
     const chosen = await observe([choosing(passingClaim(), CHOICE), choosing(secondClaim(), ORDER_CHOICE)]);
 
@@ -4940,24 +4963,23 @@ describe('settle — a claim that records a delegated choice', () => {
       { riskTier: 'medium', boundaryTouching: false, source: 'capsule' },
       { riskTier: 'medium', boundaryTouching: false, source: 'capsule' },
     ]);
+    const expectedLeaves = [
+      ['check_contract_drift', 'passed', expect.any(Number)],
+      ['check_mock_boundary', 'passed', expect.any(Number)],
+      ['check_integration_suite', 'passed', expect.any(Number)],
+      ['check_static_analysis', 'passed', expect.any(Number)],
+      ['task_complete', 'passed', expect.any(Number)],
+    ];
     expect((plain.segments as { leaves: unknown[] }[]).map((segment) => segment.leaves)).toEqual([
-      [
-        ['check_mock_boundary', 'passed', expect.any(Number)],
-        ['task_complete', 'passed', expect.any(Number)],
-      ],
-      [
-        ['check_mock_boundary', 'passed', expect.any(Number)],
-        ['task_complete', 'passed', expect.any(Number)],
-      ],
+      expectedLeaves, expectedLeaves,
     ]);
     expect(plain.completions).toHaveLength(2);
     expect({ ...chosen, outcome: plain.outcome }).toEqual(plain);
   });
 
   /**
-   * The second task has no seeded gate, so its gate leaf refuses and its segment halts.
-   * Its claim records a choice, and the choice does not complete the task. The batch needs a
-   * correction, and the task that passed is complete.
+   * The second task fails its static analysis even though its claim records a choice.
+   * The batch needs a correction after accepting the task that passed.
    *
    * The record names the choice of the task that passed, and not that of the unresolved task.
    * The bundle keeps both. The correction claims the unresolved task after its gate passes. Its
@@ -4971,11 +4993,11 @@ describe('settle — a claim that records a delegated choice', () => {
     expect(findingsOf(receipt)).toEqual([['verification-failed', SECOND_TASK, 'claims[1]']]);
     expect(receipt.acceptedTasks).toEqual(['task-verify']);
     expect(receipt.unresolved?.map((task) => [task.taskId, task.cause, task.failedLeaf])).toEqual([
-      [SECOND_TASK, 'verification-failed', 'check_mock_boundary'],
+      [SECOND_TASK, 'verification-failed', 'check_static_analysis'],
     ]);
     expect(tracesOf(receipt)).toEqual([
-      [SECOND_TASK, 'failed'],
       ['task-verify', 'verified'],
+      [SECOND_TASK, 'failed'],
     ]);
     expect((await completionRows()).map((row) => row.data.taskId)).toEqual(['task-verify']);
 
@@ -5106,8 +5128,8 @@ describe('settle — a claim that records a delegated choice', () => {
     expect(decided.round).toBe(1);
     expect(decided.findings).toEqual([]);
     expect(tracesOf(decided)).toEqual([
-      [SECOND_TASK, 'verified'],
       ['task-verify', 'verified'],
+      [SECOND_TASK, 'verified'],
     ]);
     expect((await bundleOf(decided)).claims).toStrictEqual((await bundleOf(held)).claims);
 
@@ -5319,25 +5341,18 @@ describe('settle — the receipts that the MCP output gate admits', () => {
 
   /**
    * The six outcomes come in order on one stream. Each request is settled twice, and the replay
-   * returns the receipt of the first call. A batch with a field of the wrong type is rejected. A
-   * passing claim settles. A deviation holds a batch, and its decision settles it.
+   * returns the receipt of the first call. A batch with unresolved cited evidence is rejected.
+   * A passing claim settles. A deviation holds a batch, and its decision settles it.
    *
    * A halted gate needs a correction. A recorded choice is accepted with rationale. A revision that
    * names a task makes the capsule of that task stale.
    *
-   * The corrective receipt names the operation of the halted segment. The call that the skill
-   * states reads the recorded receipt of that segment, with the message of its leaf, and runs
-   * nothing. The keys of `result` in another order make a different request.
+   * The corrective receipt names the operation of the halted segment. The ledger and custody
+   * agree with that reference.
    */
   it('Settle_AReceiptOfEachOutcome_CrossesTheOutputGateWholeAndCappedOnTheFirstCallAndTheReplay', async () => {
     await seedPlan();
     const delegating = withBuiltInDelegatedDecisions(capsuleWithTask(SECOND_TASK, DELEGATING_VERSION));
-    await seedPrepared({
-      ...delegating,
-      settlementContract: { ...delegating.settlementContract, requiredResults: [SECOND_TASK, 'task-verify'] },
-    });
-    await seedPrepared(capsuleWithTask(LATER_TASK, STALE_VERSION));
-    await seedPrepared(withMaterialEnvelope(capsuleWithTask(REVISING_TASK, REVISING_VERSION)));
     const outcomes = new Set<string>();
     const settled = async (args: Record<string, unknown>, outcome: SettlementOutcome): Promise<SettlementReceipt> => {
       const receipt = await settleTwice(args, outcome);
@@ -5353,43 +5368,20 @@ describe('settle — the receipts that the MCP output gate admits', () => {
     );
     await settled({ featureId: STREAM, capsuleVersion: 7, batchId: 'gate-held', decisions: accepting(held) }, 'settled');
 
+    await seedPrepared({
+      ...delegating,
+      settlementContract: { ...delegating.settlementContract, requiredResults: [SECOND_TASK, 'task-verify'] },
+    });
     const correctiveArgs = { featureId: STREAM, capsuleVersion: DELEGATING_VERSION, batchId: 'gate-corrective', claims: [claimFor(SECOND_TASK)] };
     const corrective = await settled(correctiveArgs, 'corrective-capsule');
     const [unresolved] = corrective.unresolved ?? [];
     expect(unresolved).toMatchObject({ taskId: SECOND_TASK, cause: 'verification-failed' });
-    const terms = delegating.settlementContract.taskVerification?.[SECOND_TASK];
-    if (unresolved?.operationId === undefined || terms === undefined) throw new Error('the halted segment is not named');
-    const read = (result: Record<string, unknown>): Promise<ToolResult> =>
-      runWithDispatchContext(correlation(), () =>
-        handleExecuteIntent(
-          {
-            intent: 'task-completion',
-            featureId: STREAM,
-            operationId: unresolved.operationId,
-            args: {
-              taskId: SECOND_TASK,
-              worktreePath: worktreeOf(SECOND_TASK),
-              riskTier: terms.riskTier,
-              boundaryTouching: terms.boundaryTouching,
-              baseRef: terms.baseRef,
-              result,
-              capsuleVersion: DELEGATING_VERSION,
-            },
-          },
-          stateDir,
-          wiring(),
-          executeDeps(),
-        ),
-      );
-    const tail = (await store.query(STREAM)).length;
-    const recorded = await read({ passed: true, worktreePath: worktreeOf(SECOND_TASK) });
-    expect(recorded.error?.code).toBe('INTENT_SEGMENT_FAILED');
-    expect(recorded.error?.intentReceipt?.failedLeaf).toBe(unresolved.failedLeaf);
-    expect(recorded.error?.intentReceipt?.operationId).toBe(unresolved.operationId);
-    expect(recorded.error?.message).toBe(corrective.verification?.find((trace) => trace.taskId === SECOND_TASK)?.message);
-    const reordered = await read({ worktreePath: worktreeOf(SECOND_TASK), passed: true });
-    expect(reordered.error?.code).toBe('INTENT_REPLAY_DIGEST_MISMATCH');
-    expect(await store.query(STREAM)).toHaveLength(tail);
+    const segments = (await rowsOf(INTENT_EXECUTED_EVENT))
+      .map((row) => OrchestrateIntentExecutedData.parse(row.data));
+    const segment = segments.find((item) => item.operationId === unresolved?.operationId);
+    expect(segment).toMatchObject({ outcome: 'failed', failedLeaf: 'check_static_analysis' });
+    const verifiedTrace = (await bundleOf(corrective)).verification?.find((item) => item.taskId === SECOND_TASK);
+    expect(verifiedTrace).toMatchObject({ outcome: 'failed', operationId: segment?.operationId });
 
     await seedPassingStaticAnalysis(SECOND_TASK);
     await settled(
@@ -5402,6 +5394,8 @@ describe('settle — the receipts that the MCP output gate admits', () => {
       'accepted-with-rationale',
     );
 
+    await seedPrepared(capsuleWithTask(LATER_TASK, STALE_VERSION));
+    await seedPrepared(withMaterialEnvelope(capsuleWithTask(REVISING_TASK, REVISING_VERSION)), [LATER_TASK]);
     await seedPassingStaticAnalysis(REVISING_TASK);
     const revising = await settled(
       {

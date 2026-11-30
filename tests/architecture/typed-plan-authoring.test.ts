@@ -242,6 +242,7 @@ const sha256 = (markdown: string) => createHash('sha256').update(markdown).diges
 const digests = new Map([
   ['approvedFileSha256', sha256(initialBytes)],
   ['approvedCurrentFileSha256', sha256(editedBytes)],
+  ['approvedVerificationProfileSha256', 'a'.repeat(64)],
 ]);
 
 /** Replace each digest input of a recipe, written as a quoted placeholder, with its digest. */

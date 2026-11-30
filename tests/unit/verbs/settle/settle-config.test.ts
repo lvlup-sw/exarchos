@@ -1,11 +1,11 @@
 /**
  * Tests for the two checks that `settle` runs before the segments of an attempt, and for the config of those segments.
  *
- * An unscoped capsule refuses an attempt that needs a segment, and so does a config that changed after prepare.
+ * Retired custody refuses new results, as does a config that changed after typed prepare.
  * A decision that rejects needs no segment, so neither check runs for it. A digest that matches runs the segments
  * under the config of the pinned checkout. Each case seeds its capsule through the production commit of `prepare`
- * and settles it on a real store. The observer seam finds each claimed path in scope, and the runbook is cut to the
- * leaves that decide in the process. A wrapper of `configDigestAt` records each digest that the code computes.
+ * and settles it on a real store with linked Git worktrees. A wrapper of `checkoutConfigSnapshot` records
+ * each snapshot settle reads.
  *
  * @oracle-sources: ../../../../src/verbs/settle/handler.ts, the rows of the real store after each call, the config that each gate leaf receives, and the checkouts that the digest wrapper records
  */
@@ -23,12 +23,8 @@ import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js'
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findStepOrAction } from '../../../../src/registry.js';
-import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
-import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
-import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
-import type { ExecuteIntentDeps, LeafHandler } from '../../../../src/verbs/execute/executor.js';
+import { productionExecuteDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import type { ProposedDeviation } from '../../../../src/verbs/settle/adjudicate.js';
 import { handleSettle } from '../../../../src/verbs/settle/handler.js';
@@ -36,22 +32,35 @@ import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+
+vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/verbs/verification/check-executor.js')>(),
+  runApprovedCheck: (await import('../../../helpers/verification/check-executor.js'))
+    .fakeExecutor(() => ({ exitCode: 0, stdout: '', stderr: '' })).executor,
+}));
 
 /**
- * The checkout of each config digest that the code computes, in order. The mock of the prepare scope module wraps
- * `configDigestAt` and records its argument here. The wrapper returns the real digest.
+ * The mock records each real snapshot and can edit the config between capture and use.
  */
-const digestReads = vi.hoisted((): { readonly checkouts: string[] } => ({ checkouts: [] }));
+const snapshotReads = vi.hoisted((): {
+  readonly checkouts: string[];
+  afterCapture?: () => Promise<void>;
+} => ({ checkouts: [] }));
 
 vi.mock('../../../../src/verbs/prepare/prepare-scope.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../../src/verbs/prepare/prepare-scope.js')>();
   return {
     ...actual,
-    configDigestAt: async (checkout: string): Promise<string> => {
-      digestReads.checkouts.push(checkout);
-      return actual.configDigestAt(checkout);
+    checkoutConfigSnapshot: async (checkout: string) => {
+      snapshotReads.checkouts.push(checkout);
+      const snapshot = await actual.checkoutConfigSnapshot(checkout);
+      await snapshotReads.afterCapture?.();
+      return snapshot;
     },
   };
 });
@@ -67,12 +76,8 @@ const VERIFY = 'task-verify';
 const SECOND = 'task-second';
 /** The version of the capsule of each case. Each case prepares one capsule. */
 const VERSION = 7;
-/** Where the claims say the work is. Each task has a path of its own, and no path exists. */
-const WORKTREE = '/nonexistent-settle-config-worktree';
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
-/** The shipped runbook, cut to the leaves that decide without leaving the process. */
-const NO_SHELL_LEAVES = ['check_mock_boundary', 'task_complete'];
 /** The deviation of each held batch. The capsule lists its kind as material, so the batch waits on a decision. */
 const MATERIAL: ProposedDeviation = { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' };
 /** The bytes of the config that prepare read, in the cases that edit the config. A comment loads as an empty config. */
@@ -84,7 +89,7 @@ const DISABLING_CONFIG = 'review:\n  gates:\n    check_test_adequacy:\n      ena
 
 /** The worktree that the claim and the seed of one task name. */
 function worktreeOf(taskId: string): string {
-  return `${WORKTREE}/${taskId}`;
+  return repository.treeOf(taskId);
 }
 
 /**
@@ -119,6 +124,7 @@ function batchCapsule(): ExarchosCapsuleV1 {
 let stateDir: string;
 let store: EventStore;
 /** The directory of the checkout that the scoped capsule pins. */
+let repository: Awaited<ReturnType<typeof settlementRepository>>;
 let checkoutDir: string;
 /** The scope of the checkout, with the digest of its config files when the case computed it. */
 let scope: CapsuleScope;
@@ -129,7 +135,6 @@ function wiring(projectConfig?: ResolvedProjectConfig): DispatchContext {
     stateDir,
     eventStore: store,
     enableTelemetry: false,
-    treeObserver: inScopeObserver(scope),
     ...(projectConfig === undefined ? {} : { projectConfig }),
   };
 }
@@ -151,16 +156,6 @@ function liveHandler(action: string): LeafHandler {
   return handler;
 }
 
-/** The task-completion runbook, cut to the mock-boundary step and the completion step. */
-function noShellTaskCompletion(): RunbookDefinition {
-  const shipped = ALL_RUNBOOKS.find((entry) => entry.id === 'task-completion');
-  if (shipped === undefined) throw new Error('the task-completion runbook is missing');
-  const steps = shipped.steps
-    .filter((step) => NO_SHELL_LEAVES.includes(step.action))
-    .map((step): RunbookStep => (step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step));
-  return { ...shipped, steps };
-}
-
 /** The mock-boundary leaf of one call: the task of each run, and the config of the context that each run received. */
 interface GateLeaf {
   readonly runs: string[];
@@ -180,29 +175,21 @@ function gateLeaf(): GateLeaf {
   return { runs, configs, handler };
 }
 
-/** The collaborators of the executor, with the mock-boundary leaf of the case. */
-function executeDeps(gate: LeafHandler): ExecuteIntentDeps {
-  const schema = INTENT_ARG_SCHEMAS['task-completion'];
-  if (schema === undefined) throw new Error('no argument schema for task-completion');
-  return {
-    runbookTable: [noShellTaskCompletion()],
-    findAction: findStepOrAction,
-    argSchemas: { 'task-completion': schema },
-    handlers: { ...ACTION_HANDLERS, check_mock_boundary: gate },
-    handlerTool: 'exarchos_orchestrate',
-  };
-}
-
 /** Records one capsule as prepared, through the production commit. */
-async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+async function seedPrepared(capsule: ExarchosCapsuleV1, typed = true): Promise<void> {
+  const fixture = typed ? settlementFixture({
+    capsule, scope, baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
+    profile: nodeTestProfile(), tasks: [task(VERIFY), task(SECOND)],
+  }) : undefined;
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-      capsule,
-      definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      workflowType: fixture?.definition.name ?? WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
+      capsule: fixture?.capsule ?? capsule,
+      definition: fixture?.definition ?? WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      ...(fixture === undefined ? {} : { plan: { digest: fixture.planDigest, designRecord: fixture.designRecord } }),
     }),
   );
 }
@@ -215,7 +202,7 @@ async function writeCheckoutConfig(text: string): Promise<void> {
 /** Pins the scope of the checkout as it is now, and prepares the scoped capsule with it. */
 async function prepareScoped(): Promise<void> {
   scope = await scopeOfCheckout(checkoutDir);
-  await seedPrepared(withScope(batchCapsule(), scope));
+  await seedPrepared(batchCapsule());
 }
 
 /** A claim that its task is complete, with the result fields of the task. */
@@ -231,7 +218,7 @@ async function settle(
 ): Promise<ToolResult> {
   return runWithDispatchContext(correlation(), () =>
     handleSettle({ featureId: STREAM, capsuleVersion: VERSION, ...raw }, stateDir, wiring(projectConfig), {
-      execute: executeDeps(gate.handler),
+      execute: productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'exarchos_orchestrate'),
     }),
   );
 }
@@ -289,90 +276,39 @@ beforeEach(async () => {
   stateDir = makeTempDir('settle-config-unit-');
   store = new EventStore(stateDir);
   await store.initialize();
-  const phaseAttemptId = await seedActivePhaseAttempt(store, STREAM);
-  for (const taskId of [VERIFY, SECOND]) {
-    await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId, stateDir, phaseAttemptId, worktreePath: worktreeOf(taskId) });
-  }
-  checkoutDir = path.join(stateDir, 'checkout');
+  repository = await settlementRepository('feature/settlement');
+  for (const taskId of [VERIFY, SECOND]) await repository.addTask(taskId);
+  checkoutDir = repository.checkout;
+  await seedActivePhaseAttempt(store, STREAM, { repoRoot: checkoutDir });
   scope = await scopeOfCheckout(checkoutDir);
 });
 
 afterEach(async () => {
+  snapshotReads.afterCapture = undefined;
   store.close();
   await rmrfAsync(stateDir);
+  await rmrfAsync(repository.root);
 });
 
-describe('settle — an unscoped capsule', () => {
-  /**
-   * A capsule of an earlier compiler pins no scope. A batch that needs a segment is refused, and the text names a new prepare.
-   * A scoped capsule whose task terms hold no base commit is refused the same way for that task. No gate runs, and no row is appended.
-   */
-  it('Settle_AnUnscopedCapsuleThatNeedsASegment_IsRefusedAndRecordsNothing', async () => {
-    await seedPrepared(batchCapsule());
+describe('settle — retired custody', () => {
+  it('Settle_AHistoricalCapsule_RefusesNewClaimsAndDecisionsBeforeReadingConfig', async () => {
+    await seedPrepared(batchCapsule(), false);
     const before = await rowCount();
     const gate = gateLeaf();
-    const refused = refusalOf(await settle({ batchId: 'batch-unscoped', claims: [completedClaim(VERIFY)] }, gate));
-    expect(refused.code).toBe('CAPSULE_UNRESOLVED');
-    expect(refused.message).toContain('pins no repository scope');
-    expect(refused.message).toContain('prepare again under a compiler that pins the scope');
-    expect(await rowCount()).toBe(before);
+    snapshotReads.checkouts.splice(0);
 
-    const scoped = withScope(batchCapsule(), scope);
-    const verifyTerms = scoped.settlementContract.taskVerification?.[VERIFY];
-    if (verifyTerms === undefined) throw new Error('the scoped capsule has no terms for task-verify');
-    const unbased: ExarchosCapsuleV1 = {
-      ...scoped,
-      identity: { ...scoped.identity, capsuleVersion: VERSION + 1 },
-      settlementContract: {
-        ...scoped.settlementContract,
-        taskVerification: {
-          [VERIFY]: verifyTerms,
-          [SECOND]: { riskTier: 'low', boundaryTouching: false, baseRef: 'feature/capsule-corpus' },
-        },
-      },
-    };
-    await seedPrepared(unbased);
-    const afterSeed = await rowCount();
-    const unbasedRefusal = refusalOf(
-      await settle({ capsuleVersion: VERSION + 1, batchId: 'batch-unbased', claims: [completedClaim(VERIFY), completedClaim(SECOND)] }, gate),
-    );
-    expect(unbasedRefusal.code).toBe('CAPSULE_UNRESOLVED');
-    expect(unbasedRefusal.message).toContain(`pins no base commit for "${SECOND}"`);
-
-    expect(gate.runs).toEqual([]);
-    expect(await rowCount()).toBe(afterSeed);
-    expect(await completedTasks()).toEqual([]);
-  });
-
-  /**
-   * A held batch of an unscoped capsule can still be decided. An accepting decision needs a segment and is refused first.
-   * Then a rejecting decision of the same batch needs no segment, so it settles as rejected and runs no gate.
-   */
-  it('Settle_ADecisionThatRejectsOnAHeldUnscopedBatch_SettlesWhereAnAcceptanceIsRefused', async () => {
-    await seedPrepared(batchCapsule());
-    const held = await hold('batch-held-unscoped');
-    const gate = gateLeaf();
-
-    expect(refusalOf(await decide('batch-held-unscoped', held, 'accepted', gate)).code).toBe('CAPSULE_UNRESOLVED');
-    const rejected = receiptOf(await decide('batch-held-unscoped', held, 'rejected', gate));
-    expect(rejected.outcome).toBe('rejected');
-    expect(rejected.findings.map((finding) => finding.kind)).toContain('deviation-rejected');
-    expect(gate.runs).toEqual([]);
-    expect(await completedTasks()).toEqual([]);
-  });
-
-  /** An accepting decision on a held batch of an unscoped capsule is refused. The text names both routes, and nothing is recorded. */
-  it('Settle_ADecisionThatAcceptsOnAHeldUnscopedBatch_IsRefusedAndNamesBothRoutes', async () => {
-    await seedPrepared(batchCapsule());
-    const held = await hold('batch-accepted-unscoped');
-    const before = await rowCount();
-    const gate = gateLeaf();
-
-    const refused = refusalOf(await decide('batch-accepted-unscoped', held, 'accepted', gate));
-    expect(refused.code).toBe('CAPSULE_UNRESOLVED');
-    expect(refused.message).toContain('pins no repository scope');
-    expect(refused.message).toContain('Decide by rejecting, which runs no segment');
-    expect(refused.message).toContain('prepare again under a compiler that pins the scope, then claim the tasks in a new batch');
+    for (const request of [
+      { batchId: 'new-claim', claims: [completedClaim(VERIFY)] },
+      { batchId: 'new-hold', claims: [completedClaim(VERIFY)], deviations: [MATERIAL] },
+      { batchId: 'old-hold', decisions: [{ deviationId: 'historical', decision: 'accepted', actor: 'human:reviewer', rationale: 'Reviewed' }] },
+      { batchId: 'old-hold', decisions: [{ deviationId: 'historical', decision: 'rejected', actor: 'human:reviewer', rationale: 'Reviewed' }] },
+    ]) {
+      expect(refusalOf(await settle(request, gate))).toMatchObject({
+        code: 'CAPSULE_UNRESOLVED',
+        message: expect.stringContaining('Prepare an approved typed plan before settling new results.'),
+      });
+    }
+    expect(snapshotReads.checkouts).toEqual([]);
     expect(gate.runs).toEqual([]);
     expect(await rowCount()).toBe(before);
   });
@@ -449,17 +385,17 @@ describe('settle — a config that changed after prepare', () => {
    */
   it('Settle_TheConfigDigest_IsComputedOncePerCall', async () => {
     await prepareScoped();
-    digestReads.checkouts.splice(0);
+    snapshotReads.checkouts.splice(0);
     const gate = gateLeaf();
     const batch = { batchId: 'batch-two-segments', claims: [completedClaim(VERIFY), completedClaim(SECOND)] };
 
     const receipt = receiptOf(await settle(batch, gate));
     expect(receipt.acceptedTasks).toEqual([SECOND, VERIFY]);
-    expect(gate.runs).toEqual([SECOND, VERIFY]);
-    expect(digestReads.checkouts).toEqual([scope.checkout]);
+    expect(gate.runs).toEqual([VERIFY, SECOND]);
+    expect(snapshotReads.checkouts).toEqual([scope.checkout]);
 
     receiptOf(await settle(batch));
-    expect(digestReads.checkouts).toEqual([scope.checkout]);
+    expect(snapshotReads.checkouts).toEqual([scope.checkout]);
   });
 });
 
@@ -478,5 +414,19 @@ describe('settle — the config of the segments', () => {
     expect(receipt.outcome).toBe('settled');
     expect(gate.runs).toEqual([VERIFY]);
     expect(gate.configs.map((config) => config?.review.gates['check_test_adequacy']?.enabled)).toEqual([false]);
+  });
+
+  it('Settle_TheSegments_UseTheCapturedBytesAfterTheCheckoutConfigChanges', async () => {
+    await writeCheckoutConfig(DISABLING_CONFIG);
+    await prepareScoped();
+    snapshotReads.afterCapture = () => writeCheckoutConfig(EDITED_CONFIG);
+    const gate = gateLeaf();
+
+    const receipt = receiptOf(await settle({
+      batchId: 'batch-captured-config',
+      claims: [completedClaim(VERIFY), completedClaim(SECOND)],
+    }, gate, DEFAULTS));
+    expect(receipt.acceptedTasks).toEqual([SECOND, VERIFY]);
+    expect(gate.configs.map((config) => config?.review.gates['check_test_adequacy']?.enabled)).toEqual([false, false]);
   });
 });

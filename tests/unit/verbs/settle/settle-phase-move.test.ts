@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
 import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../../../src/config/resolve.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
@@ -30,14 +30,11 @@ import type { ToolResult } from '../../../../src/format.js';
 import { foldWorkflowState } from '../../../../src/projections/guard-input/fold.js';
 import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
 import { contractEmissionsOf } from '../../../../src/registry/action-contract.js';
-import { findActionInRegistry, findStepOrAction } from '../../../../src/registry.js';
-import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
-import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
+import { findActionInRegistry } from '../../../../src/registry.js';
 import { VersionConflictError as BackendVersionConflictError } from '../../../../src/storage/memory-backend.js';
 import { SqliteBackend } from '../../../../src/storage/sqlite-backend.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
-import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
-import type { ExecuteIntentDeps, LeafHandler } from '../../../../src/verbs/execute/executor.js';
+import { productionExecuteDeps, type ExecuteIntentDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
 import { lowerDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { pinDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
@@ -46,13 +43,21 @@ import { handleSettle } from '../../../../src/verbs/settle/handler.js';
 import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
-import { readPhaseAttemptId } from '../../../../src/workflow/phase-attempt-id.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
 import { seedPatch, seedTransition, seedWorkflowStart } from '../../../helpers/seed-workflow.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
 import type { ReviewContract } from '../../../../src/workflow/review-contract.js';
+
+vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/verbs/verification/check-executor.js')>(),
+  runApprovedCheck: (await import('../../../helpers/verification/check-executor.js'))
+    .fakeExecutor(() => ({ exitCode: 0, stdout: '', stderr: '' })).executor,
+}));
 
 vi.mock('../../../../src/workflow/review-contract.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../../src/workflow/review-contract.js')>();
@@ -81,12 +86,6 @@ const RECORD_TYPE = 'execution.settled';
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
 
-/** The shipped runbook, cut to the leaves that decide without leaving the process. */
-const NO_SHELL_LEAVES = ['check_mock_boundary', 'task_complete'];
-
-/** Where the claims say the work is. The path does not exist, so the one gate that runs passes advisory. */
-const WORKTREE_ROOT = '/nonexistent-settle-phase-move-worktree';
-
 /** The guard of the feature edge `delegate -> review`. */
 const FEATURE_REVIEW_GUARD = 'all-tasks-complete+team-disbanded';
 
@@ -95,7 +94,7 @@ interface MoveStore {
   readonly stateDir: string;
   readonly backend: SqliteBackend;
   readonly eventStore: EventStore;
-  readonly scope: CapsuleScope;
+  readonly repository: Awaited<ReturnType<typeof settlementRepository>>;
 }
 
 /** One planned task, as the planner stamps it. */
@@ -134,13 +133,9 @@ async function openStore(): Promise<MoveStore> {
   const eventStore = new EventStore(stateDir, { backend });
   await eventStore.initialize();
   releases.push(() => eventStore.close());
-  const scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
-  return { stateDir, backend, eventStore, scope };
-}
-
-/** The worktree of one task. Each task has a path of its own. */
-function worktreeOf(taskId: string): string {
-  return `${WORKTREE_ROOT}/${taskId}`;
+  const repository = await settlementRepository('feature/settlement');
+  releases.push(() => rmrfAsync(repository.root));
+  return { stateDir, backend, eventStore, repository };
 }
 
 /** One pending task with no dependency. */
@@ -148,13 +143,11 @@ function pending(id: string, blockedBy: readonly string[] = []): PlannedTask {
   return { id, title: `task ${id}`, status: 'pending', blockedBy };
 }
 
-/** The wiring of one call. The observer of a claimed worktree finds each claimed path in the pinned scope. */
 function wiring(store: MoveStore, projectConfig?: ResolvedProjectConfig): DispatchContext {
   return {
     stateDir: store.stateDir,
     eventStore: store.eventStore,
     enableTelemetry: true,
-    treeObserver: inScopeObserver(store.scope),
     ...(projectConfig === undefined ? {} : { projectConfig }),
   };
 }
@@ -172,27 +165,8 @@ function liveHandler(action: string): LeafHandler {
   return handler;
 }
 
-/** The task-completion runbook, cut to the mock-boundary step and the completion step. */
-function noShellTaskCompletion(): RunbookDefinition {
-  const shipped = ALL_RUNBOOKS.find((entry) => entry.id === 'task-completion');
-  if (shipped === undefined) throw new Error('the task-completion runbook is missing');
-  const steps = shipped.steps
-    .filter((step) => NO_SHELL_LEAVES.includes(step.action))
-    .map((step): RunbookStep => (step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step));
-  return { ...shipped, steps };
-}
-
-/** The collaborators of the executor, with the live leaves of the cut runbook. */
 function executeDeps(): ExecuteIntentDeps {
-  const schema = INTENT_ARG_SCHEMAS['task-completion'];
-  if (schema === undefined) throw new Error('no argument schema for task-completion');
-  return {
-    runbookTable: [noShellTaskCompletion()],
-    findAction: (tool, action) => findStepOrAction(tool, action),
-    argSchemas: { 'task-completion': schema },
-    handlers: { ...ACTION_HANDLERS, check_mock_boundary: liveHandler('check_mock_boundary') },
-    handlerTool: 'exarchos_orchestrate',
-  };
+  return productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate');
 }
 
 /** The pinned full definition of a built-in type, as a compiler of this build pins it. */
@@ -250,7 +224,6 @@ async function seedStream(
 
 /** A capsule of the batch on the pinned definition. Each task names the step, and each task is required and has terms. */
 function capsuleOf(
-  store: MoveStore,
   definition: WorkflowDefinitionV1,
   taskIds: readonly string[],
   stepId: string,
@@ -258,47 +231,34 @@ function capsuleOf(
   materialKinds: readonly string[] = [],
 ): ExarchosCapsuleV1 {
   const base = baseValidCapsule();
-  return withScope(
-    {
-      ...base,
-      identity: { ...base.identity, definitionVersion: contentDigest(definition), capsuleVersion },
-      graph: {
-        ...base.graph,
-        tasks: taskIds.map((taskId) => ({ taskId, title: `task ${taskId}`, stepId })),
-        dependencies: [],
-        joins: [],
-      },
-      contracts: {
-        ...base.contracts,
-        taskInputs: {},
-        taskResults: Object.fromEntries(taskIds.map((taskId) => [taskId, [{ name: 'worktreePath', type: 'string', required: false }]])),
-        deviationEnvelope: {
-          ...base.contracts.deviationEnvelope,
-          ...(materialKinds.length > 0 ? { materialDeviationKinds: [...materialKinds] } : {}),
-        },
-      },
-      settlementContract: {
-        requiredResults: [...taskIds],
-        taskVerification: Object.fromEntries(
-          taskIds.map((taskId) => [taskId, { riskTier: 'low', boundaryTouching: false, baseRef: 'feature/settle-phase-move' }]),
-        ),
+  return {
+    ...base,
+    identity: { ...base.identity, definitionVersion: contentDigest(definition), capsuleVersion },
+    graph: {
+      ...base.graph,
+      tasks: taskIds.map((taskId) => ({ taskId, title: `task ${taskId}`, stepId })),
+      dependencies: [],
+      joins: [],
+    },
+    contracts: {
+      ...base.contracts,
+      taskInputs: {},
+      taskResults: Object.fromEntries(taskIds.map((taskId) => [taskId, [{ name: 'worktreePath', type: 'string', required: false }]])),
+      deviationEnvelope: {
+        ...base.contracts.deviationEnvelope,
+        ...(materialKinds.length > 0 ? { materialDeviationKinds: [...materialKinds] } : {}),
       },
     },
-    store.scope,
-  );
+    settlementContract: {
+      requiredResults: [...taskIds],
+      taskVerification: Object.fromEntries(
+        taskIds.map((taskId) => [taskId, { riskTier: 'low', boundaryTouching: false, baseRef: 'feature/settle-phase-move' }]),
+      ),
+    },
+  };
 }
 
-/** The phase attempt of the fold of the stream. The static-analysis seed binds to it. */
-async function foldAttemptOf(store: MoveStore, featureId: string): Promise<string> {
-  const attempt = readPhaseAttemptId(foldWorkflowState(await store.eventStore.query(featureId)));
-  if (attempt === undefined) throw new Error('the fold holds no phase attempt');
-  return attempt;
-}
-
-/**
- * Commits the capsule of a batch on the pinned definition, as prepare records it. Then it seeds a passing static-analysis
- * verdict for each task of the batch in the phase attempt of the fold.
- */
+/** Records the batch's definition and its approved task terms before settlement. */
 async function prepareBatch(
   store: MoveStore,
   options: {
@@ -308,47 +268,44 @@ async function prepareBatch(
     readonly capsuleVersion?: number;
     readonly workflowType?: string;
     readonly materialKinds?: readonly string[];
+    readonly legacy?: boolean;
+    readonly planTasks?: readonly PlannedTask[];
     readonly featureId?: string;
   },
 ): Promise<number> {
   const featureId = options.featureId ?? STREAM;
   const capsuleVersion = options.capsuleVersion ?? 1;
-  const batch = capsuleOf(store, options.definition, options.taskIds, options.stepId, capsuleVersion, options.materialKinds);
+  const batch = capsuleOf(options.definition, options.taskIds, options.stepId, capsuleVersion, options.materialKinds);
   const capsule = { ...batch, identity: { ...batch.identity, workflowId: featureId } };
+  const tasks = options.planTasks ?? options.taskIds.map((id) => pending(id));
+  for (const id of options.taskIds) await store.repository.addTask(id);
+  const fixture = options.legacy === true ? undefined : settlementFixture({
+    capsule,
+    definition: options.definition,
+    scope: await scopeOfCheckout(store.repository.checkout),
+    baseCommit: store.repository.baseCommit,
+    baseRef: store.repository.integrationBranch,
+    profile: nodeTestProfile(),
+    tasks: tasks.map((entry) => task(entry.id, { blockedBy: [...entry.blockedBy] })),
+    stepId: options.stepId,
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(store), {
       streamId: featureId,
       operationId: `seed:${featureId}:${capsuleVersion}`,
       requestDigest: `sha256:seed-${featureId}-${capsuleVersion}`,
       workflowType: options.workflowType ?? 'feature',
-      capsule,
+      capsule: fixture?.capsule ?? capsule,
       definition: options.definition,
+      ...(fixture === undefined ? {} : { plan: { digest: fixture.planDigest, designRecord: fixture.designRecord } }),
     }),
   );
-  const phaseAttemptId = await foldAttemptOf(store, featureId);
-  for (const taskId of options.taskIds) {
-    await seedStaticAnalysisVerdict(store.eventStore, {
-      streamId: featureId,
-      taskId,
-      stateDir: store.stateDir,
-      phaseAttemptId,
-      worktreePath: worktreeOf(taskId),
-    });
-  }
   return capsuleVersion;
 }
 
-/** The live completion leaf completes one task on its worktree, outside any settle call. */
-async function completeTask(store: MoveStore, taskId: string): Promise<void> {
-  const completed = await runWithDispatchContext(correlation(), () =>
-    liveHandler('task_complete')({ taskId, featureId: STREAM, result: { worktreePath: worktreeOf(taskId) } }, store.stateDir, wiring(store)),
-  );
-  expect(completed.success, JSON.stringify(completed)).toBe(true);
-}
-
 /** A claim that its task is complete in its own worktree. */
-function completedClaim(taskId: string): Record<string, unknown> {
-  return { taskId, fields: { worktreePath: worktreeOf(taskId) }, evidence: [] };
+function completedClaim(store: MoveStore, taskId: string): Record<string, unknown> {
+  return { taskId, fields: { worktreePath: store.repository.treeOf(taskId) }, evidence: [] };
 }
 
 /** One settle call for a batch on a prepared capsule. */
@@ -533,7 +490,7 @@ describe('settle moves the phase on one plain edge', () => {
     const capsuleVersion = await featureBatchAtDelegate(store);
     const before = await tailOf(store);
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.outcome).toBe('settled');
     expect(await moveAndRecordTypesAfter(store, before)).toEqual([...MOVE_ROW_TYPES, RECORD_TYPE]);
@@ -552,7 +509,7 @@ describe('settle moves the phase on one plain edge', () => {
     const capsuleVersion = await featureBatchAtDelegate(store);
     await store.eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'delegate', to: 'merge-pending' } });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.outcome).toBe('settled');
     expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review' });
@@ -572,7 +529,7 @@ describe('settle moves the phase on one plain edge', () => {
     });
     await store.eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'delegate', to: 'merge-pending' } });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.outcome).toBe('settled');
     expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review', transitionId: 'delegate->review' });
@@ -583,7 +540,7 @@ describe('settle moves the phase on one plain edge', () => {
     const store = await openStore();
     const capsuleVersion = await featureBatchAtDelegate(store);
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     const transition = (await store.eventStore.query(STREAM, { type: 'workflow.transition' })).at(-1);
     const phaseAttemptId = recordOf(transition?.data).phaseAttemptId;
@@ -608,7 +565,7 @@ describe('settle moves the phase on one plain edge', () => {
     const capsuleVersion = await prepareBatch(store, { definition: pinnedBuiltIn(workflowType), taskIds: ['task-a'], stepId: step, workflowType });
     const before = await tailOf(store);
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: step, to: target });
     expect((await rowsAfter(store, before)).map((row) => row.type).filter((type) => MOVE_ROW_TYPES.includes(type))).toEqual([...MOVE_ROW_TYPES]);
@@ -625,7 +582,7 @@ describe('settle moves the phase on one plain edge', () => {
       workflowType: 'release-check',
     });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'build', to: 'verify', transitionId: 'build->verify' });
     expect(foldWorkflowState(await store.eventStore.query(STREAM)).phase).toBe('verify');
@@ -639,7 +596,7 @@ describe('settle moves the phase on one plain edge', () => {
     const receipt = receiptOf(
       await settle(
         store,
-        { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] },
+        { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] },
         resolveConfig({ workflow: { 'skip-phases': ['overhaul-review'] } }),
       ),
     );
@@ -652,7 +609,7 @@ describe('settle moves the phase on one plain edge', () => {
     const store = await openStore();
     const capsuleVersion = await featureBatchAtDelegate(store);
     const before = await tailOf(store);
-    receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
     const action = findActionInRegistry('exarchos_orchestrate', 'settle');
     if (action === undefined) throw new Error('the registry holds no settle action');
     const declared = contractEmissionsOf(action);
@@ -680,7 +637,7 @@ describe('settle keeps the phase when the decide does not admit one plain edge',
       workflowType: 'release-check',
     });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.phaseMove).toEqual({
       kind: 'stayed',
@@ -704,7 +661,7 @@ describe('settle keeps the phase when the decide does not admit one plain edge',
     });
     const capsuleVersion = await prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-a'], stepId: 'delegate' });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.outcome).toBe('settled');
     expect(receipt.phaseMove).toEqual({
@@ -731,27 +688,25 @@ describe('settle keeps the phase when the decide does not admit one plain edge',
       stepId: 'delegate',
     });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.phaseMove).toMatchObject({ kind: 'stayed', phase: 'delegate', reason: 'edge-not-plain' });
     expect(await phaseRowTypes(store)).toEqual(['workflow.transition']);
   });
 
-  /**
-   * The case commits a capsule whose pinned definition is the kernel of the feature definition, as a compiler of the earlier form pinned it.
-   * The claims verify and the fold admits `delegate -> review`, and the commit still keeps the phase.
-   */
-  it('Settle_ACompilerFiveCapsule_KeepsThePhase', async () => {
+  /** Fresh claims cannot advance a capsule whose compiler predates typed verification. */
+  it('Settle_ACompilerFiveCapsule_RefusesBeforeMovingThePhase', async () => {
     const store = await openStore();
     await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')] });
     const kernel = lowerDefinition('feature', builtInDefinition('feature')).definition;
     expect(Object.keys(kernel)).not.toContain('exarchos');
-    const capsuleVersion = await prepareBatch(store, { definition: kernel, taskIds: ['task-a'], stepId: 'delegate' });
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
-
-    expect(receipt.outcome).toBe('settled');
-    expect(receipt.phaseMove).toEqual({ kind: 'not-decided', reason: 'unpinned-definition' });
+    const capsuleVersion = await prepareBatch(store, { definition: kernel, taskIds: ['task-a'], stepId: 'delegate', legacy: true });
+    const before = await tailOf(store);
+    expect(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] })).toMatchObject({
+      success: false,
+      error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy') },
+    });
+    expect(await tailOf(store)).toBe(before);
     expect(await phaseRowTypes(store)).toEqual(['workflow.transition']);
   });
 
@@ -760,22 +715,22 @@ describe('settle keeps the phase when the decide does not admit one plain edge',
     {
       name: 'corrective',
       outcome: 'corrective-capsule',
-      args: { claims: [completedClaim('task-a'), { taskId: 'task-b', status: 'blocked', reason: 'waits on a review' }] },
+      args: (store: MoveStore) => ({ claims: [completedClaim(store, 'task-a'), { taskId: 'task-b', status: 'blocked', reason: 'waits on a review' }] }),
     },
     {
       name: 'held',
       outcome: 'deviation-pending',
-      args: {
-        claims: [completedClaim('task-a'), completedClaim('task-b')],
+      args: (store: MoveStore) => ({
+        claims: [completedClaim(store, 'task-a'), completedClaim(store, 'task-b')],
         deviations: [{ deviationKind: 'invalidated-assumption', statement: 'the endpoint reads a cache that the design did not name' }],
-      },
+      }),
     },
   ])('Settle_CorrectiveOrHeldOutcome_MovesNoPhase ($name)', async ({ outcome, args }) => {
     const store = await openStore();
     await seedStream(store, { phase: 'delegate', tasks: [pending('task-a'), pending('task-b')] });
     const capsuleVersion = await prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-a', 'task-b'], stepId: 'delegate' });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', ...args }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', ...args(store) }));
 
     expect(receipt.outcome).toBe(outcome);
     expect(receipt.phaseMove).toEqual({ kind: 'not-decided', reason: 'outcome-does-not-move' });
@@ -796,7 +751,7 @@ describe('settle keeps the phase when the decide does not admit one plain edge',
       await settle(store, {
         capsuleVersion,
         batchId: 'batch-1',
-        claims: [completedClaim('task-a')],
+        claims: [completedClaim(store, 'task-a')],
         deviations: [{ deviationKind: 'invalidated-assumption', statement: 'the endpoint reads a cache that the design did not name' }],
       }),
     );
@@ -826,46 +781,53 @@ describe('settle keeps the phase when the decide does not admit one plain edge',
     const capsuleVersion = await featureBatchAtDelegate(store);
     await store.eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'delegate', to: 'review' } });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.outcome).toBe('settled');
     expect(receipt.phaseMove).toEqual({ kind: 'not-decided', reason: 'off-batch-step' });
     expect(await phaseRowTypes(store)).toEqual(['workflow.transition', 'workflow.transition']);
   });
 
-  /** A config whose skip list names a step of the pinned definition stops the decide, so the phase stays at `delegate`. */
-  it('Settle_AConfiguredSkipPhase_DoesNotDecide', async () => {
+  /** The approved skip list governs the move even when runtime config names the target. */
+  it('Settle_ARuntimeSkipOfAPinnedPhase_DoesNotOverrideTheApprovedList', async () => {
     const store = await openStore();
     const capsuleVersion = await featureBatchAtDelegate(store);
 
     const receipt = receiptOf(
       await settle(
         store,
-        { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] },
+        { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] },
         resolveConfig({ workflow: { 'skip-phases': ['review'] } }),
       ),
     );
 
     expect(receipt.outcome).toBe('settled');
-    expect(receipt.phaseMove).toEqual({ kind: 'not-decided', reason: 'skip-phases-config' });
-    expect(await phaseRowTypes(store)).toEqual(['workflow.transition']);
+    expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review' });
+    expect(await phaseRowTypes(store)).toEqual(['workflow.transition', ...MOVE_ROW_TYPES]);
   });
 
   /**
-   * After the static-analysis seed, the live completion leaf completes the task, and then one patch row names a path that the
-   * fold refuses. The claim of the complete task runs no segment. The verdict and the record still land, and the commit
-   * appends no phase row.
+   * A malformed patch lands after the task segment and before settlement commits. The verdict and the record still land,
+   * and the commit appends no phase row.
    */
   it('Settle_AFoldThatThrows_CommitsTheVerdictWithNoPhaseMove', async () => {
     const store = await openStore();
     const capsuleVersion = await featureBatchAtDelegate(store);
-    await completeTask(store, 'task-a');
     const key = `artifacts[0].${'x'.repeat(200)}`;
-    await store.eventStore.append(STREAM, { type: 'state.patched', data: { featureId: STREAM, fields: [key], patch: { [key]: 1 } } });
-    const rows = await store.eventStore.query(STREAM);
-    expect(() => foldWorkflowState(rows)).toThrow(/INVALID_INPUT/);
+    const appender = store.eventStore.getAppender();
+    const commit = appender.decideOnce.bind(appender);
+    let appended = false;
+    vi.spyOn(appender, 'decideOnce').mockImplementation(async (id, digest, closure) => {
+      if (id.startsWith('settle:') && !appended) {
+        appended = true;
+        await store.eventStore.append(STREAM, { type: 'state.patched', data: { featureId: STREAM, fields: [key], patch: { [key]: 1 } } });
+        const rows = await store.eventStore.query(STREAM);
+        expect(() => foldWorkflowState(rows)).toThrow(/INVALID_INPUT/);
+      }
+      return commit(id, digest, closure);
+    });
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.outcome).toBe('settled');
     expect(receipt.phaseMove).toEqual({ kind: 'not-decided', reason: 'fold-failed' });
@@ -890,7 +852,7 @@ describe('settle decides on the fold of its rows', () => {
           { id: 'task-b', title: 'task task-b', status: 'complete' },
         ],
       }),
-      expected: { kind: 'stayed', phase: 'delegate', reason: 'no-edge-admits' },
+      expected: { kind: 'not-decided', reason: 'outcome-does-not-move' },
       phaseRows: ['workflow.transition'],
     },
     {
@@ -903,11 +865,13 @@ describe('settle decides on the fold of its rows', () => {
   ])('Settle_ALaggingDocument_DecidesOnTheFold ($name)', async ({ tasks, forge, expected, phaseRows }) => {
     const store = await openStore();
     await seedStream(store, { phase: 'delegate', tasks, document: true });
-    const capsuleVersion = await prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-a'], stepId: 'delegate' });
+    const capsuleVersion = await prepareBatch(store, {
+      definition: pinnedBuiltIn('feature'), taskIds: ['task-a'], stepId: 'delegate', planTasks: tasks,
+    });
     forgeDocument(store, forge);
     const legacy = documentOf(store);
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
 
     expect(receipt.phaseMove).toMatchObject(expected);
     expect(await phaseRowTypes(store)).toEqual(phaseRows);
@@ -923,7 +887,7 @@ describe('settle decides on the fold of its rows', () => {
     const store = await openStore();
     await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')], riskTier: 'high' });
     const first = await prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-a'], stepId: 'delegate' });
-    receiptOf(await settle(store, { capsuleVersion: first, batchId: 'batch-1', claims: [completedClaim('task-a')] }));
+    receiptOf(await settle(store, { capsuleVersion: first, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
     const firstEntry = (await store.eventStore.query(STREAM, { type: 'phase.entered' })).at(-1);
     const frozen = recordOf(firstEntry?.data).resolvedGates;
     expect(frozen).toEqual([
@@ -938,7 +902,7 @@ describe('settle decides on the fold of its rows', () => {
     const second = await prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-c'], stepId: 'delegate', capsuleVersion: 2 });
     const before = await tailOf(store);
 
-    const receipt = receiptOf(await settle(store, { capsuleVersion: second, batchId: 'batch-2', claims: [completedClaim('task-c')] }));
+    const receipt = receiptOf(await settle(store, { capsuleVersion: second, batchId: 'batch-2', claims: [completedClaim(store, 'task-c')] }));
 
     expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review' });
     const reEntry = (await rowsAfter(store, before)).find((row) => row.type === 'phase.entered');
@@ -951,7 +915,7 @@ describe('settle replays the phase move of its claim', () => {
   it('Settle_AReplay_AppendsNoPhaseRow_AndReturnsThePersistedPhaseMove', async () => {
     const store = await openStore();
     const capsuleVersion = await featureBatchAtDelegate(store);
-    const args = { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] };
+    const args = { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] };
     const first = receiptOf(await settle(store, args));
     const tail = await tailOf(store);
 
@@ -968,7 +932,7 @@ describe('settle replays the phase move of its claim', () => {
   it('Settle_AReplayOfAClaimWithNoPhaseMove_ReturnsNoPhaseMove', async () => {
     const store = await openStore();
     const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
-    const args = { capsuleVersion, batchId: 'batch-1', claims: [completedClaim('task-a')] };
+    const args = { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] };
     commitAsAnEarlierBuild(store);
     const first = receiptOf(await settle(store, args));
     const before = await store.eventStore.query(STREAM);
@@ -1024,7 +988,7 @@ describe('settle authority races preserve executed segments', () => {
       }
       return original(id, digest, closure);
     });
-    const args = { capsuleVersion: 1, batchId: 'race-batch', claims: [completedClaim('task-a')] };
+    const args = { capsuleVersion: 1, batchId: 'race-batch', claims: [completedClaim(store, 'task-a')] };
     const first = await settle(store, args);
     const completions = await store.eventStore.query(STREAM, { type: 'task.completed' });
     const segments = await store.eventStore.query(STREAM, { type: 'orchestrate.intent_executed' });
@@ -1057,7 +1021,7 @@ it('Settle_LateMissingCustody_PreservesSegmentAndNoMove', async () => {
     }
     return original(id, digest, closure);
   });
-  const args = { capsuleVersion: 1, batchId: 'missing-latest', claims: [completedClaim('task-a')] };
+  const args = { capsuleVersion: 1, batchId: 'missing-latest', claims: [completedClaim(store, 'task-a')] };
   expect((await settle(store, args)).error?.code).toBe('CAPSULE_UNRESOLVED');
   expect(await store.eventStore.query(STREAM, { type: 'execution.settled' })).toHaveLength(0);
   const segments = await store.eventStore.query(STREAM, { type: 'orchestrate.intent_executed' });
@@ -1084,7 +1048,7 @@ it('Settle_BoundedExistingFixtureBenchmark_SeparatesGateRuntime', async () => {
       return liveHandler('check_mock_boundary')(...args);
     };
     const result = await runWithDispatchContext(correlation(), () => handleSettle(
-      { featureId: STREAM, capsuleVersion: 1, batchId: 'benchmark', claims: [completedClaim('task-a')] },
+      { featureId: STREAM, capsuleVersion: 1, batchId: 'benchmark', claims: [completedClaim(store, 'task-a')] },
       store.stateDir, wiring(store), { execute: { ...execute, handlers: { ...execute.handlers, check_mock_boundary: gate } } },
     ));
     expect(receiptOf(result).phaseMove).toMatchObject({ kind: 'moved' });

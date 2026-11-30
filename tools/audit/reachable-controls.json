@@ -193,43 +193,16 @@
         "reason": "The case calls `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here."
       },
       {
-        "file": "tests/unit/verbs/settle/blocking-gate.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
-      },
-      {
         "file": "tests/unit/verbs/settle/handler.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The cases call `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here. The dispatch twin of the replay under the default is in the acceptance tier."
       },
       {
-        "file": "tests/unit/verbs/settle/handler.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
-      },
-      {
         "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The cases call `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
       },
       {
         "file": "tests/unit/verbs/settle/settle-scope.test.ts",
@@ -253,28 +226,10 @@
         "reason": "The case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
       },
       {
-        "file": "tests/unit/verbs/settle/settlement-reads.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
-      },
-      {
         "file": "tests/unit/verbs/settle/settle-in-commit.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "Each case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-in-commit.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
       },
       {
         "file": "tests/unit/verbs/settle/settle-decision-standing.test.ts",
@@ -283,58 +238,22 @@
         "reason": "Each case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
       },
       {
-        "file": "tests/unit/verbs/settle/settle-decision-standing.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
-      },
-      {
         "file": "tests/unit/verbs/settle/settle-revision-race.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "Each case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
       },
       {
-        "file": "tests/unit/verbs/settle/settle-revision-race.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
-      },
-      {
         "file": "tests/unit/verbs/settle/settle-config.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The cases call `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
       },
       {
-        "file": "tests/unit/verbs/settle/settle-config.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-config.test.ts",
-          "test": "SettleConfig_AGateThatTheCheckoutDisables_IsSkippedAndTheTraceNamesDisabledByConfig",
-          "keeps": "agentContext("
-        }
-      },
-      {
         "file": "tests/unit/verbs/settle/settle-profile.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The cases call `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-profile.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-config.test.ts",
-          "test": "SettleConfig_AGateThatTheCheckoutDisables_IsSkippedAndTheTraceNamesDisabledByConfig",
-          "keeps": "agentContext("
-        }
       },
       {
         "file": "tests/unit/verbs/settle/settle-integration-leaf.test.ts",
@@ -343,61 +262,16 @@
         "reason": "The cases call `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here."
       },
       {
-        "file": "tests/unit/verbs/settle/settle-integration-leaf.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
-      },
-      {
         "file": "tests/unit/verbs/settle/settle-pinned-unresolved.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The case calls `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here."
       },
       {
-        "file": "tests/unit/verbs/settle/settle-pinned-unresolved.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
-      },
-      {
         "file": "tests/unit/verbs/settle/settle-unresolved-qualifier.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "The case calls `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-unresolved-qualifier.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-scope.test.ts",
-          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
-          "keeps": "withShippedTreeObserver("
-        }
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-phase-move.test.ts",
-        "default": "git-tree-observer",
-        "twin": {
-          "file": "tests/acceptance/settle-moves-the-phase.test.ts",
-          "test": "SettleMovesThePhase_TheFoldOfTheRows_EndsInReview",
-          "keeps": "shippedContext("
-        }
-      },
-      {
-        "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
-        "default": "prepare-scope-git",
-        "twin": {
-          "file": "tests/acceptance/prepare-scope.test.ts",
-          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
-          "keeps": "repoRoot: repository.checkout"
-        }
       },
       {
         "file": "tests/helpers/capsule/bootstrap-store.ts",
@@ -482,12 +356,6 @@
       },
       {
         "file": "tests/helpers/capsule/bootstrap-store.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/design-version.test.ts",
         "default": "telemetry",
         "owner": "@rsalus",
         "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."

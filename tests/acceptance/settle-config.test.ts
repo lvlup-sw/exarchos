@@ -19,11 +19,13 @@ import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
 import { DEFAULTS, type ResolvedProjectConfig } from '../../src/config/resolve.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository, type FixtureFiles, type ScopedRepository } from '../helpers/scoped-repository.js';
 
 const STREAM = 'feat-settle-config-acceptance';
@@ -36,8 +38,9 @@ const OK = 'node -e ""';
 
 /** The green fixture: a Node project whose static-analysis scripts each exit 0. */
 const GREEN_PROJECT: FixtureFiles = {
+  '.gitignore': 'approved-fixture-plan.md\n.exarchos.yml\n',
   'package.json': JSON.stringify(
-    { name: 'settle-config-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'quality-check': OK } },
+    { name: 'settle-config-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'test:files': OK, 'test:run': OK } },
     null,
     2,
   ),
@@ -86,7 +89,7 @@ function agentContext(projectConfig?: ResolvedProjectConfig): DispatchContext {
     stateDir,
     eventStore,
     enableTelemetry: true,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'settle-config-acceptance' }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
     capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
     ...(projectConfig === undefined ? {} : { projectConfig }),
   };
@@ -133,7 +136,7 @@ function planRows(taskIds: readonly string[], riskTier: 'low' | 'medium' | 'high
 
 /** A feature workflow in `delegate` with the given ready tasks, as rows of the event store only. */
 async function seed(taskIds: readonly string[], riskTier: 'low' | 'medium' | 'high'): Promise<void> {
-  await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature' } });
+  await seedActivePhaseAttempt(eventStore, STREAM);
   await eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
   await eventStore.append(STREAM, {
     type: 'state.patched',
@@ -142,8 +145,10 @@ async function seed(taskIds: readonly string[], riskTier: 'low' | 'medium' | 'hi
 }
 
 /** Prepares the workflow from the checkout, and returns the capsule version. */
-async function prepare(context: DispatchContext = agentContext()): Promise<number> {
-  const prepared = await call('prepare', { featureId: STREAM, repoRoot: repository.checkout }, context);
+async function prepare(riskTier: 'low' | 'high' = 'low', context: DispatchContext = agentContext()): Promise<number> {
+  const testFiles = riskTier === 'high' ? ['task-a.test.js'] : [];
+  const intent = await approvedPlanIntent(repository.checkout, [task('task-a', { riskTier, testFiles })], INTEGRATION_BRANCH);
+  const prepared = await call('prepare', { featureId: STREAM, repoRoot: repository.checkout, intent }, context);
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   return PreparedView.parse(prepared.data).capsuleVersion;
 }
@@ -198,7 +203,8 @@ describe('settle runs the segments under the config of the checkout', () => {
   it('SettleConfig_AConfigEditedAfterPrepare_NeedsANewPrepareThenSettles', async () => {
     await seed(['task-a'], 'low');
     const first = await prepare();
-    const worktree = await repository.worktreeFor('task-a');
+    const worktree = await repository.worktreeFor('task-a', { 'task-a.ts': 'export {};' });
+    await repository.land('task-a');
     await writeCheckoutConfig(KEEPING_CONFIG);
 
     const refused = await settleCall(first, 'batch-before-the-new-prepare', [claimOn('task-a', worktree)]);
@@ -226,8 +232,9 @@ describe('settle runs the segments under the config of the checkout', () => {
     await writeCheckoutConfig(DISABLING_CONFIG);
     await seed(['task-a'], 'high');
     const server = agentContext(SERVER_CONFIG);
-    const capsuleVersion = await prepare(server);
-    const worktree = await repository.worktreeFor('task-a');
+    const capsuleVersion = await prepare('high', server);
+    const worktree = await repository.worktreeFor('task-a', { 'task-a.ts': 'export {};', 'task-a.test.js': 'export {};' });
+    await repository.land('task-a');
 
     const settled = settledOf(await settleCall(capsuleVersion, 'batch-disabled-integration-suite', [claimOn('task-a', worktree)], server));
     expect(settled.outcome).toBe('settled');

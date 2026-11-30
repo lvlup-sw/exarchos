@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
 import {
+  deriveLocalOperatorIdentity,
   deriveMcpCallerIdentity,
   snapshotCallerAuthorization,
 } from '../../../../src/dispatch/caller-identity.js';
@@ -29,6 +30,7 @@ import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
 /** The stream of each case. */
 const STREAM = 'feat-prepare-steps';
@@ -123,11 +125,16 @@ function wiring(): DispatchContext {
 }
 
 /** One `prepare` call of the seeded stream, as a fit runtime. */
-async function prepare(): Promise<ToolResult> {
-  const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-steps' });
+async function prepare(approved = false): Promise<ToolResult> {
+  const intent = approved ? {
+    ...await approvedPlanIntent(checkout, [task('T-1'), task('T-2')], INTEGRATION_BRANCH),
+    refactor: { track: 'overhaul', scopeAssessment: 'Two tasks across components' },
+  } : undefined;
+  const identity = approved ? deriveLocalOperatorIdentity(stateDir) : deriveMcpCallerIdentity({ sessionId: 'prepare-steps' });
   const context = mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(FIT_CAPABILITIES)));
   return runWithDispatchContext(context, () =>
-    handlePrepare({ featureId: STREAM, repoRoot: checkout }, stateDir, wiring(), {
+    handlePrepare({ featureId: STREAM, repoRoot: checkout, intent }, stateDir, wiring(), {
+      ...(approved ? { compilerVersion: 'exarchos-prepare-8' } : {}),
       catalogInvariants: () => [],
       now: () => '2026-11-11T00:00:00.000Z',
       scopeGit: scopeGit(),
@@ -181,7 +188,7 @@ describe('prepare compiles the task-batch step of each built-in definition', () 
   it('PrepareSteps_ARefactorInOverhaulDelegate_CompilesThatStep', async () => {
     await seed('refactor', 'overhaul-delegate');
 
-    const result = await prepare();
+    const result = await prepare(true);
 
     expect(result.success, JSON.stringify(result.error)).toBe(true);
     const capsule = recordAt(recordAt(result.data, 'receipt').capsule, 'capsule');

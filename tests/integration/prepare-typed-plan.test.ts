@@ -11,10 +11,9 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { coerceFlags } from '../../src/adapters/cli/schema-to-flags.js';
-import { decodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import type { ExarchosConfig } from '../../src/config/define.js';
 import { handleDescribe } from '../../src/describe/handler.js';
-import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity, deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
@@ -29,7 +28,7 @@ import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow
 import * as designReader from '../../src/workflow/design-record/read.js';
 import * as designValidation from '../../src/workflow/design-record/validate.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 
 const STREAM = 'typed-prepare';
 const REF = 'design.md';
@@ -90,10 +89,15 @@ async function fixture(options: { readonly empty?: boolean; readonly withBranch?
   };
   const context: DispatchContext = { stateDir, eventStore: events, enableTelemetry: false, ...(options.config ? { config: options.config } : {}) };
   const call = (intent?: unknown, overrides: PrepareDeps = {}, capabilities = CAPS) => {
-    const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-typed' });
+    const typed = intent as { approval?: Record<string, unknown> } | undefined;
+    const approved = typed?.approval?.decision === 'approved' && !Object.hasOwn(typed.approval, 'verificationProfileDigest')
+      ? { ...typed, approval: { ...typed.approval, verificationProfileDigest: approvedProfileDigest(checkout) } }
+      : intent;
+    const identity = capabilities.length === 0
+      ? deriveMcpCallerIdentity({ sessionId: 'unprivileged-prepare' }) : deriveLocalOperatorIdentity(stateDir);
     const dispatch = mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(capabilities)));
     return runWithDispatchContext(dispatch, () => handlePrepare(
-      { featureId: STREAM, repoRoot: checkout, ...(intent === undefined ? {} : { intent }) },
+      { featureId: STREAM, repoRoot: checkout, ...(approved === undefined ? {} : { intent: approved }) },
       stateDir, context, { ...deps, ...overrides },
     ));
   };
@@ -180,7 +184,7 @@ describe('typed prepare', () => {
     await refuse(s, compile(text, { designRef: 'C:\\checkout\\design.md' }), 'PLAN_UNSOUND');
   });
 
-  it('Prepare_TypedThenLegacy_RefusesDowngrade', async () => {
+  it('Prepare_MigratedStream_PublishesOnlyWithApprovedTypedIntent', async () => {
     const s = await fixture({ legacy: true });
     const text = textOf([task(A)]);
     await s.write(text);
@@ -188,19 +192,16 @@ describe('typed prepare', () => {
     await refuse(s, undefined, 'PREPARE_INTENT_REQUIRED');
     await s.write('## Technical Design\n### Legacy requirement\n', 'prose.md');
     await s.patch({ 'artifacts.plan': path.join(s.checkout, 'prose.md') });
-    const legacy = receipt(await s.call());
-    expect(legacy.capsule.settlementContract.skipPhases).toEqual([]);
-    expect(ids(legacy)).toEqual(['fake']);
+    await refuse(s, undefined, 'PREPARE_INTENT_REQUIRED');
+
     const typed = receipt(await s.call(compile(text)));
-    expect(typed.capsuleVersion).toBe(2);
+    expect(typed.capsuleVersion).toBe(1);
+    expect(ids(typed)).toEqual([A]);
+    expect(receipt(await s.call(compile(text)))).toEqual(typed);
     await refuse(s, undefined, 'PREPARE_INTENT_REQUIRED');
     const rows = (await s.events.query(STREAM)).filter(({ type }) => type === 'workflow.prepared');
-    const [first, second] = rows.map(({ data }) => WorkflowPreparedData.parse(data));
-    expect(first?.planRecordDigest).toBeUndefined();
-    expect(second?.planRecordDigest).toBe(digest(text));
-    const ref = first?.bundleRefs[0];
-    if (ref === undefined) throw new Error('Missing legacy bundle ref');
-    expect(decodePreparedBundle(await s.events.bundleStore.resolve(ref.digest)).designRecord).toBeUndefined();
+    expect(rows).toHaveLength(1);
+    expect(WorkflowPreparedData.parse(rows[0]?.data).planRecordDigest).toBe(digest(text));
   });
 
   it('Prepare_ChangedApprovedBytes_CompilesNext', async () => {
@@ -228,20 +229,19 @@ describe('typed prepare', () => {
   });
 
   it('Prepare_UnchangedFullInputs_Replays', async () => {
-    const s = await fixture({ withBranch: false });
-    const legacyCall = (intent: unknown) => s.call(intent, { compilerVersion: 'exarchos-prepare-7' });
+    const s = await fixture();
     const text = textOf([task(A)]);
     await s.write(text);
-    const first = receipt(await legacyCall(compile(text, { baseRef: BASE })));
+    const first = receipt(await s.call(compile(text, { baseRef: BASE })));
     const resolve = vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('missing pin'));
     const tail = await s.events.query(STREAM);
-    const replay = receipt(await legacyCall(compile(text, { designDepth: 'standard', workflowType: 'feature' })));
+    const replay = receipt(await s.call(compile(text, { designDepth: 'standard', workflowType: 'feature' })));
     expect(replay).toEqual(first);
     expect(resolve).not.toHaveBeenCalled();
     expect(await s.events.query(STREAM)).toEqual(tail);
-    await refuse(s, compile(text, { designDepth: 'deep' }), 'PREPARED_AUTHORITY_INVALID', { compilerVersion: 'exarchos-prepare-7' });
+    await refuse(s, compile(text, { designDepth: 'deep' }), 'PREPARED_AUTHORITY_INVALID');
     resolve.mockRestore();
-    const changed = receipt(await legacyCall(compile(text, { designDepth: 'deep' })));
+    const changed = receipt(await s.call(compile(text, { designDepth: 'deep' })));
     expect(changed.operationId).not.toBe(first.operationId);
   });
 
@@ -336,28 +336,27 @@ describe('typed prepare', () => {
     expect(rows.filter(row => row.type === 'workflow.prepared').map(row => row.data?.operationId)).toEqual([first.operationId]);
   });
 
-  it('Prepare_DurableRowsAndExactIds_DetermineReadyTasks', async () => {
+  it('Prepare_BareCompletionCannotTrimTheApprovedGraph', async () => {
     const s = await fixture();
-    const legacyCall = (intent: unknown, deps: PrepareDeps = {}) => s.call(intent, { compilerVersion: 'exarchos-prepare-7', ...deps });
     const text = textOf([task(A, { riskTier: 'high', boundaryTouching: true, testFiles: ['test/a.ts'] }),
       task(B, { blockedBy: [A] }), task('later')]);
     await s.write(text);
     const query = vi.spyOn(s.events, 'query');
-    const first = receipt(await legacyCall(compile(text)));
+    const first = receipt(await s.call(compile(text), { compilerVersion: 'exarchos-prepare-8' }));
     expect(query).toHaveBeenCalledTimes(1);
-    expect(ids(first)).toEqual([A, 'later']);
+    expect(ids(first)).toEqual([A, B, 'later']);
+    expect(first.capsule.graph.dependencies).toEqual([{ from: A, to: B }]);
     expect(first.capsule.settlementContract.taskVerification?.[A]).toMatchObject({ riskTier: 'high', boundaryTouching: true });
     await s.patch({ tasks: [{ id: 'later', status: 'complete' }, { id: B, status: 'complete' }], 'synthesis.integrationBranch': 'forged' });
     await s.events.append(STREAM, { type: 'task.completed', data: { taskId: 'foreign' } });
     await s.events.append(STREAM, { type: 'task.completed', data: { taskId: A, commit: HEAD } });
     await s.events.append(STREAM, { type: 'task.failed', data: { taskId: A, error: 'Failed afterward' } });
-    expect(receipt(await legacyCall(compile(text)))).toEqual(first);
+    expect(receipt(await s.call(compile(text)))).toEqual(first);
     await s.events.append(STREAM, { type: 'task.completed', data: { taskId: A, commit: HEAD } });
-    const ancestor = vi.fn(s.deps.scopeGit?.isAncestor);
-    if (s.deps.scopeGit === undefined) throw new Error('Missing scope fixture');
-    const next = receipt(await legacyCall(compile(text, { baseRef: BASE }), { scopeGit: { ...s.deps.scopeGit, isAncestor: ancestor } }));
-    expect(ids(next)).toEqual([B, 'later']);
-    expect(ancestor).toHaveBeenCalledWith(s.checkout, HEAD, HEAD);
+    const next = receipt(await s.call(compile(text, { baseRef: BASE, designDepth: 'deep' })));
+    expect(next.operationId).not.toBe(first.operationId);
+    expect(ids(next)).toEqual([A, B, 'later']);
+    expect(next.capsule.graph.dependencies).toEqual([{ from: A, to: B }]);
     expect(next.capsule.settlementContract.taskVerification?.[B]?.baseRef).toBe(BASE);
   });
 
@@ -446,11 +445,13 @@ describe('typed prepare', () => {
       await s.events.append(STREAM, { type: 'task.completed', data: { taskId: A } });
       return put(bytes);
     });
-    const result = await s.call(compile(text), { compilerVersion: 'exarchos-prepare-7' });
+    const result = await s.call(compile(text));
     expect(result).toMatchObject({ success: false, error: { code: 'CONCURRENCY_CONFLICT' } });
     expect(race).toHaveBeenCalledTimes(1);
     expect((await s.events.query(STREAM)).slice(initial.length).map(({ type }) => type)).toEqual(['task.completed']);
-    await refuse(s, compile(text), 'NOTHING_TO_PREPARE', { compilerVersion: 'exarchos-prepare-7' });
+    const retry = receipt(await s.call(compile(text)));
+    expect(ids(retry)).toEqual([A]);
+    expect((await s.events.query(STREAM)).filter(({ type }) => type === 'workflow.prepared')).toHaveLength(1);
   });
 
   it('Prepare_UnexpectedSoundnessFailure_RefusesBeforeEffects', async () => {

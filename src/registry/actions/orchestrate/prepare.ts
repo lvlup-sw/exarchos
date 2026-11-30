@@ -63,11 +63,11 @@ export const prepareActions: readonly BuiltinToolAction[] = [
     description:
       'Compile the work selected by the pinned compiler into one capsule and record workflow.prepared. ' +
       'A new workflow starts only as a bootstrap of an empty stream with type, base, relative designRef and approved SHA-256. ' +
-      'Use compile intent for later typed preparation. Legacy plans allow no intent. ' +
+      'Use an approved compile intent for later preparation. An exact historical replay can omit the intent. ' +
       'Repeat the same bootstrap request to recover its committed receipt. ' +
       'Run without governance calls, then settle with capsuleVersion and batchId. ' +
       'Refusals: WORKFLOW_NOT_FOUND, BOOTSTRAP_UNSUPPORTED, BOOTSTRAP_CONFLICT, BOOTSTRAP_INTEGRITY, STATE_SYNC_FAILED, PREPARE_INTENT_REQUIRED, ' +
-      'DESIGN_APPROVAL_MISMATCH, PLAN_UNSOUND, PREPARED_AUTHORITY_INVALID, INTERNAL_ERROR, ' +
+      'DESIGN_APPROVAL_MISMATCH, VERIFICATION_APPROVAL_REQUIRED, PLAN_UNSOUND, PREPARED_AUTHORITY_INVALID, INTERNAL_ERROR, ' +
       'WORKFLOW_TYPE_UNSUPPORTED, PHASE_NOT_PREPARABLE, NOTHING_TO_PREPARE, NO_READY_TASKS, ' +
       'BASE_UNRESOLVED, SCOPE_UNRESOLVED, INVALID_TASK_ID, INVALID_TASK_STAMP, UNKNOWN_DEPENDENCY, ' +
       'CAPSULE_UNSOUND, RUNTIME_UNFIT, REVISION_UNREADABLE.',

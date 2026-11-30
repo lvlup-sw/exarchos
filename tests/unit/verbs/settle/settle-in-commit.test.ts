@@ -13,10 +13,9 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { canonicalJson } from '../../../../src/contract/request-context.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -31,12 +30,9 @@ import {
   type ExecutionSettled,
 } from '../../../../src/events/schemas.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
-import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
-import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
-import { INTENT_EXECUTED_EVENT, type ExecuteIntentDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
+import { INTENT_EXECUTED_EVENT, productionExecuteDeps, type ExecuteIntentDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
 import { ladderRequirementId } from '../../../../src/verbs/gates/durable-gate-producer.js';
 import { designVersionOf } from '../../../../src/verbs/prepare/design-version.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
@@ -47,8 +43,17 @@ import type { ArtifactId } from '../../../../src/workflow/admission/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt, seedGateEvidence } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+
+vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/verbs/verification/check-executor.js')>(),
+  runApprovedCheck: (await import('../../../helpers/verification/check-executor.js'))
+    .fakeExecutor(() => ({ exitCode: 0, stdout: '', stderr: '' })).executor,
+}));
 
 const STREAM = 'feat-settle-in-commit';
 
@@ -60,21 +65,11 @@ function baseValidCapsule() {
 const VERIFY = 'task-verify';
 const SECOND = 'task-second';
 const CAPSULE_VERSION = 7;
-const DIGEST = { algorithm: 'sha256', value: 'a'.repeat(64) };
-/** Where the claims say the work is. Bare, so the one gate that runs passes advisory. */
-const WORKTREE = '/nonexistent-settle-in-commit-worktree';
-
-/**
- * The worktree that the claim, the seed and the completion of one task name. Each task has a path of its own.
- * `task-verify` keeps the bare path.
- */
 function worktreeOf(taskId: string): string {
-  return taskId === VERIFY ? WORKTREE : `${WORKTREE}/${taskId}`;
+  return repository.treeOf(taskId);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
-/** The shipped runbook, cut to the leaves that decide without leaving the process. */
-const NO_SHELL_LEAVES = ['check_mock_boundary', 'task_complete'];
 
 /** The base capsule with a second task beside `task-verify`. Both tasks are required, and both have terms. */
 function twoTaskCapsule(): ExarchosCapsuleV1 {
@@ -107,12 +102,10 @@ const WORKFLOW_ID = twoTaskCapsule().identity.workflowId;
 let stateDir: string;
 let store: EventStore;
 let phaseAttemptId: string;
-/** The scope that each seeded capsule pins: a temp checkout with no config, so its digest matches. */
-let scope: CapsuleScope;
+let repository: Awaited<ReturnType<typeof settlementRepository>>;
 
-/** The wiring of one call. The observer of a claimed worktree finds each claimed path in the pinned scope. */
 function wiring(): DispatchContext {
-  return { stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) };
+  return { stateDir, eventStore: store, enableTelemetry: false };
 }
 
 /** A caller with the capabilities of the composed leaves. */
@@ -130,16 +123,6 @@ function liveHandler(action: string): LeafHandler {
   const handler = ACTION_HANDLERS[action];
   if (handler === undefined) throw new Error(`the orchestrate table has no ${action}`);
   return handler;
-}
-
-/** The task-completion runbook, cut to the mock-boundary step and the completion step. */
-function noShellTaskCompletion(): RunbookDefinition {
-  const shipped = ALL_RUNBOOKS.find((entry) => entry.id === 'task-completion');
-  if (shipped === undefined) throw new Error('the task-completion runbook is missing');
-  const steps = shipped.steps
-    .filter((step) => NO_SHELL_LEAVES.includes(step.action))
-    .map((step): RunbookStep => (step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step));
-  return { ...shipped, steps };
 }
 
 /** The mock-boundary leaf of one call, and the task of each run of it in order. */
@@ -168,14 +151,13 @@ function gateLeaf(options: { readonly refuse?: string; readonly before?: (taskId
 
 /** The collaborators of the executor, with the mock-boundary leaf of the case. */
 function executeDeps(gate: LeafHandler): ExecuteIntentDeps {
-  const schema = INTENT_ARG_SCHEMAS['task-completion'];
-  if (schema === undefined) throw new Error('no argument schema for task-completion');
+  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate }, 'exarchos_orchestrate');
   return {
-    runbookTable: [noShellTaskCompletion()],
-    findAction: findStepOrAction,
-    argSchemas: { 'task-completion': schema },
-    handlers: { ...ACTION_HANDLERS, check_mock_boundary: gate },
-    handlerTool: 'exarchos_orchestrate',
+    ...production,
+    runbookTable: ALL_RUNBOOKS.map((runbook) => runbook.id === 'task-completion' ? {
+      ...runbook,
+      steps: runbook.steps.map((step) => step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step),
+    } : runbook),
   };
 }
 
@@ -224,16 +206,9 @@ function traceOf(receipt: SettlementReceipt, taskId: string): SettlementVerifica
   return receipt.verification?.find((trace) => trace.taskId === taskId);
 }
 
-/** Another writer completes a task through the live completion leaf, outside any settle call, on the worktree of the task. */
 async function completeTask(taskId: string): Promise<void> {
-  const completed = await runWithDispatchContext(correlation(), () =>
-    liveHandler('task_complete')(
-      { taskId, featureId: STREAM, result: { worktreePath: worktreeOf(taskId) } },
-      stateDir,
-      wiring(),
-    ),
-  );
-  expect(completed.success, JSON.stringify(completed)).toBe(true);
+  const completed = receiptOf(await settle(`completes-${taskId}`, [completedClaim(taskId)], gateLeaf()));
+  expect(completed.acceptedTasks).toContain(taskId);
 }
 
 /**
@@ -242,6 +217,7 @@ async function completeTask(taskId: string): Promise<void> {
  */
 async function reviseDesign(taskIds: readonly string[]): Promise<void> {
   const prior = designVersionOf(await store.query(STREAM));
+  const digest = await store.bundleStore.put(Buffer.from(canonicalJson({ prior, affectedTasks: taskIds })));
   await store.append(STREAM, {
     type: 'design.revised',
     data: DesignRevisedData.parse({
@@ -253,7 +229,7 @@ async function reviseDesign(taskIds: readonly string[]): Promise<void> {
       nextDesignVersion: prior + 1,
       deviationIds: [`dev:another-round-${prior}`],
       affectedTasks: [...taskIds],
-      bundleRefs: [{ artifactId: 'run-bundle:settlement:wf-capsule-corpus:1', digest: DIGEST }],
+      bundleRefs: [{ artifactId: `run-bundle:settlement:${WORKFLOW_ID}:${prior}`, digest }],
     }),
   });
 }
@@ -373,19 +349,25 @@ beforeEach(async () => {
   stateDir = makeTempDir('settle-in-commit-');
   store = new EventStore(stateDir);
   await store.initialize();
-  phaseAttemptId = await seedActivePhaseAttempt(store, STREAM);
-  scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
-  await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId: VERIFY, stateDir, phaseAttemptId, worktreePath: worktreeOf(VERIFY) });
-  await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId: SECOND, stateDir, phaseAttemptId, worktreePath: worktreeOf(SECOND) });
-  const capsule = withScope(twoTaskCapsule(), scope);
+  repository = await settlementRepository('feature/settlement');
+  for (const taskId of [VERIFY, SECOND]) await repository.addTask(taskId);
+  phaseAttemptId = await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
+  await store.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
+  const capsule = twoTaskCapsule();
+  const fixture = settlementFixture({
+    capsule, scope: await scopeOfCheckout(repository.checkout),
+    baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
+    profile: nodeTestProfile(), tasks: [VERIFY, SECOND].map((id) => task(id)),
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-      capsule,
-      definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      workflowType: fixture.definition.name,
+      capsule: fixture.capsule,
+      definition: fixture.definition,
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
 });
@@ -394,73 +376,57 @@ afterEach(async () => {
   vi.restoreAllMocks();
   store.close();
   await rmrfAsync(stateDir);
+  await rmrfAsync(repository.root);
 });
 
-describe('settle — a completion row that commits before the settle commit', () => {
-  /**
-   * The batch claims `task-verify` only. The first attempt finds no completion of `task-second`, so it
-   * is rejected for a missing claim. Another writer completes `task-second` before the commit. The commit
-   * reads that row and rolls back. The redo runs the segment of `task-verify` and settles the batch.
-   */
-  it('Settle_ACompletionRowAppendedBeforeTheCommit_IsReadByTheCommit', async () => {
+describe('settle — a separate completion before the settle commit', () => {
+  it('Settle_AnotherTaskCompletedDuringTheCommit_DoesNotExpandTheClaimedBatch', async () => {
     const gate = gateLeaf();
     const bundles = new RacingBundleStore(() => completeTask(SECOND));
 
     const receipt = receiptOf(await settle('batch-completion-race', [completedClaim(VERIFY)], gate, bundles));
 
-    expect(bundles.puts.map((put) => [put.outcome, put.findings.map((finding) => [finding.kind, finding.subject])])).toEqual([
-      ['rejected', [['missing-claim', SECOND]]],
-      ['settled', []],
-    ]);
-    expect(bundles.puts[0]?.verification).toEqual([]);
+    expect(bundles.puts.map((put) => [put.outcome, put.findings])).toEqual([['settled', []]]);
     expect(gate.runs).toEqual([VERIFY]);
     expect(receipt).toMatchObject({ outcome: 'settled', acceptedTasks: [VERIFY], findings: [] });
     expect(receipt.verification).toEqual([
-      { taskId: SECOND, outcome: 'already-complete' },
-      expect.objectContaining({
-        taskId: VERIFY,
-        outcome: 'verified',
-        operationId: segmentOperationOf(receipt.operationId, VERIFY),
-      }),
+      expect.objectContaining({ taskId: VERIFY, outcome: 'verified', operationId: segmentOperationOf(receipt.operationId, VERIFY) }),
     ]);
-    expect((await settledRecords()).map((record) => [record.batchId, record.outcome, record.acceptedTasks])).toEqual([
-      ['batch-completion-race', 'settled', [VERIFY]],
+    expect((await settledRecords()).map((record) => [record.batchId, record.acceptedTasks])).toEqual([
+      [`completes-${SECOND}`, [SECOND]],
+      ['batch-completion-race', [VERIFY]],
     ]);
+    expect(await completionRows()).toEqual([VERIFY, SECOND]);
+  });
+
+  it('Settle_ARequiredTaskWithAcceptedStanding_NeedsNoClaimToAdvance', async () => {
+    await completeTask(SECOND);
+    const gate = gateLeaf();
+    const receipt = receiptOf(await settle('batch-unclaimed-required', [completedClaim(VERIFY)], gate));
+
+    expect(receipt).toMatchObject({ outcome: 'settled', acceptedTasks: [VERIFY], findings: [] });
+    expect(traceOf(receipt, SECOND)).toEqual({ taskId: SECOND, outcome: 'already-complete' });
+    expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review' });
+    expect(gate.runs).toEqual([VERIFY]);
     expect(await completionRows()).toEqual([SECOND, VERIFY]);
   });
 
-  /** The same race, through the spy on the commit. The record has no missing-claim finding, and it traces the task as complete. */
-  it('Settle_ARequiredTaskCompletedBeforeTheCommit_NeedsNoClaim', async () => {
+  it('Settle_AStatusClaimStaysExplicit_WhenAnotherBatchCompletesTheTask', async () => {
     const commits = raceSettleCommits(1, () => completeTask(SECOND));
-
-    const receipt = receiptOf(await settle('batch-unclaimed-required', [completedClaim(VERIFY)], gateLeaf()));
-
-    expect(commits.count()).toBe(2);
-    expect(receipt).toMatchObject({ outcome: 'settled', acceptedTasks: [VERIFY], findings: [] });
-    expect(traceOf(receipt, SECOND)).toEqual({ taskId: SECOND, outcome: 'already-complete' });
-    const records = await settledRecords();
-    expect(records.map((record) => [record.batchId, record.outcome, record.acceptedTasks, record.findingCounts])).toEqual([
-      ['batch-unclaimed-required', 'settled', [VERIFY], []],
-    ]);
-  });
-
-  /**
-   * A claim reports `task-second` as blocked, so the first attempt leaves it unresolved. Another writer
-   * completes the task before the commit. The record lists it as already complete, not as unresolved.
-   */
-  it('Settle_AStatusClaimWhoseTaskIsCompletedBeforeTheCommit_IsAlreadyComplete', async () => {
-    const commits = raceSettleCommits(1, () => completeTask(SECOND));
-
     const receipt = receiptOf(
       await settle('batch-blocked-then-complete', [completedClaim(VERIFY), blockedClaim(SECOND)], gateLeaf()),
     );
 
     expect(commits.count()).toBe(2);
-    expect(receipt).toMatchObject({ outcome: 'settled', acceptedTasks: [SECOND, VERIFY], findings: [] });
-    expect(receipt).not.toHaveProperty('unresolved');
-    expect(traceOf(receipt, SECOND)).toEqual({ taskId: SECOND, outcome: 'already-complete' });
+    expect(receipt).toMatchObject({
+      outcome: 'corrective-capsule',
+      acceptedTasks: [VERIFY],
+      findings: [expect.objectContaining({ kind: 'task-blocked', subject: SECOND })],
+    });
+    expect(traceOf(receipt, SECOND)).toBeUndefined();
     expect((await settledRecords()).map((record) => [record.outcome, record.unresolvedTasks])).toEqual([
       ['settled', undefined],
+      ['corrective-capsule', [{ taskId: SECOND, cause: 'task-blocked' }]],
     ]);
   });
 });
@@ -491,7 +457,7 @@ describe('settle — a cited record that commits before the settle commit', () =
     ]);
     expect(receipt).toMatchObject({ outcome: 'settled', acceptedTasks: [SECOND, VERIFY], findings: [] });
     expect(receipt.adjudicated.evidence).toBe(1);
-    expect(gate.runs).toEqual([SECOND, VERIFY]);
+    expect(gate.runs).toEqual([VERIFY, SECOND]);
     expect((await settledRecords()).map((record) => [record.batchId, record.outcome, record.findingCounts])).toEqual([
       ['batch-cited-race', 'settled', []],
     ]);
@@ -541,7 +507,7 @@ describe('settle — a revision that commits before the settle commit', () => {
     );
 
     expect(commits.count()).toBe(2);
-    expect(gate.runs).toEqual([SECOND, VERIFY]);
+    expect(gate.runs).toEqual([VERIFY, SECOND]);
     expect(receipt.outcome).toBe('recompile-required');
     expect(receipt.findings.map((finding) => [finding.kind, finding.subject])).toEqual([
       ['claim-superseded-by-revision', SECOND],
@@ -605,12 +571,12 @@ describe('settle — the attempts of one call', () => {
   });
 
   /**
-   * The first attempt verifies `task-verify`, and a completion of `task-second` changes the read before
+   * The first attempt verifies `task-verify`, and a revision of `task-second` changes the read before
    * the commit. The redo keeps the run, so the gate runs once, and the trace keeps the segment operation.
    */
   it('Settle_ARedoRunsEachSegmentAtMostOnce', async () => {
     const gate = gateLeaf();
-    const commits = raceSettleCommits(1, () => completeTask(SECOND));
+    const commits = raceSettleCommits(1, () => reviseDesign([SECOND]));
 
     const receipt = receiptOf(await settle('batch-redo-once', [completedClaim(VERIFY), blockedClaim(SECOND)], gate));
 
@@ -619,7 +585,7 @@ describe('settle — the attempts of one call', () => {
     const segment = segmentOperationOf(receipt.operationId, VERIFY);
     expect(traceOf(receipt, VERIFY)).toMatchObject({ outcome: 'verified', operationId: segment });
     expect(await segmentOutcomes(segment)).toEqual(['committed']);
-    expect(receipt.outcome).toBe('settled');
+    expect(receipt.outcome).toBe('recompile-required');
   });
 
   /**
@@ -649,17 +615,18 @@ describe('settle — the attempts of one call', () => {
 });
 
 describe('settle — a retry of the same batch', () => {
-  /** The first call settles after a redo. The retry returns the same verdict, puts no bundle and appends no row. */
+  /** The first call records a revision verdict after a redo. The retry returns that verdict without appending rows or bundles. */
   it('Settle_ARetryAfterARedoneCommit_ReturnsTheVerdictAndAppendsNothing', async () => {
     const gate = gateLeaf();
-    const racing = new RacingBundleStore(() => completeTask(SECOND));
-    const first = receiptOf(await settle('batch-redone-then-retried', [completedClaim(VERIFY)], gate, racing));
-    expect(racing.puts.map((put) => put.outcome)).toEqual(['rejected', 'settled']);
-    expect(first.outcome).toBe('settled');
+    const racing = new RacingBundleStore(() => reviseDesign([SECOND]));
+    const claims = [completedClaim(VERIFY), blockedClaim(SECOND)];
+    const first = receiptOf(await settle('batch-redone-then-retried', claims, gate, racing));
+    expect(racing.puts.map((put) => put.outcome)).toEqual(['corrective-capsule', 'recompile-required']);
+    expect(first.outcome).toBe('recompile-required');
     const tail = (await store.query(STREAM)).length;
 
     const quiet = new RacingBundleStore(() => Promise.resolve());
-    const replayed = receiptOf(await settle('batch-redone-then-retried', [completedClaim(VERIFY)], gate, quiet));
+    const replayed = receiptOf(await settle('batch-redone-then-retried', claims, gate, quiet));
 
     expect(replayed).toEqual(first);
     expect(quiet.puts).toEqual([]);
@@ -700,17 +667,13 @@ describe('settle — a retry of the same batch', () => {
     await expect(settle('batch-foreign-completion', claims, foreign, new FailingBundleStore())).rejects.toThrow(
       'the bundle store refused the put',
     );
-    expect(await settledRecords()).toEqual([]);
-    expect(await completionRows()).toEqual([SECOND, VERIFY]);
-    const storedBy = new Map(
-      (await store.query(STREAM, { type: 'task.completed' })).map((row) => [
-        isRecord(row.data) ? row.data.taskId : undefined,
-        row.operationId ?? '',
-      ]),
-    );
+    expect((await settledRecords()).map((row) => row.batchId)).toEqual([`completes-${VERIFY}`]);
+    expect(await completionRows()).toEqual([VERIFY, VERIFY, SECOND]);
+    const completedBy = (await store.query(STREAM, { type: 'task.completed' })).map((row) => row.operationId ?? '');
     const segmentOf = (taskId: string): string => segmentOperationOf(settleOperationOf('batch-foreign-completion'), taskId);
-    expect(storedBy.get(SECOND)?.startsWith(segmentOf(SECOND))).toBe(true);
-    expect(storedBy.get(VERIFY)?.startsWith(segmentOf(VERIFY))).toBe(false);
+    expect(completedBy[0]?.startsWith(segmentOf(VERIFY))).toBe(false);
+    expect(completedBy[1]?.startsWith(segmentOf(VERIFY))).toBe(true);
+    expect(completedBy[2]?.startsWith(segmentOf(SECOND))).toBe(true);
     expect(await segmentOutcomes(segmentOf(VERIFY))).toEqual(['committed']);
 
     const gate = gateLeaf();
@@ -727,7 +690,7 @@ describe('settle — a retry of the same batch', () => {
       operationId: segmentOperationOf(receipt.operationId, SECOND),
     });
     expect(receipt.verification?.map((trace) => trace.outcome)).not.toContain('already-complete');
-    expect(await completionRows()).toEqual([SECOND, VERIFY]);
+    expect(await completionRows()).toEqual([VERIFY, VERIFY, SECOND]);
   });
 });
 
@@ -737,11 +700,11 @@ describe('settle — the custody of a discarded attempt', () => {
    * The bundle integrity check reads only referenced blobs, so it reports no violation.
    */
   it('Settle_ARedoneAttempt_LeavesOnlyAnUnreferencedBlob', async () => {
-    const racing = new RacingBundleStore(() => completeTask(SECOND));
+    const racing = new RacingBundleStore(() => reviseDesign([SECOND]));
 
-    const receipt = receiptOf(await settle('batch-orphan-blob', [completedClaim(VERIFY)], gateLeaf(), racing));
+    const receipt = receiptOf(await settle('batch-orphan-blob', [completedClaim(VERIFY), blockedClaim(SECOND)], gateLeaf(), racing));
 
-    expect(receipt.outcome).toBe('settled');
+    expect(receipt.outcome).toBe('recompile-required');
     const [discarded, kept] = racing.refs;
     expect(racing.refs).toHaveLength(2);
     if (discarded === undefined || kept === undefined) throw new Error('the call put fewer than two bundles');

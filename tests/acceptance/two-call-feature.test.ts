@@ -25,7 +25,7 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { runAsTrustedCaller } from '../../tools/test-helpers/trusted-context.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
@@ -61,7 +61,8 @@ const CONFIG = JSON.stringify({ verification: { staticAnalysis: { lint: 'node co
 
 /**
  * The command of the fixture. The suite appends the tip that it sees to the log that `FIXTURE_SUITE_LOG` names.
- * A `commit` line in the queue that `FIXTURE_SUITE_ACTIONS` names adds an empty commit during the suite. The suite fails while the checkout holds a FAIL file.
+ * The queue at `FIXTURE_SUITE_ACTIONS` can add an empty commit or edit the project config during the suite.
+ * The suite fails while the checkout holds a FAIL file.
  */
 const COMMAND = [
   "const fs=require('node:fs');const cp=require('node:child_process');",
@@ -70,7 +71,8 @@ const COMMAND = [
   "const queue=process.env.FIXTURE_SUITE_ACTIONS;",
   "if(queue&&fs.existsSync(queue)){const lines=fs.readFileSync(queue,'utf8').split('\\n').filter(Boolean);const next=lines.shift();",
   "fs.writeFileSync(queue,lines.join('\\n')+(lines.length?'\\n':''));const id=['-c','user.name=Fixture','-c','user.email=fixture@example.invalid'];",
-  "if(next==='commit')cp.execFileSync('git',[...id,'commit','-q','--allow-empty','-m','moved during the suite']);}",
+  "if(next==='commit')cp.execFileSync('git',[...id,'commit','-q','--allow-empty','-m','moved during the suite']);",
+  "if(next==='config')fs.writeFileSync('.exarchos.yaml','# added during integration\\n');}",
   "if(fs.existsSync('FAIL'))process.exit(1);}",
 ].join('');
 
@@ -122,7 +124,7 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
   cleanup.push(async () => { events.close(); await rmrfAsync(stateDir); });
   const stream = 'two-call-feature';
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
-    approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   calls.prepare += 1;
   const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events)));
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
@@ -136,9 +138,9 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
     const tree = await repo.worktreeFor(id); trees.set(id, tree);
     await repo.commitIn(id, { [`src/${id}.cjs`]: options.source ?? 'module.exports = 1;\n', [`tests/${id}.test.cjs`]: `require('../src/${id}.cjs');\n` });
   }
-  const settle = (claimed: readonly string[], batchId: string, critic?: Record<string, unknown>) => {
+  const settle = (claimed: readonly string[], batchId: string, critic?: Record<string, unknown>, capsuleVersion = record.capsuleVersion) => {
     calls.settle += 1;
-    return runAsTrustedCaller(stateDir, () => handleSettle({ featureId: stream, capsuleVersion: record.capsuleVersion, batchId,
+    return runAsTrustedCaller(stateDir, () => handleSettle({ featureId: stream, capsuleVersion, batchId,
       ...(critic === undefined ? {} : { critic }),
       ...(claimed.length === 0 ? {} : { claims: claimed.map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) }) },
     stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
@@ -172,7 +174,17 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
       .map(id => [id, { passed: true, findingCount: 0 }]));
     return { stageId: 'review', reviewedTip, high: 0, medium: 0, low: 1, dimensionResults, ...overrides };
   };
-  return { calls, capsule, scope, stream, settle, critic, land, commitOnIntegration, rows, phase, suiteTips, queue, bundleOf };
+  const reprepare = async (nextTasks = tasks) => {
+    const next = textOf(nextTasks);
+    if (await readFile(join(repo.checkout, 'design.md'), 'utf8') !== next) await commitOnIntegration('design.md', next);
+    calls.prepare += 1;
+    return runAsTrustedCaller(stateDir, () => handlePrepare({
+      ...args, intent: { ...args.intent, mode: 'compile', approval: {
+        ...args.intent.approval, designDigest: createHash('sha256').update(next).digest('hex'),
+      } },
+    }, stateDir, fixtureWiring(stateDir, events)));
+  };
+  return { calls, capsule, scope, stream, settle, critic, land, commitOnIntegration, rows, phase, suiteTips, queue, bundleOf, tasks, reprepare };
 }
 
 /** The phase rows of the stream that settle appended, in order, as `from->to`. */
@@ -185,6 +197,40 @@ function settleHops(rows: readonly { readonly type: string; readonly data?: unkn
 }
 
 describe('the two-call feature workflow', () => {
+  it('Prepare_AnAdvancedIntegrationRetainsTheApprovedRootAndAcceptedStanding', async () => {
+    const f = await fixture(['alpha', 'beta']);
+    const root = f.capsule.settlementContract.taskVerification?.alpha?.baseCommit;
+    const advanced = await f.land('alpha');
+    expect(advanced).not.toBe(root);
+    expect((await f.settle(['alpha'], 'first')).data).toMatchObject({ outcome: 'settled', acceptedTasks: ['alpha'] });
+
+    const result = await f.reprepare(f.tasks.map(entry => entry.id === 'beta' ? { ...entry, title: 'Updated beta' } : entry));
+    expect(result.success, JSON.stringify(result)).toBe(true);
+    const prepared = PreparedCapsuleReceiptData.parse(result.data);
+    expect(prepared.capsule).toMatchObject({ settlementContract: {
+      requiredResults: ['beta'], taskVerification: { alpha: { baseCommit: root }, beta: { baseCommit: root } },
+    } });
+    const final = await f.land('beta');
+    const settled = await f.settle(['beta'], 'last', f.critic(final), prepared.capsuleVersion);
+    expect(settled.success, JSON.stringify(settled)).toBe(true);
+    expect(settled.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['beta'], boundary: { tip: final } });
+    expect(await f.phase()).toBe('completed');
+    expect((await f.rows()).filter(row => row.type === 'task.completed' && row.data?.taskId === 'alpha')).toHaveLength(1);
+  });
+
+  it('Prepare_IntegrationRewrittenAwayFromTheApprovedRoot_Refuses', async () => {
+    const f = await fixture(['alpha']);
+    const tree = await git(f.scope.checkout, 'rev-parse', 'HEAD^{tree}');
+    const rewritten = await git(f.scope.checkout, 'commit-tree', tree, '-m', 'Unrelated history');
+    await git(f.scope.checkout, 'update-ref', 'refs/heads/integration', rewritten);
+    const rows = await f.rows();
+    const result = await f.reprepare();
+    expect(result).toMatchObject({ success: false, error: {
+      code: 'BASE_UNRESOLVED', message: expect.stringContaining('does not prove ancestry from the workflow base'),
+    } });
+    expect(await f.rows()).toEqual(rows);
+  });
+
   /**
    * Prepare then settle (every task and the critic claim) reaches completed with two Exarchos calls and no transition call.
    * A retry of the batch replays its receipt, and the same batch with another critic claim is a different request.
@@ -404,5 +450,18 @@ describe('the two-call feature workflow', () => {
     expect(tips).toHaveLength(2);
     expect(result.data).toMatchObject({ acceptedTasks: ['alpha'], unresolved: [{ taskId: 'review', cause: 'critic-stale-tip' }] });
     expect(await f.phase()).toBe('review');
+  }, 180000);
+
+  /** The alternate config is ignored by Git and still part of the prepared config digest. */
+  it('TwoCallFeature_ConfigChangedDuringIntegration_RefusesCritic', async () => {
+    const f = await fixture(['alpha'], { files: { '.gitignore': '.exarchos.yaml\n' } });
+    const tip = await f.land('alpha');
+    await f.queue('config');
+    const result = await f.settle(['alpha'], 'config-edited', f.critic(tip));
+
+    expect(await f.suiteTips()).toEqual([tip]);
+    expect(result, JSON.stringify(result)).toMatchObject({ success: false, error: { code: 'CAPSULE_UNRESOLVED' } });
+    expect(JSON.stringify(result)).toContain('changed after prepare');
+    expect(await f.phase()).toBe('delegate');
   }, 180000);
 });

@@ -8,14 +8,13 @@
  * @oracle-sources: ../../../../src/verbs/settle/handler.ts, the rows a real event store holds after the batch, and the carrier of the real gate
  */
 
-import { mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -29,10 +28,12 @@ import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import type { RiskTier } from '../../../../src/workflow/verification-policy.js';
 import type { VerificationProfile } from '../../../../src/workflow/verification/profile.js';
-import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { scopedRepository, type ScopedRepository } from '../../../helpers/scoped-repository.js';
 import {
   UNRESOLVED_INTEGRATION_REASON,
   integrationProfile,
@@ -62,25 +63,18 @@ const CASE_TIMEOUT_MS = 60_000;
 
 let stateDir: string;
 let store: EventStore;
-let scratchDir: string;
-/** The scope that the seeded capsule pins: a temp checkout with no config, so its digest matches. */
-let scope: CapsuleScope;
+let repository: ScopedRepository;
 /** The result of each run of the integration-suite leaf. */
 let suiteResults: ToolResult[];
 
-/** The wiring of one call. The observer of a claimed worktree finds each claimed path in the pinned scope. */
 function wiring(): DispatchContext {
-  return { stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) };
+  return { stateDir, eventStore: store, enableTelemetry: false };
 }
 
 /** A caller with the capabilities of the composed leaves. */
 function correlation(): ReturnType<typeof mintDispatchContext> {
   const identity = deriveMcpCallerIdentity({ sessionId: 'settle-integration-leaf' });
   return mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(CAPABILITIES)));
-}
-
-function git(cwd: string, args: readonly string[]): Promise<string> {
-  return execFileAsync('git', args, { cwd, timeout: 30_000 });
 }
 
 /** A module that exports one value. */
@@ -105,30 +99,11 @@ function testOf(name: string, value: number): string {
  * When `breaksTheSuite` is true, the branch also breaks the test of `src/b.mjs`.
  */
 async function taskWorktree(breaksTheSuite: boolean): Promise<string> {
-  const dir = path.join(scratchDir, 'worktree');
-  await mkdir(path.join(dir, 'src'), { recursive: true });
-  const scripts = { 'test:files': 'node --test', 'test:run': 'node --test', lint: OK, typecheck: OK };
-  await writeFile(
-    path.join(dir, 'package.json'),
-    JSON.stringify({ name: 'settle-integration-leaf', version: '1.0.0', private: true, scripts }, null, 2),
-    'utf-8',
-  );
-  await writeFile(path.join(dir, 'src', 'a.mjs'), moduleWith('a', 1), 'utf-8');
-  await writeFile(path.join(dir, 'src', 'b.mjs'), moduleWith('b', 2), 'utf-8');
-  await writeFile(path.join(dir, 'src', 'b.test.mjs'), testOf('b', 2), 'utf-8');
-  await git(dir, ['init', '--initial-branch=main', '-q']);
-  await git(dir, ['config', 'user.email', 'test@example.com']);
-  await git(dir, ['config', 'user.name', 'Test']);
-  await git(dir, ['config', 'commit.gpgsign', 'false']);
-  await git(dir, ['add', '.']);
-  await git(dir, ['commit', '-q', '-m', 'base']);
-  await git(dir, ['checkout', '-q', '-b', 'task/change']);
-  await writeFile(path.join(dir, 'src', 'a.mjs'), moduleWith('a', 11), 'utf-8');
-  await writeFile(path.join(dir, 'src', 'a.test.mjs'), testOf('a', 11), 'utf-8');
-  if (breaksTheSuite) await writeFile(path.join(dir, 'src', 'b.mjs'), moduleWith('b', 3), 'utf-8');
-  await git(dir, ['add', '.']);
-  await git(dir, ['commit', '-q', '-m', 'the task']);
-  return dir;
+  return repository.worktreeFor(TASK, {
+    'src/a.mjs': moduleWith('a', 11),
+    'src/a.test.mjs': testOf('a', 11),
+    ...(breaksTheSuite ? { 'src/b.mjs': moduleWith('b', 3) } : {}),
+  });
 }
 
 /** The base capsule, with its one required task at `riskTier`, and the given profile. */
@@ -147,14 +122,27 @@ function capsuleOf(riskTier: RiskTier, verificationProfile: VerificationProfile)
 
 /** Records the capsule as prepared, through the production commit. */
 async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+  const profile = capsule.settlementContract.verificationProfile;
+  if (profile === undefined) throw new Error('Fixture has no profile');
+  const terms = capsule.settlementContract.taskVerification?.[TASK];
+  if (terms === undefined) throw new Error('Fixture has no task terms');
+  const fixture = settlementFixture({
+    capsule,
+    scope: await scopeOfCheckout(repository.checkout),
+    baseCommit: repository.baseCommit,
+    baseRef: repository.integrationBranch,
+    profile,
+    tasks: [task(TASK, { riskTier: terms.riskTier, boundaryTouching: terms.boundaryTouching, testFiles: ['src/a.test.mjs'] })],
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-      capsule: withScope(capsule, scope),
-      definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      workflowType: fixture.definition.name,
+      capsule: fixture.capsule,
+      definition: fixture.definition,
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
 }
@@ -216,16 +204,24 @@ beforeEach(async () => {
   stateDir = await mkdtemp(path.join(tmpdir(), 'settle-integration-leaf-'));
   store = new EventStore(stateDir);
   await store.initialize();
-  await seedActivePhaseAttempt(store, STREAM);
-  scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
-  scratchDir = await realpath(await mkdtemp(path.join(tmpdir(), 'settle-integration-leaf-worktree-')));
+  const scripts = { 'test:files': 'node --test', 'test:run': 'node --test', lint: OK, typecheck: OK };
+  repository = await scopedRepository({
+    integrationBranch: 'feature/settlement',
+    files: {
+      'package.json': JSON.stringify({ name: 'settle-integration-leaf', private: true, scripts }),
+      'src/a.mjs': moduleWith('a', 1),
+      'src/b.mjs': moduleWith('b', 2),
+      'src/b.test.mjs': testOf('b', 2),
+    },
+  });
+  await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
   suiteResults = [];
 });
 
 afterEach(async () => {
   store.close();
   await rmrfAsync(stateDir);
-  await rmrfAsync(scratchDir);
+  await rmrfAsync(repository.root);
 });
 
 describe('settle — the integration-suite leaf', () => {

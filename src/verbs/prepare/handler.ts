@@ -57,6 +57,7 @@ import { resolveWorkflowState } from '../resolve-state.js';
 import { deviationIdOf } from '../settle/handler.js';
 import { decodeSettlementBundle, type SettlementBundleV1 } from '../settle/settlement-bundle.js';
 import type { CatalogInvariant } from './bind-authority.js';
+import { bindTaskKnowledge } from './bind-knowledge.js';
 import { bootstrapRequestOf, bootstrapSyncFailure, buildBootstrapPlan, replayBootstrap, type BootstrapRequest } from './bootstrap.js';
 import {
   compileDelegationCapsule,
@@ -475,13 +476,20 @@ function authenticPreparedClaim(
   return true;
 }
 
-/** The latest accepted claim can supply the base for replay before the custody read. */
-function claimedBaseOf(ctx: DispatchContext, selection: PreparedAuthoritySelection, exactRows?: readonly WorkflowEvent[]): string | undefined {
+/** The latest accepted claim can supply the frozen capsule coordinates before the custody read. */
+function claimedCapsuleOf(
+  ctx: DispatchContext, selection: PreparedAuthoritySelection, exactRows?: readonly WorkflowEvent[],
+): PreparedCapsuleReceipt['capsule'] | undefined {
   const claim = ctx.eventStore.getAppender().ensureSqliteBackendSync()
     .lookupOperationClaim<PreparedCapsuleReceipt>(selection.record.operationId);
-  return authenticPreparedClaim(claim, selection, exactRows) ? capsuleBaseOf(claim.result.capsule) : undefined;
+  return authenticPreparedClaim(claim, selection, exactRows) ? claim.result.capsule : undefined;
 }
 
+/** The common root commit of a prepared task graph. A document-only capsule has no root. */
+function capsuleBaseCommitOf(capsule: PreparedCapsuleReceipt['capsule']): string | undefined {
+  const commits = new Set(Object.values(capsule.settlementContract.taskVerification ?? {}).map(task => task.baseCommit));
+  return commits.size === 1 ? commits.values().next().value : undefined;
+}
 /**
  * Fold lifecycle rows and the recorded branch. Other state patches do not supply typed compile inputs.
  */
@@ -712,6 +720,11 @@ function catalogOf(deps: PrepareDeps, input: CheckoutCatalogInput): CatalogOutco
   return { ok: true, invariants: deps.catalogInvariants(input.workflowType, input.phase, input.checkout) };
 }
 
+/** Keep file selectors out of the catalog terms that historical prepare claims digest. */
+function catalogTerms(entries: readonly CatalogInvariant[]): readonly CatalogInvariant[] {
+  return entries.map(({ id, summary, audit }) => ({ id, summary, ...(audit === undefined ? {} : { audit }) }));
+}
+
 /**
  * The refusal for a phase that is not a task-batch step of the definition. The message names the phase and the finding.
  * It names the compilable steps, or it says that the definition has none. A single-agent step also names the primitive path.
@@ -875,6 +888,7 @@ async function prepareFromSnapshot(
   let planned: PreparedCommit['bootstrap'];
   let bootstrapScope: Extract<Awaited<ReturnType<typeof observeScope>>, { ok: true }> | undefined;
   let bootstrapConfig: Extract<ReturnType<typeof loadCheckoutConfig>, { ok: true }> | undefined;
+  let bootstrapConfigDigest: string | undefined;
   let bootstrapProfile: ReturnType<typeof resolveVerificationProfile> | undefined;
   const approvedIntent = bootstrap?.intent ?? intent;
   if (bootstrap !== undefined) {
@@ -892,6 +906,7 @@ async function prepareFromSnapshot(
     });
     if (!scope.ok) return refused(scope.refusal);
     bootstrapScope = scope;
+    bootstrapConfigDigest = await configDigestAt(scope.observed.checkout);
     const loaded = loadCheckoutConfig(scope.observed.checkout);
     if (!loaded.ok) return refused(loaded.refusal);
     bootstrapConfig = loaded;
@@ -969,6 +984,7 @@ async function prepareFromSnapshot(
 
   const bundles = deps.bundleStore ?? ctx.eventStore.bundleStore;
   let checkedPin: Awaited<ReturnType<typeof loadPreparedCustody>> | undefined;
+  let claimedCapsule: PreparedCapsuleReceipt['capsule'] | undefined;
   let authenticatedReplayBase = false;
   const emptyStandingHistory = compilerPolicy(compilerVersion).immutable && authority?.kind === 'typed'
     && compilerPolicy(authority.record.compilerVersion).immutable
@@ -978,7 +994,8 @@ async function prepareFromSnapshot(
     if (authority !== undefined && (authority.kind === 'typed' || branch == null)) {
       let pinnedBase: string | undefined;
       try {
-        pinnedBase = claimedBaseOf(ctx, authority, emptyStandingHistory ? events : undefined);
+        claimedCapsule = claimedCapsuleOf(ctx, authority, emptyStandingHistory ? events : undefined);
+        pinnedBase = claimedCapsule === undefined ? undefined : capsuleBaseOf(claimedCapsule);
         authenticatedReplayBase = pinnedBase !== undefined;
         if (pinnedBase === undefined) {
           checkedPin = await loadPreparedCustody(authority, bundles);
@@ -1030,20 +1047,45 @@ async function prepareFromSnapshot(
     ...(checkoutLocation !== undefined ? { located: checkoutLocation } : {}),
   });
   if (!observed.ok) return refused(observed.refusal);
-  const { checkout, repository, baseCommit } = observed.observed;
+  const { checkout, repository, baseCommit: integrationTip } = observed.observed;
+  let baseCommit = integrationTip;
+  const prior = checkedPin?.capsule ?? claimedCapsule;
+  if (compilerPolicy(compilerVersion).workflowStages && prior?.settlementContract.scope?.repository === repository
+      && capsuleBaseOf(prior) === baseRef) {
+    const root = capsuleBaseCommitOf(prior);
+    if (root !== undefined && root !== integrationTip) {
+      const ancestry = await git.isAncestor(checkout, root, integrationTip);
+      if (ancestry.kind !== 'ancestor') {
+        return refused({
+          code: 'BASE_UNRESOLVED',
+          message: `The integration branch '${baseRef}' at ${integrationTip} does not prove ancestry from the workflow base ${root}. ` +
+            'Restore that history or start a new workflow with an approved plan.',
+        });
+      }
+      baseCommit = root;
+    }
+  }
+  const configDigest = bootstrapConfigDigest ?? await configDigestAt(checkout);
   const loaded = bootstrapConfig ?? loadCheckoutConfig(checkout);
   if (!loaded.ok) return refused(loaded.refusal);
   const { projectConfig, outcome } = loaded.config;
   const verificationProfile = bootstrapProfile ?? resolveVerificationProfile(checkout, { loadConfig: () => outcome });
+  const verificationProfileApproval = approvedIntent?.approval.verificationProfileDigest;
+  const resolvedProfileDigest = contentDigest(verificationProfile);
 
   const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: stepId, workflowType });
   if (!catalog.ok) return refused(catalog.refusal);
-  const catalogInvariants = catalog.invariants;
+  const catalogInvariants = catalogTerms(catalog.invariants);
+  if (snapshot !== undefined && verificationProfileApproval !== undefined && compilerPolicy(compilerVersion).immutable) {
+    const knowledge = await bindTaskKnowledge(checkout, snapshot, batch, catalog.invariants, lowered.definition.authority);
+    if (!knowledge.ok) return refused(knowledge.refusal);
+    batch = knowledge.batch;
+  }
   const criticStep = compilerPolicy(compilerVersion).stages ? stages.find((stage) => stage.kind === 'critic')?.stepId : undefined;
   const criticCatalog = criticStep === undefined ? undefined
     : catalogOf(deps, { checkout, config: loaded.config, phase: criticStep, workflowType });
   if (criticCatalog !== undefined && !criticCatalog.ok) return refused(criticCatalog.refusal);
-  const criticCatalogInvariants = criticCatalog?.invariants;
+  const criticCatalogInvariants = criticCatalog === undefined ? undefined : catalogTerms(criticCatalog.invariants);
 
   const staticAnalysis = staticAnalysisRefusal(checkout, gateSeverityOf('check_static_analysis', projectConfig, workflowType));
   if (staticAnalysis !== undefined) return refused(staticAnalysis);
@@ -1051,7 +1093,10 @@ async function prepareFromSnapshot(
     (gate) => gateSeverityOf(gate, projectConfig, workflowType) === 'disabled',
   );
 
-  const scope = { repository, checkout, configDigest: await configDigestAt(checkout) };
+  if (await configDigestAt(checkout) !== configDigest) {
+    return refused({ code: 'SCOPE_UNRESOLVED', message: 'The checkout config changed during preparation. Review it and retry.' });
+  }
+  const scope = { repository, checkout, configDigest };
   const designRef = snapshot === undefined ? resolveDesignRef(state) : snapshot.reference;
   const legacyDesign = snapshot === undefined ? await legacyDesignAt(checkout, designRef) : undefined;
   if (legacyDesign?.read.kind === 'typed') {
@@ -1100,6 +1145,7 @@ async function prepareFromSnapshot(
         designRef, ...(designRecordDigest === undefined ? {} : { designRecordDigest }), designVersion, designRevisions: revisions,
         acceptedChanges: changes.changes, compilerVersion, baseRef, ...(integrationRef === undefined ? {} : { integrationRef }),
         pin: { scope, baseCommit }, verificationProfile,
+        ...(verificationProfileApproval === undefined ? {} : { verificationProfileApproval }),
         executionProfile: { capabilities }, verificationSequence: sequenceOf, disabledGates,
         ...(skipPhases === undefined ? {} : { skipPhases }), stages,
         ...(criticCatalogInvariants === undefined ? {} : { criticCatalogInvariants }), compiledAt: (deps.now ?? (() => new Date().toISOString()))() });
@@ -1149,6 +1195,7 @@ async function prepareFromSnapshot(
     baseCommit,
     scope,
     verificationProfile,
+    ...(verificationProfileApproval === undefined ? {} : { verificationProfileApproval }),
     ...(skipPhases !== undefined ? { skipPhases } : {}),
     ...(approvedIntent !== undefined ? {
       intent: { mode: approvedIntent.mode, designDepth: approvedIntent.designDepth ?? 'standard', refactor: approvedIntent.refactor ?? null },
@@ -1184,6 +1231,21 @@ async function prepareFromSnapshot(
         && matchesReceipt(claim.result, streamId, operationId) ? receiptResult(claim.result) : claimMismatch();
     }
 
+    if (approvedIntent === undefined || snapshot === undefined || !compilerPolicy(compilerVersion).immutable) {
+      return refused({
+        code: 'PREPARE_INTENT_REQUIRED',
+        message: 'New preparation needs an approved typed plan and a compile intent. Start a new typed workflow if this stream cannot be compiled.',
+      });
+    }
+    if (verificationProfileApproval !== resolvedProfileDigest
+        || getDispatchContext()?.authorization?.identity.kind !== 'local-operator') {
+      return refused({
+        code: 'VERIFICATION_APPROVAL_REQUIRED',
+        message: 'Approve the resolved verification profile as a local operator before preparing. ' +
+          `Pass its digest as intent.approval.verificationProfileDigest: ${resolvedProfileDigest}. ` +
+          `Resolved profile: ${JSON.stringify(verificationProfile)}`,
+      });
+    }
     if (authority !== undefined) {
       try {
         checkedPin ??= await loadPreparedCustody(authority, bundles);
@@ -1226,6 +1288,7 @@ async function prepareFromSnapshot(
       ...(integrationRef === undefined ? {} : { integrationRef }),
       pin: { scope, baseCommit },
       verificationProfile,
+      ...(verificationProfileApproval === undefined ? {} : { verificationProfileApproval }),
       executionProfile: { capabilities },
       verificationSequence: sequenceOf,
       disabledGates,

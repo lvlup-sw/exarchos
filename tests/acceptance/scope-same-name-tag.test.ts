@@ -20,12 +20,13 @@ import * as path from 'node:path';
 import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository, type FixtureFiles, type ScopedRepository } from '../helpers/scoped-repository.js';
 
 const STREAM = 'feat-scope-same-name-tag';
@@ -38,6 +39,7 @@ const OK = 'node -e ""';
 
 /** The green fixture: a Node project whose static-analysis scripts each exit 0. */
 const GREEN_PROJECT: FixtureFiles = {
+  '.gitignore': 'approved-fixture-plan.md\n.exarchos.yml\n',
   'package.json': JSON.stringify(
     { name: 'scope-same-name-tag-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'quality-check': OK } },
     null,
@@ -70,7 +72,7 @@ function agentContext(): DispatchContext {
     stateDir,
     eventStore,
     enableTelemetry: true,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'scope-same-name-tag' }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
     capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
   };
 }
@@ -128,7 +130,8 @@ async function seed(): Promise<void> {
 
 /** One prepare of the seeded workflow from `repoRoot`. */
 async function prepare(repoRoot: string): Promise<CallResult> {
-  return call('prepare', { featureId: STREAM, repoRoot });
+  const intent = await approvedPlanIntent(repoRoot, [task('task-a')], INTEGRATION_BRANCH);
+  return call('prepare', { featureId: STREAM, repoRoot, intent });
 }
 
 function preparedOf(result: CallResult): Prepared {
@@ -219,22 +222,21 @@ describe('prepare refuses a base whose name is also a tag', () => {
 
 describe('settle reads the exact branch and no status outside the scope', () => {
   /**
-   * The checkout is the primary worktree on `main`, and a linked worktree holds the base branch.
-   * After prepare, a tag gets the name of the base branch, so the short form of git prints `heads/<name>` in that worktree.
-   * The claim on that worktree is still on the base branch.
+   * A tag matching the integration branch does not hide the linked checkout's full branch ref.
+   * A claim on the integration checkout still fails the task scope check.
    */
-  it('Settle_ALinkedWorktreeOnTheBaseBranchWithASameNameTag_IsOnTheBaseBranch', async () => {
+  it('Settle_ALinkedIntegrationCheckoutWithASameNameTag_IsTheCheckout', async () => {
     const { primary, linked } = await repository.baseInLinkedWorktree();
     await seed();
-    const prepared = preparedOf(await prepare(primary));
-    expect(prepared.capsule.settlementContract.scope.checkout).toBe(primary);
+    const prepared = preparedOf(await prepare(linked));
+    expect(prepared.capsule.settlementContract.scope.checkout).toBe(linked);
     await git(primary, ['tag', INTEGRATION_BRANCH, repository.baseCommit]);
     expect(await git(linked, ['symbolic-ref', '--short', 'HEAD'])).toBe(`heads/${INTEGRATION_BRANCH}`);
 
     const receipt = await settle(prepared.capsuleVersion, linked);
 
-    const message = await unresolvedBeforeVerification(receipt, 'on-the-base-branch');
-    expect(message).toContain(`it is on the base branch ${JSON.stringify(INTEGRATION_BRANCH)}`);
+    const message = await unresolvedBeforeVerification(receipt, 'the-checkout');
+    expect(message).toContain('the checkout that prepare read');
   }, CASE_TIMEOUT_MS);
 
   /**

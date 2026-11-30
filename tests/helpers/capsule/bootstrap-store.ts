@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { vi } from 'vitest';
-import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../../src/events/store.js';
@@ -12,7 +12,7 @@ import { handlePrepare, type PrepareDeps } from '../../../src/verbs/prepare/hand
 import type { PreparedCapsuleReceipt } from '../../../src/verbs/prepare/types.js';
 import { createInMemoryResolver } from '../../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
-import { task, textOf } from './prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from './prepared-authority.js';
 
 export const STREAM = 'bootstrap-integration';
 export const BASE = 'codex/integration';
@@ -51,11 +51,11 @@ export async function bootstrapFixture(cleanup: (() => Promise<void> | void)[], 
   const context: DispatchContext = { stateDir, eventStore: events, enableTelemetry: false };
   const intent = (source = text, overrides: Record<string, unknown> = {}) => ({
     mode: 'bootstrap', workflowType: 'feature', baseRef: BASE, designRef: REF,
-    approval: { decision: 'approved', designDigest: createHash('sha256').update(source).digest('hex') },
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest: createHash('sha256').update(source).digest('hex') },
     ...overrides,
   });
   const call = (terms: unknown = intent(), overrides: PrepareDeps = {}, raw: Record<string, unknown> = {}) => {
-    const identity = deriveMcpCallerIdentity({ sessionId: STREAM });
+    const identity = deriveLocalOperatorIdentity(stateDir);
     const dispatch = mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(CAPS)));
     return runWithDispatchContext(dispatch, () => handlePrepare(
       { streamId: STREAM, repoRoot: checkout, intent: terms, ...raw }, stateDir, context, { ...deps, ...overrides },

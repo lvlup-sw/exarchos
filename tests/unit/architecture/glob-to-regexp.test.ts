@@ -1,5 +1,30 @@
 import { describe, it, expect } from 'vitest';
-import { globToRegExp } from '../../../src/architecture/glob-to-regexp.js';
+import { compileGlob, globToRegExp } from '../../../src/glob-to-regexp.js';
+
+describe('compileGlob', () => {
+  it.each([
+    ['tests/**/*.spec.ts', 'tests/math.spec.ts', true],
+    ['tests/**/*.spec.ts', 'tests/unit/math.spec.ts', true],
+    ['tests/*.spec.ts', 'tests/unit/math.spec.ts', false],
+    ['packages/[client]/*.ts', 'packages/[client]/index.ts', true],
+    ['packages/api/**', 'packages/apiary/index.ts', false],
+    ['src/**/parser.ts', 'src/a\rb/parser.ts', false],
+  ])('matches %s against %s', (glob, path, expected) => {
+    expect(compileGlob(glob)(path)).toBe(expected);
+  });
+
+  it('preserves long paths and globs', () => {
+    const directory = 'workspace/module/'.repeat(65);
+    const matches = compileGlob(`${directory}*.test.ts`);
+    expect(matches(`${directory}unit.test.ts`)).toBe(true);
+  });
+
+  it('can limit the trailing single star to one file extension', () => {
+    const matches = compileGlob('**/*.test.*', { singleExtension: true });
+    expect(matches('tests/unit.test.ts')).toBe(true);
+    expect(matches('tests/unit.test.ts.snap')).toBe(false);
+  });
+});
 
 describe('globToRegExp (shared, FIX-3)', () => {
   it('GlobToRegExp_SingleStar_MatchesWithinSegmentOnly', () => {

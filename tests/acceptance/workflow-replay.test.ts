@@ -252,9 +252,9 @@ describe('WorkflowReplay', () => {
     expect(walk.stateDocumentFiles).toEqual([]);
   });
 
-  /** The walk calls as an MCP session and keeps the capability grant of the composition root. */
-  it('WorkflowReplay_TheWalk_CallsAsAnMcpSessionWithTheDefaultGrant', () => {
-    expect(walk.context.callerIdentity?.kind).toBe('mcp-session');
+  /** The walk calls as the local operator and keeps the capability grant of the composition root. */
+  it('WorkflowReplay_TheWalk_CallsAsLocalOperatorWithTheDefaultGrant', () => {
+    expect(walk.context.callerIdentity?.kind).toBe('local-operator');
     const granted = [...(walk.context.capabilityResolver?.list() ?? [])].sort();
     expect(granted.length).toBeGreaterThan(0);
     expect(granted).toEqual([...defaultProcessCapabilityIds()].sort());

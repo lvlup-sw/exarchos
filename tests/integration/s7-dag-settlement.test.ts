@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
-import { capsuleDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
 import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
@@ -93,7 +93,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   capsule.contracts.taskResults = Object.fromEntries(Object.entries(dependencies).map(([id, parents]) => [id,
     [{ name: 'worktreePath', type: 'string', required: true }, ...(parents.length ? [{ name: 'forkCommit', type: 'string', required: true }] : [])]]));
   capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: Object.keys(dependencies), skipPhases: [],
-    verificationProfile: profile, verificationMode: 'immutable-task-diff-v1',
+    verificationProfile: profile, verificationProfileApproval: contentDigest(profile), verificationMode: 'immutable-task-diff-v1',
     scope: { repository: repository.repository, checkout: repo.checkout, configDigest: await configDigestAt(repo.checkout) },
     taskVerification: Object.fromEntries(Object.keys(dependencies).map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])) };
   await seedActivePhaseAttempt(events, capsule.identity.workflowId);
@@ -133,6 +133,60 @@ async function heldFixture(batchId = 'held', normalForm = false) {
 }
 
 describe('partial DAG settlement', () => {
+  it('AffectedTask_AcceptsOnlyApprovedMembershipAndDurableStanding', async () => {
+    const f = await fixture({ a: [], pending: [] }, false, false, true);
+    const stream = f.capsule.identity.workflowId;
+    await f.events.append(stream, { type: 'state.patched', data: { patch: { tasks: [
+      { id: 'pending', title: 'Projected complete', status: 'complete' },
+      { id: 'projected-only', title: 'Projected task', status: 'pending' },
+    ] } } });
+    await f.events.append(stream, { type: 'task.completed', data: { taskId: 'pending' } });
+    const propose = (id: string, batch: string) => f.invoke({
+      claims: [f.claim('a')],
+      deviations: [{ deviationKind: 'invalidated-assumption', statement: 'Revise the pending inputs', affectedTasks: [id] }],
+    }, batch);
+
+    const unknown = await propose('projected-only', 'unauthorized');
+    expect(unknown.success, JSON.stringify(unknown)).toBe(true);
+    expect(unknown.data).toMatchObject({ outcome: 'rejected', findings: [
+      expect.objectContaining({ kind: 'deviation-unknown-task', subject: 'projected-only' }),
+    ] });
+    const pending = await propose('pending', 'approved-pending');
+    expect(pending.data).toMatchObject({ outcome: 'deviation-pending' });
+    expect((await f.rows()).some(row => row.type === 'orchestrate.intent_executed')).toBe(false);
+
+    const recorded = await f.call([f.claim('pending')], 'authentic-completion');
+    expect(recorded.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['pending'] });
+    const accepted = await propose('pending', 'approved-finished');
+    expect(accepted.data).toMatchObject({ outcome: 'rejected', findings: [
+      expect.objectContaining({ kind: 'deviation-names-finished-task', subject: 'pending' }),
+    ] });
+  });
+
+  it('HeldDecision_CompletionDuringCommitPreventsRevision', async () => {
+    const f = await heldFixture('affected-standing-race');
+    const put = f.events.bundleStore.put.bind(f.events.bundleStore);
+    let completed = false;
+    const barrier = vi.spyOn(f.events.bundleStore, 'put').mockImplementation(async bytes => {
+      const bundle = JSON.parse(Buffer.from(bytes).toString());
+      if (!completed && bundle.kind === 'settlement-adjudication' && bundle.round === 1) {
+        completed = true;
+        const concurrent = await f.call([f.claim('pending')], 'concurrent-completion');
+        expect(concurrent.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['pending'] });
+      }
+      return put(bytes);
+    });
+    try {
+      const result = await f.invoke({ decisions: f.decisions }, f.batchId);
+      expect(result.success, JSON.stringify(result)).toBe(true);
+      expect(result.data).toMatchObject({ outcome: 'rejected', findings: expect.arrayContaining([
+        expect.objectContaining({ kind: 'deviation-names-finished-task', subject: 'pending' }),
+      ]) });
+    } finally { barrier.mockRestore(); }
+    expect(completed).toBe(true);
+    expect((await f.rows()).filter(row => row.type === 'design.revised')).toEqual([]);
+  });
+
   /** A real accepting decision runs untouched dependent tasks with round-one proof and replays its original receipt. */
   it('HeldDecision_RoundOneDependenciesAndOriginalReplay', async () => {
     const f = await heldFixture(); const backend = f.events.getAppender().ensureSqliteBackendSync();
@@ -356,9 +410,12 @@ describe('partial DAG settlement', () => {
     expect(await f.rows()).toEqual(before); expect((await f.standing('a')).kind).not.toBe('accepted');
     const legacy = await fixture({ a: [] }, true);
     await legacy.events.append(legacy.capsule.identity.workflowId, { type: 'task.completed', schemaVersion: '1.0', data: { taskId: 'a' } });
-    const old = await legacy.call([legacy.claim('a')]); expect(old.success, JSON.stringify(old)).toBe(true);
-    expect(old.data).toMatchObject({ verification: [{ taskId: 'a', outcome: 'already-complete' }] });
-    expect((await legacy.rows()).filter(row => row.type === 'orchestrate.intent_executed')).toEqual([]);
+    const legacyRows = await legacy.rows();
+    const old = await legacy.call([legacy.claim('a')]);
+    expect(old).toMatchObject({ success: false, error: {
+      code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy'),
+    } });
+    expect(await legacy.rows()).toEqual(legacyRows);
   });
 
   /** Outer custody failure preserves committed segment claims and their exact input across a cold continuation. */

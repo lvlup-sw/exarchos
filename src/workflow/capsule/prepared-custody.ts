@@ -165,7 +165,8 @@ export function preparedTaskTerms(capsule: PreparedBundleV1['capsule'], snapshot
   return { terms, definitionVersion: capsule.identity.definitionVersion, stage: node?.stage, stepId: node?.stepId,
     verificationMode: capsule.settlementContract.verificationMode, skipPhases: capsule.settlementContract.skipPhases,
     verification: capsule.settlementContract.taskVerification?.[taskId], result: capsule.contracts.taskResults[taskId],
-    scope: capsule.settlementContract.scope, profile: capsule.settlementContract.verificationProfile };
+    scope: capsule.settlementContract.scope, profile: capsule.settlementContract.verificationProfile,
+    knowledge: node?.taskContext?.boundKnowledge };
 }
 
 /** The immutable segment identity is shared by accepted and provisional blocker references. */

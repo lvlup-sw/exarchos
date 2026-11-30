@@ -15,7 +15,7 @@ import { z } from 'zod';
 
 import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
 import {
-  deriveMcpCallerIdentity,
+  deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
 } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -27,6 +27,8 @@ import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+
+import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
 const STREAM = 'feat-prepare-disabled-gates';
 const INTEGRATION_BRANCH = 'feature/prepare-disabled-gates';
@@ -70,7 +72,7 @@ function wiring(): DispatchContext {
 }
 
 function correlation(): ReturnType<typeof mintDispatchContext> {
-  const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-disabled-gates' });
+  const identity = deriveLocalOperatorIdentity(stateDir);
   return mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(CAPABILITIES)));
 }
 
@@ -94,8 +96,9 @@ const ReceiptView = z.object({ capsuleVersion: z.number().int(), capsule: Exarch
 
 /** One prepare of the stream from the checkout, and the capsule version and the pattern statements of its receipt. */
 async function prepared(): Promise<{ readonly capsuleVersion: number; readonly patterns: readonly string[] }> {
+  const intent = await approvedPlanIntent(checkout, [task('T-1', { riskTier: 'high', testFiles: ['tests/high.test.ts'] })], INTEGRATION_BRANCH);
   const result: ToolResult = await runWithDispatchContext(correlation(), () =>
-    handlePrepare({ featureId: STREAM, repoRoot: checkout }, stateDir, wiring(), { now: () => COMPILED_AT, scopeGit: seam() }),
+    handlePrepare({ featureId: STREAM, repoRoot: checkout, intent }, stateDir, wiring(), { now: () => COMPILED_AT, scopeGit: seam() }),
   );
   expect(result.success, JSON.stringify(result)).toBe(true);
   const receipt = ReceiptView.parse(result.success ? result.data : undefined);

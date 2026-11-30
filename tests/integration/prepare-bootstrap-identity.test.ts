@@ -51,6 +51,33 @@ describe('bootstrap receipt identity', () => {
     }))).toEqual(first);
   });
 
+  it('Bootstrap_ProfileApprovalRequiredAndBoundToExactTerms', async () => {
+    const s = await bootstrapFixture(cleanup);
+    const approved = s.intent();
+    const { verificationProfileDigest: originalDigest, ...designOnly } = approved.approval;
+    const refused = await s.call({ ...approved, approval: designOnly });
+    expect(refused.error).toMatchObject({
+      code: 'VERIFICATION_APPROVAL_REQUIRED',
+      message: expect.stringContaining(originalDigest),
+    });
+    expect(await s.events.query(STREAM)).toEqual([]);
+
+    await s.write(JSON.stringify({ verification: { staticAnalysis: { lint: 'npm run new-check' } } }), '.exarchos.yml');
+    const stale = await s.call(approved);
+    expect(stale.error).toMatchObject({
+      code: 'VERIFICATION_APPROVAL_REQUIRED',
+      message: expect.stringContaining('new-check'),
+    });
+    expect(await s.events.query(STREAM)).toEqual([]);
+
+    const revised = s.intent();
+    expect(revised.approval.verificationProfileDigest).not.toBe(originalDigest);
+    const accepted = receipt(await s.call(revised));
+    expect(accepted.capsule.settlementContract.verificationProfileApproval).toBe(revised.approval.verificationProfileDigest);
+    await s.write('{}', '.exarchos.yml');
+    expect(receipt(await s.call(revised))).toEqual(accepted);
+  });
+
   it('Bootstrap_RefactorOverhaul_UsesOnlyValidatedScopeFacts', async () => {
     const s = await bootstrapFixture(cleanup);
     const refactor = { track: 'overhaul', scopeAssessment: 'Cross-cutting refactor' };

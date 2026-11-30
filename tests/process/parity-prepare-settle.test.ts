@@ -1,26 +1,26 @@
 /** Prepared and settled receipts replay across CLI flag and stdin input. */
 import Database from 'better-sqlite3';
+import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { readFile, unlink, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 import { vi, describe, expect, it } from 'vitest';
 
 import { ContentDigestV1Schema } from '../../src/workflow/admission/types.js';
+import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 import { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';
+import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
+import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { decodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
-import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
-import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
+import { normalize } from '../helpers/normalizers.js';
+import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { runCli, runCliAction } from '../helpers/cli-runner.js';
-import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
-import { normalize } from '../helpers/normalizers.js';
-import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
-import { scopedRepository, type FixtureFiles } from '../helpers/scoped-repository.js';
-import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { scopedRepository, type FixtureFiles, type ScopedRepository } from '../helpers/scoped-repository.js';
 import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 import { storedRows } from '../helpers/replay/stored-rows.js';
+import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
 
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
@@ -34,13 +34,29 @@ const OK = 'node -e ""';
 /** A Node project that the static-analysis gate passes. */
 const PROJECT: FixtureFiles = {
   'package.json': JSON.stringify(
-    { name: 'parity-prepare-settle', private: true, scripts: { lint: OK, typecheck: OK, 'quality-check': OK } },
+    {
+      name: 'parity-prepare-settle',
+      private: true,
+      scripts: {
+        lint: OK,
+        typecheck: OK,
+        'quality-check': OK,
+        'test:files': 'node --test',
+        'test:run': 'node --test tests/integration.test.cjs',
+      },
+    },
     null,
     2,
   ),
-  [PLAN_PATH]: '# Plan\n',
+  'tests/integration.test.cjs': [
+    "const assert = require('node:assert/strict');",
+    "const { readFileSync } = require('node:fs');",
+    "require('node:test')('the integration branch includes the task result', () => {",
+    "  assert.match(readFileSync('src/task-1.ts', 'utf8'), /export const result = 1/);",
+    "});",
+  ].join('\n'),
 };
-/** A case spawns the server up to three times, and one settle runs the gate. */
+/** A case can spawn the packaged binary several times and run integration verification. */
 const CASE_TIMEOUT_MS = 60_000;
 
 type Envelope = Readonly<Record<string, unknown>>;
@@ -112,7 +128,7 @@ function claimsOf(worktree: string): Envelope[] {
   return [{ taskId: TASK, fields: { worktreePath: worktree, files: [`src/${TASK}.ts`] }, evidence: [] }];
 }
 
-/** The arguments of the settle of the batch, for the MCP call. */
+/** The batch submitted through the packaged JSON stdin command. */
 function settleCall(fixture: Fixture, capsuleVersion: number): Envelope {
   return { action: 'settle', featureId: fixture.featureId, capsuleVersion, batchId: BATCH, claims: claimsOf(fixture.worktree) };
 }
@@ -124,12 +140,20 @@ function settleArgs(fixture: Fixture, capsuleVersion: number): string[] {
 }
 
 /**
- * Makes the repository and the worktree of the task. Then it seeds a feature workflow in `delegate` with the task in the plan,
- * with the rows that the retired workflow actions wrote. The cleanup deletes the repository.
+ * Creates a real checkout with a typed plan, a linked worktree, and a delegating feature.
+ * The projected task list lets the compile cases check that the approved plan supplies task authority.
  */
-async function withDelegatingWorkflow(work: (fixture: Fixture, checkout: string) => Promise<void>): Promise<void> {
+async function withDelegatingWorkflow(
+  work: (fixture: Fixture, repository: ScopedRepository) => Promise<void>,
+): Promise<void> {
   await withHermeticEnv(async (env) => {
-    const repository = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: PROJECT });
+    const repository = await scopedRepository({
+      integrationBranch: INTEGRATION_BRANCH,
+      files: {
+        ...PROJECT,
+        [PLAN_PATH]: textOf([task(TASK, { files: [`src/${TASK}.ts`] })]),
+      },
+    });
     try {
       const fixture: Fixture = { env, featureId: `parity-prepare-settle-${env.testId.slice(0, 8)}`, worktree: await repository.worktreeFor(TASK) };
       await withSeedStore(env.stateDir, async (store) => {
@@ -143,19 +167,36 @@ async function withDelegatingWorkflow(work: (fixture: Fixture, checkout: string)
           tasks: [{ id: TASK, title: 'the task', status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }],
         });
       });
-      await work(fixture, repository.checkout);
+      await work(fixture, repository);
     } finally {
       await rmrfAsync(repository.root);
     }
   });
 }
 
-/** Prepares the batch of the fixture over MCP and returns the envelope and its capsule version. */
-async function prepareOverStdin(fixture: Fixture, checkout: string): Promise<{ envelope: Envelope; capsuleVersion: number }> {
-  const envelope = await withRequest(fixture.env, (call) => call('orchestrate', { action: 'prepare', featureId: fixture.featureId, repoRoot: checkout }));
+/** Formats the approval of the committed plan for both packaged input routes. */
+async function compileCalls(fixture: Fixture, checkout: string) {
+  const designDigest = createHash('sha256').update(await readFile(path.join(checkout, PLAN_PATH))).digest('hex');
+  const intent = {
+    mode: 'compile', designRef: PLAN_PATH, baseRef: INTEGRATION_BRANCH,
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest },
+  };
+  return {
+    request: { action: 'prepare', featureId: fixture.featureId, repoRoot: checkout, intent },
+    flags: ['orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent)],
+  };
+}
+
+async function prepareOverStdin(fixture: Fixture, calls: Awaited<ReturnType<typeof compileCalls>>) {
+  const envelope = await withRequest(fixture.env, (call) => call('orchestrate', calls.request));
   const { capsuleVersion } = dataOf(envelope);
   if (typeof capsuleVersion !== 'number') throw new Error(`prepare returned no capsule version: ${JSON.stringify(envelope)}`);
   return { envelope, capsuleVersion };
+}
+
+async function landTask(repository: ScopedRepository): Promise<void> {
+  await repository.commitIn(TASK, { [`src/${TASK}.ts`]: 'export const result = 1;\n' });
+  await repository.land(TASK);
 }
 
 /** The number of rows of one type on the stream of the workflow, read from the store. */
@@ -192,7 +233,7 @@ async function withBootstrapRepository(
 function bootstrapCalls(featureId: string, checkout: string, designDigest: string, workflowType = 'feature') {
   const intent = {
     mode: 'bootstrap', workflowType, baseRef: INTEGRATION_BRANCH, designRef: PLAN_PATH,
-    approval: { decision: 'approved', designDigest },
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest },
   };
   return {
     request: { action: 'prepare', featureId, repoRoot: checkout, intent },
@@ -273,11 +314,11 @@ describe('packaged bootstrap parity', () => {
 
 describe('parity: exarchos orchestrate prepare and settle — flags and stdin', () => {
   it('Prepare_StdinIntentAndCliFlag_ReplayOneAcceptedCapsule', async () => {
-    await withDelegatingWorkflow(async (fixture, checkout) => {
+    await withDelegatingWorkflow(async (fixture, { checkout }) => {
       const text = textOf([task('T-01', { title: 'Misleading task 999' })]);
       await writeFile(path.join(checkout, PLAN_PATH), text);
       const designDigest = createHash('sha256').update(text).digest('hex');
-      const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', designDigest } };
+      const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest } };
       const subject = { featureId: fixture.featureId, repoRoot: checkout };
       const prepared = await withRequest(fixture.env, async (call) => {
         expect(await call('orchestrate', { action: 'prepare', ...subject, intent: 'task-completion' }))
@@ -304,11 +345,11 @@ describe('parity: exarchos orchestrate prepare and settle — flags and stdin', 
   }, CASE_TIMEOUT_MS);
 
   it('Prepare_TypedCliIntent_ReplaysOverStdin', async () => {
-    await withDelegatingWorkflow(async (fixture, checkout) => {
+    await withDelegatingWorkflow(async (fixture, { checkout }) => {
       const designFile = path.join(checkout, PLAN_PATH);
       await writeFile(designFile, textOf([task('T-01', { title: 'Compile from the approved record' })]));
       const designDigest = createHash('sha256').update(await readFile(designFile)).digest('hex');
-      const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', designDigest } };
+      const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest } };
       const prepared = await cli(fixture.env, [
         'orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent),
       ]);
@@ -328,50 +369,55 @@ describe('parity: exarchos orchestrate prepare and settle — flags and stdin', 
   }, CASE_TIMEOUT_MS);
 
   /**
-   * MCP compiles capsule v1. The same request on the CLI replays the claim of that compilation.
-   * A second compilation gives capsule v2, so equal `data` shows that the CLI returned the recorded receipt.
+   * The stdin command compiles the approved plan. Flags replay the same compilation and return
+   * the recorded data.
    */
   it('prepare_cliRetryOfStdinPrepare_envelopesMatchAfterNormalize', async () => {
-    await withDelegatingWorkflow(async (fixture, checkout) => {
-      const prepared = await prepareOverStdin(fixture, checkout);
+    await withDelegatingWorkflow(async (fixture, { checkout }) => {
+      const calls = await compileCalls(fixture, checkout);
+      const prepared = await prepareOverStdin(fixture, calls);
       expect(prepared.capsuleVersion).toBe(1);
+      expect(dataOf(prepared.envelope)).toMatchObject({
+        capsule: { provenance: { compilerVersion: 'exarchos-prepare-10' }, graph: { tasks: [{ taskId: TASK }] } },
+      });
 
-      const retried = await cli(fixture.env, ['orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout]);
-      expect(retried.exitCode).toBe(0);
+      const retried = await cli(fixture.env, calls.flags);
+      expect(retried.exitCode, JSON.stringify(retried.envelope)).toBe(0);
+      expect(dataOf(retried.envelope)).toEqual(dataOf(prepared.envelope));
       expectParity(retried.envelope, prepared.envelope, 'orchestrate.prepare');
+      expect(await rowCount(fixture, 'workflow.prepared')).toBe(1);
     });
   }, CASE_TIMEOUT_MS);
 
   /**
-   * The CLI settles the batch and runs its verification. The same request on MCP returns the receipt of the CLI.
+   * Flags settle the batch and run verification. JSON stdin returns the same persisted receipt.
    * The test asserts the verdict first, so parity does not pass on two equal refusals.
    */
   it('settle_stdinRetryOfCliSettle_envelopesMatchAfterNormalize', async () => {
-    await withDelegatingWorkflow(async (fixture, checkout) => {
-      const { capsuleVersion } = await prepareOverStdin(fixture, checkout);
+    await withDelegatingWorkflow(async (fixture, repository) => {
+      const { capsuleVersion } = await prepareOverStdin(fixture, await compileCalls(fixture, repository.checkout));
+      await landTask(repository);
 
       const settled = await cli(fixture.env, settleArgs(fixture, capsuleVersion));
-      expect(settled.exitCode).toBe(0);
+      expect(settled.exitCode, JSON.stringify(settled.envelope)).toBe(0);
       expect(dataOf(settled.envelope)).toMatchObject({ outcome: 'settled', acceptedTasks: [TASK] });
 
       const retried = await withRequest(fixture.env, (call) => call('orchestrate', settleCall(fixture, capsuleVersion)));
+      expect(dataOf(retried)).toEqual(dataOf(settled.envelope));
       expectParity(settled.envelope, retried, 'orchestrate.settle');
     });
   }, CASE_TIMEOUT_MS);
 
   /**
-   * MCP settles the batch. A duplicate settle on each transport returns that decision.
-   * The stream then holds one settlement record and one completion, so neither duplicate decided again.
+   * JSON stdin settles the batch. Once the task worktree is gone, both input routes still replay
+   * the receipt. The operation claims and event counts show that neither retry ran verification.
    */
   it('settle_duplicateOnEachTransport_returnsThePriorDecision', async () => {
-    await withDelegatingWorkflow(async (fixture, checkout) => {
-      const { capsuleVersion, envelope: preparedEnvelope } = await prepareOverStdin(fixture, checkout);
-
-      const [first, stdinDuplicate] = await withRequest(fixture.env, async (call) => [
-        await call('orchestrate', settleCall(fixture, capsuleVersion)),
-        await call('orchestrate', settleCall(fixture, capsuleVersion)),
-      ]);
-      expect(dataOf(first)).toMatchObject({ outcome: 'settled', acceptedTasks: [TASK] });
+    await withDelegatingWorkflow(async (fixture, repository) => {
+      const { capsuleVersion, envelope: preparedEnvelope } = await prepareOverStdin(fixture, await compileCalls(fixture, repository.checkout));
+      await landTask(repository);
+      const first = await withRequest(fixture.env, (call) => call('orchestrate', settleCall(fixture, capsuleVersion)));
+      expect(dataOf(first), JSON.stringify(first)).toMatchObject({ outcome: 'settled', acceptedTasks: [TASK] });
       const receipt = SettlementReceiptData.parse(dataOf(first));
       const bundleStore = RunBundleStore.forStateDir(fixture.env.stateDir);
       const ref = receipt.bundleRefs?.[0];
@@ -393,9 +439,18 @@ describe('parity: exarchos orchestrate prepare and settle — flags and stdin', 
         taskId: TASK, capsuleVersion, result: { worktreePath: fixture.worktree, files: [`src/${TASK}.ts`] },
       });
       expect(Object.hasOwn(run, 'args')).toBe(false);
-      expect(Object.hasOwn(run, 'input')).toBe(false);
       expect(Object.hasOwn(run, 'inputBinding')).toBe(false);
-      expect(Object.hasOwn(trace, 'coordinate')).toBe(false);
+      expect(run.input).toMatchObject({ intent: 'task-completion', streamId: fixture.featureId });
+      const coordinate = run.input?.args.coordinate;
+      expect(coordinate).toMatchObject({
+        taskId: TASK,
+        capsule: { workflowId: fixture.featureId, capsuleVersion },
+        rootBaseCommit: repository.baseCommit,
+        diffBaseCommit: repository.baseCommit,
+        observedHeadCommit: trace.treeCommit,
+        blockers: [],
+      });
+      expect(trace.coordinate).toEqual(coordinate);
       const originalClaims = operationClaims(fixture);
       expect(originalClaims).toEqual(expect.arrayContaining([
         expect.objectContaining({ idempotencyKey: dataOf(preparedEnvelope).operationId }),
@@ -415,7 +470,10 @@ describe('parity: exarchos orchestrate prepare and settle — flags and stdin', 
       expect(await bundleStore.resolve(runRef.digest)).toEqual(runBytes);
 
       const cliDuplicate = await cli(fixture.env, settleArgs(fixture, capsuleVersion));
+      const stdinDuplicate = await withRequest(fixture.env, (call) => call('orchestrate', settleCall(fixture, capsuleVersion)));
       expect(cliDuplicate.exitCode).toBe(0);
+      expect(dataOf(stdinDuplicate)).toEqual(dataOf(first));
+      expect(dataOf(cliDuplicate.envelope)).toEqual(dataOf(first));
       expectParity(first, stdinDuplicate, 'orchestrate.settle');
       expectParity(cliDuplicate.envelope, first, 'orchestrate.settle');
       expect(await rowCount(fixture, 'execution.settled')).toBe(1);

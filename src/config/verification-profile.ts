@@ -31,6 +31,7 @@ import {
   type Toolchain,
 } from './toolchains.js';
 import type { FullExarchosConfig } from './yaml-schema.js';
+import { compileGlob } from '../glob-to-regexp.js';
 import {
   PROFILE_SOURCES,
   VerificationProfileSchema,
@@ -179,29 +180,7 @@ export function isTestNameGlob(glob: string): boolean {
  * A `*` at the end of the last segment matches no `.`, so it matches one extension. Thus a glob that ends in `*.test.*` does not match `a.test.ts.snap`.
  */
 export function matchesTestName(file: string, globs: readonly string[]): boolean {
-  return globs.some((glob) => isTestNameGlob(glob) && testNameRegExp(glob).test(file));
-}
-
-/**
- * Translates one test-name glob into a RegExp that is anchored to the whole path.
- * `**` followed by `/` matches any number of directories, and `*` matches a run of characters that holds no `/`.
- * A `*` at the end of the glob also matches no `.`. Each other character matches itself.
- */
-function testNameRegExp(glob: string): RegExp {
-  const finalStar = glob.endsWith('*') ? glob.length - 1 : -1;
-  let out = '^';
-  for (let i = 0; i < glob.length; i++) {
-    const ch = glob[i] ?? '';
-    if (ch === '*' && glob[i + 1] === '*') {
-      out += glob[i + 2] === '/' ? '(?:.*/)?' : '.*';
-      i += glob[i + 2] === '/' ? 2 : 1;
-    } else if (ch === '*') {
-      out += i === finalStar ? '[^/.]*' : '[^/]*';
-    } else {
-      out += ch.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
-    }
-  }
-  return new RegExp(`${out}$`);
+  return globs.some((glob) => isTestNameGlob(glob) && compileGlob(glob, { singleExtension: true })(file));
 }
 
 /** The context of a root: the user toolchains of `config`, each matched toolchain, and the built-in toolchains among them. */

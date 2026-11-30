@@ -67,7 +67,7 @@ import type { IntentReceipt } from '../execute/types.js';
 import { readGateRowMarks, SKIPPED_BY_POLICY } from '../gates/gate-utils.js';
 import { DESIGN_REVISED_TYPE, designVersionOf } from '../prepare/design-version.js';
 import { readPlannedTask } from '../prepare/partition-tasks.js';
-import { checkoutProjectConfig, configDigestAt, GIT_SCOPE } from '../prepare/prepare-scope.js';
+import { checkoutConfigSnapshot, GIT_SCOPE } from '../prepare/prepare-scope.js';
 import { preparedRecordOf } from '../prepare/prepared-record.js';
 import { currentStandingProofs, loadPreparedCustody, recheckPreparedAuthority, selectPreparedAuthority, type PreparedAuthority } from '../../workflow/capsule/prepared-custody.js';
 import { SettlementReceiptData } from './schemas.js';
@@ -1100,6 +1100,8 @@ interface SettlementCall {
   readonly recoveredInputs: Map<string, Record<string, unknown>>;
   /** Exact proof closures selected for this call, retained for transaction fencing. */
   readonly standingProofs: Map<string, StandingProof>;
+  /** Accepted settlement rows added after this read can change a named task's standing. */
+  affectedStanding?: { readonly taskIds: ReadonlySet<string>; readonly through: number };
   readonly heldOrigin?: HeldOriginFence;
   inputs: SettlementInputs;
   checkout?: CheckoutReading;
@@ -1314,18 +1316,18 @@ async function readCheckout(
   call: SettlementCall, scope: CapsuleScope, profile: VerificationProfile, refresh = false,
 ): Promise<CheckoutReading> {
   if (!refresh && call.checkout !== undefined) return call.checkout;
-  const digest = await configDigestAt(scope.checkout);
+  const snapshot = await checkoutConfigSnapshot(scope.checkout);
   const reading: CheckoutReading =
-    digest === scope.configDigest
+    snapshot.digest === scope.configDigest
       ? {
           kind: 'pinned',
           ctx: {
             ...call.ctx,
-            projectConfig: checkoutProjectConfig(scope.checkout),
+            projectConfig: snapshot.resolveProjectConfig(),
             verificationProfile: { capsuleVersion: call.identity.capsuleVersion, profile },
           },
         }
-      : { kind: 'changed', checkout: scope.checkout, digest, pinned: scope.configDigest };
+      : { kind: 'changed', checkout: scope.checkout, digest: snapshot.digest, pinned: scope.configDigest };
   call.checkout = reading;
   return reading;
 }
@@ -1403,6 +1405,15 @@ async function acceptedStandingFor(call: SettlementCall, rows: readonly Workflow
   call.standingProofs.clear();
   const accepted = new Map<string, StandingProof>();
   const tasks = new Set([...call.inputs.capsule.graph.tasks, ...call.latestAuthority.capsule.graph.tasks].map(task => task.taskId));
+  const affected = new Set(call.inputs.deviations.flatMap(deviation => deviation.affectedTasks ?? []));
+  if (affected.size > 0) {
+    const plan = new Map(call.latestAuthority.kind === 'typed'
+      ? call.latestAuthority.snapshot.tasks.map(task => [task.id, task.blockedBy]) : []);
+    call.inputs = { ...call.inputs, approvedPlanTasks: new Set(plan.keys()) };
+    call.affectedStanding = { taskIds: affected, through: rows.at(-1)?.sequence ?? 0 };
+    for (const taskId of affected) if (plan.has(taskId)) tasks.add(taskId);
+    for (const taskId of tasks) for (const blocker of plan.get(taskId) ?? []) tasks.add(blocker);
+  }
   for (const taskId of tasks) {
     const task = { taskId };
     const run = call.runs.get(task.taskId);
@@ -2094,6 +2105,12 @@ async function commitJudgement(
             if (!recheckPreparedAuthority(call.latestAuthority.selection, rows)) {
               throw new SettlementReadsChanged(batchLabel);
             }
+            const affected = call.affectedStanding;
+            if (affected !== undefined && rows.some(row => row.sequence > affected.through
+                && row.type === EXECUTION_SETTLED_SETTLEMENT.type && Array.isArray(row.data?.acceptedTasks)
+                && row.data.acceptedTasks.some(taskId => typeof taskId === 'string' && affected.taskIds.has(taskId)))) {
+              throw new SettlementReadsChanged(batchLabel);
+            }
             if (compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).immutable) {
               const backend = ctx.eventStore.getAppender().ensureSqliteBackendSync();
               for (const [taskId, run] of runs) {
@@ -2422,6 +2439,15 @@ export async function handleSettle(
     );
   }
 
+  if (namedAuthority.kind !== 'typed' || !compilerPolicy(capsule.provenance.compilerVersion).immutable) {
+    return refused('CAPSULE_UNRESOLVED',
+      'This capsule uses a retired verification policy. Prepare an approved typed plan before settling new results.');
+  }
+  if (capsule.settlementContract.verificationProfileApproval === undefined) {
+    return refused('CAPSULE_UNRESOLVED',
+      'The capsule has no approved verification profile. Prepare again with the approved profile digest before settling new results.');
+  }
+
   const precheck = await integrationPrecheck(capsule);
   if (precheck !== undefined) return precheck;
 
@@ -2515,7 +2541,8 @@ export async function handleSettle(
     let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations,
       ...(critic === undefined ? {} : { critic }),
       ...(documents === undefined || documentObservations === undefined ? {} : { documents, documentObservations }) };
-    if (deviations.some((deviation) => deviation.affectedTasks !== undefined)) {
+    if (!compilerPolicy(capsule.provenance.compilerVersion).immutable
+        && deviations.some((deviation) => deviation.affectedTasks !== undefined)) {
       const standing = await planStandingLookup(ctx, streamId);
       if (standing.ok) inputs = { ...inputs, planStanding: standing.standingOf };
       else if (!deciding) return standing.error;

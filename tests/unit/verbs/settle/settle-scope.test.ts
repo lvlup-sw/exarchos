@@ -1,25 +1,22 @@
 /**
- * Tests for the scope rules of `settle`, with the observer of a claimed worktree replaced.
- *
- * The rule cases call the pure rules. Each other case seeds a capsule that pins a scope through the production commit of
- * `prepare`, and settles it on a real store. The observer seam of the dispatch context answers each claimed path, so the
- * scope rules spawn no git. The runbook is cut to the leaves that decide in the process, as in the settle handler tests.
- * The case of the tree commit makes one real git tree, so that its static-analysis row names a head.
+ * The pure scope cases compare observations with the pinned terms. The settlement cases record an
+ * approved capsule and use real Git worktrees. Selected observation errors are injected through the
+ * dispatch seam. The tree-commit case reads the verified heads from the persisted settlement bundle.
  *
  * @oracle-sources: ../../../../src/verbs/settle/settle-scope.ts, the observations that each case hands the seam, the rows that the real store holds after each call, and the bundle read back out of custody
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
+import { writeFile } from 'node:fs/promises';
+import * as path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WIN32_SPAWN_HEADROOM } from '../../../../vitest.config.js';
 import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidDefinition, scopedValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { scopedValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import {
-  getDispatchContext,
   mintDispatchContext,
   runWithDispatchContext,
 } from '../../../../src/dispatch/dispatch-context.js';
@@ -27,14 +24,11 @@ import type { BundleRefV1 } from '../../../../src/events/bundle/digest-reference
 import { RunBundleStore } from '../../../../src/events/bundle/run-bundle-store.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findStepOrAction } from '../../../../src/registry.js';
 import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
-import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import type { ClaimedTreeObservation, TreeObserver } from '../../../../src/utils/git-tree.js';
+import { observeConstrainedClaimedTree } from '../../../../src/verbs/settle/claimed-tree.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
-import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
-import type { ExecuteIntentDeps, LeafHandler } from '../../../../src/verbs/execute/executor.js';
-import { configDigestAt } from '../../../../src/verbs/prepare/prepare-scope.js';
+import { productionExecuteDeps, type ExecuteIntentDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import { handleSettle } from '../../../../src/verbs/settle/handler.js';
 import { claimScopeOf, type ClaimedTree, type ScopeTerms } from '../../../../src/verbs/settle/settle-scope.js';
@@ -45,9 +39,18 @@ import type { ArtifactId } from '../../../../src/workflow/admission/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, withScope } from '../../../helpers/scoped-capsule.js';
-import { scopedRepository } from '../../../helpers/scoped-repository.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+
+vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/verbs/verification/check-executor.js')>(),
+  runApprovedCheck: (await import('../../../helpers/verification/check-executor.js'))
+    .fakeExecutor(() => ({ exitCode: 0, stdout: '', stderr: '' })).executor,
+}));
 
 const STREAM = 'feat-settle-scope-unit';
 
@@ -58,8 +61,6 @@ function scopedValidCapsule() {
 }
 const FIRST = 'task-first';
 const SECOND = 'task-second';
-/** Where the claims say the work is. Each task has a path of its own, and no path exists. */
-const WORKTREE = '/nonexistent-settle-scope-worktree';
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
 /** The budget of the case that makes a real git tree. */
@@ -67,7 +68,7 @@ const GIT_CASE_TIMEOUT_MS = 30_000 * WIN32_SPAWN_HEADROOM;
 
 /** The worktree that the claim, the seed and the completion of one task name. */
 function worktreeOf(taskId: string): string {
-  return `${WORKTREE}/${taskId}`;
+  return repository.treeOf(taskId);
 }
 
 /** The scoped capsule of the fixture corpus. */
@@ -116,8 +117,8 @@ const CAPSULE_VERSION = scopedCapsule().identity.capsuleVersion;
 
 let stateDir: string;
 let store: EventStore;
-let phaseAttemptId: string;
-const scratchDirs: string[] = [];
+let repository: Awaited<ReturnType<typeof settlementRepository>>;
+let scope: CapsuleScope;
 
 /** A caller with the capabilities of the composed leaves. */
 function correlation(): ReturnType<typeof mintDispatchContext> {
@@ -159,82 +160,34 @@ interface GateLeaf {
   readonly handler: LeafHandler;
 }
 
-/**
- * The mock-boundary leaf as a blocking gate. It refuses a task with no passing static-analysis row on the stream,
- * and the live leaf runs for each other task. It records the task of each run.
- */
-function gateLeaf(): GateLeaf {
+function gateLeaf(block = false): GateLeaf {
   const runs: string[] = [];
   const handler: LeafHandler = async (args, leafStateDir, leafCtx) => {
-    const taskId = typeof args.taskId === 'string' ? args.taskId : '';
-    runs.push(taskId);
-    const rows = await store.query(STREAM, { type: 'gate.executed' });
-    const covered = rows.some((row) => {
-      const gate = gateRowOf(row.data);
-      return gate.passingStaticAnalysis && gate.taskId === taskId;
-    });
-    if (!covered) {
-      return { success: false, error: { code: 'GATE_BLOCKED', message: `no passing static-analysis gate covers ${taskId}` } };
-    }
+    runs.push(typeof args.taskId === 'string' ? args.taskId : '');
+    if (block) return { success: false, error: { code: 'GATE_BLOCKED', message: 'the boundary check failed' } };
     return liveHandler('check_mock_boundary')(args, leafStateDir, leafCtx);
   };
   return { runs, handler };
 }
 
-/**
- * The static-analysis leaf as the gate runner records it, with a fixed passing outcome. It runs under the operation of
- * the leaf, so the runner row is a row of the segment. The row names the tree of the claimed worktree, with its head.
- */
-const staticAnalysisStandIn: LeafHandler = async (args, leafStateDir, leafCtx) => {
-  const taskId = typeof args.taskId === 'string' ? args.taskId : '';
-  const worktreePath = typeof args.worktreePath === 'string' ? args.worktreePath : '';
-  const operationId = getDispatchContext()?.operationId;
-  await seedStaticAnalysisVerdict(leafCtx.eventStore, {
-    streamId: STREAM,
-    taskId,
-    stateDir: leafStateDir,
-    phaseAttemptId,
-    worktreePath,
-    ...(operationId === undefined ? {} : { operationId }),
-  });
-  return { success: true, data: { passed: true } };
-};
-
-/** The shipped task-completion runbook, cut to the named leaves. The mock-boundary step stops its segment. */
-function cutTaskCompletion(leaves: readonly string[]): RunbookDefinition {
-  const shipped = ALL_RUNBOOKS.find((entry) => entry.id === 'task-completion');
-  if (shipped === undefined) throw new Error('the task-completion runbook is missing');
-  const steps = shipped.steps
-    .filter((step) => leaves.includes(step.action))
-    .map((step): RunbookStep => (step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step));
-  return { ...shipped, steps };
-}
-
-/** The collaborators of the executor, with the gate leaf of the case and the named leaves of the runbook. */
-function executeDeps(
-  gate: GateLeaf,
-  leaves: readonly string[] = ['check_mock_boundary', 'task_complete'],
-  overrides: Readonly<Record<string, LeafHandler>> = {},
-): ExecuteIntentDeps {
-  const schema = INTENT_ARG_SCHEMAS['task-completion'];
-  if (schema === undefined) throw new Error('no argument schema for task-completion');
+function executeDeps(gate: GateLeaf): ExecuteIntentDeps {
+  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'exarchos_orchestrate');
   return {
-    runbookTable: [cutTaskCompletion(leaves)],
-    findAction: findStepOrAction,
-    argSchemas: { 'task-completion': schema },
-    handlers: { ...ACTION_HANDLERS, check_mock_boundary: gate.handler, ...overrides },
-    handlerTool: 'exarchos_orchestrate',
+    ...production,
+    runbookTable: ALL_RUNBOOKS.map((runbook) => runbook.id === 'task-completion' ? {
+      ...runbook,
+      steps: runbook.steps.map((step) => step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step),
+    } : runbook),
   };
 }
 
-/** Records a passing static-analysis verdict for one task, on the tree that its claim names. */
-async function seedPassing(taskId: string, worktreePath: string = worktreeOf(taskId)): Promise<void> {
-  await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId, stateDir, phaseAttemptId, worktreePath });
-}
-
-/** Records the completion of a task on a tree, as another writer appends it. */
+/** A different batch verifies the task on the given worktree and publishes durable standing. */
 async function recordCompletion(taskId: string, worktreePath: string): Promise<void> {
-  await store.append(STREAM, { type: 'task.completed', data: { taskId, verified: true, worktreePath } });
+  const receipt = receiptOf(await settle({
+    batchId: `record-completion-${taskId}`,
+    claims: [claimOn(taskId, worktreePath)],
+  }, observe));
+  expect(receipt.acceptedTasks).toContain(taskId);
 }
 
 /** A completed claim on a path. The claim names no branch. */
@@ -297,23 +250,12 @@ async function settlementRows(): Promise<number> {
   return (await store.query(STREAM, { type: 'execution.settled' })).length;
 }
 
-/** A tree of the pinned repository at a path, in scope in each way. It has its own branch, the base at its head and a clean status. */
-function inScopeTree(path: string): ClaimedTreeObservation {
-  return {
-    kind: 'tree',
-    toplevel: path,
-    repository: SCOPE.repository,
-    branch: `task/${path.split('/').pop() ?? ''}`,
-    head: BASE_COMMIT,
-    holdsBase: true,
-    dirtyPaths: [],
-  };
-}
+const observe: TreeObserver = (dir, baseCommit) =>
+  observeConstrainedClaimedTree(dir, baseCommit, scope.repository, 'immutable');
 
-/** An observer that gives the listed observation for a listed path, and an in-scope tree for each other path. */
+/** Changes only the selected Git observations. */
 function answering(answers: Readonly<Record<string, ClaimedTreeObservation>>): TreeObserver {
-  const inScope = inScopeObserver(SCOPE);
-  return async (dir, baseCommit) => answers[dir] ?? inScope(dir, baseCommit);
+  return async (dir, baseCommit) => answers[dir] ?? observe(dir, baseCommit);
 }
 
 /** An observer that records each call, and gives the answer of the observer that it wraps. */
@@ -354,6 +296,10 @@ class RacingBundleStore extends RunBundleStore {
 
 /** Record the capsule as prepared, through the production commit. */
 async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+  const fixture = settlementFixture({
+    capsule, scope, baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
+    profile: nodeTestProfile(), tasks: [task(FIRST), task(SECOND)],
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(
       { stateDir, eventStore: store, enableTelemetry: false },
@@ -361,9 +307,10 @@ async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
         streamId: STREAM,
         operationId: `seed:${capsule.identity.capsuleVersion}`,
         requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-        workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-        capsule,
-        definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+        workflowType: fixture.definition.name,
+        capsule: fixture.capsule,
+        definition: fixture.definition,
+        plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
       },
     ),
   );
@@ -373,14 +320,17 @@ beforeEach(async () => {
   stateDir = makeTempDir('settle-scope-unit-');
   store = new EventStore(stateDir);
   await store.initialize();
-  phaseAttemptId = await seedActivePhaseAttempt(store, STREAM);
-  await seedPrepared(withScope(scopedCapsule(), { ...SCOPE, configDigest: await configDigestAt(SCOPE.checkout) }));
+  repository = await settlementRepository('feature/settlement');
+  for (const taskId of [FIRST, SECOND]) await repository.addTask(taskId);
+  scope = await scopeOfCheckout(repository.checkout);
+  await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
+  await seedPrepared(scopedCapsule());
 });
 
 afterEach(async () => {
   store.close();
   await rmrfAsync(stateDir);
-  for (const dir of scratchDirs.splice(0)) await rmrfAsync(dir);
+  await rmrfAsync(repository.root);
 });
 
 /** The scope of the rule cases. Its checkout is a linked worktree, so the primary worktree is another tree. */
@@ -574,9 +524,9 @@ describe('settle checks each claimed worktree before any gate runs', () => {
   /** Two claims on one worktree are both unresolved. Neither task runs a gate, and no gate row names either task. */
   it('Settle_TwoClaimsThatNameOneWorktree_AreBothUnresolvedAndRunNoGate', async () => {
     const gate = gateLeaf();
-    const shared = worktreeOf('shared');
+    const shared = worktreeOf(FIRST);
     const receipt = receiptOf(
-      await settle({ batchId: 'batch-shared', claims: [claimOn(FIRST, shared), claimOn(SECOND, shared)] }, inScopeObserver(SCOPE), { gate }),
+      await settle({ batchId: 'batch-shared', claims: [claimOn(FIRST, shared), claimOn(SECOND, shared)] }, observe, { gate }),
     );
     expect(receipt.outcome).toBe('corrective-capsule');
     expect(receipt.acceptedTasks).toEqual([]);
@@ -595,7 +545,7 @@ describe('settle checks each claimed worktree before any gate runs', () => {
     await recordCompletion(SECOND, worktreeOf(SECOND));
     const gate = gateLeaf();
     const receipt = receiptOf(
-      await settle({ batchId: 'batch-on-a-completed-tree', claims: [claimOn(FIRST, worktreeOf(SECOND))] }, inScopeObserver(SCOPE), { gate }),
+      await settle({ batchId: 'batch-on-a-completed-tree', claims: [claimOn(FIRST, worktreeOf(SECOND))] }, observe, { gate }),
     );
     expect(receipt.outcome).toBe('corrective-capsule');
     expect(receipt.unresolved?.map((task) => [task.taskId, task.cause])).toEqual([[FIRST, 'worktree-out-of-scope']]);
@@ -605,22 +555,22 @@ describe('settle checks each claimed worktree before any gate runs', () => {
   });
 
   /**
-   * The segment of the claim halts on its gate. Then a completion of another task names the same tree, before the commit.
+   * The segment of the claim halts on its gate. Then another batch verifies a task on that tree before the commit.
    * The commit judges the claim again with the rows of its transaction, and the next attempt leaves it unresolved as shared.
    */
   it('Settle_AHaltedClaimOnTheTreeOfATaskCompletedBeforeTheCommit_IsUnresolvedAsSharedWorktree', async () => {
-    const gate = gateLeaf();
+    const gate = gateLeaf(true);
     const racing = new RacingBundleStore(store.bundleStore.root, () => recordCompletion(SECOND, worktreeOf(FIRST)));
     const receipt = receiptOf(
       await settle(
-        { batchId: 'batch-halted-then-shared', claims: [claimOn(FIRST), { taskId: SECOND, status: 'blocked', reason: 'waits on a review' }] },
-        inScopeObserver(SCOPE),
+        { batchId: 'batch-halted-then-shared', claims: [claimOn(FIRST)] },
+        observe,
         { gate, bundleStore: racing },
       ),
     );
     expect(gate.runs).toEqual([FIRST]);
     expect(racing.puts.map((bundle) => bundle.findings.map((finding) => finding.kind))).toEqual([
-      ['verification-failed', 'task-blocked'],
+      ['verification-failed'],
       ['worktree-out-of-scope'],
     ]);
     expect(receipt.outcome).toBe('corrective-capsule');
@@ -631,9 +581,10 @@ describe('settle checks each claimed worktree before any gate runs', () => {
 
   /** An out-of-scope claim leaves its task unresolved and runs no gate for it. The other task verifies and completes. */
   it('Settle_AnOutOfScopeClaim_LeavesTheOtherTasksVerifiedAndIsCorrectiveCapsule', async () => {
-    await seedPassing(FIRST);
     const gate = gateLeaf();
-    const elsewhere = { ...inScopeTree(worktreeOf(SECOND)), repository: '/repos/another/.git' };
+    const reading = await observe(worktreeOf(SECOND), repository.baseCommit);
+    if (reading.kind !== 'tree') throw new Error('The fixture is missing its worktree');
+    const elsewhere = { ...reading, repository: '/repos/another/.git' };
     const receipt = receiptOf(
       await settle(
         { batchId: 'batch-out-of-scope', claims: [claimOn(FIRST), claimOn(SECOND)] },
@@ -666,30 +617,25 @@ describe('settle checks each claimed worktree before any gate runs', () => {
   });
 
   /**
-   * The first call observes each claim once before any gate. The completion leaf of each segment then observes its own
-   * claim once more through the same seam. A retry of the recorded batch returns its receipt and observes nothing.
+   * The first call observes each claim once before any gate. Verification rechecks the selected Git coordinate internally.
+   * A retry of the recorded batch returns its receipt and observes nothing.
    */
   it('Settle_AFirstCallObservesItsClaimsAndARetryOfTheRecordedBatchObservesNothing', async () => {
-    await seedPassing(FIRST);
-    await seedPassing(SECOND);
-    const seam = recording(inScopeObserver(SCOPE));
+    const seam = recording(observe);
     const batch = { batchId: 'batch-observed-once', claims: [claimOn(FIRST), claimOn(SECOND)] };
     const first = receiptOf(await settle(batch, seam.observer));
     expect(first.outcome).toBe('settled');
     expect(seam.calls).toEqual([
-      [worktreeOf(FIRST), BASE_COMMIT],
-      [worktreeOf(SECOND), BASE_COMMIT],
-      [worktreeOf(FIRST), BASE_COMMIT],
-      [worktreeOf(SECOND), BASE_COMMIT],
+      [worktreeOf(FIRST), repository.baseCommit],
+      [worktreeOf(SECOND), repository.baseCommit],
     ]);
     const retried = receiptOf(await settle(batch, seam.observer));
     expect(retried).toEqual(first);
-    expect(seam.calls).toHaveLength(4);
+    expect(seam.calls).toHaveLength(2);
   });
 
   /** A tree that git cannot observe gives a finding with the cause of git, and the other claim verifies. */
   it('Settle_AnUnobservableTree_GivesAFindingAndTheOtherClaimsVerify', async () => {
-    await seedPassing(FIRST);
     const receipt = receiptOf(
       await settle(
         { batchId: 'batch-unobservable', claims: [claimOn(FIRST), claimOn(SECOND)] },
@@ -705,25 +651,15 @@ describe('settle checks each claimed worktree before any gate runs', () => {
 
   /**
    * The static-analysis row of a verified segment names the head of its tree. The bundle trace carries that head as
-   * `treeCommit`, and the receipt trace does not. A segment whose row names no head gives no `treeCommit`.
+   * `treeCommit` for each verified task, and the receipt trace omits the Git object name.
    */
   it(
     'Settle_AVerifiedTrace_CarriesTheTreeCommitInTheBundleOnly',
     async () => {
-      const repository = await scopedRepository({ integrationBranch: 'feature/settle-scope', files: { 'README.md': 'scope\n' } });
-      scratchDirs.push(repository.root);
-      const tree = await repository.worktreeFor(FIRST);
-      await seedPassing(FIRST, tree);
-      await seedPassing(SECOND);
-      const gate = gateLeaf();
-      const execute = executeDeps(gate, ['check_mock_boundary', 'check_static_analysis', 'task_complete'], {
-        check_static_analysis: staticAnalysisStandIn,
-      });
-      const receipt = receiptOf(
-        await settle({ batchId: 'batch-tree-commit', claims: [claimOn(FIRST, tree), claimOn(SECOND)] }, inScopeObserver(SCOPE), {
-          execute,
-        }),
-      );
+      const heads = await Promise.all([FIRST, SECOND].map(async (id) => [
+        id, (await execFileAsync('git', ['rev-parse', 'HEAD'], { cwd: worktreeOf(id) })).trim(),
+      ]));
+      const receipt = receiptOf(await settle({ batchId: 'batch-tree-commit', claims: [claimOn(FIRST), claimOn(SECOND)] }, observe));
       expect(receipt.outcome).toBe('settled');
       expect(tracesOf(receipt)).toEqual([
         [FIRST, 'verified'],
@@ -733,10 +669,7 @@ describe('settle checks each claimed worktree before any gate runs', () => {
       const ref = receipt.bundleRefs[0];
       if (ref === undefined) throw new Error('the receipt names no bundle');
       const bundle = decodeSettlementBundle(await store.bundleStore.resolve(ref.digest));
-      expect((bundle.verification ?? []).map((trace) => [trace.taskId, trace.treeCommit])).toEqual([
-        [FIRST, repository.baseCommit],
-        [SECOND, undefined],
-      ]);
+      expect((bundle.verification ?? []).map((trace) => [trace.taskId, trace.treeCommit])).toEqual(heads);
     },
     GIT_CASE_TIMEOUT_MS,
   );
@@ -746,8 +679,7 @@ describe('settle checks each claimed worktree before any gate runs', () => {
    * The compile of the segment that the claim needs refuses the call, and nothing runs or settles.
    */
   it('Settle_ACompletedClaimWithNoWorktreePath_IsNotObservedAndTheCompileRefusalStands', async () => {
-    await seedPassing(FIRST);
-    const seam = recording(inScopeObserver(SCOPE));
+    const seam = recording(observe);
     const gate = gateLeaf();
     const result = await settle(
       { batchId: 'batch-no-path', claims: [claimOn(FIRST), { taskId: SECOND, fields: { passed: true }, evidence: [] }] },
@@ -757,7 +689,7 @@ describe('settle checks each claimed worktree before any gate runs', () => {
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('INVALID_INPUT');
     expect(result.error?.message).toContain(`"${SECOND}" cannot be verified`);
-    expect(seam.calls).toEqual([[worktreeOf(FIRST), BASE_COMMIT]]);
+    expect(seam.calls).toEqual([[worktreeOf(FIRST), repository.baseCommit]]);
     expect(gate.runs).toEqual([]);
     expect(await settlementRows()).toBe(0);
   });
@@ -765,16 +697,10 @@ describe('settle checks each claimed worktree before any gate runs', () => {
   /**
    * The submission observes a clean tree and holds the batch. A file is added during the hold. The accepting decision
    * observes the held claims again, so the claim on that tree is unresolved and names the file, and the other task verifies.
-   * The completion leaf of the segment of the other task observes its claim once more.
+   * The other task completes on the selected immutable coordinate.
    */
   it('Settle_AnAcceptingDecision_ObservesTheHeldClaimsAndAFileAddedDuringTheHoldIsUncommittedChanges', async () => {
-    await seedPassing(FIRST);
-    await seedPassing(SECOND);
-    let held = false;
-    const inScope = inScopeObserver(SCOPE);
-    const seam = recording(async (dir, baseCommit) =>
-      held && dir === worktreeOf(FIRST) ? { ...inScopeTree(dir), dirtyPaths: ['notes.txt'] } : inScope(dir, baseCommit),
-    );
+    const seam = recording(observe);
     const holding = receiptOf(
       await settle(
         {
@@ -787,7 +713,7 @@ describe('settle checks each claimed worktree before any gate runs', () => {
     );
     expect(holding.outcome).toBe('deviation-pending');
     const deviationId = holding.pendingDeviations?.[0]?.deviationId;
-    held = true;
+    await writeFile(path.join(worktreeOf(FIRST), 'notes.txt'), 'uncommitted\n');
     const decided = receiptOf(
       await settle(
         {
@@ -798,11 +724,10 @@ describe('settle checks each claimed worktree before any gate runs', () => {
       ),
     );
     expect(seam.calls).toEqual([
-      [worktreeOf(FIRST), BASE_COMMIT],
-      [worktreeOf(SECOND), BASE_COMMIT],
-      [worktreeOf(FIRST), BASE_COMMIT],
-      [worktreeOf(SECOND), BASE_COMMIT],
-      [worktreeOf(SECOND), BASE_COMMIT],
+      [worktreeOf(FIRST), repository.baseCommit],
+      [worktreeOf(SECOND), repository.baseCommit],
+      [worktreeOf(FIRST), repository.baseCommit],
+      [worktreeOf(SECOND), repository.baseCommit],
     ]);
     expect(decided.outcome).toBe('corrective-capsule');
     expect(decided.acceptedTasks).toEqual([SECOND]);

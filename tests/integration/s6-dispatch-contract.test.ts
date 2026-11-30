@@ -21,6 +21,7 @@ import { EventStore } from '../../src/events/store.js';
 import { findActionInRegistry } from '../../src/registry.js';
 import { DECIDE_ONCE_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
 import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
+import { commitPreparedCapsule } from '../../src/verbs/prepare/prepared-record.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../src/verbs/prepare/economy.js';
 import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
@@ -29,7 +30,7 @@ import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow
 import { foldGuardInput, foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, fixture as historicalFixture, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { copyWorkflowStream } from '../helpers/replay/workflow-replay.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
@@ -101,7 +102,7 @@ async function bootstrapArgs(s: Fixture, featureId: string, workflowType = 'feat
   return {
     featureId, repoRoot: s.repository.checkout,
     intent: { mode: 'bootstrap', workflowType, baseRef: BASE, designRef: PLAN,
-      approval: { decision: 'approved', designDigest: createHash('sha256').update(bytes).digest('hex') } },
+      approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(s.repository.checkout), designDigest: createHash('sha256').update(bytes).digest('hex') } },
   };
 }
 
@@ -371,8 +372,19 @@ async function assertMixedReplay(s: Fixture, membershipSize: number, legacyExtra
   await s.store.append(legacy, { type: START, data: { featureId: legacy, workflowType: 'feature', initialPhase: legacyExtra } });
   await s.store.append(legacy, { type: 'workflow.transition', data: { from: 'plan', to: 'delegate' } });
   expect(await appender.append(legacy, [patch], legacyKey)).toMatchObject({ ok: true, kind: 'committed' });
-  const legacyReceipt = receipt(await call('exarchos_orchestrate', 'prepare', { featureId: legacy, repoRoot: s.repository.checkout }));
-  expect(legacyReceipt.capsule.graph.tasks.map(t => t.taskId)).toEqual([legacyTask]);
+  const { capsule, definition } = historicalFixture(textOf([task(legacyTask)]), false);
+  const legacyReceipt = await commitPreparedCapsule({ stateDir: s.stateDir, eventStore: s.store, enableTelemetry: false }, {
+    streamId: legacy,
+    operationId: 'prepare:historical-mixed-stream',
+    requestDigest: 'sha256:historical-mixed-stream',
+    workflowType: 'feature',
+    capsule: { ...capsule, identity: { ...capsule.identity, workflowId: legacy } },
+    definition,
+  });
+  const legacyTail = await s.store.query(legacy);
+  expect(await call('exarchos_orchestrate', 'prepare', { featureId: legacy, repoRoot: s.repository.checkout }))
+    .toMatchObject({ success: false, error: { code: 'PREPARE_INTENT_REQUIRED' } });
+  expect(await s.store.query(legacy)).toEqual(legacyTail);
 
   const ids = [TASK, ...Array.from({ length: membershipSize - 1 }, (_, i) => `pending-${i}`)];
   await writeFile(path.join(s.repository.checkout, PLAN), textOf(ids.map((id, index) => task(id, {

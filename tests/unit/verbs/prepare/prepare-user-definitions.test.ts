@@ -16,7 +16,7 @@ import * as path from 'node:path';
 
 import type { ExarchosConfig } from '../../../../src/config/define.js';
 import {
-  deriveMcpCallerIdentity,
+  deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
 } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -33,6 +33,7 @@ import { canonicalPath, type RepositoryObservation } from '../../../../src/utils
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
+import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
 /** The user stream of each case. */
 const STREAM = 'release-check-stream';
@@ -198,7 +199,8 @@ interface CallOptions {
 /** One `prepare` call as a fit runtime, through a seam of git reads. */
 async function prepare(options: CallOptions = {}): Promise<ToolResult> {
   const on = options.on ?? harness;
-  const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-user-definitions' });
+  const intent = await approvedPlanIntent(checkout, [task('T-1'), task('T-2')], INTEGRATION_BRANCH);
+  const identity = deriveLocalOperatorIdentity(on.stateDir);
   const context = mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(FIT_CAPABILITIES)));
   const wiring: DispatchContext = {
     stateDir: on.stateDir,
@@ -208,11 +210,12 @@ async function prepare(options: CallOptions = {}): Promise<ToolResult> {
   };
   return runWithDispatchContext(context, () =>
     handlePrepare(
-      { featureId: options.streamId ?? STREAM, repoRoot: options.repoRoot ?? checkout },
+      { featureId: options.streamId ?? STREAM, repoRoot: options.repoRoot ?? checkout, intent },
       on.stateDir,
       wiring,
       {
         catalogInvariants: () => [],
+        compilerVersion: 'exarchos-prepare-8',
         now: () => COMPILED_AT,
         scopeGit: options.git ?? countingGit().git,
       },

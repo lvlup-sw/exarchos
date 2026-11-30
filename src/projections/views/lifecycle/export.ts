@@ -3,7 +3,7 @@
  *
  * The bundle holds `events.jsonl` (the domain events, without the `export.*` events), `state.json`
  * (the fold of those events, so a replay reproduces it), `metadata.json`, and each artifact file
- * that exists inside the base directory. It also holds the original bytes of each verified settlement bundle.
+ * that exists inside the base directory. It also holds the original bytes of verified prepare and settlement bundles.
  * The manifest lists missing references in `missingArtifacts`.
  *
  * The write sits between an `export.requested` intent and an `export.executed` result. Both storage
@@ -131,13 +131,13 @@ function collectArtifacts(
   return { included, missing };
 }
 
-/** The content-addressed entries referenced by stored settlement rows. */
+/** The content-addressed entries referenced by stored prepare and settlement rows. */
 interface StoredBundles {
   readonly included: ReadonlyMap<string, Buffer>;
   readonly missing: readonly string[];
 }
 
-/** Reads each named settlement blob once and verifies its digest before export. */
+/** Reads each referenced blob once and verifies its digest before export. */
 async function collectStoredBundles(
   events: readonly WorkflowEvent[],
   store: RunBundleStore,
@@ -145,7 +145,7 @@ async function collectStoredBundles(
   const included = new Map<string, Buffer>();
   const missing = new Set<string>();
   for (const event of events) {
-    if (settlementCustody(event) !== 'custodial') continue;
+    if (event.type !== 'workflow.prepared' && settlementCustody(event) !== 'custodial') continue;
     const { refs, malformed } = extractBundleRefs(event);
     if (refs.length === 0 || malformed > 0) {
       missing.add(`bundles/${event.type}/${event.sequence}/bundleRefs`);

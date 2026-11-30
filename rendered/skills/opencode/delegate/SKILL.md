@@ -63,6 +63,8 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies `approvedFileSha256`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative `designRef` and the selected depth. Write the request to a file, and pass the file with `--input`:
 
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit `verificationProfileDigest` on the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+
 ```json
 {
   "featureId": "add-email-validation",
@@ -70,7 +72,7 @@ For the first preparation of a new workflow, use the approved handoff from the p
   "intent": {
     "mode": "bootstrap", "workflowType": "feature", "baseRef": "feat/add-email-validation",
     "designDepth": "standard", "designRef": "docs/specs/2026-02-28-add-email-validation.md",
-    "approval": { "decision": "approved", "designDigest": "<approvedFileSha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approvedFileSha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 ```
@@ -78,6 +80,8 @@ For the first preparation of a new workflow, use the approved handoff from the p
 ```bash
 exarchos prepare --input prepare-request.json --json
 ```
+
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, `adrRefs: ["ADR-4"]` binds `.exarchos/knowledge/ADR-4.md`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: `--feature-id`, `--repo-root` and `--intent '<json>'`.
 
@@ -93,7 +97,7 @@ For refactor, supply `"workflowType": "refactor"`. The workflow block of the pla
   "repoRoot": "/project",
   "intent": {
     "mode": "compile", "designDepth": "standard", "designRef": "docs/specs/2026-02-28-add-email-validation.md",
-    "approval": { "decision": "approved", "designDigest": "<approvedCurrentFileSha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approvedCurrentFileSha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 ```
@@ -136,7 +140,7 @@ Check `capsule.provenance.compilerVersion` before dispatch. A fresh prepare comp
 | `PHASE_NOT_PREPARABLE` | The stream is at a phase that prepare cannot compile | Read the stream with `exarchos describe -f <featureId>`, and report the phase to a person |
 | `NOTHING_TO_PREPARE` | Every planned task is complete | Go to Step 4 (Review) |
 | `NO_READY_TASKS` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
-| `BASE_UNRESOLVED` | No usable integration branch, or a completed blocker landed on a commit that the base does not hold | Supply the actual integration branch in `intent.baseRef`, or land the blocker through the harness (Step 3), then prepare again |
+| `BASE_UNRESOLVED` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in `intent.baseRef` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
 | `SCOPE_UNRESOLVED` | `repoRoot` is not in a git work tree or is in another repository, the config does not load, a registered catalog does not resolve, or the config does not make static analysis blocking | Correct the cause that the message names, then prepare again (`references/troubleshooting.md`) |
 | `UNKNOWN_DEPENDENCY`, `INVALID_TASK_ID`, `INVALID_TASK_STAMP`, `CAPSULE_UNSOUND` | The plan cannot be expressed as a capsule | Fix the plan, approve the edited bytes and prepare again |
 | `DESIGN_APPROVAL_MISMATCH`, `PLAN_UNSOUND` | The approved bytes differ from the file, or the typed plan is invalid | Correct the source, get approval for its exact bytes and prepare again |

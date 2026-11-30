@@ -359,7 +359,10 @@ export async function resolveTaskStanding(request: StandingRequest): Promise<Sta
   return resolveInSession(request, { memo: new Map(), active: new Set(), fences: new WeakMap() });
 }
 
-/** Resolve one complete selector without changing historical authentication or promotion rules. */
+/**
+ * Resolve one complete selector and authenticate each candidate.
+ * A held claim without a trace cannot supply standing when its decision reused an earlier proof.
+ */
 async function resolveSelected(request: StandingRequest, session: ResolutionSession): Promise<StandingResult> {
     requireFact(request.rows.every(row => row.streamId === request.streamId), 'Standing snapshot contains another stream');
     if (request.pinnedProvisional !== undefined && request.lookupClaim(request.pinnedProvisional.outerOperationId) !== undefined) {
@@ -424,6 +427,7 @@ async function resolveSelected(request: StandingRequest, session: ResolutionSess
         : canonicalRequestDigest({ streamId: request.streamId, identity: bundle.capsule, round: bundle.round, decisions: bundle.decisions });
       requireFact(recoveredDigest === held.claim.requestDigest, 'Settlement custody does not reproduce its request digest');
       const traces = bundle.verification?.filter(trace => trace.taskId === request.taskId) ?? [];
+      if (accepting !== undefined && traces.length === 0) continue;
       requireFact(traces.length === 1, 'Accepted task has no unique verification trace');
       const trace = traces[0];
       requireFact(trace !== undefined, 'Missing verification trace');

@@ -20,12 +20,13 @@ import * as path from 'node:path';
 import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository, type FixtureFiles, type ScopedRepository } from '../helpers/scoped-repository.js';
 import { seedStaticAnalysisVerdict } from '../helpers/static-analysis-verdict.js';
 
@@ -42,6 +43,7 @@ const OK = 'node -e ""';
 
 /** The green fixture: a Node project whose static-analysis scripts each exit 0. */
 const GREEN_PROJECT: FixtureFiles = {
+  '.gitignore': 'approved-fixture-plan.md\n.exarchos.yml\n',
   'package.json': JSON.stringify(
     {
       name: 'task-complete-scope-fixture',
@@ -82,7 +84,7 @@ function withShippedObserver(): DispatchContext {
     stateDir,
     eventStore,
     enableTelemetry: true,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'task-complete-scope-acceptance' }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
     capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
   };
 }
@@ -126,7 +128,8 @@ async function prepareFrom(
     type: 'state.patched',
     data: { patch: { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks: planRows(taskIds) } },
   });
-  const prepared = await call('prepare', { featureId: STREAM, repoRoot });
+  const intent = await approvedPlanIntent(repoRoot, taskIds.map(id => task(id)), INTEGRATION_BRANCH);
+  const prepared = await call('prepare', { featureId: STREAM, repoRoot, intent });
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const reply = PreparedView.parse(prepared.data);
   return { capsuleVersion: reply.capsuleVersion, scope: reply.capsule.settlementContract.scope };
