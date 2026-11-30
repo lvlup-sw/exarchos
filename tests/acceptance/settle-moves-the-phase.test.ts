@@ -4,9 +4,8 @@
  * Each case seeds a feature workflow with the seed helper, plans two tasks and moves to `delegate`. Then it prepares
  * the batch and settles it with a claim on the linked worktree of each task. The commit moves the phase to `review`.
  *
- * Each call keeps the shipped defaults. Telemetry is on, and real git observes the repository of `repoRoot` and each claimed
- * worktree. The state document is the `workflow_state` row of the SQLite backend. The telemetry wrapper can append a gate row
- * after each call, so each case reads the rows by type. Each case spawns git, so it sets its own timeout.
+ * Each call keeps response timing enabled. Git observes the repository and each claimed worktree. The state document is
+ * the `workflow_state` row of the SQLite backend. Each case spawns Git, so it sets its own timeout.
  *
  * @oracle-sources: ../../src/verbs/settle/handler.ts, the rows and the state document that the real store holds after each dispatched call
  */
@@ -87,7 +86,7 @@ afterEach(async () => {
   for (const dir of scratchDirs.splice(0)) await rmrfAsync(dir);
 });
 
-/** The dispatch context of an agent with the shipped defaults: telemetry on, and no seam that replaces git. */
+/** The dispatch context of an agent with response timing and real Git. */
 function shippedContext(): DispatchContext {
   return {
     stateDir,
@@ -212,7 +211,7 @@ describe('a settle moves the phase of the stream', () => {
 
   /**
    * The claim of the batch holds the result of a build before the phase move, so its replay returns no `phaseMove`.
-   * The replay appends only the emission gate row, and the fold of the rows stays in `delegate`. No operator call moves the phase.
+   * The replay leaves the stream unchanged, so its event fold stays in `delegate`.
    */
   it('SettleMovesThePhase_AReplayWithNoPhaseMove_LeavesThePhase', async () => {
     const context = shippedContext();
@@ -227,19 +226,7 @@ describe('a settle moves the phase of the stream', () => {
     expect(replayed.phaseMove).toBeUndefined();
     expect(replayed.tailSequence).toBe(first.tailSequence);
     const after = await eventStore.query(STREAM);
-    expect(after.slice(0, before.length)).toEqual(before);
-    const appended = after.slice(before.length);
-    expect(appended).toHaveLength(1);
-    expect(appended[0]).toMatchObject({
-      streamId: STREAM, type: 'gate.executed', sequence: before.length + 1,
-    });
-    expect(appended[0]?.data).toEqual({
-      gateName: 'event-emissions', layer: 'observability', passed: false,
-      details: { phase: 'delegate', checked: 5, missing: 5, missingTypes: ['team.spawned', 'team.task.planned', 'team.teammate.dispatched', 'team.disbanded', 'task.progressed'] },
-    });
-    expect(appended[0]?.correlationId).toBe(appended[0]?.operationId);
-    expect(appended[0]?.idempotencyKey).toBe(`gate.executed:event-emissions:${appended[0]?.operationId}`);
-    expect(after.filter((row) => row.type !== 'gate.executed')).toEqual(before.filter((row) => row.type !== 'gate.executed'));
+    expect(after).toEqual(before);
     expect(foldWorkflowState(after).phase).toBe('delegate');
   }, CASE_TIMEOUT_MS);
 });

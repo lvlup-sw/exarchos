@@ -104,6 +104,10 @@ describe('resolveEmissionCatalog', () => {
     expect(result).toHaveProperty('totalCount');
     expect(result.totalCount).toBeGreaterThan(0);
     expect(result.bySource.auto.length).toBeGreaterThan(0);
-    expect(result.bySource.model.length).toBeGreaterThan(0);
+    expect(result.bySource.model).toEqual([]);
+    for (const type of ['review.completed', 'task.progressed', 'worktree.created']) {
+      expect(result.bySource.retired).toContain(type);
+      expect(result.types[type]).toEqual({ source: 'retired', isBuiltIn: true, hasSchema: true });
+    }
   });
 });
