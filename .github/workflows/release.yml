@@ -63,7 +63,7 @@ jobs:
         run: npm run test:coverage
 
       - name: Enforce the coverage baseline
-        run: node tools/audit/gates/check-coverage-ratchet.mjs
+        run: node tools/audit/gates/check-coverage-ratchet.mjs --release-ref "$GITHUB_REF"
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
