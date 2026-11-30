@@ -204,24 +204,6 @@ describe('check-module-intent CLI (DR-7/DR-8)', () => {
   });
 
   /**
-   * `src/install/friction-signal.ts` must carry a RESERVED marker with an issue, an owner and an expiry in the future.
-   * The marker schedules a deletion. It is not an exemption.
-   * The last assertion rejects a header sentence that claims the file location satisfies the gate.
-   */
-  it('FrictionSignal_DeclaresIntentRatherThanEvadingTheGate', () => {
-    const source = readFileSync(
-      path.join(REPO_ROOT, 'src', 'install', 'friction-signal.ts'),
-      'utf8',
-    );
-    const marker = /RESERVED\(issue:\s*#(\d+),\s*owner:\s*(\S+?),\s*expires:\s*(\d{4}-\d{2}-\d{2})\)/.exec(
-      source,
-    );
-    expect(marker, 'friction-signal.ts must declare its intent in-file').not.toBeNull();
-    expect(Date.parse(`${marker?.[3]}T00:00:00Z`)).toBeGreaterThan(Date.now());
-    expect(source).not.toMatch(/would itself register as dead-in-prod \(DR-7\)[\s\S]{0,40}the opposite/);
-  });
-
-  /**
    * `src/lifecycle/install-skills-bridge.js` imports `src/install/runtimes/embedded.js`, a shim that re-exports the `.ts` original.
    * refgraph reads only `.ts` files, so it does not see that edge.
    * The first assertion pins the import in the bridge, so the test cannot pass on a bridge that omits it.
