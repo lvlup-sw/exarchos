@@ -95,7 +95,7 @@ import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
 import { compilableSteps, locateStages, locateStep, locateWorkflowStages, stageKindOf, type LocatedStage, type StepFindingRule } from './step-locator.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from './types.js';
 import {
-  compilerPolicy, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, WORKFLOW_COMPILER_VERSION,
+  compilerPolicy, currentCompilerName, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, WORKFLOW_COMPILER_VERSION,
 } from '../../contract/capsule/compiler-policy.js';
 import { projectStateToFacts } from '../../workflow/admission/legacy-state-translation.js';
 import type { FactScalar } from '../../workflow/admission/edge-condition.js';
@@ -516,7 +516,7 @@ const KEPT_COMPILERS: ReadonlySet<string> = new Set([IMMUTABLE_COMPILER_VERSION,
  */
 function typedCompilerOf(authority: PreparedAuthoritySelection | undefined): string {
   if (authority?.kind !== 'typed') return WORKFLOW_COMPILER_VERSION;
-  const kept = authority.record.compilerVersion;
+  const kept = currentCompilerName(authority.record.compilerVersion);
   return KEPT_COMPILERS.has(kept) ? kept : WORKFLOW_COMPILER_VERSION;
 }
 
