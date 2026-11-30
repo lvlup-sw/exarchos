@@ -1,4 +1,3 @@
-import { InvariantAuditReviewSchema } from '../../../contract/capsule/invariant-policy.js';
 /**
  * The registration of the `settle` action: schema, contract, and economy. `settle` judges one batch
  * of returned claims against the capsule that was pinned at compile time. The judge and the custody
@@ -9,6 +8,7 @@ import { InvariantAuditReviewSchema } from '../../../contract/capsule/invariant-
  * executor share content-addressed custody, canonical encoding, and the operation claim.
  */
 
+import { InvariantAuditReviewSchema } from '../../../contract/capsule/invariant-policy.js';
 import { z } from 'zod';
 import { withCappedShape } from '../../../output-schema-declaration.js';
 import { CLAIM_STATUSES } from '../../../verbs/settle/adjudicate.js';

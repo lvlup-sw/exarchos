@@ -62000,6 +62000,27 @@
         }
       ]
     },
+    "tests/unit/verbs/prepare/bind-policy.test.ts": {
+      "file": "tests/unit/verbs/prepare/bind-policy.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "compiled invariant rules",
+          "name": "BindInvariantPolicy_ATaskRule_RecordsItsTaskAndSource",
+          "dynamic": false
+        },
+        {
+          "suite": "compiled invariant rules",
+          "name": "BindInvariantPolicy_ARepeatedIdentifier_RefusesCompetingAuthority",
+          "dynamic": false
+        },
+        {
+          "suite": "compiled invariant rules",
+          "name": "BindInvariantPolicy_OppositeChecksAtTheSameScope_RefusesBeforeSettlement",
+          "dynamic": false
+        }
+      ]
+    },
     "tests/unit/verbs/prepare/prepare-config.test.ts": {
       "file": "tests/unit/verbs/prepare/prepare-config.test.ts",
       "runner": "vitest:root",

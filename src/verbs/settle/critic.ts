@@ -1,4 +1,3 @@
-import type { InvariantAuditReview, InvariantEvidence } from '../../contract/capsule/invariant-policy.js';
 /**
  * The critic stage of a settlement. A compiler 9 capsule names one critic stage, and one critic claim of a batch judges it.
  * The verdict comes from the review verdict rule over the claim counts, at the integration tip that settle observes.
@@ -7,6 +6,7 @@ import type { InvariantAuditReview, InvariantEvidence } from '../../contract/cap
  * The module reads no store and no clock. The adjudication runs it on each pass.
  */
 
+import type { InvariantAuditReview, InvariantEvidence } from '../../contract/capsule/invariant-policy.js';
 import type { CapsuleStage, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { computeVerdict, type ReviewVerdict } from '../review/verdict-rule.js';
 import type { IntegrationFailure, SettlementFinding } from './adjudicate.js';

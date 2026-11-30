@@ -1,4 +1,3 @@
-import { InvariantEvidenceSchema } from '../../contract/capsule/invariant-policy.js';
 /**
  * The settlement bundle: the detail of one `settle` adjudication.
  *
@@ -11,6 +10,7 @@ import { InvariantEvidenceSchema } from '../../contract/capsule/invariant-policy
  * always gives one digest.
  */
 
+import { InvariantEvidenceSchema } from '../../contract/capsule/invariant-policy.js';
 import { z } from 'zod';
 import { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
 

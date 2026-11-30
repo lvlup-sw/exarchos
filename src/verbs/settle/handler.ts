@@ -1,5 +1,3 @@
-import { getDispatchContext } from '../../dispatch/dispatch-context.js';
-import { evaluatePinnedPolicy } from './evaluate-policy.js';
 /**
  * `settle`: the adjudication endpoint. One call judges one batch of claims against the capsule that the batch ran under,
  * and records one verdict. A refused batch is still a settlement: it returns success with `outcome: 'rejected'`.
@@ -17,6 +15,8 @@ import { evaluatePinnedPolicy } from './evaluate-policy.js';
  * plain explicit edge out of the batch step. The rows of the move come before the settlement record.
  */
 
+import { getDispatchContext } from '../../dispatch/dispatch-context.js';
+import { evaluatePinnedPolicy } from './evaluate-policy.js';
 import { createHash } from 'node:crypto';
 
 import type { WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';

@@ -63,7 +63,6 @@ function shapeDigest(schema: z.ZodType): string {
 const UNCHANGED_SHAPES: Readonly<Record<string, z.ZodType>> = {
   ClaimTraceSchema,
   ExecutionSettledData,
-  SettlementBundleV1Schema,
 };
 
 describe('the stored-shape decision of the verification profile', () => {
@@ -86,6 +85,8 @@ describe('the stored-shape decision of the verification profile', () => {
       expect(shapeDigest(schema), name).toBe(decisions.at(-1)?.shapes[name]);
       expect(profileDecision?.shapes[name], name).toBe(scopeDecision?.shapes[name]);
     }
+    expect(profileDecision?.shapes.SettlementBundleV1Schema).toBe(scopeDecision?.shapes.SettlementBundleV1Schema);
+    expect(shapeDigest(SettlementBundleV1Schema)).toBe(decisions.at(-1)?.shapes.SettlementBundleV1Schema);
     const prepared = shapeDigest(PreparedBundleV1Schema);
     expect(profileDecision?.shapes.PreparedBundleV1Schema).toBe('sha256:dadcc0ec285892340b8c27470379d548f54c7728fd98f015d978b4a3607f4823');
     expect(decisions.at(-1)?.shapes.PreparedBundleV1Schema).toBe(prepared);
@@ -109,7 +110,7 @@ describe('the stored-shape decision of the verification profile', () => {
     ]);
     expect(Object.keys(DesignTaskSchema.shape).sort()).toEqual([
       'acceptance', 'blockedBy', 'boundaryTouching', 'files', 'id', 'implements', 'instructions',
-      'knowledgeSlice', 'parallelizable', 'riskTier', 'testFiles', 'testLayer', 'title',
+      'knowledgeSlice', 'parallelizable', 'policyChecks', 'riskTier', 'testFiles', 'testLayer', 'title',
     ]);
     const bindingDecision = decisions.filter(entry => entry.date === '2026-11-14').at(-1);
     expect(bindingDecision?.source).toContain('S7 revision 7 accepted A4');

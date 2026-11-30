@@ -1,4 +1,3 @@
-import { bindInvariantPolicy, capturePolicySources } from './bind-policy.js';
 /**
  * `prepare` compiles the outstanding work of a workflow into a capsule.
  *
@@ -22,6 +21,7 @@ import { bindInvariantPolicy, capturePolicySources } from './bind-policy.js';
  * reads them from the settlement bundles of the bound revisions. An unreadable bundle refuses the call.
  */
 
+import { bindInvariantPolicy, capturePolicySources } from './bind-policy.js';
 import { ZodError } from 'zod';
 import path from 'node:path';
 

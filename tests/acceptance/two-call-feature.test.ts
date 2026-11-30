@@ -1,4 +1,3 @@
-import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 // @oracle-sources: real Git merges on the integration branch observed by the constrained observer, the local check executor that runs the suite at the observed tip, and the stored stream rows folded by the workflow-state projection
 /**
  * One typed feature workflow runs with two Exarchos calls: prepare, then settle.
@@ -7,6 +6,8 @@ import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
  * The settle walks delegate, review, synthesize and completed in one commit, with no transition call.
  * The other cases show the critic and boundary outcomes that keep the phase short of completed.
  */
+
+import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -100,6 +101,7 @@ interface FixtureOptions {
   readonly files?: Readonly<Record<string, string>>;
   readonly config?: string;
   readonly source?: string;
+  readonly taskFiles?: readonly string[];
   readonly policyChecks?: ReturnType<typeof task>['policyChecks'];
 }
 
@@ -110,7 +112,7 @@ interface FixtureOptions {
  */
 async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
   const calls: CallCount = { prepare: 0, settle: 0 };
-  const tasks = ids.map(id => task(id, { files: [`src/${id}.cjs`], testFiles: [`tests/${id}.test.cjs`],
+  const tasks = ids.map(id => task(id, { files: [`src/${id}.cjs`, ...(options.taskFiles ?? [])], testFiles: [`tests/${id}.test.cjs`],
     ...(options.policyChecks === undefined ? {} : { policyChecks: options.policyChecks }) }));
   const text = textOf(tasks);
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND,
@@ -446,13 +448,13 @@ describe('the two-call feature workflow', () => {
    */
   it('TwoCallFeature_DiffThatTurnsTheInvariantLeafOff_FailsClosed', async () => {
     const files = { 'team-invariants.md': reviewCatalog('TEAM-1') };
-    const f = await fixture(['alpha'], { files, config: catalogConfig() });
+    const f = await fixture(['alpha'], { files, config: catalogConfig(), taskFiles: ['team-invariants.md'] });
     const tip = await f.land('alpha');
     const first = await f.settle(['alpha'], 'first', f.critic(tip, { high: 2 }));
     expect(first.data).toMatchObject({ outcome: 'corrective-capsule', critic: { verdict: 'NEEDS_FIXES' } });
-    await writeFile(join(f.capsule.settlementContract.scope!.checkout, 'team-invariants.md'),
-      reviewCatalog('TEAM-1').replace('FORBIDDEN', 'module.exports'));
-    const frozen = await f.settle([], 'same-id-drift', f.critic(tip));
+    const edited = await f.commitOnIntegration('team-invariants.md', reviewCatalog('TEAM-1').replace('FORBIDDEN', 'module.exports'));
+    const frozen = await f.settle([], 'same-id-drift', f.critic(edited));
+    expect(frozen.success, JSON.stringify(frozen)).toBe(true);
     expect(frozen.data).toMatchObject({ outcome: 'settled', critic: { verdict: 'APPROVED' } });
 
     const h = await fixture(['alpha'], { files, config: catalogConfig() });
