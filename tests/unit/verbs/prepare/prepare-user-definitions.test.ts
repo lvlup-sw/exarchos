@@ -33,13 +33,12 @@ import { canonicalPath, type RepositoryObservation } from '../../../../src/utils
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
+import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
 /** The user stream of each case. */
 const STREAM = 'release-check-stream';
 
 /** The type of the fixture user definition. */
-import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
-
 const USER_TYPE = 'release-check';
 
 /** The task-batch step of the fixture. */

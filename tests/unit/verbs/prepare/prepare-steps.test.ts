@@ -30,10 +30,9 @@ import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
-
-/** The stream of each case. */
 import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
+/** The stream of each case. */
 const STREAM = 'feat-prepare-steps';
 
 /** The capabilities of a runtime that can settle what it dispatches. */
