@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 250" role="img" aria-labelledby="title desc">
+  <title id="title">One capsule, two uses</title>
+  <desc id="desc">Prepare compiles the approved typed plan into a capsule. The harness receives its task packets. Settle takes the original capsule and the harness claims, checks the Git revision, and records a receipt.</desc>
+  <style>
+    svg { color:#662736; background:#fff5e8; --panel:#f7d8af }
+    @media (prefers-color-scheme:dark) { svg { color:#f3be65; background:#342823; --panel:#503a2c } }
+    text { font:16px system-ui,sans-serif; fill:currentColor }
+    .verb { font:bold 20px monospace }
+    .wire { fill:none; stroke:currentColor; stroke-width:2 }
+    .pulse { stroke-width:5; stroke-dasharray:7 103; opacity:0 }
+    @media (prefers-reduced-motion:no-preference) {
+      .pulse { animation:handoff 1.8s ease-in-out 1 }
+      .second { animation-delay:1.8s }
+      @keyframes handoff { 0% { opacity:0; stroke-dashoffset:7 } 15%,85% { opacity:1 } 100% { opacity:0; stroke-dashoffset:-100 } }
+    }
+  </style>
+  <defs>
+    <path id="terms" d="M195 94H590"/>
+    <path id="work" d="M244 94V177H590"/>
+    <marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="m0 0 6 3-6 3z" fill="currentColor"/></marker>
+  </defs>
+  <text x="36" y="48">Approved typed plan</text>
+  <rect x="30" y="69" width="165" height="50" rx="6" fill="var(--panel)"/>
+  <text x="112" y="101" text-anchor="middle" class="verb">prepare</text>
+  <use href="#terms" class="wire" marker-end="url(#arrow)"/>
+  <use href="#work" class="wire" marker-end="url(#arrow)"/>
+  <path d="M195 94H590" pathLength="100" class="wire pulse"/>
+  <path d="M244 94V177H590" pathLength="100" class="wire pulse second"/>
+  <text x="318" y="79">Pinned capsule</text>
+  <text x="264" y="161">Task packets</text>
+  <text x="453" y="161">Work claims</text>
+  <text x="264" y="206">Your harness executes the plan</text>
+  <rect x="599" y="66" width="175" height="137" rx="6" fill="var(--panel)"/>
+  <text x="621" y="102" class="verb">settle</text>
+  <text x="621" y="139">Check revision</text>
+  <text x="621" y="167">Record receipt</text>
+</svg>

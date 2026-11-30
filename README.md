@@ -15,15 +15,13 @@ Imagine you ask an agent to add a **Download PDF** button to an invoice page.
 - **Delegated choice.** The agent chooses the PDF library and page layout.
 - **Evidence.** An end-to-end test clicks the button on a known invoice, opens the downloaded PDF, and compares its contents with the expected values.
 
-![Invoice 104 and its downloaded PDF both total $30. The PDF omits the frame, so the line-item check fails.](docs/public/brand/remit/pdf-export-check.svg)
-
 ## How does Remit check the work?
 
-| Step | What happens |
-| --- | --- |
-| **Prepare** | `remit prepare` saves the approved requirements and checks in a versioned record called a **capsule**. |
-| **Execute the work** | The agent implements the plan using the native tools of any harness that can call the CLI, then reports its results. |
-| **Settle** | `remit settle` checks those claims at the target revision against the pinned capsule and records the findings. |
+`remit prepare` compiles the approved plan into a **capsule**. The same capsule supplies task packets to the agent and fixes the criteria that `remit settle` uses to judge the result.
+
+![Prepare sends task packets to your harness and pins the capsule for settle. Settle checks the harness’s claims at the target Git revision and records a receipt.](docs/public/brand/remit/verification-handoff.svg)
+
+Agents execute the work using the native tools of any harness that can call the CLI. The coordinator submits their claims with the capsule version for settlement.
 
 If the design changes during implementation, you approve the revised requirements before Remit prepares a new capsule.
 
@@ -45,11 +43,15 @@ irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
 
 Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. [Upgrade instructions](CHANGELOG.md#v300-rc1-upgrade)
 
-## Try the v3 workflow
+## Bring your own design
 
-For a feature with an approved typed plan, use the **delegate** skill. It calls `prepare` before dispatching tasks and `settle` after the harness lands and reviews the work. [Delegation skill](content/delivery/skills/delegate/SKILL.md)
+Start with the artifact your team already uses: an issue, a mockup, a design document, or a prototype. Remit’s handoff is an approved **typed plan** in the checkout. Decompose the design into requirements, tasks, and checks, then approve that plan and its verification profile before calling `prepare`. [Plan format and worked example](content/design/skills/plan/references/worked-example.md)
 
-Starting from an idea? Use **ideate** to record the design and its rationale, then **plan** to turn it into tasks and checks for approval. [Worked example](content/design/skills/plan/references/worked-example.md)
+Use whichever skills help with that handoff:
+
+- **Clarify intent.** Use **ideate** when you still need to work out the requirements or record a design decision.
+- **Decompose a design.** Use **plan** to map requirements to tasks, dependencies, and acceptance criteria. Your own process can produce the same typed record.
+- **Verify an implementation.** With an approved plan, **delegate** calls `prepare`, coordinates work in your harness, and calls `settle` with the results. [Delegation skill](content/delivery/skills/delegate/SKILL.md)
 
 For a CLI integration, inspect the request and response schemas for your installed version:
 
