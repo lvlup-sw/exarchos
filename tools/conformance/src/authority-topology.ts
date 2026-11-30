@@ -325,7 +325,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       }),
       provenance: Object.freeze({ kind: 'derived', from: 'declaration-kinds' }),
       measured:
-        'Eight literals remain after the stdio cutover: doctor, version, feedback, schema, ' +
+        '8 literals remain after the stdio cutover: doctor, version, feedback, schema, ' +
         'emissions, onboard, init and install-skills. Each has an owner and expiry in the ' +
         'CLI derivation allowlist. DR-19 retires the remaining literals.',
     }),
