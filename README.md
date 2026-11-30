@@ -21,7 +21,7 @@ The agent and the verifier use the same **capsule**. It gives the agent its task
 
 <picture>
   <source media="(max-width: 40rem)" srcset="docs/public/brand/remit/verification-handoff-compact.svg">
-  <img src="docs/public/brand/remit/verification-handoff.svg" alt="Settle compares the harness’s claims and evidence with the approved capsule at the target Git revision and records a receipt.">
+  <img src="docs/public/brand/remit/verification-handoff.svg" width="800" alt="Settle compares the harness’s claims and evidence with the approved capsule at the target Git revision and records a receipt.">
 </picture>
 
 | Step | What happens |
