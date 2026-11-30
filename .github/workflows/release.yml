@@ -490,12 +490,12 @@ jobs:
 
             **Unix (macOS / Linux):**
             ```bash
-            curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash -s -- --version ${{ github.ref_name }}
+            curl -fsSL https://raw.githubusercontent.com/lvlup-sw/exarchos/${{ github.ref_name }}/tools/release/get-exarchos.sh | bash -s -- --version ${{ github.ref_name }}
             ```
 
             **Windows (PowerShell):**
             ```powershell
-            & ([scriptblock]::Create((irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1))) -Version ${{ github.ref_name }}
+            & ([scriptblock]::Create((irm https://raw.githubusercontent.com/lvlup-sw/exarchos/${{ github.ref_name }}/tools/release/get-exarchos.ps1))) -Version ${{ github.ref_name }}
             ```
 
             Close old Exarchos processes and back up the state directory before upgrading.
