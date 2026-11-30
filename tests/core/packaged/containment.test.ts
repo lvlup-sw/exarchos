@@ -182,6 +182,23 @@ describe('projection containment against packed bytes', () => {
     }
   });
 
+  it('ships CLI orientation without an Exarchos plugin hook or server registration', () => {
+    const plugin = JSON.parse(fs.readFileSync(path.join(pristinePackageDir, '.claude-plugin/plugin.json'), 'utf8'));
+    expect(plugin).not.toHaveProperty('hooks');
+    expect(plugin).not.toHaveProperty('mcpServers');
+    for (const name of ['hooks', '.mcp.json', 'dist/exarchos-mcp.js']) {
+      expect(fs.existsSync(path.join(pristinePackageDir, name)), name).toBe(false);
+    }
+    for (const name of plugin.agents as string[]) {
+      const profile = fs.readFileSync(path.join(pristinePackageDir, name), 'utf8');
+      const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(profile)?.[1];
+      expect(frontmatter, name).toBeDefined();
+      expect(frontmatter, name).not.toMatch(/^(hooks|mcpServers):/m);
+    }
+    const pkg = JSON.parse(fs.readFileSync(path.join(pristinePackageDir, 'package.json'), 'utf8'));
+    expect(pkg.bin['testgen-mcp']).toBe('dist/testgen-mcp.js');
+  });
+
   it('every authored projection is present in the tarball byte-for-byte', () => {
     const result = assertPackedContainment({ repoRoot: REPO_ROOT, packageDir: pristinePackageDir });
     expect(result.ok).toBe(true);

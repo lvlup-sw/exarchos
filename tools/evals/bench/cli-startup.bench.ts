@@ -3,7 +3,7 @@
  *
  * Each case spawns the binary named by `EXARCHOS_BENCH_BIN` many times after two warmup runs, and
  * checks the exit code of every sample. The cases are a full CLI command with telemetry off and on,
- * `--version`, and the PreToolUse hook `verify-worktree-boundary`.
+ * `--version`, and prepare contract discovery.
  * Each test skips from its body when `EXARCHOS_BENCH_BIN` is unset, so the parallel `core` lane does no timing.
  * The `startup-budget` CI job sets it and `BENCH_STRICT`, and fails when a test skips.
  */
@@ -44,8 +44,6 @@ interface BenchCase {
   readonly expectedExit: number;
   /** The p95 budget in ms: the p95 of the first `startup-budget` CI run times 1.5, rounded up to 5 ms. */
   readonly p95BudgetMs: number;
-  /** Builds the stdin text of one sample. */
-  readonly input?: (fixture: string) => string;
 }
 
 /**
@@ -60,7 +58,7 @@ const STATUS_TELEMETRY_OFF: BenchCase = {
   p95BudgetMs: 620,
 };
 
-/** The same command with telemetry on, the production default. */
+/** The same command with telemetry explicitly enabled. */
 const STATUS_TELEMETRY_ON: BenchCase = { ...STATUS_TELEMETRY_OFF, name: 'describe, telemetry on', telemetry: true, p95BudgetMs: 850 };
 
 /** The `--version` fast path. */
@@ -72,14 +70,13 @@ const VERSION_FLAG: BenchCase = {
   p95BudgetMs: 230,
 };
 
-/** The PreToolUse hook with a write inside the fixture worktree. */
-const WORKTREE_BOUNDARY_HOOK: BenchCase = {
-  name: 'verify-worktree-boundary',
-  args: ['verify-worktree-boundary'],
+/** Flag and schema discovery through the generated entry point. */
+const PREPARE_DESCRIBE: BenchCase = {
+  name: 'describe prepare',
+  args: ['describe', 'prepare', '--json'],
   telemetry: false,
   expectedExit: 0,
-  p95BudgetMs: 245,
-  input: (fixture) => JSON.stringify({ cwd: fixture, tool_input: { file_path: path.join(fixture, 'a.txt') } }),
+  p95BudgetMs: 620,
 };
 
 interface SpawnTiming {
@@ -92,7 +89,7 @@ function spawnOnce(bin: string, benchCase: BenchCase, stateDir: string, fixture:
   return new Promise((resolve, reject) => {
     const { EXARCHOS_TELEMETRY: _stripped, ...baseEnv } = process.env;
     const env: NodeJS.ProcessEnv = { ...baseEnv, WORKFLOW_STATE_DIR: stateDir };
-    if (!benchCase.telemetry) env['EXARCHOS_TELEMETRY'] = 'false';
+    env['EXARCHOS_TELEMETRY'] = String(benchCase.telemetry);
 
     const t0 = performance.now();
     const child = spawn(bin, [...benchCase.args], { cwd: fixture, env, stdio: ['pipe', 'ignore', 'ignore'] });
@@ -108,7 +105,7 @@ function spawnOnce(bin: string, benchCase: BenchCase, stateDir: string, fixture:
       clearTimeout(killer);
       resolve({ elapsedMs: performance.now() - t0, exitCode: code });
     });
-    child.stdin.end(benchCase.input?.(fixture) ?? '');
+    child.stdin.end();
   });
 }
 
@@ -175,10 +172,10 @@ describe.sequential('cli cold start of the compiled binary', () => {
   /** The `--version` fast path. */
   it('CliColdStart_VersionFlag_P95UnderBudget', (ctx) => runCase(ctx, VERSION_FLAG), CASE_TIMEOUT_MS);
 
-  /** The PreToolUse hook fast path. */
+  /** Prepare contract discovery. */
   it(
-    'CliColdStart_WorktreeBoundaryHook_P95UnderBudget',
-    (ctx) => runCase(ctx, WORKTREE_BOUNDARY_HOOK),
+    'CliColdStart_PrepareDescribe_P95UnderBudget',
+    (ctx) => runCase(ctx, PREPARE_DESCRIBE),
     CASE_TIMEOUT_MS,
   );
 });

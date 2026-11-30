@@ -1,5 +1,5 @@
 /**
- * The packaged chain of the verification profile: the binary of the branch runs `prepare` and `settle` over MCP.
+ * The packaged chain of the verification profile: the binary of the branch runs `prepare` and `settle` through the CLI.
  *
  * A Node checkout holds a task worktree. The task is high tier and touches no boundary. It changes `src/a.js`, adds the test that kills
  * that change, and breaks the test of `src/b.js`. The scoped probe does not run that test, so the probe passes.
@@ -12,7 +12,7 @@
  * The case tests the `exarchos` binary on PATH. `npm run test:files` builds the binary of the tree and puts it first on PATH.
  * Under another binary a red run of this case says nothing.
  *
- * @oracle-sources: ../../src/verbs/settle/handler.ts, the receipts that the spawned binary returns over MCP
+ * @oracle-sources: ../../src/verbs/settle/handler.ts, the receipts that the spawned binary returns through the CLI
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';

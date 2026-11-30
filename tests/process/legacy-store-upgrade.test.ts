@@ -1,4 +1,4 @@
-import { mkdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { describe, expect, it, vi } from 'vitest';
@@ -47,8 +47,16 @@ describe('legacy state upgrade through the packaged CLI', () => {
     await withHermeticEnv(async (env) => {
       const { legacy, canonical } = stores(env);
       await seed(legacy, FEATURE);
+      await withSeedStore(legacy, async (store) => {
+        await store.append(FEATURE, {
+          type: 'subagent.tokens_used',
+          data: { agentId: 'old-worker', outputTokens: 22 },
+        });
+      });
       const events = storedRows(legacy, FEATURE);
-      expect(events).toMatchObject([{ type: 'workflow.started' }]);
+      expect(events).toMatchObject([{ type: 'workflow.started' }, { type: 'subagent.tokens_used' }]);
+      const sidecar = `${FEATURE}.hook-events.jsonl`;
+      await writeFile(path.join(legacy, sidecar), 'legacy sidecar bytes\n');
       const evidence = Buffer.from('legacy evidence');
       const digest = await RunBundleStore.forStateDir(legacy).put(evidence);
 
@@ -73,7 +81,8 @@ describe('legacy state upgrade through the packaged CLI', () => {
       const exported = await cli(env, ['export', '-f', FEATURE, '-o', output]);
       expect(exported.exitCode, exported.stdout).toBe(0);
       expect((await readFile(output)).includes(Buffer.from('events.jsonl'))).toBe(true);
-      expect(storedRows(canonical, FEATURE, 'workflow.started')).toEqual(events);
+      expect(storedRows(canonical, FEATURE).slice(0, events.length)).toEqual(events);
+      expect(await readFile(path.join(canonical, sidecar), 'utf8')).toBe('legacy sidecar bytes\n');
     });
   }, 30_000);
 
