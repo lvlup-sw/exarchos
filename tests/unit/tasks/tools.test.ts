@@ -1212,7 +1212,7 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     expect(unnamedStepParams(refusal.error?.message ?? '', { rerunFor: 'T-07' })).toEqual([]);
     expect(guidance).toContain('check_static_analysis');
     expect(unnamedStepParams(guidance, 'guidance')).toEqual([]);
-    expect(delegateSkill).toContain('exarchos settle');
+    expect(delegateSkill).toContain('remit settle');
     expect(delegateSkill).not.toContain('check_static_analysis');
     expect(completion).toContain('check_static_analysis');
     expect(unnamedStepParams(completion, 'guidance')).toEqual([]);
