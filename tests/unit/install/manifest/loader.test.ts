@@ -271,22 +271,22 @@ describe('Real Manifest File (E5)', () => {
    */
   it('manifest_ContainsAllCoreComponents', () => {
     const manifest = loadManifest(manifestPath);
-    const coreIds = manifest.components.core.map((c) => c.id);
-    expect(coreIds).toEqual(['commands', 'skills']);
+    expect(manifest.components.core).toEqual([
+      { id: 'skills', source: 'skills', target: 'skills', type: 'directory' },
+    ]);
   });
 
   it('manifest_ContainsRequiredServers', () => {
     const manifest = loadManifest(manifestPath);
     const required = getRequiredComponents(manifest);
+    expect(manifest.components.mcpServers).toEqual([]);
     expect(required.servers).toEqual([]);
   });
 
   it('manifest_ContainsAllPlugins', () => {
     const manifest = loadManifest(manifestPath);
     const pluginIds = manifest.components.plugins.map((p) => p.id);
-    expect(pluginIds).toContain('exarchos@lvlup-sw');
-    expect(pluginIds).toContain('serena@claude-plugins-official');
-    expect(pluginIds).toContain('context7@claude-plugins-official');
+    expect(pluginIds).toEqual(['exarchos@lvlup-sw']);
   });
 
   it('manifest_ExarchosPlugin_IsRequired', () => {
@@ -326,10 +326,4 @@ describe('Real Manifest File (E5)', () => {
     expect(coreIds).not.toContain('hooks');
   });
 
-  it('manifest_RegistersOnlyTheExarchosPluginAndSharedSkills', () => {
-    const manifest = loadManifest(manifestPath);
-    expect(manifest.components.mcpServers).toEqual([]);
-    expect(manifest.components.plugins.map((plugin) => plugin.id)).toEqual(['exarchos@lvlup-sw']);
-    expect(manifest.components.core.map((component) => component.source)).toEqual(['skills']);
-  });
 });
