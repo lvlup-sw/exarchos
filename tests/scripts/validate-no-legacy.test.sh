@@ -228,6 +228,53 @@ else
   fi
 fi
 
+# Exercise the release sync against isolated copies of both host formats.
+test_release_catalog_sync() (
+  set -eu
+  fixture=$(mktemp -d)
+  trap 'rm -rf "$fixture"' EXIT
+  sync_catalogs() { env HOME="$fixture" bash "$SYNC_MKT_PATH" "$@"; }
+  clone="$fixture/.claude/plugins/marketplaces/lvlup-sw"
+  mkdir -p "$clone/.claude-plugin" "$clone/.agents/plugins"
+  cd "$clone"
+  git init -q
+  git config user.name Fixture
+  git config user.email fixture@example.test
+  claude=.claude-plugin/marketplace.json
+  codex=.agents/plugins/marketplace.json
+  for catalog in "$claude" "$codex"; do
+    jq -n '{plugins: [
+      {name:"exarchos",source:{source:"npm",package:"@lvlup-sw/exarchos",version:"2.12.1"}},
+      {name:"remit",source:{source:"url",url:"https://github.com/lvlup-sw/exarchos.git",ref:"v1"}}
+    ]}' > "$catalog"
+  done
+  git add .
+  git commit -qm initial
+  version=$(jq -r .version "$REPO_ROOT/package.json")
+  # Invalid Codex input must leave the valid Claude descriptor alone.
+  echo '{"plugins":[]}' > "$codex"
+  if sync_catalogs --no-push; then exit 1; fi
+  git diff --exit-code -- "$claude"
+  git restore "$codex"
+  if sync_catalogs --check; then exit 1; fi
+  sync_catalogs --no-push
+  sync_catalogs --check
+  for catalog in "$claude" "$codex"; do
+    jq -e --arg v "$version" '.plugins[1].source == {source:"url",url:"https://github.com/lvlup-sw/exarchos.git",ref:("v"+$v)}' "$catalog" >/dev/null
+    diff <(git show "HEAD^:$catalog" | jq '.plugins[0]') <(jq '.plugins[0]' "$catalog")
+  done
+  jq -e --arg v "$version" '.plugins[1].version == $v' "$claude" >/dev/null
+  jq -e '.plugins[1] | has("version") | not' "$codex" >/dev/null
+  sync_catalogs --no-push
+  test "$(git rev-list --count HEAD)" -eq 2
+  # Drift in the Codex ref alone must fail check mode.
+  jq '.plugins[1].source.ref = "v0"' "$codex" > "$fixture/drift.json"
+  cp "$fixture/drift.json" "$codex"
+  if sync_catalogs --check; then exit 1; fi
+)
+test_release_catalog_sync
+pass "ReleaseCatalogSync_BothHostsUseTheReleaseTag"
+
 # ============================================================
 # The build emits no dist/exarchos.js JS bundle
 # ============================================================

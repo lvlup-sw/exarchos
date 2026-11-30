@@ -13,7 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 MARKETPLACE_DIR="${HOME}/.claude/plugins/marketplaces/lvlup-sw"
-MARKETPLACE_JSON="${MARKETPLACE_DIR}/.claude-plugin/marketplace.json"
+CATALOGS=(.claude-plugin/marketplace.json .agents/plugins/marketplace.json)
 CACHE_DIR="${HOME}/.claude/plugins/cache/lvlup-sw/remit"
 INSTALLED_JSON="${HOME}/.claude/plugins/installed_plugins.json"
 
@@ -33,32 +33,40 @@ if ! command -v jq &>/dev/null; then
   exit 2
 fi
 
-VERSION=$(node -e "console.log(require('${REPO_ROOT}/package.json').version)")
+VERSION=$(jq -er .version "$REPO_ROOT/package.json")
 
 if [[ ! -d "$MARKETPLACE_DIR" ]]; then
   echo "Error: marketplace clone not found at ${MARKETPLACE_DIR}" >&2
   exit 2
 fi
 
-if [[ ! -f "$MARKETPLACE_JSON" ]]; then
-  echo "Error: marketplace.json not found at ${MARKETPLACE_JSON}" >&2
-  exit 2
-fi
-
-CURRENT_MKT_VERSION=$(jq -r '.plugins[] | select(.name=="remit") | .version' "$MARKETPLACE_JSON")
-
-if [[ -z "$CURRENT_MKT_VERSION" ]]; then
-  echo "Missing remit catalog entry in ${MARKETPLACE_JSON}" >&2
-  exit 1
-fi
+cd "$MARKETPLACE_DIR"
+# Validate both descriptors before changing either catalog. Other plugins can
+# have different source types or additional pins.
+for catalog in "${CATALOGS[@]}"; do
+  if ! jq -e '
+    [.plugins[] | select(.name == "remit")] |
+    length == 1 and (.[0].source | .source == "url" and
+      (.url == "https://github.com/lvlup-sw/exarchos.git" or .url == "https://github.com/lvlup-sw/remit.git") and
+      (.ref | type == "string") and (has("sha") | not))
+  ' "$catalog" >/dev/null; then
+    echo "Expected one release-tagged Remit Git source in $catalog" >&2
+    exit 1
+  fi
+done
 
 if [[ "$CHECK_MODE" == "true" ]]; then
   ERRORS=0
-
-  if [[ "$CURRENT_MKT_VERSION" != "$VERSION" ]]; then
-    echo "DRIFT: marketplace declares remit ${CURRENT_MKT_VERSION}, repo is ${VERSION}" >&2
-    ((ERRORS++)) || true
-  fi
+  for catalog in "${CATALOGS[@]}"; do
+    if ! jq -e --arg v "$VERSION" --arg path "$catalog" '
+      .plugins[] | select(.name == "remit") |
+      .source.ref == ("v" + $v) and (.source | has("version") | not) and
+        ($path != ".claude-plugin/marketplace.json" or .version == $v)
+    ' "$catalog" >/dev/null; then
+      echo "DRIFT: $catalog does not pin remit v$VERSION" >&2
+      ERRORS=$((ERRORS + 1))
+    fi
+  done
 
   # Check installed_plugins.json
   if [[ -f "$INSTALLED_JSON" ]]; then
@@ -95,33 +103,24 @@ fi
 
 echo "Syncing marketplace to remit v${VERSION}..."
 
-# 1. Update marketplace.json — only the remit entry
-jq --arg v "$VERSION" '
-  .plugins = [.plugins[] |
-    if .name == "remit" then
-      .version = $v | .source.version = $v
-    else .
-    end
-  ]
-' "$MARKETPLACE_JSON" > "${MARKETPLACE_JSON}.tmp"
-mv "${MARKETPLACE_JSON}.tmp" "$MARKETPLACE_JSON"
-
-echo "  Updated marketplace.json: remit → v${VERSION}"
-
-# 2. Commit and push if there are changes
-cd "$MARKETPLACE_DIR"
-if ! git diff --quiet .claude-plugin/marketplace.json 2>/dev/null; then
-  git add .claude-plugin/marketplace.json
-  git commit -m "chore: bump remit to ${VERSION} in marketplace"
-
-  if [[ "$NO_PUSH" == "false" ]]; then
-    git push origin main 2>&1 | tail -3
-    echo "  Pushed marketplace update to remote"
-  else
-    echo "  Committed locally (--no-push)"
+for catalog in "${CATALOGS[@]}"; do
+  scratch=$(mktemp "${catalog}.XXXXXX")
+  jq --arg v "$VERSION" --arg path "$catalog" '
+    (.plugins[] | select(.name == "remit")) |=
+      (.source.ref = ("v" + $v) | del(.source.version) |
+       if $path == ".claude-plugin/marketplace.json" then .version = $v else . end)
+  ' "$catalog" > "$scratch"
+  if ! cmp -s "$catalog" "$scratch"; then
+    cat "$scratch" > "$catalog"
   fi
-else
-  echo "  marketplace.json already at v${VERSION}, no commit needed"
+  rm -f "$scratch"
+done
+
+if ! git diff --quiet HEAD -- "${CATALOGS[@]}"; then
+  git commit --only -m "chore: bump remit to ${VERSION} in marketplaces" -- "${CATALOGS[@]}"
+  if [[ "$NO_PUSH" == "false" ]]; then
+    git push origin main
+  fi
 fi
 
 # 4. Verify installed_plugins.json
