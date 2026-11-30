@@ -2,11 +2,28 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { describe, expect, it, vi } from 'vitest';
+import { resolveEffectiveCatalog } from '../../src/architecture/resolve-effective-catalog.js';
+import { resolveVerificationProfile } from '../../src/config/verification-profile.js';
+import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { requestDigest } from '../../src/contract/request-context.js';
+import type { EventStore } from '../../src/events/store.js';
+import { ExecutionSettledData } from '../../src/events/schemas.js';
+import { compileDelegationCapsule } from '../../src/verbs/prepare/compile-capsule.js';
+import { planeExecutionCapabilities } from '../../src/verbs/prepare/handler.js';
+import { partitionDelegationBatch } from '../../src/verbs/prepare/partition-tasks.js';
+import { pinDefinition } from '../../src/verbs/prepare/pin-definition.js';
+import { commitPreparedCapsule } from '../../src/verbs/prepare/prepared-record.js';
+import type { PreparedCapsuleReceipt } from '../../src/verbs/prepare/types.js';
+import { encodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
+import { settlementClaimKey } from '../../src/verbs/settle/settlement-reads.js';
+import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
+import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';
 import { runCli } from '../helpers/cli-runner.js';
 import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
 import { storedRows } from '../helpers/replay/stored-rows.js';
-import { seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
+import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
+import { seedWorkflow, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
@@ -40,6 +57,81 @@ async function cli(env: HermeticEnv, args: string[], stateDir = '') {
     },
   });
   return { ...result, envelope: JSON.parse(result.stdout) };
+}
+
+const ARCHIVED_FEATURE = 'legacy-capsule-fixture';
+const ARCHIVED_TASK = 'task-a';
+const ARCHIVED_AT = '2026-10-01T00:00:00.000Z';
+
+/** Seed the receipt and exact compiler-7 key that an upgraded store already contains. */
+async function seedArchivedPrepare(store: EventStore, repo: ScopedRepository): Promise<PreparedCapsuleReceipt> {
+  const tasks = [{ id: ARCHIVED_TASK, title: 'Archived task', status: 'pending', riskTier: 'low', boundaryTouching: false, blockedBy: [] }];
+  await seedWorkflow(store, ARCHIVED_FEATURE, {
+    workflowType: 'feature', phases: ['plan', 'delegate'],
+    patch: { 'synthesis.integrationBranch': repo.integrationBranch, tasks },
+  });
+  const partition = partitionDelegationBatch(tasks, 'delegate');
+  if (!partition.ok) throw new Error(partition.refusal.message);
+
+  const lowered = pinDefinition('feature', builtInDefinition('feature'));
+  const { checkout, baseCommit, integrationBranch: baseRef } = repo;
+  const scope = {
+    checkout, repository: path.posix.join(checkout, '.git'),
+    configDigest: contentDigest([{ name: '.exarchos.yml', digest: null }, { name: '.exarchos.yaml', digest: null }]),
+  };
+  const verificationProfile = resolveVerificationProfile(checkout);
+  const catalog = resolveEffectiveCatalog({ repoRoot: checkout, phase: 'delegate', workflowType: 'feature' });
+  const catalogInvariants = catalog.entries.map(({ id, summary, enforcement }) =>
+    ({ id, summary, ...(enforcement?.mode === 'audit' ? { audit: true } : {}) }));
+  const executionProfile = { capabilities: planeExecutionCapabilities() };
+  const gateSequence = ['check_static_analysis'];
+  const verificationTerms = [{ riskTier: 'low', boundaryTouching: false, sequence: gateSequence }];
+  const archivedInputs = {
+    streamId: ARCHIVED_FEATURE, workflowType: 'feature', definitionVersion: lowered.definitionVersion, batch: partition.batch,
+    catalogInvariants, designRef: null, designVersion: 1, compilerVersion: 'exarchos-prepare-7',
+    executionProfile, verificationTerms, baseRef, baseCommit, scope, verificationProfile, skipPhases: [],
+  };
+  const compiled = compileDelegationCapsule({
+    workflowId: ARCHIVED_FEATURE, capsuleVersion: 1, lowered, batch: partition.batch, catalogInvariants,
+    designRef: undefined, designVersion: 1, designRevisions: [], acceptedChanges: [], compilerVersion: 'exarchos-prepare-7',
+    baseRef, pin: { scope, baseCommit }, verificationProfile, executionProfile, skipPhases: [],
+    verificationSequence: () => gateSequence, compiledAt: ARCHIVED_AT,
+  });
+  if (!compiled.ok) throw new Error(compiled.refusal.message);
+  return commitPreparedCapsule({ stateDir: store.dir, eventStore: store }, {
+    streamId: ARCHIVED_FEATURE, operationId: `prepare:${contentDigest(archivedInputs)}`, requestDigest: requestDigest(archivedInputs),
+    workflowType: 'feature', capsule: compiled.capsule, definition: lowered.definition,
+    announce: [{ taskId: ARCHIVED_TASK, title: 'Archived task' }],
+  });
+}
+
+/** Seed a rejected claimless batch in the shape accepted by earlier versions. */
+async function seedArchivedSettlement(store: EventStore, prepared: PreparedCapsuleReceipt) {
+  const capsule = { ...prepared.capsule.identity, batchId: 'archived-batch' };
+  const operationId = settlementClaimKey(ARCHIVED_FEATURE, capsule);
+  const digest = requestDigest({ streamId: ARCHIVED_FEATURE, identity: capsule, claims: [], deviations: [] });
+  const findings = [{
+    kind: 'missing-claim' as const, subject: ARCHIVED_TASK, at: 'claims',
+    message: 'The archived batch had no claim for its required task.',
+  }];
+  const adjudicated = { claims: 0, requiredResults: 1, fields: 0, evidence: 0, deviations: 0, verification: 0, decisions: 0 };
+  const historical = {
+    operationId, streamId: ARCHIVED_FEATURE, capsule, outcome: 'rejected' as const, adjudicated, acceptedTasks: [], findings,
+    requestDigest: digest,
+  };
+  const stored = await store.bundleStore.put(encodeSettlementBundle({
+    ...historical, bundleVersion: '1.0', kind: 'settlement-adjudication', claims: [], deviations: [], settledAt: ARCHIVED_AT,
+  }));
+  const bundleRefs = [{ artifactId: 'run-bundle:settlement-adjudication:archived-batch:1', digest: stored }];
+  const data = ExecutionSettledData.parse({
+    operationId, workflowId: capsule.workflowId, capsuleVersion: capsule.capsuleVersion, batchId: capsule.batchId,
+    definitionVersion: capsule.definitionVersion, outcome: historical.outcome, acceptedTasks: [],
+    findingCounts: [{ kind: 'missing-claim', count: 1 }], adjudicated, requestDigest: digest, bundleRefs,
+  });
+  return store.getAppender().decideOnce(operationId, digest, (tx) => ({
+    streamId: ARCHIVED_FEATURE, events: [{ type: 'execution.settled', schemaVersion: '1.0', data }],
+    result: { ...historical, bundleRefs, tailSequence: tx.readStream(ARCHIVED_FEATURE).version + 1 },
+  }));
 }
 
 describe('legacy state upgrade through the packaged CLI', () => {
@@ -83,6 +175,61 @@ describe('legacy state upgrade through the packaged CLI', () => {
       expect((await readFile(output)).includes(Buffer.from('events.jsonl'))).toBe(true);
       expect(storedRows(canonical, FEATURE).slice(0, events.length)).toEqual(events);
       expect(await readFile(path.join(canonical, sidecar), 'utf8')).toBe('legacy sidecar bytes\n');
+    });
+  }, 30_000);
+
+  it('replays archived prepare and settle receipts and refuses new legacy writes', async () => {
+    await withHermeticEnv(async (env) => {
+      const stateDir = stores(env).legacy;
+      const repo = await scopedRepository({
+        integrationBranch: 'integration',
+        files: { 'package.json': JSON.stringify({ scripts: { lint: 'node -e ""', typecheck: 'node -e ""', 'test:run': 'node -e ""' } }) },
+      });
+      try {
+        let prepared: PreparedCapsuleReceipt | undefined;
+        await withSeedStore(stateDir, async (store) => { prepared = await seedArchivedPrepare(store, repo); });
+        if (prepared === undefined) throw new Error('Missing archived prepare fixture');
+        const archivedPrepare = prepared;
+        const prepareArgs = ['prepare', '--feature-id', ARCHIVED_FEATURE, '--repo-root', repo.checkout];
+        const beforePrepare = storedRows(stateDir, ARCHIVED_FEATURE);
+        const replayedPrepare = await cli(env, prepareArgs, stateDir);
+        expect(replayedPrepare.exitCode, replayedPrepare.stdout).toBe(0);
+        expect(replayedPrepare.envelope.data).toEqual(archivedPrepare);
+        expect(storedRows(stateDir, ARCHIVED_FEATURE)).toEqual(beforePrepare);
+
+        await writeFile(path.join(repo.checkout, '.exarchos.yml'), 'review: {}\n');
+        const changedPrepare = await cli(env, prepareArgs, stateDir);
+        expect(changedPrepare.envelope).toMatchObject({ success: false, error: { code: 'PREPARE_INTENT_REQUIRED' } });
+        expect(storedRows(stateDir, ARCHIVED_FEATURE)).toEqual(beforePrepare);
+
+        let archivedSettle: Awaited<ReturnType<typeof seedArchivedSettlement>> | undefined;
+        await withSeedStore(stateDir, async (store) => { archivedSettle = await seedArchivedSettlement(store, archivedPrepare); });
+        if (archivedSettle === undefined) throw new Error('Missing archived settlement fixture');
+        const beforeSettle = storedRows(stateDir, ARCHIVED_FEATURE);
+        const settleArgs = ['settle', '--feature-id', ARCHIVED_FEATURE, '--capsule-version', '1', '--batch-id'];
+        const replayedSettle = await cli(env, [...settleArgs, 'archived-batch'], stateDir);
+        expect(replayedSettle.envelope).toMatchObject({ success: true, data: archivedSettle });
+        const claims = [{ taskId: ARCHIVED_TASK, status: 'blocked', reason: 'A new request over an archived capsule' }];
+        const freshSettle = await cli(env, [...settleArgs, 'new-batch', '--claims', JSON.stringify(claims)], stateDir);
+        expect(freshSettle.envelope).toMatchObject({ success: false, error: {
+          code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy'),
+        } });
+        expect(storedRows(stateDir, ARCHIVED_FEATURE)).toEqual(beforeSettle);
+
+        const archive = path.join(env.gitDir, 'archived-capsule.zip');
+        const exported = await cli(env, ['export', '-f', ARCHIVED_FEATURE, '-o', archive], stateDir);
+        expect(exported.exitCode, exported.stdout).toBe(0);
+        const zip = await readFile(archive);
+        expect(zip.includes(Buffer.from('events.jsonl'))).toBe(true);
+        for (const { digest } of archivedSettle.bundleRefs) {
+          expect(zip.includes(Buffer.from(`bundles/${digest.algorithm}/${digest.value}`))).toBe(true);
+        }
+        const history = storedRows(stateDir, ARCHIVED_FEATURE);
+        expect(history.slice(0, beforeSettle.length)).toEqual(beforeSettle);
+        expect(history.slice(beforeSettle.length).map(({ type }) => type)).toEqual(['export.requested', 'export.executed']);
+      } finally {
+        await rmrfAsync(repo.root);
+      }
     });
   }, 30_000);
 
