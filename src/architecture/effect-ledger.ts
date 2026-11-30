@@ -7,9 +7,10 @@
  * An occurrence that no rule claims fails as `INDETERMINATE_OWNER`. A rule that
  * claims no occurrence fails as `STALE_OWNERSHIP`. The census detects three
  * effect classes: `filesystem`, `process` and `network`. The optional Testgen installer owns
- * the release download. Other network occurrences fail. Process rules name
- * exact modules in three allowed classes: governor checks, install-time owners and
- * the testgen product. A module that calls a spawn entry of `utils/process.ts` is
+ * the release download. Other network occurrences fail.
+ *
+ * Process rules name exact modules in three allowed classes: governor checks,
+ * install-time owners and the Testgen helper. A module that calls a spawn entry of `utils/process.ts` is
  * a process site too, so the census names each caller of the primitive.
  *
  * The lexer is a required port ({@link ModuleLexer}). Only the TypeScript

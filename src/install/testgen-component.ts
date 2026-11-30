@@ -1,4 +1,3 @@
-import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { constants, createReadStream, createWriteStream } from 'node:fs';
 import { access, lstat, mkdir, mkdtemp, open, rm } from 'node:fs/promises';
@@ -7,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { publishTempFileSync } from '../utils/atomic-write.js';
+import { spawnCommand } from '../utils/process.js';
 
 /** One helper built next to the Exarchos binary and pinned by its exact bytes. */
 interface TestgenAsset {
@@ -99,7 +99,7 @@ async function install(file: string, asset: TestgenAsset, local?: string): Promi
 /** Runs an already installed helper using its full path and forwards its output and status. */
 function runHelper(file: string, args: string[]): Promise<number> {
   return new Promise((resolve, reject) => {
-    const child = spawn(file, args, { stdio: 'inherit' });
+    const child = spawnCommand(file, args, { stdio: 'inherit' });
     child.once('error', reject);
     child.once('exit', (code) => resolve(code ?? 1));
   });

@@ -26,7 +26,7 @@
     "build": "npm run codegen:runtimes && tsc && npm run build:skills && npm run build:binding && npm run build:binary && npm run build:release-verifier",
     "build:binary": "bun run tools/release/build-binary.ts --all",
     "build:release-verifier": "bun build src/install/release/release-verify-cli.ts --target=node --format=esm --banner \"#!/usr/bin/env node\" --outfile dist/release-verify.js",
-    "testgen:smoke": "node tools/release/testgen-smoke.mjs",
+    "testgen:smoke": "node --import tsx tools/release/testgen-smoke.mjs",
     "codegen:runtimes": "bun run tools/release/codegen-runtimes.ts",
     "runtimes:guard": "npm run codegen:runtimes && git diff --exit-code -- src/install/runtimes/embedded.ts || (echo 'src/install/runtimes/embedded.ts is out of sync with content/harness/runtimes/*.yaml \u2014 run npm run codegen:runtimes' && exit 1)",
     "generate:agents": "tsx src/runtime/agents/generate-agents.ts",
