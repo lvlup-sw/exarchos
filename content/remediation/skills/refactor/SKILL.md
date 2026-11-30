@@ -1,8 +1,8 @@
 ---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Remit calls: remit prepare and remit settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -26,7 +26,7 @@ metadata:
 
 Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
 
-The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
 1. `{{EXARCHOS_CLI}} prepare` starts the workflow from the approved plan. Its bootstrap records `explore` and `brief`, and the workflow starts at `polish-implement` or `overhaul-delegate`. On the overhaul track, the delegate skill makes this call.
 2. `{{EXARCHOS_CLI}} settle` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to `completed` in one commit.

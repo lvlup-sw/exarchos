@@ -1,8 +1,8 @@
 ---
 name: invariants
-description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs exarchos doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
+description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: authoring
@@ -17,10 +17,10 @@ This skill turns an architectural rule in the head of the author into a **regist
 A catalog is a local file: a Markdown file whose YAML front matter holds `schema-version: 3` and an `invariants:` list. The agent writes the entry into that file, and then validates it:
 
 ```bash
-exarchos doctor
+remit doctor
 ```
 
-The `invariants-catalog` check of doctor parses and merges every registered catalog. A malformed entry, a wrong field, a reused reserved id or an unreadable catalog gives a Warning that names the cause. The next `exarchos prepare` binds the catalog into the capsule, and the critic review audits the diff against it.
+The `invariants-catalog` check of doctor parses and merges every registered catalog. A malformed entry, a wrong field, a reused reserved id or an unreadable catalog gives a Warning that names the cause. The next `remit prepare` binds the catalog into the capsule, and the critic review audits the diff against it.
 
 The division of labor:
 
@@ -60,10 +60,10 @@ Ask the author to state the rule in one sentence. Distill it into a precise `sum
 - `cost-of-load` is `always-load`, `reference-only`, or `archivable`. Ask when the rule should be loaded.
 - `severity.default`: `blocking` or `advisory`.
 - `severity.by-workflow` (optional): a lower severity for cheap workflows (for example `oneshot: advisory`).
-- `integrity-class` (enum `substrate | sdlc | authoring | user`): the override authority of the entry, not its namespace. For a rule of the consumer project, this is `user`. `substrate` and `sdlc` are the classes of Exarchos itself.
-- **The catalog and its id namespace.** The choice is *Exarchos substrate or project rule*:
-  - **A user catalog, with `U-N` ids, holds the rules of your project.** It is the default for everyone who consumes Exarchos. Register it as `{ path: <file>, tier: user }`.
-  - **The dev catalog, with `INV-N` ids, is the reserved substrate catalog of Exarchos.** Use it **only inside the Exarchos repository**. An `INV-N` id in a consumer catalog collides with the ids that Exarchos ships, and doctor reports an `INV-*` id in a user catalog.
+- `integrity-class` (enum `substrate | sdlc | authoring | user`): the override authority of the entry, not its namespace. For a rule of the consumer project, this is `user`. `substrate` and `sdlc` are the classes of Remit itself.
+- **The catalog and its id namespace.** The choice is *Remit substrate or project rule*:
+  - **A user catalog, with `U-N` ids, holds the rules of your project.** It is the default for everyone who consumes Remit. Register it as `{ path: <file>, tier: user }`.
+  - **The dev catalog, with `INV-N` ids, is the reserved substrate catalog of Remit.** Use it **only inside the Remit repository**. An `INV-N` id in a consumer catalog collides with the ids that Remit ships, and doctor reports an `INV-*` id in a user catalog.
 
 ### 4. Enforce: `mode: audit` by default, `mode: check` as an opt-in
 
@@ -91,7 +91,7 @@ This step is a **gate, not a formality**. Always:
 2. Ask explicitly: "Add this entry to `<catalog>`?" Do not write before the author confirms.
 3. After the confirmation, append the entry to the `invariants:` list of the front matter. Keep the indentation and the field order of the existing entries.
 4. If the catalog is new, create it from the starter below, and register it in `.exarchos.yml` under `invariants.catalogs`.
-5. Run `exarchos doctor`. If `invariants-catalog` is a Warning, fix the cause that it names and run doctor again.
+5. Run `remit doctor`. If `invariants-catalog` is a Warning, fix the cause that it names and run doctor again.
 6. Commit the catalog (and `.exarchos.yml`) with git.
 
 **Starter for a new user catalog** (for example `.exarchos/invariants.md`):
@@ -124,7 +124,7 @@ Steps 1 to 6 author a NEW entry. To correct an existing entry, edit that entry i
 - **Change only the fields that the author named.** Keep every other field as it is. Do not restate the entry from memory, and do not drop a `references` list or an affinity that the author did not mention. A changed field is replaced whole (a new `enforcement` replaces the whole block).
 - **Never add a second entry with the same id.** The loader refuses a catalog with a duplicate id.
 
-The gate is the same as step 6: show the before and after of the entry, get explicit confirmation, write it, run `exarchos doctor`, and commit.
+The gate is the same as step 6: show the before and after of the entry, get explicit confirmation, write it, run `remit doctor`, and commit.
 
 If no entry carries the id, list the ids of the catalog and ask the author which one to amend, or author a new entry. If the catalog reads no entries at all, check that you named the right catalog before you conclude that the entry is missing.
 
@@ -139,7 +139,7 @@ For one `U-*` entry authored through all 6 steps, see `@references/worked-exampl
 | Add a second entry to "update" one | Edit the existing entry by its id |
 | Re-author a whole entry to change one field | Change only the named fields, and keep the rest |
 | Rename the `id` of an entry | The id is the primary key of the catalog |
-| Declare an entry valid yourself | Run `exarchos doctor`, and fix each warning |
+| Declare an entry valid yourself | Run `remit doctor`, and fix each warning |
 | Use `mode: check` by default | Use `mode: audit`. `check` is an opt-in (`@references/check-mode.md`) |
 | Write before the author confirms | Show the entry, and ask explicitly |
 | Author an `INV-N` id in a consumer repo | Use a user catalog with `U-N` ids |

@@ -1,8 +1,8 @@
 ---
 name: delegate
-description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with exarchos prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with exarchos settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
+description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with remit prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with remit settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
 metadata:
-  author: exarchos
+  author: remit
   version: 4.0.0
   mcp-server: exarchos
   category: workflow
@@ -13,12 +13,12 @@ metadata:
 
 Dispatch implementation tasks to subagents with full context, worktree isolation and verification scaled to risk. The skill has one flow: **Prepare, Dispatch, Land, Review, Settle.**
 
-A normal workflow makes two Exarchos calls:
+A normal workflow makes two Remit calls:
 
 1. `{{EXARCHOS_CLI}} prepare` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
 2. `{{EXARCHOS_CLI}} settle` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
-Between the two calls, the work uses the tools of the harness only. The workers make no Exarchos call. The coordinator makes no Exarchos call. A correction is another `settle` on the same capsule.
+Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another `settle` on the same capsule.
 
 ## Triggers
 
@@ -43,7 +43,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: `{{TASK_TOOL}}`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: `{{TASK_TOOL}}`. Remit supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -152,7 +152,7 @@ A prepare with unchanged inputs returns its recorded capsule. A valid prepare wi
 
 ### Worktrees
 
-Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs `git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>` with the `baseCommit` of the task from the capsule. See `@skills/git-worktrees/SKILL.md`. No Exarchos call makes a worktree.
+Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs `git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>` with the `baseCommit` of the task from the capsule. See `@skills/git-worktrees/SKILL.md`. No Remit call makes a worktree.
 
 A task never runs in the checkout that `prepare` read, or in the primary worktree of the repository. Settlement refuses both (`the-checkout`). Under native isolation, confirm that the first `pwd` of each agent is under `.worktrees/` **before the agent edits a file**.
 
@@ -186,7 +186,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: `authority.delegatedDecisions[]`, each with its `id`. The worker can record a choice as a rationale that names the `id`.
 5. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
 
-The worker prompt holds no Exarchos call. A worker never calls `{{EXARCHOS_CLI}}`.
+The worker prompt holds no Remit call. A worker never calls `{{EXARCHOS_CLI}}`.
 
 <!-- requires:subagent:spawn -->
 ### Parallel Dispatch
@@ -231,7 +231,7 @@ Collect the results with the result-collection primitive of the runtime:
 
 ### Land each head on the integration ref
 
-Before the settle, land the head of each task on `settlementContract.integration.ref`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Exarchos call:
+Before the settle, land the head of each task on `settlementContract.integration.ref`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Remit call:
 
 ```bash
 git -C <integration checkout> merge --no-edit <task branch>
@@ -245,7 +245,7 @@ Settlement checks that every accepted head is an ancestor of the integration tip
 
 ## Step 4: Review
 
-Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Exarchos call.
+Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Remit call.
 
 {{CHAIN next="review" args="<featureId>"}}
 

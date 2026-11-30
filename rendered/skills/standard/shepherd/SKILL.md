@@ -1,8 +1,8 @@
 ---
 name: shepherd
-description: "Shepherd PRs through CI and reviews to merge readiness, after the boundary settle completed the workflow. Harness work with no Exarchos call: reads PR, CI and review state with the agent's own tools, fixes failures, addresses every comment, and requests approval. Triggers: 'shepherd', 'tend PRs', 'check CI', or /shepherd."
+description: "Shepherd PRs through CI and reviews to merge readiness, after the boundary settle completed the workflow. Harness work with no Remit call: reads PR, CI and review state with the agent's own tools, fixes failures, addresses every comment, and requests approval. Triggers: 'shepherd', 'tend PRs', 'check CI', or /shepherd."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -13,21 +13,21 @@ metadata:
 
 ## VCS Provider
 
-Exarchos reads no PR, CI or review state, and it does no VCS write.
+Remit reads no PR, CI or review state, and it does no VCS write.
 Read PR, CI and review state with your own tools: `gh` or the GitHub MCP server for GitHub, `glab` for GitLab, `az repos` for Azure DevOps.
 The coordinator posts each comment, enables auto-merge and merges each PR through its harness, outside governance.
-If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to an Exarchos action.
+If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to an Remit action.
 
 > A PR merge in this skill is a remote operation that the coordinator runs through its harness. It is distinct from the integration merge. During delegation the coordinator lands each accepted head on the integration branch through its harness (`@skills/delegate/SKILL.md`). Settle observes each landing by ancestry. This skill lands no integration commit.
 
 Iterative loop that shepherds published PRs through CI checks and code reviews to merge readiness. You read the state of each PR with your own tools, fix failures and address feedback, until the stack is green.
 
-> **Note:** the settle that judged the synthesis boundary moved the workflow to `completed` before the PRs opened. Shepherd is harness work after that settle. It makes no Exarchos call, and it records nothing in Exarchos.
+> **Note:** the settle that judged the synthesis boundary moved the workflow to `completed` before the PRs opened. Shepherd is harness work after that settle. It makes no Remit call, and it records nothing in Remit.
 
 **Position in workflow:**
 ```text
 boundary settle (completed) → synthesize → shepherd (assess → fix → resubmit → loop) → cleanup
-                                            ^^^^^^^^ harness work, no Exarchos call
+                                            ^^^^^^^^ harness work, no Remit call
 ```
 
 ## Default Objective
@@ -130,7 +130,7 @@ git push --force-with-lease
 
 Re-enable auto-merge if needed: the coordinator enables it through its harness, outside governance, with the squash strategy. Before a merge or an auto-merge retry, read the PR state with your own tools (`gh pr list --head <branch> --base <base> --state all --json number,url,state`). Do not merge a PR that is already merged, and stop and report on a closed one.
 
-Count the iterations yourself. Exarchos keeps no shepherd count.
+Count the iterations yourself. Remit keeps no shepherd count.
 
 Return to Step 1 for the next iteration. Track iteration count against the limit (default 5). If the limit is reached before every PR is ready for approval, escalate per `references/escalation-criteria.md`.
 
@@ -173,17 +173,17 @@ When the iteration limit is reached or CI fails again and again, read `reference
 
 | Don't | Do Instead |
 |-------|------------|
-| Ask Exarchos for PR, CI or review state | Read it with your own tools (Step 1) |
+| Ask Remit for PR, CI or review state | Read it with your own tools (Step 1) |
 | Force-merge with failing CI | Fix the failures first |
 | Ignore inline comments | Address every thread with a reply |
 | Skip minor/nit comments because CI is green and a review approved | Address every `comment-reply` item first (see Default Objective) |
 | Compose fixes without checking invariants | Anchor each change to `.exarchos/invariants.md` (Step 2) |
 | Merge without a diff-vs-invariants read when a catalog is registered | Read the PR diff against the invariants before approval (Step 4) |
 | Loop indefinitely | Respect iteration limits, escalate |
-| Call Exarchos to record a fix or an iteration | Record nothing in Exarchos. The PR history is the record |
+| Call Remit to record a fix or an iteration | Record nothing in Remit. The PR history is the record |
 | Treat a failed or partial read as "no items" | Stop the iteration and report |
 | Push directly to main | All fixes go through stack branches |
 
 ## After the Merge
 
-After approval and the merge, run the cleanup skill to remove the worktrees of the workflow. The workflow is already `completed` in Exarchos.
+After approval and the merge, run the cleanup skill to remove the worktrees of the workflow. The workflow is already `completed` in Remit.

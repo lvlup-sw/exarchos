@@ -1,0 +1,17 @@
+{
+  "name": "remit",
+  "version": "3.0.0-rc.2",
+  "description": "Local design verification and workflow skills for coding agents, through the separately installed Remit CLI.",
+  "author": {
+    "name": "LevelUp Software"
+  },
+  "homepage": "https://github.com/lvlup-sw/exarchos",
+  "repository": "https://github.com/lvlup-sw/exarchos",
+  "license": "Apache-2.0",
+  "keywords": [
+    "workflow",
+    "verification",
+    "agent-skills"
+  ],
+  "skills": "./skills/"
+}

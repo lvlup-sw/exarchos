@@ -6,7 +6,7 @@
 # hooks via TypeScript plugins (events `session.created` / `session.idle`),
 # but those plugins are react-only and CANNOT inject context — so the
 # `hooks` descriptor is `opencode-plugin` with `canInjectContext: false`
-# (the Exarchos binding rides on AGENTS.md). It does NOT expose the
+# (the Remit binding rides on AGENTS.md). It does NOT expose the
 # skill-chaining `Skill` tool, so `CHAIN` falls back to a prose directive
 # the same way `generic.yaml` does.
 #
@@ -58,7 +58,7 @@ supportedCapabilities:
   mcp:exarchos: native
   mcp:exarchos:readonly: native
   # isolation:worktree — harness-managed lifecycle: the harness owns its own
-  # process and its worktree placement. Exarchos starts no harness process,
+  # process and its worktree placement. Remit starts no harness process,
   # composes with whatever isolation the harness provides, and makes no space
   # or write claim.
   isolation:worktree: advisory
@@ -80,9 +80,9 @@ placeholders:
   COMMAND_PREFIX: "/"
   # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
   # two verbs, prepare and settle, through it.
-  EXARCHOS_CLI: "exarchos"
+  EXARCHOS_CLI: "remit"
   TASK_TOOL: "Task"
-  CHAIN: "[Invoke the exarchos:{{next}} skill with args: {{args}}]"
+  CHAIN: "[Invoke the remit:{{next}} skill with args: {{args}}]"
   # SPAWN_AGENT_CALL must reference the bare on-disk agent name written
   # by `OpenCodeAdapter.lowerSpec` (`.opencode/agents/<id>.md`). OpenCode
   # has no plugin-prefix namespace, so the legacy `exarchos-implementer`

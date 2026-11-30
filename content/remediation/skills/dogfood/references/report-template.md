@@ -11,8 +11,8 @@
 
 | Metric | Value |
 |--------|-------|
-| Total Exarchos calls | X |
-| Failed Exarchos calls | Y |
+| Total Remit calls | X |
+| Failed Remit calls | Y |
 | Failure rate | Z% |
 | Code bugs found | A |
 | Documentation issues found | B |
@@ -31,7 +31,7 @@
 ### Code Bugs
 
 #### [CB-1] [Title]
-- **Command:** `exarchos settle`
+- **Command:** `remit settle`
 - **Error:** `INVALID_INPUT: ...`
 - **Root cause:** [diagnosis]
 - **Trace evidence:** [what describe, capsule or export showed]
@@ -43,7 +43,7 @@
 ### Documentation Issues
 
 #### [DOC-1] [Title]
-- **Command:** `exarchos prepare`
+- **Command:** `remit prepare`
 - **Error:** [error code and message]
 - **Root cause:** [what the skill says and what the help text or the receipt shows]
 - **Skill/Reference:** [content/<domain>/skills/X/SKILL.md:line]
@@ -52,7 +52,7 @@
 ### User Errors
 
 #### [UE-1] [Title]
-- **Command:** `exarchos settle`
+- **Command:** `remit settle`
 - **Error:** [error message]
 - **What happened:** [agent did X]
 - **What should have happened:** [the skill and the help text agree on Y]

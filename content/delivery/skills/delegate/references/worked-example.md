@@ -82,7 +82,7 @@ git worktree add --detach .worktrees/task-002-domain 4f1c2e9a
 {{SPAWN_AGENT_CALL agent="implementer" description="Implement task-002: Domain MX check" prompt="<implementer prompt with the task-002 context and terms>"}}
 ```
 
-Each worker starts its own branch with `git switch -c task/task-001 4f1c2e9a` (and `task/task-002`). The workers make no Exarchos call.
+Each worker starts its own branch with `git switch -c task/task-001 4f1c2e9a` (and `task/task-002`). The workers make no Remit call.
 
 ## 3. Collect and land
 
@@ -169,7 +169,7 @@ The receipt:
 
 Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at `b31c…`. The settle walked `delegate`, `review`, `synthesize` and `completed` in one commit. No other phase call follows. The synthesize skill opens the pull request with harness tools.
 
-The workflow took three Exarchos calls: one prepare and two settles. With no correction, it takes two.
+The workflow took three Remit calls: one prepare and two settles. With no correction, it takes two.
 
 ## A choice under a delegated decision
 

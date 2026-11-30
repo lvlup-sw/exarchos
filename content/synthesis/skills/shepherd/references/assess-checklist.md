@@ -2,11 +2,11 @@
 
 Detailed steps for gathering PR status during each shepherd iteration.
 
-Exarchos reads no PR, CI or review state. Each read below uses your own tools: the GitHub MCP server or `gh` for GitHub, `glab` for GitLab, `az repos` for Azure DevOps. Read every page of each list. A read that fails or stops early is not "no items": stop the iteration and report.
+Remit reads no PR, CI or review state. Each read below uses your own tools: the GitHub MCP server or `gh` for GitHub, `glab` for GitLab, `az repos` for Azure DevOps. Read every page of each list. A read that fails or stops early is not "no items": stop the iteration and report.
 
 ## 1. Identify PRs
 
-Take the PR URLs that the synthesize skill reported. Exarchos records no PR URL.
+Take the PR URLs that the synthesize skill reported. Remit records no PR URL.
 
 Extract PR numbers from URLs (e.g., `https://github.com/owner/repo/pull/123` → `123`).
 

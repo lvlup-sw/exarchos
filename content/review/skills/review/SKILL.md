@@ -1,8 +1,8 @@
 ---
 name: review
-description: "Single adversarial review pass over the integrated diff at the tip of the integration ref. One fresh-context reviewer judges spec-compliance, code quality and test adequacy together, and returns one critic claim (finding counts, reviewedTip, dimensionResults). The coordinator submits the claim with exarchos settle, which computes the verdict. Triggers: /review, 'review the changes', or after delegation lands its heads. Do NOT use for plan-review (that is its own dispatched gate) or for debugging."
+description: "Single adversarial review pass over the integrated diff at the tip of the integration ref. One fresh-context reviewer judges spec-compliance, code quality and test adequacy together, and returns one critic claim (finding counts, reviewedTip, dimensionResults). The coordinator submits the claim with remit settle, which computes the verdict. Triggers: /review, 'review the changes', or after delegation lands its heads. Do NOT use for plan-review (that is its own dispatched gate) or for debugging."
 metadata:
-  author: exarchos
+  author: remit
   version: 3.0.0
   mcp-server: exarchos
   category: workflow
@@ -13,7 +13,7 @@ metadata:
 
 ## Overview
 
-One adversarial review pass over the **complete integrated diff**: the diff from the capsule base to the tip of the integration ref. A single fresh-context reviewer judges spec-compliance, code quality and test adequacy **together**. The pass returns **one critic claim**. The skill makes no Exarchos call. The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`, and settlement computes the verdict at the tip that it observes.
+One adversarial review pass over the **complete integrated diff**: the diff from the capsule base to the tip of the integration ref. A single fresh-context reviewer judges spec-compliance, code quality and test adequacy **together**. The pass returns **one critic claim**. The skill makes no Remit call. The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`, and settlement computes the verdict at the tip that it observes.
 
 > **Posture:** you are an ADVERSARIAL reviewer. Your job is to find what is wrong, not to confirm what is right.
 

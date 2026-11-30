@@ -33,7 +33,7 @@ workflow needs is in one place.
 `rules/*.md` carry it; a file under `references/` must not. A reference with
 frontmatter is treated as an entry point by every runtime that scans this tree.
 
-**A skill that calls Exarchos tools must declare it.** Set
+**A skill that calls Remit tools must declare it.** Set
 `metadata.mcp-server: exarchos` in the frontmatter. Utility and standards
 skills that invoke nothing are exempt.
 

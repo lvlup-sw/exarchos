@@ -1,8 +1,8 @@
 ---
 name: debug
-description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 'investigate issue', 'something is broken', or /debug. Hotfix track for quick fixes, thorough track for root cause analysis. The skill selects the track, investigates and writes the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Do NOT use for feature development or refactoring. Do NOT escalate to /ideate unless the fix requires architectural redesign."
+description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 'investigate issue', 'something is broken', or /debug. Hotfix track for quick fixes, thorough track for root cause analysis. The skill selects the track, investigates and writes the typed plan, then makes two Remit calls: remit prepare and remit settle. Do NOT use for feature development or refactoring. Do NOT escalate to /ideate unless the fix requires architectural redesign."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -25,10 +25,10 @@ metadata:
 
 Investigation-first workflow for bugs and regressions. It has two tracks: **hotfix** (fast, minimal ceremony) and **thorough** (full root cause analysis).
 
-The triage, the investigation, the root cause analysis and the fix design are harness work before the first Exarchos call. The skill then writes a typed plan whose workflow block records the track and the facts of those phases, and it makes two Exarchos calls:
+The triage, the investigation, the root cause analysis and the fix design are harness work before the first Remit call. The skill then writes a typed plan whose workflow block records the track and the facts of those phases, and it makes two Remit calls:
 
-1. `exarchos prepare` starts the workflow from the approved plan. Its bootstrap records the triage, investigation and design phases, and the workflow starts at the implement step of the track.
-2. `exarchos settle` judges the fix claim, runs the integration suite at the integration tip, judges the critic claim on the thorough track, and walks the workflow to `completed` in one commit.
+1. `remit prepare` starts the workflow from the approved plan. Its bootstrap records the triage, investigation and design phases, and the workflow starts at the implement step of the track.
+2. `remit settle` judges the fix claim, runs the integration suite at the integration tip, judges the critic claim on the thorough track, and walks the workflow to `completed` in one commit.
 
 There is no phase verb. If the investigation ends before a fix (no fix is necessary, or the fix needs a redesign), no workflow starts, so there is nothing to cancel.
 
@@ -117,7 +117,7 @@ Review the exact verification commands and options with the operator. If the pro
 ```
 
 ```bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 ```
 
 The receipt holds the capsule. `graph.stages` lists the stage path of the track. Keep `capsuleVersion`, the task id, its `baseCommit`, `settlementContract.integration.ref` and, on the thorough track, the `stageId` of the `critic` stage. The refusal table of `@skills/delegate/SKILL.md` applies.
@@ -145,7 +145,7 @@ git -C <integration checkout> merge --no-edit debug/<issue-slug>
 
 ## Step 7: Review (thorough track only)
 
-Run `@skills/review/SKILL.md` on the integration tip. It returns one critic claim, and it makes no Exarchos call. Also check that the fix matches the RCA root cause and the fix design.
+Run `@skills/review/SKILL.md` on the integration tip. It returns one critic claim, and it makes no Remit call. Also check that the fix matches the RCA root cause and the fix design.
 
 ## Step 8: Settle
 
@@ -162,7 +162,7 @@ Write one batch with the fix claim and, on the thorough track, the critic claim:
 ```
 
 ```bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 Omit `critic` on the hotfix track. Settlement runs the gates of the fix in its worktree and the integration suite at the integration tip. One settle walks the stage path to `completed`. A receipt with `corrective-capsule`, `rejected`, a stayed `phaseMove` or `critic.verdict: "NEEDS_FIXES"` takes a correction: fix the cause, land the new head, and settle a new `batchId` on the same capsule. The full receipt table is in `@skills/delegate/SKILL.md`.
@@ -170,7 +170,7 @@ Omit `critic` on the hotfix track. Settlement runs the gates of the fix in its w
 ## Step 9: Finish
 
 - **Hotfix, `never`.** The fix is on the integration branch. Push it with git. Write a follow-up note for a full RCA (`references/hotfix-track.md`).
-- **Hotfix `always`, or thorough.** The settle reached the synthesis boundary, and the workflow is complete in Exarchos. Follow `@skills/synthesize/SKILL.md` to open the PR with harness tools. On the thorough track, link the RCA in the PR body.
+- **Hotfix `always`, or thorough.** The settle reached the synthesis boundary, and the workflow is complete in Remit. Follow `@skills/synthesize/SKILL.md` to open the PR with harness tools. On the thorough track, link the RCA in the PR body.
 
 **Human checkpoint:** confirm the merge.
 
@@ -181,11 +181,11 @@ If the fix needs architectural changes, stop before prepare. Tell the user:
 > This issue needs architectural changes that exceed the scope of a bug fix.
 > Run `ideate` to design the solution. The investigation notes are in `<path>`.
 
-No debug workflow starts, so nothing needs to be cancelled. After prepare, an abandoned workflow is an inert stream: it gets no later settlement, and `exarchos describe -f <featureId>` shows it.
+No debug workflow starts, so nothing needs to be cancelled. After prepare, an abandoned workflow is an inert stream: it gets no later settlement, and `remit describe -f <featureId>` shows it.
 
 ## Resume after a context break
 
-Run `@skills/rehydrate/SKILL.md`. It reads the workflow with `exarchos describe` and the capsule with `exarchos capsule`.
+Run `@skills/rehydrate/SKILL.md`. It reads the workflow with `remit describe` and the capsule with `remit capsule`.
 
 ## Completion criteria
 
@@ -193,7 +193,7 @@ Run `@skills/rehydrate/SKILL.md`. It reads the workflow with `exarchos describe`
 
 - [ ] Root cause identified, even briefly
 - [ ] Minimal fix in a linked worktree, with a regression test
-- [ ] `exarchos settle` moved the phase to `completed`
+- [ ] `remit settle` moved the phase to `completed`
 - [ ] Follow-up RCA note written
 - [ ] Changes pushed or merged
 
@@ -202,7 +202,7 @@ Run `@skills/rehydrate/SKILL.md`. It reads the workflow with `exarchos describe`
 - [ ] RCA documented in `docs/rca/` and fix design written
 - [ ] Fix matches the RCA, with a characterization test and a fix test
 - [ ] Critic claim from the review skill in the settle batch
-- [ ] `exarchos settle` walked to `completed` at the synthesis boundary
+- [ ] `remit settle` walked to `completed` at the synthesis boundary
 - [ ] PR opened through the synthesize skill and merged
 
 ## Anti-patterns

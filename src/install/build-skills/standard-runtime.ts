@@ -25,7 +25,7 @@ const STANDARD_COMMAND_PREFIX = '';
  * The command of the exarchos binary for the standard render. Every runtime map declares the same value,
  * so `{{EXARCHOS_CLI}} settle` renders to `exarchos settle` in a procedural skill too.
  */
-const STANDARD_EXARCHOS_CLI = 'exarchos';
+const STANDARD_EXARCHOS_CLI = 'remit';
 
 /**
  * Synthetic runtime for the single procedural render. It is not a target harness.

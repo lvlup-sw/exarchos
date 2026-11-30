@@ -13,7 +13,7 @@ When to stop the shepherd loop and escalate to the user.
 | Access failure | GitHub MCP or `gh` CLI returns auth errors | Report — credentials may need refresh |
 | Read failure | A PR, CI or review read fails or stops early | Report — a partial read is never "no items" |
 
-On each automatic trigger, stop the loop and give the report below. Exarchos records nothing for an escalation. Compare your own iteration count with the limit.
+On each automatic trigger, stop the loop and give the report below. Remit records nothing for an escalation. Compare your own iteration count with the limit.
 
 ## Escalation Report Format
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-Feature: event store deduplication for the Exarchos MCP server. The user runs `/exarchos:ideate` to explore approaches.
+Feature: event store deduplication for the Remit MCP server. The user runs `/remit:ideate` to explore approaches.
 
 ## Phase 1: Understanding
 

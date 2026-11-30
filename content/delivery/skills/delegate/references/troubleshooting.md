@@ -1,6 +1,6 @@
 # Troubleshooting
 
-## An Exarchos Call Failed
+## An Remit Call Failed
 
 `{{EXARCHOS_CLI}} prepare` and `{{EXARCHOS_CLI}} settle` return one JSON envelope with `--json`. A failed call has `success: false` and an `error.code`. The exit code is `1` for invalid input, `2` for a refusal of the handler and `3` for an uncaught failure.
 

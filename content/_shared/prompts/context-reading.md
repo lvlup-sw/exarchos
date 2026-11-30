@@ -2,7 +2,7 @@
 
 ## For Subagents
 
-You are a subagent with isolated context. Your dispatch prompt holds your full task context: the task description, the acceptance criteria, the file and test paths, and the capsule terms. A subagent makes no Exarchos call.
+You are a subagent with isolated context. Your dispatch prompt holds your full task context: the task description, the acceptance criteria, the file and test paths, and the capsule terms. A subagent makes no Remit call.
 
 ## Reading Task Details
 

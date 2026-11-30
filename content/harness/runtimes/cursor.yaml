@@ -2,12 +2,12 @@
 #
 # Cursor 2.5 (early 2026) shipped native sub-agents: Markdown with YAML
 # frontmatter at `.cursor/agents/<name>.md`, invoked via the `Task` tool
-# with the same shape as Claude. Exarchos targets that primitive
+# with the same shape as Claude. Remit targets that primitive
 # directly — `SPAWN_AGENT_CALL` mirrors Claude's `Task({...})` invocation.
 #
 # Slash commands, hooks, and skill chaining are still marked false because
 # even when Cursor provides command-palette-like UX, exposing them to
-# Exarchos in a runtime-agnostic way would require per-session wiring we
+# Remit in a runtime-agnostic way would require per-session wiring we
 # do not have. Skills install to `~/.cursor/skills` to match the rest of
 # Cursor's user config tree.
 #
@@ -21,7 +21,7 @@
 #   - 5 native: `fs:read`, `fs:write`, `shell:exec`, `subagent:spawn`, `mcp:exarchos`
 #   - 2 advisory: `isolation:worktree` (harness-managed lifecycle — see the
 #     inline note by that key below), `session:resume` (Cursor has session
-#     continuity but no first-class resume primitive Exarchos can bind to)
+#     continuity but no first-class resume primitive Remit can bind to)
 #   - unsupported (omitted by contract): `subagent:completion-signal`,
 #     `subagent:start-signal`, `team:agent-teams` — Claude-only primitives
 name: cursor
@@ -48,7 +48,7 @@ supportedCapabilities:
   mcp:exarchos: native
   mcp:exarchos:readonly: native
   # isolation:worktree — harness-managed lifecycle: the harness owns its own
-  # process and its worktree placement. Exarchos starts no harness process,
+  # process and its worktree placement. Remit starts no harness process,
   # composes with whatever isolation the harness provides, and makes no space
   # or write claim.
   isolation:worktree: advisory
@@ -64,9 +64,9 @@ placeholders:
   COMMAND_PREFIX: ""
   # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
   # two verbs, prepare and settle, through it.
-  EXARCHOS_CLI: "exarchos"
+  EXARCHOS_CLI: "remit"
   TASK_TOOL: "Task"
-  CHAIN: "[Invoke the exarchos:{{next}} skill with args: {{args}}]"
+  CHAIN: "[Invoke the remit:{{next}} skill with args: {{args}}]"
   # `{{agent}}` is filled in by the dispatcher with the spec id
   # (implementer | fixer | reviewer | scaffolder) so each delegation
   # routes to the matching `.cursor/agents/<id>.md` definition.

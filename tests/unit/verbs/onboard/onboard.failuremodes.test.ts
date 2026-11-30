@@ -133,7 +133,7 @@ async function onboardEventTypes(fx: Fixture): Promise<string[]> {
 describe('onboard failure modes (DR-10, task 019)', () => {
   /**
    * DETECT finds a config Fail and an install Fail. The config step applies, and the real install step finds no local skills source.
-   * The step refuses, and the advisory names the plugin and `exarchos skills get`.
+   * The step refuses, and the advisory names the plugin and `remit skills get`.
    * VERIFY still sees the install Fail, so the run fails but keeps the config step. A re-run with a working install reaches green.
    * A `PATH` with no programs makes a regression fail on a missing `npx`, and not install skills into the real home of the user.
    */
@@ -181,7 +181,7 @@ describe('onboard failure modes (DR-10, task 019)', () => {
       expect(data.result?.residual.map((s) => s.key)).toContain('plugin-skill-hash-sync');
       expect(
         (data.result?.advisories ?? []).some((a) =>
-          /failed: install-skills: No local skills source[\s\S]*Exarchos plugin[\s\S]*`exarchos skills get`/.test(a.message),
+          /failed: install-skills: No local skills source[\s\S]*Remit plugin[\s\S]*`remit skills get`/.test(a.message),
         ),
       ).toBe(true);
 

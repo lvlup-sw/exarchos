@@ -83,7 +83,7 @@ If the harness PR creation fails:
 4. If authentication issue: check VCS provider token permissions
 5. Before a new create, run the Idempotency procedure of the synthesize skill again. A create with a lost reply can leave an open PR.
 
-If your tools cannot create the PR, stop and report. There is no Exarchos fallback.
+If your tools cannot create the PR, stop and report. There is no Remit fallback.
 
 ## Stack Rebase Conflict
 If `git rebase` encounters conflicts:

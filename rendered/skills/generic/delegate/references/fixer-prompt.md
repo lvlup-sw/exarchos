@@ -1,6 +1,6 @@
 # Fixer Prompt Template
 
-Use this template when you dispatch fix tasks through the spawn primitive of the runtime, after a settle receipt names unresolved work or a critic finding. The fixer makes no Exarchos call.
+Use this template when you dispatch fix tasks through the spawn primitive of the runtime, after a settle receipt names unresolved work or a critic finding. The fixer makes no Remit call.
 
 ## Adversarial Verification Posture
 

@@ -2,7 +2,7 @@
 
 This walks the 6-step interview for one consumer-authored invariant in a user
 catalog, from a rule in the head of the author to a verified catalog entry. The
-agent writes the entry into the catalog file, and `exarchos doctor` validates
+agent writes the entry into the catalog file, and `remit doctor` validates
 it.
 
 ## The rule
@@ -41,7 +41,7 @@ The agent asks the author to name the paths and the phase where the rule bites.
 - `integrity-class`: `user` (the entry's override authority — consumer-authored)
 - author into the **user catalog** (`U-N` ids), registered as
   `{ path: .exarchos/invariants.md, tier: user }`. The dev catalog (`INV-N`) is
-  the reserved substrate catalog of Exarchos, used only inside the Exarchos
+  the reserved substrate catalog of Remit, used only inside the Remit
   repository.
 
 ## Step 4 — Enforce (DEFAULT `mode: audit`)
@@ -112,10 +112,10 @@ change.
 ### 6d. Verify
 
 ```bash
-exarchos doctor
+remit doctor
 ```
 
 The `invariants-catalog` check parses and merges the catalog, and reports Pass:
 no malformed entry and no reserved-namespace id. The agent commits the catalog
-with git. The next `exarchos prepare` binds `U-3` into the capsule, and the
+with git. The next `remit prepare` binds `U-3` into the capsule, and the
 critic review audits each diff under `src/handlers/**` against it.

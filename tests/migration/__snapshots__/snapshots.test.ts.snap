@@ -3,9 +3,9 @@
 exports[`task 025 — per-runtime snapshot baselines > render dir: claude > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/claude/delegate/SKILL.md > rendered/skills/claude/delegate/SKILL.md 1`] = `
 "---
 name: delegate
-description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with exarchos prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with exarchos settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
+description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with remit prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with remit settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
 metadata:
-  author: exarchos
+  author: remit
   version: 4.0.0
   mcp-server: exarchos
   category: workflow
@@ -16,17 +16,17 @@ metadata:
 
 Dispatch implementation tasks to subagents with full context, worktree isolation and verification scaled to risk. The skill has one flow: **Prepare, Dispatch, Land, Review, Settle.**
 
-A normal workflow makes two Exarchos calls:
+A normal workflow makes two Remit calls:
 
-1. \`exarchos prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
-2. \`exarchos settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
+1. \`remit prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
+2. \`remit settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
-Between the two calls, the work uses the tools of the harness only. The workers make no Exarchos call. The coordinator makes no Exarchos call. A correction is another \`settle\` on the same capsule.
+Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another \`settle\` on the same capsule.
 
 ## Triggers
 
 Activate this skill when:
-- User runs \`/exarchos:delegate\` command
+- User runs \`/remit:delegate\` command
 - Implementation plan is ready with extractable tasks
 - User wants to parallelize work across subagents
 
@@ -46,7 +46,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: \`Task\`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: \`Task\`. Remit supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -81,7 +81,7 @@ Review the exact check commands and options with the operator. If you have no ap
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
@@ -112,7 +112,7 @@ For refactor, supply \`"workflowType": "refactor"\`. The workflow block of the p
 **A capped receipt.** When the receipt is over its response budget, it names its detail read. Read each page with the capsule verb, and follow \`data.continuation\` until you hold every task context:
 
 \`\`\`bash
-exarchos capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 \`\`\`
 
 The read is read-only. It reads the pinned custody of that exact capsule version. A refusal means: restore the named custody, or correct the input that the message names. Do not paste the current plan text in its place.
@@ -140,7 +140,7 @@ Check \`capsule.provenance.compilerVersion\` before dispatch. A fresh prepare co
 | Code | Meaning | Do |
 |------|---------|----|
 | \`WORKFLOW_TYPE_UNSUPPORTED\` | No registered definition for the workflow type | Stop and report the type to a person |
-| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`exarchos describe -f <featureId>\`, and report the phase to a person |
+| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`remit describe -f <featureId>\`, and report the phase to a person |
 | \`NOTHING_TO_PREPARE\` | Every planned task is complete | Go to Step 4 (Review) |
 | \`NO_READY_TASKS\` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
 | \`BASE_UNRESOLVED\` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in \`intent.baseRef\` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
@@ -155,7 +155,7 @@ A prepare with unchanged inputs returns its recorded capsule. A valid prepare wi
 
 ### Worktrees
 
-Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Exarchos call makes a worktree.
+Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Remit call makes a worktree.
 
 A task never runs in the checkout that \`prepare\` read, or in the primary worktree of the repository. Settlement refuses both (\`the-checkout\`). Under native isolation, confirm that the first \`pwd\` of each agent is under \`.worktrees/\` **before the agent edits a file**.
 
@@ -188,7 +188,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: \`authority.delegatedDecisions[]\`, each with its \`id\`. The worker can record a choice as a rationale that names the \`id\`.
 5. **The accepted design changes**: under a revised design, the \`knowledge.rationale[]\` statements after the design of record.
 
-The worker prompt holds no Exarchos call. A worker never calls \`exarchos\`.
+The worker prompt holds no Remit call. A worker never calls \`remit\`.
 
 
 ### Parallel Dispatch
@@ -238,7 +238,7 @@ TaskOutput({ task_id, block: true })
 
 ### Land each head on the integration ref
 
-Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Exarchos call:
+Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Remit call:
 
 \`\`\`bash
 git -C <integration checkout> merge --no-edit <task branch>
@@ -252,9 +252,9 @@ Settlement checks that every accepted head is an ancestor of the integration tip
 
 ## Step 4: Review
 
-Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Exarchos call.
+Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Remit call.
 
-Skill({ skill: "exarchos:review", args: "<featureId>" })
+Skill({ skill: "remit:review", args: "<featureId>" })
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
 
@@ -312,7 +312,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 For the overhaul track of refactor, the batch also holds the \`documents\` claim of the \`overhaul-update-docs\` stage. Without it, the walk stays at \`overhaul-update-docs\`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See \`@skills/refactor/references/overhaul-track.md\`.
@@ -348,7 +348,7 @@ Settle records the phase move in the same commit as the receipt. Read \`phaseMov
 
 **The critic and the boundary.** The receipt carries \`critic\` (the verdict at the reviewed tip) and \`boundary\` (whether the synthesis boundary holds):
 
-- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`Skill({ skill: "exarchos:synthesize", args: "<featureId>" })\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
+- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`Skill({ skill: "remit:synthesize", args: "<featureId>" })\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
 - **\`critic.verdict: "NEEDS_FIXES"\`.** The outcome is \`corrective-capsule\` with an unresolved entry for the critic stage (cause \`critic-needs-fixes\`). The phase stays at review. Fix the findings (Corrections, below).
 - **\`critic.verdict: "BLOCKED"\`.** The batch is held (\`deviation-pending\`) with no pending deviation. Report the blocked reason to a person. After the block is removed, settle a new batch with a new critic claim, or prepare again.
 - **A stale critic claim.** A claim for another tip than the observed integration tip gets no verdict. Review the current tip, and settle again.
@@ -434,7 +434,7 @@ On \`critic-needs-fixes\`, dispatch a fixer for the HIGH findings from \`referen
 
 ### Fix mode (--fixes)
 
-\`/exarchos:delegate --fixes\` takes the findings of a review and dispatches one fixer for each finding. See \`references/fix-mode.md\`.
+\`/remit:delegate --fixes\` takes the findings of a review and dispatches one fixer for each finding. See \`references/fix-mode.md\`.
 
 ### Settlement sets no limit on corrections
 
@@ -445,7 +445,7 @@ Decide when to stop and ask a person. A design that keeps failing is a deviation
 ## Context Compaction Recovery
 
 If context compaction occurs during delegation:
-1. Read the workflow with \`exarchos describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
+1. Read the workflow with \`remit describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
 2. Check the worktrees with \`git worktree list\` and \`ls .worktrees/\`, and check the branch of each.
 3. Do NOT create branches again or dispatch agents again until you confirm that they are lost.
 4. Send the saved request file of an interrupted settle again with the same \`batchId\`. The reply is its recorded verdict.
@@ -476,7 +476,7 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: claude > Snap
 name: ideate
 description: "Explore a design with the user and write Design & Rationale in one local spec. Triggers: brainstorm, ideate, or explore options. Continue to plan to decompose the same file."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   category: workflow
   phase-affinity: plan
@@ -504,12 +504,12 @@ For deep work, use \`references/design-template.md\`. Research the question loca
 
 ## Save and continue
 
-Ideation makes no Exarchos call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
+Ideation makes no Remit call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
 
 Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requirement concrete acceptance criteria and cover relevant failure cases. Save the file, verify it exists, and pass its checkout-relative path as \`$SPEC_PATH\` to plan. Set \`$DESIGN_DEPTH\` to the selected depth. Pass it as the second argument.
 
 \`\`\`typescript
-Skill({ skill: "exarchos:plan", args: "$SPEC_PATH $DESIGN_DEPTH" })
+Skill({ skill: "remit:plan", args: "$SPEC_PATH $DESIGN_DEPTH" })
 \`\`\`
 "
 `;
@@ -517,9 +517,9 @@ Skill({ skill: "exarchos:plan", args: "$SPEC_PATH $DESIGN_DEPTH" })
 exports[`task 025 — per-runtime snapshot baselines > render dir: claude > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/claude/refactor/SKILL.md > rendered/skills/claude/refactor/SKILL.md 1`] = `
 "---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Remit calls: remit prepare and remit settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -543,24 +543,24 @@ metadata:
 
 Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
 
-The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
-2. \`exarchos settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
+1. \`remit prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
+2. \`remit settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
 
 There is no phase verb.
 
 ## Triggers
 
 Activate this skill when:
-- User runs \`/exarchos:refactor\` command
+- User runs \`/remit:refactor\` command
 - User wants to improve existing code structure
 - User mentions "refactor", "restructure", "clean up", "migrate"
 - User asks to "move", "extract", "rename", or "reorganize" code
 
-**Disambiguation:** use \`/exarchos:refactor\` when the code *works* but needs structural improvement. Use \`/exarchos:debug\` when something is *broken* (error, crash, wrong behavior).
+**Disambiguation:** use \`/remit:refactor\` when the code *works* but needs structural improvement. Use \`/remit:debug\` when something is *broken* (error, crash, wrong behavior).
 
-| Signal | Use /exarchos:refactor | Use /exarchos:debug |
+| Signal | Use /remit:refactor | Use /remit:debug |
 |--------|--------------|-----------|
 | Code works but is messy or complex | Yes | No |
 | Something is broken or wrong | No | Yes |
@@ -592,7 +592,7 @@ Any overhaul measure selects overhaul. The user can force a track with \`--polis
 The brief is the design record at \`docs/specs/YYYY-MM-DD-refactor-<slug>.md\`. Structure its Design & Rationale with \`references/brief-template.md\`, and write its plan with \`@skills/plan/references/spec-template.md\`:
 
 - **Polish:** one task, at \`thin\` depth.
-- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: Skill({ skill: "exarchos:plan", args: "docs/specs/YYYY-MM-DD-refactor-<slug>.md standard" })
+- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: Skill({ skill: "remit:plan", args: "docs/specs/YYYY-MM-DD-refactor-<slug>.md standard" })
 
 Add the workflow block:
 
@@ -623,7 +623,7 @@ Review the exact verification commands and options with the operator. If the pro
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 The receipt holds the capsule. \`graph.stages\` lists the stage path of the track. The refusal table of \`@skills/delegate/SKILL.md\` applies.
@@ -653,12 +653,12 @@ A refactor can **add** tests. It must **never silently change** an existing char
 **Polish:** follow \`references/polish-track.md\`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 A polish receipt that is not \`settled\` takes a correction: fix the cause, land the new head, and settle a new \`batchId\` on the same capsule.
 
-**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: Skill({ skill: "exarchos:delegate", args: "refactor-<slug>" })
+**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: Skill({ skill: "remit:delegate", args: "refactor-<slug>" })
 
 Use \`references/doc-update-checklist.md\` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 
@@ -671,7 +671,7 @@ Settlement checks that each path is in the tree of that commit. List at least on
 ## Step 6: Finish
 
 - **Polish:** the settle walks \`polish-implement\`, \`polish-validate\` and \`polish-update-docs\` to \`completed\`. Push the integration branch with git.
-- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: Skill({ skill: "exarchos:synthesize", args: "refactor-<slug>" })
+- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: Skill({ skill: "remit:synthesize", args: "refactor-<slug>" })
 
 ## Track switching
 
@@ -694,9 +694,9 @@ If the scope grows past the polish limits before prepare, select overhaul and wr
 exports[`task 025 — per-runtime snapshot baselines > render dir: codex > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/codex/delegate/SKILL.md > rendered/skills/codex/delegate/SKILL.md 1`] = `
 "---
 name: delegate
-description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with exarchos prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with exarchos settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
+description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with remit prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with remit settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
 metadata:
-  author: exarchos
+  author: remit
   version: 4.0.0
   mcp-server: exarchos
   category: workflow
@@ -707,12 +707,12 @@ metadata:
 
 Dispatch implementation tasks to subagents with full context, worktree isolation and verification scaled to risk. The skill has one flow: **Prepare, Dispatch, Land, Review, Settle.**
 
-A normal workflow makes two Exarchos calls:
+A normal workflow makes two Remit calls:
 
-1. \`exarchos prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
-2. \`exarchos settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
+1. \`remit prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
+2. \`remit settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
-Between the two calls, the work uses the tools of the harness only. The workers make no Exarchos call. The coordinator makes no Exarchos call. A correction is another \`settle\` on the same capsule.
+Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another \`settle\` on the same capsule.
 
 ## Triggers
 
@@ -737,7 +737,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: \`spawn_agent\`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: \`spawn_agent\`. Remit supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -772,7 +772,7 @@ Review the exact check commands and options with the operator. If you have no ap
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
@@ -803,7 +803,7 @@ For refactor, supply \`"workflowType": "refactor"\`. The workflow block of the p
 **A capped receipt.** When the receipt is over its response budget, it names its detail read. Read each page with the capsule verb, and follow \`data.continuation\` until you hold every task context:
 
 \`\`\`bash
-exarchos capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 \`\`\`
 
 The read is read-only. It reads the pinned custody of that exact capsule version. A refusal means: restore the named custody, or correct the input that the message names. Do not paste the current plan text in its place.
@@ -831,7 +831,7 @@ Check \`capsule.provenance.compilerVersion\` before dispatch. A fresh prepare co
 | Code | Meaning | Do |
 |------|---------|----|
 | \`WORKFLOW_TYPE_UNSUPPORTED\` | No registered definition for the workflow type | Stop and report the type to a person |
-| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`exarchos describe -f <featureId>\`, and report the phase to a person |
+| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`remit describe -f <featureId>\`, and report the phase to a person |
 | \`NOTHING_TO_PREPARE\` | Every planned task is complete | Go to Step 4 (Review) |
 | \`NO_READY_TASKS\` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
 | \`BASE_UNRESOLVED\` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in \`intent.baseRef\` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
@@ -846,7 +846,7 @@ A prepare with unchanged inputs returns its recorded capsule. A valid prepare wi
 
 ### Worktrees
 
-Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Exarchos call makes a worktree.
+Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Remit call makes a worktree.
 
 A task never runs in the checkout that \`prepare\` read, or in the primary worktree of the repository. Settlement refuses both (\`the-checkout\`). Under native isolation, confirm that the first \`pwd\` of each agent is under \`.worktrees/\` **before the agent edits a file**.
 
@@ -879,7 +879,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: \`authority.delegatedDecisions[]\`, each with its \`id\`. The worker can record a choice as a rationale that names the \`id\`.
 5. **The accepted design changes**: under a revised design, the \`knowledge.rationale[]\` statements after the design of record.
 
-The worker prompt holds no Exarchos call. A worker never calls \`exarchos\`.
+The worker prompt holds no Remit call. A worker never calls \`remit\`.
 
 
 ### Parallel Dispatch
@@ -927,7 +927,7 @@ wait_agent({ task_id })
 
 ### Land each head on the integration ref
 
-Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Exarchos call:
+Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Remit call:
 
 \`\`\`bash
 git -C <integration checkout> merge --no-edit <task branch>
@@ -941,9 +941,9 @@ Settlement checks that every accepted head is an ancestor of the integration tip
 
 ## Step 4: Review
 
-Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Exarchos call.
+Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Remit call.
 
-[Invoke the exarchos:review skill with args: <featureId>]
+[Invoke the remit:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
 
@@ -1001,7 +1001,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 For the overhaul track of refactor, the batch also holds the \`documents\` claim of the \`overhaul-update-docs\` stage. Without it, the walk stays at \`overhaul-update-docs\`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See \`@skills/refactor/references/overhaul-track.md\`.
@@ -1037,7 +1037,7 @@ Settle records the phase move in the same commit as the receipt. Read \`phaseMov
 
 **The critic and the boundary.** The receipt carries \`critic\` (the verdict at the reviewed tip) and \`boundary\` (whether the synthesis boundary holds):
 
-- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the exarchos:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
+- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the remit:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
 - **\`critic.verdict: "NEEDS_FIXES"\`.** The outcome is \`corrective-capsule\` with an unresolved entry for the critic stage (cause \`critic-needs-fixes\`). The phase stays at review. Fix the findings (Corrections, below).
 - **\`critic.verdict: "BLOCKED"\`.** The batch is held (\`deviation-pending\`) with no pending deviation. Report the blocked reason to a person. After the block is removed, settle a new batch with a new critic claim, or prepare again.
 - **A stale critic claim.** A claim for another tip than the observed integration tip gets no verdict. Review the current tip, and settle again.
@@ -1130,7 +1130,7 @@ Decide when to stop and ask a person. A design that keeps failing is a deviation
 ## Context Compaction Recovery
 
 If context compaction occurs during delegation:
-1. Read the workflow with \`exarchos describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
+1. Read the workflow with \`remit describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
 2. Check the worktrees with \`git worktree list\` and \`ls .worktrees/\`, and check the branch of each.
 3. Do NOT create branches again or dispatch agents again until you confirm that they are lost.
 4. Send the saved request file of an interrupted settle again with the same \`batchId\`. The reply is its recorded verdict.
@@ -1161,7 +1161,7 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: codex > Snaps
 name: ideate
 description: "Explore a design with the user and write Design & Rationale in one local spec. Triggers: brainstorm, ideate, or explore options. Continue to plan to decompose the same file."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   category: workflow
   phase-affinity: plan
@@ -1189,12 +1189,12 @@ For deep work, use \`references/design-template.md\`. Research the question loca
 
 ## Save and continue
 
-Ideation makes no Exarchos call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
+Ideation makes no Remit call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
 
 Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requirement concrete acceptance criteria and cover relevant failure cases. Save the file, verify it exists, and pass its checkout-relative path as \`$SPEC_PATH\` to plan. Set \`$DESIGN_DEPTH\` to the selected depth. Pass it as the second argument.
 
 \`\`\`typescript
-[Invoke the exarchos:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
+[Invoke the remit:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
 \`\`\`
 "
 `;
@@ -1202,9 +1202,9 @@ Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requ
 exports[`task 025 — per-runtime snapshot baselines > render dir: codex > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/codex/refactor/SKILL.md > rendered/skills/codex/refactor/SKILL.md 1`] = `
 "---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Remit calls: remit prepare and remit settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -1228,10 +1228,10 @@ metadata:
 
 Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
 
-The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
-2. \`exarchos settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
+1. \`remit prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
+2. \`remit settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
 
 There is no phase verb.
 
@@ -1277,7 +1277,7 @@ Any overhaul measure selects overhaul. The user can force a track with \`--polis
 The brief is the design record at \`docs/specs/YYYY-MM-DD-refactor-<slug>.md\`. Structure its Design & Rationale with \`references/brief-template.md\`, and write its plan with \`@skills/plan/references/spec-template.md\`:
 
 - **Polish:** one task, at \`thin\` depth.
-- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the exarchos:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
+- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the remit:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
 
 Add the workflow block:
 
@@ -1308,7 +1308,7 @@ Review the exact verification commands and options with the operator. If the pro
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 The receipt holds the capsule. \`graph.stages\` lists the stage path of the track. The refusal table of \`@skills/delegate/SKILL.md\` applies.
@@ -1338,12 +1338,12 @@ A refactor can **add** tests. It must **never silently change** an existing char
 **Polish:** follow \`references/polish-track.md\`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 A polish receipt that is not \`settled\` takes a correction: fix the cause, land the new head, and settle a new \`batchId\` on the same capsule.
 
-**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
+**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the remit:delegate skill with args: refactor-<slug>]
 
 Use \`references/doc-update-checklist.md\` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 
@@ -1356,7 +1356,7 @@ Settlement checks that each path is in the tree of that commit. List at least on
 ## Step 6: Finish
 
 - **Polish:** the settle walks \`polish-implement\`, \`polish-validate\` and \`polish-update-docs\` to \`completed\`. Push the integration branch with git.
-- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the exarchos:synthesize skill with args: refactor-<slug>]
+- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the remit:synthesize skill with args: refactor-<slug>]
 
 ## Track switching
 
@@ -1379,9 +1379,9 @@ If the scope grows past the polish limits before prepare, select overhaul and wr
 exports[`task 025 — per-runtime snapshot baselines > render dir: copilot > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/copilot/delegate/SKILL.md > rendered/skills/copilot/delegate/SKILL.md 1`] = `
 "---
 name: delegate
-description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with exarchos prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with exarchos settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
+description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with remit prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with remit settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
 metadata:
-  author: exarchos
+  author: remit
   version: 4.0.0
   mcp-server: exarchos
   category: workflow
@@ -1392,12 +1392,12 @@ metadata:
 
 Dispatch implementation tasks to subagents with full context, worktree isolation and verification scaled to risk. The skill has one flow: **Prepare, Dispatch, Land, Review, Settle.**
 
-A normal workflow makes two Exarchos calls:
+A normal workflow makes two Remit calls:
 
-1. \`exarchos prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
-2. \`exarchos settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
+1. \`remit prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
+2. \`remit settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
-Between the two calls, the work uses the tools of the harness only. The workers make no Exarchos call. The coordinator makes no Exarchos call. A correction is another \`settle\` on the same capsule.
+Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another \`settle\` on the same capsule.
 
 ## Triggers
 
@@ -1422,7 +1422,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: \`task\`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: \`task\`. Remit supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -1457,7 +1457,7 @@ Review the exact check commands and options with the operator. If you have no ap
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
@@ -1488,7 +1488,7 @@ For refactor, supply \`"workflowType": "refactor"\`. The workflow block of the p
 **A capped receipt.** When the receipt is over its response budget, it names its detail read. Read each page with the capsule verb, and follow \`data.continuation\` until you hold every task context:
 
 \`\`\`bash
-exarchos capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 \`\`\`
 
 The read is read-only. It reads the pinned custody of that exact capsule version. A refusal means: restore the named custody, or correct the input that the message names. Do not paste the current plan text in its place.
@@ -1516,7 +1516,7 @@ Check \`capsule.provenance.compilerVersion\` before dispatch. A fresh prepare co
 | Code | Meaning | Do |
 |------|---------|----|
 | \`WORKFLOW_TYPE_UNSUPPORTED\` | No registered definition for the workflow type | Stop and report the type to a person |
-| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`exarchos describe -f <featureId>\`, and report the phase to a person |
+| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`remit describe -f <featureId>\`, and report the phase to a person |
 | \`NOTHING_TO_PREPARE\` | Every planned task is complete | Go to Step 4 (Review) |
 | \`NO_READY_TASKS\` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
 | \`BASE_UNRESOLVED\` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in \`intent.baseRef\` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
@@ -1531,7 +1531,7 @@ A prepare with unchanged inputs returns its recorded capsule. A valid prepare wi
 
 ### Worktrees
 
-Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Exarchos call makes a worktree.
+Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Remit call makes a worktree.
 
 A task never runs in the checkout that \`prepare\` read, or in the primary worktree of the repository. Settlement refuses both (\`the-checkout\`). Under native isolation, confirm that the first \`pwd\` of each agent is under \`.worktrees/\` **before the agent edits a file**.
 
@@ -1564,7 +1564,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: \`authority.delegatedDecisions[]\`, each with its \`id\`. The worker can record a choice as a rationale that names the \`id\`.
 5. **The accepted design changes**: under a revised design, the \`knowledge.rationale[]\` statements after the design of record.
 
-The worker prompt holds no Exarchos call. A worker never calls \`exarchos\`.
+The worker prompt holds no Remit call. A worker never calls \`remit\`.
 
 
 ### Parallel Dispatch
@@ -1608,7 +1608,7 @@ inline reply from task --agent (no separate collection API)
 
 ### Land each head on the integration ref
 
-Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Exarchos call:
+Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Remit call:
 
 \`\`\`bash
 git -C <integration checkout> merge --no-edit <task branch>
@@ -1622,9 +1622,9 @@ Settlement checks that every accepted head is an ancestor of the integration tip
 
 ## Step 4: Review
 
-Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Exarchos call.
+Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Remit call.
 
-[Invoke the exarchos:review skill with args: <featureId>]
+[Invoke the remit:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
 
@@ -1682,7 +1682,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 For the overhaul track of refactor, the batch also holds the \`documents\` claim of the \`overhaul-update-docs\` stage. Without it, the walk stays at \`overhaul-update-docs\`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See \`@skills/refactor/references/overhaul-track.md\`.
@@ -1718,7 +1718,7 @@ Settle records the phase move in the same commit as the receipt. Read \`phaseMov
 
 **The critic and the boundary.** The receipt carries \`critic\` (the verdict at the reviewed tip) and \`boundary\` (whether the synthesis boundary holds):
 
-- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the exarchos:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
+- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the remit:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
 - **\`critic.verdict: "NEEDS_FIXES"\`.** The outcome is \`corrective-capsule\` with an unresolved entry for the critic stage (cause \`critic-needs-fixes\`). The phase stays at review. Fix the findings (Corrections, below).
 - **\`critic.verdict: "BLOCKED"\`.** The batch is held (\`deviation-pending\`) with no pending deviation. Report the blocked reason to a person. After the block is removed, settle a new batch with a new critic claim, or prepare again.
 - **A stale critic claim.** A claim for another tip than the observed integration tip gets no verdict. Review the current tip, and settle again.
@@ -1807,7 +1807,7 @@ Decide when to stop and ask a person. A design that keeps failing is a deviation
 ## Context Compaction Recovery
 
 If context compaction occurs during delegation:
-1. Read the workflow with \`exarchos describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
+1. Read the workflow with \`remit describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
 2. Check the worktrees with \`git worktree list\` and \`ls .worktrees/\`, and check the branch of each.
 3. Do NOT create branches again or dispatch agents again until you confirm that they are lost.
 4. Send the saved request file of an interrupted settle again with the same \`batchId\`. The reply is its recorded verdict.
@@ -1838,7 +1838,7 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: copilot > Sna
 name: ideate
 description: "Explore a design with the user and write Design & Rationale in one local spec. Triggers: brainstorm, ideate, or explore options. Continue to plan to decompose the same file."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   category: workflow
   phase-affinity: plan
@@ -1866,12 +1866,12 @@ For deep work, use \`references/design-template.md\`. Research the question loca
 
 ## Save and continue
 
-Ideation makes no Exarchos call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
+Ideation makes no Remit call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
 
 Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requirement concrete acceptance criteria and cover relevant failure cases. Save the file, verify it exists, and pass its checkout-relative path as \`$SPEC_PATH\` to plan. Set \`$DESIGN_DEPTH\` to the selected depth. Pass it as the second argument.
 
 \`\`\`typescript
-[Invoke the exarchos:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
+[Invoke the remit:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
 \`\`\`
 "
 `;
@@ -1879,9 +1879,9 @@ Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requ
 exports[`task 025 — per-runtime snapshot baselines > render dir: copilot > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/copilot/refactor/SKILL.md > rendered/skills/copilot/refactor/SKILL.md 1`] = `
 "---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Remit calls: remit prepare and remit settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -1905,10 +1905,10 @@ metadata:
 
 Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
 
-The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
-2. \`exarchos settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
+1. \`remit prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
+2. \`remit settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
 
 There is no phase verb.
 
@@ -1954,7 +1954,7 @@ Any overhaul measure selects overhaul. The user can force a track with \`--polis
 The brief is the design record at \`docs/specs/YYYY-MM-DD-refactor-<slug>.md\`. Structure its Design & Rationale with \`references/brief-template.md\`, and write its plan with \`@skills/plan/references/spec-template.md\`:
 
 - **Polish:** one task, at \`thin\` depth.
-- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the exarchos:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
+- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the remit:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
 
 Add the workflow block:
 
@@ -1985,7 +1985,7 @@ Review the exact verification commands and options with the operator. If the pro
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 The receipt holds the capsule. \`graph.stages\` lists the stage path of the track. The refusal table of \`@skills/delegate/SKILL.md\` applies.
@@ -2015,12 +2015,12 @@ A refactor can **add** tests. It must **never silently change** an existing char
 **Polish:** follow \`references/polish-track.md\`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 A polish receipt that is not \`settled\` takes a correction: fix the cause, land the new head, and settle a new \`batchId\` on the same capsule.
 
-**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
+**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the remit:delegate skill with args: refactor-<slug>]
 
 Use \`references/doc-update-checklist.md\` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 
@@ -2033,7 +2033,7 @@ Settlement checks that each path is in the tree of that commit. List at least on
 ## Step 6: Finish
 
 - **Polish:** the settle walks \`polish-implement\`, \`polish-validate\` and \`polish-update-docs\` to \`completed\`. Push the integration branch with git.
-- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the exarchos:synthesize skill with args: refactor-<slug>]
+- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the remit:synthesize skill with args: refactor-<slug>]
 
 ## Track switching
 
@@ -2056,9 +2056,9 @@ If the scope grows past the polish limits before prepare, select overhaul and wr
 exports[`task 025 — per-runtime snapshot baselines > render dir: cursor > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/cursor/delegate/SKILL.md > rendered/skills/cursor/delegate/SKILL.md 1`] = `
 "---
 name: delegate
-description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with exarchos prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with exarchos settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
+description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with remit prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with remit settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
 metadata:
-  author: exarchos
+  author: remit
   version: 4.0.0
   mcp-server: exarchos
   category: workflow
@@ -2069,12 +2069,12 @@ metadata:
 
 Dispatch implementation tasks to subagents with full context, worktree isolation and verification scaled to risk. The skill has one flow: **Prepare, Dispatch, Land, Review, Settle.**
 
-A normal workflow makes two Exarchos calls:
+A normal workflow makes two Remit calls:
 
-1. \`exarchos prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
-2. \`exarchos settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
+1. \`remit prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
+2. \`remit settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
-Between the two calls, the work uses the tools of the harness only. The workers make no Exarchos call. The coordinator makes no Exarchos call. A correction is another \`settle\` on the same capsule.
+Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another \`settle\` on the same capsule.
 
 ## Triggers
 
@@ -2099,7 +2099,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: \`Task\`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: \`Task\`. Remit supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -2134,7 +2134,7 @@ Review the exact check commands and options with the operator. If you have no ap
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
@@ -2165,7 +2165,7 @@ For refactor, supply \`"workflowType": "refactor"\`. The workflow block of the p
 **A capped receipt.** When the receipt is over its response budget, it names its detail read. Read each page with the capsule verb, and follow \`data.continuation\` until you hold every task context:
 
 \`\`\`bash
-exarchos capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 \`\`\`
 
 The read is read-only. It reads the pinned custody of that exact capsule version. A refusal means: restore the named custody, or correct the input that the message names. Do not paste the current plan text in its place.
@@ -2193,7 +2193,7 @@ Check \`capsule.provenance.compilerVersion\` before dispatch. A fresh prepare co
 | Code | Meaning | Do |
 |------|---------|----|
 | \`WORKFLOW_TYPE_UNSUPPORTED\` | No registered definition for the workflow type | Stop and report the type to a person |
-| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`exarchos describe -f <featureId>\`, and report the phase to a person |
+| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`remit describe -f <featureId>\`, and report the phase to a person |
 | \`NOTHING_TO_PREPARE\` | Every planned task is complete | Go to Step 4 (Review) |
 | \`NO_READY_TASKS\` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
 | \`BASE_UNRESOLVED\` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in \`intent.baseRef\` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
@@ -2208,7 +2208,7 @@ A prepare with unchanged inputs returns its recorded capsule. A valid prepare wi
 
 ### Worktrees
 
-Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Exarchos call makes a worktree.
+Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Remit call makes a worktree.
 
 A task never runs in the checkout that \`prepare\` read, or in the primary worktree of the repository. Settlement refuses both (\`the-checkout\`). Under native isolation, confirm that the first \`pwd\` of each agent is under \`.worktrees/\` **before the agent edits a file**.
 
@@ -2241,7 +2241,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: \`authority.delegatedDecisions[]\`, each with its \`id\`. The worker can record a choice as a rationale that names the \`id\`.
 5. **The accepted design changes**: under a revised design, the \`knowledge.rationale[]\` statements after the design of record.
 
-The worker prompt holds no Exarchos call. A worker never calls \`exarchos\`.
+The worker prompt holds no Remit call. A worker never calls \`remit\`.
 
 
 ### Parallel Dispatch
@@ -2290,7 +2290,7 @@ Task() reply (inline)
 
 ### Land each head on the integration ref
 
-Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Exarchos call:
+Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Remit call:
 
 \`\`\`bash
 git -C <integration checkout> merge --no-edit <task branch>
@@ -2304,9 +2304,9 @@ Settlement checks that every accepted head is an ancestor of the integration tip
 
 ## Step 4: Review
 
-Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Exarchos call.
+Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Remit call.
 
-[Invoke the exarchos:review skill with args: <featureId>]
+[Invoke the remit:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
 
@@ -2364,7 +2364,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 For the overhaul track of refactor, the batch also holds the \`documents\` claim of the \`overhaul-update-docs\` stage. Without it, the walk stays at \`overhaul-update-docs\`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See \`@skills/refactor/references/overhaul-track.md\`.
@@ -2400,7 +2400,7 @@ Settle records the phase move in the same commit as the receipt. Read \`phaseMov
 
 **The critic and the boundary.** The receipt carries \`critic\` (the verdict at the reviewed tip) and \`boundary\` (whether the synthesis boundary holds):
 
-- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the exarchos:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
+- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the remit:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
 - **\`critic.verdict: "NEEDS_FIXES"\`.** The outcome is \`corrective-capsule\` with an unresolved entry for the critic stage (cause \`critic-needs-fixes\`). The phase stays at review. Fix the findings (Corrections, below).
 - **\`critic.verdict: "BLOCKED"\`.** The batch is held (\`deviation-pending\`) with no pending deviation. Report the blocked reason to a person. After the block is removed, settle a new batch with a new critic claim, or prepare again.
 - **A stale critic claim.** A claim for another tip than the observed integration tip gets no verdict. Review the current tip, and settle again.
@@ -2494,7 +2494,7 @@ Decide when to stop and ask a person. A design that keeps failing is a deviation
 ## Context Compaction Recovery
 
 If context compaction occurs during delegation:
-1. Read the workflow with \`exarchos describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
+1. Read the workflow with \`remit describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
 2. Check the worktrees with \`git worktree list\` and \`ls .worktrees/\`, and check the branch of each.
 3. Do NOT create branches again or dispatch agents again until you confirm that they are lost.
 4. Send the saved request file of an interrupted settle again with the same \`batchId\`. The reply is its recorded verdict.
@@ -2525,7 +2525,7 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: cursor > Snap
 name: ideate
 description: "Explore a design with the user and write Design & Rationale in one local spec. Triggers: brainstorm, ideate, or explore options. Continue to plan to decompose the same file."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   category: workflow
   phase-affinity: plan
@@ -2553,12 +2553,12 @@ For deep work, use \`references/design-template.md\`. Research the question loca
 
 ## Save and continue
 
-Ideation makes no Exarchos call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
+Ideation makes no Remit call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
 
 Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requirement concrete acceptance criteria and cover relevant failure cases. Save the file, verify it exists, and pass its checkout-relative path as \`$SPEC_PATH\` to plan. Set \`$DESIGN_DEPTH\` to the selected depth. Pass it as the second argument.
 
 \`\`\`typescript
-[Invoke the exarchos:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
+[Invoke the remit:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
 \`\`\`
 "
 `;
@@ -2566,9 +2566,9 @@ Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requ
 exports[`task 025 — per-runtime snapshot baselines > render dir: cursor > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/cursor/refactor/SKILL.md > rendered/skills/cursor/refactor/SKILL.md 1`] = `
 "---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Remit calls: remit prepare and remit settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -2592,10 +2592,10 @@ metadata:
 
 Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
 
-The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
-2. \`exarchos settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
+1. \`remit prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
+2. \`remit settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
 
 There is no phase verb.
 
@@ -2641,7 +2641,7 @@ Any overhaul measure selects overhaul. The user can force a track with \`--polis
 The brief is the design record at \`docs/specs/YYYY-MM-DD-refactor-<slug>.md\`. Structure its Design & Rationale with \`references/brief-template.md\`, and write its plan with \`@skills/plan/references/spec-template.md\`:
 
 - **Polish:** one task, at \`thin\` depth.
-- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the exarchos:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
+- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the remit:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
 
 Add the workflow block:
 
@@ -2672,7 +2672,7 @@ Review the exact verification commands and options with the operator. If the pro
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 The receipt holds the capsule. \`graph.stages\` lists the stage path of the track. The refusal table of \`@skills/delegate/SKILL.md\` applies.
@@ -2702,12 +2702,12 @@ A refactor can **add** tests. It must **never silently change** an existing char
 **Polish:** follow \`references/polish-track.md\`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 A polish receipt that is not \`settled\` takes a correction: fix the cause, land the new head, and settle a new \`batchId\` on the same capsule.
 
-**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
+**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the remit:delegate skill with args: refactor-<slug>]
 
 Use \`references/doc-update-checklist.md\` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 
@@ -2720,7 +2720,7 @@ Settlement checks that each path is in the tree of that commit. List at least on
 ## Step 6: Finish
 
 - **Polish:** the settle walks \`polish-implement\`, \`polish-validate\` and \`polish-update-docs\` to \`completed\`. Push the integration branch with git.
-- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the exarchos:synthesize skill with args: refactor-<slug>]
+- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the remit:synthesize skill with args: refactor-<slug>]
 
 ## Track switching
 
@@ -2743,9 +2743,9 @@ If the scope grows past the polish limits before prepare, select overhaul and wr
 exports[`task 025 — per-runtime snapshot baselines > render dir: generic > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/generic/delegate/SKILL.md > rendered/skills/generic/delegate/SKILL.md 1`] = `
 "---
 name: delegate
-description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with exarchos prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with exarchos settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
+description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with remit prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with remit settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
 metadata:
-  author: exarchos
+  author: remit
   version: 4.0.0
   mcp-server: exarchos
   category: workflow
@@ -2756,12 +2756,12 @@ metadata:
 
 Dispatch implementation tasks to subagents with full context, worktree isolation and verification scaled to risk. The skill has one flow: **Prepare, Dispatch, Land, Review, Settle.**
 
-A normal workflow makes two Exarchos calls:
+A normal workflow makes two Remit calls:
 
-1. \`exarchos prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
-2. \`exarchos settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
+1. \`remit prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
+2. \`remit settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
-Between the two calls, the work uses the tools of the harness only. The workers make no Exarchos call. The coordinator makes no Exarchos call. A correction is another \`settle\` on the same capsule.
+Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another \`settle\` on the same capsule.
 
 ## Triggers
 
@@ -2786,7 +2786,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: \`the agent's native subagent tool, or sequential execution when unavailable\`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: \`the agent's native subagent tool, or sequential execution when unavailable\`. Remit supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -2821,7 +2821,7 @@ Review the exact check commands and options with the operator. If you have no ap
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
@@ -2852,7 +2852,7 @@ For refactor, supply \`"workflowType": "refactor"\`. The workflow block of the p
 **A capped receipt.** When the receipt is over its response budget, it names its detail read. Read each page with the capsule verb, and follow \`data.continuation\` until you hold every task context:
 
 \`\`\`bash
-exarchos capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 \`\`\`
 
 The read is read-only. It reads the pinned custody of that exact capsule version. A refusal means: restore the named custody, or correct the input that the message names. Do not paste the current plan text in its place.
@@ -2880,7 +2880,7 @@ Check \`capsule.provenance.compilerVersion\` before dispatch. A fresh prepare co
 | Code | Meaning | Do |
 |------|---------|----|
 | \`WORKFLOW_TYPE_UNSUPPORTED\` | No registered definition for the workflow type | Stop and report the type to a person |
-| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`exarchos describe -f <featureId>\`, and report the phase to a person |
+| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`remit describe -f <featureId>\`, and report the phase to a person |
 | \`NOTHING_TO_PREPARE\` | Every planned task is complete | Go to Step 4 (Review) |
 | \`NO_READY_TASKS\` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
 | \`BASE_UNRESOLVED\` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in \`intent.baseRef\` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
@@ -2895,7 +2895,7 @@ A prepare with unchanged inputs returns its recorded capsule. A valid prepare wi
 
 ### Worktrees
 
-Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Exarchos call makes a worktree.
+Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Remit call makes a worktree.
 
 A task never runs in the checkout that \`prepare\` read, or in the primary worktree of the repository. Settlement refuses both (\`the-checkout\`). Under native isolation, confirm that the first \`pwd\` of each agent is under \`.worktrees/\` **before the agent edits a file**.
 
@@ -2926,7 +2926,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: \`authority.delegatedDecisions[]\`, each with its \`id\`. The worker can record a choice as a rationale that names the \`id\`.
 5. **The accepted design changes**: under a revised design, the \`knowledge.rationale[]\` statements after the design of record.
 
-The worker prompt holds no Exarchos call. A worker never calls \`exarchos\`.
+The worker prompt holds no Remit call. A worker never calls \`remit\`.
 
 
 For the grouping strategy and the dispatch posture of each role, see \`references/parallel-strategy.md\`. Dispatch a dependent task only after its blockers have landed (Step 3).
@@ -2960,7 +2960,7 @@ Collect the results with the result-collection primitive of the runtime:
 
 ### Land each head on the integration ref
 
-Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Exarchos call:
+Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Remit call:
 
 \`\`\`bash
 git -C <integration checkout> merge --no-edit <task branch>
@@ -2974,9 +2974,9 @@ Settlement checks that every accepted head is an ancestor of the integration tip
 
 ## Step 4: Review
 
-Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Exarchos call.
+Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Remit call.
 
-[Invoke the exarchos:review skill with args: <featureId>]
+[Invoke the remit:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
 
@@ -3034,7 +3034,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 For the overhaul track of refactor, the batch also holds the \`documents\` claim of the \`overhaul-update-docs\` stage. Without it, the walk stays at \`overhaul-update-docs\`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See \`@skills/refactor/references/overhaul-track.md\`.
@@ -3070,7 +3070,7 @@ Settle records the phase move in the same commit as the receipt. Read \`phaseMov
 
 **The critic and the boundary.** The receipt carries \`critic\` (the verdict at the reviewed tip) and \`boundary\` (whether the synthesis boundary holds):
 
-- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the exarchos:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
+- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the remit:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
 - **\`critic.verdict: "NEEDS_FIXES"\`.** The outcome is \`corrective-capsule\` with an unresolved entry for the critic stage (cause \`critic-needs-fixes\`). The phase stays at review. Fix the findings (Corrections, below).
 - **\`critic.verdict: "BLOCKED"\`.** The batch is held (\`deviation-pending\`) with no pending deviation. Report the blocked reason to a person. After the block is removed, settle a new batch with a new critic claim, or prepare again.
 - **A stale critic claim.** A claim for another tip than the observed integration tip gets no verdict. Review the current tip, and settle again.
@@ -3159,7 +3159,7 @@ Decide when to stop and ask a person. A design that keeps failing is a deviation
 ## Context Compaction Recovery
 
 If context compaction occurs during delegation:
-1. Read the workflow with \`exarchos describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
+1. Read the workflow with \`remit describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
 2. Check the worktrees with \`git worktree list\` and \`ls .worktrees/\`, and check the branch of each.
 3. Do NOT create branches again or dispatch agents again until you confirm that they are lost.
 4. Send the saved request file of an interrupted settle again with the same \`batchId\`. The reply is its recorded verdict.
@@ -3190,7 +3190,7 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: generic > Sna
 name: ideate
 description: "Explore a design with the user and write Design & Rationale in one local spec. Triggers: brainstorm, ideate, or explore options. Continue to plan to decompose the same file."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   category: workflow
   phase-affinity: plan
@@ -3218,12 +3218,12 @@ For deep work, use \`references/design-template.md\`. Research the question loca
 
 ## Save and continue
 
-Ideation makes no Exarchos call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
+Ideation makes no Remit call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
 
 Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requirement concrete acceptance criteria and cover relevant failure cases. Save the file, verify it exists, and pass its checkout-relative path as \`$SPEC_PATH\` to plan. Set \`$DESIGN_DEPTH\` to the selected depth. Pass it as the second argument.
 
 \`\`\`typescript
-[Invoke the exarchos:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
+[Invoke the remit:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
 \`\`\`
 "
 `;
@@ -3231,9 +3231,9 @@ Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requ
 exports[`task 025 — per-runtime snapshot baselines > render dir: generic > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/generic/refactor/SKILL.md > rendered/skills/generic/refactor/SKILL.md 1`] = `
 "---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Remit calls: remit prepare and remit settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -3257,10 +3257,10 @@ metadata:
 
 Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
 
-The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
-2. \`exarchos settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
+1. \`remit prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
+2. \`remit settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
 
 There is no phase verb.
 
@@ -3306,7 +3306,7 @@ Any overhaul measure selects overhaul. The user can force a track with \`--polis
 The brief is the design record at \`docs/specs/YYYY-MM-DD-refactor-<slug>.md\`. Structure its Design & Rationale with \`references/brief-template.md\`, and write its plan with \`@skills/plan/references/spec-template.md\`:
 
 - **Polish:** one task, at \`thin\` depth.
-- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the exarchos:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
+- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the remit:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
 
 Add the workflow block:
 
@@ -3337,7 +3337,7 @@ Review the exact verification commands and options with the operator. If the pro
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 The receipt holds the capsule. \`graph.stages\` lists the stage path of the track. The refusal table of \`@skills/delegate/SKILL.md\` applies.
@@ -3367,12 +3367,12 @@ A refactor can **add** tests. It must **never silently change** an existing char
 **Polish:** follow \`references/polish-track.md\`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 A polish receipt that is not \`settled\` takes a correction: fix the cause, land the new head, and settle a new \`batchId\` on the same capsule.
 
-**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
+**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the remit:delegate skill with args: refactor-<slug>]
 
 Use \`references/doc-update-checklist.md\` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 
@@ -3385,7 +3385,7 @@ Settlement checks that each path is in the tree of that commit. List at least on
 ## Step 6: Finish
 
 - **Polish:** the settle walks \`polish-implement\`, \`polish-validate\` and \`polish-update-docs\` to \`completed\`. Push the integration branch with git.
-- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the exarchos:synthesize skill with args: refactor-<slug>]
+- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the remit:synthesize skill with args: refactor-<slug>]
 
 ## Track switching
 
@@ -3408,9 +3408,9 @@ If the scope grows past the polish limits before prepare, select overhaul and wr
 exports[`task 025 — per-runtime snapshot baselines > render dir: opencode > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/opencode/delegate/SKILL.md > rendered/skills/opencode/delegate/SKILL.md 1`] = `
 "---
 name: delegate
-description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with exarchos prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with exarchos settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
+description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with remit prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with remit settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
 metadata:
-  author: exarchos
+  author: remit
   version: 4.0.0
   mcp-server: exarchos
   category: workflow
@@ -3421,12 +3421,12 @@ metadata:
 
 Dispatch implementation tasks to subagents with full context, worktree isolation and verification scaled to risk. The skill has one flow: **Prepare, Dispatch, Land, Review, Settle.**
 
-A normal workflow makes two Exarchos calls:
+A normal workflow makes two Remit calls:
 
-1. \`exarchos prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
-2. \`exarchos settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
+1. \`remit prepare\` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
+2. \`remit settle\` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
-Between the two calls, the work uses the tools of the harness only. The workers make no Exarchos call. The coordinator makes no Exarchos call. A correction is another \`settle\` on the same capsule.
+Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another \`settle\` on the same capsule.
 
 ## Triggers
 
@@ -3451,7 +3451,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: \`Task\`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: \`Task\`. Remit supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -3486,7 +3486,7 @@ Review the exact check commands and options with the operator. If you have no ap
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
@@ -3517,7 +3517,7 @@ For refactor, supply \`"workflowType": "refactor"\`. The workflow block of the p
 **A capped receipt.** When the receipt is over its response budget, it names its detail read. Read each page with the capsule verb, and follow \`data.continuation\` until you hold every task context:
 
 \`\`\`bash
-exarchos capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 \`\`\`
 
 The read is read-only. It reads the pinned custody of that exact capsule version. A refusal means: restore the named custody, or correct the input that the message names. Do not paste the current plan text in its place.
@@ -3545,7 +3545,7 @@ Check \`capsule.provenance.compilerVersion\` before dispatch. A fresh prepare co
 | Code | Meaning | Do |
 |------|---------|----|
 | \`WORKFLOW_TYPE_UNSUPPORTED\` | No registered definition for the workflow type | Stop and report the type to a person |
-| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`exarchos describe -f <featureId>\`, and report the phase to a person |
+| \`PHASE_NOT_PREPARABLE\` | The stream is at a phase that prepare cannot compile | Read the stream with \`remit describe -f <featureId>\`, and report the phase to a person |
 | \`NOTHING_TO_PREPARE\` | Every planned task is complete | Go to Step 4 (Review) |
 | \`NO_READY_TASKS\` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
 | \`BASE_UNRESOLVED\` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in \`intent.baseRef\` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
@@ -3560,7 +3560,7 @@ A prepare with unchanged inputs returns its recorded capsule. A valid prepare wi
 
 ### Worktrees
 
-Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Exarchos call makes a worktree.
+Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs \`git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>\` with the \`baseCommit\` of the task from the capsule. See \`@skills/git-worktrees/SKILL.md\`. No Remit call makes a worktree.
 
 A task never runs in the checkout that \`prepare\` read, or in the primary worktree of the repository. Settlement refuses both (\`the-checkout\`). Under native isolation, confirm that the first \`pwd\` of each agent is under \`.worktrees/\` **before the agent edits a file**.
 
@@ -3593,7 +3593,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: \`authority.delegatedDecisions[]\`, each with its \`id\`. The worker can record a choice as a rationale that names the \`id\`.
 5. **The accepted design changes**: under a revised design, the \`knowledge.rationale[]\` statements after the design of record.
 
-The worker prompt holds no Exarchos call. A worker never calls \`exarchos\`.
+The worker prompt holds no Remit call. A worker never calls \`remit\`.
 
 
 ### Parallel Dispatch
@@ -3641,7 +3641,7 @@ Task() reply (inline, no poll)
 
 ### Land each head on the integration ref
 
-Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Exarchos call:
+Before the settle, land the head of each task on \`settlementContract.integration.ref\`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Remit call:
 
 \`\`\`bash
 git -C <integration checkout> merge --no-edit <task branch>
@@ -3655,9 +3655,9 @@ Settlement checks that every accepted head is an ancestor of the integration tip
 
 ## Step 4: Review
 
-Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Exarchos call.
+Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Remit call.
 
-[Invoke the exarchos:review skill with args: <featureId>]
+[Invoke the remit:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
 
@@ -3715,7 +3715,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 For the overhaul track of refactor, the batch also holds the \`documents\` claim of the \`overhaul-update-docs\` stage. Without it, the walk stays at \`overhaul-update-docs\`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See \`@skills/refactor/references/overhaul-track.md\`.
@@ -3751,7 +3751,7 @@ Settle records the phase move in the same commit as the receipt. Read \`phaseMov
 
 **The critic and the boundary.** The receipt carries \`critic\` (the verdict at the reviewed tip) and \`boundary\` (whether the synthesis boundary holds):
 
-- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the exarchos:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
+- **\`critic.verdict: "APPROVED"\` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to \`completed\`. Go to the synthesize skill: \`[Invoke the remit:synthesize skill with args: <featureId>]\`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
 - **\`critic.verdict: "NEEDS_FIXES"\`.** The outcome is \`corrective-capsule\` with an unresolved entry for the critic stage (cause \`critic-needs-fixes\`). The phase stays at review. Fix the findings (Corrections, below).
 - **\`critic.verdict: "BLOCKED"\`.** The batch is held (\`deviation-pending\`) with no pending deviation. Report the blocked reason to a person. After the block is removed, settle a new batch with a new critic claim, or prepare again.
 - **A stale critic claim.** A claim for another tip than the observed integration tip gets no verdict. Review the current tip, and settle again.
@@ -3844,7 +3844,7 @@ Decide when to stop and ask a person. A design that keeps failing is a deviation
 ## Context Compaction Recovery
 
 If context compaction occurs during delegation:
-1. Read the workflow with \`exarchos describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
+1. Read the workflow with \`remit describe -f <featureId> --json\`. It gives the phase, the tasks and the recent events, the \`execution.settled\` rows among them.
 2. Check the worktrees with \`git worktree list\` and \`ls .worktrees/\`, and check the branch of each.
 3. Do NOT create branches again or dispatch agents again until you confirm that they are lost.
 4. Send the saved request file of an interrupted settle again with the same \`batchId\`. The reply is its recorded verdict.
@@ -3875,7 +3875,7 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: opencode > Sn
 name: ideate
 description: "Explore a design with the user and write Design & Rationale in one local spec. Triggers: brainstorm, ideate, or explore options. Continue to plan to decompose the same file."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   category: workflow
   phase-affinity: plan
@@ -3903,12 +3903,12 @@ For deep work, use \`references/design-template.md\`. Research the question loca
 
 ## Save and continue
 
-Ideation makes no Exarchos call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
+Ideation makes no Remit call. The design record is a local file, and the first prepare of the workflow takes its approved bytes.
 
 Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requirement concrete acceptance criteria and cover relevant failure cases. Save the file, verify it exists, and pass its checkout-relative path as \`$SPEC_PATH\` to plan. Set \`$DESIGN_DEPTH\` to the selected depth. Pass it as the second argument.
 
 \`\`\`typescript
-[Invoke the exarchos:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
+[Invoke the remit:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]
 \`\`\`
 "
 `;
@@ -3916,9 +3916,9 @@ Write numbered \`DR-N\` headings under \`## Design & Rationale\`. Give each requ
 exports[`task 025 — per-runtime snapshot baselines > render dir: opencode > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/opencode/refactor/SKILL.md > rendered/skills/opencode/refactor/SKILL.md 1`] = `
 "---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Remit calls: remit prepare and remit settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -3942,10 +3942,10 @@ metadata:
 
 Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
 
-The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
-2. \`exarchos settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
+1. \`remit prepare\` starts the workflow from the approved plan. Its bootstrap records \`explore\` and \`brief\`, and the workflow starts at \`polish-implement\` or \`overhaul-delegate\`. On the overhaul track, the delegate skill makes this call.
+2. \`remit settle\` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to \`completed\` in one commit.
 
 There is no phase verb.
 
@@ -3991,7 +3991,7 @@ Any overhaul measure selects overhaul. The user can force a track with \`--polis
 The brief is the design record at \`docs/specs/YYYY-MM-DD-refactor-<slug>.md\`. Structure its Design & Rationale with \`references/brief-template.md\`, and write its plan with \`@skills/plan/references/spec-template.md\`:
 
 - **Polish:** one task, at \`thin\` depth.
-- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the exarchos:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
+- **Overhaul:** a task graph at \`standard\` depth. Use the plan skill to decompose and critique it: [Invoke the remit:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
 
 Add the workflow block:
 
@@ -4022,7 +4022,7 @@ Review the exact verification commands and options with the operator. If the pro
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 The receipt holds the capsule. \`graph.stages\` lists the stage path of the track. The refusal table of \`@skills/delegate/SKILL.md\` applies.
@@ -4052,12 +4052,12 @@ A refactor can **add** tests. It must **never silently change** an existing char
 **Polish:** follow \`references/polish-track.md\`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 A polish receipt that is not \`settled\` takes a correction: fix the cause, land the new head, and settle a new \`batchId\` on the same capsule.
 
-**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
+**Overhaul:** follow \`references/overhaul-track.md\`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the remit:delegate skill with args: refactor-<slug>]
 
 Use \`references/doc-update-checklist.md\` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 
@@ -4070,7 +4070,7 @@ Settlement checks that each path is in the tree of that commit. List at least on
 ## Step 6: Finish
 
 - **Polish:** the settle walks \`polish-implement\`, \`polish-validate\` and \`polish-update-docs\` to \`completed\`. Push the integration branch with git.
-- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the exarchos:synthesize skill with args: refactor-<slug>]
+- **Overhaul:** the settle walks \`overhaul-delegate\`, \`overhaul-review\`, \`overhaul-update-docs\` and \`synthesize\` to \`completed\`. Open the PR with harness tools: [Invoke the remit:synthesize skill with args: refactor-<slug>]
 
 ## Track switching
 
@@ -4093,9 +4093,9 @@ If the scope grows past the polish limits before prepare, select overhaul and wr
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/cleanup/SKILL.md > rendered/skills/standard/cleanup/SKILL.md 1`] = `
 "---
 name: cleanup
-description: "Post-merge harness cleanup. Verifies that the PRs merged with the agent's own tools, removes the worktrees of the workflow and syncs the merged branches. Makes no Exarchos call: the boundary settle already moved the workflow to completed. Use when the user says 'cleanup', 'mark as done', or runs /cleanup. Do NOT use before PRs are merged."
+description: "Post-merge harness cleanup. Verifies that the PRs merged with the agent's own tools, removes the worktrees of the workflow and syncs the merged branches. Makes no Remit call: the boundary settle already moved the workflow to completed. Use when the user says 'cleanup', 'mark as done', or runs /cleanup. Do NOT use before PRs are merged."
 metadata:
-  author: exarchos
+  author: remit
   version: 3.0.0
   mcp-server: exarchos
   category: workflow
@@ -4106,15 +4106,15 @@ metadata:
 
 ## Overview
 
-Cleanup is harness work after the merge. It makes **no Exarchos call**.
+Cleanup is harness work after the merge. It makes **no Remit call**.
 
-The settle that judged the synthesis boundary moved the workflow to \`completed\` before the PRs opened. Exarchos has no cleanup action, no worktree action and no merge record. Cleanup removes what the harness made: the worktrees of the tasks and the merged local branches.
+The settle that judged the synthesis boundary moved the workflow to \`completed\` before the PRs opened. Remit has no cleanup action, no worktree action and no merge record. Cleanup removes what the harness made: the worktrees of the tasks and the merged local branches.
 
 ## VCS Provider
 
-Exarchos reads no PR, CI or review state, and it does no VCS write.
+Remit reads no PR, CI or review state, and it does no VCS write.
 Read the merge state of each PR with your own tools: \`gh\` or the GitHub MCP server for GitHub, \`glab\` for GitLab, \`az repos\` for Azure DevOps.
-If your tools cannot do a read or a write, stop and report. There is no Exarchos fallback.
+If your tools cannot do a read or a write, stop and report. There is no Remit fallback.
 
 ## Triggers
 
@@ -4135,7 +4135,7 @@ Activate this skill when:
 Read the workflow, to confirm that it is \`completed\` and to list its tasks:
 
 \`\`\`bash
-exarchos describe -f <featureId> --json
+remit describe -f <featureId> --json
 \`\`\`
 
 If the phase is not \`completed\`, the boundary is open. Do not remove the worktrees: a correction needs them. Go back to the delegate skill or the review skill.
@@ -4152,7 +4152,7 @@ Collect the head branch names of the merged PRs (\`mergedBranches\`). **Safety c
 
 ### 3. Post-merge regression check (advisory)
 
-Run the test command of the project once on \`main\` after the merge, with the project tools. A failure is a finding to report to the user. It does not block the cleanup, and it is not an Exarchos record.
+Run the test command of the project once on \`main\` after the merge, with the project tools. A failure is a finding to report to the user. It does not block the cleanup, and it is not an Remit record.
 
 ### 4. Remove the worktrees
 
@@ -4183,7 +4183,7 @@ git branch -d <merged-branch-1> <merged-branch-2> ...
 ## Cleanup Complete
 
 **Feature:** <featureId>
-**Phase in Exarchos:** completed (set by the boundary settle)
+**Phase in Remit:** completed (set by the boundary settle)
 **PRs merged:** <count>
 **Worktrees removed:** <count>
 **Branches synced:** ✓
@@ -4204,16 +4204,16 @@ git branch -d <merged-branch-1> <merged-branch-2> ...
 | Skip merge verification | Always verify the merge with your own tools first |
 | Remove worktrees before the boundary settle | Keep them until the workflow is \`completed\` and merged |
 | Force-remove a dirty worktree | Resolve the work first |
-| Call Exarchos to mark the workflow done | Nothing to call: the settle already completed it |
+| Call Remit to mark the workflow done | Nothing to call: the settle already completed it |
 "
 `;
 
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/debug/SKILL.md > rendered/skills/standard/debug/SKILL.md 1`] = `
 "---
 name: debug
-description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 'investigate issue', 'something is broken', or /debug. Hotfix track for quick fixes, thorough track for root cause analysis. The skill selects the track, investigates and writes the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Do NOT use for feature development or refactoring. Do NOT escalate to /ideate unless the fix requires architectural redesign."
+description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 'investigate issue', 'something is broken', or /debug. Hotfix track for quick fixes, thorough track for root cause analysis. The skill selects the track, investigates and writes the typed plan, then makes two Remit calls: remit prepare and remit settle. Do NOT use for feature development or refactoring. Do NOT escalate to /ideate unless the fix requires architectural redesign."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -4236,10 +4236,10 @@ metadata:
 
 Investigation-first workflow for bugs and regressions. It has two tracks: **hotfix** (fast, minimal ceremony) and **thorough** (full root cause analysis).
 
-The triage, the investigation, the root cause analysis and the fix design are harness work before the first Exarchos call. The skill then writes a typed plan whose workflow block records the track and the facts of those phases, and it makes two Exarchos calls:
+The triage, the investigation, the root cause analysis and the fix design are harness work before the first Remit call. The skill then writes a typed plan whose workflow block records the track and the facts of those phases, and it makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from the approved plan. Its bootstrap records the triage, investigation and design phases, and the workflow starts at the implement step of the track.
-2. \`exarchos settle\` judges the fix claim, runs the integration suite at the integration tip, judges the critic claim on the thorough track, and walks the workflow to \`completed\` in one commit.
+1. \`remit prepare\` starts the workflow from the approved plan. Its bootstrap records the triage, investigation and design phases, and the workflow starts at the implement step of the track.
+2. \`remit settle\` judges the fix claim, runs the integration suite at the integration tip, judges the critic claim on the thorough track, and walks the workflow to \`completed\` in one commit.
 
 There is no phase verb. If the investigation ends before a fix (no fix is necessary, or the fix needs a redesign), no workflow starts, so there is nothing to cancel.
 
@@ -4328,7 +4328,7 @@ Review the exact verification commands and options with the operator. If the pro
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 The receipt holds the capsule. \`graph.stages\` lists the stage path of the track. Keep \`capsuleVersion\`, the task id, its \`baseCommit\`, \`settlementContract.integration.ref\` and, on the thorough track, the \`stageId\` of the \`critic\` stage. The refusal table of \`@skills/delegate/SKILL.md\` applies.
@@ -4356,7 +4356,7 @@ git -C <integration checkout> merge --no-edit debug/<issue-slug>
 
 ## Step 7: Review (thorough track only)
 
-Run \`@skills/review/SKILL.md\` on the integration tip. It returns one critic claim, and it makes no Exarchos call. Also check that the fix matches the RCA root cause and the fix design.
+Run \`@skills/review/SKILL.md\` on the integration tip. It returns one critic claim, and it makes no Remit call. Also check that the fix matches the RCA root cause and the fix design.
 
 ## Step 8: Settle
 
@@ -4373,7 +4373,7 @@ Write one batch with the fix claim and, on the thorough track, the critic claim:
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 Omit \`critic\` on the hotfix track. Settlement runs the gates of the fix in its worktree and the integration suite at the integration tip. One settle walks the stage path to \`completed\`. A receipt with \`corrective-capsule\`, \`rejected\`, a stayed \`phaseMove\` or \`critic.verdict: "NEEDS_FIXES"\` takes a correction: fix the cause, land the new head, and settle a new \`batchId\` on the same capsule. The full receipt table is in \`@skills/delegate/SKILL.md\`.
@@ -4381,7 +4381,7 @@ Omit \`critic\` on the hotfix track. Settlement runs the gates of the fix in its
 ## Step 9: Finish
 
 - **Hotfix, \`never\`.** The fix is on the integration branch. Push it with git. Write a follow-up note for a full RCA (\`references/hotfix-track.md\`).
-- **Hotfix \`always\`, or thorough.** The settle reached the synthesis boundary, and the workflow is complete in Exarchos. Follow \`@skills/synthesize/SKILL.md\` to open the PR with harness tools. On the thorough track, link the RCA in the PR body.
+- **Hotfix \`always\`, or thorough.** The settle reached the synthesis boundary, and the workflow is complete in Remit. Follow \`@skills/synthesize/SKILL.md\` to open the PR with harness tools. On the thorough track, link the RCA in the PR body.
 
 **Human checkpoint:** confirm the merge.
 
@@ -4392,11 +4392,11 @@ If the fix needs architectural changes, stop before prepare. Tell the user:
 > This issue needs architectural changes that exceed the scope of a bug fix.
 > Run \`ideate\` to design the solution. The investigation notes are in \`<path>\`.
 
-No debug workflow starts, so nothing needs to be cancelled. After prepare, an abandoned workflow is an inert stream: it gets no later settlement, and \`exarchos describe -f <featureId>\` shows it.
+No debug workflow starts, so nothing needs to be cancelled. After prepare, an abandoned workflow is an inert stream: it gets no later settlement, and \`remit describe -f <featureId>\` shows it.
 
 ## Resume after a context break
 
-Run \`@skills/rehydrate/SKILL.md\`. It reads the workflow with \`exarchos describe\` and the capsule with \`exarchos capsule\`.
+Run \`@skills/rehydrate/SKILL.md\`. It reads the workflow with \`remit describe\` and the capsule with \`remit capsule\`.
 
 ## Completion criteria
 
@@ -4404,7 +4404,7 @@ Run \`@skills/rehydrate/SKILL.md\`. It reads the workflow with \`exarchos descri
 
 - [ ] Root cause identified, even briefly
 - [ ] Minimal fix in a linked worktree, with a regression test
-- [ ] \`exarchos settle\` moved the phase to \`completed\`
+- [ ] \`remit settle\` moved the phase to \`completed\`
 - [ ] Follow-up RCA note written
 - [ ] Changes pushed or merged
 
@@ -4413,7 +4413,7 @@ Run \`@skills/rehydrate/SKILL.md\`. It reads the workflow with \`exarchos descri
 - [ ] RCA documented in \`docs/rca/\` and fix design written
 - [ ] Fix matches the RCA, with a characterization test and a fix test
 - [ ] Critic claim from the review skill in the settle batch
-- [ ] \`exarchos settle\` walked to \`completed\` at the synthesis boundary
+- [ ] \`remit settle\` walked to \`completed\` at the synthesis boundary
 - [ ] PR opened through the synthesize skill and merged
 
 ## Anti-patterns
@@ -4436,9 +4436,9 @@ See \`references/troubleshooting.md\` for CLI refusals, a stayed phase move and 
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/discover/SKILL.md > rendered/skills/standard/discover/SKILL.md 1`] = `
 "---
 name: discover
-description: "Research and discovery workflow for document deliverables: competitive analyses, architecture comparisons, ADR scaffolding, literature reviews, vendor evaluations. No TDD requirement. Two Exarchos calls: exarchos prepare starts the workflow, and exarchos settle judges the source documents and the report. Phases: gathering, synthesizing, completed. Triggers: 'discover', 'research', 'explore topic', or discover."
+description: "Research and discovery workflow for document deliverables: competitive analyses, architecture comparisons, ADR scaffolding, literature reviews, vendor evaluations. No TDD requirement. Two Remit calls: remit prepare starts the workflow, and remit settle judges the source documents and the report. Phases: gathering, synthesizing, completed. Triggers: 'discover', 'research', 'explore topic', or discover."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -4449,10 +4449,10 @@ metadata:
 
 A workflow type for tasks whose deliverable is a **document, not code**. It has no verification gates (there is nothing to test), so the verification ladder does not apply.
 
-The workflow makes two Exarchos calls:
+The workflow makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from an approved typed plan and compiles one capsule with two document stages: \`gathering\` and \`synthesizing\`.
-2. \`exarchos settle\` judges one document claim for each stage. It checks that each claimed path is in the tree of the claimed commit, and it walks the workflow to \`completed\`.
+1. \`remit prepare\` starts the workflow from an approved typed plan and compiles one capsule with two document stages: \`gathering\` and \`synthesizing\`.
+2. \`remit settle\` judges one document claim for each stage. It checks that each claimed path is in the tree of the claimed commit, and it walks the workflow to \`completed\`.
 
 There is no phase verb, no integration ref and no integration suite.
 
@@ -4471,7 +4471,7 @@ There is no phase verb, no integration ref and no integration suite.
 
 ## Research before a deep design
 
-At the \`deep\` depth, an \`ideate\` author can run a discovery first, but only after the user agrees. Cite the report path and a \`correlationId\` in the Exploration section of the design record, and record the same \`correlationId\` in the report. The link is in the two documents. No Exarchos call records it.
+At the \`deep\` depth, an \`ideate\` author can run a discovery first, but only after the user agrees. Cite the report path and a \`correlationId\` in the Exploration section of the design record, and record the same \`correlationId\` in the report. The link is in the two documents. No Remit call records it.
 
 ## Step 1: Write the typed plan
 
@@ -4496,7 +4496,7 @@ Review the exact check commands and options with the operator. If you have no ap
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 Keep \`capsuleVersion\`. \`graph.stages\` lists \`document:gathering\` and \`document:synthesizing\`.
@@ -4535,7 +4535,7 @@ Write one document claim for each stage. Each claim names the paths that the sta
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 The settle walks \`gathering\` to \`synthesizing\` to \`completed\`. A path that is not in the tree of its commit leaves its stage unresolved. Commit the missing file, and settle a new \`batchId\` on the same capsule.
@@ -4552,9 +4552,9 @@ If the discovery finds an implementation need:
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/dogfood/SKILL.md > rendered/skills/standard/dogfood/SKILL.md 1`] = `
 "---
 name: dogfood
-description: "Review failed Exarchos CLI calls from the current session, diagnose root causes, and categorize each into code bug, documentation issue, or user error. Use when the user says 'dogfood', 'review failures', 'what went wrong', 'triage errors', or runs /dogfood. Scopes to the Exarchos workflow verbs (exarchos prepare, exarchos settle) and the reads beside them (exarchos describe, exarchos capsule, exarchos export, exarchos doctor). Do NOT use for debugging application code or non-Exarchos tool failures."
+description: "Review failed Remit CLI calls from the current session, diagnose root causes, and categorize each into code bug, documentation issue, or user error. Use when the user says 'dogfood', 'review failures', 'what went wrong', 'triage errors', or runs /dogfood. Scopes to the Remit workflow verbs (remit prepare, remit settle) and the reads beside them (remit describe, remit capsule, remit export, remit doctor). Do NOT use for debugging application code or non-Remit tool failures."
 metadata:
-  author: exarchos
+  author: remit
   version: 3.0.0
   mcp-server: exarchos
   category: utility
@@ -4564,19 +4564,19 @@ metadata:
 
 ## VCS Provider
 
-This skill makes no VCS provider call through Exarchos. It drafts issues, and the coordinator files each approved issue through its harness, outside governance.
+This skill makes no VCS provider call through Remit. It drafts issues, and the coordinator files each approved issue through its harness, outside governance.
 
 ## Overview
 
-Retrospective analysis of the Exarchos calls of a session. A workflow makes two Exarchos calls, \`exarchos prepare\` and \`exarchos settle\`, so a failure is a refusal of one of them, a receipt that the agent misread, or a read that failed. The skill uses the read commands of the CLI as its diagnostic instruments:
+Retrospective analysis of the Remit calls of a session. A workflow makes two Remit calls, \`remit prepare\` and \`remit settle\`, so a failure is a refusal of one of them, a receipt that the agent misread, or a read that failed. The skill uses the read commands of the CLI as its diagnostic instruments:
 
 | Command | What it shows |
 |---------|---------------|
-| \`exarchos describe -f <featureId> --json\` | The stored workflow: phase, tasks, artifacts, recent events |
-| \`exarchos capsule --stream-id <id> --capsule-version <n>\` | The pinned task contexts and terms of a capsule |
-| \`exarchos export -f <featureId>\` | A replayable bundle: every event, the folded state and the artifacts |
-| \`exarchos prepare --help\`, \`exarchos settle --help\` | Every flag of the two verbs with its description |
-| \`exarchos doctor\` | The install, the config, the runtime and the invariant catalog |
+| \`remit describe -f <featureId> --json\` | The stored workflow: phase, tasks, artifacts, recent events |
+| \`remit capsule --stream-id <id> --capsule-version <n>\` | The pinned task contexts and terms of a capsule |
+| \`remit export -f <featureId>\` | A replayable bundle: every event, the folded state and the artifacts |
+| \`remit prepare --help\`, \`remit settle --help\` | Every flag of the two verbs with its description |
+| \`remit doctor\` | The install, the config, the runtime and the invariant catalog |
 
 Three failure modes need three different fixes: code changes, documentation updates, or better agent behavior. Do not mix them.
 
@@ -4592,7 +4592,7 @@ Activate this skill when:
 
 ### Step 1: Collect the failed calls
 
-Review the session for Exarchos CLI calls. A failure signal is:
+Review the session for Remit CLI calls. A failure signal is:
 - an exit code of \`1\` (invalid input), \`2\` (refusal) or \`3\` (uncaught failure)
 - \`success: false\` in a \`--json\` envelope, with \`error.code\` and \`error.message\`
 - a settle receipt whose \`outcome\` is not \`settled\` or \`accepted-with-rationale\`, when the agent did not expect it
@@ -4605,14 +4605,14 @@ Group a retry sequence as one finding.
 
 For each workflow in scope (the \`$ARGUMENTS\` feature ID, or the workflows of the session):
 
-1. Read the workflow with \`exarchos describe -f <featureId> --json\`. Check \`workflowExists\` first.
-2. For a settle failure, recover the prepare receipt for the capsule version named by the batch. Compare the claims with \`contracts.taskResults\`, the critic claim with the \`critic\` stage, and the documentation claims with the \`document\` stages in that receipt. Use \`exarchos capsule\` for paged task details and follow its continuation as needed. Record any full-capsule evidence you could not recover.
-3. For a sequence question, write the bundle with \`exarchos export\` and read \`events.jsonl\`: the \`workflow.prepared\`, \`execution.settled\` and \`workflow.transition\` rows, in order.
-4. Run \`exarchos doctor\` when the failure points at the install, the config or the catalog.
+1. Read the workflow with \`remit describe -f <featureId> --json\`. Check \`workflowExists\` first.
+2. For a settle failure, recover the prepare receipt for the capsule version named by the batch. Compare the claims with \`contracts.taskResults\`, the critic claim with the \`critic\` stage, and the documentation claims with the \`document\` stages in that receipt. Use \`remit capsule\` for paged task details and follow its continuation as needed. Record any full-capsule evidence you could not recover.
+3. For a sequence question, write the bundle with \`remit export\` and read \`events.jsonl\`: the \`workflow.prepared\`, \`execution.settled\` and \`workflow.transition\` rows, in order.
+4. Run \`remit doctor\` when the failure points at the install, the config or the catalog.
 
 ### Step 3: Read the friction reports
 
-Agents file friction reports with \`exarchos feedback\`, at the moment a call hurts. Each report is a \`feedback.recorded\` event in the local event store, on its own feedback stream. Collect the feedback calls of the session from the transcript. Treat each report as a pre-seeded finding: its message is the account of the agent, and its session context names the workflow, the command and the error code. Merge a report and its trace evidence into one finding.
+Agents file friction reports with \`remit feedback\`, at the moment a call hurts. Each report is a \`feedback.recorded\` event in the local event store, on its own feedback stream. Collect the feedback calls of the session from the transcript. Treat each report as a pre-seeded finding: its message is the account of the agent, and its session context names the workflow, the command and the error code. Merge a report and its trace evidence into one finding.
 
 ### Step 4: Diagnose each failure
 
@@ -4688,11 +4688,11 @@ For the **Code Bug** and **Documentation Issue** findings, offer to file issues.
     {
       "id": 1,
       "bucket": "code_bug | documentation_issue | user_error",
-      "command": "exarchos settle",
+      "command": "remit settle",
       "error": "INVALID_INPUT: ...",
       "root_cause": "The skill example puts reason on a completed claim",
-      "trace_evidence": "exarchos settle --help says a completed claim carries no reason",
-      "authoritative_ref": "exarchos settle --help",
+      "trace_evidence": "remit settle --help says a completed claim carries no reason",
+      "authoritative_ref": "remit settle --help",
       "severity": "HIGH | MEDIUM | LOW",
       "suggested_fix": "Remove reason from the completed claim example",
       "issue_draft": { "title": "docs: completed claim example carries a reason", "labels": ["documentation"], "body": "..." }
@@ -4712,7 +4712,7 @@ For the **Code Bug** and **Documentation Issue** findings, offer to file issues.
 | File duplicate issues | Check the open and closed issues before you draft |
 | Count retries as separate failures | Group a retry sequence as one finding |
 | Ignore a call that succeeded after a retry | It shows friction, also when it worked |
-| Include non-Exarchos failures | Scope to the Exarchos CLI |
+| Include non-Remit failures | Scope to the Remit CLI |
 "
 `;
 
@@ -4721,7 +4721,7 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Sn
 name: git-worktrees
 description: "Git worktree management for parallel agent team development. Triggers: 'create worktree', 'worktree setup', or during /delegate dispatch. Do NOT use for branch creation without delegation context."
 metadata:
-  author: exarchos
+  author: remit
   version: 1.0.0
   mcp-server: exarchos
   category: utility
@@ -4732,7 +4732,7 @@ metadata:
 
 ## Overview
 
-Create and manage isolated git worktrees for parallel development tasks. This is harness work with git. No Exarchos call makes, checks or removes a worktree. Settlement observes the worktree that each claim names.
+Create and manage isolated git worktrees for parallel development tasks. This is harness work with git. No Remit call makes, checks or removes a worktree. Settlement observes the worktree that each claim names.
 
 ## Triggers
 
@@ -4883,7 +4883,7 @@ When delegation skill spawns parallel tasks:
 
 ## Landing Handoff
 
-The coordinator lands the head of each task through its harness, as the delegate skill describes (\`@skills/delegate/SKILL.md\`, section "Land each head on the integration ref"). It lands each head on \`settlementContract.integration.ref\` before the review and before the settle, because the critic and the synthesis boundary read the integration tip. It lands one head at a time, in dependency order, from the integration checkout with an empty \`git status --porcelain\`. Use a fast-forward or a merge commit, for example \`git merge --no-edit <task branch>\`. Never squash or rebase a head: the landed commit then holds no claimed head, and settlement keeps the boundary open. Before a landing is tried again, \`git merge-base --is-ancestor <task head> <integration-branch>\` exits 0 to skip the worktree or 1 to land it, and any other exit stops the landing. The landing makes no Exarchos call. Settle observes the landing by ancestry.
+The coordinator lands the head of each task through its harness, as the delegate skill describes (\`@skills/delegate/SKILL.md\`, section "Land each head on the integration ref"). It lands each head on \`settlementContract.integration.ref\` before the review and before the settle, because the critic and the synthesis boundary read the integration tip. It lands one head at a time, in dependency order, from the integration checkout with an empty \`git status --porcelain\`. Use a fast-forward or a merge commit, for example \`git merge --no-edit <task branch>\`. Never squash or rebase a head: the landed commit then holds no claimed head, and settlement keeps the boundary open. Before a landing is tried again, \`git merge-base --is-ancestor <task head> <integration-branch>\` exits 0 to skip the worktree or 1 to land it, and any other exit stops the landing. The landing makes no Remit call. Settle observes the landing by ancestry.
 
 Worktree cleanup (step 7 above) runs after \`git merge-base --is-ancestor <accepted head> <integration-branch>\` exits 0 for that worktree.
 
@@ -4909,9 +4909,9 @@ For worktree cleanup:
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/invariants/SKILL.md > rendered/skills/standard/invariants/SKILL.md 1`] = `
 "---
 name: invariants
-description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs exarchos doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
+description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: authoring
@@ -4926,10 +4926,10 @@ This skill turns an architectural rule in the head of the author into a **regist
 A catalog is a local file: a Markdown file whose YAML front matter holds \`schema-version: 3\` and an \`invariants:\` list. The agent writes the entry into that file, and then validates it:
 
 \`\`\`bash
-exarchos doctor
+remit doctor
 \`\`\`
 
-The \`invariants-catalog\` check of doctor parses and merges every registered catalog. A malformed entry, a wrong field, a reused reserved id or an unreadable catalog gives a Warning that names the cause. The next \`exarchos prepare\` binds the catalog into the capsule, and the critic review audits the diff against it.
+The \`invariants-catalog\` check of doctor parses and merges every registered catalog. A malformed entry, a wrong field, a reused reserved id or an unreadable catalog gives a Warning that names the cause. The next \`remit prepare\` binds the catalog into the capsule, and the critic review audits the diff against it.
 
 The division of labor:
 
@@ -4969,10 +4969,10 @@ Ask the author to state the rule in one sentence. Distill it into a precise \`su
 - \`cost-of-load\` is \`always-load\`, \`reference-only\`, or \`archivable\`. Ask when the rule should be loaded.
 - \`severity.default\`: \`blocking\` or \`advisory\`.
 - \`severity.by-workflow\` (optional): a lower severity for cheap workflows (for example \`oneshot: advisory\`).
-- \`integrity-class\` (enum \`substrate | sdlc | authoring | user\`): the override authority of the entry, not its namespace. For a rule of the consumer project, this is \`user\`. \`substrate\` and \`sdlc\` are the classes of Exarchos itself.
-- **The catalog and its id namespace.** The choice is *Exarchos substrate or project rule*:
-  - **A user catalog, with \`U-N\` ids, holds the rules of your project.** It is the default for everyone who consumes Exarchos. Register it as \`{ path: <file>, tier: user }\`.
-  - **The dev catalog, with \`INV-N\` ids, is the reserved substrate catalog of Exarchos.** Use it **only inside the Exarchos repository**. An \`INV-N\` id in a consumer catalog collides with the ids that Exarchos ships, and doctor reports an \`INV-*\` id in a user catalog.
+- \`integrity-class\` (enum \`substrate | sdlc | authoring | user\`): the override authority of the entry, not its namespace. For a rule of the consumer project, this is \`user\`. \`substrate\` and \`sdlc\` are the classes of Remit itself.
+- **The catalog and its id namespace.** The choice is *Remit substrate or project rule*:
+  - **A user catalog, with \`U-N\` ids, holds the rules of your project.** It is the default for everyone who consumes Remit. Register it as \`{ path: <file>, tier: user }\`.
+  - **The dev catalog, with \`INV-N\` ids, is the reserved substrate catalog of Remit.** Use it **only inside the Remit repository**. An \`INV-N\` id in a consumer catalog collides with the ids that Remit ships, and doctor reports an \`INV-*\` id in a user catalog.
 
 ### 4. Enforce: \`mode: audit\` by default, \`mode: check\` as an opt-in
 
@@ -5000,7 +5000,7 @@ This step is a **gate, not a formality**. Always:
 2. Ask explicitly: "Add this entry to \`<catalog>\`?" Do not write before the author confirms.
 3. After the confirmation, append the entry to the \`invariants:\` list of the front matter. Keep the indentation and the field order of the existing entries.
 4. If the catalog is new, create it from the starter below, and register it in \`.exarchos.yml\` under \`invariants.catalogs\`.
-5. Run \`exarchos doctor\`. If \`invariants-catalog\` is a Warning, fix the cause that it names and run doctor again.
+5. Run \`remit doctor\`. If \`invariants-catalog\` is a Warning, fix the cause that it names and run doctor again.
 6. Commit the catalog (and \`.exarchos.yml\`) with git.
 
 **Starter for a new user catalog** (for example \`.exarchos/invariants.md\`):
@@ -5033,7 +5033,7 @@ Steps 1 to 6 author a NEW entry. To correct an existing entry, edit that entry i
 - **Change only the fields that the author named.** Keep every other field as it is. Do not restate the entry from memory, and do not drop a \`references\` list or an affinity that the author did not mention. A changed field is replaced whole (a new \`enforcement\` replaces the whole block).
 - **Never add a second entry with the same id.** The loader refuses a catalog with a duplicate id.
 
-The gate is the same as step 6: show the before and after of the entry, get explicit confirmation, write it, run \`exarchos doctor\`, and commit.
+The gate is the same as step 6: show the before and after of the entry, get explicit confirmation, write it, run \`remit doctor\`, and commit.
 
 If no entry carries the id, list the ids of the catalog and ask the author which one to amend, or author a new entry. If the catalog reads no entries at all, check that you named the right catalog before you conclude that the entry is missing.
 
@@ -5048,7 +5048,7 @@ For one \`U-*\` entry authored through all 6 steps, see \`@references/worked-exa
 | Add a second entry to "update" one | Edit the existing entry by its id |
 | Re-author a whole entry to change one field | Change only the named fields, and keep the rest |
 | Rename the \`id\` of an entry | The id is the primary key of the catalog |
-| Declare an entry valid yourself | Run \`exarchos doctor\`, and fix each warning |
+| Declare an entry valid yourself | Run \`remit doctor\`, and fix each warning |
 | Use \`mode: check\` by default | Use \`mode: audit\`. \`check\` is an opt-in (\`@references/check-mode.md\`) |
 | Write before the author confirms | Show the entry, and ask explicitly |
 | Author an \`INV-N\` id in a consumer repo | Use a user catalog with \`U-N\` ids |
@@ -5060,9 +5060,9 @@ For one \`U-*\` entry authored through all 6 steps, see \`@references/worked-exa
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/onboard/SKILL.md > rendered/skills/standard/onboard/SKILL.md 1`] = `
 "---
 name: onboard
-description: "Onboard an existing Git repository to Exarchos. Preview onboarding, review .exarchos.yml and the verification profile, run doctor, and guide the first prepare and settle workflow. Use when a team wants to adopt Exarchos in an existing repo or asks whether a checkout is ready for its first workflow."
+description: "Onboard an existing Git repository to Remit. Preview onboarding, review .exarchos.yml and the verification profile, run doctor, and guide the first prepare and settle workflow. Use when a team wants to adopt Remit in an existing repo or asks whether a checkout is ready for its first workflow."
 metadata:
-  author: exarchos
+  author: remit
   version: 1.0.0
   category: utility
 ---
@@ -5076,10 +5076,10 @@ Work from the existing Git checkout the user wants to onboard. Confirm its root,
 Run the preview first:
 
 \`\`\`bash
-exarchos onboard --dry-run --json
+remit onboard --dry-run --json
 \`\`\`
 
-Summarize the planned writes, including any agent configuration, skills, or hook bindings. If the repo uses \`.exarchos.yaml\` and the preview proposes a new \`.exarchos.yml\`, resolve which filename the repo will keep before applying. If the user asked for a preview, report the plan and stop there. When onboarding changes are authorized, run \`exarchos onboard --json\`. Use \`--no-hooks\` if the user wants to skip the SessionStart binding. Keep the existing config and leave \`--force\` off. Review the resulting diff and use a new preview to diagnose a partially applied run.
+Summarize the planned writes, including any agent configuration, skills, or hook bindings. If the repo uses \`.exarchos.yaml\` and the preview proposes a new \`.exarchos.yml\`, resolve which filename the repo will keep before applying. If the user asked for a preview, report the plan and stop there. When onboarding changes are authorized, run \`remit onboard --json\`. Use \`--no-hooks\` if the user wants to skip the SessionStart binding. Keep the existing config and leave \`--force\` off. Review the resulting diff and use a new preview to diagnose a partially applied run.
 
 ## Review the verification setup
 
@@ -5094,7 +5094,7 @@ Explain any defaults that matter to the verdict. When a required command is uncl
 Run diagnostics from that checkout:
 
 \`\`\`bash
-exarchos doctor --json
+remit doctor --json
 \`\`\`
 
 Explain warnings that affect the first run, especially unresolved verification commands and registered catalogs that fail to load. Fix in-scope setup problems and rerun doctor. Treat doctor as a setup check. The prepare receipt and the settlement verdict show what the workflow actually used.
@@ -5103,10 +5103,10 @@ Explain warnings that affect the first run, especially unresolved verification c
 
 Pick a small real change the user wants. For a single-task change, follow \`@skills/oneshot/SKILL.md\` for the typed plan and request shapes. Use \`@skills/delegate/SKILL.md\` when the first change needs a larger approved plan. Offer a walkthrough when the user wants to see the steps before running them.
 
-1. Prepare from the approved typed design. Use its exact approved file digest, a fresh feature ID, the integration checkout as \`repoRoot\`, and the integration branch as \`baseRef\`. Send the request with \`exarchos prepare --input <prepare-request.json> --json\`. If approval for the verification profile is pending, omit \`verificationProfileDigest\`. Review the profile from \`VERIFICATION_APPROVAL_REQUIRED\` with the operator, then send the approved digest. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
+1. Prepare from the approved typed design. Use its exact approved file digest, a fresh feature ID, the integration checkout as \`repoRoot\`, and the integration branch as \`baseRef\`. Send the request with \`remit prepare --input <prepare-request.json> --json\`. If approval for the verification profile is pending, omit \`verificationProfileDigest\`. Review the profile from \`VERIFICATION_APPROVAL_REQUIRED\` with the operator, then send the approved digest. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 2. Save the capsule version, task ID, task base commit, and integration ref. Review the profile at \`data.capsule.settlementContract.verificationProfile\` when the full capsule is present. Compare its commands, resolution sources, and unresolved terms with the review above. If the receipt is capped, use its typed detail read for task terms and say which profile details the response exposed.
 3. Have the harness do the approved work in scope and land the committed task head on the pinned integration ref through the repository's normal Git process. Use the actual task worktree and branch as claim coordinates.
-4. Submit the claim with the prepared capsule version and a batch ID using \`exarchos settle --input <settle-request.json> --json\`. Read the outcome, accepted tasks, unresolved causes, and phase move. Retry an identical request with the same batch ID. Use a new batch ID after correcting the work or claim.
+4. Submit the claim with the prepared capsule version and a batch ID using \`remit settle --input <settle-request.json> --json\`. Read the outcome, accepted tasks, unresolved causes, and phase move. Retry an identical request with the same batch ID. Use a new batch ID after correcting the work or claim.
 5. Report the config changes, the doctor result, the capsule version and verification terms confirmed, and the settlement outcome. If the user chose a walkthrough or a step was blocked, report the last verified step.
 "
 `;
@@ -5114,9 +5114,9 @@ Pick a small real change the user wants. For a single-task change, follow \`@ski
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/oneshot/SKILL.md > rendered/skills/standard/oneshot/SKILL.md 1`] = `
 "---
 name: oneshot
-description: "Lightweight workflow for straightforward changes: a short typed plan, one in-session task, and an optional PR. Two Exarchos calls: exarchos prepare compiles the capsule, and exarchos settle judges the task and moves the workflow to completed. The synthesis policy in the plan selects direct commit (never) or a PR (always). Use for trivial fixes, config tweaks, single-file changes, or exploratory work that does not need subagent dispatch or a separate review. Triggers: 'oneshot', 'quick fix', 'small change', or oneshot."
+description: "Lightweight workflow for straightforward changes: a short typed plan, one in-session task, and an optional PR. Two Remit calls: remit prepare compiles the capsule, and remit settle judges the task and moves the workflow to completed. The synthesis policy in the plan selects direct commit (never) or a PR (always). Use for trivial fixes, config tweaks, single-file changes, or exploratory work that does not need subagent dispatch or a separate review. Triggers: 'oneshot', 'quick fix', 'small change', or oneshot."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -5125,16 +5125,16 @@ metadata:
 
 # Oneshot Workflow Skill
 
-A oneshot is a workflow with one task that the coordinator does in the session. It makes two Exarchos calls:
+A oneshot is a workflow with one task that the coordinator does in the session. It makes two Remit calls:
 
-1. \`exarchos prepare\` starts the workflow from the approved typed plan and compiles one capsule.
-2. \`exarchos settle\` judges the task claim, runs the integration suite at the integration tip, and moves the phase to \`completed\` in its commit.
+1. \`remit prepare\` starts the workflow from the approved typed plan and compiles one capsule.
+2. \`remit settle\` judges the task claim, runs the integration suite at the integration tip, and moves the phase to \`completed\` in its commit.
 
 The lifecycle is \`plan\`, \`implementing\`, an optional \`synthesize\`, and \`completed\`. Prepare walks \`plan\` to \`implementing\`. Settle walks the rest. There is no phase verb.
 
 ## VCS Provider
 
-This skill makes no VCS provider call through Exarchos. When the plan selects a PR, the coordinator creates and merges the PR through its harness, outside governance. The direct-commit path needs no PR.
+This skill makes no VCS provider call through Remit. When the plan selects a PR, the coordinator creates and merges the PR through its harness, outside governance. The direct-commit path needs no PR.
 
 ## When to use oneshot
 
@@ -5210,7 +5210,7 @@ Review the exact check commands and options with the operator. If you have no ap
 \`\`\`
 
 \`\`\`bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 \`\`\`
 
 The receipt holds the capsule. \`graph.stages\` lists \`single-agent:implementing\`, and \`boundary:synthesize\` when the policy is \`always\`. Keep \`capsuleVersion\`, the \`taskId\` of the one task, its \`baseCommit\` and \`settlementContract.integration.ref\`. A refusal names its code and its recovery. The refusal table of \`@skills/delegate/SKILL.md\` applies.
@@ -5247,7 +5247,7 @@ Then write one claim for the task and settle it:
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 \`\`\`
 
 Settlement runs the gates of the task in its worktree and the integration suite at the integration tip. It then walks the stage path in one commit:
@@ -5271,7 +5271,7 @@ Plan: <one-line summary>
 Commits: <hash list>
 \`\`\`
 
-**PR (\`always\`).** The settle reached the synthesis boundary, and the workflow is complete in Exarchos. Follow \`@skills/synthesize/SKILL.md\` to open the PR with harness tools. The PR review is the only review. Report:
+**PR (\`always\`).** The settle reached the synthesis boundary, and the workflow is complete in Remit. Follow \`@skills/synthesize/SKILL.md\` to open the PR with harness tools. The PR review is the only review. Report:
 
 \`\`\`markdown
 ## Oneshot Complete (PR)
@@ -5295,10 +5295,10 @@ Tests: X pass | Build: 0 errors
 ## Completion criteria
 
 - [ ] Typed plan with \`workflowType\` \`oneshot\` in the prepare request and the synthesis policy in the workflow block
-- [ ] Plan approved by its digest, and \`exarchos prepare\` returned a capsule
+- [ ] Plan approved by its digest, and \`remit prepare\` returned a capsule
 - [ ] Task done in a linked worktree, verified to its risk tier, with atomic commits
 - [ ] Task head landed on the integration ref
-- [ ] \`exarchos settle\` moved the phase to \`completed\`
+- [ ] \`remit settle\` moved the phase to \`completed\`
 - [ ] For \`always\`: the PR opened through \`@skills/synthesize/SKILL.md\`
 "
 `;
@@ -5308,7 +5308,7 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Sn
 name: plan
 description: "Author the typed decomposition of a local unified design record. Triggers: plan implementation, create tasks from spec, or /plan. Trace tasks to design requirements and take the complete file through independent critique and user approval."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   category: workflow
   phase-affinity: plan
@@ -5335,7 +5335,7 @@ Read the completed file as raw bytes and retain its bare lowercase SHA-256 hex d
 
 ## Approved handoff to delegate
 
-Planning makes no Exarchos call. The approval of the file is a term of the first prepare.
+Planning makes no Remit call. The approval of the file is a term of the first prepare.
 
 Give the coordinator the feature ID, absolute integration checkout, checkout-relative design reference, selected depth, and the approval decision and digest. For a new workflow also carry its type and integration base ref. A plan for a workflow other than \`feature\` states its track and synthesis policy in the workflow block of the plan (\`references/spec-template.md\`), so the handoff carries no separate track terms. The coordinator uses this handoff in the first prepare of the workflow.
 "
@@ -5344,9 +5344,9 @@ Give the coordinator the feature ID, absolute integration checkout, checkout-rel
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/rehydrate/SKILL.md > rendered/skills/standard/rehydrate/SKILL.md 1`] = `
 "---
 name: rehydrate
-description: "Read workflow state after a context break and restore the working context: the phase, the task progress, the capsule terms and the next step. Read-only: it runs exarchos describe and exarchos capsule, and writes nothing. Use when the user says 'resume', 'rehydrate', 'where were we', or runs /rehydrate, or when the agent has drifted after context compaction. Do NOT use to change workflow state: only exarchos prepare and exarchos settle write it."
+description: "Read workflow state after a context break and restore the working context: the phase, the task progress, the capsule terms and the next step. Read-only: it runs remit describe and remit capsule, and writes nothing. Use when the user says 'resume', 'rehydrate', 'where were we', or runs /rehydrate, or when the agent has drifted after context compaction. Do NOT use to change workflow state: only remit prepare and remit settle write it."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: utility
@@ -5363,10 +5363,10 @@ metadata:
 
 Restore the workflow context after a context break, from the stored record and git. The skill is **read-only**. It makes two kinds of read and no write:
 
-1. \`exarchos describe -f <featureId>\` reads one stored workflow: its phase, workflow type, tasks, artifacts and recent events.
-2. \`exarchos capsule --stream-id <featureId> --capsule-version <n>\` reads a page of the prepared capsule: the task contexts and the terms that settlement judges.
+1. \`remit describe -f <featureId>\` reads one stored workflow: its phase, workflow type, tasks, artifacts and recent events.
+2. \`remit capsule --stream-id <featureId> --capsule-version <n>\` reads a page of the prepared capsule: the task contexts and the terms that settlement judges.
 
-Only \`exarchos prepare\` and \`exarchos settle\` write workflow state. The harness owns the session itself.
+Only \`remit prepare\` and \`remit settle\` write workflow state. The harness owns the session itself.
 
 ## Triggers
 
@@ -5379,12 +5379,12 @@ Activate this skill when:
 
 The event store is the record of whether a workflow exists. A \`<featureId>.state.json\` file is not an existence signal: it can be absent for a workflow that exists.
 
-Read \`workflowExists\` in the result of \`exarchos describe -f <featureId> --json\`. A read of an unknown feature ID returns \`workflowExists: false\` and appends nothing. **Never infer existence from a file on disk.** If the user did not name a feature ID, ask for it.
+Read \`workflowExists\` in the result of \`remit describe -f <featureId> --json\`. A read of an unknown feature ID returns \`workflowExists: false\` and appends nothing. **Never infer existence from a file on disk.** If the user did not name a feature ID, ask for it.
 
 ## Step 1: Read the workflow
 
 \`\`\`bash
-exarchos describe -f <featureId> --json
+remit describe -f <featureId> --json
 \`\`\`
 
 Read from the result:
@@ -5400,7 +5400,7 @@ Use the saved prepare and settle receipts if available. If either receipt is mis
 When the workflow has a prepared capsule, read its task contexts and terms. Follow \`data.continuation\` until you hold every page:
 
 \`\`\`bash
-exarchos capsule --stream-id <featureId> --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id <featureId> --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 \`\`\`
 
 The read is read-only, and it reads the pinned custody of that exact capsule version.
@@ -5437,7 +5437,7 @@ Render a compact summary:
 
 | State | Next step |
 |-------|-----------|
-| \`workflowExists: false\` | No workflow. Start one with the skill of its type (the first call is \`exarchos prepare\`) |
+| \`workflowExists: false\` | No workflow. Start one with the skill of its type (the first call is \`remit prepare\`) |
 | Prepared, no settlement | Continue the work of the capsule, then settle the batch |
 | Last outcome \`corrective-capsule\` | Fix the unresolved tasks, then settle a new batch on the same capsule |
 | Last outcome \`deviation-pending\` with entries in \`pendingDeviations\` | Ask a person to decide each pending deviation, then settle the same batch with the decisions |
@@ -5451,7 +5451,7 @@ Keep the summary short. The full details stay in files and in the stored record.
 
 | Do not | Do instead |
 |--------|------------|
-| Infer existence from a \`.state.json\` file | Read \`workflowExists\` from \`exarchos describe\` |
+| Infer existence from a \`.state.json\` file | Read \`workflowExists\` from \`remit describe\` |
 | Remember state from before the break | Read it from the stored record and git |
 | Edit a state file to match git | Correct the work with git, then settle again |
 | Paste the current plan text in place of the capsule | Read the capsule pages of the prepared version |
@@ -5461,9 +5461,9 @@ Keep the summary short. The full details stay in files and in the stored record.
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/review/SKILL.md > rendered/skills/standard/review/SKILL.md 1`] = `
 "---
 name: review
-description: "Single adversarial review pass over the integrated diff at the tip of the integration ref. One fresh-context reviewer judges spec-compliance, code quality and test adequacy together, and returns one critic claim (finding counts, reviewedTip, dimensionResults). The coordinator submits the claim with exarchos settle, which computes the verdict. Triggers: /review, 'review the changes', or after delegation lands its heads. Do NOT use for plan-review (that is its own dispatched gate) or for debugging."
+description: "Single adversarial review pass over the integrated diff at the tip of the integration ref. One fresh-context reviewer judges spec-compliance, code quality and test adequacy together, and returns one critic claim (finding counts, reviewedTip, dimensionResults). The coordinator submits the claim with remit settle, which computes the verdict. Triggers: /review, 'review the changes', or after delegation lands its heads. Do NOT use for plan-review (that is its own dispatched gate) or for debugging."
 metadata:
-  author: exarchos
+  author: remit
   version: 3.0.0
   mcp-server: exarchos
   category: workflow
@@ -5474,7 +5474,7 @@ metadata:
 
 ## Overview
 
-One adversarial review pass over the **complete integrated diff**: the diff from the capsule base to the tip of the integration ref. A single fresh-context reviewer judges spec-compliance, code quality and test adequacy **together**. The pass returns **one critic claim**. The skill makes no Exarchos call. The coordinator submits the claim with \`exarchos settle\`, and settlement computes the verdict at the tip that it observes.
+One adversarial review pass over the **complete integrated diff**: the diff from the capsule base to the tip of the integration ref. A single fresh-context reviewer judges spec-compliance, code quality and test adequacy **together**. The pass returns **one critic claim**. The skill makes no Remit call. The coordinator submits the claim with \`remit settle\`, and settlement computes the verdict at the tip that it observes.
 
 > **Posture:** you are an ADVERSARIAL reviewer. Your job is to find what is wrong, not to confirm what is right.
 
@@ -5585,7 +5585,7 @@ A claim for another tip than the observed integration tip is stale and gets no v
 \`\`\`
 
 \`\`\`bash
-exarchos settle --input critic-request.json --json
+remit settle --input critic-request.json --json
 \`\`\`
 
 Read the receipt as the delegate skill says (Step 5, Read the receipt):
@@ -5636,9 +5636,9 @@ Settlement sets no limit on critic rounds. Use the escalation bound of the confi
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/shepherd/SKILL.md > rendered/skills/standard/shepherd/SKILL.md 1`] = `
 "---
 name: shepherd
-description: "Shepherd PRs through CI and reviews to merge readiness, after the boundary settle completed the workflow. Harness work with no Exarchos call: reads PR, CI and review state with the agent's own tools, fixes failures, addresses every comment, and requests approval. Triggers: 'shepherd', 'tend PRs', 'check CI', or /shepherd."
+description: "Shepherd PRs through CI and reviews to merge readiness, after the boundary settle completed the workflow. Harness work with no Remit call: reads PR, CI and review state with the agent's own tools, fixes failures, addresses every comment, and requests approval. Triggers: 'shepherd', 'tend PRs', 'check CI', or /shepherd."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -5649,21 +5649,21 @@ metadata:
 
 ## VCS Provider
 
-Exarchos reads no PR, CI or review state, and it does no VCS write.
+Remit reads no PR, CI or review state, and it does no VCS write.
 Read PR, CI and review state with your own tools: \`gh\` or the GitHub MCP server for GitHub, \`glab\` for GitLab, \`az repos\` for Azure DevOps.
 The coordinator posts each comment, enables auto-merge and merges each PR through its harness, outside governance.
-If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to an Exarchos action.
+If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to an Remit action.
 
 > A PR merge in this skill is a remote operation that the coordinator runs through its harness. It is distinct from the integration merge. During delegation the coordinator lands each accepted head on the integration branch through its harness (\`@skills/delegate/SKILL.md\`). Settle observes each landing by ancestry. This skill lands no integration commit.
 
 Iterative loop that shepherds published PRs through CI checks and code reviews to merge readiness. You read the state of each PR with your own tools, fix failures and address feedback, until the stack is green.
 
-> **Note:** the settle that judged the synthesis boundary moved the workflow to \`completed\` before the PRs opened. Shepherd is harness work after that settle. It makes no Exarchos call, and it records nothing in Exarchos.
+> **Note:** the settle that judged the synthesis boundary moved the workflow to \`completed\` before the PRs opened. Shepherd is harness work after that settle. It makes no Remit call, and it records nothing in Remit.
 
 **Position in workflow:**
 \`\`\`text
 boundary settle (completed) → synthesize → shepherd (assess → fix → resubmit → loop) → cleanup
-                                            ^^^^^^^^ harness work, no Exarchos call
+                                            ^^^^^^^^ harness work, no Remit call
 \`\`\`
 
 ## Default Objective
@@ -5766,7 +5766,7 @@ git push --force-with-lease
 
 Re-enable auto-merge if needed: the coordinator enables it through its harness, outside governance, with the squash strategy. Before a merge or an auto-merge retry, read the PR state with your own tools (\`gh pr list --head <branch> --base <base> --state all --json number,url,state\`). Do not merge a PR that is already merged, and stop and report on a closed one.
 
-Count the iterations yourself. Exarchos keeps no shepherd count.
+Count the iterations yourself. Remit keeps no shepherd count.
 
 Return to Step 1 for the next iteration. Track iteration count against the limit (default 5). If the limit is reached before every PR is ready for approval, escalate per \`references/escalation-criteria.md\`.
 
@@ -5809,29 +5809,29 @@ When the iteration limit is reached or CI fails again and again, read \`referenc
 
 | Don't | Do Instead |
 |-------|------------|
-| Ask Exarchos for PR, CI or review state | Read it with your own tools (Step 1) |
+| Ask Remit for PR, CI or review state | Read it with your own tools (Step 1) |
 | Force-merge with failing CI | Fix the failures first |
 | Ignore inline comments | Address every thread with a reply |
 | Skip minor/nit comments because CI is green and a review approved | Address every \`comment-reply\` item first (see Default Objective) |
 | Compose fixes without checking invariants | Anchor each change to \`.exarchos/invariants.md\` (Step 2) |
 | Merge without a diff-vs-invariants read when a catalog is registered | Read the PR diff against the invariants before approval (Step 4) |
 | Loop indefinitely | Respect iteration limits, escalate |
-| Call Exarchos to record a fix or an iteration | Record nothing in Exarchos. The PR history is the record |
+| Call Remit to record a fix or an iteration | Record nothing in Remit. The PR history is the record |
 | Treat a failed or partial read as "no items" | Stop the iteration and report |
 | Push directly to main | All fixes go through stack branches |
 
 ## After the Merge
 
-After approval and the merge, run the cleanup skill to remove the worktrees of the workflow. The workflow is already \`completed\` in Exarchos.
+After approval and the merge, run the cleanup skill to remove the worktrees of the workflow. The workflow is already \`completed\` in Remit.
 "
 `;
 
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/synthesize/SKILL.md > rendered/skills/standard/synthesize/SKILL.md 1`] = `
 "---
 name: synthesize
-description: "Create pull requests from a completed workflow with harness tools, after the settle that judged the synthesis boundary. Use when the user says 'create PR', 'submit for review', 'synthesize', or runs /synthesize. Pushes the integration branch, writes the PR description, creates the PRs and enables auto-merge with gh or the provider CLI. Makes no Exarchos call. Do NOT use before the boundary settle reaches completed. Not for draft PRs."
+description: "Create pull requests from a completed workflow with harness tools, after the settle that judged the synthesis boundary. Use when the user says 'create PR', 'submit for review', 'synthesize', or runs /synthesize. Pushes the integration branch, writes the PR description, creates the PRs and enables auto-merge with gh or the provider CLI. Makes no Remit call. Do NOT use before the boundary settle reaches completed. Not for draft PRs."
 metadata:
-  author: exarchos
+  author: remit
   version: 3.0.0
   mcp-server: exarchos
   category: workflow
@@ -5842,14 +5842,14 @@ metadata:
 
 ## VCS Provider
 
-Exarchos reads no PR, CI or review state, and it does no VCS write.
+Remit reads no PR, CI or review state, and it does no VCS write.
 Read PR, CI and review state with your own tools: \`gh\` or the GitHub MCP server for GitHub, \`glab\` for GitLab, \`az repos\` for Azure DevOps.
 The coordinator creates each PR, enables auto-merge, merges and posts each comment through its harness, outside governance.
-If your tools cannot do a read or the harness cannot do a write, stop and report. There is no Exarchos fallback.
+If your tools cannot do a read or the harness cannot do a write, stop and report. There is no Remit fallback.
 
 ## Overview
 
-Synthesis is harness work. It starts after the settle that judged the synthesis boundary, and it makes **no Exarchos call**.
+Synthesis is harness work. It starts after the settle that judged the synthesis boundary, and it makes **no Remit call**.
 
 The settle that judges the boundary moves the workflow to \`completed\` in its commit. The boundary holds when every task of the capsule is accepted, every accepted head is an ancestor of the integration tip, the integration suite is green at that tip and the critic approved at that tip.
 
@@ -5869,12 +5869,12 @@ Activate this skill when:
 Read the last settle receipt. It must show \`phaseMove.to: "completed"\`, \`critic.verdict: "APPROVED"\` and a \`boundary\` with the integration ref and its tip. If you do not hold the receipt, read the workflow:
 
 \`\`\`bash
-exarchos describe -f <featureId> --json
+remit describe -f <featureId> --json
 \`\`\`
 
 The phase must be \`completed\`. If it is not, the boundary is open: go back to the delegate skill or the review skill, and settle again. Do not open a PR for an open boundary.
 
-Check that the branch to submit holds the boundary tip: \`git merge-base --is-ancestor <boundary tip> <branch>\`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with \`exarchos prepare\`.
+Check that the branch to submit holds the boundary tip: \`git merge-base --is-ancestor <boundary tip> <branch>\`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with \`remit prepare\`.
 
 ### Step 2: Write the PR descriptions
 
@@ -5913,7 +5913,7 @@ First run the [Idempotency](#idempotency) procedure for every head of the stack.
 3. **Enable auto-merge** -- the coordinator enables auto-merge on the PR through its harness, outside governance, with the squash strategy.
 4. **Apply the benchmark label** when the work adds benchmarks: \`gh pr edit <number> --add-label has-benchmarks\`.
 
-If the harness cannot do one of these writes, stop and report. There is no Exarchos fallback.
+If the harness cannot do one of these writes, stop and report. There is no Remit fallback.
 
 For the merge order of a stack, see \`references/merge-ordering.md\`. For GitHub-native stacking, see \`references/github-native-stacking.md\`.
 
@@ -5921,11 +5921,11 @@ For the merge order of a stack, see \`references/merge-ordering.md\`. For GitHub
 
 - **'yes'**: the PRs merge. Then run the cleanup skill to remove the worktrees.
 - **'feedback'**: run the shepherd skill on the PR URL, then come back here.
-- **'no'**: stop. The workflow is complete in Exarchos, and the PRs stay open.
+- **'no'**: stop. The workflow is complete in Remit, and the PRs stay open.
 
 ## Idempotency
 
-Exarchos records no PR, so your own reads decide whether a PR exists. The coordinator runs this procedure with its own tools for every head of the stack, before the harness creates any PR. The reads below use \`gh\`. For GitLab use \`glab mr list\`, and for Azure DevOps use \`az repos pr list\`, with the same filters.
+Remit records no PR, so your own reads decide whether a PR exists. The coordinator runs this procedure with its own tools for every head of the stack, before the harness creates any PR. The reads below use \`gh\`. For GitLab use \`glab mr list\`, and for Azure DevOps use \`az repos pr list\`, with the same filters.
 
 1. For each head, run \`gh pr list --head <head> --base <base> --state all --limit 100 --json url,state,headRefName,baseRefName\`, and then the same read without \`--base\`. Keep each result whose \`headRefName\` equals the head.
 2. Compare \`state\` without case. \`OPEN\` is open and \`MERGED\` is merged. Any other value, \`CLOSED\` included, is a stop. An unknown state is never "no match".
@@ -5950,7 +5950,7 @@ git push --force-with-lease=<ref>:<expected-sha>
 
 A bare lease anchors to the local remote-tracking ref, which can be stale, and it can overwrite a concurrent push. \`<expected-sha>\` is the remote SHA that you last read with \`git ls-remote --heads origin <ref>\`. Read it again before each push.
 
-An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with \`exarchos prepare\`.
+An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with \`remit prepare\`.
 
 ## Completion Output
 
@@ -5971,7 +5971,7 @@ Tests: X pass | Build: 0 errors
 | Push new work after the boundary tip as if it were judged | Test and review it yourself, or start a new workflow |
 | Force push stack branches with a bare lease | Use the explicit-SHA lease |
 | Delete worktrees before merge | Wait for merge confirmation, then run the cleanup skill |
-| Fall back to an Exarchos call for a PR write | Use your own tools, or stop and report |
+| Fall back to an Remit call for a PR write | Use your own tools, or stop and report |
 
 ## Handling Failures
 
@@ -5991,24 +5991,24 @@ exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Sn
 name: test-campaign
 description: Build or improve a repository's native test suite for a stated correctness obligation. Use when a change needs complementary property, metamorphic, model, concurrency, recovery, or other test methods. Return replayable evidence and unresolved obligations.
 metadata:
-  author: exarchos
+  author: remit
   version: 0.3.0
   category: review
 ---
 
 # Test campaign
 
-1. Pin the repository revision, target configuration, native test command, and accepted behavior. Use \`exarchos testgen inspect --json\` when available and confirm the project selection against the repository’s native test setup. Choose an observable failure that would falsify the behavior. Record any assumption the repository does not settle.
+1. Pin the repository revision, target configuration, native test command, and accepted behavior. Use \`remit testgen inspect --json\` when available and confirm the project selection against the repository’s native test setup. Choose an observable failure that would falsify the behavior. Record any assumption the repository does not settle.
 2. Use [test dimensions](references/dimensions.md) to choose the checks that can expose that failure. Pair independent checks where either oracle is partial. Keep each test tied to a property, fault, or boundary.
 3. Write tests and replay fixtures in the target's framework. Read a passing test in the same project and match its discovery, assertion, and analyzer conventions. Where a supported testgen command is available, follow [generation](references/generation.md). Review the predicate, input constraints, transformation, and output projection before using emitted code. Existing vector bindings may retain the [legacy contract](references/legacy-vectors.md).
 4. Run the native tests. Verify discovery, observation of the intended branch or fault, and at least one negative control that fails at the intended assertion. Replay concrete failures with their original failure signature. When native mutation or coverage reports exist, use them to choose an uncovered behavior or surviving mutant and exercise it with a focused assertion. A build error, timeout, or unreached fault leaves the affected claim indeterminate.
 5. Record meaning, oracle, reach, sensitivity, replay, and limits. Include the revision, environment, command, fixture, and pass, fail, or indeterminate result. Keep maintained tests and fixtures in the owning repository and retain raw logs in the existing artifact store.
-6. In a prepared Exarchos task, use the capsule's declared result fields. Return evidence to the existing coordinator. A settlement evidence entry needs a capsule-admitted kind and a reference to an intact recorded evidence row. Retain native reports outside settlement when they have no supported carrier. Keep the product claim distinct from completion of a task that found a defect.
+6. In a prepared Remit task, use the capsule's declared result fields. Return evidence to the existing coordinator. A settlement evidence entry needs a capsule-admitted kind and a reference to an intact recorded evidence row. Retain native reports outside settlement when they have no supported carrier. Keep the product claim distinct from completion of a task that found a defect.
 
 Before execution, write a compact campaign table with the property, selected dimension, accepted oracle, reach condition, negative control, native command, budget, and replay material. Explain omissions that leave a critical path untested. Select methods by the failure they can expose; do not require all 13 dimensions for every change.
 
 Use **pass** only for the stated property within the recorded run bounds, **fail** for an observed contract violation, and **indeterminate** when the evidence cannot decide the claim. Report the test infrastructure result separately: a timeout can violate an accepted liveness deadline, but a harness timeout without a reached target does not establish an application defect. Preserve this distinction through aggregation; do not turn missing evidence into success.
 
-For optional Exarchos composition, inspect the current task capsule and advertised evidence carriers before submitting results. Cite the recorded row, never invent a carrier kind or settlement reference. A supported passing evidence row is not permission to expand its scope. The skill invokes repository commands through the agent's available tools; it adds no scheduler, remote runner, platform abstraction, or second workflow state store.
+For optional Remit composition, inspect the current task capsule and advertised evidence carriers before submitting results. Cite the recorded row, never invent a carrier kind or settlement reference. A supported passing evidence row is not permission to expand its scope. The skill invokes repository commands through the agent's available tools; it adds no scheduler, remote runner, platform abstraction, or second workflow state store.
 "
 `;

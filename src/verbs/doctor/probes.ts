@@ -300,7 +300,14 @@ async function readPackageVersion(path: string): Promise<string | null> {
 async function defaultInstalledPluginVersion(): Promise<string | null> {
   const home = process.env.HOME ?? process.env.USERPROFILE;
   if (!home) return null;
-  const cacheRoot = join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', 'exarchos');
+  for (const name of ['remit', 'exarchos']) {
+    const version = await cachedPluginVersion(join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', name));
+    if (version !== null) return version;
+  }
+  return null;
+}
+
+async function cachedPluginVersion(cacheRoot: string): Promise<string | null> {
   let versions: string[];
   try {
     versions = (await nodeFs.readdir(cacheRoot, { withFileTypes: true }))
@@ -318,7 +325,6 @@ async function defaultInstalledPluginVersion(): Promise<string | null> {
   }
   return null;
 }
-
 async function defaultRunningVersion(): Promise<string | null> {
   const root = await findRepoRoot('package.json');
   if (root === null) return null;

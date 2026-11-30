@@ -1,8 +1,8 @@
 ---
 name: cleanup
-description: "Post-merge harness cleanup. Verifies that the PRs merged with the agent's own tools, removes the worktrees of the workflow and syncs the merged branches. Makes no Exarchos call: the boundary settle already moved the workflow to completed. Use when the user says 'cleanup', 'mark as done', or runs /cleanup. Do NOT use before PRs are merged."
+description: "Post-merge harness cleanup. Verifies that the PRs merged with the agent's own tools, removes the worktrees of the workflow and syncs the merged branches. Makes no Remit call: the boundary settle already moved the workflow to completed. Use when the user says 'cleanup', 'mark as done', or runs /cleanup. Do NOT use before PRs are merged."
 metadata:
-  author: exarchos
+  author: remit
   version: 3.0.0
   mcp-server: exarchos
   category: workflow
@@ -13,15 +13,15 @@ metadata:
 
 ## Overview
 
-Cleanup is harness work after the merge. It makes **no Exarchos call**.
+Cleanup is harness work after the merge. It makes **no Remit call**.
 
-The settle that judged the synthesis boundary moved the workflow to `completed` before the PRs opened. Exarchos has no cleanup action, no worktree action and no merge record. Cleanup removes what the harness made: the worktrees of the tasks and the merged local branches.
+The settle that judged the synthesis boundary moved the workflow to `completed` before the PRs opened. Remit has no cleanup action, no worktree action and no merge record. Cleanup removes what the harness made: the worktrees of the tasks and the merged local branches.
 
 ## VCS Provider
 
-Exarchos reads no PR, CI or review state, and it does no VCS write.
+Remit reads no PR, CI or review state, and it does no VCS write.
 Read the merge state of each PR with your own tools: `gh` or the GitHub MCP server for GitHub, `glab` for GitLab, `az repos` for Azure DevOps.
-If your tools cannot do a read or a write, stop and report. There is no Exarchos fallback.
+If your tools cannot do a read or a write, stop and report. There is no Remit fallback.
 
 ## Triggers
 
@@ -42,7 +42,7 @@ Activate this skill when:
 Read the workflow, to confirm that it is `completed` and to list its tasks:
 
 ```bash
-exarchos describe -f <featureId> --json
+remit describe -f <featureId> --json
 ```
 
 If the phase is not `completed`, the boundary is open. Do not remove the worktrees: a correction needs them. Go back to the delegate skill or the review skill.
@@ -59,7 +59,7 @@ Collect the head branch names of the merged PRs (`mergedBranches`). **Safety che
 
 ### 3. Post-merge regression check (advisory)
 
-Run the test command of the project once on `main` after the merge, with the project tools. A failure is a finding to report to the user. It does not block the cleanup, and it is not an Exarchos record.
+Run the test command of the project once on `main` after the merge, with the project tools. A failure is a finding to report to the user. It does not block the cleanup, and it is not an Remit record.
 
 ### 4. Remove the worktrees
 
@@ -90,7 +90,7 @@ git branch -d <merged-branch-1> <merged-branch-2> ...
 ## Cleanup Complete
 
 **Feature:** <featureId>
-**Phase in Exarchos:** completed (set by the boundary settle)
+**Phase in Remit:** completed (set by the boundary settle)
 **PRs merged:** <count>
 **Worktrees removed:** <count>
 **Branches synced:** ✓
@@ -111,4 +111,4 @@ git branch -d <merged-branch-1> <merged-branch-2> ...
 | Skip merge verification | Always verify the merge with your own tools first |
 | Remove worktrees before the boundary settle | Keep them until the workflow is `completed` and merged |
 | Force-remove a dirty worktree | Resolve the work first |
-| Call Exarchos to mark the workflow done | Nothing to call: the settle already completed it |
+| Call Remit to mark the workflow done | Nothing to call: the settle already completed it |

@@ -1,8 +1,8 @@
 ---
 name: delegate
-description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with exarchos prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with exarchos settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
+description: "Dispatch implementation tasks to agent teammates in git worktrees from a prepared capsule, then settle the batch. Triggers: 'delegate', 'dispatch tasks', 'assign work', or /delegate. Compiles the workflow with remit prepare, spawns one worker for each task context, lands each head on the integration ref, and submits the results with remit settle. Supports --fixes flag. Do NOT use for single-file changes or polish-track refactors."
 metadata:
-  author: exarchos
+  author: remit
   version: 4.0.0
   mcp-server: exarchos
   category: workflow
@@ -13,17 +13,17 @@ metadata:
 
 Dispatch implementation tasks to subagents with full context, worktree isolation and verification scaled to risk. The skill has one flow: **Prepare, Dispatch, Land, Review, Settle.**
 
-A normal workflow makes two Exarchos calls:
+A normal workflow makes two Remit calls:
 
-1. `exarchos prepare` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
-2. `exarchos settle` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
+1. `remit prepare` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
+2. `remit settle` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
-Between the two calls, the work uses the tools of the harness only. The workers make no Exarchos call. The coordinator makes no Exarchos call. A correction is another `settle` on the same capsule.
+Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another `settle` on the same capsule.
 
 ## Triggers
 
 Activate this skill when:
-- User runs `/exarchos:delegate` command
+- User runs `/remit:delegate` command
 - Implementation plan is ready with extractable tasks
 - User wants to parallelize work across subagents
 
@@ -43,7 +43,7 @@ Each subagent MUST start with a clean, self-contained context:
 
 ### Dispatch mode
 
-Each task goes to one subagent through the spawn primitive of the runtime: `Task`. Exarchos supplies no other dispatch mode.
+Each task goes to one subagent through the spawn primitive of the runtime: `Task`. Remit supplies no other dispatch mode.
 
 ### Model selection: a reasoning TIER, never a version
 
@@ -78,7 +78,7 @@ Review the exact check commands and options with the operator. If you have no ap
 ```
 
 ```bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 ```
 
 For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, `adrRefs: ["ADR-4"]` binds `.exarchos/knowledge/ADR-4.md`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
@@ -109,7 +109,7 @@ For refactor, supply `"workflowType": "refactor"`. The workflow block of the pla
 **A capped receipt.** When the receipt is over its response budget, it names its detail read. Read each page with the capsule verb, and follow `data.continuation` until you hold every task context:
 
 ```bash
-exarchos capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+remit capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 ```
 
 The read is read-only. It reads the pinned custody of that exact capsule version. A refusal means: restore the named custody, or correct the input that the message names. Do not paste the current plan text in its place.
@@ -137,7 +137,7 @@ Check `capsule.provenance.compilerVersion` before dispatch. A fresh prepare comp
 | Code | Meaning | Do |
 |------|---------|----|
 | `WORKFLOW_TYPE_UNSUPPORTED` | No registered definition for the workflow type | Stop and report the type to a person |
-| `PHASE_NOT_PREPARABLE` | The stream is at a phase that prepare cannot compile | Read the stream with `exarchos describe -f <featureId>`, and report the phase to a person |
+| `PHASE_NOT_PREPARABLE` | The stream is at a phase that prepare cannot compile | Read the stream with `remit describe -f <featureId>`, and report the phase to a person |
 | `NOTHING_TO_PREPARE` | Every planned task is complete | Go to Step 4 (Review) |
 | `NO_READY_TASKS` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
 | `BASE_UNRESOLVED` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in `intent.baseRef` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
@@ -152,7 +152,7 @@ A prepare with unchanged inputs returns its recorded capsule. A valid prepare wi
 
 ### Worktrees
 
-Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs `git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>` with the `baseCommit` of the task from the capsule. See `@skills/git-worktrees/SKILL.md`. No Exarchos call makes a worktree.
+Each task works in its own linked worktree, which comes from the harness. The host makes it under native isolation, or the coordinator runs `git worktree add --detach .worktrees/<taskId>-<taskName> <baseCommit>` with the `baseCommit` of the task from the capsule. See `@skills/git-worktrees/SKILL.md`. No Remit call makes a worktree.
 
 A task never runs in the checkout that `prepare` read, or in the primary worktree of the repository. Settlement refuses both (`the-checkout`). Under native isolation, confirm that the first `pwd` of each agent is under `.worktrees/` **before the agent edits a file**.
 
@@ -185,7 +185,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: `authority.delegatedDecisions[]`, each with its `id`. The worker can record a choice as a rationale that names the `id`.
 5. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
 
-The worker prompt holds no Exarchos call. A worker never calls `exarchos`.
+The worker prompt holds no Remit call. A worker never calls `remit`.
 
 
 ### Parallel Dispatch
@@ -235,7 +235,7 @@ TaskOutput({ task_id, block: true })
 
 ### Land each head on the integration ref
 
-Before the settle, land the head of each task on `settlementContract.integration.ref`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Exarchos call:
+Before the settle, land the head of each task on `settlementContract.integration.ref`, one task at a time, in dependency order. The landing is a harness step with git, and it makes no Remit call:
 
 ```bash
 git -C <integration checkout> merge --no-edit <task branch>
@@ -249,9 +249,9 @@ Settlement checks that every accepted head is an ancestor of the integration tip
 
 ## Step 4: Review
 
-Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Exarchos call.
+Run the review skill on the integration tip. It dispatches one fresh-context reviewer, and it returns one **critic claim**. It makes no Remit call.
 
-Skill({ skill: "exarchos:review", args: "<featureId>" })
+Skill({ skill: "remit:review", args: "<featureId>" })
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its `stageId` is the `stageId` of the `critic` stage of the capsule, and its `reviewedTip` is the integration tip that the reviewer read.
 
@@ -309,7 +309,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 ```
 
 ```bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 For the overhaul track of refactor, the batch also holds the `documents` claim of the `overhaul-update-docs` stage. Without it, the walk stays at `overhaul-update-docs`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See `@skills/refactor/references/overhaul-track.md`.
@@ -345,7 +345,7 @@ Settle records the phase move in the same commit as the receipt. Read `phaseMove
 
 **The critic and the boundary.** The receipt carries `critic` (the verdict at the reviewed tip) and `boundary` (whether the synthesis boundary holds):
 
-- **`critic.verdict: "APPROVED"` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to `completed`. Go to the synthesize skill: `Skill({ skill: "exarchos:synthesize", args: "<featureId>" })`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
+- **`critic.verdict: "APPROVED"` and the boundary holds.** Every task is accepted, every head is on the integration ref, the suite passed and the critic approved at that tip. The settle walked to `completed`. Go to the synthesize skill: `Skill({ skill: "remit:synthesize", args: "<featureId>" })`. It opens the pull request with harness tools. A recovery read for a missing final receipt, or a prepare for new work after completion, is outside the completed workflow.
 - **`critic.verdict: "NEEDS_FIXES"`.** The outcome is `corrective-capsule` with an unresolved entry for the critic stage (cause `critic-needs-fixes`). The phase stays at review. Fix the findings (Corrections, below).
 - **`critic.verdict: "BLOCKED"`.** The batch is held (`deviation-pending`) with no pending deviation. Report the blocked reason to a person. After the block is removed, settle a new batch with a new critic claim, or prepare again.
 - **A stale critic claim.** A claim for another tip than the observed integration tip gets no verdict. Review the current tip, and settle again.
@@ -431,7 +431,7 @@ On `critic-needs-fixes`, dispatch a fixer for the HIGH findings from `references
 
 ### Fix mode (--fixes)
 
-`/exarchos:delegate --fixes` takes the findings of a review and dispatches one fixer for each finding. See `references/fix-mode.md`.
+`/remit:delegate --fixes` takes the findings of a review and dispatches one fixer for each finding. See `references/fix-mode.md`.
 
 ### Settlement sets no limit on corrections
 
@@ -442,7 +442,7 @@ Decide when to stop and ask a person. A design that keeps failing is a deviation
 ## Context Compaction Recovery
 
 If context compaction occurs during delegation:
-1. Read the workflow with `exarchos describe -f <featureId> --json`. It gives the phase, the tasks and the recent events, the `execution.settled` rows among them.
+1. Read the workflow with `remit describe -f <featureId> --json`. It gives the phase, the tasks and the recent events, the `execution.settled` rows among them.
 2. Check the worktrees with `git worktree list` and `ls .worktrees/`, and check the branch of each.
 3. Do NOT create branches again or dispatch agents again until you confirm that they are lost.
 4. Send the saved request file of an interrupted settle again with the same `batchId`. The reply is its recorded verdict.

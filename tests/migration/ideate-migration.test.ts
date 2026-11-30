@@ -88,7 +88,7 @@ describe('task 015 — ideate canary migration', () => {
     expect(rendered).not.toContain('Skill({');
 
     expect(rendered).not.toContain('mcp__exarchos__');
-    expect(rendered).toContain('[Invoke the exarchos:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]');
+    expect(rendered).toContain('[Invoke the remit:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]');
   });
 
   /**

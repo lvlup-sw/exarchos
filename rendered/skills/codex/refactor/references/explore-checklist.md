@@ -51,4 +51,4 @@ The top-level module of a file is the first directory of its path. Write the res
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 ```
 
-Keep the file list, the module list and the test coverage in the brief. No Exarchos call records them.
+Keep the file list, the module list and the test coverage in the brief. No Remit call records them.

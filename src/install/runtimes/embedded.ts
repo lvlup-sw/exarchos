@@ -27,9 +27,9 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "",
-      "EXARCHOS_CLI": "exarchos",
+      "EXARCHOS_CLI": "remit",
       "TASK_TOOL": "the agent's native subagent tool, or sequential execution when unavailable",
-      "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
+      "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available.",
       "SUBAGENT_COMPLETION_HOOK": "native subagent completion notification or in-session checkpoint",
       "SUBAGENT_RESULT_API": "[Collect the native subagent result, or record the result in the current session.]"
@@ -63,10 +63,10 @@ const RAW_RUNTIMES = [
     },
     "placeholders": {
       "MCP_PREFIX": "mcp__plugin_exarchos_exarchos__",
-      "COMMAND_PREFIX": "/exarchos:",
-      "EXARCHOS_CLI": "exarchos",
+      "COMMAND_PREFIX": "/remit:",
+      "EXARCHOS_CLI": "remit",
       "TASK_TOOL": "Task",
-      "CHAIN": "Skill({ skill: \"exarchos:{{next}}\", args: \"{{args}}\" })",
+      "CHAIN": "Skill({ skill: \"remit:{{next}}\", args: \"{{args}}\" })",
       "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"exarchos-{{agent}}\",\n  run_in_background: true,\n  description: \"{{description}}\",\n  prompt: \"{{prompt}}\"\n})\n",
       "SUBAGENT_COMPLETION_HOOK": "TeammateIdle hook",
       "SUBAGENT_RESULT_API": "TaskOutput({ task_id, block: true })"
@@ -110,9 +110,9 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "",
-      "EXARCHOS_CLI": "exarchos",
+      "EXARCHOS_CLI": "remit",
       "TASK_TOOL": "spawn_agent",
-      "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
+      "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "spawn_agent({\n  agent_type: \"default\",\n  message: \"{{description}}\\n\\n{{prompt}}\"\n})\n",
       "SUBAGENT_COMPLETION_HOOK": "subagent completion signal (poll-based)",
       "SUBAGENT_RESULT_API": "wait_agent({ task_id })"
@@ -155,9 +155,9 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "/",
-      "EXARCHOS_CLI": "exarchos",
+      "EXARCHOS_CLI": "remit",
       "TASK_TOOL": "Task",
-      "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
+      "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"{{agent}}\",\n  prompt: \"{{prompt}}\"\n})\n",
       "SUBAGENT_COMPLETION_HOOK": "inline (no completion hook — Task() reply returns synchronously)",
       "SUBAGENT_RESULT_API": "Task() reply (inline, no poll)"
@@ -198,9 +198,9 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "/",
-      "EXARCHOS_CLI": "exarchos",
+      "EXARCHOS_CLI": "remit",
       "TASK_TOOL": "task",
-      "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
+      "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "task --agent {{agent}} '{{description}}: {{prompt}}'",
       "SUBAGENT_COMPLETION_HOOK": "subagent completion signal (poll-based)",
       "SUBAGENT_RESULT_API": "inline reply from task --agent (no separate collection API)"
@@ -242,9 +242,9 @@ const RAW_RUNTIMES = [
     "placeholders": {
       "MCP_PREFIX": "mcp__exarchos__",
       "COMMAND_PREFIX": "",
-      "EXARCHOS_CLI": "exarchos",
+      "EXARCHOS_CLI": "remit",
       "TASK_TOOL": "Task",
-      "CHAIN": "[Invoke the exarchos:{{next}} skill with args: {{args}}]",
+      "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"{{agent}}\",\n  description: \"{{description}}\",\n  prompt: \"{{prompt}}\"\n})\n",
       "SUBAGENT_COMPLETION_HOOK": "subagent completion signal (poll-based)",
       "SUBAGENT_RESULT_API": "Task() reply (inline)"

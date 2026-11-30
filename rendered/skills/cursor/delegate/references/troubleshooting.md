@@ -1,18 +1,18 @@
 # Troubleshooting
 
-## An Exarchos Call Failed
+## An Remit Call Failed
 
-`exarchos prepare` and `exarchos settle` return one JSON envelope with `--json`. A failed call has `success: false` and an `error.code`. The exit code is `1` for invalid input, `2` for a refusal of the handler and `3` for an uncaught failure.
+`remit prepare` and `remit settle` return one JSON envelope with `--json`. A failed call has `success: false` and an `error.code`. The exit code is `1` for invalid input, `2` for a refusal of the handler and `3` for an uncaught failure.
 
 1. Read `error.code` and `error.message`. The message names the cause and the recovery.
-2. Read the workflow with `exarchos describe -f <featureId> --json`. `_meta.workflowExists` says whether the stream exists. A missing `.state.json` file is not a signal.
-3. Run `exarchos doctor` when the cause is the install, the config or the runtime.
+2. Read the workflow with `remit describe -f <featureId> --json`. `_meta.workflowExists` says whether the stream exists. A missing `.state.json` file is not a signal.
+3. Run `remit doctor` when the cause is the install, the config or the runtime.
 4. A retry of the same request with the same `batchId` (settle) or the same bootstrap request (prepare) returns the recorded receipt and appends nothing.
 
 ## Workflow State Does Not Match Git
 
 The stream records what settlement accepted. Git records what the harness landed. When they disagree:
-1. Compare `exarchos describe -f <featureId>` with `git log` of the integration ref and `git worktree list`.
+1. Compare `remit describe -f <featureId>` with `git log` of the integration ref and `git worktree list`.
 2. A task that settlement accepted and the harness did not land: land its head, then settle the critic for the new tip.
 3. A head that the harness landed and settlement did not accept: claim the task in a new batch on the same capsule.
 

@@ -45,7 +45,7 @@ export function readSkillLibrary(repoRoot: string): Library {
 /** Emits a skill or one of its references from the version-matched offline library. */
 export function runSkillLibrary(args: string[]): number {
   const [command, name, file = 'SKILL.md'] = args;
-  const usage = 'Usage: exarchos skills list | exarchos skills get <name> [reference]\n';
+  const usage = 'Usage: remit skills list | remit skills get <name> [reference]\n';
   if (!command || command === '--help' || command === '-h') {
     process.stdout.write(usage);
     return 0;
@@ -65,7 +65,7 @@ export function runSkillLibrary(args: string[]): number {
       process.stdout.write(content);
       return 0;
     }
-    process.stderr.write(`No Exarchos skill resource: ${name}/${file}. Run exarchos skills list to see available skills.\n`);
+    process.stderr.write(`No Remit skill resource: ${name}/${file}. Run remit skills list to see available skills.\n`);
     return 2;
   }
   process.stderr.write(usage);

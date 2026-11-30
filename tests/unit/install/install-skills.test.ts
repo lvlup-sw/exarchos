@@ -283,7 +283,7 @@ describe('installSkills error handling (task 021)', () => {
 
   /**
    * With `localSourceOnly`, a missing source and a source with no skills for the runtime both refuse.
-   * The refusal names the plugin and `exarchos skills get`, and the spawn is never called, so no `npx skills add` runs.
+   * The refusal names the plugin and `remit skills get`, and the spawn is never called, so no `npx skills add` runs.
    */
   it('InstallSkills_LocalSourceOnlyWithNoLocalSkills_RefusesAndSpawnsNothing', async () => {
     const emptySource = fs.mkdtempSync(path.join(os.tmpdir(), 'install-skills-empty-source-'));
@@ -302,7 +302,7 @@ describe('installSkills error handling (task 021)', () => {
             localSourceOnly: true,
             ...(skillsSource === undefined ? {} : { skillsSource }),
           }),
-        ).rejects.toThrow(/for runtime "claude"[\s\S]*Exarchos plugin[\s\S]*`exarchos skills get`/);
+        ).rejects.toThrow(/for runtime "claude"[\s\S]*Remit plugin[\s\S]*`remit skills get`/);
         expect(spawn.calls).toEqual([]);
       }
     } finally {

@@ -1,8 +1,8 @@
 ---
 name: invariants
-description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs exarchos doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
+description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: authoring
@@ -60,10 +60,10 @@ Ask the author to state the rule in one sentence. Distill it into a precise `sum
 - `cost-of-load` is `always-load`, `reference-only`, or `archivable`. Ask when the rule should be loaded.
 - `severity.default`: `blocking` or `advisory`.
 - `severity.by-workflow` (optional): a lower severity for cheap workflows (for example `oneshot: advisory`).
-- `integrity-class` (enum `substrate | sdlc | authoring | user`): the override authority of the entry, not its namespace. For a rule of the consumer project, this is `user`. `substrate` and `sdlc` are the classes of Exarchos itself.
-- **The catalog and its id namespace.** The choice is *Exarchos substrate or project rule*:
-  - **A user catalog, with `U-N` ids, holds the rules of your project.** It is the default for everyone who consumes Exarchos. Register it as `{ path: <file>, tier: user }`.
-  - **The dev catalog, with `INV-N` ids, is the reserved substrate catalog of Exarchos.** Use it **only inside the Exarchos repository**. An `INV-N` id in a consumer catalog collides with the ids that Exarchos ships, and doctor reports an `INV-*` id in a user catalog.
+- `integrity-class` (enum `substrate | sdlc | authoring | user`): the override authority of the entry, not its namespace. For a rule of the consumer project, this is `user`. `substrate` and `sdlc` are the classes of Remit itself.
+- **The catalog and its id namespace.** The choice is *Remit substrate or project rule*:
+  - **A user catalog, with `U-N` ids, holds the rules of your project.** It is the default for everyone who consumes Remit. Register it as `{ path: <file>, tier: user }`.
+  - **The dev catalog, with `INV-N` ids, is the reserved substrate catalog of Remit.** Use it **only inside the Remit repository**. An `INV-N` id in a consumer catalog collides with the ids that Remit ships, and doctor reports an `INV-*` id in a user catalog.
 
 ### 4. Enforce: `mode: audit` by default, `mode: check` as an opt-in
 

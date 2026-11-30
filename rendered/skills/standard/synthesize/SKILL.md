@@ -1,8 +1,8 @@
 ---
 name: synthesize
-description: "Create pull requests from a completed workflow with harness tools, after the settle that judged the synthesis boundary. Use when the user says 'create PR', 'submit for review', 'synthesize', or runs /synthesize. Pushes the integration branch, writes the PR description, creates the PRs and enables auto-merge with gh or the provider CLI. Makes no Exarchos call. Do NOT use before the boundary settle reaches completed. Not for draft PRs."
+description: "Create pull requests from a completed workflow with harness tools, after the settle that judged the synthesis boundary. Use when the user says 'create PR', 'submit for review', 'synthesize', or runs /synthesize. Pushes the integration branch, writes the PR description, creates the PRs and enables auto-merge with gh or the provider CLI. Makes no Remit call. Do NOT use before the boundary settle reaches completed. Not for draft PRs."
 metadata:
-  author: exarchos
+  author: remit
   version: 3.0.0
   mcp-server: exarchos
   category: workflow
@@ -13,14 +13,14 @@ metadata:
 
 ## VCS Provider
 
-Exarchos reads no PR, CI or review state, and it does no VCS write.
+Remit reads no PR, CI or review state, and it does no VCS write.
 Read PR, CI and review state with your own tools: `gh` or the GitHub MCP server for GitHub, `glab` for GitLab, `az repos` for Azure DevOps.
 The coordinator creates each PR, enables auto-merge, merges and posts each comment through its harness, outside governance.
-If your tools cannot do a read or the harness cannot do a write, stop and report. There is no Exarchos fallback.
+If your tools cannot do a read or the harness cannot do a write, stop and report. There is no Remit fallback.
 
 ## Overview
 
-Synthesis is harness work. It starts after the settle that judged the synthesis boundary, and it makes **no Exarchos call**.
+Synthesis is harness work. It starts after the settle that judged the synthesis boundary, and it makes **no Remit call**.
 
 The settle that judges the boundary moves the workflow to `completed` in its commit. The boundary holds when every task of the capsule is accepted, every accepted head is an ancestor of the integration tip, the integration suite is green at that tip and the critic approved at that tip.
 
@@ -40,12 +40,12 @@ Activate this skill when:
 Read the last settle receipt. It must show `phaseMove.to: "completed"`, `critic.verdict: "APPROVED"` and a `boundary` with the integration ref and its tip. If you do not hold the receipt, read the workflow:
 
 ```bash
-exarchos describe -f <featureId> --json
+remit describe -f <featureId> --json
 ```
 
 The phase must be `completed`. If it is not, the boundary is open: go back to the delegate skill or the review skill, and settle again. Do not open a PR for an open boundary.
 
-Check that the branch to submit holds the boundary tip: `git merge-base --is-ancestor <boundary tip> <branch>`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with `exarchos prepare`.
+Check that the branch to submit holds the boundary tip: `git merge-base --is-ancestor <boundary tip> <branch>`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with `remit prepare`.
 
 ### Step 2: Write the PR descriptions
 
@@ -84,7 +84,7 @@ First run the [Idempotency](#idempotency) procedure for every head of the stack.
 3. **Enable auto-merge** -- the coordinator enables auto-merge on the PR through its harness, outside governance, with the squash strategy.
 4. **Apply the benchmark label** when the work adds benchmarks: `gh pr edit <number> --add-label has-benchmarks`.
 
-If the harness cannot do one of these writes, stop and report. There is no Exarchos fallback.
+If the harness cannot do one of these writes, stop and report. There is no Remit fallback.
 
 For the merge order of a stack, see `references/merge-ordering.md`. For GitHub-native stacking, see `references/github-native-stacking.md`.
 
@@ -92,11 +92,11 @@ For the merge order of a stack, see `references/merge-ordering.md`. For GitHub-n
 
 - **'yes'**: the PRs merge. Then run the cleanup skill to remove the worktrees.
 - **'feedback'**: run the shepherd skill on the PR URL, then come back here.
-- **'no'**: stop. The workflow is complete in Exarchos, and the PRs stay open.
+- **'no'**: stop. The workflow is complete in Remit, and the PRs stay open.
 
 ## Idempotency
 
-Exarchos records no PR, so your own reads decide whether a PR exists. The coordinator runs this procedure with its own tools for every head of the stack, before the harness creates any PR. The reads below use `gh`. For GitLab use `glab mr list`, and for Azure DevOps use `az repos pr list`, with the same filters.
+Remit records no PR, so your own reads decide whether a PR exists. The coordinator runs this procedure with its own tools for every head of the stack, before the harness creates any PR. The reads below use `gh`. For GitLab use `glab mr list`, and for Azure DevOps use `az repos pr list`, with the same filters.
 
 1. For each head, run `gh pr list --head <head> --base <base> --state all --limit 100 --json url,state,headRefName,baseRefName`, and then the same read without `--base`. Keep each result whose `headRefName` equals the head.
 2. Compare `state` without case. `OPEN` is open and `MERGED` is merged. Any other value, `CLOSED` included, is a stop. An unknown state is never "no match".
@@ -121,7 +121,7 @@ git push --force-with-lease=<ref>:<expected-sha>
 
 A bare lease anchors to the local remote-tracking ref, which can be stale, and it can overwrite a concurrent push. `<expected-sha>` is the remote SHA that you last read with `git ls-remote --heads origin <ref>`. Read it again before each push.
 
-An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with `exarchos prepare`.
+An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with `remit prepare`.
 
 ## Completion Output
 
@@ -142,7 +142,7 @@ Tests: X pass | Build: 0 errors
 | Push new work after the boundary tip as if it were judged | Test and review it yourself, or start a new workflow |
 | Force push stack branches with a bare lease | Use the explicit-SHA lease |
 | Delete worktrees before merge | Wait for merge confirmation, then run the cleanup skill |
-| Fall back to an Exarchos call for a PR write | Use your own tools, or stop and report |
+| Fall back to an Remit call for a PR write | Use your own tools, or stop and report |
 
 ## Handling Failures
 

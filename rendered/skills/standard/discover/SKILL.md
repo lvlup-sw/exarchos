@@ -1,8 +1,8 @@
 ---
 name: discover
-description: "Research and discovery workflow for document deliverables: competitive analyses, architecture comparisons, ADR scaffolding, literature reviews, vendor evaluations. No TDD requirement. Two Exarchos calls: exarchos prepare starts the workflow, and exarchos settle judges the source documents and the report. Phases: gathering, synthesizing, completed. Triggers: 'discover', 'research', 'explore topic', or discover."
+description: "Research and discovery workflow for document deliverables: competitive analyses, architecture comparisons, ADR scaffolding, literature reviews, vendor evaluations. No TDD requirement. Two Remit calls: remit prepare starts the workflow, and remit settle judges the source documents and the report. Phases: gathering, synthesizing, completed. Triggers: 'discover', 'research', 'explore topic', or discover."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -13,10 +13,10 @@ metadata:
 
 A workflow type for tasks whose deliverable is a **document, not code**. It has no verification gates (there is nothing to test), so the verification ladder does not apply.
 
-The workflow makes two Exarchos calls:
+The workflow makes two Remit calls:
 
-1. `exarchos prepare` starts the workflow from an approved typed plan and compiles one capsule with two document stages: `gathering` and `synthesizing`.
-2. `exarchos settle` judges one document claim for each stage. It checks that each claimed path is in the tree of the claimed commit, and it walks the workflow to `completed`.
+1. `remit prepare` starts the workflow from an approved typed plan and compiles one capsule with two document stages: `gathering` and `synthesizing`.
+2. `remit settle` judges one document claim for each stage. It checks that each claimed path is in the tree of the claimed commit, and it walks the workflow to `completed`.
 
 There is no phase verb, no integration ref and no integration suite.
 
@@ -35,7 +35,7 @@ There is no phase verb, no integration ref and no integration suite.
 
 ## Research before a deep design
 
-At the `deep` depth, an `ideate` author can run a discovery first, but only after the user agrees. Cite the report path and a `correlationId` in the Exploration section of the design record, and record the same `correlationId` in the report. The link is in the two documents. No Exarchos call records it.
+At the `deep` depth, an `ideate` author can run a discovery first, but only after the user agrees. Cite the report path and a `correlationId` in the Exploration section of the design record, and record the same `correlationId` in the report. The link is in the two documents. No Remit call records it.
 
 ## Step 1: Write the typed plan
 
@@ -60,7 +60,7 @@ Review the exact check commands and options with the operator. If you have no ap
 ```
 
 ```bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 ```
 
 Keep `capsuleVersion`. `graph.stages` lists `document:gathering` and `document:synthesizing`.
@@ -99,7 +99,7 @@ Write one document claim for each stage. Each claim names the paths that the sta
 ```
 
 ```bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 The settle walks `gathering` to `synthesizing` to `completed`. A path that is not in the tree of its commit leaves its stage unresolved. Commit the missing file, and settle a new `batchId` on the same capsule.

@@ -1,8 +1,8 @@
 ---
 name: refactor
-description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
+description: "Code improvement workflow with polish and overhaul tracks. Triggers: 'refactor', 'clean up', 'restructure', 'reorganize', or /refactor. The skill explores, selects the track and writes the brief and the typed plan, then makes two Remit calls: remit prepare and remit settle. Existing code only. Do NOT use for bug fixes (/debug) or new features (/ideate)."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -26,10 +26,10 @@ metadata:
 
 Two-track workflow for improving existing code. The **polish** track is for small, contained refactors. The **overhaul** track is for architectural changes and migrations. Both tracks explore before they commit, and both update the documentation.
 
-The exploration, the track choice and the brief are harness work before the first Exarchos call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Exarchos calls:
+The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
-1. `exarchos prepare` starts the workflow from the approved plan. Its bootstrap records `explore` and `brief`, and the workflow starts at `polish-implement` or `overhaul-delegate`. On the overhaul track, the delegate skill makes this call.
-2. `exarchos settle` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to `completed` in one commit.
+1. `remit prepare` starts the workflow from the approved plan. Its bootstrap records `explore` and `brief`, and the workflow starts at `polish-implement` or `overhaul-delegate`. On the overhaul track, the delegate skill makes this call.
+2. `remit settle` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to `completed` in one commit.
 
 There is no phase verb.
 
@@ -75,7 +75,7 @@ Any overhaul measure selects overhaul. The user can force a track with `--polish
 The brief is the design record at `docs/specs/YYYY-MM-DD-refactor-<slug>.md`. Structure its Design & Rationale with `references/brief-template.md`, and write its plan with `@skills/plan/references/spec-template.md`:
 
 - **Polish:** one task, at `thin` depth.
-- **Overhaul:** a task graph at `standard` depth. Use the plan skill to decompose and critique it: [Invoke the exarchos:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
+- **Overhaul:** a task graph at `standard` depth. Use the plan skill to decompose and critique it: [Invoke the remit:plan skill with args: docs/specs/YYYY-MM-DD-refactor-<slug>.md standard]
 
 Add the workflow block:
 
@@ -106,7 +106,7 @@ Review the exact verification commands and options with the operator. If the pro
 ```
 
 ```bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 ```
 
 The receipt holds the capsule. `graph.stages` lists the stage path of the track. The refusal table of `@skills/delegate/SKILL.md` applies.
@@ -136,12 +136,12 @@ A refactor can **add** tests. It must **never silently change** an existing char
 **Polish:** follow `references/polish-track.md`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
 
 ```bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 A polish receipt that is not `settled` takes a correction: fix the cause, land the new head, and settle a new `batchId` on the same capsule.
 
-**Overhaul:** follow `references/overhaul-track.md`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the exarchos:delegate skill with args: refactor-<slug>]
+**Overhaul:** follow `references/overhaul-track.md`. The delegate skill prepares and dispatches the task graph. Commit the documentation on the integration branch before reviewing its tip for the critic claim. Then settle with both claims: [Invoke the remit:delegate skill with args: refactor-<slug>]
 
 Use `references/doc-update-checklist.md` for the documentation. The documentation claim lists each path that the update produced, and the commit that holds them:
 
@@ -154,7 +154,7 @@ Settlement checks that each path is in the tree of that commit. List at least on
 ## Step 6: Finish
 
 - **Polish:** the settle walks `polish-implement`, `polish-validate` and `polish-update-docs` to `completed`. Push the integration branch with git.
-- **Overhaul:** the settle walks `overhaul-delegate`, `overhaul-review`, `overhaul-update-docs` and `synthesize` to `completed`. Open the PR with harness tools: [Invoke the exarchos:synthesize skill with args: refactor-<slug>]
+- **Overhaul:** the settle walks `overhaul-delegate`, `overhaul-review`, `overhaul-update-docs` and `synthesize` to `completed`. Open the PR with harness tools: [Invoke the remit:synthesize skill with args: refactor-<slug>]
 
 ## Track switching
 

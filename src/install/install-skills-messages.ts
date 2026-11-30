@@ -81,8 +81,8 @@ export function missingLocalSkillsSourceMessage(runtimeName: string, skillsSourc
   return (
     `install-skills: ${where} for runtime "${runtimeName}". ` +
     `Onboard copies the skills from a local source only, and it downloads nothing. ` +
-    `Install the Exarchos plugin, which carries the skills, ` +
-    `or run \`exarchos skills get\` in a release that has that command.`
+    `Install the Remit plugin, which carries the skills, ` +
+    `or run \`remit skills get\` in a release that has that command.`
   );
 }
 

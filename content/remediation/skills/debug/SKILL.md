@@ -1,8 +1,8 @@
 ---
 name: debug
-description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 'investigate issue', 'something is broken', or /debug. Hotfix track for quick fixes, thorough track for root cause analysis. The skill selects the track, investigates and writes the typed plan, then makes two Exarchos calls: exarchos prepare and exarchos settle. Do NOT use for feature development or refactoring. Do NOT escalate to /ideate unless the fix requires architectural redesign."
+description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 'investigate issue', 'something is broken', or /debug. Hotfix track for quick fixes, thorough track for root cause analysis. The skill selects the track, investigates and writes the typed plan, then makes two Remit calls: remit prepare and remit settle. Do NOT use for feature development or refactoring. Do NOT escalate to /ideate unless the fix requires architectural redesign."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -25,7 +25,7 @@ metadata:
 
 Investigation-first workflow for bugs and regressions. It has two tracks: **hotfix** (fast, minimal ceremony) and **thorough** (full root cause analysis).
 
-The triage, the investigation, the root cause analysis and the fix design are harness work before the first Exarchos call. The skill then writes a typed plan whose workflow block records the track and the facts of those phases, and it makes two Exarchos calls:
+The triage, the investigation, the root cause analysis and the fix design are harness work before the first Remit call. The skill then writes a typed plan whose workflow block records the track and the facts of those phases, and it makes two Remit calls:
 
 1. `{{EXARCHOS_CLI}} prepare` starts the workflow from the approved plan. Its bootstrap records the triage, investigation and design phases, and the workflow starts at the implement step of the track.
 2. `{{EXARCHOS_CLI}} settle` judges the fix claim, runs the integration suite at the integration tip, judges the critic claim on the thorough track, and walks the workflow to `completed` in one commit.
@@ -145,7 +145,7 @@ git -C <integration checkout> merge --no-edit debug/<issue-slug>
 
 ## Step 7: Review (thorough track only)
 
-Run `@skills/review/SKILL.md` on the integration tip. It returns one critic claim, and it makes no Exarchos call. Also check that the fix matches the RCA root cause and the fix design.
+Run `@skills/review/SKILL.md` on the integration tip. It returns one critic claim, and it makes no Remit call. Also check that the fix matches the RCA root cause and the fix design.
 
 ## Step 8: Settle
 
@@ -170,7 +170,7 @@ Omit `critic` on the hotfix track. Settlement runs the gates of the fix in its w
 ## Step 9: Finish
 
 - **Hotfix, `never`.** The fix is on the integration branch. Push it with git. Write a follow-up note for a full RCA (`references/hotfix-track.md`).
-- **Hotfix `always`, or thorough.** The settle reached the synthesis boundary, and the workflow is complete in Exarchos. Follow `@skills/synthesize/SKILL.md` to open the PR with harness tools. On the thorough track, link the RCA in the PR body.
+- **Hotfix `always`, or thorough.** The settle reached the synthesis boundary, and the workflow is complete in Remit. Follow `@skills/synthesize/SKILL.md` to open the PR with harness tools. On the thorough track, link the RCA in the PR body.
 
 **Human checkpoint:** confirm the merge.
 

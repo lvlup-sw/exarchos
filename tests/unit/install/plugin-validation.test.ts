@@ -12,7 +12,7 @@ describe('Core Plugin Structure', () => {
       const pluginPath = join(repoRoot, '.claude-plugin', 'plugin.json');
       expect(existsSync(pluginPath)).toBe(true);
       const plugin = JSON.parse(readFileSync(pluginPath, 'utf-8'));
-      expect(plugin.name).toBe('exarchos');
+      expect(plugin.name).toBe('remit');
       expect(plugin.version).toBe(pkgVersion);
       expect(plugin.author).toEqual({ name: 'LevelUp Software' });
       expect(plugin.commands).toBeUndefined();

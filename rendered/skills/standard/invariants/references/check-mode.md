@@ -18,7 +18,7 @@ coaxed.
    — INV-6).
 3. **Show the entry and get confirmation.** Keep the draft outside the live catalog until the author approves it. If the author declines, discard the draft and leave existing edits in place.
 4. **Append and register the approved entry.** If the target catalog is new, register it under `invariants.catalogs` in `.exarchos.yml` before validation.
-5. **Validate with doctor.** Run `exarchos doctor` and check `invariants-catalog`. Fix warnings, confirm any material changes to the approved rule, and rerun doctor. Commit the validated catalog and any registration change.
+5. **Validate with doctor.** Run `remit doctor` and check `invariants-catalog`. Fix warnings, confirm any material changes to the approved rule, and rerun doctor. Commit the validated catalog and any registration change.
 
 ## Leaf vocabulary
 
@@ -61,7 +61,7 @@ enforcement:
           { kind: grep, pattern: "return\\s+res\\b", file-glob: "src/handlers/**/*.ts" }
 ```
 
-Show the proposed entry and get confirmation. Append it to the registered catalog, validate it with `exarchos doctor`, and commit it. If the author cannot reduce the
+Show the proposed entry and get confirmation. Append it to the registered catalog, validate it with `remit doctor`, and commit it. If the author cannot reduce the
 rule to grep/structural/heuristic signals, stay on `mode: audit` — judgment is
 the portable default, not a fallback.
 

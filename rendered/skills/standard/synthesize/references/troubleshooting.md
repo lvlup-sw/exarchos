@@ -64,7 +64,7 @@ If the user receives PR review comments:
 ```
 
 ## The Workflow Is Not Completed
-If `exarchos describe -f <featureId>` does not show the phase `completed`:
+If `remit describe -f <featureId>` does not show the phase `completed`:
 1. The synthesis boundary is open. Read the last settle receipt: `boundary` and `critic` say which leg failed.
 2. Go back to the delegate skill or the review skill, fix the cause and settle again.
 3. Do not open a PR for an open boundary.
@@ -73,7 +73,7 @@ If `exarchos describe -f <featureId>` does not show the phase `completed`:
 If the branch to submit holds commits after the boundary tip:
 1. Those commits are work that no settle judged, and the workflow is already `completed`.
 2. Leave them out of the PR, or test and review them yourself.
-3. A change that needs governance is a new workflow with `exarchos prepare`.
+3. A change that needs governance is a new workflow with `remit prepare`.
 
 ## PR Creation Failed
 If the harness PR creation fails:
@@ -83,7 +83,7 @@ If the harness PR creation fails:
 4. If authentication issue: check VCS provider token permissions
 5. Before a new create, run the Idempotency procedure of the synthesize skill again. A create with a lost reply can leave an open PR.
 
-If your tools cannot create the PR, stop and report. There is no Exarchos fallback.
+If your tools cannot create the PR, stop and report. There is no Remit fallback.
 
 ## Stack Rebase Conflict
 If `git rebase` encounters conflicts:

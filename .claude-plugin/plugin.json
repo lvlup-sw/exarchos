@@ -1,7 +1,7 @@
 {
-  "name": "exarchos",
-  "description": "Local design verification and workflow skills for coding agents, through the separately installed Exarchos CLI.",
-  "version": "3.0.0-rc.1",
+  "name": "remit",
+  "description": "Local design verification and workflow skills for coding agents, through the separately installed Remit CLI.",
+  "version": "3.0.0-rc.2",
   "author": {
     "name": "LevelUp Software"
   },
@@ -22,7 +22,7 @@
   "skills": "./skills/",
   "metadata": {
     "compat": {
-      "minBinaryVersion": "3.0.0-rc.1"
+      "minBinaryVersion": "3.0.0-rc.2"
     }
   }
 }

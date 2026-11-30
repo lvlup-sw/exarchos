@@ -1,11 +1,11 @@
 # Fix Mode (--fixes)
 
-A fix is harness work. Exarchos takes the result as another `exarchos settle` on the same capsule. There is no fix call, no runbook and no phase move by hand.
+A fix is harness work. Remit takes the result as another `remit settle` on the same capsule. There is no fix call, no runbook and no phase move by hand.
 
 ## Trigger
 
 ```bash
-/exarchos:delegate --fixes <featureId>
+/remit:delegate --fixes <featureId>
 ```
 
 The coordinator also starts a fix after a settle receipt that names unresolved work:
@@ -70,7 +70,7 @@ Each fix task holds:
 ## After the Fixes
 
 ```text
-/exarchos:delegate --fixes -> [fixes applied and landed] -> review of the new tip -> settle (new batchId, same capsule)
+/remit:delegate --fixes -> [fixes applied and landed] -> review of the new tip -> settle (new batchId, same capsule)
 ```
 
 The settle runs the gates of each claimed task again and the integration suite at the new tip. The coordinator runs no gate chain by hand.

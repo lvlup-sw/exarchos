@@ -1,14 +1,14 @@
 # Claude Code runtime map — the reference target.
 #
-# Claude Code is the runtime Exarchos was originally designed against, so it
+# Claude Code is the runtime Remit was originally designed against, so it
 # exercises every capability: subagents (`Task` tool, optionally
 # `run_in_background: true`), slash commands (`/exarchos:foo`), hooks
 # (SessionStart / PreToolUse / PostToolUse / Stop), and skill chaining via
 # the `Skill` tool.
 #
-# Exarchos is distributed as a Claude Code plugin via the lvlup-sw
+# Remit is distributed as a Claude Code plugin via the lvlup-sw
 # marketplace, and plugin MCP tools are exposed with the namespaced prefix
-# `mcp__plugin_<plugin>_<server>__`. When users instead install Exarchos as
+# `mcp__plugin_<plugin>_<server>__`. When users instead install Remit as
 # a bare MCP server the prefix collapses to `mcp__exarchos__` — that path
 # is covered by `generic.yaml` / `opencode.yaml` / `copilot.yaml` /
 # `cursor.yaml`, not this file.
@@ -17,7 +17,7 @@
 #   - `SPAWN_AGENT_CALL` uses the `Task` tool with `run_in_background: true`
 #     so the caller can fan out. The renderer fills `{{description}}` and
 #     `{{prompt}}`.
-#   - `CHAIN` uses the `Skill` tool with `exarchos:{{next}}` as the
+#   - `CHAIN` uses the `Skill` tool with `remit:{{next}}` as the
 #     invocation target. `{{args}}` is a JSON-encoded args blob.
 name: claude
 # preferredFacade: mcp — Claude Code natively dispatches MCP tool_use blocks,
@@ -53,7 +53,7 @@ supportedCapabilities:
   mcp:exarchos: native
   mcp:exarchos:readonly: native
   # isolation:worktree — harness-managed lifecycle: the harness owns its own
-  # process and its worktree placement. Exarchos starts no harness process,
+  # process and its worktree placement. Remit starts no harness process,
   # composes with whatever isolation the harness provides, and makes no space
   # or write claim.
   isolation:worktree: native
@@ -68,12 +68,12 @@ detection:
     - CLAUDE_CODE_ENTRYPOINT
 placeholders:
   MCP_PREFIX: "mcp__plugin_exarchos_exarchos__"
-  COMMAND_PREFIX: "/exarchos:"
+  COMMAND_PREFIX: "/remit:"
   # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
   # two verbs, prepare and settle, through it.
-  EXARCHOS_CLI: "exarchos"
+  EXARCHOS_CLI: "remit"
   TASK_TOOL: "Task"
-  CHAIN: 'Skill({ skill: "exarchos:{{next}}", args: "{{args}}" })'
+  CHAIN: 'Skill({ skill: "remit:{{next}}", args: "{{args}}" })'
   SPAWN_AGENT_CALL: |
     Task({
       subagent_type: "exarchos-{{agent}}",

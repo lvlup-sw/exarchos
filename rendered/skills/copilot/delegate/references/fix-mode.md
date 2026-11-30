@@ -1,6 +1,6 @@
 # Fix Mode (--fixes)
 
-A fix is harness work. Exarchos takes the result as another `exarchos settle` on the same capsule. There is no fix call, no runbook and no phase move by hand.
+A fix is harness work. Remit takes the result as another `remit settle` on the same capsule. There is no fix call, no runbook and no phase move by hand.
 
 ## Trigger
 

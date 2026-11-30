@@ -219,4 +219,4 @@ mcp__plugin_github_github__add_issue_comment({
   body: "Addressed review feedback:\n- Fixed Sentry bug: ...\n- Replied to DI concern...\n\nAll inline review threads have replies."
 })
 ```
-If the harness cannot post the comment, stop and report. Do not fall back to an Exarchos action. A comment with a lost reply can post twice. Thus before a re-post, read every page of the PR comments with your own tools (`gh api --paginate`). Skip the re-post only on an exact match by PR, thread and body text. A truncated or failed read stops the re-post.
+If the harness cannot post the comment, stop and report. Do not fall back to an Remit action. A comment with a lost reply can post twice. Thus before a re-post, read every page of the PR comments with your own tools (`gh api --paginate`). Skip the re-post only on an exact match by PR, thread and body text. A truncated or failed read stops the re-post.

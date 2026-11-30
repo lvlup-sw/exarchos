@@ -42,7 +42,7 @@ const REFUSED: readonly { readonly id: string; readonly pattern: RegExp; readonl
 ];
 
 /** An exarchos command and the word after it. The look-behind skips package names such as @lvlup-sw/exarchos and create-exarchos. */
-const COMMAND = /(?:\{\{EXARCHOS_CLI\}\}|(?<![\w@/.:-])exarchos)[ \t]+([a-z][a-z-]*)/g;
+const COMMAND = /(?:\{\{EXARCHOS_CLI\}\}|(?<![\w@/.:-])(?:exarchos|remit))[ \t]+([a-z][a-z-]*)/g;
 
 /** The delegate skill and its worked example, as authored. `render:guard` pins `rendered/` to them. */
 const DELEGATE_SKILL = 'content/delivery/skills/delegate/SKILL.md';

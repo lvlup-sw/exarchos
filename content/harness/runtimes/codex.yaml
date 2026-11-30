@@ -39,7 +39,7 @@
 #
 # Codex also exposes an `mcp__<server>__<tool>` prefix convention for
 # user-configured MCP servers (confirmed via codex-rs mcp tool wiring),
-# matching the OpenAI function-naming standard. When Exarchos is wired in
+# matching the OpenAI function-naming standard. When Remit is wired in
 # as an MCP server in `~/.codex/config.toml`, tools appear as
 # `mcp__exarchos__<tool>` — same as the generic/bare-MCP case.
 #
@@ -75,7 +75,7 @@ supportedCapabilities:
   mcp:exarchos: native
   mcp:exarchos:readonly: native
   # isolation:worktree — harness-managed lifecycle: the harness owns its own
-  # process and its worktree placement. Exarchos starts no harness process,
+  # process and its worktree placement. Remit starts no harness process,
   # composes with whatever isolation the harness provides, and makes no space
   # or write claim.
   isolation:worktree: advisory
@@ -93,9 +93,9 @@ placeholders:
   COMMAND_PREFIX: ""
   # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
   # two verbs, prepare and settle, through it.
-  EXARCHOS_CLI: "exarchos"
+  EXARCHOS_CLI: "remit"
   TASK_TOOL: "spawn_agent"
-  CHAIN: "[Invoke the exarchos:{{next}} skill with args: {{args}}]"
+  CHAIN: "[Invoke the remit:{{next}} skill with args: {{args}}]"
   # SPAWN_AGENT_CALL uses agent_type: "default" + inline prompt as a
   # fallback for Codex CLI bugs #15250 and #14579 (custom-agent name
   # resolution failures from tool-backed sessions). The codex adapter

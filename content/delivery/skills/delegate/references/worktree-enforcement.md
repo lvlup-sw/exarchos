@@ -14,7 +14,7 @@ All implementation tasks MUST run in isolated worktrees, not the main project ro
 Before dispatching ANY implementer, give the task a linked worktree from the
 harness. Under native isolation the host makes it. Otherwise the coordinator
 makes it with git, from the `baseCommit` of the task in the capsule, at the
-canonical path. No Exarchos call makes the worktree:
+canonical path. No Remit call makes the worktree:
 
 ```bash
 git worktree add --detach .worktrees/<task-id>-<task-name> <baseCommit>
@@ -45,7 +45,7 @@ worktree with `git worktree remove` and add it again.
 
 ## Worktree Tracking
 
-Exarchos does not track worktrees. The claim of each task names its worktree (`worktreePath`), and settlement observes that worktree with git. List the live worktrees with `git worktree list`.
+Remit does not track worktrees. The claim of each task names its worktree (`worktreePath`), and settlement observes that worktree with git. List the live worktrees with `git worktree list`.
 
 ## Implementer Prompt Requirements
 
@@ -68,7 +68,7 @@ When the `exarchos-implementer` agent definition includes `isolation: worktree` 
 
 When using native isolation:
 - The harness creates and removes the worktree
-- No Exarchos call makes or checks a worktree
+- No Remit call makes or checks a worktree
 - The worktree verification block in the implementer prompt is a safety net. If native isolation fails silently, the agent stops before it changes the main project root
 
 ## Anti-Patterns

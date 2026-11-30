@@ -58,7 +58,7 @@ List documentation files that need updating after refactor.
 
 ## Where the brief lives
 
-The brief is the Design & Rationale section of the design record (`docs/specs/YYYY-MM-DD-refactor-<slug>.md`). Its typed plan holds the tasks and the workflow block with the track. The approval of the whole file is the term of the first `exarchos prepare`. No Exarchos call saves the brief.
+The brief is the Design & Rationale section of the design record (`docs/specs/YYYY-MM-DD-refactor-<slug>.md`). Its typed plan holds the tasks and the workflow block with the track. The approval of the whole file is the term of the first `remit prepare`. No Remit call saves the brief.
 
 ## Polish vs Overhaul Brief Depth
 

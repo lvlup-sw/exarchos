@@ -136,7 +136,7 @@ async function main() {
   const { applyRemitEnvironment } = await import('./utils/remit-environment.js');
   applyRemitEnvironment(process.env);
 
-  if (firstArg === 'skills' || firstArg === 'testgen') {
+  if (firstArg === 'skills' || firstArg === 'testgen' || firstArg === 'plugin') {
     const { runComponentCommand } = await import('./adapters/cli/component-commands.js');
     process.exitCode = await runComponentCommand(firstArg, process.argv.slice(3));
     return;

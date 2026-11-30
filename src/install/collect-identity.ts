@@ -150,7 +150,7 @@ export function detectInstallPosture(deps: IdentityDeps = {}): InstallPosture {
   const home = deps.homedir ?? os.homedir();
   const pathExists = deps.pathExists ?? ((target: string): boolean => fs.existsSync(target));
 
-  const exarchosRoot = env['EXARCHOS_PLUGIN_ROOT'];
+  const exarchosRoot = env['REMIT_PLUGIN_ROOT'] ?? env['EXARCHOS_PLUGIN_ROOT'];
   if (exarchosRoot !== undefined && exarchosRoot.trim() !== '') {
     return { kind: 'installed', pluginRoot: exarchosRoot, source: 'env-exarchos' };
   }
@@ -158,8 +158,10 @@ export function detectInstallPosture(deps: IdentityDeps = {}): InstallPosture {
   if (claudeRoot !== undefined && claudeRoot.trim() !== '') {
     return { kind: 'installed', pluginRoot: claudeRoot, source: 'env-claude' };
   }
-  const cacheRoot = path.join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', 'exarchos');
-  if (pathExists(cacheRoot)) {
+  const cacheRoot = ['remit', 'exarchos']
+    .map(name => path.join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', name))
+    .find(pathExists);
+  if (cacheRoot) {
     return { kind: 'installed', pluginRoot: cacheRoot, source: 'claude-cache' };
   }
   return {

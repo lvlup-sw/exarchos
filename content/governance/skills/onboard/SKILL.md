@@ -1,8 +1,8 @@
 ---
 name: onboard
-description: "Onboard an existing Git repository to Exarchos. Preview onboarding, review .exarchos.yml and the verification profile, run doctor, and guide the first prepare and settle workflow. Use when a team wants to adopt Exarchos in an existing repo or asks whether a checkout is ready for its first workflow."
+description: "Onboard an existing Git repository to Remit. Preview onboarding, review .exarchos.yml and the verification profile, run doctor, and guide the first prepare and settle workflow. Use when a team wants to adopt Remit in an existing repo or asks whether a checkout is ready for its first workflow."
 metadata:
-  author: exarchos
+  author: remit
   version: 1.0.0
   category: utility
 ---

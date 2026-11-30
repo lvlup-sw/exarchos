@@ -26,14 +26,14 @@ aggregated error if any runtime lacks any required token.
 | Token                       | Claude                              | Codex                                 | OpenCode / Cursor / Generic         | Copilot                  |
 | --------------------------- | ----------------------------------- | ------------------------------------- | ----------------------------------- | ------------------------ |
 | `MCP_PREFIX`                | `mcp__plugin_exarchos_exarchos__`   | `mcp__exarchos__`                     | `mcp__exarchos__`                   | `mcp__exarchos__`        |
-| `COMMAND_PREFIX`            | `/exarchos:`                        | `` (empty)                            | varies                              | `/`                      |
+| `COMMAND_PREFIX`            | `/remit:`                        | `` (empty)                            | varies                              | `/`                      |
 | `TASK_TOOL`                 | `Task`                              | `spawn_agent`                         | varies                              | `task`                   |
-| `CHAIN`                     | `Skill({ skill: "exarchos:..." })`  | bracketed prose                       | bracketed prose                     | bracketed prose          |
+| `CHAIN`                     | `Skill({ skill: "remit:..." })`  | bracketed prose                       | bracketed prose                     | bracketed prose          |
 | `SPAWN_AGENT_CALL`          | full `Task({...})` block            | `spawn_agent({ ... })`                | runtime-native `Task({...})`        | `task --agent ...`       |
 | `SUBAGENT_COMPLETION_HOOK`  | `TeammateIdle hook`                 | `subagent completion signal (poll-based)` | `subagent completion signal (poll-based)` | `subagent completion signal (poll-based)` |
 | `SUBAGENT_RESULT_API`       | `TaskOutput({ task_id, block: true })` | `wait_agent({ task_id })`         | `[poll subagent result]`            | `` `task` output (inline) `` |
 
-`EXARCHOS_CLI` is the command of the exarchos binary. Every runtime map and the standard render declare the same value, `exarchos`. It is not in `RuntimeTokenKey`, so a procedural skill can use it. Write every Exarchos call as `{{EXARCHOS_CLI}} prepare` or `{{EXARCHOS_CLI}} settle` (or `capsule`, `describe`, `export`, `doctor`, `onboard`, `feedback`).
+`EXARCHOS_CLI` is the command of the Remit binary. Every runtime map and the standard render declare the same value, `remit`. It is not in `RuntimeTokenKey`, so a procedural skill can use it. Write every Remit call as `{{EXARCHOS_CLI}} prepare` or `{{EXARCHOS_CLI}} settle` (or `capsule`, `describe`, `export`, `doctor`, `onboard`, `feedback`).
 
 Reference a token in source via `{{TOKEN_NAME}}`. Renderer details:
 - Multi-line values preserve the column of the opening `{{` on every

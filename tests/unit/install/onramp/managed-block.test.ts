@@ -53,6 +53,17 @@ describe('insertManagedBlock', () => {
    * appends a new block and keeps the original bytes. The file then holds two
    * `START` markers: the stray one and the new one.
    */
+  it('keeps user edits inside a previously installed binding during an upgrade', () => {
+    const filePath = freshPath();
+    insertManagedBlock({ filePath, content: 'Original guidance' });
+    const edited = fs.readFileSync(filePath, 'utf8').replace('Original guidance', 'Local guidance');
+    fs.writeFileSync(filePath, edited);
+    expect(insertManagedBlock({ filePath, content: 'New guidance' })).toMatchObject({
+      ok: true, action: 'unchanged', warnings: [expect.stringContaining('local edits')],
+    });
+    expect(fs.readFileSync(filePath, 'utf8')).toBe(edited);
+  });
+
   it('insertManagedBlock_IncompletePair_TreatsAbsentAppendsFresh', () => {
     const filePath = freshPath();
     const original = `# Consumer notes\n${BINDING_MARKER_START}\nleftover fragment\n`;

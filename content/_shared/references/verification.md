@@ -47,7 +47,7 @@ When a task is high-tier (or you have chosen to write a test for a medium-tier b
 
 ### Test commands
 
-Exarchos resolves test/typecheck/install commands from your project's `.exarchos.yml`
+Remit resolves test/typecheck/install commands from your project's `.exarchos.yml`
 (seeded from filesystem detection at workflow init). To override the auto-detected
 defaults, edit the file:
 

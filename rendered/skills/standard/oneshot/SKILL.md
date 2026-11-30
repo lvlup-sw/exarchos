@@ -1,8 +1,8 @@
 ---
 name: oneshot
-description: "Lightweight workflow for straightforward changes: a short typed plan, one in-session task, and an optional PR. Two Exarchos calls: exarchos prepare compiles the capsule, and exarchos settle judges the task and moves the workflow to completed. The synthesis policy in the plan selects direct commit (never) or a PR (always). Use for trivial fixes, config tweaks, single-file changes, or exploratory work that does not need subagent dispatch or a separate review. Triggers: 'oneshot', 'quick fix', 'small change', or oneshot."
+description: "Lightweight workflow for straightforward changes: a short typed plan, one in-session task, and an optional PR. Two Remit calls: remit prepare compiles the capsule, and remit settle judges the task and moves the workflow to completed. The synthesis policy in the plan selects direct commit (never) or a PR (always). Use for trivial fixes, config tweaks, single-file changes, or exploratory work that does not need subagent dispatch or a separate review. Triggers: 'oneshot', 'quick fix', 'small change', or oneshot."
 metadata:
-  author: exarchos
+  author: remit
   version: 2.0.0
   mcp-server: exarchos
   category: workflow
@@ -11,16 +11,16 @@ metadata:
 
 # Oneshot Workflow Skill
 
-A oneshot is a workflow with one task that the coordinator does in the session. It makes two Exarchos calls:
+A oneshot is a workflow with one task that the coordinator does in the session. It makes two Remit calls:
 
-1. `exarchos prepare` starts the workflow from the approved typed plan and compiles one capsule.
-2. `exarchos settle` judges the task claim, runs the integration suite at the integration tip, and moves the phase to `completed` in its commit.
+1. `remit prepare` starts the workflow from the approved typed plan and compiles one capsule.
+2. `remit settle` judges the task claim, runs the integration suite at the integration tip, and moves the phase to `completed` in its commit.
 
 The lifecycle is `plan`, `implementing`, an optional `synthesize`, and `completed`. Prepare walks `plan` to `implementing`. Settle walks the rest. There is no phase verb.
 
 ## VCS Provider
 
-This skill makes no VCS provider call through Exarchos. When the plan selects a PR, the coordinator creates and merges the PR through its harness, outside governance. The direct-commit path needs no PR.
+This skill makes no VCS provider call through Remit. When the plan selects a PR, the coordinator creates and merges the PR through its harness, outside governance. The direct-commit path needs no PR.
 
 ## When to use oneshot
 
@@ -96,7 +96,7 @@ Review the exact check commands and options with the operator. If you have no ap
 ```
 
 ```bash
-exarchos prepare --input prepare-request.json --json
+remit prepare --input prepare-request.json --json
 ```
 
 The receipt holds the capsule. `graph.stages` lists `single-agent:implementing`, and `boundary:synthesize` when the policy is `always`. Keep `capsuleVersion`, the `taskId` of the one task, its `baseCommit` and `settlementContract.integration.ref`. A refusal names its code and its recovery. The refusal table of `@skills/delegate/SKILL.md` applies.
@@ -133,7 +133,7 @@ Then write one claim for the task and settle it:
 ```
 
 ```bash
-exarchos settle --input settle-request.json --json
+remit settle --input settle-request.json --json
 ```
 
 Settlement runs the gates of the task in its worktree and the integration suite at the integration tip. It then walks the stage path in one commit:
@@ -157,7 +157,7 @@ Plan: <one-line summary>
 Commits: <hash list>
 ```
 
-**PR (`always`).** The settle reached the synthesis boundary, and the workflow is complete in Exarchos. Follow `@skills/synthesize/SKILL.md` to open the PR with harness tools. The PR review is the only review. Report:
+**PR (`always`).** The settle reached the synthesis boundary, and the workflow is complete in Remit. Follow `@skills/synthesize/SKILL.md` to open the PR with harness tools. The PR review is the only review. Report:
 
 ```markdown
 ## Oneshot Complete (PR)
@@ -181,8 +181,8 @@ Tests: X pass | Build: 0 errors
 ## Completion criteria
 
 - [ ] Typed plan with `workflowType` `oneshot` in the prepare request and the synthesis policy in the workflow block
-- [ ] Plan approved by its digest, and `exarchos prepare` returned a capsule
+- [ ] Plan approved by its digest, and `remit prepare` returned a capsule
 - [ ] Task done in a linked worktree, verified to its risk tier, with atomic commits
 - [ ] Task head landed on the integration ref
-- [ ] `exarchos settle` moved the phase to `completed`
+- [ ] `remit settle` moved the phase to `completed`
 - [ ] For `always`: the PR opened through `@skills/synthesize/SKILL.md`
