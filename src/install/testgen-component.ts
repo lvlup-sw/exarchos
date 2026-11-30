@@ -125,7 +125,7 @@ export async function runTestgenComponent(args: string[]): Promise<number> {
     return 3;
   }
   const asset = JSON.parse(EXARCHOS_TESTGEN_ASSET) as TestgenAsset;
-  const file = join(homedir(), '.exarchos', 'testgen', asset.version, asset.file);
+  const file = join(homedir(), '.exarchos', 'testgen', asset.version, asset.sha512, asset.file);
   try {
     const available = await installed(file, asset);
     if (command === 'get') {
