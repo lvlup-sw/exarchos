@@ -1,6 +1,5 @@
 /** Installs real signed native assets and exercises the installed binaries in isolated homes. */
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -9,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { spawnCommand } from '../../dist/utils/process.js';
 
 const manifestName = 'exarchos-release-manifest.json';
 const stableVersion = '2.15.0';
@@ -67,7 +67,7 @@ function environment(target, extra = {}) {
 
 async function run(command, args, { env, cwd = repo }) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 180_000 });
+    const child = spawnCommand(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 180_000 });
     let stdout = '';
     let stderr = '';
     child.stdout.setEncoding('utf8').on('data', (chunk) => { stdout += chunk; });
