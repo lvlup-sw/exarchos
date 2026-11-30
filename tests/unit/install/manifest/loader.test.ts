@@ -326,9 +326,10 @@ describe('Real Manifest File (E5)', () => {
     expect(coreIds).not.toContain('hooks');
   });
 
-  it('loadManifest_McpServers_DoesNotContainGraphite', () => {
+  it('manifest_RegistersOnlyTheExarchosPluginAndSharedSkills', () => {
     const manifest = loadManifest(manifestPath);
-    const serverIds = manifest.components.mcpServers.map((s) => s.id);
-    expect(serverIds).not.toContain('graphite');
+    expect(manifest.components.mcpServers).toEqual([]);
+    expect(manifest.components.plugins.map((plugin) => plugin.id)).toEqual(['exarchos@lvlup-sw']);
+    expect(manifest.components.core.map((component) => component.source)).toEqual(['skills']);
   });
 });
