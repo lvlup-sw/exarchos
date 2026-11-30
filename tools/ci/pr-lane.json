@@ -89,7 +89,19 @@
       { "id": "validate-no-legacy", "run": "bash tools/audit/gates/validate-no-legacy.sh", "why": "knip parses with oxc raw transfer, which reserves a buffer of several GiB. The 4 GiB agent of the static suite refuses it." }
     ],
     "acceptanceFullGlobs": ["content/**", "rendered/**", "hooks/**", "binding/**", "manifest.json", "settings.json", "tests/acceptance/**"],
-    "binaryTierGlobs": ["src/**", "tests/process/**", "tests/outcome/**", "tools/release/**", "hooks/**", "binding/**"],
+    "binaryTierGlobs": ["src/**", "tests/process/**", "tests/outcome/**", "tools/release/build-binary.ts", "tools/release/build-binary-targets.ts", "tools/release/build-release-manifest.ts", "tools/release/codegen-runtimes.ts", "hooks/**", "binding/**"],
+    "signedInstallerGlobs": [
+      "src/install/release/*.ts",
+      "tools/release/build-binary.ts",
+      "tools/release/build-binary-targets.ts",
+      "tools/release/build-release-manifest.ts",
+      "tools/release/codegen-runtimes.ts",
+      "tools/release/get-remit.sh",
+      "tools/release/get-remit.ps1",
+      "tools/release/pin-trust-root.mjs",
+      "tools/audit/test-fixtures/release-fixture.ts",
+      "tests/scripts/installer-verify.test.ts"
+    ],
     "forcedCore": [
       "tests/unit/architecture/**",
       "tests/unit/install/advisory-registry.test.ts",

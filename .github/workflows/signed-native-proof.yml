@@ -1,7 +1,6 @@
-name: Signed Native Candidate
+name: Signed Native Release Proof
 
 on:
-  workflow_dispatch:
   workflow_call:
     inputs:
       signed-artifact:
@@ -13,42 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  fixture-assets:
-    if: inputs.signed-artifact == ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          cache: npm
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: .bun-version
-      - run: bash tools/release/npm-ci-retry.sh
-      - name: Sign binaries from this candidate with fixture trust
-        run: |
-          bun run tools/release/build-binary.ts --all
-          cp dist/testgen/testgen-* dist/bin/
-          bun tools/release/sign-native-fixture.ts dist/bin
-      - uses: actions/upload-artifact@v4
-        with:
-          name: signed-native-fixture
-          path: dist/bin/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 3
-
   native-proof:
     name: Signed native proof (${{ matrix.target }})
-    needs: fixture-assets
-    if: >-
-      ${{ !cancelled() && (needs.fixture-assets.result == 'success' ||
-        (inputs.signed-artifact != '' && needs.fixture-assets.result == 'skipped')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -63,8 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -74,16 +39,13 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ inputs.signed-artifact || 'signed-native-fixture' }}
+          name: ${{ inputs.signed-artifact }}
           path: ${{ runner.temp }}/candidate
-      - name: Fetch the pinned upgrade baseline
-        run: git fetch --no-tags --depth=1 origin a3a7dc0bd08729aaf028a800d80b20b1b340ef05
       - name: Prove signed native clean install and upgrade
         env:
           REMIT_PROOF_TARGET: ${{ matrix.target }}
           REMIT_PROOF_ASSETS: ${{ runner.temp }}/candidate
           REMIT_PROOF_ROOT: ${{ runner.temp }}/native-proof
-          REMIT_PROOF_PUBLISHER: ${{ inputs.signed-artifact != '' }}
         run: node tools/release/native-release-proof.mjs install
       - name: Verify the installed CLI with networking disabled
         if: runner.os != 'Windows'

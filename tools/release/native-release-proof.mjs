@@ -143,12 +143,11 @@ async function withOrigin(directory, version, names, work) {
   }
 }
 
-async function install(target, version, directory, names, trust, prior) {
+async function install(target, version, directory, names, prior) {
   await withOrigin(directory, version, names, async (origin) => {
     const env = environment(target, {
       [(prior?.product ?? 'remit').toUpperCase() + '_RELEASE_BASE_URL']: origin,
       [(prior?.product ?? 'remit').toUpperCase() + '_INSTALL_DIR']: target.installDir,
-      ...(trust ? { REMIT_TRUST_ROOT_PEM_FILE: trust } : {}),
     });
     const installer = windows
       ? ['pwsh', ['-NoProfile', '-NonInteractive', '-File', prior?.installer ?? 'tools/release/get-remit.ps1', '-Version', 'v' + version, '-GithubActions', ...(prior ? [] : ['-CliOnly'])]]
@@ -189,7 +188,6 @@ async function installScenarios() {
   assert.equal(signed.manifest.source.commit, actualCommit);
   const candidateDigest = signed.manifest.assets.find((entry) => entry.name === asset)?.digest;
   assert.equal(candidateDigest, 'sha256:' + await bytesHash(path.join(candidate, asset)));
-  const trust = process.env.REMIT_PROOF_PUBLISHER === 'true' ? undefined : path.join(candidate, 'fixture-trust-root.pem');
 
   await mkdir(root);
   await Promise.all([initScenario(clean), initScenario(upgrade)]);
@@ -207,7 +205,7 @@ async function installScenarios() {
   const installer = path.join(stable, installerFile);
   await writeFile(installer, await priorSource('tools/release/' + installerFile));
   const oldInstall = { ...upgrade, binary: path.join(upgrade.installDir, product + (windows ? '.exe' : '')) };
-  await install(oldInstall, stableVersion, stable, priorNames, undefined, { product, installer });
+  await install(oldInstall, stableVersion, stable, priorNames, { product, installer });
   const legacyState = path.join(upgrade.home, '.claude', 'workflow-state');
   await call(oldInstall, ['wf', 'init', '-f', legacyFeature, '-t', 'feature'], { WORKFLOW_STATE_DIR: legacyState });
   await call(oldInstall, ['wf', 'update', '-f', legacyFeature, '--updates', '{"artifacts":{"spec":"preserved-v2.15.md"}}'], {
@@ -223,16 +221,16 @@ async function installScenarios() {
   ] } }));
   const saved = await upgradeFileHashes(legacyState);
   await Promise.all([
-    install(clean, candidateVersion, candidate, names, trust),
-    install(upgrade, candidateVersion, candidate, names, trust),
+    install(clean, candidateVersion, candidate, names),
+    install(upgrade, candidateVersion, candidate, names),
   ]);
   assert(Object.keys(saved).some((name) => name.startsWith(path.relative(upgrade.home, legacyState) + path.sep)));
-  await install(upgrade, candidateVersion, candidate, names, trust);
+  await install(upgrade, candidateVersion, candidate, names);
   assert.deepEqual(await upgradeFileHashes(legacyState), saved);
   await unlink(upgrade.binary);
   await assertMissing(upgrade.binary);
   assert.deepEqual(await upgradeFileHashes(legacyState), saved);
-  await install(upgrade, candidateVersion, candidate, names, trust);
+  await install(upgrade, candidateVersion, candidate, names);
   assert.deepEqual(await upgradeFileHashes(legacyState), saved);
   const component = signed.manifest.assets.find((item) => item.name === helperName);
   assert(component, 'The signed manifest must cover the opt-in native Testgen helper');
