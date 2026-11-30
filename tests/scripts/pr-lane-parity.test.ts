@@ -257,6 +257,26 @@ describe('pull request lane selection', () => {
     expect(plan(['src/index.ts']).find((step) => step.id === 'process')?.run).toContain('--maxWorkers=4');
   });
 
+  it('scopes signed installer coverage and skips binary tiers for release site changes', () => {
+    const installer = 'tests/scripts/installer-verify.test.ts';
+    const plan = (changed: string[], present = changed, mode: 'selected' | 'full' = 'selected') =>
+      testsPlan(MANIFEST, {
+        base: 'b', mode, changed, present, limits: MEDIUM, binDir: '/b', scratch: '/s', forced: [],
+        unitFiles: [installer, 'tests/scripts/release-workflow.test.ts'],
+      });
+    const releaseSite = plan(['tools/release/mount-docs.mjs', 'tools/release/remit-site/build.sh']);
+    expect(releaseSite.map((step) => step.id)).not.toContain('process');
+    expect(releaseSite.map((step) => step.id)).not.toContain('outcome');
+    expect(releaseSite.find((step) => step.id === 'unit')?.run).not.toContain(installer);
+    expect(releaseSite.find((step) => step.id === 'unit')?.run).toContain('tests/scripts/release-workflow.test.ts');
+    for (const input of ['tools/release/get-exarchos.sh', 'tools/release/get-exarchos.ps1', 'src/install/release/installer-verify.ts']) {
+      const selected = plan([input], []);
+      expect(selected.find((step) => step.id === 'unit')?.run).toContain(installer);
+    }
+    expect(plan(['tools/release/build-binary.ts']).map((step) => step.id)).toContain('process');
+    expect(plan([], [], 'full').find((step) => step.id === 'unit')?.run).toContain(installer);
+  });
+
   it('passes the base to the comment lint and sizes vitest workers from the agent limits', () => {
     const plan = staticPlan(MANIFEST, { base: 'abc123', mode: 'selected', changed: [], limits: SMALL });
     expect(plan.exclusive.find((step) => step.id === 'lint-comments')?.run).toContain('--base abc123');

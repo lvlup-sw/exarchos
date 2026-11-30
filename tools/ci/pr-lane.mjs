@@ -26,6 +26,7 @@ export const MANIFEST_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'pr-lane.json')
 
 /** The default summary file. The Buildkite worker publishes files that a job writes to `/out`. */
 const DEFAULT_SUMMARY_PATH = '/out/exarchos-summary.json';
+const SIGNED_INSTALLER_TEST = 'tests/scripts/installer-verify.test.ts';
 
 /**
  * The memory in GiB that each vitest worker of a project uses, plus the memory kept for the main process.
@@ -356,6 +357,12 @@ export function testsPlan(manifest, context) {
   const vitest = (args, workers) => `npx --no-install vitest ${args} --reporter=dot --bail=1 --maxWorkers=${workers}`;
   const quoted = (files) => files.map((file) => `'${file.replace(/'/g, `'\\''`)}'`).join(' ');
   const target = hostTarget();
+  const tests = manifest.tests;
+  const runSignedInstaller = full || changed.some((file) => matchesAny(tests.signedInstallerGlobs, file));
+  const unitFiles = (context.unitFiles ?? []).filter((file) => runSignedInstaller || file !== SIGNED_INSTALLER_TEST);
+  const installerEnv = runSignedInstaller && target === 'linux-x64'
+    ? `EXARCHOS_PR_INSTALL_BINARY=${quoted([path.join(context.binDir, 'exarchos')])} `
+    : '';
   const steps = [
     { id: 'tsc-build', run: 'npx --no-install tsc' },
     {
@@ -363,9 +370,8 @@ export function testsPlan(manifest, context) {
       run: `bun run tools/release/build-binary.ts --target ${target} && mkdir -p '${context.binDir}' && ln -sf "$PWD/dist/bin/exarchos-${target}" '${context.binDir}/exarchos' && exarchos --version`,
     },
     ...(manifest.tests.gates ?? []).map((gate) => ({ id: gate.id, run: gate.run })),
-    { id: 'unit', run: vitest(`run --project unit ${quoted(context.unitFiles ?? [])}`.trimEnd(), unitWorkers) },
+    { id: 'unit', run: installerEnv + vitest(`run --project unit ${quoted(unitFiles)}`.trimEnd(), unitWorkers) },
   ];
-  const tests = manifest.tests;
   if (full || changed.some((file) => matchesAny(tests.acceptanceFullGlobs, file))) {
     steps.push({ id: 'acceptance', run: vitest('run --project acceptance', unitWorkers) });
   } else if (present.length > 0) {

@@ -79,6 +79,8 @@ export interface ReleaseFixtureOptions {
   readonly outDir: string;
   /** Release asset filenames, such as `exarchos-linux-x64`. */
   readonly assets: readonly string[];
+  /** Use an existing compiled binary for this asset. */
+  readonly assetFiles?: Readonly<Record<string, string>>;
   /** Release tag the fixture is published under (default `v<pkg version>`). */
   readonly tag?: string;
 
@@ -209,11 +211,14 @@ export function buildReleaseFixture(options: ReleaseFixtureOptions): ReleaseFixt
 
   for (let i = 0; i < options.assets.length; i++) {
     const name = options.assets[i] as string;
-    const bytes = Buffer.concat([
-      padding(0x5eed0001 + i, 512),
-      Buffer.from(banner, 'latin1'),
-      padding(0x5eed1001 + i, 512),
-    ]);
+    const file = options.assetFiles?.[name];
+    const bytes = file === undefined
+      ? Buffer.concat([
+          padding(0x5eed0001 + i, 512),
+          Buffer.from(banner, 'latin1'),
+          padding(0x5eed1001 + i, 512),
+        ])
+      : readFileSync(file);
     writeAsset(join(releaseDir, name), bytes);
   }
 

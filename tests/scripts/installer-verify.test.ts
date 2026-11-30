@@ -605,7 +605,10 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
   describe.skipIf(BASH === undefined)(shellSuite('tools/release/get-exarchos.sh', BASH, 'bash'), () => {
     /** The verified path must still write the PATH block to `.bashrc`. */
     it('installs a release whose signed manifest verifies on all four dimensions', async () => {
-      const { fixture, origin } = await scenario('sh-happy', {});
+      const binary = process.env['EXARCHOS_PR_INSTALL_BINARY'];
+      const { fixture, origin } = await scenario('sh-happy', {
+        ...(binary === undefined ? {} : { assetFiles: { [LINUX_ASSET]: binary } }),
+      });
       const target = freshTarget('sh-happy');
       const result = await runShInstaller({
         fixture,
@@ -617,6 +620,15 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
       expect(result.output).toContain('release manifest verified');
       expect(installedNames(target.installDir)).toContain('exarchos');
       expect(readFileSync(join(target.home, '.bashrc'), 'utf8')).toContain('>>> exarchos >>>');
+      if (binary !== undefined) {
+        const installed = await spawnAsync(join(target.installDir, 'exarchos'), ['--version'], {
+          cwd: target.home,
+          env: { ...process.env, HOME: target.home },
+          timeout: 15_000,
+        });
+        expect(installed.status, installed.stderr).toBe(0);
+        expect(installed.stdout.trim()).toBe(fixture.tag.slice(1));
+      }
     }, 180_000);
 
     it('Installer_ManifestMismatch_RejectsInstall — a tampered signature aborts', async () => {
