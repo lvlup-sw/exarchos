@@ -2,24 +2,12 @@ name: Release
 
 # Tag-triggered release pipeline for the v2.9 install rewrite.
 #
-# Two parallel publish paths run on every `v*.*.*` tag:
-#   1. `release` job      — npm publish of the installer package.
-#   2. `binary-matrix` +
-#      `publish-release`   — cross-compiled native binaries (5 targets)
-#                            + SHA-512 checksum sidecars + an Ed25519-signed
-#                            release manifest attached to the
-#                            GitHub Release so the bootstrap scripts
-#                            (`tools/release/get-exarchos.sh` / `.ps1`) can
-#                            fetch them by predictable URL.
-#
-# The broader `v*` trigger remains alongside `v*.*.*` so historical
-# non-semver tags keep publishing to npm. The binary pipeline requires
-# a semver tag shape to derive the release version.
+# Build and sign the candidate before native install and upgrade proof. The two
+# publishers receive the same verified binaries after all platforms pass.
 
 on:
   push:
     tags:
-      - 'v*'
       - 'v*.*.*'
 
 permissions:
@@ -64,7 +52,7 @@ jobs:
 
   release:
     name: Publish Release
-    needs: trust-root-gate
+    needs: signed-native-proof
     # ubuntu-latest matches binary-matrix below — the self-hosted Azure Container
     # Apps Job runner (caj-github-runner-dev, 4 GiB / 8 GiB ephemeral) reproducibly
     # hangs on a plain `npm ci` for this workload (net RX dies
@@ -101,6 +89,21 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:run
       - run: npm run build
+
+      - name: Download the proven native assets for npm
+        uses: actions/download-artifact@v4
+        with:
+          name: signed-release-candidate
+          path: dist/release
+
+      - name: Carry the exact proven binaries in the npm package
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f dist/bin/exarchos-* dist/bin/testgen-*
+          find dist/release -maxdepth 1 -type f \
+            \( -name 'exarchos-*' -o -name 'testgen-*' \) \
+            ! -name '*.sha512' ! -name '*.json' -exec cp {} dist/bin/ \;
 
       - name: Publish to npm
         # Prerelease tags (e.g. v2.9.0-rc.1) must NOT land under the default
@@ -164,8 +167,9 @@ jobs:
   binary-matrix:
     name: Binary Matrix (${{ matrix.target }})
     needs: trust-root-gate
-    # Only run for semver-shaped tags (vN.N.N[-pre]) — historical
-    # non-semver `v*` tags continue to drive the npm-only `release` job
+    # Build only semver-shaped tags. A tag must match the package version
+    # before the stage job signs the resulting assets.
+    # A non-semver `v*` tags continue to drive the npm-only `release` job
     # but must not produce or mutate GitHub Release assets.
     if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '.')
     runs-on: ubuntu-latest
@@ -273,12 +277,12 @@ jobs:
   # fail-closed — an absent or empty secret aborts the release rather than
   # publishing an unsigned or partially-verified one.
   # ─────────────────────────────────────────────────────────────────────
-  publish-release:
-    name: Publish GitHub Release assets
-    # Same semver guard as binary-matrix — non-semver `v*` tags must not
-    # publish GitHub Release artefacts.
-    if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '.')
+  stage-signed-release:
+    name: Stage publisher-signed release assets
     needs: [trust-root-gate, binary-matrix]
+    permissions:
+      contents: read
+      packages: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -303,6 +307,9 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             package-lock.json
+
+      - name: Match the tag to the package version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
 
       - name: Install dependencies
         run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
@@ -426,11 +433,48 @@ jobs:
           fi
           test -s dist/release/exarchos-release-manifest.json
 
+      - name: Upload the signed candidate for native proof and publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-release-candidate
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  signed-native-proof:
+    needs: stage-signed-release
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/signed-native-proof.yml
+    with:
+      signed-artifact: signed-release-candidate
+
+  publish-release:
+    name: Publish GitHub Release assets
+    needs: signed-native-proof
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the proven release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: signed-release-candidate
+          path: dist/release
+
+      - name: Count the verified native binaries
+        id: target-count
+        shell: bash
+        run: |
+          count=$(find dist/release -maxdepth 1 -name 'exarchos-*.sha512' | wc -l | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
       - name: Publish release assets
         # softprops/action-gh-release v1 is unmaintained and pre-Node-20.
         # v2 is the maintained line built for the current runner image.
-        # SHA-pinned (supply-chain hardening): runs in the signing-key job
-        # with `contents: write` — a mutable tag is not acceptable here.
+        # SHA-pinned because this job runs with `contents: write` — a mutable tag is not acceptable here.
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           fail_on_unmatched_files: true
