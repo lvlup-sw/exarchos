@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1095,
-    "parsedFiles": 1051,
+    "testFiles": 1096,
+    "parsedFiles": 1052,
     "shellFiles": 44,
-    "cases": 11238,
+    "cases": 11239,
     "dynamicTitles": 234,
     "unparseableFiles": 0
   },
@@ -67252,6 +67252,17 @@
         {
           "suite": "",
           "name": "previews and retries the name migration and restores committed WAL data with its evidence",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/utils/imported-compiler-custody.test.ts": {
+      "file": "tests/unit/utils/imported-compiler-custody.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "",
+          "name": "limits archived compiler identities and exact custody bytes to their selected store",
           "dynamic": false
         }
       ]

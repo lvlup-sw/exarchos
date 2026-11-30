@@ -40,7 +40,7 @@
       "kind": "policy",
       "version": "1.0.0",
       "versionSpec": "1.0.0",
-      "digest": "sha256:b2dc38e7f000927fc264707af39e8692062d6a78f4c72ae3f8ad7d1c68cdec21",
+      "digest": "sha256:84ceeeb3bac37d45935b219943d64c80790191a606b8f8af2282b3a287c7594c",
       "source": "src/lib/plugin-compat.ts pinned at COMPATIBILITY_POLICY_VERSION",
       "approved": true
     },
