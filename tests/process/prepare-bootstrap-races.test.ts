@@ -73,7 +73,7 @@ async function compete(options: { moveBase: boolean; differentEntry: boolean; se
       if (moveBase) await fixture.git(['commit', '--allow-empty', '-qm', 'advance base after first observation']);
       if (differentEntry) await fixture.writePlan(textOf(typedTasks([TASKS[0]])) + '\nDifferent approved bytes.\n');
       const second = await prepareRequest(fixture);
-      const right = start(fixture.mcp('exarchos_orchestrate', second.mcp, wrap(b)));
+      const right = start(fixture.action('orchestrate', second.mcp, wrap(b)));
       const observed = await b.wait();
       expect(observed).toEqual({ status: 0, commit: await fixture.git(['rev-parse', 'HEAD']) });
       expect(observed.commit === initial.commit).toBe(!moveBase);
@@ -144,7 +144,7 @@ describe.skipIf(process.platform === 'win32')('packaged bootstrap schedules', ()
         expect(await hold.wait()).toEqual({ status: 1, commit: '' });
         expect(fixture.ledger().rows).toEqual([]);
         await fixture.git(['update-ref', 'refs/heads/integration', fixture.repository.baseCommit]);
-        const winner = wins ? data(await fixture.mcp('exarchos_orchestrate', request.mcp)) : undefined;
+        const winner = wins ? data(await fixture.action('orchestrate', request.mcp)) : undefined;
         await hold.release();
         const result = await pending;
         if (winner === undefined) {
@@ -182,7 +182,7 @@ describe.skipIf(process.platform === 'win32')('packaged bootstrap schedules', ()
         const before = fixture.ledger();
         const compile = await prepareRequest(fixture, { mode: 'compile' });
         const stale = { ...compile.mcp, intent: { ...compile.intent, approval: original.intent.approval } };
-        expect(await fixture.mcp('exarchos_orchestrate', stale)).toMatchObject({
+        expect(await fixture.action('orchestrate', stale)).toMatchObject({
           success: false, error: { code: 'DESIGN_APPROVAL_MISMATCH' },
         });
         expect(fixture.ledger()).toEqual(before);
@@ -192,7 +192,7 @@ describe.skipIf(process.platform === 'win32')('packaged bootstrap schedules', ()
           { sourceId: 'design-record', digest: digest(compile.bytes) },
         ]) } });
         await unlink(path.join(fixture.repository.checkout, PLAN));
-        expect(data(await fixture.mcp('exarchos_orchestrate', original.mcp))).toEqual(first);
+        expect(data(await fixture.action('orchestrate', original.mcp))).toEqual(first);
         expect(prepareRows(fixture.ledger().rows)).toHaveLength(2);
         expect(fixture.ledger().rows.some(row => row.type === 'design.revised')).toBe(false);
       } finally {
@@ -208,7 +208,7 @@ describe('packaged bootstrap replay and historical reads', () => {
     await withRaceRepository(async fixture => {
       const request = await prepareRequest(fixture);
       const first = data((await fixture.cli(request.cli)).envelope);
-      expect(data(await fixture.mcp('exarchos_orchestrate', request.mcp))).toEqual(first);
+      expect(data(await fixture.action('orchestrate', request.mcp))).toEqual(first);
       const accepted = fixture.ledger();
       expect(accepted.operations).toMatchObject([{ key: first.operationId, result: first }]);
       const moves = accepted.rows.filter(row => row.type === 'workflow.transition');
@@ -271,7 +271,7 @@ describe('packaged bootstrap replay and historical reads', () => {
       const append = (stream: string) => ['event', 'append', '--stream', stream, '--event', JSON.stringify({
         ...event, data: { ...event.data, featureId: stream },
       })];
-      const cold = await fixture.mcp('exarchos_view', { action: 'inspect', featureId: legacy });
+      const cold = await fixture.action('view', { action: 'inspect', featureId: legacy });
       expect(data(cold)).toMatchObject({ featureId: legacy, workflowExists: true, state: { workflowType: 'constructor' } });
       const unregistered = await fixture.cli(append('unregistered-constructor'), {}, checkout);
       expect(unregistered.exitCode).not.toBe(0);

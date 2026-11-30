@@ -4,7 +4,7 @@
  * The generated client rejects an id that the compiled contract does not hold, so the CLI and MCP run the same action.
  * The Commander tree holds only presentation: groups, command names, and flags.
  *
- * `./schema-introspection.js`, `../mcp/mcp.js` and `../../contract/sdk/seam.js` load only inside their sub-commands.
+ * Schema introspection and the request transport load on demand.
  * They pull several MB of modules, and the cold start of a CLI command such as `wf status` does not need them.
  */
 import { readFileSync } from 'node:fs';
@@ -347,19 +347,6 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       const { resolveEmissionCatalog } = await import('./schema-introspection.js');
       const result = resolveEmissionCatalog();
       process.stdout.write(JSON.stringify(result, null, 2) + '\n');
-    });
-
-  program
-    .command('mcp')
-    .description('Start Exarchos as an MCP server (stdio). Sessions are read-only unless --operator is set.')
-    .option('--operator', 'Give each session the local operator grant. Set it only for the orchestrator server entry.')
-    .action(async (opts: { operator?: boolean }) => {
-      const [
-        { createMcpServer },
-        { createV2StdioServerTransport, connectV2Server },
-      ] = await Promise.all([import('../mcp/mcp.js'), import('../../contract/sdk/seam.js')]);
-      const server = createMcpServer(ctx, { grant: opts.operator === true ? 'operator' : 'read-only' });
-      await connectV2Server(server, createV2StdioServerTransport());
     });
 
   const onboardAction = orchestrateTool?.actions.find((a) => a.name === 'onboard');

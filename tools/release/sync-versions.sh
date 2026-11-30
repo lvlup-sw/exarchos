@@ -10,13 +10,6 @@
 #     manifest.json                .version
 #     the --mcp-package file       .version (no default)
 #
-#   TypeScript string literals (under <mcp-src-dir>/):
-#     index.ts                          export const SERVER_VERSION = '…'
-#     adapters/mcp/mcp.ts               const SERVER_VERSION = '…'
-#
-#   adapters/cli/cli.ts is not a sink. It reads the version at runtime through
-#   resolvePackageVersion().
-#
 # Modes:
 #   default            patch every sink
 #   --check            verify every sink matches; exit 1 on any drift
@@ -44,7 +37,6 @@ PACKAGE_JSON="${REPO_ROOT}/package.json"
 # below skip it. It does not point at package.json, because then the check
 # compares the source of truth against itself and always passes.
 MCP_PACKAGE_JSON=""
-MCP_SRC_DIR="${REPO_ROOT}/src"
 CHECK_MODE=false
 
 require_arg() {
@@ -62,21 +54,19 @@ while [[ $# -gt 0 ]]; do
     --manifest-json) require_arg "$1" "${2:-}"; MANIFEST_JSON="$2"; shift 2 ;;
     --package-json)  require_arg "$1" "${2:-}"; PACKAGE_JSON="$2"; shift 2 ;;
     --mcp-package)   require_arg "$1" "${2:-}"; MCP_PACKAGE_JSON="$2"; shift 2 ;;
-    --mcp-src-dir)   require_arg "$1" "${2:-}"; MCP_SRC_DIR="$2"; shift 2 ;;
     --check) CHECK_MODE=true; shift ;;
     --help)
       cat <<HELP
 Usage: sync-versions.sh [options] [--check]
 
 Propagates the version from package.json (single source of truth) to every
-derived call site (manifest JSONs + TypeScript string literals).
+derived manifest.
 
 Options:
   --plugin-json    PATH    Override .claude-plugin/plugin.json
   --manifest-json  PATH    Override manifest.json
   --package-json   PATH    Override the source-of-truth package.json
   --mcp-package    PATH    Additional package.json sink (default: none)
-  --mcp-src-dir    DIR     Override src/ (TS sinks resolve here)
   --check                  Verify all sinks; exit 1 on drift, do not modify.
   --help                   Show this message.
 
@@ -88,96 +78,7 @@ HELP
   esac
 done
 
-# Resolved TS-sink paths. Defined once so check-mode and write-mode share the
-# same definition (DIM-1: no divergent paths).
-INDEX_TS="${MCP_SRC_DIR}/index.ts"
-MCP_TS="${MCP_SRC_DIR}/adapters/mcp/mcp.ts"
-
 VERSION=$(node -e "console.log(require(process.argv[1]).version)" "${PACKAGE_JSON}")
-
-# ─── TS substitution helpers ────────────────────────────────────────────────
-
-# read_quoted_after FILE PREFIX_ERE
-#
-# Read the first single-quoted string literal anchored after PREFIX_ERE in
-# FILE. Prints the captured value on stdout; returns 1 (no print) if the
-# prefix is absent. PREFIX_ERE is matched by grep / sed in ERE mode.
-read_quoted_after() {
-  local file="$1"
-  local prefix_re="$2"
-  local match
-  match=$(grep -E -o "${prefix_re}'[^']*'" "$file" 2>/dev/null | head -1)
-  if [[ -z "$match" ]]; then
-    return 1
-  fi
-  printf '%s\n' "$match" | sed -E "s/^.*'([^']*)'.*/\1/"
-}
-
-# patch_quoted_after FILE PREFIX_ERE NEW_VERSION LABEL
-#
-# Replace every single-quoted string literal anchored after PREFIX_ERE in
-# FILE with NEW_VERSION. Atomic via tempfile + mv. Refuses to write if the
-# prefix doesn't match a line — silent no-ops on a structural change would
-# leave a stale version in the binary, so we fail loud (DIM-2: observability).
-patch_quoted_after() {
-  local file="$1"
-  local prefix_re="$2"
-  local new_version="$3"
-  local label="$4"
-
-  if [[ ! -f "$file" ]]; then
-    echo "Error: ${label}: file not found at ${file}" >&2
-    return 1
-  fi
-  if ! grep -E -q "${prefix_re}'[^']*'" "$file"; then
-    echo "Error: ${label}: pattern not found in ${file} (regex: ${prefix_re}'…')" >&2
-    return 1
-  fi
-  sed -E "s/(${prefix_re})'[^']*'/\1'${new_version}'/g" "$file" > "${file}.tmp"
-  mv "${file}.tmp" "$file"
-}
-
-# TS-sink registry. Pipe-separated tuples: file|prefix-regex|label. Both
-# check_ts_sites and write_ts_sites iterate this list so a new sink is added
-# in exactly one place (DIM-5: hygiene — no divergent registries).
-ts_sites() {
-  cat <<SITES
-${INDEX_TS}|^export const SERVER_VERSION = |src/index.ts SERVER_VERSION
-${MCP_TS}|^const SERVER_VERSION = |adapters/mcp/mcp.ts SERVER_VERSION
-SITES
-}
-
-write_ts_sites() {
-  while IFS='|' read -r file prefix label; do
-    [[ -z "$file" ]] && continue
-    patch_quoted_after "$file" "$prefix" "$VERSION" "$label"
-  done < <(ts_sites)
-}
-
-# Prints the number of mismatches discovered. Each mismatch is also written
-# to stderr in the same MISMATCH:/MISSING: format the JSON checks use.
-check_ts_sites() {
-  local errors=0
-  local file prefix label found
-  while IFS='|' read -r file prefix label; do
-    [[ -z "$file" ]] && continue
-    if [[ ! -f "$file" ]]; then
-      echo "MISSING: ${label} file not found at ${file}" >&2
-      errors=$((errors + 1))
-      continue
-    fi
-    if ! found=$(read_quoted_after "$file" "$prefix"); then
-      echo "MISMATCH: ${label} pattern not found in ${file} (regex: ${prefix}'…')" >&2
-      errors=$((errors + 1))
-      continue
-    fi
-    if [[ "$found" != "$VERSION" ]]; then
-      echo "MISMATCH: ${label} version=${found}, expected=${VERSION}" >&2
-      errors=$((errors + 1))
-    fi
-  done < <(ts_sites)
-  printf '%d\n' "$errors"
-}
 
 # ─── Check mode ─────────────────────────────────────────────────────────────
 
@@ -211,9 +112,6 @@ if [[ "$CHECK_MODE" == "true" ]]; then
     fi
   fi
 
-  TS_ERR=$(check_ts_sites)
-  ERRORS=$((ERRORS + TS_ERR))
-
   if [[ $ERRORS -gt 0 ]]; then
     echo "Version check failed: ${ERRORS} mismatch(es)" >&2
     exit 1
@@ -245,11 +143,7 @@ if [[ -f "$MCP_PACKAGE_JSON" ]]; then
   mv "${MCP_PACKAGE_JSON}.tmp" "$MCP_PACKAGE_JSON"
 fi
 
-write_ts_sites
-
 echo "Synced version ${VERSION} to:"
 echo "  - ${PLUGIN_JSON#${REPO_ROOT}/} (.version, .metadata.compat.minBinaryVersion)"
 echo "  - ${MANIFEST_JSON#${REPO_ROOT}/} (.version)"
 if [[ -n "$MCP_PACKAGE_JSON" ]]; then echo "  - ${MCP_PACKAGE_JSON#${REPO_ROOT}/} (.version)"; fi
-echo "  - ${INDEX_TS#${REPO_ROOT}/} (SERVER_VERSION)"
-echo "  - ${MCP_TS#${REPO_ROOT}/} (SERVER_VERSION)"

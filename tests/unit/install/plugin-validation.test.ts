@@ -70,22 +70,12 @@ describe('Core Plugin Structure', () => {
       expect(min).toMatch(/^\d+\.\d+\.\d+/);
     });
 
-    /**
-     * The declared `minBinaryVersion` must equal the `SERVER_VERSION` constant. The
-     * test reads the constant from the source text. An import of `src/index.ts`
-     * loads the whole import graph of the binary, which this assertion does not need.
-     */
     it('PluginJson_MinBinaryVersion_MatchesCurrentBinary', () => {
       const pluginPath = join(repoRoot, '.claude-plugin', 'plugin.json');
       const plugin = JSON.parse(readFileSync(pluginPath, 'utf-8'));
 
-      const mcpIndexPath = join(repoRoot, 'src', 'index.ts');
-      const mcpIndexSrc = readFileSync(mcpIndexPath, 'utf-8');
-      const match = mcpIndexSrc.match(/export\s+const\s+SERVER_VERSION\s*=\s*['"]([^'"]+)['"]/);
-      expect(match).not.toBeNull();
-      const serverVersion = match![1];
-
-      expect(plugin.metadata.compat.minBinaryVersion).toBe(serverVersion);
+      const pkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf-8'));
+      expect(plugin.metadata.compat.minBinaryVersion).toBe(pkg.version);
     });
   });
 

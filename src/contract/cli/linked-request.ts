@@ -3,6 +3,7 @@ import type { DispatchContext } from '../../dispatch/core/dispatch.js';
 import { envelopeToToolResult, toEnvelope, type ToolResult } from '../../format.js';
 import { getFullRegistry } from '../../registry.js';
 import { handleActionRequest, toMcpResult } from '../action-request.js';
+import { assertBindingsAtStartup } from '../bindings/verify-bindings.js';
 import { EnvelopeSchema } from '../schemas/envelope.js';
 import {
   connectV2Client,
@@ -20,6 +21,7 @@ export async function callLinkedAction(
   args: Record<string, unknown>,
   ctx: DispatchContext,
 ): Promise<ToolResult> {
+  assertBindingsAtStartup();
   const server = createV2Server({ name: 'exarchos-contract', version: '1' }, { capabilities: { tools: {} } });
   const client = createV2Client({ name: 'exarchos-cli', version: '1' });
   const [clientTransport, serverTransport] = createV2LinkedTransportPair();

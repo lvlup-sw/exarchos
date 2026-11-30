@@ -131,7 +131,7 @@ describe('S7 historical writer custody as data', () => {
 describe('a call of the retired execute_intent', () => {
   /**
    * The closed retired-action table holds execute_intent with ACTION_RETIRED and the successor exarchos settle.
-   * The MCP server refuses the call with that row before dispatch, so the imported custody, its claim and its rows do not move.
+   * The request handler refuses the call with that row before dispatch, so the imported custody, its claim and its rows do not move.
    */
   it('ExecuteIntent_OfAnImportedCustody_RefusesActionRetiredWithNoEffect', async () => {
     const f = await importedHistory(); const before = durableSnapshot(f.state);
@@ -139,19 +139,12 @@ describe('a call of the retired execute_intent', () => {
     const row = retiredActionOf('exarchos_orchestrate', call);
     expect(row).toMatchObject({ tool: 'exarchos_orchestrate', action: 'execute_intent', code: ACTION_RETIRED, successor: 'exarchos settle' });
 
-    const { V2_MCP_SERVER_CLASS: McpServer } = await import('../../src/contract/sdk/seam.js');
-    const spy = vi.spyOn(McpServer.prototype, 'registerTool');
-    const { createMcpServer } = await import('../../src/adapters/mcp/mcp.js');
+    const { callLinkedAction } = await import('../../src/contract/cli/linked-request.js');
     const ctx: DispatchContext = { stateDir: f.state, eventStore: f.events, enableTelemetry: false };
-    createMcpServer(ctx, { grant: 'operator' });
-    const registration = spy.mock.calls.find((entry) => entry[0] === 'exarchos_orchestrate');
-    expect(registration).toBeDefined();
-    const handler = registration![2] as (args: Record<string, unknown>) => Promise<{ structuredContent: { success: boolean; error?: { code: string; message: string } } }>;
-
     for (const args of [call, { ...call, operationId: 'history-fresh' }, { action: 'execute_intent' }]) {
-      const result = await handler(args);
-      expect(result.structuredContent.success).toBe(false);
-      expect(result.structuredContent.error).toEqual({ code: ACTION_RETIRED, message: row?.message });
+      const result = await callLinkedAction('exarchos_orchestrate', args, ctx);
+      expect(result.success).toBe(false);
+      expect(result.error).toEqual({ code: ACTION_RETIRED, message: row?.message });
     }
     expect(durableSnapshot(f.state)).toEqual(before);
     expect(f.backend.lookupOperationClaim(f.original.operationId)).toEqual(f.saved.terminal.claim);

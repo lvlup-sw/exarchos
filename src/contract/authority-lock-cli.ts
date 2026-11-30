@@ -18,6 +18,7 @@ import { collectLiveAuthorities, defaultSourcePaths } from './authority-collecto
 import { buildAuthorityLock } from './authority-pin.js';
 
 const LOCK_NOTE =
+  'Issue #2219 changes the catalog to a local CLI and private wire. ' +
   'PROGRAM-03 contract authority freeze (P03-01, extended by P03-02 with the ' +
   'closed `contract-surface` authority; re-approved by T-35 / DR-26 after the ' +
   'invariant catalog was re-pointed to the GOVERNING framing of INV-2 ' +

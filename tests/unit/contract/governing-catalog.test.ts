@@ -101,8 +101,7 @@ describe('DR-26 — INV-2 is contract-client equivalence, not peer-facade parity
 
     const summary = catalogEntry('INV-2').summary;
     expect(summary).toMatch(/generated.client/i);
-    expect(summary).toMatch(/retired/i);
-    expect(summary).toContain('cli-direct-dispatch');
+    expect(summary).toMatch(/private linked transport/i);
     expect(summary).not.toContain('2027-02-28');
     expect(summary).toMatch(/deviation/i);
     expect(summary).toMatch(/expir/i);
@@ -182,10 +181,9 @@ describe('DR-26 — INV-11 keeps spatial write confinement EXCLUDED', () => {
     expect(summary).not.toMatch(/launcher/i);
     expect(summary).toMatch(/lifecycle/i);
     expect(summary).toMatch(/placement/i);
-    expect(summary).toMatch(/belong to the harness/i);
-
-    expect(summary).toMatch(/spatial/i);
-    expect(summary).toMatch(/exclud/i);
+    expect(summary).toMatch(/harness owns process lifecycle and worktree placement/i);
+    expect(summary).toMatch(/filesystem confinement is a declared harness capability/i);
+    expect(summary).toMatch(/capsule pins execution authority and scope/i);
 
     for (const posture of ['prevention', 'detection', 'advisory', 'unavailable']) {
       expect(summary.toLowerCase()).toContain(posture);
@@ -199,8 +197,8 @@ describe('DR-26 — INV-11 keeps spatial write confinement EXCLUDED', () => {
     const inv11 = catalogEntry('INV-11');
     expect(inv11.enforcement?.mode).toBe('audit');
     const prompt = auditPromptOf(inv11);
-    expect(prompt).toMatch(/spatial/i);
-    expect(prompt).toMatch(/never be inferred/i);
+    expect(prompt).toMatch(/declared confinement/i);
+    expect(prompt).toMatch(/prepare check the capability manifest/i);
     expect(prompt).not.toMatch(/launcher/i);
     expect(inv11.references.filter((reference) => /launcher/i.test(reference))).toEqual([]);
   });

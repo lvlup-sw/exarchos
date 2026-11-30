@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 
 /**
- * The entry point of the `exarchos` binary. `exarchos mcp` starts the MCP server, and every other command runs as a CLI command.
+ * The entry point of the Exarchos CLI.
  * The top-level imports are light, because Claude Code runs a hook command on every session event and every subagent write.
  * The store, the registry, the dispatch context and the CLI builder load with a dynamic import after the fast-path checks.
  * `tests/architecture/entry-static-imports.test.ts` keeps them out of the static import graph.
  */
 
-import type { V2McpServer } from './contract/sdk/seam.js';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { realpathSync } from 'node:fs';
@@ -21,31 +20,6 @@ import type { StorageBackend } from './storage/backend.js';
 import { resolvePackageVersion } from './adapters/cli/version.js';
 import { isHookCommand, handleHookCommand } from './adapters/cli/hooks.js';
 import type { DispatchContext } from './dispatch/core/dispatch.js';
-import type { McpSessionGrant } from './dispatch/caller-identity.js';
-
-export const SERVER_NAME = 'exarchos-mcp';
-/**
- * The binary version. It must match the root `package.json` version, the version constant in `adapters/mcp/mcp.ts`, and `minBinaryVersion` in `.claude-plugin/plugin.json`.
- */
-export const SERVER_VERSION = '2.15.0';
-
-/**
- * Returns true when the process runs as the long-running MCP server (`exarchos mcp`), not as a short CLI command.
- * Only the first positional argument counts. A loose `argv.includes('mcp')` check also matches a feature ID such as `-f mcp`.
- * Pass `process.argv`.
- */
-export function isMcpServerInvocation(argv: readonly string[]): boolean {
-  return argv[2] === 'mcp';
-}
-
-export interface CreateServerOptions {
-  /**
-   * A storage backend for test injection. The production entry point always uses `initializeBackend()`, which throws when no SQLite driver loads.
-   */
-  backend?: StorageBackend;
-  /** The grant of each MCP session. Without it, a session is read-only. */
-  grant?: McpSessionGrant;
-}
 
 /**
  * The loader of the SQLite backend module. Tests inject a stub that simulates a driver that fails to load.
@@ -121,43 +95,6 @@ export function registerBackendCleanup(backend: StorageBackend): void {
   });
 }
 
-/**
- * Creates an MCP server for a state directory. It builds the DispatchContext inline and calls `createMcpServer()`.
- * It loads the MCP adapter lazily, so CLI cold start does not pay the MCP SDK load cost.
- *
- * The context carries the storage backend, so consumers do not import `bun:sqlite`.
- * The context turns on slim `tools/list` registration. Each tool shows its short `slimDescription`, and `describe` gives the full detail.
- * It reads no file under the home directory.
- *
- * For new code, use `initializeContext()` and `createMcpServer()` directly.
- * A session gets the operator grant only when `options.grant` is `operator`. Otherwise it is read-only.
- */
-export async function createServer(
-  stateDir: string,
-  options?: CreateServerOptions,
-): Promise<V2McpServer> {
-  const backend = options?.backend;
-
-  const [{ EventStore }, { buildDefaultProcessResolver }] =
-    await Promise.all([
-      import('./events/store.js'),
-      import('./workflow/capabilities/resolver.js'),
-    ]);
-
-  const eventStore = new EventStore(stateDir, { backend });
-
-  const enableTelemetry = process.env.EXARCHOS_TELEMETRY !== 'false';
-
-  const capabilityResolver = buildDefaultProcessResolver();
-
-  const ctx: DispatchContext = {
-    stateDir, eventStore, enableTelemetry, capabilityResolver, storage: backend, slimRegistration: true,
-  };
-
-  const { createMcpServer } = await import('./adapters/mcp/mcp.js');
-  return createMcpServer(ctx, options?.grant !== undefined ? { grant: options.grant } : {});
-}
-
 export async function resolveStateDir(): Promise<string> {
   return resolveStateDirFromPaths();
 }
@@ -203,9 +140,8 @@ function hookReadStdin(): Promise<string> {
  *
  * A call of a retired action gets its refusal before the backend opens or configuration loads.
  *
- * Every other command opens the backend and goes through Commander. Only the MCP tool registration reads `slimRegistration` from the context.
+ * Other commands open the backend and go through Commander.
  * Before the context starts, it primes the observational Git path from PATH only, with no process. It reads no provisioning file.
- * A `preAction` hook starts the hook-event merge and the lifecycle compaction for `mcp` only. The command-name check still works with flags before `mcp`.
  */
 async function main() {
   const hookCommand = process.argv[2];
@@ -288,40 +224,10 @@ async function main() {
       backend,
       projectRoot: process.cwd(),
     })),
-    enableTelemetry: isMcpServerInvocation(process.argv)
-      ? process.env.EXARCHOS_TELEMETRY !== 'false'
-      : process.env.EXARCHOS_TELEMETRY === 'true',
-    slimRegistration: true,
+    enableTelemetry: process.env.EXARCHOS_TELEMETRY === 'true',
   };
 
   const program = buildCli(ctx);
-
-  program.hook('preAction', async (_thisCommand, actionCommand) => {
-    if (actionCommand.name() !== 'mcp') return;
-
-    {
-      const { startPeriodicMerge } = await import('./storage/sidecar-scheduler.js');
-      const { getReservedEventAppendRegistration } = await import('./registry.js');
-      const drainHandle = await startPeriodicMerge(
-        stateDir,
-        ctx.eventStore,
-        (type) => getReservedEventAppendRegistration(type) !== undefined,
-        undefined,
-        { immediate: true },
-      );
-      process.on('exit', () => drainHandle.stop());
-    }
-
-    void import('./storage/lifecycle.js')
-      .then(({ rotateTelemetry, DEFAULT_LIFECYCLE_POLICY }) => {
-        void rotateTelemetry(backend, stateDir, DEFAULT_LIFECYCLE_POLICY).catch((err) => {
-          logger.warn({ err: err instanceof Error ? err.message : String(err) }, 'Telemetry rotation failed');
-        });
-      })
-      .catch((err) => {
-        logger.warn({ err: err instanceof Error ? err.message : String(err) }, 'Failed to load lifecycle module');
-      });
-  });
 
   await runCli(program, process.argv);
 }
@@ -350,7 +256,7 @@ export function isDirectExecution(metaUrl: string, argv1: string | undefined): b
 
 if (isDirectExecution(import.meta.url, process.argv[1])) {
   main().catch((err) => {
-    logger.fatal({ err }, 'MCP server fatal error');
+    logger.fatal({ err }, 'Exarchos CLI failed');
     process.exit(1);
   });
 }

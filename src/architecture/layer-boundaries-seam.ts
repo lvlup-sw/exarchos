@@ -401,7 +401,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   allowance(
     ROOT_LAYER,
     [
-      'adapters/cli', 'adapters/mcp', 'contract', 'dispatch', 'events', 'lifecycle',
+      'adapters/cli', 'contract', 'dispatch', 'events', 'lifecycle',
       'projections', 'registry', 'storage', 'utils', 'verbs', 'workflow',
     ],
     'The shared-root surface itself. It was dominated by `registry.ts`, the largest module in the ' +
@@ -430,23 +430,12 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
       'and priority table the event core owns.',
   ),
   allowance(
-    'adapters/mcp',
-    [ROOT_LAYER, 'contract', 'dispatch', 'mcp', 'projections', 'registry', 'runtime'],
-    'The MCP wire adapter. The `registry` edge appends the compact action contracts to the advertised ' +
-      'tool schemas — the wire surface is a PROJECTION of the declarations, so it reads them from the ' +
-      'directory that owns them. Empty of sibling-adapter targets: an edge to `adapters/cli` would make ' +
-      'the wire contract depend on a presentation client, and is FORBIDDEN here, not merely unlisted ' +
-      'on the parent row.',
-  ),
-  allowance(
     'adapters/cli',
     [
-      ROOT_LAYER, 'adapters/mcp', 'cli', 'contract', 'dispatch',
+      ROOT_LAYER, 'cli', 'contract', 'dispatch',
       'events', 'lifecycle', 'ndjson', 'utils',
     ],
-    'The CLI presentation client. The one nested-sibling edge the tree actually carries — ' +
-      '`adapters/cli/cli.ts -> adapters/mcp/mcp.ts` — lives here, so the census can reject the ' +
-      'reverse without a second scanner.',
+    'The CLI presents requests through the private contract client.',
   ),
   allowance(
     'events',
@@ -1188,13 +1177,6 @@ export const SDK_SEAM_BOUNDARY: SdkSeamBoundaryRule = Object.freeze({
         'The mock stdio SERVER the fixture above connects to; both ends must be the same ' +
         'generation or the pair hangs rather than erroring. Same rationale as its client.',
     },
-    {
-      module: 'tests/core/process/_helpers.ts',
-      owner: 'exarchos-core',
-      expires: '2027-02-28',
-      reason:
-        'Packaged-binary process tests: exercise the real transport end-to-end, which is ' +
-        'precisely what the seam abstracts away, so the seam cannot stand in for it here.',
-    },
+
   ]),
 });

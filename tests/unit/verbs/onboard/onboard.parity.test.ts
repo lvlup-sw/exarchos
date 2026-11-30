@@ -27,13 +27,15 @@ import type { WriterDeps } from '../../../../src/verbs/init/probes.js';
 import { normalize as harnessNormalize } from '../../parity-harness.js';
 
 import { handleOnboard, type HandleOnboardArgs, type OnboardDeps } from '../../../../src/verbs/onboard/index.js';
-import {
-  MCP_ONBOARD_SURFACE,
-  stampOnboardSurface,
-} from '../../../../src/adapters/mcp/mcp.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { BLOCK_DRIFT_CHECK_NAME } from '../../../../src/verbs/onboard/block-drift.js';
 import { RETIRED_HOOKS_CHECK_NAME } from '../../../../src/verbs/onboard/hooks.js';
+
+const ADVISORY_SURFACE = 'any' as const;
+
+function asAdvisorySurface<T extends Record<string, unknown>>(args: T) {
+  return { ...args, surface: ADVISORY_SURFACE };
+}
 
 interface Fixture {
   readonly repoRoot: string;
@@ -189,7 +191,7 @@ describe('exarchos onboard CLI/MCP parity (DR-6)', () => {
       const mcpDeps = makeDeps(mcpFx, twoPhaseChecks([CONFIG_FAIL], [GREEN]), mcpInstall);
 
       const cliArgs: HandleOnboardArgs = { surface: 'cli', format: 'json' };
-      const mcpArgs: HandleOnboardArgs = stampOnboardSurface({
+      const mcpArgs: HandleOnboardArgs = asAdvisorySurface({
         format: 'json',
       }) as HandleOnboardArgs;
 
@@ -242,7 +244,7 @@ describe('exarchos onboard CLI/MCP parity (DR-6)', () => {
       expect(cliResult.success).toBe(true);
       expect(cliInstall).toHaveBeenCalledTimes(1);
 
-      const mcpArgs = stampOnboardSurface({ format: 'json' }) as HandleOnboardArgs;
+      const mcpArgs = asAdvisorySurface({ format: 'json' }) as HandleOnboardArgs;
       const mcpResult = await handleOnboard(mcpArgs, mcpFx.ctx, mcpDeps);
 
       expect(mcpResult.success).toBe(true);
@@ -283,7 +285,7 @@ describe('exarchos onboard CLI/MCP parity (DR-6)', () => {
         cliFx.ctx,
         cliDeps,
       );
-      const mcpArgs = stampOnboardSurface({ format: 'json' }) as HandleOnboardArgs;
+      const mcpArgs = asAdvisorySurface({ format: 'json' }) as HandleOnboardArgs;
       const mcpResult = await handleOnboard(mcpArgs, mcpFx.ctx, mcpDeps);
 
       expect(cliResult.success).toBe(true);
@@ -317,13 +319,13 @@ describe('exarchos onboard CLI/MCP parity (DR-6)', () => {
         mcpInstall,
       );
 
-      const mcpArgs = stampOnboardSurface({ format: 'json' }) as HandleOnboardArgs;
+      const mcpArgs = asAdvisorySurface({ format: 'json' }) as HandleOnboardArgs;
       const result = await handleOnboard(mcpArgs, mcpFx.ctx, mcpDeps);
 
       expect(mcpInstall).not.toHaveBeenCalled();
 
-      expect(mcpArgs.surface).toBe(MCP_ONBOARD_SURFACE);
-      expect(MCP_ONBOARD_SURFACE).not.toBe('cli');
+      expect(mcpArgs.surface).toBe(ADVISORY_SURFACE);
+      expect(ADVISORY_SURFACE).not.toBe('cli');
 
       const data = result.data as {
         result?: { advisories: { surface: string }[] };
