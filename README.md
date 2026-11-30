@@ -5,46 +5,46 @@
 
 # Verify an agent's work against the design you approved
 
-A design gives an agent both obligations and choices. Remit verifies **semantic design intent** by checking whether the agent preserved the required behavior while making those choices. Each finding ties a requirement to evidence from a specific Git revision.
+Remit verifies **semantic design intent**: does the change preserve the behavior you approved? It checks requirements against evidence from a specific Git revision and records the result in a receipt.
 
-**Release preview.** This page uses the planned `remit` command name. For commands you can run today, use the instructions for your installed release. [Published releases](https://github.com/lvlup-sw/exarchos/releases) · [v3.0.0-rc.1 qualification](https://github.com/lvlup-sw/exarchos/issues/2144) · [Rename and installation rollout](https://github.com/lvlup-sw/exarchos/issues/2316)
+**Release preview.** This page describes the planned Remit commands and plugin setup. For a released version, use its [installation instructions](https://github.com/lvlup-sw/exarchos/releases).
 
 ## What is design verification?
 
-Consider a change to receipt storage. The agent can choose a new database layout. The approved compatibility rule requires each receipt in a specified set of historical fixtures to export exactly the same bytes after the change. A test exports each fixture at the candidate commit and compares it with its approved reference file. Even a trailing newline changes the result.
+Suppose you ask an agent to change how your app stores receipts. People who already use the app should still be able to export their receipts exactly as before.
 
-That rule expresses an **invariant**. The database layout is a **delegated choice**. Verification ties the claim “these fixtures still export identically” to the comparison results, the revision tested, and the rule the reviewer approved. A later edit to the rule applies only after a new approval.
+- **Invariant.** Exporting any receipt in the approved test set must produce the same bytes before and after the change.
+- **Delegated choice.** The agent can choose the database layout. You care about what users can export.
+- **Evidence.** A test exports each receipt at the new revision and compares its bytes with the saved original. An extra newline is enough to fail that comparison.
 
-![Prepare pins the criteria. The harness returns evidence from implementation. Settle compares both.](docs/public/brand/remit/design-verification.svg)
+## How does Remit check the work?
 
 | Step | What happens |
 | --- | --- |
-| **Prepare** | The coordinator calls `remit prepare` with the approved typed plan and verification profile. The CLI creates a versioned **capsule** that binds tasks to their requirements, applicable rules, scope, and evidence criteria. |
-| **Carry out the work** | The agent harness chooses workers, manages worktrees, runs the implementation and review, and lands the changes. Each worker receives its task context. The harness owns Git and pull requests. |
-| **Settle** | The coordinator calls `remit settle` with the capsule version and a batch of claims and evidence. The CLI checks the observed Git state against the frozen terms and records each finding in the local history. |
+| **Prepare** | `remit prepare` saves the approved requirements and checks in a versioned record called a **capsule**. |
+| **Execute the work** | The agent implements the change within the capsule’s terms and submits its claims for settlement. |
+| **Settle** | `remit settle` checks those claims at the target revision against the pinned capsule and records the findings. |
 
-If the evidence supports only part of the work, the receipt identifies the unresolved tasks. The coordinator can submit a correction. A material change to the design goes back for a decision and, when approved, a new capsule.
-
-The normal workflow takes one prepare call and one settle call. Workers use their harness tools between them. The local SQLite store retains the evidence and receipts across sessions. Replaying an old receipt restores its recorded result. [Workflow and replay qualification](https://github.com/lvlup-sw/exarchos/issues/1927) · [Rule binding and critic qualification](https://github.com/lvlup-sw/exarchos/issues/1930)
+A receipt shows which tasks passed and which still need work. If the design itself needs to change, you approve the revision before Remit prepares a new capsule.
 
 ## Install
 
-Start with the **workflow plugin** in your coding app. It supplies the design, planning, delegation, and review skills. Those skills call a separately installed local CLI.
+The planned installer sets up the local CLI and offers the workflow plugin for the coding apps it detects. Choose **Codex**, **Claude Code**, or the local **Code** tab in **Claude Desktop**.
 
-1. Install the CLI for your published release using the [macOS/Linux script](https://lvlup-sw.github.io/exarchos/get-exarchos.sh) or the [Windows PowerShell script](https://lvlup-sw.github.io/exarchos/get-exarchos.ps1). The scripts require Node.js 20 or later to verify the signed release manifest. See the [published installation commands](https://github.com/lvlup-sw/exarchos/blob/v2.15.0/README.md#install).
-2. Enable the plugin in the app you use. The current bootstrap scripts install the CLI only. Automatic plugin registration across apps is part of the [installation rollout](https://github.com/lvlup-sw/exarchos/issues/2316).
+- **macOS and Linux:** use the [shell installer](https://lvlup-sw.github.io/exarchos/get-exarchos.sh).
+- **Windows:** use the [PowerShell installer](https://lvlup-sw.github.io/exarchos/get-exarchos.ps1).
+- **Upgrading from v2:** close older sessions and back up the state directory before the one-way store upgrade. Follow the [upgrade instructions](CHANGELOG.md#v300-rc1-upgrade).
 
-| App | Plugin setup |
-| --- | --- |
-| **Claude Code** | Add the `lvlup-sw/.github` marketplace with `/plugin marketplace add lvlup-sw/.github`. Open `/plugin` and select the workflow plugin under its published name. |
-| **Claude Desktop** | Open a local project in the **Code** tab. Enable the plugin through the plugin menu. Local Code sessions share Claude Code’s user settings. [Desktop guide](https://code.claude.com/docs/en/desktop) |
-| **Codex** | The candidate includes Agent Skills for Codex. Codex marketplace distribution and end-to-end qualification are tracked in the [distribution plan](https://github.com/lvlup-sw/exarchos/issues/1877) and [runtime qualification](https://github.com/lvlup-sw/exarchos/issues/2221). |
-
-Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. [v3 upgrade instructions](CHANGELOG.md#v300-rc1-upgrade)
+The installers use Node.js 20 or later to verify the signed release manifest. For the current release, follow the [published setup steps](https://github.com/lvlup-sw/exarchos/blob/v2.15.0/README.md#install).
 
 ## Try the v3 workflow
 
-In your coding app, start with the **ideate** skill to write down the requirements and rationale. Use **plan** to identify which decisions the agent can make and how each requirement will be checked. Review the plan, then use **delegate** to guide the harness through preparation, implementation, review, and settlement. [Worked plan](content/design/skills/plan/references/worked-example.md)
+For a feature with an approved typed plan, use the **delegate** skill. It calls `prepare` before dispatching tasks and `settle` after the harness lands and reviews the work. [Delegation skill](content/delivery/skills/delegate/SKILL.md)
+
+If you are starting from an idea, two skills help you reach that handoff:
+
+- **ideate** records the design and its rationale.
+- **plan** turns the design into tasks and checks, then asks you to approve the complete plan. [Worked example](content/design/skills/plan/references/worked-example.md)
 
 For a CLI integration, inspect the schemas for your installed version. They describe the inputs your coordinator supplies and the outcomes it must handle.
 
