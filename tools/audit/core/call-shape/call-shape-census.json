@@ -11,7 +11,7 @@
       "decision": "the settle that judges the synthesis boundary walks the workflow to completed",
       "flag": null,
       "kind": "boundary",
-      "line": 337,
+      "line": 341,
       "path": "boundary",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "boundary",
@@ -41,7 +41,7 @@
       "decision": "starts the workflow from the approved typed plan and compiles the capsule of the whole workflow, and announces its tasks in the same commit",
       "flag": null,
       "kind": "site",
-      "line": 79,
+      "line": 81,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -51,7 +51,7 @@
       "decision": "every independent task is dispatched, all in one message but one spawn each; counted perTask",
       "flag": null,
       "kind": "site",
-      "line": 193,
+      "line": 197,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:SPAWN_AGENT_CALL",
@@ -61,7 +61,7 @@
       "decision": "each background result is collected; counted perTask",
       "flag": null,
       "kind": "site",
-      "line": 221,
+      "line": 225,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:SUBAGENT_RESULT_API",
@@ -71,7 +71,7 @@
       "decision": "the harness lands each head on the integration ref with git before the settle; counted perTask",
       "flag": null,
       "kind": "site",
-      "line": 233,
+      "line": 237,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:Bash",
@@ -81,7 +81,7 @@
       "decision": "the review skill dispatches one reviewer on the integration tip and returns the critic claim. It makes no Exarchos call on this path",
       "flag": null,
       "kind": "site",
-      "line": 246,
+      "line": 250,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:CHAIN",
@@ -91,7 +91,7 @@
       "decision": "one call submits every task claim and the critic claim. Settlement runs the gates of each task, the integration suite at the tip and the critic segment, and walks delegate, review, synthesize and completed in one commit",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -101,7 +101,7 @@
       "decision": "The recovery of a stayed or not-decided move is another settle, never a phase move by hand. Correcting a fact names no call.",
       "flag": null,
       "kind": "exception",
-      "line": 330,
+      "line": 334,
       "path": "exception:phase-not-moved",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "the settle receipt holds a stayed phaseMove, so the false facts are corrected and a new batch is settled",
@@ -111,7 +111,7 @@
       "decision": "a new batch on the same capsule after the false facts are corrected. There is no phase verb",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:phase-not-moved",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -121,7 +121,7 @@
       "decision": "Counted to the correction that settles. A blocked or skipped task takes another harness step, which the count does not show. Settlement compiles no capsule on this path, so no prepare follows. A second correction has no limit, so the count is a lower bound.",
       "flag": null,
       "kind": "exception",
-      "line": 342,
+      "line": 346,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a task is unresolved after settlement, so a fixer is dispatched and the task is settled in a new batch on the same capsule",
@@ -131,7 +131,7 @@
       "decision": "fresh fixer dispatch to the worktree of the unresolved task",
       "flag": null,
       "kind": "site",
-      "line": 401,
+      "line": 405,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:SPAWN_AGENT_CALL",
@@ -141,7 +141,7 @@
       "decision": "the harness lands the new head",
       "flag": null,
       "kind": "site",
-      "line": 233,
+      "line": 237,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:Bash",
@@ -151,7 +151,7 @@
       "decision": "the review of the new integration tip, which returns a new critic claim",
       "flag": null,
       "kind": "site",
-      "line": 246,
+      "line": 250,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:CHAIN",
@@ -161,7 +161,7 @@
       "decision": "the correction: a new batch id on the same capsule that claims only the unresolved tasks, with the new critic claim",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -171,7 +171,7 @@
       "decision": "The phase stays at review after the first settle. The critic-only batch walks review, synthesize and completed. Further rounds have the escalation bound of the review skill, so the count is a lower bound.",
       "flag": null,
       "kind": "exception",
-      "line": 412,
+      "line": 416,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "the critic finds HIGH findings, so the fixes land and a critic-only batch is settled",
@@ -181,7 +181,7 @@
       "decision": "a fixer for the HIGH findings, in a worktree from the integration tip",
       "flag": null,
       "kind": "site",
-      "line": 401,
+      "line": 405,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:SPAWN_AGENT_CALL",
@@ -191,7 +191,7 @@
       "decision": "the harness lands the fix on the integration ref",
       "flag": null,
       "kind": "site",
-      "line": 233,
+      "line": 237,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:Bash",
@@ -201,7 +201,7 @@
       "decision": "the review of the new tip",
       "flag": null,
       "kind": "site",
-      "line": 246,
+      "line": 250,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:CHAIN",
@@ -211,7 +211,7 @@
       "decision": "a critic-only batch on the same capsule. Settlement runs the integration gate over the accepted heads of every capsule task",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -221,7 +221,7 @@
       "decision": "A request error only. The correction is to the request, so no fixer is dispatched.",
       "flag": null,
       "kind": "exception",
-      "line": 355,
+      "line": 359,
       "path": "exception:settlement-rejected",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "settlement rejects the request for an error in a claim or a deviation, so the corrected request is settled in a new batch",
@@ -231,7 +231,7 @@
       "decision": "the corrected request, settled under a new batch id on the same capsule",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:settlement-rejected",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -241,7 +241,7 @@
       "decision": "An accepted decision verifies the held work on that call. A rejected one rejects the batch, which is the settlement-rejected path.",
       "flag": null,
       "kind": "exception",
-      "line": 363,
+      "line": 367,
       "path": "exception:deviation-pending",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a worker proposed a deviation, so the batch is held for a decision and settled again with it",
@@ -251,7 +251,7 @@
       "decision": "the same batch settled again with the decisions and no claims, through the same settle recipe",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:deviation-pending",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -261,7 +261,7 @@
       "decision": "The held critic batch takes no deviation decision. This branch reuses the current capsule.",
       "flag": null,
       "kind": "exception",
-      "line": 339,
+      "line": 343,
       "path": "exception:critic-blocked-retry",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a BLOCKED verdict holds the critic batch without a pending deviation, so a new critic claim goes into a new batch",
@@ -271,7 +271,7 @@
       "decision": "review yields the new critic claim",
       "flag": null,
       "kind": "site",
-      "line": 246,
+      "line": 250,
       "path": "exception:critic-blocked-retry",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:CHAIN",
@@ -281,7 +281,7 @@
       "decision": "settle a new batch with the new critic claim",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:critic-blocked-retry",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -291,7 +291,7 @@
       "decision": "Counted through the new prepare. Later work depends on the capsule it returns.",
       "flag": null,
       "kind": "exception",
-      "line": 339,
+      "line": 343,
       "path": "exception:critic-blocked-reprepare",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a BLOCKED verdict holds the critic batch without a pending deviation, and the coordinator prepares again",
@@ -301,7 +301,7 @@
       "decision": "the alternative to settling a fresh critic batch is to prepare again",
       "flag": null,
       "kind": "site",
-      "line": 79,
+      "line": 81,
       "path": "exception:critic-blocked-reprepare",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -311,7 +311,7 @@
       "decision": "Nothing was verified under the stale batch. Dispatching a named task again is a harness call that the branch does not name, so the harness count is a lower bound.",
       "flag": null,
       "kind": "exception",
-      "line": 378,
+      "line": 382,
       "path": "exception:recompile-required",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns",
@@ -321,7 +321,7 @@
       "decision": "a compile continuation under the design version that the later revision recorded",
       "flag": null,
       "kind": "site",
-      "line": 79,
+      "line": 81,
       "path": "exception:recompile-required",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -331,7 +331,7 @@
       "decision": "the settle under the capsule that prepare returned",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:recompile-required",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -341,7 +341,7 @@
       "decision": "The whole path of a material deviation with a human decision, counted to the settlement of the recompiled capsule.",
       "flag": null,
       "kind": "exception",
-      "line": 376,
+      "line": 380,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "a receipt carries a design revision, so the next prepare is the continuation and the capsule it recompiles is settled",
@@ -351,7 +351,7 @@
       "decision": "the decision round that accepts a deviation of a material kind and records the revision",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -361,7 +361,7 @@
       "decision": "the continuation compiles under the new design version",
       "flag": null,
       "kind": "site",
-      "line": 79,
+      "line": 81,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -371,7 +371,7 @@
       "decision": "the settle of the recompiled capsule",
       "flag": null,
       "kind": "site",
-      "line": 301,
+      "line": 305,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -381,7 +381,7 @@
       "decision": "Counted as a recovery read added to a workflow that otherwise completes. Listing the worktrees is an unfenced shell step and is not counted.",
       "flag": null,
       "kind": "exception",
-      "line": 428,
+      "line": 432,
       "path": "exception:context-compaction",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "context compacts mid-delegation, so the workflow is read before continuing",
@@ -391,7 +391,7 @@
       "decision": "one read of the stored workflow",
       "flag": null,
       "kind": "site",
-      "line": 429,
+      "line": 433,
       "path": "exception:context-compaction",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_view.inspect",
@@ -401,7 +401,7 @@
       "decision": "read each page of a capsule whose prepare receipt was capped; counted perPage",
       "flag": null,
       "kind": "site",
-      "line": 108,
+      "line": 112,
       "path": "conditional",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_orchestrate.read_prepared_capsule",
@@ -411,7 +411,7 @@
       "decision": "a read of the stream after a PHASE_NOT_PREPARABLE refusal",
       "flag": null,
       "kind": "site",
-      "line": 136,
+      "line": 140,
       "path": "conditional",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "exarchos_view.inspect",
@@ -461,7 +461,7 @@
       "decision": "invokes the synthesize skill after the settle that completes the workflow",
       "flag": null,
       "kind": "beyond-boundary",
-      "line": 337,
+      "line": 341,
       "path": "excluded",
       "source": "content/delivery/skills/delegate/SKILL.md",
       "subject": "native:CHAIN",
@@ -521,7 +521,7 @@
       "decision": "the settle of the fix walks the stage path of the track to completed",
       "flag": null,
       "kind": "boundary",
-      "line": 166,
+      "line": 168,
       "path": "boundary",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "boundary",
@@ -531,7 +531,7 @@
       "decision": "starts the workflow from the approved typed plan. The bootstrap records the triage, investigation and design phases, which are harness work before this call",
       "flag": null,
       "kind": "site",
-      "line": 118,
+      "line": 120,
       "path": "normal",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -541,7 +541,7 @@
       "decision": "the harness makes the worktree of the fix",
       "flag": null,
       "kind": "site",
-      "line": 128,
+      "line": 130,
       "path": "normal",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "native:Bash",
@@ -551,7 +551,7 @@
       "decision": "the harness lands the fix on the integration ref",
       "flag": null,
       "kind": "site",
-      "line": 141,
+      "line": 143,
       "path": "normal",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "native:Bash",
@@ -561,7 +561,7 @@
       "decision": "on the thorough track, the review skill dispatches one reviewer and returns the critic claim with no Exarchos call",
       "flag": null,
       "kind": "mention",
-      "line": 146,
+      "line": 148,
       "path": "normal:thorough",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "native:SPAWN_AGENT_CALL",
@@ -571,7 +571,7 @@
       "decision": "one batch with the fix claim and, on the thorough track, the critic claim. Settlement walks the stage path of the track to completed in one commit",
       "flag": null,
       "kind": "site",
-      "line": 163,
+      "line": 165,
       "path": "normal",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -581,7 +581,7 @@
       "decision": "One correction. Settlement sets no limit on corrections, so the count is a lower bound. Settlement compiles no capsule on this path, so no prepare follows.",
       "flag": null,
       "kind": "exception",
-      "line": 166,
+      "line": 168,
       "path": "exception:corrective-capsule",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule",
@@ -591,7 +591,7 @@
       "decision": "the correction: a new batch id on the same capsule",
       "flag": null,
       "kind": "site",
-      "line": 163,
+      "line": 165,
       "path": "exception:corrective-capsule",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -601,7 +601,7 @@
       "decision": "a read of an abandoned workflow, which gets no later settlement",
       "flag": null,
       "kind": "site",
-      "line": 182,
+      "line": 184,
       "path": "conditional",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "exarchos_view.inspect",
@@ -611,7 +611,7 @@
       "decision": "a recovery read after a context break",
       "flag": null,
       "kind": "site",
-      "line": 186,
+      "line": 188,
       "path": "conditional",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "exarchos_view.inspect",
@@ -621,7 +621,7 @@
       "decision": "a recovery read of the capsule after a context break",
       "flag": null,
       "kind": "site",
-      "line": 186,
+      "line": 188,
       "path": "conditional",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "exarchos_orchestrate.read_prepared_capsule",
@@ -671,7 +671,7 @@
       "decision": "a completion criterion of the hotfix track",
       "flag": null,
       "kind": "restatement",
-      "line": 194,
+      "line": 196,
       "path": "excluded",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -681,7 +681,7 @@
       "decision": "a completion criterion of the thorough track",
       "flag": null,
       "kind": "restatement",
-      "line": 203,
+      "line": 205,
       "path": "excluded",
       "source": "content/remediation/skills/debug/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -691,7 +691,7 @@
       "decision": "the settle of the task and documentation claims walks the polish stage path to completed",
       "flag": null,
       "kind": "boundary",
-      "line": 154,
+      "line": 156,
       "path": "boundary",
       "source": "content/remediation/skills/refactor/SKILL.md",
       "subject": "boundary",
@@ -701,7 +701,7 @@
       "decision": "the oracle check of the characterization tests before the settle",
       "flag": null,
       "kind": "site",
-      "line": 127,
+      "line": 129,
       "path": "normal",
       "source": "content/remediation/skills/refactor/SKILL.md",
       "subject": "native:Bash",
@@ -711,7 +711,7 @@
       "decision": "starts the polish workflow from the approved typed plan. The bootstrap records explore and brief, which are harness work before this call",
       "flag": null,
       "kind": "site",
-      "line": 107,
+      "line": 109,
       "path": "normal",
       "source": "content/remediation/skills/refactor/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -721,7 +721,7 @@
       "decision": "one batch with the task claim and the documentation claim. Settlement walks polish-implement, polish-validate and polish-update-docs to completed",
       "flag": null,
       "kind": "site",
-      "line": 137,
+      "line": 139,
       "path": "normal",
       "source": "content/remediation/skills/refactor/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -731,7 +731,7 @@
       "decision": "One correction. Settlement sets no limit on corrections, so the count is a lower bound. Settlement compiles no capsule on this path, so no prepare follows.",
       "flag": null,
       "kind": "exception",
-      "line": 140,
+      "line": 142,
       "path": "exception:corrective-capsule",
       "source": "content/remediation/skills/refactor/SKILL.md",
       "subject": "a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule",
@@ -741,7 +741,7 @@
       "decision": "the correction: a new batch id on the same capsule",
       "flag": null,
       "kind": "site",
-      "line": 137,
+      "line": 139,
       "path": "exception:corrective-capsule",
       "source": "content/remediation/skills/refactor/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -781,7 +781,7 @@
       "decision": "the overhaul track runs the delegate skill, whose prepare and settle are the 2 calls of the feature path",
       "flag": null,
       "kind": "alternate-mode",
-      "line": 142,
+      "line": 144,
       "path": "excluded",
       "source": "content/remediation/skills/refactor/SKILL.md",
       "subject": "native:CHAIN",
@@ -791,7 +791,7 @@
       "decision": "the overhaul track opens the PR with harness tools after the settle that completes the workflow",
       "flag": null,
       "kind": "beyond-boundary",
-      "line": 155,
+      "line": 157,
       "path": "excluded",
       "source": "content/remediation/skills/refactor/SKILL.md",
       "subject": "native:CHAIN",
@@ -801,7 +801,7 @@
       "decision": "the settle of the one task walks the workflow to completed",
       "flag": null,
       "kind": "boundary",
-      "line": 139,
+      "line": 141,
       "path": "boundary",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "boundary",
@@ -811,7 +811,7 @@
       "decision": "starts the workflow from the approved typed plan with its synthesis policy, and walks plan to implementing",
       "flag": null,
       "kind": "site",
-      "line": 97,
+      "line": 99,
       "path": "normal",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -821,7 +821,7 @@
       "decision": "the harness makes the worktree of the task",
       "flag": null,
       "kind": "site",
-      "line": 107,
+      "line": 109,
       "path": "normal",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "native:Bash",
@@ -831,7 +831,7 @@
       "decision": "the harness lands the task on the integration ref",
       "flag": null,
       "kind": "site",
-      "line": 119,
+      "line": 121,
       "path": "normal",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "native:Bash",
@@ -841,7 +841,7 @@
       "decision": "one claim for the task. Settlement walks implementing to completed, through synthesize under the policy always",
       "flag": null,
       "kind": "site",
-      "line": 134,
+      "line": 136,
       "path": "normal",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -851,7 +851,7 @@
       "decision": "One correction. Settlement sets no limit on corrections, so the count is a lower bound. Settlement compiles no capsule on this path, so no prepare follows.",
       "flag": null,
       "kind": "exception",
-      "line": 140,
+      "line": 142,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule",
@@ -861,7 +861,7 @@
       "decision": "the correction: a new batch id on the same capsule",
       "flag": null,
       "kind": "site",
-      "line": 134,
+      "line": 136,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -891,7 +891,7 @@
       "decision": "a completion criterion",
       "flag": null,
       "kind": "restatement",
-      "line": 182,
+      "line": 184,
       "path": "excluded",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -901,7 +901,7 @@
       "decision": "a completion criterion",
       "flag": null,
       "kind": "restatement",
-      "line": 185,
+      "line": 187,
       "path": "excluded",
       "source": "content/delivery/skills/oneshot/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -911,7 +911,7 @@
       "decision": "the settle of the two document claims walks the workflow to completed",
       "flag": null,
       "kind": "boundary",
-      "line": 103,
+      "line": 105,
       "path": "boundary",
       "source": "content/design/skills/discover/SKILL.md",
       "subject": "boundary",
@@ -921,7 +921,7 @@
       "decision": "starts the workflow from the approved typed plan and compiles the two document stages",
       "flag": null,
       "kind": "site",
-      "line": 61,
+      "line": 63,
       "path": "normal",
       "source": "content/design/skills/discover/SKILL.md",
       "subject": "exarchos_orchestrate.prepare",
@@ -931,7 +931,7 @@
       "decision": "one document claim for each stage. Settlement checks each path in the tree of its commit and walks gathering and synthesizing to completed",
       "flag": null,
       "kind": "site",
-      "line": 100,
+      "line": 102,
       "path": "normal",
       "source": "content/design/skills/discover/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -941,7 +941,7 @@
       "decision": "One correction. Settlement sets no limit on corrections, so the count is a lower bound. Settlement compiles no capsule on this path, so no prepare follows.",
       "flag": null,
       "kind": "exception",
-      "line": 103,
+      "line": 105,
       "path": "exception:corrective-capsule",
       "source": "content/design/skills/discover/SKILL.md",
       "subject": "a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule",
@@ -951,7 +951,7 @@
       "decision": "the correction: a new batch id on the same capsule",
       "flag": null,
       "kind": "site",
-      "line": 100,
+      "line": 102,
       "path": "exception:corrective-capsule",
       "source": "content/design/skills/discover/SKILL.md",
       "subject": "exarchos_orchestrate.settle",
@@ -1001,15 +1001,15 @@
     "inputs": [
       {
         "file": "content/delivery/skills/delegate/SKILL.md",
-        "sha256": "50f91328a800436d5efa28e9edd22f96397c56ad8972c7420a68d380c9381b6c"
+        "sha256": "4a09640967581c0bd153cc7e5acbda60688509b3c6caf14f2b5932e50b0b574c"
       },
       {
         "file": "content/delivery/skills/oneshot/SKILL.md",
-        "sha256": "6e509c312ca3dbf99a6f01946b90b6c561f635988db482b7be0f8c3e8ac84d5d"
+        "sha256": "00e2153da68fc69f6b21bfb07bff56e33b6100d362fb84e8e788207560cf4850"
       },
       {
         "file": "content/design/skills/discover/SKILL.md",
-        "sha256": "c83b0c3a8030e7643633039ca502a9f5260319656eb229d6fcda59680fd83b20"
+        "sha256": "266cff64734ab93f89145be6cd3b049574bec01327ebd6edb3421d578eb03e93"
       },
       {
         "file": "content/design/skills/ideate/SKILL.md",
@@ -1021,11 +1021,11 @@
       },
       {
         "file": "content/remediation/skills/debug/SKILL.md",
-        "sha256": "0e7e4a57ca29b42876333181b8db7c206ecdf0ffaac5cf94b3497b4b058b1934"
+        "sha256": "da28795daa24b392be599db5e22baebd7a9c2c92542b5c5de6856ab5de5cb03f"
       },
       {
         "file": "content/remediation/skills/refactor/SKILL.md",
-        "sha256": "cea2df2cab863211b2c508243fcbae1111874e3b1b6d08038cca76c81178139a"
+        "sha256": "9c4c17e87c35539321a769f3cf0a4db0ecc4e605c44f55af6efc4d3a7f3fd96e"
       },
       {
         "file": "content/review/skills/review/SKILL.md",
@@ -1178,8 +1178,8 @@
           "feature:exception:recompile-required",
           "feature:normal"
         ],
-        "endLine": 79,
-        "line": 79,
+        "endLine": 81,
+        "line": 81,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1188,8 +1188,8 @@
         "dispositions": [
           "feature:conditional"
         ],
-        "endLine": 108,
-        "line": 108,
+        "endLine": 112,
+        "line": 112,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1198,8 +1198,8 @@
         "dispositions": [
           "feature:conditional"
         ],
-        "endLine": 136,
-        "line": 136,
+        "endLine": 140,
+        "line": 140,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1208,8 +1208,8 @@
         "dispositions": [
           "feature:normal"
         ],
-        "endLine": 193,
-        "line": 193,
+        "endLine": 197,
+        "line": 197,
         "pattern": "harness-placeholder",
         "status": "harness"
       },
@@ -1218,8 +1218,8 @@
         "dispositions": [
           "feature:normal"
         ],
-        "endLine": 221,
-        "line": 221,
+        "endLine": 225,
+        "line": 225,
         "pattern": "harness-placeholder",
         "status": "harness"
       },
@@ -1230,8 +1230,8 @@
           "feature:exception:critic-needs-fixes",
           "feature:normal"
         ],
-        "endLine": 234,
-        "line": 232,
+        "endLine": 238,
+        "line": 236,
         "pattern": "shell-fence",
         "status": "harness"
       },
@@ -1243,8 +1243,8 @@
           "feature:exception:critic-needs-fixes",
           "feature:normal"
         ],
-        "endLine": 246,
-        "line": 246,
+        "endLine": 250,
+        "line": 250,
         "pattern": "harness-placeholder",
         "status": "harness"
       },
@@ -1261,8 +1261,8 @@
           "feature:exception:settlement-rejected",
           "feature:normal"
         ],
-        "endLine": 301,
-        "line": 301,
+        "endLine": 305,
+        "line": 305,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1271,8 +1271,8 @@
         "dispositions": [
           "feature:excluded:beyond-boundary"
         ],
-        "endLine": 337,
-        "line": 337,
+        "endLine": 341,
+        "line": 341,
         "pattern": "harness-placeholder",
         "status": "harness"
       },
@@ -1282,8 +1282,8 @@
           "feature:exception:corrective-capsule",
           "feature:exception:critic-needs-fixes"
         ],
-        "endLine": 401,
-        "line": 401,
+        "endLine": 405,
+        "line": 405,
         "pattern": "harness-placeholder",
         "status": "harness"
       },
@@ -1292,8 +1292,8 @@
         "dispositions": [
           "feature:exception:context-compaction"
         ],
-        "endLine": 429,
-        "line": 429,
+        "endLine": 433,
+        "line": 433,
         "pattern": "cli-verb",
         "status": "registered"
       }
@@ -1324,8 +1324,8 @@
         "dispositions": [
           "oneshot:normal"
         ],
-        "endLine": 97,
-        "line": 97,
+        "endLine": 99,
+        "line": 99,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1334,8 +1334,8 @@
         "dispositions": [
           "oneshot:normal"
         ],
-        "endLine": 108,
-        "line": 106,
+        "endLine": 110,
+        "line": 108,
         "pattern": "shell-fence",
         "status": "harness"
       },
@@ -1344,8 +1344,8 @@
         "dispositions": [
           "oneshot:normal"
         ],
-        "endLine": 120,
-        "line": 118,
+        "endLine": 122,
+        "line": 120,
         "pattern": "shell-fence",
         "status": "harness"
       },
@@ -1355,8 +1355,8 @@
           "oneshot:exception:corrective-capsule",
           "oneshot:normal"
         ],
-        "endLine": 134,
-        "line": 134,
+        "endLine": 136,
+        "line": 136,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1365,8 +1365,8 @@
         "dispositions": [
           "oneshot:excluded:restatement"
         ],
-        "endLine": 182,
-        "line": 182,
+        "endLine": 184,
+        "line": 184,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1375,8 +1375,8 @@
         "dispositions": [
           "oneshot:excluded:restatement"
         ],
-        "endLine": 185,
-        "line": 185,
+        "endLine": 187,
+        "line": 187,
         "pattern": "cli-verb",
         "status": "registered"
       }
@@ -1407,8 +1407,8 @@
         "dispositions": [
           "discovery:normal"
         ],
-        "endLine": 61,
-        "line": 61,
+        "endLine": 63,
+        "line": 63,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1418,8 +1418,8 @@
           "discovery:exception:corrective-capsule",
           "discovery:normal"
         ],
-        "endLine": 100,
-        "line": 100,
+        "endLine": 102,
+        "line": 102,
         "pattern": "cli-verb",
         "status": "registered"
       }
@@ -1463,8 +1463,8 @@
         "dispositions": [
           "debug:normal"
         ],
-        "endLine": 118,
-        "line": 118,
+        "endLine": 120,
+        "line": 120,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1473,8 +1473,8 @@
         "dispositions": [
           "debug:normal"
         ],
-        "endLine": 129,
-        "line": 127,
+        "endLine": 131,
+        "line": 129,
         "pattern": "shell-fence",
         "status": "harness"
       },
@@ -1483,8 +1483,8 @@
         "dispositions": [
           "debug:normal"
         ],
-        "endLine": 142,
-        "line": 140,
+        "endLine": 144,
+        "line": 142,
         "pattern": "shell-fence",
         "status": "harness"
       },
@@ -1494,8 +1494,8 @@
           "debug:exception:corrective-capsule",
           "debug:normal"
         ],
-        "endLine": 163,
-        "line": 163,
+        "endLine": 165,
+        "line": 165,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1504,8 +1504,8 @@
         "dispositions": [
           "debug:conditional"
         ],
-        "endLine": 182,
-        "line": 182,
+        "endLine": 184,
+        "line": 184,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1514,8 +1514,8 @@
         "dispositions": [
           "debug:conditional"
         ],
-        "endLine": 186,
-        "line": 186,
+        "endLine": 188,
+        "line": 188,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1524,8 +1524,8 @@
         "dispositions": [
           "debug:conditional"
         ],
-        "endLine": 186,
-        "line": 186,
+        "endLine": 188,
+        "line": 188,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1534,8 +1534,8 @@
         "dispositions": [
           "debug:excluded:restatement"
         ],
-        "endLine": 194,
-        "line": 194,
+        "endLine": 196,
+        "line": 196,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1544,8 +1544,8 @@
         "dispositions": [
           "debug:excluded:restatement"
         ],
-        "endLine": 203,
-        "line": 203,
+        "endLine": 205,
+        "line": 205,
         "pattern": "cli-verb",
         "status": "registered"
       }
@@ -1586,8 +1586,8 @@
         "dispositions": [
           "refactor:normal"
         ],
-        "endLine": 107,
-        "line": 107,
+        "endLine": 109,
+        "line": 109,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1596,8 +1596,8 @@
         "dispositions": [
           "refactor:normal"
         ],
-        "endLine": 128,
-        "line": 126,
+        "endLine": 130,
+        "line": 128,
         "pattern": "shell-fence",
         "status": "harness"
       },
@@ -1607,8 +1607,8 @@
           "refactor:exception:corrective-capsule",
           "refactor:normal"
         ],
-        "endLine": 137,
-        "line": 137,
+        "endLine": 139,
+        "line": 139,
         "pattern": "cli-verb",
         "status": "registered"
       },
@@ -1617,8 +1617,8 @@
         "dispositions": [
           "refactor:excluded:alternate-mode"
         ],
-        "endLine": 142,
-        "line": 142,
+        "endLine": 144,
+        "line": 144,
         "pattern": "harness-placeholder",
         "status": "harness"
       },
@@ -1627,8 +1627,8 @@
         "dispositions": [
           "refactor:excluded:beyond-boundary"
         ],
-        "endLine": 155,
-        "line": 155,
+        "endLine": 157,
+        "line": 157,
         "pattern": "harness-placeholder",
         "status": "harness"
       }
@@ -1845,13 +1845,13 @@
     {
       "boundary": {
         "label": "the settle that judges the synthesis boundary walks the workflow to completed",
-        "line": 337,
+        "line": 341,
         "source": "content/delivery/skills/delegate/SKILL.md"
       },
       "conditional": [
         {
           "call": "exarchos_orchestrate.read_prepared_capsule",
-          "line": 108,
+          "line": 112,
           "per": "perPage",
           "role": "work",
           "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1859,7 +1859,7 @@
         },
         {
           "call": "exarchos_view.inspect",
-          "line": 136,
+          "line": 140,
           "per": "once",
           "role": "describe",
           "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1895,7 +1895,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1907,7 +1907,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 330,
+            "line": 334,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -1939,7 +1939,7 @@
           "extraCalls": [
             {
               "call": "native:SPAWN_AGENT_CALL",
-              "line": 401,
+              "line": 405,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1947,7 +1947,7 @@
             },
             {
               "call": "native:Bash",
-              "line": 232,
+              "line": 236,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1955,7 +1955,7 @@
             },
             {
               "call": "native:CHAIN",
-              "line": 246,
+              "line": 250,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1963,7 +1963,7 @@
             },
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -1975,7 +1975,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 342,
+            "line": 346,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2011,7 +2011,7 @@
           "extraCalls": [
             {
               "call": "native:SPAWN_AGENT_CALL",
-              "line": 401,
+              "line": 405,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2019,7 +2019,7 @@
             },
             {
               "call": "native:Bash",
-              "line": 232,
+              "line": 236,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2027,7 +2027,7 @@
             },
             {
               "call": "native:CHAIN",
-              "line": 246,
+              "line": 250,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2035,7 +2035,7 @@
             },
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2047,7 +2047,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 412,
+            "line": 416,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2079,7 +2079,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2091,7 +2091,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 355,
+            "line": 359,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2123,7 +2123,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2135,7 +2135,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 363,
+            "line": 367,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2167,7 +2167,7 @@
           "extraCalls": [
             {
               "call": "native:CHAIN",
-              "line": 246,
+              "line": 250,
               "per": "once",
               "role": "native",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2175,7 +2175,7 @@
             },
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2187,7 +2187,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 339,
+            "line": 343,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2219,7 +2219,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.prepare",
-              "line": 79,
+              "line": 81,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2231,7 +2231,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 339,
+            "line": 343,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2263,7 +2263,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.prepare",
-              "line": 79,
+              "line": 81,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2271,7 +2271,7 @@
             },
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2283,7 +2283,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 378,
+            "line": 382,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2315,7 +2315,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2323,7 +2323,7 @@
             },
             {
               "call": "exarchos_orchestrate.prepare",
-              "line": 79,
+              "line": 81,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2331,7 +2331,7 @@
             },
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 301,
+              "line": 305,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2343,7 +2343,7 @@
           "reentersNormalPath": false,
           "through": "exarchos_orchestrate.settle",
           "trigger": {
-            "line": 376,
+            "line": 380,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         },
@@ -2375,7 +2375,7 @@
           "extraCalls": [
             {
               "call": "exarchos_view.inspect",
-              "line": 429,
+              "line": 433,
               "per": "once",
               "role": "describe",
               "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2387,7 +2387,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 428,
+            "line": 432,
             "source": "content/delivery/skills/delegate/SKILL.md"
           }
         }
@@ -2424,7 +2424,7 @@
         {
           "call": "native:CHAIN",
           "kind": "beyond-boundary",
-          "line": 337,
+          "line": 341,
           "source": "content/delivery/skills/delegate/SKILL.md",
           "why": "invokes the synthesize skill after the settle that completes the workflow"
         },
@@ -2485,7 +2485,7 @@
           },
           {
             "call": "exarchos_orchestrate.prepare",
-            "line": 79,
+            "line": 81,
             "per": "once",
             "role": "work",
             "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2493,7 +2493,7 @@
           },
           {
             "call": "native:SPAWN_AGENT_CALL",
-            "line": 193,
+            "line": 197,
             "per": "perTask",
             "role": "native",
             "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2501,7 +2501,7 @@
           },
           {
             "call": "native:SUBAGENT_RESULT_API",
-            "line": 221,
+            "line": 225,
             "per": "perTask",
             "role": "native",
             "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2509,7 +2509,7 @@
           },
           {
             "call": "native:Bash",
-            "line": 232,
+            "line": 236,
             "per": "perTask",
             "role": "native",
             "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2517,7 +2517,7 @@
           },
           {
             "call": "native:CHAIN",
-            "line": 246,
+            "line": 250,
             "per": "once",
             "role": "native",
             "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2525,7 +2525,7 @@
           },
           {
             "call": "exarchos_orchestrate.settle",
-            "line": 301,
+            "line": 305,
             "per": "once",
             "role": "work",
             "source": "content/delivery/skills/delegate/SKILL.md",
@@ -2567,13 +2567,13 @@
     {
       "boundary": {
         "label": "the settle of the fix walks the stage path of the track to completed",
-        "line": 166,
+        "line": 168,
         "source": "content/remediation/skills/debug/SKILL.md"
       },
       "conditional": [
         {
           "call": "exarchos_view.inspect",
-          "line": 182,
+          "line": 184,
           "per": "once",
           "role": "describe",
           "source": "content/remediation/skills/debug/SKILL.md",
@@ -2581,7 +2581,7 @@
         },
         {
           "call": "exarchos_view.inspect",
-          "line": 186,
+          "line": 188,
           "per": "once",
           "role": "describe",
           "source": "content/remediation/skills/debug/SKILL.md",
@@ -2589,7 +2589,7 @@
         },
         {
           "call": "exarchos_orchestrate.read_prepared_capsule",
-          "line": 186,
+          "line": 188,
           "per": "once",
           "role": "work",
           "source": "content/remediation/skills/debug/SKILL.md",
@@ -2625,7 +2625,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 163,
+              "line": 165,
               "per": "once",
               "role": "work",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2637,7 +2637,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 166,
+            "line": 168,
             "source": "content/remediation/skills/debug/SKILL.md"
           }
         }
@@ -2674,14 +2674,14 @@
         {
           "call": "exarchos_orchestrate.settle",
           "kind": "restatement",
-          "line": 194,
+          "line": 196,
           "source": "content/remediation/skills/debug/SKILL.md",
           "why": "a completion criterion of the hotfix track"
         },
         {
           "call": "exarchos_orchestrate.settle",
           "kind": "restatement",
-          "line": 203,
+          "line": 205,
           "source": "content/remediation/skills/debug/SKILL.md",
           "why": "a completion criterion of the thorough track"
         }
@@ -2691,7 +2691,7 @@
         "calls": [
           {
             "call": "exarchos_orchestrate.prepare",
-            "line": 118,
+            "line": 120,
             "per": "once",
             "role": "work",
             "source": "content/remediation/skills/debug/SKILL.md",
@@ -2699,7 +2699,7 @@
           },
           {
             "call": "native:Bash",
-            "line": 127,
+            "line": 129,
             "per": "once",
             "role": "native",
             "source": "content/remediation/skills/debug/SKILL.md",
@@ -2707,7 +2707,7 @@
           },
           {
             "call": "native:Bash",
-            "line": 140,
+            "line": 142,
             "per": "once",
             "role": "native",
             "source": "content/remediation/skills/debug/SKILL.md",
@@ -2715,7 +2715,7 @@
           },
           {
             "call": "exarchos_orchestrate.settle",
-            "line": 163,
+            "line": 165,
             "per": "once",
             "role": "work",
             "source": "content/remediation/skills/debug/SKILL.md",
@@ -2755,7 +2755,7 @@
           "calls": [
             {
               "call": "exarchos_orchestrate.prepare",
-              "line": 118,
+              "line": 120,
               "per": "once",
               "role": "work",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2763,7 +2763,7 @@
             },
             {
               "call": "native:Bash",
-              "line": 127,
+              "line": 129,
               "per": "once",
               "role": "native",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2771,7 +2771,7 @@
             },
             {
               "call": "native:Bash",
-              "line": 140,
+              "line": 142,
               "per": "once",
               "role": "native",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2779,7 +2779,7 @@
             },
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 163,
+              "line": 165,
               "per": "once",
               "role": "work",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2814,7 +2814,7 @@
           "calls": [
             {
               "call": "exarchos_orchestrate.prepare",
-              "line": 118,
+              "line": 120,
               "per": "once",
               "role": "work",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2822,7 +2822,7 @@
             },
             {
               "call": "native:Bash",
-              "line": 127,
+              "line": 129,
               "per": "once",
               "role": "native",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2830,7 +2830,7 @@
             },
             {
               "call": "native:Bash",
-              "line": 140,
+              "line": 142,
               "per": "once",
               "role": "native",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2838,7 +2838,7 @@
             },
             {
               "call": "native:SPAWN_AGENT_CALL",
-              "line": 146,
+              "line": 148,
               "per": "once",
               "role": "native",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2846,7 +2846,7 @@
             },
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 163,
+              "line": 165,
               "per": "once",
               "role": "work",
               "source": "content/remediation/skills/debug/SKILL.md",
@@ -2882,7 +2882,7 @@
     {
       "boundary": {
         "label": "the settle of the task and documentation claims walks the polish stage path to completed",
-        "line": 154,
+        "line": 156,
         "source": "content/remediation/skills/refactor/SKILL.md"
       },
       "conditional": [],
@@ -2915,7 +2915,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 137,
+              "line": 139,
               "per": "once",
               "role": "work",
               "source": "content/remediation/skills/refactor/SKILL.md",
@@ -2927,7 +2927,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 140,
+            "line": 142,
             "source": "content/remediation/skills/refactor/SKILL.md"
           }
         }
@@ -2957,14 +2957,14 @@
         {
           "call": "native:CHAIN",
           "kind": "alternate-mode",
-          "line": 142,
+          "line": 144,
           "source": "content/remediation/skills/refactor/SKILL.md",
           "why": "the overhaul track runs the delegate skill, whose prepare and settle are the 2 calls of the feature path"
         },
         {
           "call": "native:CHAIN",
           "kind": "beyond-boundary",
-          "line": 155,
+          "line": 157,
           "source": "content/remediation/skills/refactor/SKILL.md",
           "why": "the overhaul track opens the PR with harness tools after the settle that completes the workflow"
         }
@@ -2974,7 +2974,7 @@
         "calls": [
           {
             "call": "native:Bash",
-            "line": 126,
+            "line": 128,
             "per": "once",
             "role": "native",
             "source": "content/remediation/skills/refactor/SKILL.md",
@@ -2982,7 +2982,7 @@
           },
           {
             "call": "exarchos_orchestrate.prepare",
-            "line": 107,
+            "line": 109,
             "per": "once",
             "role": "work",
             "source": "content/remediation/skills/refactor/SKILL.md",
@@ -2990,7 +2990,7 @@
           },
           {
             "call": "exarchos_orchestrate.settle",
-            "line": 137,
+            "line": 139,
             "per": "once",
             "role": "work",
             "source": "content/remediation/skills/refactor/SKILL.md",
@@ -3029,7 +3029,7 @@
     {
       "boundary": {
         "label": "the settle of the one task walks the workflow to completed",
-        "line": 139,
+        "line": 141,
         "source": "content/delivery/skills/oneshot/SKILL.md"
       },
       "conditional": [],
@@ -3062,7 +3062,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 134,
+              "line": 136,
               "per": "once",
               "role": "work",
               "source": "content/delivery/skills/oneshot/SKILL.md",
@@ -3074,7 +3074,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 140,
+            "line": 142,
             "source": "content/delivery/skills/oneshot/SKILL.md"
           }
         }
@@ -3097,14 +3097,14 @@
         {
           "call": "exarchos_orchestrate.prepare",
           "kind": "restatement",
-          "line": 182,
+          "line": 184,
           "source": "content/delivery/skills/oneshot/SKILL.md",
           "why": "a completion criterion"
         },
         {
           "call": "exarchos_orchestrate.settle",
           "kind": "restatement",
-          "line": 185,
+          "line": 187,
           "source": "content/delivery/skills/oneshot/SKILL.md",
           "why": "a completion criterion"
         }
@@ -3114,7 +3114,7 @@
         "calls": [
           {
             "call": "exarchos_orchestrate.prepare",
-            "line": 97,
+            "line": 99,
             "per": "once",
             "role": "work",
             "source": "content/delivery/skills/oneshot/SKILL.md",
@@ -3122,7 +3122,7 @@
           },
           {
             "call": "native:Bash",
-            "line": 106,
+            "line": 108,
             "per": "once",
             "role": "native",
             "source": "content/delivery/skills/oneshot/SKILL.md",
@@ -3130,7 +3130,7 @@
           },
           {
             "call": "native:Bash",
-            "line": 118,
+            "line": 120,
             "per": "once",
             "role": "native",
             "source": "content/delivery/skills/oneshot/SKILL.md",
@@ -3138,7 +3138,7 @@
           },
           {
             "call": "exarchos_orchestrate.settle",
-            "line": 134,
+            "line": 136,
             "per": "once",
             "role": "work",
             "source": "content/delivery/skills/oneshot/SKILL.md",
@@ -3176,7 +3176,7 @@
     {
       "boundary": {
         "label": "the settle of the two document claims walks the workflow to completed",
-        "line": 103,
+        "line": 105,
         "source": "content/design/skills/discover/SKILL.md"
       },
       "conditional": [],
@@ -3209,7 +3209,7 @@
           "extraCalls": [
             {
               "call": "exarchos_orchestrate.settle",
-              "line": 100,
+              "line": 102,
               "per": "once",
               "role": "work",
               "source": "content/design/skills/discover/SKILL.md",
@@ -3221,7 +3221,7 @@
           "reentersNormalPath": false,
           "through": null,
           "trigger": {
-            "line": 103,
+            "line": 105,
             "source": "content/design/skills/discover/SKILL.md"
           }
         }
@@ -3247,7 +3247,7 @@
         "calls": [
           {
             "call": "exarchos_orchestrate.prepare",
-            "line": 61,
+            "line": 63,
             "per": "once",
             "role": "work",
             "source": "content/design/skills/discover/SKILL.md",
@@ -3255,7 +3255,7 @@
           },
           {
             "call": "exarchos_orchestrate.settle",
-            "line": 100,
+            "line": 102,
             "per": "once",
             "role": "work",
             "source": "content/design/skills/discover/SKILL.md",
