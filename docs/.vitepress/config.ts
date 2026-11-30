@@ -42,30 +42,35 @@ function mountedSubtrees(): string[] {
     .map((entry) => `${entry.name}/**`)
 }
 
+// Pages serves a project under its repository name. Keep previews on the same base.
+const repository = process.env.GITHUB_REPOSITORY || 'lvlup-sw/exarchos'
+const base = '/' + repository.split('/').pop() + '/'
+const repositoryUrl = 'https://github.com/' + repository
+
 export default defineConfig({
-  title: 'Exarchos',
-  description: 'Durable SDLC workflows for Claude Code — checkpoint any task, resume where you left off',
+  title: 'Remit',
+  description: 'Verify a coding agent’s work against your design.',
 
   // GitHub Pages project site.
-  base: '/exarchos/',
+  base,
 
   // `README.md` explains the directory to someone reading the repository; it is
   // not a page. VitePress also treats it as an index candidate, so leaving it
   // in makes the site's home page ambiguous.
   srcExclude: ['README.md', 'migrations/**', ...mountedSubtrees()],
 
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/exarchos/logo.svg' }]],
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: base + 'brand/remit/light-icon.svg' }]],
 
   themeConfig: {
-    logo: '/logo.svg',
+    logo: { light: '/brand/remit/light-icon.svg', dark: '/brand/remit/dark-icon.svg' },
 
     // No nav and no sidebar: both described pages that no longer exist, and
     // VitePress renders a nav entry pointing at a 404 without complaint.
 
-    socialLinks: [{ icon: 'github', link: 'https://github.com/lvlup-sw/exarchos' }],
+    socialLinks: [{ icon: 'github', link: repositoryUrl }],
 
     editLink: {
-      pattern: 'https://github.com/lvlup-sw/exarchos/edit/main/docs/:path',
+      pattern: repositoryUrl + '/edit/main/docs/:path',
       text: 'Edit this page on GitHub',
     },
 

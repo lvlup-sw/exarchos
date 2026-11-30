@@ -54,7 +54,7 @@ beforeAll(async () => {
 
 describe('the reduced documentation site', () => {
   /**
-   * The index must contain the text `Exarchos`, not only exist.
+   * The index must contain the text `Remit`, not only exist.
    * `public/` is served verbatim, and the deploy workflow stages the bootstrap installers into it.
    * A build that omits `public/` breaks the install one-liner in the README.
    */
@@ -67,13 +67,13 @@ describe('the reduced documentation site', () => {
     expect(existsSync(path.join(DIST_DIR, 'index.html')), 'no index.html was emitted').toBe(true);
 
     const index = readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
-    expect(index).toContain('Exarchos');
+    expect(index).toContain('Install Remit');
 
-    expect(existsSync(path.join(DIST_DIR, 'logo.svg')), 'public/ was not published').toBe(true);
+    expect(existsSync(path.join(DIST_DIR, 'brand/remit/light-icon.svg')), 'public/ was not published').toBe(true);
   });
 
   /**
-   * The pages must be exactly the home page and the 404 page of VitePress.
+   * The pages must be exactly the home page, brand preview and 404 page.
    * A containment check passes with extra pages, so the check is an equality.
    * `docs/README.md` explains the directory to a repository reader. VitePress treats it as an index candidate, so it must stay out.
    */
@@ -85,6 +85,7 @@ describe('the reduced documentation site', () => {
 
     expect(pages, `unexpected pages published:\n${pages.join('\n')}`).toEqual([
       '404.html',
+      'brand/remit/index.html',
       'index.html',
     ]);
 

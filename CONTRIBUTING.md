@@ -1,11 +1,11 @@
-# Contributing to Exarchos
+# Contributing to Remit
 
 ## Getting Started
 
 ```bash
-git clone https://github.com/lvlup-sw/exarchos.git
-cd exarchos
-npm install
+git clone https://github.com/lvlup-sw/exarchos.git remit
+cd remit
+npm ci
 npm run build
 npm run test:run
 ```

@@ -66,6 +66,8 @@ docs/.vitepress/cache/
 # build artifacts produced by .github/workflows/docs.yml.
 docs/public/get-exarchos.sh
 docs/public/get-exarchos.ps1
+docs/public/get-remit.sh
+docs/public/get-remit.ps1
 
 # Sensitive/local files
 .env

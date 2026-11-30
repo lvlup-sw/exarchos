@@ -1,8 +1,12 @@
 # Changelog
 
-All notable changes to Exarchos are documented in this file. Organized by semver release.
+All notable changes to Remit (formerly Exarchos) are documented in this file. Organized by semver release.
 
 ## [Unreleased]
+
+### Remit candidate upgrade
+
+The next candidate introduces the Remit name. Both CLI names are supported through v3.x. Existing capsules, event identifiers and signed release records keep their original names.
 
 ### v3.0.0-rc.1 upgrade
 

@@ -54,6 +54,8 @@ jobs:
           set -euo pipefail
           install -m 0755 tools/release/get-exarchos.sh  docs/public/get-exarchos.sh
           install -m 0644 tools/release/get-exarchos.ps1 docs/public/get-exarchos.ps1
+          install -m 0755 tools/release/get-exarchos.sh docs/public/get-remit.sh
+          install -m 0644 tools/release/get-exarchos.ps1 docs/public/get-remit.ps1
 
       - name: Build documentation
         run: npm run docs:build

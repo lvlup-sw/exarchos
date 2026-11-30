@@ -1,9 +1,6 @@
 # CLAUDE.md
 
-Exarchos is local agent governance for Claude Code — event-sourced SDLC workflows with
-agent-team coordination. It ships as a **standalone CLI** with an optional `mcp` subcommand and
-plugin packaging (lvlup-sw marketplace) — not as a plugin-with-MCP-tools-only. This file orients
-agents working **on the Exarchos codebase**.
+Remit is a local design verifier for coding agents. The plugin uses the standalone CLI to prepare a capsule and settle the work. This guide covers development of Remit itself.
 
 ## Build & Test
 

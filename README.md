@@ -31,7 +31,7 @@ If the design changes during implementation, review and approve the revised requ
 
 ## Install
 
-This page uses the planned `remit` command name. The commands below install the published **Exarchos** CLI, which uses `exarchos` as its command name. The installer needs Node.js 20 or later to verify the signed release manifest. The workflow plugin supports Codex, Claude Code, and local Code sessions in Claude Desktop.
+Remit was formerly Exarchos. The candidate provides both `remit` and `exarchos`. The published installers below select the stable release by default. The installer needs Node.js 20 or later to verify the signed release manifest. The workflow plugin supports Codex, Claude Code, and local Code sessions in Claude Desktop.
 
 **macOS and Linux**
 
@@ -45,7 +45,7 @@ curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash
 irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
 ```
 
-After installation, run `exarchos --version` and `exarchos doctor` to check the installation. The examples on this page describe the v3 workflow. Their availability depends on the installed release. While the CLI uses its current name, replace `remit` with `exarchos` in those examples.
+Run `exarchos --version` to see which release was installed. With a Remit candidate, run `remit doctor` and use the examples below. The legacy executable remains supported through v3.x.
 
 Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. See the [upgrade instructions](CHANGELOG.md#v300-rc1-upgrade).
 

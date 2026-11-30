@@ -23,7 +23,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
 
 /** The key the destination repository files this project's documents under. */
-const DESTINATION_KEY = 'exarchos';
+const ARCHIVE_KEYS = ['remit', 'exarchos'];
 
 function parseArgs(argv) {
   const out = { docsRepo: undefined, unmount: false };
@@ -50,7 +50,8 @@ function resolveDocsRepo(explicit) {
 function main() {
   const { docsRepo: explicit, unmount } = parseArgs(process.argv.slice(2));
   const docsRepo = resolveDocsRepo(explicit);
-  const sourceRoot = path.join(docsRepo, DESTINATION_KEY, 'docs');
+  const roots = ARCHIVE_KEYS.map((key) => path.join(docsRepo, key, 'docs'));
+  const sourceRoot = roots.find(existsSync) ?? roots[0];
 
   if (!unmount && !existsSync(sourceRoot)) {
     console.error(
