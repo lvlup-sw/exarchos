@@ -15,6 +15,7 @@
  */
 
 import { DEFAULT_TEST_GLOBS, DEFAULT_TEST_SUPPORT_SEGMENTS } from '../../config/toolchains.js';
+import { linearGlobMatcher } from '../../glob-to-regexp.js';
 
 export interface SplitHunksOptions {
   /**
@@ -61,14 +62,14 @@ export function splitHunks(
 ): SplitHunksResult {
   const globs = options?.testGlobs ?? DEFAULT_TEST_GLOBS;
   const supportSegments = options?.supportSegments ?? DEFAULT_TEST_SUPPORT_SEGMENTS;
-  const matchers = globs.map(globToRegExp);
+  const matchers = globs.map(linearGlobMatcher);
 
   const testFiles: string[] = [];
   const sourceFiles: string[] = [];
   const supportFiles: string[] = [];
 
   for (const file of changedFiles) {
-    if (matchers.some((re) => re.test(file))) {
+    if (matchers.some((matches) => matches(file))) {
       testFiles.push(file);
     } else if (isTestSupport(file, supportSegments)) {
       supportFiles.push(file);
@@ -138,35 +139,6 @@ export interface DetectMockOptions {
    * classifies as tests.
    */
   readonly testGlobs?: readonly string[];
-}
-
-/**
- * Translates one glob into a RegExp anchored to the whole string. `splitHunks` and the ownership
- * globs use it. A double star matches any number of segments, `*` matches a run of non-`/`
- * characters, and every other character is literal. Ownership globs can name bare package specifiers.
- */
-function globToRegExp(glob: string): RegExp {
-  let out = '^';
-  for (let i = 0; i < glob.length; i++) {
-    const ch = glob[i] ?? '';
-    if (ch === '*') {
-      if (glob[i + 1] === '*') {
-        if (glob[i + 2] === '/') {
-          out += '(?:.*/)?';
-          i += 2;
-        } else {
-          out += '.*';
-          i += 1;
-        }
-      } else {
-        out += '[^/]*';
-      }
-      continue;
-    }
-    out += ch.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
-  }
-  out += '$';
-  return new RegExp(out);
 }
 
 /**
@@ -280,7 +252,7 @@ export function detectMockFindings(
   const { testFiles } = splitHunks(paths, { testGlobs: opts.testGlobs });
   const testFileSet = new Set(testFiles);
 
-  const ownerMatchers = opts.firstPartyGlobs.map(globToRegExp);
+  const ownerMatchers = opts.firstPartyGlobs.map(linearGlobMatcher);
   const findings: MockFinding[] = [];
 
   for (const fileDiff of diff) {
@@ -296,7 +268,7 @@ export function detectMockFindings(
 
       const rawTarget = extractTarget(added.text);
       const resolved = resolveSpecifier(rawTarget, fileDiff.path);
-      const owned = ownerMatchers.some((re) => re.test(resolved));
+      const owned = ownerMatchers.some((matches) => matches(resolved));
 
       if (owned) {
         continue;

@@ -1,11 +1,11 @@
 /** Syntax checks for declared test paths. */
-import { globToRegExp } from '../../glob-to-regexp.js';
+import { linearGlobMatcher, MAX_GLOB_PATH_LENGTH } from '../../glob-to-regexp.js';
 
 const WHITESPACE = /\s/;
 
-/** True when a glob of `globs` matches the repo-relative path. */
+/** True when a glob of `globs` matches the repo-relative path. The match takes time linear in the path length. */
 export function matchesAnyGlob(file: string, globs: readonly string[]): boolean {
-  return globs.some((glob) => globToRegExp(glob).test(file));
+  return globs.some((glob) => linearGlobMatcher(glob)(file));
 }
 
 /**
@@ -18,6 +18,9 @@ export function testPathWellFormednessError(
 ): string | null {
   if (testPath.trim().length === 0) {
     return 'Empty test path';
+  }
+  if (testPath.length > MAX_GLOB_PATH_LENGTH) {
+    return `Test path has ${testPath.length} characters. The maximum is ${MAX_GLOB_PATH_LENGTH}.`;
   }
   if (/^(?:[a-zA-Z]:[\\/]|[\\/])/.test(testPath)) {
     return 'Absolute path — declare a repo-relative test path instead';
