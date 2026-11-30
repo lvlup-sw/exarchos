@@ -1,36 +1,54 @@
 ---
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import readme from '../../../README.md?raw';
 import ProductPage from '../layouts/ProductPage.astro';
+
 const published = process.env.REMIT_SITE_RELEASE === 'verified';
-const host = Astro.site!.origin;
+const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+async function excerpt(name: string) {
+  const start = `<!-- homepage:${name} -->`;
+  const end = `<!-- /homepage:${name} -->`;
+  const first = readme.indexOf(start);
+  const last = readme.indexOf(end, first + start.length);
+  if (first < 0 || last < 0) throw new Error(`Missing README homepage excerpt: ${name}`);
+  return (await markdown.render(readme.slice(first + start.length, last).trim())).code;
+}
+
+const intro = await excerpt('intro');
+const workflow = await excerpt('workflow');
+const install = published ? await excerpt('install') : '';
 ---
-<ProductPage title="Remit — Verify an agent’s work against your design" description="Remit verifies semantic design intent by checking whether an implementation delivers the behavior you planned. Its receipt ties each finding to a requirement and the evidence from the Git revision under review." canonical={Astro.site}>
+<ProductPage title="Remit — Verify an agent’s work against your design" description={intro.replace(/<[^>]+>/g, '')} canonical={Astro.site}>
   <a slot="navigation" href="#install">{published ? 'Install' : 'Installers'}</a>
-  <h1>Verify an agent’s work against your design.</h1>
-  <p class="intro">Remit verifies <strong>semantic design intent</strong> by checking whether an implementation delivers the behavior you planned. Its receipt ties each finding to a requirement and the evidence from the Git revision under review.</p>
-  <ol aria-label="Verification workflow">
-    <li><h2>Prepare</h2><p><code>remit prepare</code> pins the approved requirements, tasks, and checks in a versioned capsule.</p></li>
-    <li><h2>Execute the work</h2><p>Your agent implements the tasks with its harness’s native tools and returns claims and evidence.</p></li>
-    <li><h2>Settle</h2><p><code>remit settle</code> checks the claims and evidence at the target Git revision against the capsule and records a receipt.</p></li>
-  </ol>
-  <section aria-labelledby="install">
+  <div class="hero">
+    <h1>Verify an agent’s work against your design.</h1>
+    <div class="lead" set:html={intro} />
+  </div>
+  <section class="workflow" aria-label="Verification workflow" set:html={workflow} />
+  <section class="installation" aria-labelledby="install">
     <h2 id="install">{published ? 'Install Remit' : 'Upcoming release'}</h2>
-    {published ? <>
-    <p>The installer verifies the signed release, installs the Remit CLI, and offers the workflow plugin for the coding apps it detects. Choose Codex, Claude Code, or both. Local Code sessions in Claude Desktop use the Claude Code registration. The installer requires Node.js 20 or later.</p>
-    <h3>macOS and Linux</h3>
-    <pre><code>curl -fsSL {host}/get-remit.sh | bash</code></pre>
-    <h3>Windows PowerShell</h3>
-    <pre><code>irm {host}/get-remit.ps1 | iex</code></pre>
-    </> : <p>Preview the installer for <a href="/get-remit.sh">macOS and Linux</a> or <a href="/get-remit.ps1">Windows PowerShell</a>.</p>}
+    {published ? <div set:html={install} /> : <p>Preview the installer for <a href="/get-remit.sh">macOS and Linux</a> or <a href="/get-remit.ps1">Windows PowerShell</a>.</p>}
   </section>
   {published && <p><a href="https://github.com/lvlup-sw/remit">View the repository</a></p>}
 </ProductPage>
 <style>
-  ol { padding: 0; margin: 2.5rem 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
-  li { min-width: 0; border-top: 2px solid #cda369; padding-top: .65rem; }
-  li h2, li p { margin: .25rem 0; }
-  li h2 { font-size: 1.05rem; }
-  section { padding-top: .6rem; }
-  section h2 { font-size: 1.65rem; margin-bottom: 0; }
-  h3 { color: #f6be65; font-size: .95rem; margin-bottom: .5rem; }
-  @media (max-width: 40rem) { ol { grid-template-columns: 1fr; gap: .8rem; } }
+  .hero { padding-block: clamp(3.5rem, 8vw, 7rem); }
+  .hero h1 { margin: 0; }
+  .lead { max-width: 46ch; margin-top: 1.8rem; font-size: 1.2rem; line-height: 1.65; }
+  .lead :global(p) { margin: 0; }
+  .workflow :global(table) { width: 100%; border-collapse: collapse; text-align: left; }
+  .workflow :global(th) { padding-bottom: 1rem; color: #dbcdbd; font-size: .875rem; font-weight: 500; }
+  .workflow :global(td) { border-top: 1px solid #655348; padding-block: 1.65rem; vertical-align: baseline; }
+  .workflow :global(td:first-child) { width: 33%; padding-right: 2rem; font-size: 1.25rem; }
+  .workflow :global(td:last-child) { max-width: 52ch; color: #dbcdbd; line-height: 1.7; }
+  .installation { margin-top: clamp(3.5rem, 7vw, 6rem); max-width: 65ch; }
+  .installation h2 { font-size: 1.65rem; margin: 0 0 1.25rem; }
+  .installation :global(p) { line-height: 1.7; }
+  .installation :global(pre + p) { margin-top: 2rem; }
+  @media (max-width: 40rem) {
+    .workflow :global(thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .workflow :global(tr) { display: grid; gap: .5rem; border-top: 1px solid #655348; padding-block: 1.5rem; }
+    .workflow :global(td) { border: 0; padding: 0; }
+    .workflow :global(td:first-child) { width: auto; padding: 0; }
+  }
 </style>

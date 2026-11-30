@@ -102,6 +102,7 @@
     "url": "https://github.com/lvlup-sw/remit/issues"
   },
   "devDependencies": {
+    "@astrojs/markdown-remark": "6.3.11",
     "@fast-check/vitest": "^0.2.4",
     "@iarna/toml": "^2.2.5",
     "@lvlup-sw/strategos-contracts": "0.18.0",

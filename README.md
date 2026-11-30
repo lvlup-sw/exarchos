@@ -5,7 +5,11 @@
 
 # Verify an agent's work against the design you planned
 
+<!-- homepage:intro -->
+
 Remit verifies **semantic design intent** by checking whether an implementation delivers the behavior you planned. Its receipt ties each finding to a requirement and the evidence from the Git revision under review.
+
+<!-- /homepage:intro -->
 
 ## What is design verification?
 
@@ -24,15 +28,21 @@ The agent and the verifier use the same **capsule**. It gives the agent its task
   <img src="docs/public/brand/remit/verification-handoff.svg" width="800" alt="Settle compares the harness’s claims and evidence with the approved capsule at the target Git revision and records a receipt.">
 </picture>
 
+<!-- homepage:workflow -->
+
 | Step | What happens |
 | --- | --- |
 | **Prepare** | `remit prepare` pins the approved requirements, tasks, and checks in a versioned capsule. |
 | **Execute the work** | Your agent implements the tasks with its harness’s native tools and returns claims and evidence. |
 | **Settle** | `remit settle` checks the claims and evidence at the target Git revision against the capsule and records a receipt. |
 
+<!-- /homepage:workflow -->
+
 If the design changes during implementation, review and approve the revised requirements. Remit prepares a new capsule when the revision affects the work being settled.
 
 ## Install
+
+<!-- homepage:install -->
 
 The installer verifies the signed release, installs the Remit CLI, and offers the workflow plugin for the coding apps it detects. Choose Codex, Claude Code, or both. Local Code sessions in Claude Desktop use the Claude Code registration. The installer requires Node.js 20 or later.
 
@@ -47,6 +57,8 @@ curl -fsSL https://remit.lvlup.software/get-remit.sh | bash
 ```powershell
 irm https://remit.lvlup.software/get-remit.ps1 | iex
 ```
+
+<!-- /homepage:install -->
 
 For a CLI-only install, pass `--cli-only` to the shell script or `-CliOnly` to the PowerShell script. In unattended installs, the default registers the plugin for all detected hosts. To add a host later, run `remit plugin install --targets codex` or `remit plugin install --targets claude-code`.
 
