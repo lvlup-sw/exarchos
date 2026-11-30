@@ -39,12 +39,12 @@ const published = process.env.REMIT_SITE_RELEASE === 'verified';
   .workflow :global(table) { display: block; }
   .workflow :global(thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .workflow :global(tbody) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .workflow :global(tr) { display: block; padding-inline: clamp(1rem, 3vw, 2.5rem); border-inline-start: 1px solid #655348; }
+  .workflow :global(tr) { display: block; padding-inline: clamp(1rem, 3vw, 2.5rem); border-inline-start: 1px solid var(--line); }
   .workflow :global(tr:first-child) { padding-inline-start: 0; border: 0; }
   .workflow :global(tr:last-child) { padding-inline-end: 0; }
   .workflow :global(td) { display: block; padding: 0; }
-  .workflow :global(td:first-child) { margin-bottom: .4rem; color: #f3be65; }
-  .workflow :global(td:last-child) { color: #dbcdbd; line-height: 1.5; }
+  .workflow :global(td:first-child) { margin-bottom: .4rem; color: var(--accent); }
+  .workflow :global(td:last-child) { color: var(--muted); line-height: 1.5; }
   .installation { margin-top: clamp(3.5rem, 7vw, 6rem); max-width: 65ch; }
   .installation h2 { font-size: 1.65rem; margin: 0 0 1.25rem; }
   .installation :global(p) { line-height: 1.7; }
