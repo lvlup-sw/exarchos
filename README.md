@@ -5,7 +5,7 @@
 
 # Verify an agent's work against the design you planned
 
-Remit helps you verify an agent's work against the **semantic design intent** of an approved design. It prepares tasks and checks from the plan, then evaluates the agent's results and evidence. A receipt records what passed and what needs attention.
+Remit helps you verify an agent's work against the approved **semantic design intent**. It prepares tasks and checks from the plan, then evaluates the agent's results and evidence. A receipt records what passed and what needs attention.
 
 ## What is design verification?
 
