@@ -535,9 +535,9 @@ else
 fi
 teardown
 
-# The `curl | sh` shape: $0 names no installer file, no verifier is installed
-# and PATH is a sandbox. A decoy dist/ two levels above the working directory
-# must be ignored. With node, the installer writes its built-in verifier, and
+# The `curl | sh` shape: $0 names no installer file and PATH is a sandbox.
+# The installer ignores both a decoy dist/ above the working directory and
+# an unrelated executable with the verifier name. With node, it writes its built-in verifier, and
 # that verifier is runnable (no arguments is a usage error, exit 3).
 setup
 SANDBOX="$TMPDIR_ROOT/sandbox-bin"
@@ -546,6 +546,7 @@ printf 'process.exit(0)\n' > "$TMPDIR_ROOT/cwd/dist/release-verify.js"
 for tool in dirname cat node; do
     ln -s "$(command -v "$tool")" "$SANDBOX/$tool"
 done
+ln -s "$SANDBOX/node" "$SANDBOX/exarchos-release-verify"
 RESOLVED="$(
     cd "$TMPDIR_ROOT/cwd/a/b" && env -u EXARCHOS_RELEASE_VERIFIER EXARCHOS_LIB_ONLY=1 bash -c \
         '. "$1" && PATH="$2" && resolve_release_verifier "$3"' \
