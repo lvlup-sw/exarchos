@@ -46,14 +46,30 @@ export function trackStarLink(link: HTMLAnchorElement) {
 
   // Measure one eligible page view per load and pair any click with that view.
   void client.then((posthog) => posthog?.capture('cta_repo_view'));
-  let clicked = false;
+  let clickSubmission: Promise<unknown> | undefined;
   function captureClick() {
-    if (clicked) return;
-    clicked = true;
-    void client.then((posthog) => posthog?.capture('cta_repo', {}, { transport: 'sendBeacon' }));
+    clickSubmission ??= client.then((posthog) => posthog?.capture('cta_repo', {}, { transport: 'sendBeacon' }));
+    return clickSubmission;
   }
-  link.addEventListener('click', captureClick);
+
+  let navigationTimeout: number | undefined;
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
+    const submission = captureClick();
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    event.preventDefault();
+    if (navigationTimeout !== undefined) return;
+    const navigate = () => {
+      if (navigationTimeout === undefined) return;
+      window.clearTimeout(navigationTimeout);
+      navigationTimeout = undefined;
+      window.location.assign(link.href);
+    };
+    navigationTimeout = window.setTimeout(navigate, 300);
+    void submission.then(navigate, navigate);
+  });
   link.addEventListener('auxclick', (event) => {
-    if (event.button === 1) captureClick();
+    if (event.button === 1) void captureClick();
   });
 }

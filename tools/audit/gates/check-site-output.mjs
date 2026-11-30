@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadEnv } from 'vite';
 import { parse } from 'parse5';
 
 const output = new URL('../../../docs/dist/', import.meta.url);
@@ -20,6 +22,9 @@ function attr(node, name) {
   return node.attrs.find((item) => item.name === name)?.value;
 }
 
+const siteEnv = loadEnv('production', fileURLToPath(new URL('docs/', root)), 'PUBLIC_');
+const measurementEnabled = process.env.REMIT_SITE_RELEASE === 'verified' && Boolean(siteEnv.PUBLIC_POSTHOG_PROJECT_TOKEN?.trim());
+
 const html = new Map();
 for (const page of pages) {
   const nodes = elements(parse(readFileSync(new URL(page, output), 'utf8')));
@@ -30,7 +35,7 @@ for (const page of pages) {
   assert.equal(attr(stars[0], 'href'), starUrl, `${page} must link to the Remit repository`);
   assert.equal(attr(stars[0], 'data-star-placement'), page === 'index.html' ? 'home_hero' : 'docs_title');
   assert.equal(Boolean(attr(stars[0], 'data-posthog-token')),
-    process.env.REMIT_SITE_RELEASE === 'verified' && Boolean(process.env.PUBLIC_POSTHOG_PROJECT_TOKEN?.trim()),
+    measurementEnabled,
     `${page} must enable measurement only for configured verified builds`);
 }
 
