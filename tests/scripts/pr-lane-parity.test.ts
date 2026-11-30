@@ -1,9 +1,9 @@
 /**
  * Holds the Buildkite pull request lane in step with `ci.yml`.
  *
- * Each `run` step of `ci.yml` must map to a lane step in `tools/ci/pr-lane.json`, or carry a reason in its `postMerge` table.
+ * Each `run` step of `ci.yml` must map to a lane step in `tools/ci/pr-lane.json`, or carry a reason in its `diagnosticsOnly` table.
  * Thus a new `ci.yml` step fails here until someone decides where it runs before merge.
- * The lane must never collect coverage, and `ci.yml` must keep the coverage run and the coverage ratchet after merge.
+ * The lane leaves coverage collection to manual diagnostics and the release workflow.
  */
 import { describe, it, expect } from 'vitest';
 import { spawnAsync } from '../../tools/test-helpers/spawn.js';
@@ -40,7 +40,7 @@ interface LaneManifest {
     selfTestSharedTriggers: string[];
   };
   tests: { forcedCore: string[]; gates?: Array<{ id: string; run: string }> };
-  postMerge: Record<string, string>;
+  diagnosticsOnly: Record<string, string>;
   ciCoverage: Record<string, string>;
 }
 
@@ -95,15 +95,15 @@ function parityProblems(text: string, manifest: LaneManifest): string[] {
   const testGateIds = new Set((manifest.tests.gates ?? []).map((gate) => gate.id));
   for (const step of steps) {
     const target = manifest.ciCoverage[step.key];
-    const reason = manifest.postMerge[step.key];
+    const reason = manifest.diagnosticsOnly[step.key];
     if (target === undefined && reason === undefined) problems.push(`unmapped ci.yml step: ${step.key}`);
-    if (target !== undefined && reason !== undefined) problems.push(`step is both mapped and post-merge: ${step.key}`);
+    if (target !== undefined && reason !== undefined) problems.push(`diagnostic step has both a lane and an exception: ${step.key}`);
     if (/^bash tests\/scripts\/.*\.test\.sh$/.test(step.command)) {
       const selfTest = target?.startsWith('selftest:') ? selfTests.get(target.slice('selftest:'.length)) : undefined;
       if (selfTest === undefined || selfTest.run !== step.command) problems.push(`self-test without a matching lane self-test: ${step.key}`);
     }
   }
-  for (const key of [...Object.keys(manifest.ciCoverage), ...Object.keys(manifest.postMerge)]) {
+  for (const key of [...Object.keys(manifest.ciCoverage), ...Object.keys(manifest.diagnosticsOnly)]) {
     if (!keys.has(key)) problems.push(`stale manifest entry: ${key}`);
   }
   for (const [key, target] of Object.entries(manifest.ciCoverage)) {
@@ -144,7 +144,7 @@ describe('Buildkite PR gate ordering', () => {
 });
 
 describe('pull request lane parity with ci.yml', () => {
-  it('maps every ci.yml run step to a lane step or a post-merge reason, with no stale entries', () => {
+  it('maps every CI diagnostic step to a lane step or an exception, with no stale entries', () => {
     expect(parityProblems(CI_TEXT, MANIFEST)).toEqual([]);
   });
 
@@ -194,10 +194,10 @@ describe('pull request lane never collects coverage', () => {
     expect(RUNNER_TEXT).not.toMatch(/--coverage\b/);
   });
 
-  it('keeps the coverage run and the blocking coverage ratchet in ci.yml after merge', () => {
+  it('keeps coverage available in CI Diagnostics', () => {
     expect(CI_TEXT).toMatch(/run: npm run test:coverage/);
     expect(CI_TEXT).toMatch(/check-coverage-ratchet\.mjs/);
-    expect(MANIFEST.postMerge['test-mcp: npm run test:coverage']).toBeDefined();
+    expect(MANIFEST.diagnosticsOnly['test-mcp: npm run test:coverage']).toBeDefined();
   });
 
   it('plans no coverage and stops at the first failure in both modes of the tests suite', () => {

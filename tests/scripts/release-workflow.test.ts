@@ -32,10 +32,13 @@ interface StepShape {
   uses?: string;
   name?: string;
   run?: string;
+  if?: string;
+  'continue-on-error'?: boolean | string;
   with?: Record<string, unknown>;
 }
 
 interface JobShape {
+  if?: string;
   needs?: string | string[];
   strategy?: {
     matrix?: Record<string, unknown>;
@@ -176,6 +179,25 @@ describe('Release workflow (task 2.7)', () => {
 
     const tagPatterns = Array.isArray(tags) ? tags.map(String) : [];
     expect(tagPatterns).toContain('v*.*.*');
+  });
+
+  it('ReleaseWorkflow_RequiresCoverageBeforeSigningAndPublishing', () => {
+    const jobs = loadReleaseWorkflow().jobs;
+    const coverage = jobs?.['candidate-coverage'];
+    const steps = coverage?.steps ?? [];
+    const measureIndex = steps.findIndex(({ run }) => run === 'npm run test:coverage');
+    const enforceIndex = steps.findIndex(({ run }) => run === 'node tools/audit/gates/check-coverage-ratchet.mjs');
+    expect(measureIndex).toBeGreaterThanOrEqual(0);
+    expect(enforceIndex).toBeGreaterThan(measureIndex);
+    for (const index of [measureIndex, enforceIndex]) {
+      expect(steps[index]?.if).toBeUndefined();
+      expect(steps[index]?.['continue-on-error']).toBeUndefined();
+    }
+    expect(coverage?.if).toBeUndefined();
+    expect(jobs?.['stage-signed-release']?.needs).toContain('candidate-coverage');
+    expect(jobs?.['signed-native-proof']?.needs).toBe('stage-signed-release');
+    expect(jobs?.['publish-release']?.needs).toBe('signed-native-proof');
+    expect(jobs?.['release']?.needs).toBe('signed-native-proof');
   });
 
   /** npm packages the binaries from the signed candidate that passed native proof. */

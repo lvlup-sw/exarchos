@@ -1,22 +1,15 @@
-name: CI
+name: CI Diagnostics
 
-# No pull_request trigger: a PR push starts no CI. Run the suite on demand with
-# `gh workflow run ci.yml --ref <branch>`. Its CI Gate check then lands on that
-# branch head. Each push to main runs the full suite, with the coverage ratchet.
-# Pull requests are checked on Buildkite by tools/ci/pr-lane.mjs after a maintainer
-# posts /bk. Map each new step here in tools/ci/pr-lane.json.
+# Buildkite validates the tested PR merge through tools/ci/pr-lane.mjs after
+# a maintainer posts /bk. Run this workflow explicitly to diagnose a ref with
+# `gh workflow run ci.yml --ref <ref>`. The tag workflow checks release coverage.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
-# A new dispatch on the same branch cancels the earlier one. A push to main gets a
-# group of its own (the run id), so no run on main is cancelled or held back.
-# The job guards start with `!cancelled()`, not `always()`. GitHub starts an
-# `always()` job after its run is cancelled, so the cancel would stop nothing.
+# A new dispatch on the same ref cancels the earlier diagnostic run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -44,9 +37,7 @@ jobs:
   # not restate it here. `pr-body-check.yml` is a separate workflow, outside the
   # contract of this aggregator.
   # ─────────────────────────────────────────────────────────────────────
-  # This workflow runs on a push to main and on dispatch only. Every gated job runs on
-  # every event, so the workflow has no lane planner. It uses no action from
-  # lvlup-sw/.github: that repository is private, and a public repository cannot use it.
+  # Every gated job runs when an operator dispatches diagnostics.
   test-root:
     name: Root Package
     if: ${{ !cancelled() }}
@@ -134,7 +125,7 @@ jobs:
       - run: npm run desc:budget-guard
 
   test-mcp:
-    name: Exarchos MCP Server
+    name: Linux Core Coverage
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -251,14 +242,12 @@ jobs:
   # test-mcp, so the compiled-binary tests can resolve their bundler.
   # PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD avoids the npm-ci chromium wedge (#1502).
   #
-  # DISPOSITION: NON-BLOCKING. The suite takes about 15 minutes. It runs on each push to
-  # main and on manual dispatch. windows-nightly.yml runs the same suite each night. The
-  # 5-minute test-windows-root job is in CI Gate. The `if:` below is inert while this
-  # workflow has no pull_request trigger.
+  # The full Windows core suite runs on dispatch and in windows-nightly.yml.
+  # The shorter Windows Unit job contributes to the diagnostic CI Gate.
   # ─────────────────────────────────────────────────────────────────────
   test-windows:
-    name: Windows Unit (MCP)
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:windows')
+    name: Windows Core
+    if: ${{ !cancelled() }}
     runs-on: windows-latest
     timeout-minutes: 35
     env:
@@ -315,8 +304,7 @@ jobs:
       # matrix regression drops either file, this step fails instead of passing on zero
       # tests.
       #
-      # This job is not in CI Gate, so a failure here does not block a PR. It shows on a
-      # manual dispatch run and on the main push run that follows the merge.
+      # This job reports its result independently of the diagnostic CI Gate.
       - name: DR-8 — named win32-fragile tests (spawn + path containment)
         shell: bash
         run: |
@@ -407,13 +395,12 @@ jobs:
   # allowlist in `tests/scripts/ci-topology.test.ts` records it with this rationale:
   # it is release-lane compile evidence, not a per-PR gate. The reason is
   # architectural, not reliability. Over 60 completed `ci.yml` runs (2026-07-17),
-  # 300 of 300 per-target job instances passed. It runs on pushes to main and on manual
-  # dispatch only, because a pull request gets no gate from it.
+  # 300 of 300 per-target job instances passed. Run it on dispatch for build diagnostics.
   # Host class: deps, unfiltered, suite-shaped. See docs/guides/ci-gate-hosting.md.
   # ─────────────────────────────────────────────────────────────────────
   binary-matrix:
     name: Binary Matrix (${{ matrix.target }})
-    if: github.event_name != 'pull_request'
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -1092,11 +1079,11 @@ jobs:
   #
   # DISPOSITION: NON-BLOCKING while the budgets soak. A wall-clock gate on a shared runner
   # needs a measured failure rate under the 2% threshold before CI Gate can require it.
-  # Until then it runs on pushes to main and on manual dispatch only.
+  # It runs on dispatch.
   # ─────────────────────────────────────────────────────────────────────
   startup-budget:
     name: Startup Budget (linux-x64)
-    if: github.event_name != 'pull_request'
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

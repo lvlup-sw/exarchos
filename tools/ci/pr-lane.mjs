@@ -5,7 +5,7 @@
  * The protected worker in lvlup-sw/.github calls this script after the install. It passes the base commit and a mode.
  * In `selected` mode, the script runs only the self-tests and tests that the diff can reach. In `full` mode, it runs all of them.
  *
- * The lane never collects coverage. The coverage ratchet runs on the push-to-main run of `ci.yml`.
+ * The coverage ratchet runs in manual diagnostics and in the tag workflow.
  * `tools/ci/pr-lane.json` holds the steps. `tests/scripts/pr-lane-parity.test.ts` maps each `ci.yml` step to a lane step.
  *
  * Usage: node tools/ci/pr-lane.mjs <static|tests> --base <commit> [--mode selected|full|auto] [--summary <file>] [--dry-run]
