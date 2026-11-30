@@ -34,6 +34,8 @@
         "src/contract/ir/admission-ir-schema-cli.ts",
         "src/contract/capsule/remit-capsule-schema-cli.ts",
         "src/workflow/definitions/extension-schema-cli.ts",
+        "tests/evals/decompose/run.ts",
+        "docs/src/pages/index.astro",
         "tests/evals/native-baseline/emit-baseline-csv.ts",
         "tests/core/integration/suite-invariants/regenerate-baseline.ts",
         "tests/support/testgen/*-binding.ts",

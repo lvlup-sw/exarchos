@@ -191,7 +191,6 @@ describe('reference census', () => {
     expect(markdownRefs, 'no markdown referrer found anywhere').toBeGreaterThan(0);
     expect(census.namedFilesIncluded).toContain('.github/CODEOWNERS');
 
-    // A repository can legitimately have no snapshots that mention the measured paths.
     const target = ['docs', 'designs'].join('/');
     const repo = await scopedRepository({ integrationBranch: 'audit', files: { 'case.snap': `${target}/example.md` } });
     try {

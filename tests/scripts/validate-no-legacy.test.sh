@@ -244,7 +244,7 @@ test_release_catalog_sync() (
   codex=.agents/plugins/marketplace.json
   for catalog in "$claude" "$codex"; do
     jq -n '{plugins: [
-      {name:"remit",source:{source:"npm",package:"@lvlup-sw/remit",version:"2.12.1"}},
+      {name:"other-plugin",source:{source:"npm",package:"other-plugin",version:"2.12.1"}},
       {name:"remit",source:{source:"url",url:"https://github.com/lvlup-sw/remit.git",ref:"v1"}}
     ]}' > "$catalog"
   done

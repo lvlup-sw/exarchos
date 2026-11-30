@@ -228,7 +228,7 @@ describe('MarkdownInventory_AfterExodus_NoProseRemainsOutsideContentAndDocs', ()
     const allowedRoot = new Set([
       'README.md', 'CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'ONBOARDING.md',
       'CHANGELOG.md', 'SECURITY.md', 'LICENSE.md', 'agent-principles.md', '.impeccable.md',
-      'DESIGN.md', // Remit product design rules read by site contributors.
+      'DESIGN.md',
     ]);
     expect(stray.filter((f) => !allowedRoot.has(f))).toEqual([]);
   });
