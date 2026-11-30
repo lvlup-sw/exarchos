@@ -86,7 +86,7 @@ describe('SqliteBackend schema-identity freshness (P05-04)', () => {
       expect(old.prepare('SELECT MAX(version) AS version FROM schema_version').get()).toEqual({ version: 6 });
       old.exec('DROP TRIGGER fail_cutover');
 
-      const current = new SqliteBackend(dbPath);
+      const current = interrupted;
       current.initialize();
       try {
         expect(old.prepare('SELECT payload FROM events WHERE streamId = ?').get('archived')).toEqual({ payload });

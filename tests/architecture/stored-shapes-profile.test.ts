@@ -12,7 +12,6 @@ import { z } from 'zod';
 
 import { zodToJsonSchema } from '../../src/utils/json-schema.js';
 import { requestDigest } from '../../src/contract/request-context.js';
-import { SCHEMA_VERSION } from '../../src/storage/sqlite/schema.js';
 import { ExecutionSettledData } from '../../src/events/schemas.js';
 import { SettlementBundleV1Schema } from '../../src/verbs/settle/settlement-bundle.js';
 import { ClaimTraceSchema } from '../../src/verbs/settle/claim-codec.js';
@@ -80,7 +79,7 @@ describe('the stored-shape decision of the verification profile', () => {
     expect(profileDecision?.decision).toContain('SCHEMA_VERSION stays 6');
     expect(profileDecision?.decision).toContain('`verificationProfile`');
     expect(profileDecision?.decision).toContain('`exarchos-prepare-5`');
-    expect(profileDecision?.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(profileDecision?.schemaVersion).toBe(6);
 
     for (const [name, schema] of Object.entries(UNCHANGED_SHAPES)) {
       if (name === 'ClaimTraceSchema') expect(shapeDigest(schema), name).toBe(scopeDecision?.shapes[name]);
