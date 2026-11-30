@@ -290,7 +290,7 @@ invariants:
       mode: check
       check:
         scope:
-          fileGlob: "src/verbs/**"
+          file-glob: "src/verbs/**"
         node:
           any-of:
             - kind: grep
@@ -350,7 +350,7 @@ invariants:
       check:
         kind: grep
         pattern: "\\n\\+[^\\n]*'reset', *'--hard'"
-        fileGlob: "src/**"
+        file-glob: "src/**"
     axis: substrate
     cost-of-load: reference-only
     applies-to:
@@ -764,7 +764,7 @@ invariants:
       check:
         kind: grep
         pattern: "\\n\\+[^\\n]*new +URL *\\( *import\\.meta\\.url *\\) *\\.pathname"
-        fileGlob: "src/**"
+        file-glob: "src/**"
     axis: substrate
     cost-of-load: reference-only
     applies-to:

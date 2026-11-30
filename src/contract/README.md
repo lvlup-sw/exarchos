@@ -14,7 +14,7 @@ whatever floats in at build time.
 
 | Authority id           | kind       | version                                   | digest                                             |
 | ---------------------- | ---------- | ----------------------------------------- | -------------------------------------------------- |
-| `strategos-contracts`  | `schema`   | exarchos-mcp package version              | `src/architecture/invariant-schema.ts` (stand-in)  |
+| `strategos-contracts`  | `schema`   | exact Strategos dependency version         | generated runtime and declaration bytes, package identity, and lock integrity |
 | `mcp-protocol`         | `protocol` | `LATEST_PROTOCOL_VERSION` (SDK)           | — (version-only)                                   |
 | `mcp-sdk`              | `package`  | `@modelcontextprotocol/sdk` dependency    | — (version-only; must be an **exact** pin)         |
 | `action-id-registry`   | `registry` | — (digest-only)                           | sorted `<tool>.<action>` ActionIds from `registry` |

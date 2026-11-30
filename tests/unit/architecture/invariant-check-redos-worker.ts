@@ -71,7 +71,7 @@ function catalogDocument(pattern: string): string {
   const fields = [
     `kind: ${leafKind}`,
     `pattern: '${pattern}'`,
-    'fileGlob: "**"',
+    'file-glob: "**"',
     ...(leafKind === 'grep' ? [] : ['threshold: 0']),
   ];
   return [
@@ -111,7 +111,7 @@ function renderCheck(fields: readonly string[]): string {
     return [
       '        all-of:',
       '          - scope:',
-      '              fileGlob: "**"',
+      '              file-glob: "**"',
       '            node:',
       ...fields.map((field) => `              ${field}`),
     ].join('\n');

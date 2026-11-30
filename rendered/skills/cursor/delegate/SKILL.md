@@ -63,7 +63,7 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies `approvedFileSha256`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative `designRef` and the selected depth. Write the request to a file, and pass the file with `--input`:
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit `verificationProfileDigest` on the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit `verificationProfileDigest` on the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as `intent.approval.invariantPolicyDigest`.
 
 ```json
 {
@@ -253,6 +253,9 @@ Run the review skill on the integration tip. It dispatches one fresh-context rev
 [Invoke the exarchos:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its `stageId` is the `stageId` of the `critic` stage of the capsule, and its `reviewedTip` is the integration tip that the reviewer read.
+
+Read the rules in `settlementContract.invariantPolicy`. A mandatory audit needs a local operator judgment at the reviewed tip. Use `critic.invariantAudit.results` with the rule ID, `satisfied`, `violated`, or `insufficient`, and an exact cited line from the rule's diff. Ask the operator to review the rubric, the cited line and the judgment. Copy the approval digest from the settlement diagnostic to `critic.invariantAudit.approvalDigest` after the operator approves it. Use a new batch ID for the correction.
+
 
 ---
 

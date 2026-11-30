@@ -9,8 +9,6 @@ The lvlup-sw CI contract fixes this path. Each step in
 - `ci/pr-lane.sh` — runs the `static` or `tests` suite. It checks the toolchain
   against the image, selects the lane mode from the diff, installs from the
   lockfile, and runs `npm run ci:pr:<suite>` offline.
-- `ci/npm-pins.json` — the private packages that the admission build stages,
-  with the `sha512` integrity that the lockfile must carry.
 
 ## What belongs here
 
@@ -28,9 +26,7 @@ The lvlup-sw CI contract fixes this path. Each step in
 second person reviews each change to the gate. The admission build reads the
 pipeline from `main`, so a change takes effect for other PRs after it merges.
 
-To bump `@lvlup-sw/strategos-contracts`, add the new lockfile URL and
-integrity to `ci/npm-pins.json` and merge that first. Then merge the lockfile
-change, and remove the old pin.
+Pin the public `@lvlup-sw/strategos-contracts` version exactly and commit the resulting npm lockfile. The lane validates its package sources and installs without registry credentials.
 
 To bump Bun, publish a new `ci-worker-exarchos-validation` image, put its
 digest in `.buildkite/pipeline.yml`, and merge that first. Then merge the

@@ -8,6 +8,7 @@
  * executor share content-addressed custody, canonical encoding, and the operation claim.
  */
 
+import { InvariantAuditReviewSchema } from '../../../contract/capsule/invariant-policy.js';
 import { z } from 'zod';
 import { withCappedShape } from '../../../output-schema-declaration.js';
 import { CLAIM_STATUSES } from '../../../verbs/settle/adjudicate.js';
@@ -166,6 +167,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
             dimensionResults: z
               .record(z.string(), z.object({ passed: z.boolean(), findingCount: z.number().int().min(0) }).strict())
               .optional(),
+            invariantAudit: InvariantAuditReviewSchema.optional(),
             pluginFindings: z.array(z.record(z.string(), z.unknown())).max(MAX_CRITIC_PLUGIN_FINDINGS).optional(),
           })
           .strict()

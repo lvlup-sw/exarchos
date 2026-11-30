@@ -1,5 +1,6 @@
 /** The closed file format for an authored plan. Graph rules belong to the snapshot validators. */
 import { z } from 'zod';
+import { AuthoredPolicyCheckSchema } from '../../contract/capsule/invariant-policy.js';
 import { CapsuleKnowledgeSliceSchema } from '../../contract/capsule/exarchos-capsule.js';
 import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
 
@@ -31,6 +32,7 @@ export const DesignTaskSchema = z.object({
   instructions: TextSchema,
   parallelizable: z.boolean(),
   knowledgeSlice: CapsuleKnowledgeSliceSchema.optional(),
+  policyChecks: z.array(AuthoredPolicyCheckSchema).max(16).optional(),
 }).strict().superRefine((task, ctx) => {
   for (const [key, values] of Object.entries(task.knowledgeSlice ?? {})) {
     if (values.some(value => !value.trim() || Buffer.byteLength(value, 'utf8') > 512)) {

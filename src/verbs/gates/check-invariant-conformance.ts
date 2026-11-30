@@ -312,63 +312,6 @@ function evaluateCheckEntries(applicable: readonly InvariantEntry[], diff: strin
   return out;
 }
 
-/** The counts and the verdict of the invariant leaf of the critic segment. */
-export interface DiffConformance {
-  readonly verdict: 'APPROVED' | 'NEEDS_FIXES' | 'BLOCKED';
-  readonly high: number;
-  readonly medium: number;
-  readonly low: number;
-  readonly findings: readonly PluginFinding[];
-}
-
-/**
- * The check-mode conformance of one diff at one checkout, with no gate record. Settle runs it as the invariant leaf of the critic segment.
- * The config and the effective catalog come from the checkout. With `invariantIds`, only those entries are checked.
- *
- * A config that does not load and a catalog source that does not resolve each give a HIGH finding.
- * A pinned id that the effective catalog does not hold also gives a HIGH finding.
- * Advisory enforcement keeps the findings. A missing pinned invariant or unavailable catalog still blocks.
- */
-export function conformanceOfDiff(input: {
-  readonly repoRoot: string;
-  readonly workflowType: string;
-  readonly phase: string;
-  readonly diff: string;
-  readonly invariantIds?: ReadonlySet<string>;
-}): DiffConformance {
-  const findings: PluginFinding[] = [];
-  const outcome = loadExarchosConfigOutcome(input.repoRoot);
-  const config = outcome.kind === 'loaded' ? outcome.result.config : undefined;
-  if (outcome.kind === 'invalid') {
-    findings.push({ source: 'exarchos-config-load', severity: 'HIGH',
-      message: '.exarchos.yml failed to load, so the critic segment cannot apply the catalogs that it registers.' });
-  }
-  const catalogRoot = outcome.kind === 'loaded' ? path.dirname(outcome.result.source) : input.repoRoot;
-  const { entries, warnings, unresolvedSources } = resolveEffectiveCatalog({
-    repoRoot: catalogRoot, ...(config === undefined ? {} : { config }), phase: input.phase, workflowType: input.workflowType,
-  });
-  const unresolved = new Set(unresolvedSources.map((source) => source.warning));
-  for (const warning of warnings) {
-    findings.push({ source: 'effective-catalog', severity: unresolved.has(warning) ? 'HIGH' : 'LOW', message: warning });
-  }
-  const pinned = input.invariantIds;
-  const applicable = pinned === undefined ? entries : entries.filter((entry) => pinned.has(entry.id));
-  const effective = new Set(entries.map((entry) => entry.id));
-  for (const id of [...(pinned ?? [])].filter((pinnedId) => !effective.has(pinnedId)).sort()) {
-    findings.push({ source: `invariant:${id}`, severity: 'HIGH', dimension: id,
-      message: `The capsule pins invariant '${id}', and the effective catalog of the checkout does not hold it, so the critic cannot check it.` });
-  }
-  const unavailable = findings.some((finding) => finding.severity === 'HIGH');
-  findings.push(...evaluateCheckEntries(applicable, input.diff, input.workflowType, input.phase));
-  const counts = {
-    high: findings.filter((finding) => finding.severity === 'HIGH').length,
-    medium: findings.filter((finding) => finding.severity === 'MEDIUM').length,
-    low: findings.filter((finding) => finding.severity === 'LOW').length,
-  };
-  const advisory = config?.invariants?.enforcement?.review === 'advisory';
-  return { verdict: computeVerdict(advisory && !unavailable ? { high: 0, medium: 0, low: 0 } : counts), ...counts, findings };
-}
-
 /**
  * Evaluates the invariants for one gate run.
  *

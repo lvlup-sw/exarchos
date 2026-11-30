@@ -50,7 +50,7 @@
     },
     "codeowners:scripts/ci/": {
       "kind": "ownership",
-      "matched": 2
+      "matched": 1
     },
     "package.files:dist/bin": {
       "kind": "build-output",

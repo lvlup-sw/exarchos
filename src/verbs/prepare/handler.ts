@@ -21,6 +21,7 @@
  * reads them from the settlement bundles of the bound revisions. An unreadable bundle refuses the call.
  */
 
+import { bindInvariantPolicy, capturePolicySources } from './bind-policy.js';
 import { ZodError } from 'zod';
 import path from 'node:path';
 
@@ -1073,7 +1074,25 @@ async function prepareFromSnapshot(
   const verificationProfileApproval = approvedIntent?.approval.verificationProfileDigest;
   const resolvedProfileDigest = contentDigest(verificationProfile);
 
-  const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: stepId, workflowType });
+  const criticStep = compilerPolicy(compilerVersion).stages ? stages.find((stage) => stage.kind === 'critic')?.stepId : undefined;
+  let invariantPolicy: ReturnType<typeof bindInvariantPolicy> | undefined;
+  let capturedCatalogs: Awaited<ReturnType<typeof capturePolicySources>>['entries'] | undefined;
+  if (snapshot !== undefined && compilerPolicy(compilerVersion).immutable) {
+    try {
+      const captured = await capturePolicySources(checkout, repository, integrationTip, loaded.config);
+      capturedCatalogs = captured.entries;
+      invariantPolicy = bindInvariantPolicy({
+        checkout, config: loaded.config, workflowType, phase: criticStep, captured, snapshot,
+        envelope: batch.tasks.flatMap(task => [...(task.taskContext?.files ?? []), ...(task.taskContext?.testFiles ?? [])]),
+        authorityIds: lowered.definition.authority?.invariants?.flatMap(rule => rule.id === undefined ? [] : [rule.id]) ?? [],
+        includeDesignTasks: batch.tasks.length !== 0,
+      });
+    } catch (error) {
+      return refused({ code: 'SCOPE_UNRESOLVED', message: `Cannot bind reviewed invariant policy. ${error instanceof Error ? error.message : String(error)}` });
+    }
+  }
+  const capturedInput = capturedCatalogs === undefined ? {} : { capturedCatalogs };
+  const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: stepId, workflowType, ...capturedInput });
   if (!catalog.ok) return refused(catalog.refusal);
   const catalogInvariants = catalogTerms(catalog.invariants);
   if (snapshot !== undefined && verificationProfileApproval !== undefined && compilerPolicy(compilerVersion).immutable) {
@@ -1081,9 +1100,8 @@ async function prepareFromSnapshot(
     if (!knowledge.ok) return refused(knowledge.refusal);
     batch = knowledge.batch;
   }
-  const criticStep = compilerPolicy(compilerVersion).stages ? stages.find((stage) => stage.kind === 'critic')?.stepId : undefined;
   const criticCatalog = criticStep === undefined ? undefined
-    : catalogOf(deps, { checkout, config: loaded.config, phase: criticStep, workflowType });
+    : catalogOf(deps, { checkout, config: loaded.config, phase: criticStep, workflowType, ...capturedInput });
   if (criticCatalog !== undefined && !criticCatalog.ok) return refused(criticCatalog.refusal);
   const criticCatalogInvariants = criticCatalog === undefined ? undefined : catalogTerms(criticCatalog.invariants);
 
@@ -1104,6 +1122,13 @@ async function prepareFromSnapshot(
   }
   if (legacyDesign?.read.kind === 'invalid') return refused(unsoundRecord(legacyDesign.read.message));
   const designRecordDigest = snapshot?.digest ?? legacyDesign?.digest;
+  const invariantPolicyApproval = invariantPolicy === undefined ? undefined : contentDigest({
+    policy: invariantPolicy, profile: resolvedProfileDigest,
+    definition: lowered.definitionVersion, design: designRecordDigest, config: configDigest,
+  });
+  const policyTerms = invariantPolicy === undefined || invariantPolicyApproval === undefined ? {}
+    : { invariantPolicy, invariantPolicyApproval };
+  const reviewPolicy = invariantPolicy?.rules.some(rule => rule.source.kind !== 'shipped') ?? false;
   const designVersion = designVersionOf(events);
   let recompile = recompileOf(events, plan, compilerPolicy(compilerVersion).immutable);
   const skipPhases = bootstrap !== undefined || compilerVersion === PREPARE_COMPILER_VERSION || compilerPolicy(compilerVersion).immutable
@@ -1144,7 +1169,7 @@ async function prepareFromSnapshot(
       const candidate = compileDelegationCapsule({ workflowId: streamId, capsuleVersion, lowered, batch, catalogInvariants,
         designRef, ...(designRecordDigest === undefined ? {} : { designRecordDigest }), designVersion, designRevisions: revisions,
         acceptedChanges: changes.changes, compilerVersion, baseRef, ...(integrationRef === undefined ? {} : { integrationRef }),
-        pin: { scope, baseCommit }, verificationProfile,
+        pin: { scope, baseCommit }, verificationProfile, ...policyTerms,
         ...(verificationProfileApproval === undefined ? {} : { verificationProfileApproval }),
         executionProfile: { capabilities }, verificationSequence: sequenceOf, disabledGates,
         ...(skipPhases === undefined ? {} : { skipPhases }), stages,
@@ -1195,6 +1220,7 @@ async function prepareFromSnapshot(
     baseCommit,
     scope,
     verificationProfile,
+    ...policyTerms,
     ...(verificationProfileApproval === undefined ? {} : { verificationProfileApproval }),
     ...(skipPhases !== undefined ? { skipPhases } : {}),
     ...(approvedIntent !== undefined ? {
@@ -1238,12 +1264,16 @@ async function prepareFromSnapshot(
       });
     }
     if (verificationProfileApproval !== resolvedProfileDigest
+        || (reviewPolicy && approvedIntent.approval.invariantPolicyDigest !== invariantPolicyApproval)
         || getDispatchContext()?.authorization?.identity.kind !== 'local-operator') {
       return refused({
         code: 'VERIFICATION_APPROVAL_REQUIRED',
         message: 'Approve the resolved verification profile as a local operator before preparing. ' +
           `Pass its digest as intent.approval.verificationProfileDigest: ${resolvedProfileDigest}. ` +
-          `Resolved profile: ${JSON.stringify(verificationProfile)}`,
+          `Resolved profile: ${JSON.stringify(verificationProfile)}. ` +
+          (invariantPolicyApproval === undefined ? '' :
+            `Review the effective policy and supply intent.approval.invariantPolicyDigest: ${invariantPolicyApproval}. ` +
+            `Resolved policy: ${JSON.stringify(invariantPolicy)}`),
       });
     }
     if (authority !== undefined) {
@@ -1288,6 +1318,7 @@ async function prepareFromSnapshot(
       ...(integrationRef === undefined ? {} : { integrationRef }),
       pin: { scope, baseCommit },
       verificationProfile,
+      ...policyTerms,
       ...(verificationProfileApproval === undefined ? {} : { verificationProfileApproval }),
       executionProfile: { capabilities },
       verificationSequence: sequenceOf,

@@ -137,6 +137,8 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
  * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
+  { path: 'tests/unit/architecture/contract-seam-doc.test.ts', subject: 'tools/conformance/src/contract-seam.ts' },
+  { path: 'tools/conformance/src/contract-seam.test.ts', subject: 'tools/conformance/src/contract-seam.ts' },
   { path: 'tests/unit/projections/telemetry/middleware.test.ts', subject: 'src/projections/telemetry/middleware.ts' },
   { path: 'tests/unit/projections/telemetry/trace-writer.test.ts', subject: 'src/projections/telemetry/trace-writer.ts' },
   { path: 'tests/unit/projections/telemetry/auto-correction.test.ts', subject: 'src/projections/telemetry/auto-correction.ts' },

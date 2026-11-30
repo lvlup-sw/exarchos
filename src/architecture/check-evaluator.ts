@@ -6,8 +6,8 @@
  * when all children pass, `any-of` when one or more children pass, and `not` when its child
  * fails. `scope` narrows the file glob and gates the subtree on a phase.
  *
- * The leaf switch has a `never` default, so a missing case is a compile error. The schema throws
- * `UnknownCheckKindError` for an unknown `kind` at parse time.
+ * The leaf switch has a `never` default, so a missing case is a compile error. The generated
+ * schema rejects unknown kinds before evaluation.
  */
 import type { PluginFinding } from '../review/check-catalog.js';
 import type { CheckLeaf, CheckNode, LeafKind } from './invariant-schema.js';
@@ -82,7 +82,7 @@ function contextOf(diff: string, budget: MatchBudget): EvalContext {
 }
 
 /**
- * Returns the section bodies that `fileGlob` selects. A section without a path always contributes,
+ * Returns the section bodies that `file-glob` selects. A section without a path always contributes,
  * because the glob cannot apply to it.
  */
 function sectionBodiesInScope(ctx: EvalContext, fileGlob: string | undefined): string[] {
@@ -139,8 +139,8 @@ function leafFinding(leaf: CheckLeaf, effectiveGlob?: string): PluginFinding {
  *
  * @param leaf   The leaf check, which the schema already validated.
  * @param diff   The unified diff to scan.
- * @param scope  The scope from an enclosing `scope` node. Its `fileGlob` applies when the leaf has
- *   no `fileGlob`.
+ * @param scope  The scope from an enclosing `scope` node. Its `file-glob` applies when the leaf has
+ *   no `file-glob`.
  * @param budget The match budget. A search above the unit limit of one search, or a search after
  *   the deadline, throws `MatchBudgetExceededError`.
  */
@@ -155,7 +155,7 @@ export function evaluateLeaf(
 
 /** Runs one leaf against the sections of an evaluation. */
 function evaluateLeafIn(leaf: CheckLeaf, ctx: EvalContext, scope: EvalScope): PluginFinding[] {
-  const fileGlob = leaf.fileGlob ?? scope.fileGlob;
+  const fileGlob = leaf['file-glob'] ?? scope.fileGlob;
   return leafViolated(leaf, ctx, fileGlob) ? [leafFinding(leaf, fileGlob)] : [];
 }
 
@@ -180,7 +180,7 @@ function isLeaf(node: CheckNode): node is CheckLeaf {
  * passed. An `any-of` node that fails returns the findings of every child.
  *
  * A `scope` node with a `phase` passes when the current phase is known and different. If the
- * current phase is not known, the subtree applies. A leaf `fileGlob` wins over the scope glob.
+ * current phase is not known, the subtree applies. A leaf `file-glob` wins over the scope glob.
  */
 function evaluateTreeScoped(
   node: CheckNode,
@@ -225,11 +225,11 @@ function evaluateTreeScoped(
       return [];
     }
     const narrowed: EvalScope = {
-      fileGlob: node.scope.fileGlob ?? scope.fileGlob,
+      fileGlob: node.scope['file-glob'] ?? scope.fileGlob,
     };
     return evaluateTreeScoped(node.node, ctx, narrowed, currentPhase);
   }
-  return assertNever(node as never);
+  return assertNever(node);
 }
 
 /**

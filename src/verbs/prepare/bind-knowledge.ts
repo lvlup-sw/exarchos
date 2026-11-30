@@ -75,6 +75,10 @@ export async function bindTaskKnowledge(
         mustPreserve.push({ id: entry.id, statement: entry.summary });
         selected.add(entry.id);
       }
+      for (const rule of source.policyChecks ?? []) {
+        if (!selected.has(rule.id)) mustPreserve.push({ id: rule.id, statement: rule.summary });
+        selected.add(rule.id);
+      }
       const missing = [...invariantIds].find(id => !selected.has(id));
       if (missing !== undefined) throw new Error(`Invariant '${missing}' is not in the effective catalog.`);
 

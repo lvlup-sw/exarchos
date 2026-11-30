@@ -6,6 +6,7 @@
  * The module reads no store and no clock. The adjudication runs it on each pass.
  */
 
+import type { InvariantAuditReview, InvariantEvidence } from '../../contract/capsule/invariant-policy.js';
 import type { CapsuleStage, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { computeVerdict, type ReviewVerdict } from '../review/verdict-rule.js';
 import type { IntegrationFailure, SettlementFinding } from './adjudicate.js';
@@ -25,6 +26,7 @@ export interface CriticClaim {
   readonly low: number;
   readonly blockedReason?: string;
   readonly dimensionResults?: Readonly<Record<string, CriticDimensionResult>>;
+  readonly invariantAudit?: InvariantAuditReview;
   readonly pluginFindings?: readonly Readonly<Record<string, unknown>>[];
 }
 
@@ -42,6 +44,7 @@ export interface CriticLeafResult {
 export interface CriticSegmentOutcome {
   readonly tip: string;
   readonly leaves: readonly CriticLeafResult[];
+  readonly invariantEvidence?: InvariantEvidence;
   readonly failedLeaf?: CriticLeaf;
   readonly message?: string;
 }

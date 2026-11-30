@@ -286,6 +286,25 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
     fail(terms.verificationProfileApproval, 'settlementContract.verificationProfileApproval',
       'The approval must name the digest of the exact verification profile.');
   }
+  if (terms.invariantPolicy !== undefined || terms.invariantPolicyApproval !== undefined) {
+    const design = capsule.provenance.sources.find(source => source.sourceId === 'design-record')?.digest;
+    const expected = contentDigest({
+      policy: terms.invariantPolicy, profile: terms.verificationProfile === undefined ? undefined : contentDigest(terms.verificationProfile),
+      definition: capsule.identity.definitionVersion, design, config: terms.scope?.configDigest,
+    });
+    if (terms.invariantPolicy === undefined || terms.invariantPolicyApproval !== expected) {
+      fail(expected, 'settlementContract.invariantPolicyApproval', 'Approval must name the exact bound policy and verification terms.');
+    }
+    const rules = terms.invariantPolicy?.rules ?? [];
+    const ids = rules.map(rule => rule.id);
+    for (const stage of capsule.graph.stages ?? []) {
+      if (stage.kind !== 'critic') continue;
+      if (JSON.stringify(ids) !== JSON.stringify(stage.reviewContext.invariantIds)) {
+        fail(stage.stageId, 'graph.stages', 'Review ids must name the complete bound policy exactly once in canonical order.');
+      }
+    }
+    if (new Set(ids).size !== ids.length) fail(expected, 'settlementContract.invariantPolicy', 'Rule ids must be unique.');
+  }
   const taskless = policy.workflowStages && capsule.graph.tasks.length === 0;
   if (!policy.workflowStages && (capsule.graph.tasks.length === 0 || terms.requiredResults.length === 0)) {
     fail(capsule.provenance.compilerVersion, 'graph.tasks', 'Only a compiler 10 capsule with no task stage has no task and requires no result.');

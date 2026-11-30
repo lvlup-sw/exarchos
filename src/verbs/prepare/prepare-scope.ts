@@ -19,6 +19,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import type { InvariantEntry } from '../../architecture/invariants-loader.js';
 import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-catalog.js';
 import { loadExarchosConfigOutcome, type ExarchosConfigOutcome } from '../../config/load-exarchos-config.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../config/resolve.js';
@@ -213,6 +214,7 @@ export interface CheckoutCatalogInput {
   readonly config: CheckoutConfig;
   readonly phase: string;
   readonly workflowType: string;
+  readonly capturedCatalogs?: ReadonlyMap<string, InvariantEntry[]>;
 }
 
 /**
@@ -231,6 +233,7 @@ export function resolveCheckoutCatalog(
     config: config.catalogConfig,
     phase: input.phase,
     workflowType: input.workflowType,
+    capturedCatalogs: input.capturedCatalogs,
   });
   const [unresolved] = resolved.unresolvedSources;
   if (unresolved !== undefined) {

@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   InvariantEntryV3Schema,
-  EnforcementSchema,
-  CheckNodeSchema,
-  UnknownCheckKindError,
   type InvariantEntryV3,
 } from '../../../src/architecture/invariant-schema.js';
 
@@ -86,6 +83,19 @@ describe('InvariantEntryV3Schema', () => {
   });
 });
 
+function withEnforcement(enforcement: unknown) {
+  return {
+    id: 'test-rule',
+    dimension: 'Mechanical check',
+    axis: 'substrate',
+    'cost-of-load': 'reference-only',
+    'applies-to': ['src/**'],
+    summary: 'The test checks a scoped mechanical signal.',
+    references: [],
+    enforcement,
+  };
+}
+
 describe('EnforcementSchema', () => {
   /** An `all-of` node with two grep leaves is a valid combinator tree. */
   it('EnforcementSchema_CheckMode_AcceptsCombinatorTree', () => {
@@ -94,11 +104,11 @@ describe('EnforcementSchema', () => {
       check: {
         'all-of': [
           { kind: 'grep', pattern: 'foo' },
-          { kind: 'grep', pattern: 'bar', fileGlob: '*.ts' },
+          { kind: 'grep', pattern: 'bar', 'file-glob': '*.ts' },
         ],
       },
     };
-    expect(() => EnforcementSchema.parse(enforcement)).not.toThrow();
+    expect(() => InvariantEntryV3Schema.parse(withEnforcement(enforcement))).not.toThrow();
   });
 
   it('EnforcementSchema_AuditMode_AcceptsAuditPrompt', () => {
@@ -106,7 +116,7 @@ describe('EnforcementSchema', () => {
       mode: 'audit',
       'audit-prompt': 'Does this design respect the sandbox boundary?',
     };
-    expect(() => EnforcementSchema.parse(enforcement)).not.toThrow();
+    expect(() => InvariantEntryV3Schema.parse(withEnforcement(enforcement))).not.toThrow();
   });
 
   /** A check leaf is strict, so a leaf with an embedded executable key such as `script` fails validation. */
@@ -115,9 +125,13 @@ describe('EnforcementSchema', () => {
       mode: 'check',
       check: { kind: 'grep', pattern: 'foo', script: 'rm -rf /' },
     };
-    expect(() => EnforcementSchema.parse(malicious)).toThrow();
+    expect(() => InvariantEntryV3Schema.parse(withEnforcement(malicious))).toThrow();
   });
 });
+
+function parseCheck(check: unknown) {
+  return InvariantEntryV3Schema.safeParse(withEnforcement({ mode: 'check', check }));
+}
 
 describe('CheckNodeSchema pattern safety', () => {
   /**
@@ -126,19 +140,42 @@ describe('CheckNodeSchema pattern safety', () => {
    */
   it('CheckNodeSchema_NamedBackreference_FailsAtLoad', () => {
     for (const pattern of ['(?<x>a)\\k<x>', '\\k<x>', '[]\\k<x>]']) {
-      const parsed = CheckNodeSchema.safeParse({ kind: 'grep', pattern });
+      const parsed = parseCheck({ kind: 'grep', pattern });
       expect(parsed.success, pattern).toBe(false);
       expect(JSON.stringify(parsed.error?.issues), pattern).toContain('named backreference');
     }
-    expect(CheckNodeSchema.safeParse({ kind: 'grep', pattern: '[\\k<>]x' }).success).toBe(true);
-    expect(CheckNodeSchema.safeParse({ kind: 'grep', pattern: '\\\\k<x>' }).success).toBe(true);
+    expect(parseCheck({ kind: 'grep', pattern: '[\\k<>]x' }).success).toBe(true);
+    expect(parseCheck({ kind: 'grep', pattern: '\\\\k<x>' }).success).toBe(true);
   });
 });
 
 describe('CheckNodeSchema fail-closed', () => {
-  /** An unknown leaf `kind` throws `UnknownCheckKindError` at parse time, before the evaluator can run. */
+  /** A leaf with an unknown kind fails validation before the evaluator can run. */
   it('EvaluateTree_UnknownKind_ThrowsAtLoadNotEval', () => {
-    const bogus = { kind: 'bogus', pattern: 'foo' };
-    expect(() => CheckNodeSchema.parse(bogus)).toThrow(UnknownCheckKindError);
+    expect(parseCheck({ kind: 'bogus', pattern: 'foo' }).success).toBe(false);
+  });
+
+  it('CheckNodeSchema_RejectsBothLegacyAndMixedGlobSpellingsAtAnyDepth', () => {
+    const legacy = { kind: 'grep', pattern: 'fresh', fileGlob: 'src/**' };
+    const valid = { kind: 'grep', pattern: 'fresh', 'file-glob': 'src/**' };
+    const mixed = { ...valid, fileGlob: 'docs/**' };
+    for (const check of [legacy, { not: mixed }, { scope: { fileGlob: '**' }, node: valid }]) {
+      expect(parseCheck(check).success).toBe(false);
+    }
+    expect(parseCheck({ scope: { 'file-glob': '**' }, node: { not: valid } }).success).toBe(true);
+  });
+
+  it('CheckNodeSchema_PreservesNestedRE2AndGlobLimitPaths', () => {
+    const parsed = parseCheck({
+      'all-of': [{
+        scope: { 'file-glob': 'x'.repeat(20_000) },
+        node: { not: { kind: 'grep', pattern: '(?=a)', 'file-glob': 'x'.repeat(20_000) } },
+      }],
+    });
+    expect(parsed.error?.issues.map((issue) => issue.path)).toEqual([
+      ['enforcement', 'check', 'all-of', 0, 'scope', 'file-glob'],
+      ['enforcement', 'check', 'all-of', 0, 'node', 'not', 'pattern'],
+      ['enforcement', 'check', 'all-of', 0, 'node', 'not', 'file-glob'],
+    ]);
   });
 });

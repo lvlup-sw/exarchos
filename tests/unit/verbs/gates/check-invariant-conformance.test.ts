@@ -16,7 +16,7 @@ import * as path from 'node:path';
 import { EventStore } from '../../../../src/events/store.js';
 import type { InvariantEntry } from '../../../../src/architecture/invariants-loader.js';
 import type { ExarchosConfig } from '../../../../src/config/exarchos-config-schema.js';
-import { conformanceOfDiff, handleCheckInvariantConformance } from '../../../../src/verbs/gates/check-invariant-conformance.js';
+import { handleCheckInvariantConformance } from '../../../../src/verbs/gates/check-invariant-conformance.js';
 import { CheckInvariantConformanceData } from '../../../../src/verbs/gates/check-invariant-conformance-schema.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
@@ -131,7 +131,7 @@ const DEV_CATALOG_SDLC3_BLOCKING = [
   '      check:',
   '        kind: grep',
   "        pattern: 'console\\.log'",
-  '        fileGlob: "*.ts"',
+  '        file-glob: "*.ts"',
   '---',
   '# Dev catalog body',
   '',
@@ -207,7 +207,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
         severity: { default: 'blocking' },
         enforcement: {
           mode: 'check',
-          check: { kind: 'grep', pattern: 'console\\.log', fileGlob: '*.ts' },
+          check: { kind: 'grep', pattern: 'console\\.log', 'file-glob': '*.ts' },
         },
       });
 
@@ -253,7 +253,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
         severity: { default: 'blocking' },
         enforcement: {
           mode: 'check',
-          check: { kind: 'grep', pattern: 'console\\.log', fileGlob: '*.ts' },
+          check: { kind: 'grep', pattern: 'console\\.log', 'file-glob': '*.ts' },
         },
       });
 
@@ -314,7 +314,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
         severity: { default: 'blocking' },
         enforcement: {
           mode: 'check',
-          check: { kind: 'grep', pattern: '(', fileGlob: '*.ts' },
+          check: { kind: 'grep', pattern: '(', 'file-glob': '*.ts' },
         },
       });
 
@@ -416,7 +416,7 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
           severity: { default: 'blocking' },
           enforcement: {
             mode: 'check',
-            check: { kind: 'grep', pattern: 'console\\.log', fileGlob: '*.ts' },
+            check: { kind: 'grep', pattern: 'console\\.log', 'file-glob': '*.ts' },
           },
         }),
       ];
@@ -687,12 +687,6 @@ describe('handleCheckInvariantConformance (DR-3, DR-4)', () => {
       const data = result.data as { verdict: string; high: number };
       expect(data.high).toBeGreaterThanOrEqual(1);
       expect(data.verdict).toBe('APPROVED');
-      await writeFile(path.join(fixture.repoRoot, '.exarchos.yml'),
-        'invariants:\n  enforcement:\n    review: advisory\n', 'utf8');
-      const missing = conformanceOfDiff({ repoRoot: fixture.repoRoot, workflowType: 'feature',
-        phase: 'review', diff: CONSOLE_LOG_DIFF, invariantIds: new Set(['U-999']) });
-      expect(missing.verdict).toBe('NEEDS_FIXES');
-      expect(missing.findings).toContainEqual(expect.objectContaining({ source: 'invariant:U-999', severity: 'HIGH' }));
     } finally {
       await rmrfAsync(arm.stateDir);
       await rmrfAsync(fixture.repoRoot);

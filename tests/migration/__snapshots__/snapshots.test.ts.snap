@@ -66,7 +66,7 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies \`approvedFileSha256\`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative \`designRef\` and the selected depth. Write the request to a file, and pass the file with \`--input\`:
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -257,6 +257,9 @@ Run the review skill on the integration tip. It dispatches one fresh-context rev
 Skill({ skill: "exarchos:review", args: "<featureId>" })
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
+
+Read the rules in \`settlementContract.invariantPolicy\`. A mandatory audit needs a local operator judgment at the reviewed tip. Use \`critic.invariantAudit.results\` with the rule ID, \`satisfied\`, \`violated\`, or \`insufficient\`, and an exact cited line from the rule's diff. Ask the operator to review the rubric, the cited line and the judgment. Copy the approval digest from the settlement diagnostic to \`critic.invariantAudit.approvalDigest\` after the operator approves it. Use a new batch ID for the correction.
+
 
 ---
 
@@ -605,7 +608,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -754,7 +757,7 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies \`approvedFileSha256\`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative \`designRef\` and the selected depth. Write the request to a file, and pass the file with \`--input\`:
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -943,6 +946,9 @@ Run the review skill on the integration tip. It dispatches one fresh-context rev
 [Invoke the exarchos:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
+
+Read the rules in \`settlementContract.invariantPolicy\`. A mandatory audit needs a local operator judgment at the reviewed tip. Use \`critic.invariantAudit.results\` with the rule ID, \`satisfied\`, \`violated\`, or \`insufficient\`, and an exact cited line from the rule's diff. Ask the operator to review the rubric, the cited line and the judgment. Copy the approval digest from the settlement diagnostic to \`critic.invariantAudit.approvalDigest\` after the operator approves it. Use a new batch ID for the correction.
+
 
 ---
 
@@ -1287,7 +1293,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -1436,7 +1442,7 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies \`approvedFileSha256\`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative \`designRef\` and the selected depth. Write the request to a file, and pass the file with \`--input\`:
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -1621,6 +1627,9 @@ Run the review skill on the integration tip. It dispatches one fresh-context rev
 [Invoke the exarchos:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
+
+Read the rules in \`settlementContract.invariantPolicy\`. A mandatory audit needs a local operator judgment at the reviewed tip. Use \`critic.invariantAudit.results\` with the rule ID, \`satisfied\`, \`violated\`, or \`insufficient\`, and an exact cited line from the rule's diff. Ask the operator to review the rubric, the cited line and the judgment. Copy the approval digest from the settlement diagnostic to \`critic.invariantAudit.approvalDigest\` after the operator approves it. Use a new batch ID for the correction.
+
 
 ---
 
@@ -1961,7 +1970,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -2110,7 +2119,7 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies \`approvedFileSha256\`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative \`designRef\` and the selected depth. Write the request to a file, and pass the file with \`--input\`:
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -2300,6 +2309,9 @@ Run the review skill on the integration tip. It dispatches one fresh-context rev
 [Invoke the exarchos:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
+
+Read the rules in \`settlementContract.invariantPolicy\`. A mandatory audit needs a local operator judgment at the reviewed tip. Use \`critic.invariantAudit.results\` with the rule ID, \`satisfied\`, \`violated\`, or \`insufficient\`, and an exact cited line from the rule's diff. Ask the operator to review the rubric, the cited line and the judgment. Copy the approval digest from the settlement diagnostic to \`critic.invariantAudit.approvalDigest\` after the operator approves it. Use a new batch ID for the correction.
+
 
 ---
 
@@ -2645,7 +2657,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -2794,7 +2806,7 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies \`approvedFileSha256\`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative \`designRef\` and the selected depth. Write the request to a file, and pass the file with \`--input\`:
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -2967,6 +2979,9 @@ Run the review skill on the integration tip. It dispatches one fresh-context rev
 [Invoke the exarchos:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
+
+Read the rules in \`settlementContract.invariantPolicy\`. A mandatory audit needs a local operator judgment at the reviewed tip. Use \`critic.invariantAudit.results\` with the rule ID, \`satisfied\`, \`violated\`, or \`insufficient\`, and an exact cited line from the rule's diff. Ask the operator to review the rubric, the cited line and the judgment. Copy the approval digest from the settlement diagnostic to \`critic.invariantAudit.approvalDigest\` after the operator approves it. Use a new batch ID for the correction.
+
 
 ---
 
@@ -3307,7 +3322,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -3456,7 +3471,7 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies \`approvedFileSha256\`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative \`designRef\` and the selected depth. Write the request to a file, and pass the file with \`--input\`:
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -3645,6 +3660,9 @@ Run the review skill on the integration tip. It dispatches one fresh-context rev
 [Invoke the exarchos:review skill with args: <featureId>]
 
 Put the critic claim that the review skill returns into the batch of Step 5. Its \`stageId\` is the \`stageId\` of the \`critic\` stage of the capsule, and its \`reviewedTip\` is the integration tip that the reviewer read.
+
+Read the rules in \`settlementContract.invariantPolicy\`. A mandatory audit needs a local operator judgment at the reviewed tip. Use \`critic.invariantAudit.results\` with the rule ID, \`satisfied\`, \`violated\`, or \`insufficient\`, and an exact cited line from the rule's diff. Ask the operator to review the rubric, the cited line and the judgment. Copy the approval digest from the settlement diagnostic to \`critic.invariantAudit.approvalDigest\` after the operator approves it. Use a new batch ID for the correction.
+
 
 ---
 
@@ -3989,7 +4007,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 **Polish:** prepare the approved plan here:
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -4295,7 +4313,7 @@ Prepare refuses a thorough plan with no \`rcaPath\` or \`fixDesignPath\`, and th
 
 ## Step 5: Prepare
 
-Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit \`verificationProfileDigest\` from the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest. Submit that digest after the operator approves the profile. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -4463,7 +4481,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 ## Step 2: Prepare
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {
@@ -5085,7 +5103,7 @@ Explain warnings that affect the first run, especially unresolved verification c
 
 Pick a small real change the user wants. For a single-task change, follow \`@skills/oneshot/SKILL.md\` for the typed plan and request shapes. Use \`@skills/delegate/SKILL.md\` when the first change needs a larger approved plan. Offer a walkthrough when the user wants to see the steps before running them.
 
-1. Prepare from the approved typed design. Use its exact approved file digest, a fresh feature ID, the integration checkout as \`repoRoot\`, and the integration branch as \`baseRef\`. Send the request with \`exarchos prepare --input <prepare-request.json> --json\`. If approval for the verification profile is pending, omit \`verificationProfileDigest\`. Review the profile from \`VERIFICATION_APPROVAL_REQUIRED\` with the operator, then send the approved digest.
+1. Prepare from the approved typed design. Use its exact approved file digest, a fresh feature ID, the integration checkout as \`repoRoot\`, and the integration branch as \`baseRef\`. Send the request with \`exarchos prepare --input <prepare-request.json> --json\`. If approval for the verification profile is pending, omit \`verificationProfileDigest\`. Review the profile from \`VERIFICATION_APPROVAL_REQUIRED\` with the operator, then send the approved digest. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 2. Save the capsule version, task ID, task base commit, and integration ref. Review the profile at \`data.capsule.settlementContract.verificationProfile\` when the full capsule is present. Compare its commands, resolution sources, and unresolved terms with the review above. If the receipt is capped, use its typed detail read for task terms and say which profile details the response exposed.
 3. Have the harness do the approved work in scope and land the committed task head on the pinned integration ref through the repository's normal Git process. Use the actual task worktree and branch as claim coordinates.
 4. Submit the claim with the prepared capsule version and a batch ID using \`exarchos settle --input <settle-request.json> --json\`. Read the outcome, accepted tasks, unresolved causes, and phase move. Retry an identical request with the same batch ID. Use a new batch ID after correcting the work or claim.
@@ -5177,7 +5195,7 @@ For the PR path (\`always\`), create and check out an integration branch from th
 
 Write the bootstrap request to a file. Use the absolute checkout path as \`repoRoot\` and the checked-out integration branch as \`baseRef\`.
 
-Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit \`verificationProfileDigest\` on the first request. \`VERIFICATION_APPROVAL_REQUIRED\` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged. If repository or task rules apply, review the effective policy with the operator. Include the approved digest as \`intent.approval.invariantPolicyDigest\`.
 
 \`\`\`json
 {

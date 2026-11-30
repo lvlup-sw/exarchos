@@ -80,7 +80,7 @@ describe('DR-14: strict-flag ratchet (satellite projects)', () => {
  * `PACKAGE_ROOTS` holds the directories whose tsconfig projects the census roots must cover.
  */
 describe('DR-14: escape-hatch census', () => {
-  const BASELINE: CastCounts = { nonNull: 45, asCast: 837, asAny: 0 };
+  const BASELINE: CastCounts = { nonNull: 46, asCast: 823, asAny: 0 };
 
   const DELTA_BUDGET: CastCounts = { nonNull: 5, asCast: 5, asAny: 0 };
 
@@ -90,6 +90,7 @@ describe('DR-14: escape-hatch census', () => {
     'tools/release',
     'tools/conformance',
     'tools/evals-pkg',
+    'tools/migrations',
   ];
 
   const PACKAGE_ROOTS: readonly string[] = ['.', 'tools/conformance', 'tools/evals-pkg'];

@@ -33,12 +33,13 @@ import type { RunBundleStore } from '../../../../src/events/bundle/run-bundle-st
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
 import { handlePrepare, type PrepareDeps } from '../../../../src/verbs/prepare/handler.js';
-import { configDigestAt, type ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
+import { configDigestAt, GIT_SCOPE, type ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { decodePreparedBundle, encodePreparedBundle } from '../../../../src/verbs/prepare/prepared-record.js';
 import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
+import { scopedRepository } from '../../../helpers/scoped-repository.js';
 import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
 const STREAM = 'feat-prepare-scope';
@@ -207,12 +208,13 @@ describe('prepare reads the checkout of repoRoot', () => {
    */
   it('Prepare_ARelativeCatalogPath_ResolvesAgainstTheCheckout', async () => {
     await seed();
-    const checkout = await tempDir('prepare-scope-catalog-');
+    const repo = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: {
+      '.exarchos.yml': 'invariants:\n  catalogs:\n    - team-invariants.md\n',
+      'team-invariants.md': USER_CATALOG,
+    } });
+    scratch.push(repo.root);
     const workspace = await tempDir('prepare-scope-workspace-');
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'invariants:\n  catalogs:\n    - team-invariants.md\n');
-    await writeFile(path.join(checkout, 'team-invariants.md'), USER_CATALOG);
-
-    const receipt = receiptOf(await prepareFrom(checkout, {}, { ctx: { cwd: workspace } }));
+    const receipt = receiptOf(await prepareFrom(repo.checkout, { scopeGit: GIT_SCOPE }, { ctx: { cwd: workspace } }));
     const bound = receipt.capsule.authority.invariants.find((invariant) => invariant.id === 'team-no-console');
     expect(bound?.statement).toBe('No console.log in committed code.');
   });

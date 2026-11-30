@@ -82,10 +82,10 @@ describe('evaluateTree', () => {
    */
   it('EvaluateTree_Scope_NarrowsFileGlob', () => {
     const node: CheckNode = {
-      scope: { fileGlob: '*.md' },
+      scope: { 'file-glob': '*.md' },
       node: grep('present'),
     };
-    const direct = evaluateTree(grep('present', { fileGlob: '*.md' }), DIFF);
+    const direct = evaluateTree(grep('present', { 'file-glob': '*.md' }), DIFF);
     expect(evaluateTree(node, DIFF)).toEqual(direct);
   });
 
@@ -111,10 +111,10 @@ describe('evaluateTree', () => {
       '',
     ].join('\n');
 
-    expect(evaluateLeaf(grep('beta', { fileGlob: 'alpha.ts' }), diff)).toEqual([]);
-    expect(evaluateLeaf(grep('beta', { fileGlob: 'beta.ts' }), diff)).toHaveLength(1);
-    expect(evaluateLeaf(grep('alpha', { fileGlob: 'beta.ts' }), diff)).toEqual([]);
-    expect(evaluateLeaf(grep('alpha', { fileGlob: 'alpha.ts' }), diff)).toHaveLength(1);
+    expect(evaluateLeaf(grep('beta', { 'file-glob': 'alpha.ts' }), diff)).toEqual([]);
+    expect(evaluateLeaf(grep('beta', { 'file-glob': 'beta.ts' }), diff)).toHaveLength(1);
+    expect(evaluateLeaf(grep('alpha', { 'file-glob': 'beta.ts' }), diff)).toEqual([]);
+    expect(evaluateLeaf(grep('alpha', { 'file-glob': 'alpha.ts' }), diff)).toHaveLength(1);
   });
 
   /** A subtree with `scope.phase` applies only in that phase. In a different phase it passes. */

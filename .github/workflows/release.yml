@@ -12,15 +12,6 @@ on:
 
 permissions:
   contents: read
-  # Resolves the @lvlup-sw scope from GitHub Packages (see .npmrc). This is a
-  # READ grant for installing; the publish of this package still goes to
-  # npmjs.org, pinned by publishConfig.registry in package.json.
-  packages: read
-
-env:
-  # Authenticates the @lvlup-sw scope against GitHub Packages (see .npmrc).
-  # Deliberately not NODE_AUTH_TOKEN, which setup-node binds to npmjs.org.
-  GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   # Both standalone installers verify the signed release manifest against a
@@ -49,7 +40,6 @@ jobs:
     needs: signed-native-proof
     permissions:
       contents: read
-      packages: read
       id-token: write
     # ubuntu-latest matches binary-matrix below — the self-hosted Azure Container
     # Apps Job runner (caj-github-runner-dev, 4 GiB / 8 GiB ephemeral) reproducibly
@@ -283,7 +273,6 @@ jobs:
     needs: [trust-root-gate, binary-matrix]
     permissions:
       contents: read
-      packages: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -446,7 +435,6 @@ jobs:
     needs: stage-signed-release
     permissions:
       contents: read
-      packages: read
     uses: ./.github/workflows/signed-native-proof.yml
     with:
       signed-artifact: signed-release-candidate

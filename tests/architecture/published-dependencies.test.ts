@@ -3,10 +3,7 @@
  * `.npmrc` and no token. So every package that such an install must fetch has
  * to be on npmjs.org.
  *
- * This repository's `.npmrc` maps some scopes to other registries. A package
- * of such a scope is often restricted there, and npmjs.org returns 404 for it.
- * When it is listed under `dependencies`, the public install fails with E404,
- * while every CI job still passes, because CI has the token.
+ * Exercise the resolution guard with foreign registry and alias fixtures.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -75,7 +72,8 @@ function foreignInstalledDependencies(pkg: PackageJson, npmrc: NpmrcRegistries):
 }
 
 function readRepoNpmrc(): NpmrcRegistries {
-  return parseNpmrcRegistries(fs.readFileSync(path.join(REPO_ROOT, '.npmrc'), 'utf8'));
+  const file = path.join(REPO_ROOT, '.npmrc');
+  return parseNpmrcRegistries(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
 }
 
 function readRepoPackageJson(): PackageJson {
@@ -83,11 +81,8 @@ function readRepoPackageJson(): PackageJson {
 }
 
 describe('published dependencies resolve from npmjs.org', () => {
-  it('Npmrc_MapsAtLeastOneScopeToAnotherRegistry', () => {
-    const npmrc = readRepoNpmrc();
-    const foreignScopes = [...npmrc.scopes].filter(([, url]) => !isPublicRegistry(url));
-    expect(foreignScopes.length, 'the guard read no foreign scope from .npmrc').toBeGreaterThan(0);
-    expect(npmrc.scopes.get('@lvlup-sw')).toBe('https://npm.pkg.github.com');
+  it('Npmrc_DoesNotRouteLvlupPackagesAwayFromNpmjs', () => {
+    expect(isPublicRegistry(registryFor('@lvlup-sw/strategos-contracts', readRepoNpmrc()))).toBe(true);
   });
 
   it('PackageJson_InstalledDependencies_AllResolveFromNpmjs', () => {
@@ -102,7 +97,7 @@ describe('published dependencies resolve from npmjs.org', () => {
       ...pkg,
       dependencies: { ...pkg.dependencies, '@lvlup-sw/strategos-contracts': '0.14.0' },
     };
-    expect(foreignInstalledDependencies(seeded, readRepoNpmrc())).toEqual([
+    expect(foreignInstalledDependencies(seeded, parseNpmrcRegistries('@lvlup-sw:registry=https://npm.pkg.github.com'))).toEqual([
       'dependencies.@lvlup-sw/strategos-contracts -> https://npm.pkg.github.com',
     ]);
   });
@@ -111,14 +106,14 @@ describe('published dependencies resolve from npmjs.org', () => {
     const seeded: PackageJson = {
       dependencies: { contracts: 'npm:@lvlup-sw/strategos-contracts@0.14.0', zod: '^4.4.3' },
     };
-    expect(foreignInstalledDependencies(seeded, readRepoNpmrc())).toEqual([
+    expect(foreignInstalledDependencies(seeded, parseNpmrcRegistries('@lvlup-sw:registry=https://npm.pkg.github.com'))).toEqual([
       'dependencies.contracts -> https://npm.pkg.github.com',
     ]);
   });
 
   it('SeededRestrictedPeerDependency_IsNamed', () => {
     const seeded: PackageJson = { peerDependencies: { '@lvlup-sw/strategos-contracts': '0.14.0' } };
-    expect(foreignInstalledDependencies(seeded, readRepoNpmrc())).toEqual([
+    expect(foreignInstalledDependencies(seeded, parseNpmrcRegistries('@lvlup-sw:registry=https://npm.pkg.github.com'))).toEqual([
       'peerDependencies.@lvlup-sw/strategos-contracts -> https://npm.pkg.github.com',
     ]);
   });

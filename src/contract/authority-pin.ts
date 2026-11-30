@@ -106,9 +106,9 @@ export type AuthorityLock = z.infer<typeof AuthorityLockSchema>;
  * disk, the SDK, and the registry. Tests supply them directly.
  */
 export interface AuthorityInputs {
-  /** Version at which the hand-written contract stand-in ships (package version). */
+  /** The exact dependency version declared for the generated package. */
   readonly strategosContractsVersion: string;
-  /** Source of the hand-written Strategos.Contracts stand-in schema module. */
+  /** Package identity, lock integrity, and hashes of generated Strategos artifacts. */
   readonly strategosContractsSource: string;
   /** The MCP wire protocol version the projection targets. */
   readonly mcpProtocolVersion: string;
@@ -143,10 +143,8 @@ export function computeAuthorities(inputs: AuthorityInputs): AuthorityValue[] {
       versionSpec: inputs.strategosContractsVersion,
       digest: digestText(inputs.strategosContractsSource),
       source:
-        'digest: src/architecture/invariant-schema.ts (hand-written stand-in, still in ' +
-        'use — the published InvariantEntry and CheckNode reject both live catalogs, ' +
-        'lvlup-sw/strategos#231). version: the @lvlup-sw/strategos-contracts dependency ' +
-        'spec, RECORDED for review and never compared',
+        '@lvlup-sw/strategos-contracts generated JavaScript and declarations, package identity, ' +
+        'and package-lock integrity. Version: exact package.json dependency spec.',
     },
     {
       id: 'mcp-protocol',

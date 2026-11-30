@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1090,
-    "parsedFiles": 1046,
+    "testFiles": 1092,
+    "parsedFiles": 1048,
     "shellFiles": 44,
-    "cases": 11218,
+    "cases": 11229,
     "dynamicTitles": 234,
     "unparseableFiles": 0
   },
@@ -11028,6 +11028,27 @@
         {
           "suite": "task 025 — deterministic regeneration",
           "name": "Snapshots_RegenerationPath_Deterministic",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/migration/strategos-catalog.test.ts": {
+      "file": "tests/migration/strategos-catalog.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "Strategos catalog conversion",
+          "name": "converts recursive keys and retains surrounding source bytes",
+          "dynamic": false
+        },
+        {
+          "suite": "Strategos catalog conversion",
+          "name": "refuses two spellings at the same node with a location",
+          "dynamic": false
+        },
+        {
+          "suite": "Strategos catalog conversion",
+          "name": "checks the full migrated catalog shape before returning any edits",
           "dynamic": false
         }
       ]
@@ -50812,7 +50833,7 @@
         },
         {
           "suite": "the critic segment",
-          "name": "CriticSegment_APinnedIdThatTheCatalogLacks_FailsTheInvariantLeaf",
+          "name": "CriticSegment_AnUnresolvedPolicyRule_StopsBeforeReview",
           "dynamic": false
         },
         {
@@ -61996,6 +62017,27 @@
         {
           "suite": "prepare reads no server directory",
           "name": "PrepareSource_ASeededServerDirectoryRead_FailsByName",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/verbs/prepare/bind-policy.test.ts": {
+      "file": "tests/unit/verbs/prepare/bind-policy.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "compiled invariant rules",
+          "name": "BindInvariantPolicy_ATaskRule_RecordsItsTaskAndSource",
+          "dynamic": false
+        },
+        {
+          "suite": "compiled invariant rules",
+          "name": "BindInvariantPolicy_ARepeatedIdentifier_RefusesCompetingAuthority",
+          "dynamic": false
+        },
+        {
+          "suite": "compiled invariant rules",
+          "name": "BindInvariantPolicy_OppositeChecksAtTheSameScope_RefusesBeforeSettlement",
           "dynamic": false
         }
       ]

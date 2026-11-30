@@ -10,6 +10,7 @@
  * always gives one digest.
  */
 
+import { InvariantEvidenceSchema } from '../../contract/capsule/invariant-policy.js';
 import { z } from 'zod';
 import { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
 
@@ -185,6 +186,7 @@ export const SettlementBundleV1Schema = z
     integration: IntegrationRecordSchema.optional(),
     /** The critic claim of a compiler 9 batch, as adjudicated. The claim codec owns its shape. */
     criticClaim: CriticClaimTraceSchema.optional(),
+    invariantEvidence: InvariantEvidenceSchema.optional(),
     /** The critic verdict that the adjudication judged at the observed tip. */
     critic: SettledCriticSchema.optional(),
     /** The synthesis boundary that the adjudication reached. */

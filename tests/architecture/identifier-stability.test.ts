@@ -410,6 +410,62 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       "LiveToolEnvelope": "sha256:3b1505ed17c172ef903ffe9a59f421347d4d800f2e5c51329e7569139571e0ed"
     }
   },
+  {
+    date: '2026-11-30',
+    schemaVersion: 7,
+    shapes: {
+      "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
+      "ExecutionSettledData": "sha256:a2da94c18682b751aa2f626d361925dc62272f4e7f0eb49823c41ad833c297f2",
+      "PreparedBundleV1Schema": "sha256:d85489d8d389a3b92702a30ba13b8b1e2dab88034539e7ca49bea68b17a32038",
+      "SettlementBundleV1Schema": "sha256:2532b6ef1b68b4a92d3cfe44337b832b093d209d88a67db355ee7a3b4f7faa40",
+      "WorkflowStartedData": "sha256:fd2a08020c3475cefa6fd924d05684e70ace3c480af0a8f205967cd68372b41c",
+      "WorkflowStartedV11Data": "sha256:ef52bb4bbd2b169ab574426f472357826a69627881c538fbc1f6e0c0a3493278",
+      "WorkflowPreparedData": "sha256:96445f37b21a59b9b2a3b2d7b5286510dbf343f8e95006eb0d395163d0ef1604",
+      "WorkflowStateSchema": "sha256:648101496b6af667406904a226e7643b956001c1bbf91d4f35dc2803efc9d7c7",
+      "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
+      "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
+      "CapsuleSettlementContractSchema": "sha256:7502fa77c96cb0e1229f79d0579fb980a2b05b249298cc84aaefd48d8fdc70b9",
+      "ExarchosCapsuleV1Schema": "sha256:6ed06a5217f6a81c0a4db36cd9e49da35bac95532b49f8feb16691f30cc8dfae",
+      "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
+      "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
+      "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
+      "SegmentInputBindingV1Schema": "sha256:9715620d94db0405f042db23d0967f91c10d424c8854bc3bd0b5da9ecd4f69fe",
+      "TaskVerificationCoordinateSchema": "sha256:78b8638faa070a827ae879eca7f7091497e6b2f910eae596fb699176169f0de4",
+      "CapsuleTaskContextSchema": "sha256:2cf07c08657817f2ca6aed804a6d799cca1672709603ea30c8d19ed17d223d75",
+      "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
+      "DesignTaskSchema": "sha256:c3d300661a3829c4e1f359c621c81e38bcdceccbbd946650cc1fcb48d9f2e293",
+      "IntegrationAttemptBindingV1Schema": "sha256:99cd0ebd1448888093ba17662237c3a832a980417d473c003330b3813538fbaf",
+      "LiveToolEnvelope": "sha256:3b1505ed17c172ef903ffe9a59f421347d4d800f2e5c51329e7569139571e0ed"
+    }
+  },
+  {
+    date: '2026-11-30',
+    schemaVersion: 7,
+    shapes: {
+      "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
+      "ExecutionSettledData": "sha256:a2da94c18682b751aa2f626d361925dc62272f4e7f0eb49823c41ad833c297f2",
+      "PreparedBundleV1Schema": "sha256:b30c83e73b8889f8d5e852b0f36f8d3697c1673ebbb52fb9568313859acd57b8",
+      "SettlementBundleV1Schema": "sha256:2532b6ef1b68b4a92d3cfe44337b832b093d209d88a67db355ee7a3b4f7faa40",
+      "WorkflowStartedData": "sha256:fd2a08020c3475cefa6fd924d05684e70ace3c480af0a8f205967cd68372b41c",
+      "WorkflowStartedV11Data": "sha256:ef52bb4bbd2b169ab574426f472357826a69627881c538fbc1f6e0c0a3493278",
+      "WorkflowPreparedData": "sha256:96445f37b21a59b9b2a3b2d7b5286510dbf343f8e95006eb0d395163d0ef1604",
+      "WorkflowStateSchema": "sha256:648101496b6af667406904a226e7643b956001c1bbf91d4f35dc2803efc9d7c7",
+      "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
+      "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
+      "CapsuleSettlementContractSchema": "sha256:7502fa77c96cb0e1229f79d0579fb980a2b05b249298cc84aaefd48d8fdc70b9",
+      "ExarchosCapsuleV1Schema": "sha256:50641757492dec1dbc09d1311ecb1e13c1c6ef34c1382382ef5282838d4f547a",
+      "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
+      "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
+      "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
+      "SegmentInputBindingV1Schema": "sha256:9715620d94db0405f042db23d0967f91c10d424c8854bc3bd0b5da9ecd4f69fe",
+      "TaskVerificationCoordinateSchema": "sha256:78b8638faa070a827ae879eca7f7091497e6b2f910eae596fb699176169f0de4",
+      "CapsuleTaskContextSchema": "sha256:ce765f283e0cc27c5beebf0b927d05d1d4035e787e6ad7b968e2df39fbc9ca50",
+      "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
+      "DesignTaskSchema": "sha256:c3d300661a3829c4e1f359c621c81e38bcdceccbbd946650cc1fcb48d9f2e293",
+      "IntegrationAttemptBindingV1Schema": "sha256:99cd0ebd1448888093ba17662237c3a832a980417d473c003330b3813538fbaf",
+      "LiveToolEnvelope": "sha256:3b1505ed17c172ef903ffe9a59f421347d4d800f2e5c51329e7569139571e0ed"
+    }
+  },
 ];
 
 /** A copy of a JSON Schema with each description removed. A description is text for a reader and not part of the stored shape. */
