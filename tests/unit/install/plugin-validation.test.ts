@@ -15,8 +15,8 @@ describe('Core Plugin Structure', () => {
       expect(plugin.name).toBe('exarchos');
       expect(plugin.version).toBe(pkgVersion);
       expect(plugin.author).toEqual({ name: 'LevelUp Software' });
-      expect(plugin.commands).toBe('./rendered/commands/');
-      expect(plugin.skills).toBe('./rendered/skills/');
+      expect(plugin.commands).toBeUndefined();
+      expect(plugin.skills).toBe('./skills/');
       expect(plugin.hooks).toBeUndefined();
       expect(plugin.mcpServers).toBeUndefined();
     });
@@ -132,10 +132,10 @@ describe('Core Plugin Structure', () => {
     it('PackagingPolicy_ManifestFields_AgreeWithThisSuite', () => {
       const required = policy.manifest.requiredFields.map((f: { field: string }) => f.field);
       const forbidden = policy.manifest.forbiddenFields.map((f: { field: string }) => f.field);
-      for (const f of ['name', 'version', 'commands', 'skills']) {
+      for (const f of ['name', 'version', 'skills']) {
         expect(required, `${f} must stay required`).toContain(f);
       }
-      expect(forbidden).toEqual(expect.arrayContaining(['hooks', 'mcpServers']));
+      expect(forbidden).toEqual(expect.arrayContaining(['hooks', 'mcpServers', 'commands']));
       expect(policy.forbiddenFiles.map((f: { path: string }) => f.path)).toContain('hooks/hooks.json');
     });
 

@@ -35,10 +35,6 @@
         "because": "Marketplace pin + `metadata.compat.minBinaryVersion` reconciliation both read it; src/install/plugin-validation.test.ts pins it equal to package.json's version."
       },
       {
-        "field": "commands",
-        "because": "Points at commands/, the slash-command surface. Absent, the plugin registers no commands and fails silently."
-      },
-      {
         "field": "skills",
         "because": "Points at the standard Agent Skill stubs shared by both plugin manifests."
       }
@@ -53,14 +49,14 @@
         "field": "mcpServers",
         "because": "Exarchos runs as a local CLI.",
         "decidedIn": "#2219"
+      },
+      {
+        "field": "commands",
+        "because": "Claude Code discovers the shared skill stubs directly. Command aliases would register the same workflows twice."
       }
     ]
   },
   "requiredDirs": [
-    {
-      "path": "rendered/commands",
-      "because": "The target of plugin.json's `commands` field. A dangling pointer registers zero commands and reports no error."
-    },
     {
       "path": "skills",
       "because": "Both plugin manifests discover this single set of Agent Skill stubs."
