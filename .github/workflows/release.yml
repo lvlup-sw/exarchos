@@ -406,7 +406,6 @@ jobs:
           # Coverage reports are run artifacts, too.
           pattern: exarchos-*
           path: release-assets
-          pattern: exarchos-*
           # One directory per matrix target, flattened below.
 
       - name: Flatten release-assets into dist/release
@@ -425,9 +424,8 @@ jobs:
           echo "Collected assets:"
           ls -l dist/release/
           # Invariant: this count is taken BEFORE the signed manifest is
-          # generated, so it is still the binary+sidecar assets the matrix
-          # produced (targets × {binary, .sha512, Testgen helper}). If it is ever off, the
-          # matrix job or the `files:` list drifted from TARGETS.
+          # generated. Each target supplies two CLI names, two checksums
+          # and the Testgen helper.
           target_count=${{ steps.target-count.outputs.count }}
           expected=$(( target_count * 5 ))
           actual=$(find dist/release -maxdepth 1 -type f | wc -l)

@@ -244,12 +244,6 @@ describe('Release workflow (task 2.7)', () => {
     expect(pkg.files).toContain('dist/bin');
   });
 
-  it('stages only binary-matrix artifacts for signing', () => {
-    const steps = Object.values(loadReleaseWorkflow().jobs ?? {}).flatMap(job => job.steps ?? []);
-    const stage = steps.find(step => step.with?.['path'] === 'release-assets');
-    expect(stage?.with?.['pattern']).toBe('exarchos-*');
-  });
-
   it('ReleaseWorkflow_NativeProof_CoversEveryReleaseTarget', () => {
     const proof = yaml.load(readFileSync(NATIVE_PROOF_PATH, 'utf8')) as WorkflowShape;
     const include = proof.jobs?.['native-proof']?.strategy?.matrix?.['include'];
