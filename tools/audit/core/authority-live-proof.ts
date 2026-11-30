@@ -749,12 +749,8 @@ export function measureEventCatalog(sources: EventCatalogSources): EventCatalogM
   );
   const modelEvents = new Set<string>();
   for (const [event, source] of registeredEvents) if (source === 'model') modelEvents.add(event);
-  if (modelEvents.size === 0) {
-    throw new Error(
-      `${LABEL}: the authority registers ${registeredEvents.size} event(s) but NONE with source ` +
-        '`model`. The prose representation is measured against the model-emitted subset, and an ' +
-        'empty subset would make it vanish rather than be found unbound.',
-    );
+  if (registeredEvents.size === 0) {
+    throw new Error(`${LABEL}: the event catalog registers no event types`);
   }
 
   const emissionSites = measureActionEmissions(
@@ -765,7 +761,7 @@ export function measureEventCatalog(sources: EventCatalogSources): EventCatalogM
     sources.phaseExpectedEvents,
     EVENT_CATALOG_SOURCES.phaseExpectedEvents,
   );
-  const proseSites = measureProseEventMentions(sources.docs, modelEvents);
+  const proseSites = modelEvents.size === 0 ? [] : measureProseEventMentions(sources.docs, modelEvents);
 
   const representations: MeasuredRepresentation[] = [
     {

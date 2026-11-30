@@ -30,6 +30,7 @@ import {
 } from './report-coupling-census.js';
 import {
   REPORT_COUPLING_SEED,
+  REPORT_COUPLING_RETIRED,
   REPORT_COUPLING_SEED_IDS,
   REPORT_COUPLING_RETIRED_IDS,
   type ReportCouplingSeedEntry,
@@ -100,6 +101,18 @@ const HANDLER_COUPLED: EventRegistration = {
   rationale: 'transition-record',
 };
 
+const FIXTURE_TYPE = 'comment.posted';
+const FIXTURE_SEED_IDS = [FIXTURE_TYPE];
+const FIXTURE_RETIRED_IDS = REPORT_COUPLING_RETIRED_IDS.filter((id) => id !== FIXTURE_TYPE);
+
+function fixtureCensus() {
+  return censusLiveReportCoupling(
+    EventTypes,
+    sourceOver({ [FIXTURE_TYPE]: REPORT_COUPLED }),
+    { ...EVENT_EMISSION_REGISTRY, [FIXTURE_TYPE]: 'model' },
+  );
+}
+
 /** A seed table shaped like the real one, for the counterfactuals the live seed cannot pose. */
 function seedOver(
   ids: readonly string[],
@@ -111,7 +124,6 @@ function seedOver(
 describe('G3 report-coupling census (DR-2, task 013)', () => {
   /**
    * The live census must be non-empty, because "0 report-coupled of 0" is what a moved module gives.
-   * The report-coupled population must also be non-empty, or the ratchet passes forever.
    */
   it('ReportCouplingCensus_LiveRegistry_IsCleanAndNonEmpty', () => {
     const census = censusLiveReportCoupling();
@@ -121,7 +133,7 @@ describe('G3 report-coupling census (DR-2, task 013)', () => {
     expect(census.diagnostics, formatReportCouplingCensus(census)).toEqual([]);
     expect(census.ok).toBe(true);
 
-    expect(census.reportCoupledCount).toBeGreaterThan(0);
+    expect(census.reportCoupledCount).toBe(0);
     expect(census.reportCoupledCount).toBe(census.reportCoupled.length);
     expect(census.reportCoupledCount + census.handlerCoupled.length).toBe(census.total);
   });
@@ -225,15 +237,15 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
 
   /** A re-coupled seeded event leaves a stale seed entry, which must move to the graveyard. */
   it('ReportCouplingSeed_PaidDownEntry_MustMoveRatherThanLinger', () => {
-    const paidDown = REPORT_COUPLING_SEED_IDS[0] ?? '';
+    const paidDown = FIXTURE_TYPE;
     const census = censusLiveReportCoupling(
       EventTypes,
       sourceOver({ [paidDown]: HANDLER_COUPLED }),
       { ...EVENT_EMISSION_REGISTRY, [paidDown]: 'auto' },
     );
 
-    expect(census.reportCoupledCount).toBe(REPORT_COUPLING_SEED_IDS.length - 1);
-    const audit = auditReportCouplingSeed(TODAY, census);
+    expect(census.reportCoupledCount).toBe(0);
+    const audit = auditReportCouplingSeed(TODAY, census, seedOver(FIXTURE_SEED_IDS));
     expect(audit.stale).toEqual([paidDown]);
     expect(audit.findings.map((f) => f.code)).toContain('STALE_SEED_ENTRY');
     expect(audit.ok).toBe(false);
@@ -241,15 +253,15 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
 
   /** A lapsed `expires` fails. The same seed on its expiry day passes, so the check reads the date. */
   it('ReportCouplingSeed_LapsedExpiry_Fails', () => {
-    const census = censusLiveReportCoupling();
-    const lapsed = seedOver(REPORT_COUPLING_SEED_IDS, { owner: 'test', expires: '2020-01-01' });
+    const census = fixtureCensus();
+    const lapsed = seedOver(FIXTURE_SEED_IDS, { owner: 'test', expires: '2020-01-01' });
 
     const audit = auditReportCouplingSeed('2026-08-07', census, lapsed);
-    expect(audit.expired).toEqual([...REPORT_COUPLING_SEED_IDS]);
+    expect(audit.expired).toEqual([...FIXTURE_SEED_IDS]);
     expect(audit.findings.map((f) => f.code)).toContain('EXPIRED_SEED_ENTRY');
     expect(audit.ok).toBe(false);
 
-    const future = seedOver(REPORT_COUPLING_SEED_IDS, { owner: 'test', expires: '2026-08-07' });
+    const future = seedOver(FIXTURE_SEED_IDS, { owner: 'test', expires: '2026-08-07' });
     expect(auditReportCouplingSeed('2026-08-07', census, future).ok).toBe(true);
   });
 
@@ -262,15 +274,15 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
    * The live seed is within the horizon, and the guard output states the horizon.
    */
   it('ReportCouplingSeed_SelfRenewedEntry_FailsAgainstThePinnedHorizon', () => {
-    const census = censusLiveReportCoupling();
+    const census = fixtureCensus();
 
     const bumped = auditReportCouplingSeed(
       TODAY,
       census,
-      seedOver(REPORT_COUPLING_SEED_IDS, { owner: 'test', expires: '2099-01-01' }),
+      seedOver(FIXTURE_SEED_IDS, { owner: 'test', expires: '2099-01-01' }),
     );
     expect(bumped.expired).toEqual([]);
-    expect(bumped.beyondHorizon).toEqual([...REPORT_COUPLING_SEED_IDS]);
+    expect(bumped.beyondHorizon).toEqual([...FIXTURE_SEED_IDS]);
     expect(bumped.ok).toBe(false);
     expect(bumped.findings.map((f) => f.code)).toContain('SEED_ENTRY_BEYOND_HORIZON');
     expect(formatReportCouplingSeedAudit(bumped)).toContain('may not name its own deadline');
@@ -281,22 +293,25 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
     const oneDayOver = auditReportCouplingSeed(
       TODAY,
       census,
-      seedOver(REPORT_COUPLING_SEED_IDS, { owner: 'test', expires: '2027-03-01' }),
+      seedOver(FIXTURE_SEED_IDS, { owner: 'test', expires: '2027-03-01' }),
     );
-    expect(oneDayOver.beyondHorizon).toEqual([...REPORT_COUPLING_SEED_IDS]);
+    expect(oneDayOver.beyondHorizon).toEqual([...FIXTURE_SEED_IDS]);
     expect(oneDayOver.ok).toBe(false);
 
     const earlier = auditReportCouplingSeed(
       TODAY,
       census,
-      seedOver(REPORT_COUPLING_SEED_IDS, { owner: 'test', expires: '2026-09-01' }),
+      seedOver(FIXTURE_SEED_IDS, { owner: 'test', expires: '2026-09-01' }),
     );
     expect(earlier.beyondHorizon).toEqual([]);
     expect(earlier.ok).toBe(true);
 
     const red = invokeGuard({
       today: TODAY,
-      seed: seedOver(REPORT_COUPLING_SEED_IDS, { owner: 'test', expires: '2099-01-01' }),
+      report: census,
+      seeded: FIXTURE_SEED_IDS,
+      retired: FIXTURE_RETIRED_IDS,
+      seed: seedOver(FIXTURE_SEED_IDS, { owner: 'test', expires: '2099-01-01' }),
     });
     expect(red.code).toBe(1);
     expect(red.err).toContain('SEED_ENTRY_BEYOND_HORIZON');
@@ -313,11 +328,11 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
     expect(isIsoDay(REPORT_COUPLING_EXPIRY_HORIZON)).toBe(true);
     expect(readFileSync(SEED_SRC, 'utf8')).not.toContain('REPORT_COUPLING_EXPIRY_HORIZON');
 
-    const live = auditReportCouplingSeed(TODAY, census);
+    const live = auditReportCouplingSeed(TODAY, censusLiveReportCoupling());
     expect(live.horizon).toBe(REPORT_COUPLING_EXPIRY_HORIZON);
     expect(live.beyondHorizon).toEqual([]);
     expect(live.malformed).toEqual([]);
-    expect(live.seeded.length).toBeGreaterThan(0);
+    expect(live.seeded).toEqual([]);
 
     const green = invokeGuard({ today: TODAY });
     expect(green.code).toBe(0);
@@ -331,7 +346,7 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
    * An unreadable horizon disables the renewal check, so it fails closed.
    */
   it('ReportCouplingSeed_ZeroEntriesOrMalformedEntry_FailsClosed', () => {
-    const census = censusLiveReportCoupling();
+    const census = fixtureCensus();
 
     const noEntries = auditReportCouplingSeed(TODAY, census, {});
     expect(noEntries.ok).toBe(false);
@@ -345,9 +360,9 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
       const audit = auditReportCouplingSeed(
         TODAY,
         census,
-        seedOver(REPORT_COUPLING_SEED_IDS, entry),
+        seedOver(FIXTURE_SEED_IDS, entry),
       );
-      expect(audit.malformed, entry.expires).toEqual([...REPORT_COUPLING_SEED_IDS]);
+      expect(audit.malformed, entry.expires).toEqual([...FIXTURE_SEED_IDS]);
       expect(audit.findings.map((f) => f.code), entry.expires).toContain('MALFORMED_SEED_ENTRY');
       expect(audit.ok, entry.expires).toBe(false);
     }
@@ -359,29 +374,26 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
 
   /** The swap that no comparison with today can see: one id out, one id in, and the same count. */
   it('ReportCouplingSeedIntegrity_InPlaceSwap_TripsThePin', () => {
-    const swapped = [...REPORT_COUPLING_SEED_IDS.slice(1), 'zz.newly.coupled'];
-    expect(swapped).toHaveLength(REPORT_COUPLING_SEED_IDS.length);
+    const swapped = [...FIXTURE_RETIRED_IDS, 'zz.newly.coupled'];
+    expect(swapped).toHaveLength(REPORT_COUPLING_RETIRED_IDS.length);
 
-    const audit = auditReportCouplingSeedIntegrity(swapped, REPORT_COUPLING_RETIRED_IDS);
+    const audit = auditReportCouplingSeedIntegrity(REPORT_COUPLING_SEED_IDS, swapped);
     expect(audit.ok).toBe(false);
     expect(audit.findings.map((f) => f.code)).toContain('SEED_KEY_SET_DRIFT');
   });
 
   /** A move of an id from the seed to the graveyard keeps the union, so the pin does not change. */
   it('ReportCouplingSeedIntegrity_LegalPaydownMove_LeavesThePinUnchanged', () => {
-    const moved = REPORT_COUPLING_SEED_IDS[0] ?? '';
-    const audit = auditReportCouplingSeedIntegrity(
-      REPORT_COUPLING_SEED_IDS.filter((id) => id !== moved),
-      [...REPORT_COUPLING_RETIRED_IDS, moved],
-    );
+    const before = auditReportCouplingSeedIntegrity(FIXTURE_SEED_IDS, FIXTURE_RETIRED_IDS);
+    const audit = auditReportCouplingSeedIntegrity(REPORT_COUPLING_SEED_IDS, REPORT_COUPLING_RETIRED_IDS);
+    expect(before.digest).toBe(audit.digest);
     expect(audit.ok).toBe(true);
     expect(audit.digest).toBe(REPORT_COUPLING_SEED_KEY_SET_DIGEST);
   });
 
   it('ReportCouplingSeedIntegrity_PaydownRecordedAsACopy_IsCaught', () => {
-    const copied = REPORT_COUPLING_SEED_IDS[0] ?? '';
-    const audit = auditReportCouplingSeedIntegrity(REPORT_COUPLING_SEED_IDS, [copied]);
-    expect(audit.overlapping).toEqual([copied]);
+    const audit = auditReportCouplingSeedIntegrity(FIXTURE_SEED_IDS, REPORT_COUPLING_RETIRED_IDS);
+    expect(audit.overlapping).toEqual(FIXTURE_SEED_IDS);
     expect(audit.findings.map((f) => f.code)).toContain('RETIRED_AND_SEEDED');
     expect(audit.ok).toBe(false);
   });
@@ -436,10 +448,16 @@ describe('G3 reads no clock; the gate does', () => {
 
     expect(invoke({ today: '2027-02-28' }).code).toBe(0);
 
-    const dead = invoke({ today: FIRST_DEAD_DAY });
+    const dead = invoke({
+      today: FIRST_DEAD_DAY,
+      report: fixtureCensus(),
+      seeded: FIXTURE_SEED_IDS,
+      retired: FIXTURE_RETIRED_IDS,
+      seed: seedOver(FIXTURE_SEED_IDS, { owner: 'test', expires: '2027-02-28' }),
+    });
     expect(dead.code).toBe(1);
     expect(dead.err).toContain('EXPIRED_SEED_ENTRY');
-    expect(dead.err).toContain(REPORT_COUPLING_SEED_IDS[0] ?? '');
+    expect(dead.err).toContain(FIXTURE_TYPE);
 
     const now = new Date();
     const independent = `${String(now.getUTCFullYear()).padStart(4, '0')}-${String(
@@ -463,7 +481,7 @@ describe('G3 reads no clock; the gate does', () => {
 
     const swapped = invoke({
       today: TODAY,
-      seeded: [...REPORT_COUPLING_SEED_IDS.slice(1), 'zz.newly.coupled'],
+      retired: [...FIXTURE_RETIRED_IDS, 'zz.newly.coupled'],
     });
     expect(swapped.code).toBe(1);
     expect(swapped.err).toContain('SEED_KEY_SET_DRIFT');
@@ -507,27 +525,30 @@ describe('G3 measures coupling, not the declared source column', () => {
 });
 
 describe('G3 policy is data the guard reads', () => {
-  it('ReportCouplingSeed_EveryEntry_CarriesAnOwnerAndAnIsoExpiry', () => {
-    expect(REPORT_COUPLING_SEED_IDS.length).toBeGreaterThan(0);
-    for (const eventType of REPORT_COUPLING_SEED_IDS) {
-      const entry = REPORT_COUPLING_SEED[eventType];
-      expect(entry, eventType).toBeDefined();
+  it('ReportCouplingSeed_RetiredSources_RetainEveryHistoricalSchema', () => {
+    expect(REPORT_COUPLING_SEED_IDS).toEqual([]);
+    expect(REPORT_COUPLING_RETIRED_IDS).toHaveLength(26);
+    const census = censusLiveReportCoupling();
+    for (const eventType of REPORT_COUPLING_RETIRED_IDS) {
+      expect(EventTypes, eventType).toContain(eventType);
+      const entry = REPORT_COUPLING_RETIRED[eventType];
       expect(entry?.owner ?? '', eventType).not.toBe('');
-      expect(entry?.expires ?? '', eventType).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(isIsoDay(entry?.retiredAt ?? ''), eventType).toBe(true);
+      const source = census.records.find((record) => record.eventType === eventType);
+      expect(source?.derivedSource, eventType).toBe(eventType === 'task.assigned' ? 'auto' : 'retired');
     }
   });
 
-  /** Retiring the team writers cleared the only blocked entries. */
-  it('ReportCouplingSeed_NoActiveEntriesUseTheOldTeamExemption', () => {
-    expect(REPORT_COUPLING_SEED_IDS.filter((eventType) => REPORT_COUPLING_SEED[eventType]?.blockedBy !== undefined)).toEqual([]);
-    expect(REPORT_COUPLING_RETIRED_IDS).toContain('team.disbanded');
-    expect(REPORT_COUPLING_RETIRED_IDS).toContain('team.spawned');
+  it('ReportCouplingSeed_EmptySeedCannotHideAMissingArchivedType', () => {
+    const census = censusLiveReportCoupling(EventTypes.filter((type) => type !== FIXTURE_TYPE));
+    expect(census.ok).toBe(true);
+    expect(auditReportCouplingSeed(TODAY, census).findings.map((f) => f.code)).toEqual(['EMPTY_SEED']);
   });
 
   it('ReportCouplingSeedDigest_IsSetValued_NotOrderOrDuplicateSensitive', () => {
-    const ids = [...REPORT_COUPLING_SEED_IDS];
+    const ids = [...REPORT_COUPLING_RETIRED_IDS];
     const shuffled = [...ids].reverse();
     expect(reportCouplingSeedDigest(shuffled)).toBe(reportCouplingSeedDigest(ids));
-    expect(reportCouplingSeedDigest([...ids, ids[0] ?? ''])).toBe(reportCouplingSeedDigest(ids));
+    expect(reportCouplingSeedDigest([...ids, FIXTURE_TYPE])).toBe(reportCouplingSeedDigest(ids));
   });
 });

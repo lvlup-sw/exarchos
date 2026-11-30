@@ -47,12 +47,11 @@ describe('PHASE_EVENT_CONTRACTS — the live table', () => {
     ).not.toThrow();
   });
 
-  it('PhaseEventContracts_Live_ExpectsOnlyModelEventsAndDisclosesOnlyAutoEvents', () => {
+  it('PhaseEventContracts_Live_ExpectsNothingAndDisclosesOnlyAutoEvents', () => {
     const expects = Object.values(PHASE_EVENT_CONTRACTS).flatMap((c) => c.expects);
     const discloses = Object.values(PHASE_EVENT_CONTRACTS).flatMap((c) => c.runtimeEmits);
-    expect(expects.length).toBeGreaterThan(0);
+    expect(expects).toEqual([]);
     expect(discloses.length).toBeGreaterThan(0);
-    expect(expects.filter((row) => LIVE_REGISTRY.get(row.type) !== 'model')).toEqual([]);
     expect(discloses.filter((row) => LIVE_REGISTRY.get(row.type) !== 'auto')).toEqual([]);
   });
 
@@ -186,10 +185,10 @@ describe('derivations', () => {
 
 });
 
-describe('every expected event folds', () => {
+describe('every declared runtime event folds', () => {
   /** The live phase event contract can name only events the canonical projection can fold. */
-  it('PhaseEventContracts_EveryExpectedEvent_FoldsThroughTheCanonicalProjection', () => {
-    const expected = [...new Set(Object.values(PHASE_EVENT_CONTRACTS).flatMap((c) => c.expects))];
+  it('PhaseEventContracts_EveryDisclosedEvent_FoldsThroughTheCanonicalProjection', () => {
+    const expected = [...new Set(Object.values(PHASE_EVENT_CONTRACTS).flatMap((c) => c.runtimeEmits))];
     expect(expected.length).toBeGreaterThan(0);
     let viewState = workflowStateProjection.init();
     expected.forEach((row, index) => {
@@ -216,7 +215,7 @@ describe('every expected event folds', () => {
     const expected = new Set(
       Object.values(PHASE_EVENT_CONTRACTS).flatMap((c) => c.expects.map((row) => row.type)),
     );
-    expect(UNCHANGED_EVENTS.filter((type) => expected.has(type))).toEqual(['task.progressed']);
+    expect(UNCHANGED_EVENTS.filter((type) => expected.has(type))).toEqual([]);
     UNCHANGED_EVENTS.forEach((type, index) => {
       const event = buildEvent('feat-phase-events', index + 1, {
         type,

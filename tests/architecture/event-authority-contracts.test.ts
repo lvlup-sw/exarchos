@@ -41,7 +41,7 @@ interface DeclaredEventName {
   readonly event: string;
 }
 
-const DECLARED_ARMS = ['emissions', 'ensures', 'phase-expectation'] as const;
+const DECLARED_ARMS = ['emissions', 'ensures'] as const;
 
 /**
  * The declared population, read from `TOOL_REGISTRY` and the live tables and
@@ -121,7 +121,7 @@ describe('ActionContractConjunct — a declared event is a governance event', ()
    * `[]` on any failure, and its events are a subset of the emissions arm.
    * Thus only the floor on the `ensures` arm shows a collapse of that reader.
    */
-  it('ActionContractConjunct_DeclaredEventPopulation_IsNonEmptyOnEveryArm', () => {
+  it('ActionContractConjunct_DeclaredEventPopulation_IsNonEmptyOnEachActionArm', () => {
     expect(DECLARED.length).toBeGreaterThan(0);
     expect(new Set(DECLARED.map((row) => row.event)).size).toBeGreaterThan(10);
     expect(DECLARED.every((row) => row.site.includes('.'))).toBe(true);
@@ -141,7 +141,7 @@ describe('ActionContractConjunct — a declared event is a governance event', ()
    * names a type that the table does not list.
    */
   it('ActionContractConjunct_GateExpectationWitness_IsNamedByTheLiveExpectationTable', () => {
-    expect(EXPECTED_BY_SOME_PHASE.size).toBeGreaterThan(0);
+    expect(EXPECTED_BY_SOME_PHASE.size).toBe(0);
     expect(staleGateExpectationWitnesses(GOVERNANCE_WITNESSES, EXPECTED_BY_SOME_PHASE)).toEqual([]);
 
     const seededType = 'seeded.never-expected';

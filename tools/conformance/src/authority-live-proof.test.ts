@@ -18,7 +18,6 @@ import { readFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
-import { PHASE_EXPECTED_EVENTS } from '../../../src/verbs/gates/check-event-emissions.js';
 import { topologyRows, type AuthorityTopologyRow } from './authority-topology.js';
 import {
   runAuthorityCensus,
@@ -247,17 +246,13 @@ describe('authority census — the event-catalog row, live', () => {
       expect(liveEvents.has(event)).toBe(true);
       expect(liveEvents.get(event)).toBe(source);
     }
-    expect(catalog.modelEvents.size).toBeGreaterThan(0);
+    expect(catalog.modelEvents.size).toBe(0);
 
     const phase = representation(catalog, EVENT_CATALOG_REPRESENTATION_IDS.phaseExpectedEvents);
-    expect(phase.sites.length).toBeGreaterThanOrEqual(5);
+    expect(phase.sites.length).toBeGreaterThanOrEqual(4);
     expect(derivedSites(phase)).toHaveLength(0);
     expect(literalSites(phase)).toHaveLength(phase.sites.length);
     expect(phase.binding.kind).toBe('unbound');
-    const declared = new Set(phase.sites.map((s) => s.subject));
-    for (const expected of Object.values(PHASE_EXPECTED_EVENTS).flat()) {
-      expect(declared.has(expected), `${expected} is a declared row`).toBe(true);
-    }
     const emissionRows = representation(catalog, EVENT_CATALOG_REPRESENTATION_IDS.emissions);
     expect(emissionRows.sites.length).toBeGreaterThan(0);
     expect(derivedSites(emissionRows)).toHaveLength(0);
@@ -265,9 +260,15 @@ describe('authority census — the event-catalog row, live', () => {
     expect(emissionRows.binding.kind).toBe('unbound');
 
     expect(catalog.representations.map((r) => r.id)).not.toContain(EVENT_CATALOG_REPRESENTATION_IDS.prose);
-    const returned = [...catalog.modelEvents][0] ?? '';
+    const returned = 'task.progressed';
+    const annotations = sources.annotations.replace(
+      "'task.progressed': { lifecycle: 'retired'",
+      "'task.progressed': { lifecycle: 'active'",
+    );
+    expect(annotations).not.toBe(sources.annotations);
     const named = measureEventCatalog({
       ...sources,
+      annotations,
       docs: [...sources.docs, { file: 'content/returned/SKILL.md', text: `Append \`${returned}\`.` }],
     });
     expect(representation(named, EVENT_CATALOG_REPRESENTATION_IDS.prose).sites).toHaveLength(1);
@@ -619,7 +620,7 @@ describe('authority census — the phase-events row, live', () => {
     expect(sources.docs.length).toBeGreaterThan(10);
 
     const authority = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.authority);
-    expect(authority.sites.length).toBeGreaterThanOrEqual(5);
+    expect(authority.sites.length).toBeGreaterThanOrEqual(4);
     expect(derivedSites(authority)).toHaveLength(0);
     expect(authority.sites.map((site) => site.subject)).toContain('task.assigned');
 

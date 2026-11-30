@@ -119,16 +119,17 @@ describe('EVENT_EMISSION_REGISTRY', () => {
   });
 
   /** `prepare` and `prepare_delegation` append `task.assigned`, so its source is `auto`. */
-  it('EventEmissionRegistry_ModelEvents_IncludesProgressAndReview', () => {
-    const modelSpotChecks: Array<typeof EventTypes[number]> = [
+  it('EventEmissionRegistry_PreviousModelEvents_AreReplayOnly', () => {
+    const retiredSpotChecks: Array<typeof EventTypes[number]> = [
       'review.finding',
       'review.escalated',
       'session.tagged',
       'task.progressed',
     ];
-    for (const eventType of modelSpotChecks) {
-      expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('model');
+    for (const eventType of retiredSpotChecks) {
+      expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('retired');
     }
+    expect(Object.values(EVENT_EMISSION_REGISTRY)).not.toContain('model');
     expect(EVENT_EMISSION_REGISTRY['task.assigned']).toBe('auto');
     expect(EVENT_EMISSION_REGISTRY['team.spawned']).toBe('retired');
     expect(EVENT_EMISSION_REGISTRY['shepherd.iteration']).toBe('retired');
@@ -2143,10 +2144,10 @@ describe('review.completed event type', () => {
     expect(result.success).toBe(false);
   });
 
-  it('EventEmissionRegistry_ReviewCompleted_IsModelSource', () => {
+  it('EventEmissionRegistry_ReviewCompleted_IsReplayOnly', () => {
     expect(
       (EVENT_EMISSION_REGISTRY as Record<string, string>)['review.completed'],
-    ).toBe('model');
+    ).toBe('retired');
   });
 });
 
@@ -4111,9 +4112,9 @@ describe('harness-launcher event schemas (DR-2)', () => {
    * `worktree.create.requested` and `worktree.create.executed`.
    * It requires `taskId` and `branch`, and its source is `model`.
    */
-  it('EventTypes_WorktreeCreated_Untouched', () => {
+  it('EventTypes_WorktreeCreated_RetiredWithSchema', () => {
     expect(EventTypes).toContain('worktree.created');
-    expect(EVENT_EMISSION_REGISTRY['worktree.created']).toBe('model');
+    expect(EVENT_EMISSION_REGISTRY['worktree.created']).toBe('retired');
 
     const ok = WorktreeCreatedData.parse({
       taskId: 'task-001',
