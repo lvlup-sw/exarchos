@@ -1,3 +1,4 @@
+/** @oracle-sources: the declared tool registry, the shared JSON envelope, and explicit fixture results. */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { z } from 'zod';
 import * as fs from 'node:fs/promises';
