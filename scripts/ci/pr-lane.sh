@@ -89,12 +89,19 @@ if [[ -L package-lock.json || ! -f package-lock.json ]]; then
 fi
 jq -e '
   .packages | type == "object" and all(to_entries[];
-    .key == "" or (.value.resolved | type == "string" and startswith("https://registry.npmjs.org/")))
-' package-lock.json >/dev/null || fail "the lockfile must resolve every dependency from npmjs.org"
+    .key == "" or (.value | .link != true and
+      (if has("resolved")
+       then .resolved | type == "string" and startswith("https://registry.npmjs.org/")
+       else .version | type == "string" and test("^[0-9]+[.][0-9]+[.][0-9]+([-+][0-9A-Za-z.+-]+)?$")
+       end)))
+' package-lock.json >/dev/null || fail "lockfile entries must use npmjs.org or an exact registry version"
 
+touch "$work/user.npmrc" "$work/global.npmrc"
+unset GITHUB_PACKAGES_TOKEN NPM_TOKEN NODE_AUTH_TOKEN
 export CI=true DO_NOT_TRACK=1
 export npm_config_cache="$work/npm-cache" npm_config_update_notifier=false npm_config_fund=false npm_config_audit=false
 export npm_config_registry=https://registry.npmjs.org/
+export npm_config_userconfig="$work/user.npmrc" npm_config_globalconfig="$work/global.npmrc"
 phase "Installing"
 npm ci --ignore-scripts
 phase "Rebuilding better-sqlite3"
