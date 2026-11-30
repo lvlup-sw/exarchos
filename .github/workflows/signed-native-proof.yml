@@ -7,11 +7,7 @@ on:
       - '.github/workflows/signed-native-proof.yml'
       - '.github/workflows/release.yml'
       - 'tools/release/**'
-      - 'tests/process/**'
-      - 'src/**'
-      - 'content/**'
-      - 'rendered/**'
-      - 'package*.json'
+      - 'tests/process/rc-workflow-calls.test.ts'
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -47,12 +43,14 @@ jobs:
       - name: Sign binaries from this candidate with fixture trust
         run: |
           bun run tools/release/build-binary.ts --all
+          cp dist/testgen/testgen-* dist/bin/
           bun tools/release/sign-native-fixture.ts dist/bin
       - uses: actions/upload-artifact@v4
         with:
           name: signed-native-fixture
           path: dist/bin/
           if-no-files-found: error
+          compression-level: 0
           retention-days: 3
 
   native-proof:

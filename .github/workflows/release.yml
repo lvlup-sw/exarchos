@@ -11,13 +11,7 @@ on:
       - 'v*.*.*'
 
 permissions:
-  contents: write
-  # id-token: write is required by npm's trusted-publishing flow (OIDC).
-  # npm CLI 11.5.1+ exchanges the GitHub Actions OIDC token for a short-lived
-  # publish credential; no NPM_TOKEN secret needs to be configured. Trusted
-  # Publisher must be enrolled on npmjs.com for @lvlup-sw/exarchos pointing
-  # at this repo + workflow (lvlup-sw/exarchos / .github/workflows/release.yml).
-  id-token: write
+  contents: read
   # Resolves the @lvlup-sw scope from GitHub Packages (see .npmrc). This is a
   # READ grant for installing; the publish of this package still goes to
   # npmjs.org, pinned by publishConfig.registry in package.json.
@@ -51,8 +45,12 @@ jobs:
         run: node tools/release/pin-trust-root.mjs --check
 
   release:
-    name: Publish Release
+    name: Publish npm package
     needs: signed-native-proof
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
     # ubuntu-latest matches binary-matrix below — the self-hosted Azure Container
     # Apps Job runner (caj-github-runner-dev, 4 GiB / 8 GiB ephemeral) reproducibly
     # hangs on a plain `npm ci` for this workload (net RX dies
@@ -88,7 +86,12 @@ jobs:
       - run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
       - run: npm run typecheck
       - run: npm run test:run
-      - run: npm run build
+      - name: Build npm package files
+        run: |
+          npx --no-install tsc
+          npm run build:skills
+          npm run build:binding
+          npm run build:release-verifier
 
       - name: Download the proven native assets for npm
         uses: actions/download-artifact@v4
@@ -100,10 +103,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rm -f dist/bin/exarchos-* dist/bin/testgen-*
+          mkdir -p dist/bin
           find dist/release -maxdepth 1 -type f \
-            \( -name 'exarchos-*' -o -name 'testgen-*' \) \
-            ! -name '*.sha512' ! -name '*.json' -exec cp {} dist/bin/ \;
+            -name 'exarchos-*' ! -name '*.sha512' ! -name '*.json' \
+            -exec install -m 0755 {} dist/bin/ \;
 
       - name: Publish to npm
         # Prerelease tags (e.g. v2.9.0-rc.1) must NOT land under the default
@@ -121,7 +124,7 @@ jobs:
         # remove it once OIDC has shipped one stable release without incident.
         run: |
           npm --version
-          if [[ "${{ github.ref_name }}" == *-* ]]; then
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             npm publish --access public --tag rc
           else
             npm publish --access public
@@ -169,8 +172,6 @@ jobs:
     needs: trust-root-gate
     # Build only semver-shaped tags. A tag must match the package version
     # before the stage job signs the resulting assets.
-    # A non-semver `v*` tags continue to drive the npm-only `release` job
-    # but must not produce or mutate GitHub Release assets.
     if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '.')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -478,6 +479,8 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           fail_on_unmatched_files: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ contains(github.ref_name, '-') && 'false' || 'true' }}
           # Release body template — advertises the two bootstrap scripts
           # (`tools/release/get-exarchos.sh` / `.ps1`). The trailing auto-
           # generated asset list is produced by GitHub from the `files:`
@@ -487,13 +490,16 @@ jobs:
 
             **Unix (macOS / Linux):**
             ```bash
-            curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash
+            curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash -s -- --version ${{ github.ref_name }}
             ```
 
             **Windows (PowerShell):**
             ```powershell
-            irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
+            & ([scriptblock]::Create((irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1))) -Version ${{ github.ref_name }}
             ```
+
+            Close old Exarchos processes and back up the state directory before upgrading.
+            See the [upgrade notes](https://github.com/lvlup-sw/exarchos/blob/${{ github.ref_name }}/CHANGELOG.md#v300-rc1-upgrade).
 
             ## Assets
 
