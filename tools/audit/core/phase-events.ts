@@ -35,7 +35,6 @@ export interface PhaseEventContractOf<T extends string> {
   readonly runtimeEmits: readonly PhaseRuntimeEmissionRowOf<T>[];
 }
 
-export type PhaseEventRow = PhaseEventRowOf<EventType>;
 export type PhaseRuntimeEmissionRow = PhaseRuntimeEmissionRowOf<EventType>;
 export type PhaseEventContract = PhaseEventContractOf<EventType>;
 
