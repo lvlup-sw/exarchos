@@ -183,13 +183,15 @@ describe('complete approved graph compilation', () => {
     expect(receipt.capsule.graph.tasks.map(node => node.stage)).toEqual(Array(4).fill({ kind: 'task-batch', stepId: 'build' }));
   });
 
-  it('DefaultCompiler_KeepsTheHistoricalFrontier', async () => {
+  it('HistoricalCompiler_CannotRecordANewFrontier', async () => {
     const s = await fixture(textOf(threeWaves()));
-    const receipt = await s.prepare({ compilerVersion: 'exarchos-prepare-7' });
-    expect(receipt.capsule.provenance.compilerVersion).toBe('exarchos-prepare-7');
-    expect(receipt.capsule.graph.tasks).toEqual([{ taskId: 'root', title: 'root', stepId: 'delegate' }]);
-    expect(receipt.capsule.graph.dependencies).toEqual([]);
-    expect(receipt.capsule.settlementContract.verificationMode).toBeUndefined();
+    const rows = await s.events.query(STREAM);
+    const put = vi.spyOn(s.events.bundleStore, 'put');
+    expect(await s.call({ compilerVersion: 'exarchos-prepare-7' })).toMatchObject({
+      success: false, error: { code: 'PREPARE_INTENT_REQUIRED' },
+    });
+    expect(await s.events.query(STREAM)).toEqual(rows);
+    expect(put).not.toHaveBeenCalled();
   });
 
   it('DefaultTypedCompiler_ActivatesCompleteApprovedGraph', async () => {
