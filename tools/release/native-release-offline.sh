@@ -6,9 +6,9 @@ case "$(uname -s)" in
     root_uid=$(id -u)
     root_gid=$(id -g)
     node_bin=$(command -v node)
-    sudo --preserve-env=EXARCHOS_PROOF_ROOT,PATH unshare --net -- \
+    sudo unshare --net -- \
       setpriv --reuid "$root_uid" --regid "$root_gid" --clear-groups --no-new-privs \
-      "$node_bin" tools/release/native-release-proof.mjs verify
+      env "EXARCHOS_PROOF_ROOT=$EXARCHOS_PROOF_ROOT" "PATH=$PATH" "$node_bin" tools/release/native-release-proof.mjs verify
     ;;
   Darwin)
     sandbox-exec -p '(version 1) (allow default) (deny network*)' \
