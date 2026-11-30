@@ -210,7 +210,6 @@ async function installScenarios() {
     install(clean, candidateVersion, candidate, names, trust),
     install(upgrade, candidateVersion, candidate, names, trust),
   ]);
-  // The upgrade home contains a real v2 workflow and user-owned host settings.
   const saved = await homeFileHashes(upgrade.home);
   assert(Object.keys(saved).some((name) => name.startsWith(path.relative(upgrade.home, legacyState) + path.sep)));
   assert(Object.hasOwn(saved, '.claude.json'));
