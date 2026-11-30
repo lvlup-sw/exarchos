@@ -373,7 +373,7 @@ async function assertMixedReplay(s: Fixture, membershipSize: number, legacyExtra
   await s.store.append(legacy, { type: 'workflow.transition', data: { from: 'plan', to: 'delegate' } });
   expect(await appender.append(legacy, [patch], legacyKey)).toMatchObject({ ok: true, kind: 'committed' });
   const { capsule, definition } = historicalFixture(textOf([task(legacyTask)]), false);
-  const legacyReceipt = await commitPreparedCapsule({ stateDir: s.stateDir, eventStore: s.store }, {
+  const legacyReceipt = await commitPreparedCapsule({ stateDir: s.stateDir, eventStore: s.store, enableTelemetry: false }, {
     streamId: legacy,
     operationId: 'prepare:historical-mixed-stream',
     requestDigest: 'sha256:historical-mixed-stream',
