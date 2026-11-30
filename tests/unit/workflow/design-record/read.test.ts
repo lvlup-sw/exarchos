@@ -126,7 +126,7 @@ describe('design record reader', () => {
   });
 
   it('uses raw fence info and requires a closing fence at EOF', () => {
-    for (const info of ['remit&#45;plan-v1', 'remit\\-plan-v1', '&#101;xarchos-plan-v1', 'remit-plan-v1 metadata']) {
+    for (const info of ['remit&#45;plan-v1', 'remit\\-plan-v1', '&#114;emit-plan-v1', 'remit-plan-v1 metadata']) {
       expect(readDesignRecord(record(JSON.stringify(plan), '```', info), reference).kind).toBe('invalid');
     }
     for (const suffix of ['', '\n', '\r\n']) {

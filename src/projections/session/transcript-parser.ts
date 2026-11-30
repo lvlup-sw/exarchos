@@ -62,10 +62,10 @@ interface ToolResultBlock {
   envelopeText: string | undefined;
 }
 
-/** The four fields that only the event of an Remit call carries. */
+/** The four fields that only the event of a Remit call carries. */
 type RemitCallFields = Pick<SessionToolEvent, 'action' | 'featureId' | 'failed' | 'toolUseId'>;
 
-/** The input fields that name the workflow of an Remit call, in their order of precedence. */
+/** The input fields that name the workflow of a Remit call, in their order of precedence. */
 const WORKFLOW_INPUT_FIELDS: readonly string[] = ['featureId', 'streamId', 'stream', 'workflowId'];
 
 /**
@@ -105,7 +105,7 @@ function workflowOf(input: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-/** Builds the four fields of the event of an Remit call. A call with no result is not failed. */
+/** Builds the four fields of the event of a Remit call. A call with no result is not failed. */
 function remitCallFields(toolUse: ToolUseBlock, result: ToolResultBlock | undefined): RemitCallFields {
   const action = toolUse.input.action;
   const featureId = workflowOf(toolUse.input);

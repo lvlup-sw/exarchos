@@ -1,5 +1,6 @@
 /** Structural prepared-bundle codec. Semantic record validation belongs to the record reader. */
 import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
+import { hasImportedBundle } from './imported-compilers.js';
 import { z } from 'zod';
 import { readDesignRecord } from '../../workflow/design-record/read.js';
 import { checkDefinitionDocument } from '../../workflow/definitions/extension.js';
@@ -31,6 +32,7 @@ export const PreparedBundleV1Schema = z
 export interface PreparedBundleV1 {
   readonly capsule: RemitCapsuleV1;
   readonly definition: WorkflowDefinitionV1;
+  readonly sourceDefinition?: Record<string, unknown>;
   readonly designRecord?: { readonly reference: string; readonly text: string };
 }
 
@@ -121,7 +123,18 @@ export function encodePreparedBundle(bundle: PreparedBundleV1): Uint8Array {
 /** Decode bytes recovered from custody. Throws on anything either contract refuses. */
 export function decodePreparedBundle(bytes: Uint8Array): PreparedBundleV1 {
   const parsed = PreparedBundleV1Schema.parse(JSON.parse(Buffer.from(bytes).toString('utf8')));
-  const bundle = { capsule: parsed.capsule, definition: WorkflowDefinitionV1Schema.parse(parsed.definition),
+  const compiler = parsed.capsule.provenance.compilerVersion;
+  const namespace = compilerNamespace(compiler);
+  let kernel = parsed.definition;
+  if (namespace !== 'remit') {
+    if (compiler === undefined || !hasImportedBundle(compiler, bytes)) throw new Error('Unregistered historic bundle');
+    const step = z.object({ runtime: z.unknown().optional() }).passthrough();
+    const steps = z.array(step).parse(kernel.steps).map(value =>
+      value.runtime === namespace ? { ...value, runtime: 'remit' } : value);
+    kernel = { ...kernel, steps };
+  }
+  const bundle = { capsule: parsed.capsule, definition: WorkflowDefinitionV1Schema.parse(kernel),
+    ...(namespace === 'remit' ? {} : { sourceDefinition: parsed.definition }),
     ...(parsed.designRecord !== undefined ? { designRecord: parsed.designRecord } : {}),
   };
   if (compilerPolicy(bundle.capsule.provenance.compilerVersion).immutable

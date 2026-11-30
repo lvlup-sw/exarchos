@@ -1,7 +1,7 @@
 import { parse as parseYaml } from 'yaml';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
-import { projectConfigNames, REMIT_CONFIG_NAMES } from './project-names.js';
+import { projectConfigFilenames } from './project-names.js';
 import { walkToRepoRoot } from './load-remit-config.js';
 import { ProjectConfigSchema, FullRemitConfigSchema, type ProjectConfig } from './yaml-schema.js';
 import { logger } from '../logger.js';
@@ -9,7 +9,7 @@ import { logger } from '../logger.js';
 const configLogger = logger.child({ subsystem: 'config' });
 
 /** Project config names in load and digest order. */
-export const PROJECT_CONFIG_FILENAMES: readonly string[] = REMIT_CONFIG_NAMES;
+export const PROJECT_CONFIG_FILENAMES: readonly string[] = projectConfigFilenames;
 
 /** Top-level sections that the fallback parser validates one at a time. */
 const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow', 'tools', 'hooks', 'plugins'] as const;
@@ -19,7 +19,7 @@ const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow', 'tools', 'hoo
  * It returns an empty config if no file is found, or if the file cannot be read or parsed.
  */
 export function loadProjectConfig(projectRoot: string): ProjectConfig {
-  for (const filename of projectConfigNames(projectRoot)) {
+  for (const filename of projectConfigFilenames) {
     const configPath = resolve(projectRoot, filename);
     if (existsSync(configPath)) {
       try {

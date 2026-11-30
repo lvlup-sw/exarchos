@@ -61,8 +61,8 @@
   },
   "operationId": "prepare:b6a9b7d2da969a54fa2774fc4fef0bc13b3bc47bbbfac80edc4f8192cf5dc36b",
   "requestDigest": "sha256:b6a9b7d2da969a54fa2774fc4fef0bc13b3bc47bbbfac80edc4f8192cf5dc36b",
-  "capsuleDigest": "2140338630e0276526685d82afb15a7824b23fbfa6ebe4d215a04fd17aa4d2b0",
-  "definitionVersion": "fb23880b4958b39590a7a3008c22bdbb819d944d8c2fee99fab512202eb46fc9",
+  "capsuleDigest": "01c1bdb53f028c86b460ea41f88a4ed6b6cfbebcff1d8c002c3dc59213bdd97c",
+  "definitionVersion": "d9442775f68a8966ad24d19379b0177046369f9c247fd43f23858b2478dfaf19",
   "capsule": {
     "authority": {
       "assumptions": [
@@ -285,7 +285,7 @@
     },
     "identity": {
       "capsuleVersion": 1,
-      "definitionVersion": "fb23880b4958b39590a7a3008c22bdbb819d944d8c2fee99fab512202eb46fc9",
+      "definitionVersion": "d9442775f68a8966ad24d19379b0177046369f9c247fd43f23858b2478dfaf19",
       "designVersion": "design-v1",
       "workflowId": "feat-prepare-golden"
     },
@@ -337,7 +337,7 @@
       "compilerVersion": "remit-prepare-5",
       "sources": [
         {
-          "digest": "fb23880b4958b39590a7a3008c22bdbb819d944d8c2fee99fab512202eb46fc9",
+          "digest": "d9442775f68a8966ad24d19379b0177046369f9c247fd43f23858b2478dfaf19",
           "sourceId": "workflow-definition"
         },
         {
@@ -673,10 +673,10 @@
         }
       }
     ],
-    "capsuleDigest": "2140338630e0276526685d82afb15a7824b23fbfa6ebe4d215a04fd17aa4d2b0",
+    "capsuleDigest": "01c1bdb53f028c86b460ea41f88a4ed6b6cfbebcff1d8c002c3dc59213bdd97c",
     "capsuleVersion": 1,
     "compilerVersion": "remit-prepare-5",
-    "definitionVersion": "fb23880b4958b39590a7a3008c22bdbb819d944d8c2fee99fab512202eb46fc9",
+    "definitionVersion": "d9442775f68a8966ad24d19379b0177046369f9c247fd43f23858b2478dfaf19",
     "designVersion": "design-v1",
     "operationId": "prepare:b6a9b7d2da969a54fa2774fc4fef0bc13b3bc47bbbfac80edc4f8192cf5dc36b",
     "requestDigest": "sha256:b6a9b7d2da969a54fa2774fc4fef0bc13b3bc47bbbfac80edc4f8192cf5dc36b",

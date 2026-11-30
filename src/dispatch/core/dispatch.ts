@@ -729,7 +729,7 @@ export async function dispatch(
           'THE OPERATION COMPLETED AND ITS EFFECTS ARE PERFORMED — do NOT retry this ' +
           'call; retrying repeats a mutation that already succeeded. Its result is ' +
           'preserved on `data`. What failed is the bookkeeping: the declaration and ' +
-          'the handler have drifted, which is an Remit defect rather than a ' +
+          'the handler have drifted, which is a Remit defect rather than a ' +
           "malformed call. Reconcile the action's `autoEmits` with what its handler " +
           'appends; to surface the finding without failing the run, set ' +
           '`events.emission-enforcement: advisory` in `.remit.yml`.',

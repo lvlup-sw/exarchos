@@ -7,7 +7,7 @@ import {
   type ConfigDeprecation,
 } from './remit-config-schema.js';
 
-import { projectConfigNames } from './project-names.js';
+import { projectConfigFilenames } from './project-names.js';
 
 export interface LoadResult {
   /**
@@ -86,7 +86,7 @@ export type RemitConfigOutcome =
   | ({ readonly kind: 'invalid' } & RemitConfigLoadFailure);
 
 function localConfig(root: string): string | null {
-  const names = projectConfigNames(root);
+  const names = projectConfigFilenames;
   for (const name of names) {
     const file = resolve(root, name);
     if (existsSync(file)) return file;

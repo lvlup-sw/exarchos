@@ -19,7 +19,7 @@ The Astro build serves two bootstrap scripts at the root of `remit.lvlup.softwar
 2. Run `npm run docs:build`. Compare each generated installer with its release source.
 3. From `docs/`, run `npm exec --yes --package=cf@1.0.0-rc.2 -- cf deploy ./dist --mode production --dry-run` using Node.js 24.22.
 4. Check the target Worker, domain and existing deployment in the organization account. Record the previous Worker version.
-5. Dispatch **Publish Remit website** at the verified release tag. The production environment supplies `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Use a deployment token scoped to the Worker and custom domain.
+5. Dispatch **Publish Remit website** at the verified release tag. The workflow checks the public signed CLI installation before enabling the copyable commands. The production environment supplies `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Use a deployment token scoped to the Worker and custom domain.
 6. Fetch both installer URLs without credentials. Compare response bytes to the exact release sources. Run each installer in a clean home. Fetch an unknown path and confirm HTTP 404.
 
 For a public preview, use the same build and deploy command with `--mode preview`. This targets a separate Worker on the account’s public Workers development subdomain. Roll back the production Worker to the recorded version if a public probe fails.

@@ -39,7 +39,7 @@ const OK = 'node -e ""';
 /** The chain spawns Git and runs the approved integration suite. */
 const CASE_TIMEOUT_MS = 120_000;
 /** The pinned digest of the full feature definition. It equals the feature literal of `pin-definition.test.ts`, and both change together. */
-const FEATURE_DEFINITION_VERSION = '4a7b4783e378ea8eef94d017041f1dc5ee5a59a3ba856f1619da8d584d300105';
+const FEATURE_DEFINITION_VERSION = 'f5d32f859937049e44d1ff03a296fe23b21475a37c57474d9ae165f5b8e6d799';
 
 /** The body of a module that returns `value`. */
 function moduleOf(value: number): string {

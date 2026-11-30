@@ -1,5 +1,5 @@
 /**
- * A typed, content-addressed record of the identity of an Remit install.
+ * A typed, content-addressed record of the identity of a Remit install.
  * It has five dimensions: `binary`, `plugin`, `skill`, `schema`, and `cache`. A mixed or stale install differs on one or more of them.
  * Each digest normalizes line endings and path separators.
  * Thus the same content gives the same digest on Windows and on Linux, and the freshness check gives no false positive across platforms.

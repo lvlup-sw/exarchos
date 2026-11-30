@@ -48,6 +48,9 @@ export const RETAINED: ReadonlyArray<{ readonly path: string; readonly because: 
         'gate is added, retyped or re-bound: it names the four resolver families, the three ' +
         'execution tracks, and which obligations record nothing. Sibling to system-design.html.',
     },
+    { path: 'docs/src/', because: 'The public site builds its pages and installer routes from this source.' },
+    { path: 'docs/astro.config.mjs', because: 'Astro reads this site configuration at build time.' },
+    { path: 'docs/cloudflare.config.ts', because: 'The Cloudflare CLI reads the site deployment configuration.' },
     {
       path: 'docs/public/',
       because:

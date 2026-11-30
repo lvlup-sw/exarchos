@@ -9,9 +9,7 @@ function Add-FirewallProgram([string]$Path) {
 }
 
 foreach ($scenario in @('clean', 'upgrade')) {
-    foreach ($name in @('remit.exe')) {
-        Add-FirewallProgram (Join-Path $env:REMIT_PROOF_ROOT "$scenario/package/dist/bin/$name")
-    }
+    Add-FirewallProgram (Join-Path $env:REMIT_PROOF_ROOT "$scenario/package/dist/bin/remit.exe")
 }
 Add-FirewallProgram (Join-Path $env:REMIT_PROOF_ROOT "clean/home/.remit/testgen/$version/$digest/testgen-windows-x64.exe")
 

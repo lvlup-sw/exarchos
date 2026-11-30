@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { parse as parseYaml } from 'yaml';
-import { projectConfigNames } from '../config/project-names.js';
+import { projectConfigFilenames } from '../config/project-names.js';
 import type { RemitConfigInput } from '../config/remit-config-schema.js';
 import { FullRemitConfigSchema } from '../config/yaml-schema.js';
 import {
@@ -213,7 +213,7 @@ function discoverInvariantsConfig(
 ): DiscoveredInvariantsConfig {
   let dir = path.dirname(path.resolve(catalogFilePath));
   while (true) {
-    for (const filename of projectConfigNames(dir)) {
+    for (const filename of projectConfigFilenames) {
       const candidate = path.join(dir, filename);
       if (fs.existsSync(candidate)) {
         return { config: parseInvariantsBlock(candidate), root: dir };

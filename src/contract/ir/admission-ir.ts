@@ -34,7 +34,7 @@ export const PolicyRefSchema = SharedStableIdSchema;
 /** A reference to a requirement DEFINED in the same document. */
 export const RequirementRefSchema = SharedStableIdSchema;
 /**
- * A reference to an Remit action by its `<tool>.<action>` ActionId. It is a stable id.
+ * A reference to a Remit action by its `<tool>.<action>` ActionId. It is a stable id.
  * `references.ts` resolves it against the real ActionId set.
  */
 export const ActionRefSchema = SharedStableIdSchema;

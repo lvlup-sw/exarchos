@@ -108,7 +108,7 @@ SRC="$fixtures/\$BASENAME"
 if [[ ! -f "\$SRC" ]]; then
     # Fall back: if URL is the GitHub releases API endpoint, serve latest.json
     case "\$URL" in
-        *api.github.com/repos/*/releases/latest*)
+        *api.github.com/repos/*/releases?per_page=*)
             SRC="$fixtures/latest.json"
             ;;
     esac
@@ -156,7 +156,8 @@ stage_release_fixture() {
     banner="$banner"',"contract":{"digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","approvedBy":"P03-02","authorityCount":7}};'
 
     {
-        printf '#!/bin/sh\necho "remit dummy %s"\nexit 0\n' "$version"
+        printf '%s\n' '#!/bin/sh' 'if [ -n "${PLUGIN_LOG:-}" ]; then printf "%s\n" "$*" >> "$PLUGIN_LOG"; fi'
+        printf 'echo "remit dummy %s"\nexit 0\n' "$version"
         printf '%s\n' "$banner"
     } > "$fixtures/$asset"
     sha512sum "$fixtures/$asset" | awk '{print $1}' > "$fixtures/$asset.sha512"
@@ -801,6 +802,44 @@ else
     fail "GetRemit_ModifiedSourceState_AllowedWithFlag (exit=$EXIT_CODE)"
     echo "  Output: $OUTPUT"
 fi
+teardown
+
+# Exercise the unpinned README command before and after the first stable release.
+setup
+FIXTURES="$TMPDIR_ROOT/fixtures"
+mkdir -p "$FIXTURES"
+mock_uname Linux x86_64
+mock_curl "$FIXTURES"
+mock_verifier 0
+touch "$FAKE_BIN/codex" "$FAKE_BIN/claude"
+chmod +x "$FAKE_BIN/codex" "$FAKE_BIN/claude"
+candidate='{"tag_name":"v3.0.0-rc.2","prerelease":true,"assets":[{"name":"remit-release-manifest.json"}]}'
+stable='{"tag_name":"v3.0.0","prerelease":false,"assets":[{"name":"remit-release-manifest.json"}]}'
+for version in 3.0.0-rc.2 3.0.0; do
+    stage_release_fixture "$FIXTURES" remit-linux-x64 "$version"
+    sha512sum "$FIXTURES/remit-linux-x64" > "$FIXTURES/remit-linux-x64.sha512"
+    if [[ $version == 3.0.0 ]]; then
+        printf '[%s,%s]' "$candidate" "$stable" > "$FIXTURES/latest.json"
+    else
+        printf '[%s,{"tag_name":"v2.15.0","prerelease":false,"assets":[]}]' "$candidate" > "$FIXTURES/latest.json"
+    fi
+    for choice in auto codex none; do
+        : > "$TMPDIR_ROOT/plugin.log"
+        HOME="$TEST_HOME" REMIT_INSTALL_DIR="$TEST_INSTALL" PLUGIN_LOG="$TMPDIR_ROOT/plugin.log" \
+            REMIT_RELEASE_VERIFIER="$VERIFIER_ENV_VERIFIER" REMIT_TRUST_ROOT_PEM_FILE="$VERIFIER_ENV_PEM" \
+            REMIT_PLUGIN_TARGETS="$choice" PATH="$FAKE_BIN:$PATH" bash "$SCRIPT_UNDER_TEST" > "$TMPDIR_ROOT/install.log"
+        case "$choice" in
+            auto) expected='plugin install --targets codex,claude-code' ;;
+            codex) expected='plugin install --targets codex' ;;
+            none) expected='' ;;
+        esac
+        if [[ $(cat "$TMPDIR_ROOT/plugin.log") == "$expected" ]]; then
+            pass "GetRemit_SelectReleaseAndPluginTargets_$version-$choice"
+        else
+            fail "GetRemit_SelectReleaseAndPluginTargets_$version-$choice"
+        fi
+    done
+done
 teardown
 
 # ============================================================

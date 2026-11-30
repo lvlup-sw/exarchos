@@ -22,9 +22,6 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
 
-/** The key the destination repository files this project's documents under. */
-const ARCHIVE_KEYS = ['remit', 'remit'];
-
 function parseArgs(argv) {
   const out = { docsRepo: undefined, unmount: false };
   for (let i = 0; i < argv.length; i++) {
@@ -50,8 +47,7 @@ function resolveDocsRepo(explicit) {
 function main() {
   const { docsRepo: explicit, unmount } = parseArgs(process.argv.slice(2));
   const docsRepo = resolveDocsRepo(explicit);
-  const roots = ARCHIVE_KEYS.map((key) => path.join(docsRepo, key, 'docs'));
-  const sourceRoot = roots.find(existsSync) ?? roots[0];
+  const sourceRoot = path.join(docsRepo, 'remit', 'docs');
 
   if (!unmount && !existsSync(sourceRoot)) {
     console.error(

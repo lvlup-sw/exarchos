@@ -607,12 +607,12 @@ describe('observed call count', () => {
     expect(count.distinctIds).toBe(63);
     expect(count.noTranscript).toEqual([]);
     expect(count.files.map((file) => [file.path, file.sha256, file.lines, file.skippedLines, file.calls])).toEqual([
-      ['recorded-session.jsonl', '95a56e08df6c5003e7af53fb0bde9222ed32c110060aeb1a30cf99c18ca27eda', 122, 0, 55],
-      ['subagents/agent-fixture.jsonl', '3834966606513c7dbb32852366ebfc804965c5f8f2b4a63d485479261e967606', 14, 0, 7],
+      ['recorded-session.jsonl', 'cc7822e4318cf4488ea12e5836cf639d09253f4f2a0cc743e4ecf55a51b24163', 122, 0, 55],
+      ['subagents/agent-fixture.jsonl', '9d7b295300da2d8621db35db42430b0451de07928ad541ab6056fb262359b5ff', 14, 0, 7],
       ['subagents/agent-implementer.jsonl', '3231e91713cf0d1588d3b12a81232d3da424953d5d2ee6a706eb073070a20468', 2, 0, 0],
       [
         'subagents/workflows/wf_fixture/agent-coordinator.jsonl',
-        'e7dce082d14136d1ec8e4459914b0e69ff89f79aee6450e5b592c09f7f5692ca',
+        'fcc76a29d59702a5b170139030f530e881506132485737d447654689472956f9',
         2,
         0,
         1,

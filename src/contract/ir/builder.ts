@@ -122,7 +122,7 @@ export type AdmissionIrValidation =
   | { readonly ok: false; readonly stage: 'references'; readonly references: ReferenceVerdict };
 
 /**
- * The entry point for an Remit consumer of the shared IR. It validates the structure of an
+ * The entry point for a Remit consumer of the shared IR. It validates the structure of an
  * untrusted value, then resolves its references. A document must pass both checks.
  */
 export function validateAdmissionIrDocument(

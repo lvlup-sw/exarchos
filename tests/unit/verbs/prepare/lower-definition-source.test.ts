@@ -4,13 +4,13 @@ import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-defini
 import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition, kernelOf } from '../../../../src/workflow/definitions/built-in.js';
 import { lexModule } from '../../../../tools/test-helpers/module-lexer.js';
 
-/** Digests of the canonical kernels recorded before the legacy executor retired. */
-const PRE_RETIREMENT_KERNELS = {
-  feature: 'a22adc8c4e0ac510f9ae05fffea77b252c91dc6a4d08dfd087c1c98fec046428',
-  debug: '9baacc58a2ac48a7631b62ed54088ccd5658578200a25a0fd60b68d57f65bdfa',
-  refactor: '43026d3d6759b5522666802dcd750bd2939eea9897ff1369dcb1ee1d575b86aa',
-  oneshot: '3eb31cbf2e44da2d45ace758abc1b246d6ca27272ea35610b248ba55174389ee',
-  discovery: '7c0f7ffdae1f8dd7a0a8181aa862857730cc3d9e2b1f8bac077cd25d406b69e0',
+/** Digests of the canonical kernels for harness-neutral built-in definitions. */
+const PINNED_KERNELS = {
+  feature: 'd04daebf9c96a973ed73c839eaaa2be2e430dc577d17a9b8977e01f4053a6f17',
+  debug: '3505659d87d30ac44b93e7ebbc973d68ca9f84d1e6234de1742c7d1a90f77e01',
+  refactor: '5a725a876723d998e79599ed317d6546a3e58452c7be383ceff93477e2f80681',
+  oneshot: '28151b9ed8bdb787487bcb1dcee487fb29da2793392bdb0ff3a2df3c9414741a',
+  discovery: '69614163264814830179ac9a764765747dcd2bb92144b6b962620cb8bad18d62',
 };
 
 describe('the source of the lowered kernel', () => {
@@ -25,6 +25,6 @@ describe('the source of the lowered kernel', () => {
     const lowered = lowerBuiltInDefinition(type);
     expect(lowered?.definition).toStrictEqual(kernelOf(builtInDefinition(type)));
     expect(Object.hasOwn(lowered?.definition ?? {}, 'remit')).toBe(false);
-    expect(lowered?.definitionVersion).toBe(PRE_RETIREMENT_KERNELS[type]);
+    expect(lowered?.definitionVersion).toBe(PINNED_KERNELS[type]);
   });
 });

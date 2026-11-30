@@ -931,6 +931,21 @@ function Invoke-Download {
     Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -ErrorAction Stop
 }
 
+function Resolve-PluginTargets([string]$PluginTargets, [switch]$Unattended) {
+    if ($PluginTargets -eq 'auto') {
+        $detected = @(
+            if (Get-Command codex -ErrorAction SilentlyContinue) { 'codex' }
+            if (Get-Command claude -ErrorAction SilentlyContinue) { 'claude-code' }
+        )
+        $PluginTargets = if ($detected.Count) { $detected -join ',' } else { 'none' }
+        if ($detected.Count -and [Environment]::UserInteractive -and ![Console]::IsInputRedirected -and !$Unattended -and !([Environment]::GetCommandLineArgs() -match '^-NonI(nteractive)?$')) {
+            $selected = Read-Host "Install the Remit plugin for ${PluginTargets}? Enter targets, none, or press Return for all"
+            if ($selected) { $PluginTargets = $selected }
+        }
+    }
+    return $PluginTargets
+}
+
 function Install-Binary {
     param(
         [Parameter(Mandatory)][string]$AssetName,
@@ -1026,17 +1041,7 @@ function Install-Binary {
                 Write-Host "[remit] $InstallDir already present in user Path."
             }
         }
-        if ($PluginTargets -eq 'auto') {
-            $detected = @(
-                if (Get-Command codex -ErrorAction SilentlyContinue) { 'codex' }
-                if (Get-Command claude -ErrorAction SilentlyContinue) { 'claude-code' }
-            )
-            $PluginTargets = if ($detected.Count) { $detected -join ',' } else { 'none' }
-            if ($detected.Count -and [Environment]::UserInteractive -and ![Console]::IsInputRedirected -and !$GithubActionsMode -and !([Environment]::GetCommandLineArgs() -match '^-NonI(nteractive)?$')) {
-                $selected = Read-Host "Install the Remit plugin for ${PluginTargets}? Enter targets, none, or press Return for all"
-                if ($selected) { $PluginTargets = $selected }
-            }
-        }
+        $PluginTargets = Resolve-PluginTargets -PluginTargets $PluginTargets -Unattended:$GithubActionsMode
         if ($PluginTargets -ne 'none') {
             & $finalPath plugin install --targets $PluginTargets
             if ($LASTEXITCODE -ne 0) {

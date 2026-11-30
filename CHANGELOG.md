@@ -13,7 +13,7 @@ remit doctor --import-store "$previous_db" --dry-run --json
 remit doctor --import-store "$previous_db" --json
 ```
 
-Verify a known workflow and export a receipt before resuming work. Keep the original store and executable together for rollback.
+Verify a known workflow and export a receipt before resuming work. Keep the original store and executable together for rollback. After verification, move the former executable out of your PATH and remove its plugin registration through the coding app.
 
 ### v3.0.0-rc.1 upgrade
 

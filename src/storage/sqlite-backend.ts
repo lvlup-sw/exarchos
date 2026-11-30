@@ -401,7 +401,7 @@ export class SqliteBackend implements StorageBackend {
           BEFORE INSERT ON events
           WHEN NEW.writer_epoch IS NOT 7
           BEGIN
-            SELECT RAISE(ABORT, 'The event store requires an Remit v3 writer. Upgrade the older client.');
+            SELECT RAISE(ABORT, 'The event store requires a Remit v3 writer. Upgrade the older client.');
           END;
         CREATE TRIGGER preserve_event_history
           BEFORE DELETE ON events

@@ -6,13 +6,11 @@
  * Every other name keeps its historical meaning, and the decoder refuses no name.
  */
 
-import { StepRuntimeSchema } from '@lvlup-sw/strategos-contracts';
+import { importedNamespace } from './imported-compilers.js';
 
-/** An archived compiler's kernel runtime names its extension and the files included in its signed terms. */
+/** Imported compiler names are bound to the operator-selected source store. */
 export function compilerNamespace(version: string | undefined): string {
-  const namespace = /^([a-z]+)-prepare-[1-9][0-9]*(?:-vcs)?$/.exec(version ?? '')?.[1];
-  if (namespace && StepRuntimeSchema.safeParse(namespace).success) return namespace;
-  return 'remit';
+  return importedNamespace(version) ?? 'remit';
 }
 
 /** The name of the immutable compiler with no integration terms. Typed workflows that it prepared keep it. */

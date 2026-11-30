@@ -96,8 +96,8 @@ describe('the stored-shape decision of the verification profile', () => {
     expect(entryDecision?.schemaVersion).toBe(6);
     expect(Object.keys(entryDecision?.shapes ?? {}).sort()).toEqual([
       'CapsuleSettlementContractSchema', 'ClaimTraceSchema', 'CustomWorkflowStateSchema',
-      'DurableWorkflowTypeSchema', 'RemitCapsuleV1Schema', 'ExecutionSettledData',
-      'PreparedBundleV1Schema', 'SettlementBundleV1Schema', 'SettlementReceiptData',
+      'DurableWorkflowTypeSchema', 'ExecutionSettledData',
+      'PreparedBundleV1Schema', 'RemitCapsuleV1Schema', 'SettlementBundleV1Schema', 'SettlementReceiptData',
       'WorkflowPreparedData', 'WorkflowStartedData', 'WorkflowStartedV11Data', 'WorkflowStateSchema',
     ]);
     expect(entryDecision?.shapes.PreparedBundleV1Schema).toBe('sha256:a9449d8eaacb8bbe862150ab91c9ab2a20433a85bc71e12a0c550d85424b4610');

@@ -28,8 +28,10 @@ describe('public Remit site', () => {
     expect(pages).toEqual(['404.html', 'brand/remit/index.html', 'index.html']);
     const html = readFileSync(path.join(output, 'index.html'), 'utf8');
     expect(html).toContain('Install Remit');
-    expect(html).toContain('https://remit.lvlup.software/get-remit.sh');
-    expect(html).toContain('https://remit.lvlup.software/get-remit.ps1');
+    expect(html).toContain('Installation opens when the signed Remit release is published');
+    expect(html).toContain('href="/get-remit.sh"');
+    expect(html).toContain('href="/get-remit.ps1"');
+    expect(html).not.toContain('| bash');
   });
 
   it('keeps repository documents and mounted archives out of the public site', () => {

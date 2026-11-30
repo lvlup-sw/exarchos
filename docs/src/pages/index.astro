@@ -1,4 +1,5 @@
 ---
+const published = process.env.REMIT_SITE_RELEASE === 'verified';
 const host = Astro.site!.origin;
 const steps = [
   ['Prepare', 'Pin the requirements and checks in a versioned capsule.'],
@@ -19,7 +20,7 @@ const steps = [
   <body>
     <header>
       <img src="/brand/remit/dark-lockup.svg" alt="Remit" width="169" height="42" />
-      <a href="https://github.com/lvlup-sw/remit">Repository ↗</a>
+      {published && <a href="https://github.com/lvlup-sw/remit">Repository ↗</a>}
     </header>
     <main>
       <h1>Verify an agent’s work against your design.</h1>
@@ -27,11 +28,13 @@ const steps = [
       <ol>{steps.map(([step, description]) => <li><h2>{step}</h2><p>{description}</p></li>)}</ol>
       <section aria-labelledby="install">
         <h2 id="install">Install Remit</h2>
+        {published ? <>
         <p>Run the installer for your system. You’ll need Node.js 20 or later.</p>
         <h3>macOS and Linux</h3>
         <pre><code>curl -fsSL {host}/get-remit.sh | bash</code></pre>
         <h3>Windows PowerShell</h3>
         <pre><code>irm {host}/get-remit.ps1 | iex</code></pre>
+        </> : <p>This is a release preview. Installation opens when the signed Remit release is published. You can inspect the <a href="/get-remit.sh">shell installer</a> or <a href="/get-remit.ps1">PowerShell installer</a>.</p>}
       </section>
     </main>
   </body>

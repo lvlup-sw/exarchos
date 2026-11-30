@@ -46,22 +46,27 @@ async function ensureCatalog(host: Host, run: RunHost): Promise<void> {
   await run(host, ['plugin', 'marketplace', 'add', source]);
 }
 
-async function install(host: Host, run: RunHost): Promise<void> {
-  await ensureCatalog(host, run);
+async function enabledState(host: Host, run: RunHost): Promise<boolean | undefined> {
   const raw: unknown = JSON.parse(await run(host, ['plugin', 'list', '--json']));
   if (host === 'codex') {
-    const installed = z.object({ installed: codexPlugin.array() }).parse(raw).installed;
-    if (installed.some(p => p.pluginId === plugin)) return;
-    await run(host, ['plugin', 'marketplace', 'upgrade', catalog]);
-    await run(host, ['plugin', 'add', plugin]);
-    return;
+    return z.object({ installed: codexPlugin.array() }).parse(raw).installed.find(p => p.pluginId === plugin)?.enabled;
   }
+  return claudePlugin.array().parse(raw).find(p => p.scope === 'user' && p.id === plugin)?.enabled;
+}
 
-  const installed = claudePlugin.array().parse(raw).filter(p => p.scope === 'user');
-  const current = installed.find(p => p.id === plugin);
-  if (current) return;
-  await run(host, ['plugin', 'marketplace', 'update', catalog]);
-  await run(host, ['plugin', 'install', plugin, '--scope', 'user']);
+async function install(host: Host, run: RunHost): Promise<void> {
+  await ensureCatalog(host, run);
+  const enabled = await enabledState(host, run);
+  if (enabled) return;
+  if (enabled === undefined) {
+    await run(host, ['plugin', 'marketplace', host === 'codex' ? 'upgrade' : 'update', catalog]);
+  }
+  if (host === 'codex') {
+    await run(host, ['plugin', 'add', plugin]);
+  } else {
+    await run(host, ['plugin', enabled === false ? 'enable' : 'install', plugin, '--scope', 'user']);
+  }
+  if (!await enabledState(host, run)) throw new Error(`Enable ${plugin} in ${host} and retry the installer.`);
 }
 
 export async function installHostPlugins(args: string[], run: RunHost = runHost): Promise<number> {

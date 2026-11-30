@@ -1,7 +1,9 @@
+import { recordImportedCustody } from './imported-custody.js';
 import { Database } from 'bun:sqlite';
-import { chmodSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { chmodSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import type { ToolResult } from '../format.js';
+import { publishTempFileSync } from '../utils/atomic-write.js';
 import { expandTilde, resolveStateDir, STORE_DB_FILENAME } from '../utils/paths.js';
 
 /** Resolve a destination through its nearest existing parent, including parent symlinks. */
@@ -52,7 +54,8 @@ export function importStore(file: string, preview: boolean): ToolResult {
     const target = path.join(snapshot, STORE_DB_FILENAME);
     reader.query('VACUUM INTO ?').run(target);
     chmodSync(target, lstatSync(source).mode & 0o777);
-    renameSync(snapshot, destination);
+    recordImportedCustody(reader, snapshot);
+    publishTempFileSync(snapshot, destination);
     return { success: true, data: { status: 'imported', source, destination } };
   } catch (error) {
     return { success: false, error: { code: 'INVALID_INPUT', message: `Store import failed. ${error instanceof Error ? error.message : String(error)}` } };

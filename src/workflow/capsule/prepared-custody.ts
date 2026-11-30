@@ -99,7 +99,7 @@ export function verifyPreparedCustody(selection: PreparedAuthoritySelection, bun
   const { record } = selection;
   const { capsule, definition } = bundle;
   const id = capsule.identity;
-  const digest = contentDigest(definition);
+  const digest = contentDigest(bundle.sourceDefinition ?? definition);
   if (record.workflowId !== selection.streamId || id.workflowId !== record.workflowId
     || id.capsuleVersion !== record.capsuleVersion || id.definitionVersion !== record.definitionVersion
     || id.designVersion !== record.designVersion || capsule.provenance.compilerVersion !== record.compilerVersion
@@ -147,7 +147,7 @@ export async function capsuleOfRecord(
         `record did not pin (record ${record.capsuleDigest}, bytes ${actual})`,
     );
   }
-  const definitionDigest = contentDigest(decoded.definition);
+  const definitionDigest = contentDigest(decoded.sourceDefinition ?? decoded.definition);
   if (definitionDigest !== decoded.capsule.identity.definitionVersion) {
     throw new Error(
       `the prepared capsule v${record.capsuleVersion} on '${record.workflowId}' names definition ` +

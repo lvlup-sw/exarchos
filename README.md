@@ -45,6 +45,8 @@ curl -fsSL https://remit.lvlup.software/get-remit.sh | bash
 irm https://remit.lvlup.software/get-remit.ps1 | iex
 ```
 
+For a CLI-only install, pass `--cli-only` to the shell script or `-CliOnly` to the PowerShell script. In unattended installs, the default registers the plugin for all detected hosts. To add a host later, run `remit plugin install --targets codex` or `remit plugin install --targets claude-code`.
+
 Run `remit --version` and `remit doctor` to check the installation. For an existing workflow store, follow the [upgrade instructions](CHANGELOG.md#remit-candidate-upgrade).
 
 ## From your design to a capsule

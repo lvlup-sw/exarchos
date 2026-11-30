@@ -13,7 +13,7 @@ import {
   type ResolvedVerificationRuntime,
 } from '../../config/test-runtime-resolver.js';
 
-import { projectConfigNames } from '../../config/project-names.js';
+import { projectConfigFilenames } from '../../config/project-names.js';
 
 const HEADER = `# .remit.yml — Remit project configuration.
 #
@@ -77,7 +77,7 @@ export function seedRemitConfig(
   options?: SeedOptions,
 ): SeedResult {
   const exists = options?.exists ?? existsSync;
-  const existing = projectConfigNames(repoRoot, exists).find(name => exists(path.join(repoRoot, name)));
+  const existing = projectConfigFilenames.find(name => exists(path.join(repoRoot, name)));
   const target = path.join(repoRoot, existing ?? '.remit.yml');
   const write = options?.write ?? ((p, contents) => writeFileSync(p, contents, 'utf8'));
   const resolve = options?.resolve ?? ((root: string) => resolveVerificationRuntime(root));

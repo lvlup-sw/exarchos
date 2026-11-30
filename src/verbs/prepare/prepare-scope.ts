@@ -25,7 +25,7 @@ import { loadRemitConfigOutcome, type RemitConfigOutcome } from '../../config/lo
 import { resolveConfig, type ResolvedProjectConfig } from '../../config/resolve.js';
 import type { FullRemitConfig } from '../../config/yaml-schema.js';
 import { compilerNamespace } from '../../contract/capsule/compiler-policy.js';
-import { projectConfigNames } from '../../config/project-names.js';
+import { projectConfigFilenames } from '../../config/project-names.js';
 import { loadProjectConfig, parseProjectConfig } from '../../config/yaml-loader.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import type { CapsuleScope, RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
@@ -143,7 +143,7 @@ type CheckoutConfigSnapshot = {
 export async function checkoutConfigSnapshot(checkout: string, compilerVersion?: string): Promise<CheckoutConfigSnapshot> {
   const entries: ConfigEntry[] = [];
   const namespace = compilerNamespace(compilerVersion);
-  const names = namespace === 'remit' ? projectConfigNames(checkout) : [`.${namespace}.yml`, `.${namespace}.yaml`];
+  const names = namespace === 'remit' ? projectConfigFilenames : [`.${namespace}.yml`, `.${namespace}.yaml`];
   for (const name of names) entries.push(await configEntryOf(checkout, name));
   const selected = entries.find(({ bytes, term }) => bytes !== undefined || term.unreadable !== undefined);
   return {

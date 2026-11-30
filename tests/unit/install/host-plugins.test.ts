@@ -3,8 +3,10 @@ import { installHostPlugins } from '../../../src/install/host-plugins.js';
 
 type Host = 'claude' | 'codex';
 
-function hosts(options: { codexFails?: boolean; foreignCatalog?: boolean } = {}) {
+function hosts(options: { codexFails?: boolean; foreignCatalog?: boolean; initiallyDisabled?: boolean; blocksEnable?: boolean } = {}) {
   const installed = new Set<Host>();
+  const disabled = new Set<Host>(options.initiallyDisabled ? ['claude', 'codex'] : []);
+  for (const host of disabled) installed.add(host);
   const run = vi.fn((host: Host, args: string[]) => {
     const verb = args.join(' ');
     if (verb === 'plugin marketplace list --json') {
@@ -12,14 +14,15 @@ function hosts(options: { codexFails?: boolean; foreignCatalog?: boolean } = {})
       return JSON.stringify(host === 'claude' ? items : {marketplaces: items});
     }
     if (verb === 'plugin list --json') {
-      if (host === 'codex') return JSON.stringify({installed: installed.has(host) ? [{pluginId: 'remit@lvlup-sw', enabled: true}] : []});
+      if (host === 'codex') return JSON.stringify({installed: installed.has(host) ? [{pluginId: 'remit@lvlup-sw', enabled: !disabled.has(host)}] : []});
       const records = [];
-      if (installed.has(host)) records.push({id: 'remit@lvlup-sw', scope: 'user', enabled: true});
+      if (installed.has(host)) records.push({id: 'remit@lvlup-sw', scope: 'user', enabled: !disabled.has(host)});
       return JSON.stringify(records);
     }
-    if (args[1] === 'install' || args[1] === 'add') {
+    if (args[1] === 'install' || args[1] === 'add' || args[1] === 'enable') {
       if (host === 'codex' && options.codexFails) throw new Error('catalog unavailable');
       installed.add(host);
+      if (!options.blocksEnable) disabled.delete(host);
     }
     return '';
   });
@@ -36,6 +39,19 @@ describe('remit plugin install', () => {
     run.mockClear();
     expect(await installHostPlugins(args, run)).toBe(0);
     expect(run.mock.calls.filter(([, args]) => args[1] !== 'list' && args[2] !== 'list')).toEqual([]);
+  });
+
+  it('enables an existing disabled registration in each selected host', async () => {
+    const {run} = hosts({initiallyDisabled: true});
+    expect(await installHostPlugins(['install', '--targets', 'claude-desktop,codex'], run)).toBe(0);
+    expect(run).toHaveBeenCalledWith('claude', ['plugin', 'enable', 'remit@lvlup-sw', '--scope', 'user']);
+    expect(run).toHaveBeenCalledWith('codex', ['plugin', 'add', 'remit@lvlup-sw']);
+    expect(run.mock.calls.filter(([, args]) => ['update', 'upgrade'].includes(args[2] ?? ''))).toEqual([]);
+  });
+
+  it('reports failure if a selected host keeps its registration disabled', async () => {
+    const {run} = hosts({initiallyDisabled: true, blocksEnable: true});
+    expect(await installHostPlugins(['install', '--targets', 'codex'], run)).toBe(1);
   });
 
   it('reports partial failure and retries only the missing registration', async () => {

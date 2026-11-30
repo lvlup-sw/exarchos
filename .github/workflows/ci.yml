@@ -258,6 +258,8 @@ jobs:
       npm_config_build_from_source: 'false'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v6
         with:

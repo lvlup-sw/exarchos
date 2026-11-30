@@ -70,7 +70,7 @@ export interface ResolveWorkspaceOpts {
 const EVENT_DB_FILENAMES = new Set(['remit.db', 'events.db']);
 
 /**
- * Return `true` when `dir` has an Remit workspace signature: `.remit.yml` at
+ * Return `true` when `dir` has a Remit workspace signature: `.remit.yml` at
  * the root, or an event-store db or a `<id>.state.json` under `docs/workflow-state/`.
  * A tracked workspace can have only the event store and no state files.
  * The detector is synchronous, so a walk over many roots has no promise round-trip for each root.
@@ -169,7 +169,7 @@ async function getOrFetchRoots(
 }
 
 /**
- * Walk up from `cwd` to find an Remit workspace signature. The deepest hit wins.
+ * Walk up from `cwd` to find a Remit workspace signature. The deepest hit wins.
  * The walk stops at the filesystem root or after 64 steps, so a symlink loop cannot spin.
  * Return `undefined` on a miss.
  */

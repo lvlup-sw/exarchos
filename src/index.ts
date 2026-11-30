@@ -172,6 +172,11 @@ async function main() {
 
   fs.mkdirSync(stateDir, { recursive: true });
 
+  const { withImportedCustody } = await import('./storage/imported-custody.js');
+  return withImportedCustody(stateDir, () => runStoreCli(stateDir));
+}
+
+async function runStoreCli(stateDir: string): Promise<void> {
   const backend = await initializeBackend(stateDir);
   registerBackendCleanup(backend);
 

@@ -94,6 +94,31 @@ describe('tools/release/get-remit.ps1', () => {
     expect(combined).toMatch(/\.sha512/);
   }, 60_000);
 
+  it('selects the publish channel and detected plugin targets in an unattended shell', async () => {
+    if (!(await hasPwsh())) return;
+    const script = [
+      ". ./tools/release/get-remit.ps1 -LoadOnly",
+      "$ErrorActionPreference = 'Stop'",
+      "$env:REMIT_LATEST_VERSION = $null",
+      "$asset = @{ name = 'remit-release-manifest.json' }",
+      "$candidate = @{ tag_name = 'v3.0.0-rc.2'; prerelease = $true; assets = @($asset) }",
+      "$stable = @{ tag_name = 'v3.0.0'; prerelease = $false; assets = @($asset) }",
+      "function Invoke-RestMethod { return $releases }",
+      "$releases = @($candidate, @{ tag_name = 'v2.15.0'; assets = @() })",
+      "if ((Resolve-LatestVersion) -ne $candidate.tag_name) { throw 'Expected candidate' }",
+      "$releases += $stable",
+      "if ((Resolve-LatestVersion) -ne $stable.tag_name) { throw 'Expected stable' }",
+      "function codex {}; function claude {}",
+      "if ((Resolve-PluginTargets auto -Unattended) -ne 'codex,claude-code') { throw 'Expected detected hosts' }",
+      "if ((Resolve-PluginTargets codex -Unattended) -ne 'codex') { throw 'Expected selected host' }",
+      "if ((Resolve-PluginTargets none -Unattended) -ne 'none') { throw 'Expected CLI only' }",
+    ].join('\n');
+    const result = await spawnAsync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], {
+      timeout: 30_000, cwd: REPO_ROOT,
+    });
+    expect(result.status, result.stderr).toBe(0);
+  }, 60_000);
+
   /**
    * The vitest timeout must exceed the 120-second spawn timeout. The spawn then
    * returns its own result before vitest stops the test.

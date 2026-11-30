@@ -167,14 +167,14 @@ Exception `corrective-capsule`: a task or a stage is unresolved after settlement
 
 ## Pins
 
-- Registry: 12 actions over 4 tools (4 visible), action ids sha256 `cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6` from `tools/audit/registered-actions-snapshot.json`.
-- Contract authority `action-id-registry` digest `sha256:cda1ce39db42db2e5d7db401594c486f754318b1e2cb02556dce43d1a42ac5c6` from `src/contract/contract-authority.lock.json`.
-- `content/delivery/skills/delegate/SKILL.md` sha256 `f6d5662452e86c16ed72ed49b8f7d49cd00522624cd98f9d346249ffe3da0854`
-- `content/delivery/skills/oneshot/SKILL.md` sha256 `b80068885308337341ade0c2db969449c4caedeb4c4a8effd8562142eecbb949`
-- `content/design/skills/discover/SKILL.md` sha256 `f2a68366b4bc2f01c8a2b33bbeef923736fabe2eaf0043cb95af20952c171c9d`
-- `content/design/skills/ideate/SKILL.md` sha256 `6c9d0ac49e3b7434fa08d54c5bc07cccd3524ca46a1199b42c4d70a0464589b4`
+- Registry: 12 actions over 4 tools (4 visible), action ids sha256 `e787ee39dc2bb1f0554597aa6a9ef7ac79b003517896cea76891f2e3e6d3fc1a` from `tools/audit/registered-actions-snapshot.json`.
+- Contract authority `action-id-registry` digest `sha256:e787ee39dc2bb1f0554597aa6a9ef7ac79b003517896cea76891f2e3e6d3fc1a` from `src/contract/contract-authority.lock.json`.
+- `content/delivery/skills/delegate/SKILL.md` sha256 `a21ac8d204f3a7b4442df96cab7768686c7a780e8604ed8ef8c7626653fe8854`
+- `content/delivery/skills/oneshot/SKILL.md` sha256 `9ccb02a869b89fef86fecb340b0aa65192c2aa61b541eab5bcb4244618e74a54`
+- `content/design/skills/discover/SKILL.md` sha256 `d266546e58c4f8999332dd10415d3ad40b8a46fe2fc8e44008f7e0ee4b1b1573`
+- `content/design/skills/ideate/SKILL.md` sha256 `86df54b10d5d16ce6f4de98b213b085e676d8624b4d18e9f87590b11d8320b83`
 - `content/design/skills/plan/SKILL.md` sha256 `b9b769c3a6aa79387c433e603ccc455dbdadf418239b873135aa001209886910`
-- `content/remediation/skills/debug/SKILL.md` sha256 `2d1930a64be4c4af420bc2452d81dee91a9cbf8d351acaff1e2f2f5d094a14c4`
-- `content/remediation/skills/refactor/SKILL.md` sha256 `c847168e6cd54e051ce8bdcbbe10ea3c71c084a66fd00372e34fdd0337d6c037`
-- `content/review/skills/review/SKILL.md` sha256 `5fb6f7e80a2956cd44c83467bbfa10b83f4fbdc573e536a81c272b9a47bb79bc`
-- `content/synthesis/skills/synthesize/SKILL.md` sha256 `7d2ac2fda664de8a8942495654e201fe2b82f5a4b2ca13bda17722f5476df65b`
+- `content/remediation/skills/debug/SKILL.md` sha256 `a700402428544ca139f14951de3c06f60d07913299e06c3c605759ca35902b15`
+- `content/remediation/skills/refactor/SKILL.md` sha256 `45fbfb8c266b8117968753f5e8a1088573eb534046d525cacd72dca6a318df19`
+- `content/review/skills/review/SKILL.md` sha256 `d810a8a86d5cfeb068904a1c8ec50b63b145c29a9f71c33ce06de82f66d4a951`
+- `content/synthesis/skills/synthesize/SKILL.md` sha256 `ced98c3bc15ba9deb7da538a1785f1bbd5c3693a100926fcd441f2b9c50ccd5d`

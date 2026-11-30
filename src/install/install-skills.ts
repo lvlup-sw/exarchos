@@ -413,7 +413,7 @@ function findRuntime(runtimes: RuntimeMap[], name: string): RuntimeMap | undefin
 }
 
 /**
- * Map an Remit runtime name to the agent id of the upstream `skills` CLI:
+ * Map a Remit runtime name to the agent id of the upstream `skills` CLI:
  * `claude` to `claude-code`, `copilot` to `github-copilot`, and `generic` to `universal`.
  * Other names pass through unchanged.
  */

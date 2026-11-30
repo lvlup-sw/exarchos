@@ -22,7 +22,14 @@ jobs:
           node-version: '24.22.0'
           cache: npm
       - run: npm ci
+      - name: Verify the anonymous signed install before showing install commands
+        run: |
+          target=$(mktemp -d)
+          REMIT_INSTALL_DIR="$target" bash tools/release/get-remit.sh --cli-only --github-actions
+          "$target/remit" --version
       - run: npm run docs:build
+        env:
+          REMIT_SITE_RELEASE: verified
       - name: Compare installers to release source
         run: |
           for ext in sh ps1; do cmp "tools/release/get-remit.$ext" "docs/dist/get-remit.$ext"; done

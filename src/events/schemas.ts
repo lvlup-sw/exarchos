@@ -503,7 +503,7 @@ export const EventTypes = [
   /**
    * A handler broke its emission contract: a declared event did not land, or an event landed
    * although its registration says that nothing emits it. The post-dispatch verifier appends it.
-   * A violation is an Remit bug, so it is a recorded fact and not an error that the caller sees.
+   * A violation is a Remit bug, so it is a recorded fact and not an error that the caller sees.
    */
   'emission.violated',
   /**

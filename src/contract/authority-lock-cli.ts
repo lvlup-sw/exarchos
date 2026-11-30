@@ -18,6 +18,7 @@ import { collectLiveAuthorities, defaultSourcePaths } from './authority-collecto
 import { buildAuthorityLock } from './authority-pin.js';
 
 const LOCK_NOTE =
+  'Issue #2316 renames the catalog, schema, paths and action IDs for the Remit release candidate. ' +
   'Issue #2219 changes the catalog to a local CLI and private wire. ' +
   'PROGRAM-03 contract authority freeze (P03-01, extended by P03-02 with the ' +
   'closed `contract-surface` authority; re-approved by T-35 / DR-26 after the ' +
@@ -204,6 +205,7 @@ const LOCK_NOTE =
  * the lockfile records who approved and not the tool.
  */
 export const CURRENT_APPROVER =
+  'Codex (#2316 Remit migration, pending release owner review). Previously: ' +
   'Codex (#2219 CLI exit contract, pending Reed review at the pull request). Previously: ' +
   'Delegated Claude worker (two-verb stack slice 6, the coordination and helper rows retire ' +
   'under the lead recommendation of 2026-11-27; pending Reed re-approval at the pull request). ' +

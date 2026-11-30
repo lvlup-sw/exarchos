@@ -194,7 +194,6 @@ async function installScenarios() {
   await mkdir(root);
   await Promise.all([initScenario(clean), initScenario(upgrade)]);
   const stable = path.join(root, 'stable');
-  // Read historical filenames, installer and trust policy from the exact published source.
   const priorSource = async file => checked('git', ['show', stableCommit + ':' + file], { env: process.env });
   const priorPackage = JSON.parse(await priorSource('package.json'));
   assert.equal(priorPackage.version, stableVersion);

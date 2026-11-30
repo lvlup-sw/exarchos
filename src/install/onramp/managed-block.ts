@@ -1,5 +1,5 @@
 /**
- * Writes an Remit-managed block, fenced by markers, into a consumer Markdown file such as `AGENTS.md`.
+ * Writes a Remit-managed block, fenced by markers, into a consumer Markdown file such as `AGENTS.md`.
  * The consumer owns the file. Remit owns only the region between the markers, and each byte outside them stays the same.
  * The fence markers are a copy of those in `src/install/binding.ts`. A test asserts that the two copies match.
  *
