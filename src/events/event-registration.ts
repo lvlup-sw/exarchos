@@ -303,9 +303,7 @@ export const EMISSION_SOURCE_BY_TIER: Readonly<Record<EventTier, EmissionSource>
      */
     judgment: 'model',
     /**
-     * A model-walked runbook step of a workflow phase composes these events.
-     * `PHASE_EVENT_CONTRACTS` in `workflow/definitions/phase-events.ts` maps each event to the phase
-     * that owns it.
+     * Historical runbooks composed these events within one workflow phase.
      */
     'workflow-local': 'model',
     /**

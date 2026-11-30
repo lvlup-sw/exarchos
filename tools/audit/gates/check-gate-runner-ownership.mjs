@@ -122,7 +122,6 @@ const DISPOSITIONS = Object.freeze([
   { file: 'tools/evals/benchmarks/event-factories.ts', kind: 'manual-gate-event', count: 1, owner: 'benchmarks/event-factories', rationale: 'Synthetic benchmark fixture construction cannot execute or enforce a workflow gate.', category: 'diagnostic-observation' },
   { file: 'src/verbs/review/review-verdict.ts', kind: 'manual-gate-event', count: 1, owner: 'orchestrate/review-verdict', rationale: 'Read-only query of compatibility observations; durable review evidence is produced by the merged runner seam.', category: 'diagnostic-observation' },
   { file: 'src/verbs/tasks/tools.ts', kind: 'manual-gate-event', count: 1, owner: 'tasks/tools', rationale: 'Read-only query of the static-analysis runner row that task_complete requires for each task, checked against the evidence record that the row cites; this path reads gate evidence and cannot emit it.', category: 'diagnostic-observation' },
-  { file: 'src/workflow/definitions/phase-events.ts', kind: 'playbook-gate-observation', count: 2, owner: 'workflow/definitions/phase-events', rationale: 'The phase event contract declares gate.executed as a runtime emission during review and synthesize. The event is auto-sourced.', category: 'diagnostic-observation' },
 ]);
 
 const DETECTORS = Object.freeze([
@@ -172,37 +171,15 @@ function lineNumber(content, offset) {
   return line;
 }
 
-/**
- * The phase event contract declares which phases expect the runtime to record gate.executed.
- * These rows carry no gate execution.
- */
-const PLAYBOOK_OBSERVATION_FILES = new Set([
-  'src/workflow/definitions/phase-events.ts',
-]);
-
 function collectFindings(relativePath, content) {
   const file = normalize(relativePath);
   const findings = [];
   for (const detector of DETECTORS) {
-    if (
-      detector.kind === 'manual-gate-event' &&
-      PLAYBOOK_OBSERVATION_FILES.has(file)
-    ) continue;
     detector.regex.lastIndex = 0;
     for (const match of content.matchAll(detector.regex)) {
       findings.push({
         file,
         kind: detector.kind,
-        line: lineNumber(content, match.index),
-        token: match[0],
-      });
-    }
-  }
-  if (PLAYBOOK_OBSERVATION_FILES.has(file)) {
-    for (const match of content.matchAll(/gate\.executed/g)) {
-      findings.push({
-        file,
-        kind: 'playbook-gate-observation',
         line: lineNumber(content, match.index),
         token: match[0],
       });
