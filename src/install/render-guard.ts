@@ -1,15 +1,15 @@
 /**
  * The render guard: one check that the generated trees match their sources.
  *
- * It composes the skills guard and the hooks guard, which regenerate their trees and compare them with git.
+ * It composes the skills guard and the generated onboarding binding check.
  * It also declares its scopes as data and fails on a scope that holds no files, because a guard over an
  * empty path always passes. The guard generates nothing itself.
  */
 
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { runSkillsGuard, type SkillsGuardOptions } from './skills-guard.js';
-import { runHooksGuard } from './hooks-guard.js';
+import { BINDING_BLOCK, readRenderedBinding } from './build-binding.js';
 import { resolveMainDeps, type MainDeps } from './cli-helpers.js';
 import { isMainModule } from '../utils/main-module.js';
 
@@ -31,7 +31,7 @@ export const RENDER_SCOPES: readonly RenderScope[] = [
   { path: 'rendered/rules', producer: 'build-authored-artifacts' },
   { path: 'rendered/command-aliases', producer: 'build-command-aliases' },
   { path: 'rendered/agents', producer: 'generate-agents' },
-  { path: 'hooks', producer: 'build-hooks' },
+  { path: 'binding/standard', producer: 'build-binding' },
   /**
    * `.claude/agents/` is not in this list. It holds a hand-authored agent, so a diff of it reports a human
    * edit as drift. The adapters write the other harness directories.
@@ -75,8 +75,7 @@ export function findEmptyScopes(cwd: string): RenderScope[] {
 
 /**
  * Re-renders everything and checks that the generated trees match the committed trees. It runs the skills
- * guard (rendered trees and per-harness agent directories) and the hooks guard (plugin-root hooks and the
- * binding block). Then it adds the empty-scope check.
+ * guard and checks the onboarding binding. Then it adds the empty-scope check.
  */
 export function runRenderGuard(opts: RenderGuardOptions): RenderGuardResult {
   const { cwd } = opts;
@@ -98,8 +97,13 @@ export function runRenderGuard(opts: RenderGuardOptions): RenderGuardResult {
   );
   if (!skills.ok) failures.push(skills.message);
 
-  const hooks = runHooksGuard({ cwd });
-  if (!hooks.ok) failures.push(hooks.message);
+  try {
+    if (readFileSync(join(cwd, BINDING_BLOCK), 'utf8') !== readRenderedBinding(cwd)) {
+      failures.push('Generated binding is stale. Run npm run build:binding and commit the result.');
+    }
+  } catch (err) {
+    failures.push(`Cannot verify generated binding: ${String(err)}`);
+  }
 
   if (failures.length > 0) {
     return { ok: false, exitCode: 1, message: failures.join('\n\n') };
@@ -109,7 +113,7 @@ export function runRenderGuard(opts: RenderGuardOptions): RenderGuardResult {
     exitCode: 0,
     message:
       `[render:guard] ${RENDER_SCOPES.length} generated scopes are in sync with content/ ` +
-      `(rendered trees, plugin hooks, and the per-harness agent directories)`,
+      `(rendered trees, the onboarding binding, and the per-harness agent directories)`,
   };
 }
 

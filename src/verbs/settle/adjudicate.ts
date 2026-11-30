@@ -12,11 +12,14 @@
  * Adjudication returns every finding and does not stop at the first, so a caller can correct a rejected batch in one round trip.
  */
 
+import type { SettlementOutcome } from '../../contract/settlement-outcomes.js';
 import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import { criticShapeFindings, judgeCritic, type CriticClaim, type CriticJudgement } from './critic.js';
 import type { CriticSegmentOutcome } from './critic.js';
 import { documentShapeFindings, judgeDocuments, type DocumentClaim, type DocumentObservation, type SettledDocument } from './document-stage.js';
+
+export { SETTLEMENT_OUTCOMES, type SettlementOutcome } from '../../contract/settlement-outcomes.js';
 
 /** Every kind of finding adjudication can report. */
 export const SETTLEMENT_FINDING_KINDS = [
@@ -224,30 +227,6 @@ export type TaskStanding =
   | { readonly kind: 'pending' }
   | { readonly kind: 'finished' }
   | { readonly kind: 'unknown'; readonly unreadable?: string };
-
-/**
- * Every settlement outcome. Each closed enum of the outcome is built from this list.
- *
- * The first three names are the ones that stored rows, bundles and replayed claims carry.
- * `settled` and `deviation-pending` keep their meaning. `rejected` is narrower than in an earlier build.
- * A `rejected` row, bundle or claim of an earlier build can also record a superseded claim.
- * It can also record a failed verification, and the tasks that passed are then recorded complete.
- *
- * `recompile-required` is a batch on a capsule that a later revision replaced.
- * `corrective-capsule` is a batch with a task that is not complete, while the tasks that passed are complete.
- * `accepted-with-rationale` is a complete batch in which a claim records a delegated choice.
- */
-export const SETTLEMENT_OUTCOMES = closedNames(
-  'settled',
-  'rejected',
-  'deviation-pending',
-  'recompile-required',
-  'corrective-capsule',
-  'accepted-with-rationale',
-);
-
-/** How a batch stands after adjudication. */
-export type SettlementOutcome = (typeof SETTLEMENT_OUTCOMES)[number];
 
 /** What one outcome does to its batch, and the call that follows it. */
 export interface SettlementOutcomeRule {

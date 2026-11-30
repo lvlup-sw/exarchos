@@ -151,15 +151,14 @@ describe('Active store divergence (#1839)', () => {
     }
   });
 
-  /** The active role and the other role depend on the calling surface. */
-  it('Divergence_FromThePluginSide_NamesTheCliStoreAsOther', () => {
+  it('Divergence_PluginEnvironmentKeepsTheCanonicalStore', () => {
     const d = detectActiveStoreDivergence({
       env: { CLAUDE_PLUGIN_ROOT: '/opt/plugin' },
       homedir: HOME,
       storeExists: existing(CLI_STORE, PLUGIN_STORE),
     });
-    expect(d.activePath).toBe(PLUGIN_STORE);
-    expect(d.otherPath).toBe(CLI_STORE);
+    expect(d.activePath).toBe(CLI_STORE);
+    expect(d.otherPath).toBe(PLUGIN_STORE);
     expect(d.active).toBe(true);
   });
 

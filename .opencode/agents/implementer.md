@@ -31,8 +31,6 @@ tools:
   write: true
   edit: true
   bash: true
-mcp:
-  exarchos: true
 ---
 Use this agent when dispatching implementation tasks to a subagent in an isolated worktree — verification scales with the task's risk tier (the verification ladder), not a universal test-first ceremony.
 

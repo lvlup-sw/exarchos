@@ -23,7 +23,7 @@ import type { TaskStorePort, CreateTaskParams } from './port.js';
 import { isTaskTerminal } from './port.js';
 
 import { EventStore, SequenceConflictError } from '../../events/store.js';
-import type { WorkflowEvent } from '../../events/schemas.js';
+import { TaskCreatedData, type WorkflowEvent } from '../../events/schemas.js';
 import { ConcurrencyError } from '../../events/concurrency-error.js';
 import { taskStoreLogger } from '../../logger.js';
 
@@ -163,7 +163,7 @@ export class EventSourcedTaskStore
 
   /**
    * Appends `task.created` and caches the new task.
-   * A `pollInterval` that is not a positive integer becomes 1000, because the `TaskCreatedData` schema rejects it and the append fails.
+   * The default poll interval is 1000 ms. The event-specific schema checks the append data.
    * The dispatch boundary filters it too, but a direct caller can skip that boundary.
    *
    * The event holds `pollInterval` and `requestId`, so a replay restores them.
@@ -181,7 +181,7 @@ export class EventSourcedTaskStore
     const rawPollInterval = taskParams.pollInterval;
     const pollInterval =
       typeof rawPollInterval === 'number' &&
-      Number.isInteger(rawPollInterval) &&
+      Number.isSafeInteger(rawPollInterval) &&
       rawPollInterval > 0
         ? rawPollInterval
         : 1000;
@@ -190,13 +190,13 @@ export class EventSourcedTaskStore
     await this.store.append(taskStream(taskId), {
       type: 'task.created',
       timestamp: createdAt,
-      data: {
+      data: TaskCreatedData.parse({
         taskId,
         ttl,
         request,
         pollInterval,
         requestId,
-      },
+      }),
     });
 
     const task: Task = {

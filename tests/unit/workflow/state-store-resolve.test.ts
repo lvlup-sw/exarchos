@@ -22,10 +22,10 @@ describe('resolveStateDir fallback', () => {
     expect(dir).toBe('/home/testuser/.exarchos/state');
   });
 
-  it('should fall back to ~/.claude/workflow-state in plugin mode', () => {
+  it('keeps the canonical state path in plugin mode', () => {
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '/some/path');
     const dir = resolveStateDir();
-    expect(dir).toBe('/home/testuser/.claude/workflow-state');
+    expect(dir).toBe('/home/testuser/.exarchos/state');
   });
 
   it('should prefer WORKFLOW_STATE_DIR env var', () => {

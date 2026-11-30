@@ -17,7 +17,6 @@ import type { AgentSpec } from '../types.js';
 import type { RuntimeAdapter, ValidationResult } from './types.js';
 import { buildSupportMap } from './support-levels.js';
 import { resolveCapabilities } from '../../../workflow/capabilities/posture-mapping.js';
-import { exarchosMcpServerFor } from '../mcp-server-binding.js';
 
 /**
  * OpenCode support levels. `isolation:worktree` and `session:resume` are advisory,
@@ -79,7 +78,6 @@ interface OpenCodeFrontmatter {
   mode: 'subagent';
   description: string;
   tools: Record<ToolKey, boolean>;
-  mcp?: Record<string, true>;
   model?: string;
 }
 
@@ -95,10 +93,6 @@ function buildFrontmatter(spec: AgentSpec): OpenCodeFrontmatter {
     description: spec.description,
     tools: capabilitiesToTools(resolved),
   };
-  const mcpServer = exarchosMcpServerFor(resolved);
-  if (mcpServer !== undefined) {
-    fm.mcp = { [mcpServer]: true };
-  }
   if (spec.model && spec.model !== 'inherit') {
     fm.model = spec.model;
   }

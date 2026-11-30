@@ -647,12 +647,8 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'tool.action_errored': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   /** No code appends this per-turn aggregate, and no view folds it. */
   'turn.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
-  /**
-   * The SubagentStop hook triggers the append, but `lifecycle/subagent-stop.ts` writes it. The
-   * source is therefore `auto`, not `hook`. The delegation-timeline view that folded it is deleted,
-   * so it is an operation record.
-   */
-  'subagent.tokens_used': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** Historical token attribution from the retired SubagentStop hook. */
+  'subagent.tokens_used': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /**
    * Only the evaluation harness under `tools/` appends this event, outside the governed source
    * root. The eval-results view that folded it is deleted, so it is an operation record.

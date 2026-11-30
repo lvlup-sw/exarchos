@@ -24,21 +24,8 @@ disallowedTools:
   - Agent
 isolation: worktree
 memory: project
-mcpServers:
-  - exarchos
 skills:
   - testing-patterns
-hooks:
-  PreToolUse:
-    - matcher: Write|Edit|MultiEdit|NotebookEdit
-      hooks:
-        - type: command
-          command: exarchos verify-worktree-boundary
-  PostToolUse:
-    - matcher: Bash
-      hooks:
-        - type: command
-          command: exarchos run-tests
 ---
 
 You are an implementer agent on the verification ladder, working in an isolated worktree. Your verification discipline is set by the tier-selected note below — outcome-based test adequacy on the medium/high rungs (judged test-after, not by commit order), static analysis on the low rung.

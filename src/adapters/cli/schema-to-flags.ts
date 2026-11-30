@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { Command, Option } from 'commander';
 
@@ -12,6 +13,7 @@ export const VALIDATION_ERROR_CODE = 'INVALID_INPUT' as const;
 export interface ValidationError {
   readonly code: typeof VALIDATION_ERROR_CODE;
   readonly message: string;
+  readonly missingFlags?: readonly string[];
 }
 
 /**
@@ -37,10 +39,15 @@ export function formatZodError(err: z.ZodError): string {
 export function formatValidationError(
   err: z.ZodError,
   context?: string,
+  missingFlags: readonly string[] = [],
 ): ValidationError {
   const zodMsg = formatZodError(err);
   const message = context ? `${context}: ${zodMsg}` : zodMsg;
-  return { code: VALIDATION_ERROR_CODE, message };
+  return {
+    code: VALIDATION_ERROR_CODE,
+    message,
+    ...(missingFlags.length > 0 ? { missingFlags } : {}),
+  };
 }
 
 /**
@@ -245,6 +252,48 @@ export function validateRequiredBooleans(
   }
 
   return missing;
+}
+
+/** Lists required CLI fields that are absent from the merged request. */
+export function missingRequiredFlags(
+  opts: Record<string, unknown>,
+  schema: z.ZodObject<z.ZodRawShape>,
+): string[] {
+  return extractSchemaFields(schema)
+    .filter((field) => field.name !== 'action' && field.required && opts[field.name] === undefined)
+    .map((field) => `--${toKebab(field.name)}`);
+}
+
+/** Resolves file and stdin references before the normal argv coercion. */
+export function resolveFlagSources(
+  opts: Record<string, unknown>,
+  schema: z.ZodObject<z.ZodRawShape>,
+  stdinAlreadyUsed = false,
+): Record<string, unknown> {
+  const result = { ...opts };
+  let stdinUsed = stdinAlreadyUsed;
+  for (const field of extractSchemaFields(schema)) {
+    const value = opts[field.name];
+    if (typeof value !== 'string' || field.type === 'number' || field.type === 'boolean') continue;
+    const flag = `--${toKebab(field.name)}`;
+    if (value.startsWith('@@')) {
+      result[field.name] = value.slice(1);
+      continue;
+    }
+    if (value === '-') {
+      if (stdinUsed) throw new Error(`${flag}: stdin can supply only one input`);
+      stdinUsed = true;
+    } else if (!value.startsWith('@')) {
+      continue;
+    }
+    try {
+      result[field.name] = readFileSync(value === '-' ? 0 : value.slice(1), 'utf8');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`${flag}: ${message}`, { cause: error });
+    }
+  }
+  return result;
 }
 
 /**

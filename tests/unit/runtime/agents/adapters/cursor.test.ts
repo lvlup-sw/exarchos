@@ -84,25 +84,6 @@ describe('CursorAdapter', () => {
     expect(body).toContain('implementer agent on the verification ladder');
   });
 
-  /**
-   * A spec with only `mcp:exarchos:readonly` must enable only the `exarchos-readonly` MCP server.
-   * The `exarchos` server holds the operator grant. The dispatch layer limits the read-only server per action.
-   */
-  it('CursorAdapter_LowerSpec_Readonly_GrantsReadonlyServerOnly', () => {
-    forceCapabilities(['fs:read', 'mcp:exarchos:readonly']);
-    const { contents } = CursorAdapter.lowerSpec(IMPLEMENTER);
-    const { data } = splitFrontmatter(contents);
-    expect(data.mcp).toEqual({ 'exarchos-readonly': true });
-  });
-
-  it('CursorAdapter_LowerSpec_Full_GrantsExarchosTool', () => {
-    forceCapabilities(['fs:read', 'mcp:exarchos']);
-    const { contents } = CursorAdapter.lowerSpec(IMPLEMENTER);
-    const { data } = splitFrontmatter(contents);
-    expect(data.mcp).toBeDefined();
-    expect((data.mcp as Record<string, unknown>).exarchos).toBe(true);
-  });
-
   it('CursorAdapter_LowerSpec_NoMcpCapability_OmitsMcpField', () => {
     forceCapabilities(['fs:read', 'fs:write']);
     const { contents } = CursorAdapter.lowerSpec(IMPLEMENTER);

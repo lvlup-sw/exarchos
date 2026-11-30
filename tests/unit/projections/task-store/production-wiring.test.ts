@@ -1,10 +1,3 @@
-/**
- * Static scan: no production file under `src/` builds an `InMemoryTaskStore`.
- *
- * The SDK `InMemoryTaskStore` loses all data on restart. Production code must build
- * `EventSourcedTaskStore`, so the task lifecycle state is durable. A second test makes sure
- * that the MCP server composer, `adapters/mcp/mcp.ts`, builds that store.
- */
 import { describe, it, expect } from 'vitest';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import * as path from 'node:path';
@@ -62,17 +55,4 @@ describe('Production wiring — no InMemoryTaskStore (#1272)', () => {
     ).toEqual([]);
   });
 
-  /** A text check only: the composer source must name and build `EventSourcedTaskStore`. */
-  it('EventSourcedTaskStore_IsWiredAtCanonicalSite', async () => {
-    const composerPath = path.join(SRC_DIR, 'adapters', 'mcp', 'mcp.ts');
-    const text = await readFile(composerPath, 'utf8');
-    expect(
-      text,
-      `${path.relative(SRC_DIR, composerPath)} must import EventSourcedTaskStore`,
-    ).toMatch(/EventSourcedTaskStore/);
-    expect(
-      text,
-      `${path.relative(SRC_DIR, composerPath)} must instantiate EventSourcedTaskStore`,
-    ).toMatch(/new\s+EventSourcedTaskStore\s*\(/);
-  });
 });

@@ -736,7 +736,7 @@
     },
     {
       "type": "subagent.tokens_used",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },

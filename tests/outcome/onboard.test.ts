@@ -2,12 +2,7 @@
  * Outcome test for `exarchos onboard`, run as the compiled platform binary with an isolated HOME
  * and a new git repo.
  *
- * The first run must exit 0 and write one SubagentStop binding to `<home>/.claude/settings.json`.
- * The second run must also exit 0, leave no SessionStart binding (that hook is retired), and keep
- * one SubagentStop binding.
- *
- * The steps that `onboard` applies depend on the doctor state of the host. The test asserts only
- * the exit code and the binding counts.
+ * Onboarding removes retired Exarchos bindings and preserves other hook commands on repeat runs.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -94,47 +89,33 @@ function bindingCount(home: string, event: string, marker: string): number {
   return count;
 }
 
-const sessionStartBindingCount = (home: string): number =>
-  bindingCount(home, 'SessionStart', 'exarchos session-start');
-const subagentStopBindingCount = (home: string): number =>
-  bindingCount(home, 'SubagentStop', 'exarchos subagent-stop');
-
 describe('onboard outcome', () => {
-  /**
-   * The install step writes the SessionStart, SessionEnd and SubagentStop bindings in one pass, so
-   * the first run also writes the retired SessionStart binding. The `retired-hooks-present` check
-   * removes that binding on the second run, so the test asserts its absence only then. The second
-   * run must not add a second SubagentStop binding.
-   */
-  it('Onboard_claude_DrivesRepoGreenAndInstallsSubagentStopHook', async () => {
+  it('Onboard_claude_RemovesRetiredHooksAndPreservesOtherHooks', async () => {
     await withTmpHome(async (home) => {
       const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-onboard-repo-'));
       try {
         await execFileAsync('git', ['init', '-q', repo]);
+        const settingsDir = path.join(home, '.claude');
+        fs.mkdirSync(settingsDir, { recursive: true });
+        fs.writeFileSync(path.join(settingsDir, 'settings.json'), JSON.stringify({
+          hooks: {
+            SessionStart: [{ hooks: [{ type: 'command', command: 'exarchos session-start' }] }],
+            SessionEnd: [{ hooks: [{ type: 'command', command: 'exarchos session-end' }] }],
+            SubagentStop: [{ hooks: [
+              { type: 'command', command: 'exarchos subagent-stop' },
+              { type: 'command', command: 'echo user-owned-hook' },
+            ] }],
+          },
+        }));
 
-        const first = await runOnboard(home, repo);
-        expect(
-          first.status,
-          `onboard should exit 0 (drive the repo green); stderr=${first.stderr.slice(0, 800)}`,
-        ).toBe(0);
-        expect(
-          subagentStopBindingCount(home),
-          'onboard should install exactly one SubagentStop binding (DR-7/DR-8).',
-        ).toBe(1);
-
-        const second = await runOnboard(home, repo);
-        expect(
-          second.status,
-          `second onboard should exit 0; stderr=${second.stderr.slice(0, 800)}`,
-        ).toBe(0);
-        expect(
-          sessionStartBindingCount(home),
-          'a second onboard must complete the DR-7 retirement — SessionStart is removed, not re-added.',
-        ).toBe(0);
-        expect(
-          subagentStopBindingCount(home),
-          'idempotent re-run must leave exactly one SubagentStop binding (DR-8).',
-        ).toBe(1);
+        for (let run = 0; run < 2; run += 1) {
+          const result = await runOnboard(home, repo);
+          expect(result.status, result.stderr.slice(0, 800)).toBe(0);
+          expect(bindingCount(home, 'SessionStart', 'exarchos session-start')).toBe(0);
+          expect(bindingCount(home, 'SessionEnd', 'exarchos session-end')).toBe(0);
+          expect(bindingCount(home, 'SubagentStop', 'exarchos subagent-stop')).toBe(0);
+          expect(bindingCount(home, 'SubagentStop', 'echo user-owned-hook')).toBe(1);
+        }
       } finally {
         rmrf(repo);
       }

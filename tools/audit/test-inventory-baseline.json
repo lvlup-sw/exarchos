@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1085,
-    "parsedFiles": 1041,
+    "testFiles": 1088,
+    "parsedFiles": 1044,
     "shellFiles": 44,
-    "cases": 11204,
+    "cases": 11213,
     "dynamicTitles": 233,
     "unparseableFiles": 0
   },
@@ -8579,6 +8579,11 @@
         },
         {
           "suite": "projection containment against packed bytes",
+          "name": "ships CLI orientation without an Exarchos plugin hook or server registration",
+          "dynamic": false
+        },
+        {
+          "suite": "projection containment against packed bytes",
           "name": "every authored projection is present in the tarball byte-for-byte",
           "dynamic": false
         },
@@ -11097,7 +11102,7 @@
       "cases": [
         {
           "suite": "onboard outcome",
-          "name": "Onboard_claude_DrivesRepoGreenAndInstallsSubagentStopHook",
+          "name": "Onboard_claude_RemovesRetiredHooksAndPreservesOtherHooks",
           "dynamic": false
         }
       ]
@@ -11483,12 +11488,12 @@
       "cases": [
         {
           "suite": "exarchos onboard --runtime claude (process-fidelity smoke)",
-          "name": "onboard_runtimeClaude_exitsZeroAndInstallsSubagentStopHook",
+          "name": "onboard_runtimeClaude_exitsZeroWithoutInstallingHooks",
           "dynamic": false
         },
         {
           "suite": "exarchos onboard --runtime claude (process-fidelity smoke)",
-          "name": "onboard_idempotent_secondRunRetiresSessionStartAndKeepsSubagentStop",
+          "name": "onboard_idempotent_retiresSessionStartAndSubagentStop",
           "dynamic": false
         }
       ]
@@ -56158,7 +56163,7 @@
         },
         {
           "suite": "Package scaffold > exports",
-          "name": "exports SERVER_NAME and SERVER_VERSION matching package.json",
+          "name": "reports the CLI version from package.json",
           "dynamic": false
         }
       ]
@@ -56922,7 +56927,7 @@
         },
         {
           "suite": "resolveStateDir fallback",
-          "name": "should fall back to ~/.claude/workflow-state in plugin mode",
+          "name": "keeps the canonical state path in plugin mode",
           "dynamic": false
         },
         {
@@ -59170,7 +59175,7 @@
         },
         {
           "suite": "cli cold start of the compiled binary",
-          "name": "CliColdStart_WorktreeBoundaryHook_P95UnderBudget",
+          "name": "CliColdStart_PrepareDescribe_P95UnderBudget",
           "dynamic": false
         }
       ]
@@ -67068,6 +67073,64 @@
         {
           "suite": "the internal step table",
           "name": "InternalSteps_EachStepContract_IsClosed",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/core/process/compiled-binary-cli.test.ts": {
+      "file": "tests/core/process/compiled-binary-cli.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "Release binary CLI",
+          "name": "presents discovery without a stdio server command",
+          "dynamic": false
+        },
+        {
+          "suite": "Release binary CLI",
+          "name": "responds to a workflow inspection in a clean store",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/process/legacy-store-upgrade.test.ts": {
+      "file": "tests/process/legacy-store-upgrade.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "legacy state upgrade through the packaged CLI",
+          "name": "moves the history and bundle store together, then safely retries and exports",
+          "dynamic": false
+        },
+        {
+          "suite": "legacy state upgrade through the packaged CLI",
+          "name": "refuses conflicting stores and respects an explicit override",
+          "dynamic": false
+        },
+        {
+          "suite": "legacy state upgrade through the packaged CLI",
+          "name": "uses the canonical path on a clean home under plugin environment variables",
+          "dynamic": false
+        },
+        {
+          "suite": "legacy state upgrade through the packaged CLI",
+          "name": "leaves an open legacy SQLite store in place",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/process/cli-only-install.test.ts": {
+      "file": "tests/process/cli-only-install.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "CLI-only installed behavior",
+          "name": "onboards a clean home without creating a plugin hook or server config",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI-only installed behavior",
+          "name": "repairs upgraded settings and preserves unrelated wiring across a retry",
           "dynamic": false
         }
       ]

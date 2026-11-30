@@ -1,18 +1,4 @@
-// Tests for the CLI adapter: the command tree of `buildCli`, the exit codes, `runCli`, and the
-// relation between the CLI and the compiled contract.
-//
-// File-wide mocks:
-// - `dispatch` records calls, so no real handler runs.
-// - `cli-format` stops table and tree output. A `vi.mock` factory replaces the whole module, so
-//   the mock supplies a `toCliResult` that writes the `--json` envelope to stdout, as production does.
-// - The SDK seam mock is partial. It stubs only `createV2StdioServerTransport`, the stdio transport
-//   of the `mcp` sub-command, because a real transport takes the stdio streams of the test process.
-//   `adapters/mcp/mcp.ts` also imports the seam, and the real-handler block needs its real
-//   `createV2McpServer`.
-// - `schema-introspection`, `adapters/mcp/mcp.js` and the install-skills bridge are plain stubs.
-//
-// The real-handler block is last in the file, because it resets the module registry.
-
+// Tests for CLI argument handling, command addresses and rendering.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -20,7 +6,8 @@ import * as os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import type { ToolResult } from '../../../../src/format.js';
 
-vi.mock('../../../../src/dispatch/core/dispatch.js', () => ({
+vi.mock('../../../../src/dispatch/core/dispatch.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/dispatch/core/dispatch.js')>(),
   dispatch: vi.fn<(tool: string, args: Record<string, unknown>, ctx: unknown) => Promise<ToolResult>>(
     async () => ({
       success: true,
@@ -28,6 +15,21 @@ vi.mock('../../../../src/dispatch/core/dispatch.js', () => ({
     }),
   ),
 }));
+
+vi.mock('../../../../src/contract/action-request.js', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../../../../src/contract/action-request.js')>();
+  const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
+  const { toEnvelope } = await import('../../../../src/format.js');
+  return {
+    ...original,
+    handleActionRequest: async (
+      tool: string,
+      _actions: unknown,
+      args: Record<string, unknown>,
+      ctx: DispatchContext,
+    ) => toEnvelope(await dispatch(tool, args, ctx)),
+  };
+});
 
 vi.mock('../../../../src/adapters/cli/cli-format.js', () => ({
   prettyPrint: vi.fn(),
@@ -60,17 +62,6 @@ vi.mock('../../../../src/adapters/cli/schema-introspection.js', () => ({
     properties: { featureId: { type: 'string' } },
   })),
 }));
-
-vi.mock('../../../../src/adapters/mcp/mcp.js', () => ({
-  createMcpServer: vi.fn(() => ({
-    connect: vi.fn(async () => {}),
-  })),
-}));
-
-vi.mock('../../../../src/contract/sdk/seam.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../src/contract/sdk/seam.js')>();
-  return { ...actual, createV2StdioServerTransport: vi.fn(() => ({})) };
-});
 
 import {
   buildCli,
@@ -327,23 +318,6 @@ describe('schema command', () => {
   });
 });
 
-describe('mcp command', () => {
-  let ctx: DispatchContext;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    ctx = createTestContext();
-  });
-
-  it('McpCommand_Exists', () => {
-    const program = buildCli(ctx);
-    const commandNames = program.commands.map((c) => c.name());
-
-    expect(commandNames).toContain('mcp');
-  });
-});
-
-/** The `version` subcommand and the `--version` flag both print the `version` field of the repository `package.json`. */
 describe('version subcommand', () => {
   let ctx: DispatchContext;
 
@@ -494,7 +468,72 @@ describe('CLI exit-code mapping (DR-3)', () => {
       INVALID_INPUT: 1,
       HANDLER_ERROR: 2,
       UNCAUGHT_EXCEPTION: 3,
+      STORAGE_BUSY: 4,
+      CONCURRENCY_CONFLICT: 5,
+      PREPARE_REFUSED: 6,
+      SETTLEMENT_CORRECTIVE: 7,
+      SETTLEMENT_DECISION_REQUIRED: 8,
+      SETTLEMENT_REJECTED: 9,
     });
+  });
+
+  it('reports missing required flags and the generated command tree as JSON', async () => {
+    const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    try {
+      await runCli(buildCli(ctx), ['node', 'exarchos', 'prepare', '--json']);
+      expect(process.exitCode).toBe(CLI_EXIT_CODES.INVALID_INPUT);
+      expect(stdout.mock.calls.map(([output]) => JSON.parse(String(output)))).toMatchObject([
+        { success: false, error: { code: 'INVALID_INPUT', missingFlags: ['--repo-root'] } },
+      ]);
+
+      stdout.mockClear();
+      await runCli(buildCli(ctx), ['node', 'exarchos', '--json']);
+      expect(process.exitCode).toBe(CLI_EXIT_CODES.SUCCESS);
+      expect(stdout.mock.calls.map(([output]) => JSON.parse(String(output)))).toMatchObject([
+        {
+          success: true,
+          data: {
+            commands: expect.arrayContaining([
+              expect.objectContaining({
+                name: 'prepare',
+                options: expect.arrayContaining([
+                  expect.objectContaining({ flags: '--repo-root <value>' }),
+                ]),
+              }),
+            ]),
+          },
+        },
+      ]);
+    } finally {
+      stdout.mockRestore();
+    }
+  });
+
+  it('maps prepare refusals and committed settlement outcomes to distinct exits', async () => {
+    vi.mocked(dispatch).mockResolvedValueOnce({
+      success: false,
+      error: { code: 'WORKFLOW_NOT_FOUND', message: 'No prepared workflow' },
+    });
+    await runCli(buildCli(ctx), [
+      'node', 'exarchos', 'prepare', '--feature-id', 'missing', '--repo-root', '/repo',
+    ]);
+    expect(process.exitCode).toBe(CLI_EXIT_CODES.PREPARE_REFUSED);
+
+    const cases = [
+      ['settled', CLI_EXIT_CODES.SUCCESS],
+      ['corrective-capsule', CLI_EXIT_CODES.SETTLEMENT_CORRECTIVE],
+      ['deviation-pending', CLI_EXIT_CODES.SETTLEMENT_DECISION_REQUIRED],
+      ['rejected', CLI_EXIT_CODES.SETTLEMENT_REJECTED],
+    ] as const;
+    for (const [outcome, exitCode] of cases) {
+      vi.mocked(dispatch).mockResolvedValueOnce({ success: true, data: { outcome } });
+      await runCli(buildCli(ctx), [
+        'node', 'exarchos', 'settle', '--stream-id', 'fixture',
+        '--capsule-version', '3',
+        '--batch-id', 'batch',
+      ]);
+      expect(process.exitCode, outcome).toBe(exitCode);
+    }
   });
 
   /**
@@ -1169,10 +1208,9 @@ describe('DR-25: CLI api-action dispatch path is generated, and the deviation is
     const sites = await scanDispatchSites();
     const moduleNames = sites.map((s) => s.module);
     expect(moduleNames).not.toContain('adapters/cli.ts');
-    expect(moduleNames).toContain('contract/cli/generated-client.ts');
-    expect(moduleNames).toContain('adapters/mcp/mcp.ts');
+    expect(moduleNames).toContain('contract/action-request.ts');
     expect([...moduleNames].sort()).toEqual([...AUTHORIZED_DISPATCH_PROJECTIONS].sort());
-    expect(CONTRACT_PROJECTIONS).toContain('contract/cli/generated-client.ts');
+    expect(CONTRACT_PROJECTIONS).toContain('contract/action-request.ts');
 
     expect(CLI_CONTRACT_DEVIATIONS).toEqual([]);
     const annotations = await collectDeviationAnnotations();
@@ -1364,182 +1402,6 @@ describe('DR-25: generated client addresses only compiled contract actions', () 
       { action: 'inspect', featureId: 'wcfix' },
       ctx,
     );
-    expect(result).toEqual({ success: true, data: { mocked: true } });
-  });
-});
-
-/**
- * The agreement proof in `contract/cli/differential-fixtures.test.ts` mocks `dispatch`, so it
- * shows only that two renderers agree on a value from the test. This block uses the real graph:
- * - the real `dispatch` over a real `EventStore`, with the registered `exarchos_workflow` handler
- * - the CLI through the real Commander tree and the production generated client
- * - the MCP side through the real `createMcpServer` over a real transport pair, so the
- *   output-schema check and `toMcpResult` also run
- * Both calls come from one compiled-contract descriptor.
- *
- * `vi.mock` is file-wide, so the block gets the real graph with `doUnmock`, `resetModules` and
- * dynamic imports. It is last in the file, because the reset must not disturb the earlier suites.
- */
-describe('DR-25: generated CLI client agrees with MCP through a real handler', () => {
-  /**
-   * One compiled action, `exarchos_view.inspect`, drives both seams, so the two calls cannot
-   * address different actions. The test pins the required flags, so a new required input fails here.
-   *
-   * Twin 1 is the success path. Twin 2 is the failure path: an id that the schema refuses fails on both seams.
-   * The MCP seam refuses it at input validation with a text result, so only the success twin compares envelopes.
-   * The comparison drops only `_perf`, a wall-clock value, on top of the `normalize` defaults.
-   * Anti-vacuity: the data is real workflow state, which the mocked `dispatch` cannot return,
-   * because it returns `{ mocked: true }`. The call count of the mock also does not change.
-   *
-   * The CLI exit code must equal `exitCodeForError`, the contract authority. The last probe calls
-   * the generated client directly: a compiled id reaches the handler, and an unknown id gives
-   * `UNKNOWN_ACTION`.
-   */
-  it('Cli_GeneratedClient_AgreesWithMcpViaRealHandler', async () => {
-    const mockedDispatchCallsBefore = vi.mocked(dispatch).mock.calls.length;
-    vi.doUnmock('../../../../src/dispatch/core/dispatch.js');
-    vi.doUnmock('../../../../src/adapters/cli/cli-format.js');
-    vi.doUnmock('../../../../src/adapters/mcp/mcp.js');
-    vi.resetModules();
-
-    const { buildCli: realBuildCli } = await import('../../../../src/adapters/cli/cli.js');
-    const { dispatch: realDispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-    const { createMcpServer } = await import('../../../../src/adapters/mcp/mcp.js');
-    const { EventStore } = await import('../../../../src/events/store.js');
-    const { normalize } = await import('../../parity-harness.js');
-    const { makeTempDir, rmrfAsync } = await import('../../../../tools/test-helpers/temp-dir.js');
-    const {
-      createV2Client,
-      createV2LinkedTransportPair,
-      connectV2Client,
-      connectV2Server,
-    } = await import('../../../../src/contract/sdk/seam.js');
-
-    const surface = deriveCliSurface(compileForCli());
-    const command: CliCommand | undefined = surface.commands.find(
-      (c) => c.actionId === 'exarchos_view.inspect',
-    );
-    expect(command, 'exarchos_view.inspect missing from the generated CLI surface').toBeDefined();
-    if (!command) return;
-
-    const [mcpTool] = command.actionId.split('.');
-    const requiredFlags = command.flags.filter((f) => f.required).map((f) => f.name);
-    expect(requiredFlags).toEqual(['feature-id']);
-
-    const stateDir = makeTempDir('inv2-real-handler-');
-    const realCtx = {
-      stateDir,
-      eventStore: new EventStore(stateDir),
-      enableTelemetry: false,
-    } as unknown as DispatchContext;
-
-    const savedExitCode = process.exitCode;
-    let client: ReturnType<typeof createV2Client> | undefined;
-    let server: ReturnType<typeof createMcpServer> | undefined;
-
-    const callCliSeam = async (
-      featureId: string,
-    ): Promise<{ envelope: Record<string, unknown>; exitCode: number }> => {
-      const program = realBuildCli(realCtx);
-      const chunks: string[] = [];
-      const stdoutSpy = vi
-        .spyOn(process.stdout, 'write')
-        .mockImplementation((chunk: unknown) => {
-          chunks.push(typeof chunk === 'string' ? chunk : String(chunk));
-          return true;
-        });
-      process.exitCode = undefined;
-      try {
-        await program.parseAsync([
-          'node',
-          'exarchos',
-          command.group,
-          command.commandName,
-          `--${requiredFlags[0]}`,
-          featureId,
-          '--json',
-        ]);
-      } finally {
-        stdoutSpy.mockRestore();
-      }
-      const exitCode = typeof process.exitCode === 'number' ? process.exitCode : 0;
-      process.exitCode = undefined;
-      const text = chunks.join('');
-      const firstBrace = text.indexOf('{');
-      expect(firstBrace, `CLI emitted no JSON envelope: ${text}`).toBeGreaterThanOrEqual(0);
-      return {
-        envelope: JSON.parse(text.slice(firstBrace)) as Record<string, unknown>,
-        exitCode,
-      };
-    };
-
-    try {
-      const featureId = 'inv2-real-handler';
-      const { seedWorkflowStart } = await import('../../../helpers/seed-workflow.js');
-      await seedWorkflowStart(realCtx.eventStore, featureId, { workflowType: 'feature' });
-      expect(realDispatch).toBeTypeOf('function');
-
-      server = createMcpServer(realCtx);
-      const [clientTransport, serverTransport] = createV2LinkedTransportPair();
-      client = createV2Client({ name: 'inv2-agreement-probe', version: '0.0.0' });
-      await Promise.all([
-        connectV2Server(server, serverTransport),
-        connectV2Client(client, clientTransport),
-      ]);
-
-      const callMcpSeam = async (id: string) =>
-        client!.callTool({ name: mcpTool!, arguments: { action: command.action, featureId: id } });
-
-      const stripVolatile = { dropKeys: new Set(['_perf']) };
-
-      const cliOk = await callCliSeam(featureId);
-      const mcpOk = await callMcpSeam(featureId);
-
-      const okData = cliOk.envelope.data as Record<string, unknown>;
-      expect(okData.featureId).toBe(featureId);
-      expect(okData.state).toMatchObject({ phase: 'plan', workflowType: 'feature' });
-      expect(okData).not.toHaveProperty('mocked');
-      expect(vi.mocked(dispatch).mock.calls.length).toBe(mockedDispatchCallsBefore);
-
-      expect(normalize(cliOk.envelope, stripVolatile)).toEqual(
-        normalize(mcpOk.structuredContent, stripVolatile),
-      );
-      expect(cliOk.exitCode).toBe(CONTRACT_EXIT_CODES.SUCCESS);
-      expect(mcpOk.isError).toBe(false);
-
-      const invalidId = 'INV2_NOT_A_FEATURE_ID';
-      const cliErr = await callCliSeam(invalidId);
-      const mcpErr = await callMcpSeam(invalidId);
-
-      expect(cliErr.envelope.success).toBe(false);
-      const errorCode = (cliErr.envelope.error as Record<string, unknown>).code as string;
-      expect(errorCode).toBe('INVALID_INPUT');
-
-      expect(mcpErr.isError).toBe(true);
-      expect(cliErr.exitCode).toBe(exitCodeForError(errorCode));
-      expect(cliErr.exitCode).not.toBe(CONTRACT_EXIT_CODES.SUCCESS);
-
-      const generatedClient = await import('../../../../src/contract/cli/generated-client.js');
-      const direct = await generatedClient.invokeContractAction(
-        command.actionId,
-        { featureId },
-        realCtx,
-      );
-      expect(direct.success).toBe(true);
-      expect((direct.data as Record<string, unknown>).featureId).toBe(featureId);
-      const unaddressable = await generatedClient.invokeContractAction(
-        'exarchos_workflow.not_a_compiled_action',
-        {},
-        realCtx,
-      );
-      expect(unaddressable.success).toBe(false);
-      expect(unaddressable.error?.code).toBe('UNKNOWN_ACTION');
-      expect(unaddressable.error?.message).toMatch(/not part of the compiled contract surface/);
-    } finally {
-      process.exitCode = savedExitCode;
-      if (client) await client.close();
-      if (server) await server.close();
-      await rmrfAsync(stateDir);
-    }
+    expect(result).toMatchObject({ success: true, data: { mocked: true } });
   });
 });

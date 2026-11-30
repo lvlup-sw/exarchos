@@ -17,15 +17,6 @@
     ],
     "mcpServers": [
       {
-        "id": "exarchos",
-        "name": "Exarchos",
-        "description": "Workflow orchestration, event sourcing, team coordination",
-        "required": true,
-        "type": "bundled",
-        "bundlePath": "dist/exarchos-mcp.js",
-        "devEntryPoint": "dist/index.js"
-      },
-      {
         "id": "microsoft-learn",
         "name": "Microsoft Learn",
         "description": "Official Azure/.NET documentation",
@@ -61,7 +52,7 @@
       {
         "id": "safety",
         "name": "Safety",
-        "description": "Critical safety rules always loaded via session-start progressive disclosure",
+        "description": "Critical safety rules for workflow governance",
         "files": [
           "rm-safety.md"
         ],

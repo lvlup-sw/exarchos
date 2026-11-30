@@ -68,12 +68,12 @@
     "feedback": { "owner": "workflow-platform", "expires": "2027-02-28" },
     "init": { "owner": "cli-surface", "expires": "2027-02-28" },
     "install-skills": { "owner": "cli-surface", "expires": "2027-02-28" },
-    "mcp": { "owner": "cli-surface", "expires": "2027-02-28" },
     "onboard": { "owner": "orchestration", "expires": "2027-02-28" },
     "schema": { "owner": "cli-surface", "expires": "2027-02-28" },
     "version": { "owner": "cli-surface", "expires": "2027-02-28" }
   },
   "retired": {
+    "mcp": { "owner": "cli-surface", "retiredAt": "2026-11-29" },
     "topology": { "owner": "cli-surface", "retiredAt": "2026-11-28" }
   }
 }

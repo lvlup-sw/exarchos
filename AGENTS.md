@@ -2,15 +2,15 @@
 
 ## Project Overview
 
-Exarchos is local agent governance for Claude Code. It provides event-sourced SDLC workflows with agent-team coordination. Distribution is a Claude Code plugin (via the lvlup-sw marketplace) or a standalone single-file binary downloaded by the `tools/release/get-exarchos.{sh,ps1}` bootstrap; the plugin manifest registers commands, skills, rules and the MCP server. Workflows survive context compaction through persistent state and auto-resume on session start.
+Exarchos is local agent governance for Claude Code. It provides event-sourced SDLC workflows with agent-team coordination. The `tools/release/get-exarchos.{sh,ps1}` bootstrap installs the single-file CLI. The Claude Code plugin distributes commands, skills and agent profiles. Workflows survive context compaction through persistent state and auto-resume on session start.
 
 ## Tech Stack
 
 - **Languages:** TypeScript (strict mode, ESM), Bash, Markdown (structured with YAML frontmatter)
 - **Runtime:** Node.js >= 20, Bun (bundler)
 - **Testing:** Vitest `*.test.ts` and bash `*.test.sh`, all under `tests/` in one tier per kind — never beside their subject. Tiers: `acceptance`, `architecture`, `benchmarks`, `core`, `e2e`, `evals`, `helpers`, `integration`, `migration`, `outcome`, `process`, `scripts`, `smoke`, `support`, `unit`
-- **MCP Framework:** `@modelcontextprotocol/sdk` + `zod`
-- **Build:** `tsc` for type checking, `bun build` for bundling the MCP server and CLI
+- **Request contract:** the linked MCP SDK transport and `zod`
+- **Build:** `tsc` for type checking, `bun build` for bundling the CLI
 - **Tools:** Claude Code CLI, GitHub CLI (`gh`) for PRs
 
 ## Code Organization
@@ -27,32 +27,20 @@ stating what belongs in it and — more usefully — what does not.
 | `tools/` | Repo automation that never ships: `audit/` (gates and censuses), `release/` (build and publish), `conformance/` (contract censuses), plus lint rules and migrations. |
 | `docs/` | `system-design.html` and a README. The planning history — designs, plans, specs, guides, ADRs, RCAs — lives in the `lvlup-sw/docs` repository; `npm run docs:mount` brings it back locally. |
 
-Two directories remain at the top level without being structure: `binding/`
-(harness binding descriptors) and `hooks/` (required at the plugin root by the
-plugin contract). `manifest.json` is the package manifest the installer reads.
+The top-level `binding/` directory contains the generated CLI orientation block. `manifest.json` is the package manifest the installer reads.
 
-## MCP Server Architecture
+## CLI Architecture
 
-The server lives in `src/` alongside the CLI — they are two front-ends over one
-dispatch core. Four composite tools are registered.
+The CLI sends validated requests through the linked transport to the dispatch core inside its own process. Stable action IDs remain in historical records.
 
-- **exarchos_workflow** — workflow feedback
-- **exarchos_event** — event schema descriptions
-- **exarchos_orchestrate** — prepare and settle workflows, read prepared capsules, onboard, and diagnose the installation
-- **exarchos_view** — inspect and export workflows
-
-Actions are DECLARED in one place, `src/registry/`. Every other description of
-the action surface — the MCP registration, the CLI verb tree, `describe`, the
-compiled contract — is a projection of those declarations. Adding an action
-there and nowhere else is correct and sufficient.
+`src/registry/` declares actions. The CLI verb tree, `describe` schemas, and the compiled contract are projections of those declarations. Define new actions there.
 
 ## Security Considerations
 
 - No secrets stored in the repository
 - Configuration templates use environment variables
-- The MCP server communicates over stdio only (no network listeners)
+- Exarchos opens no network listener
 - Workflow state persists to a local SQLite event store (local filesystem only)
-- The hook CLI validates tool calls against phase/role guardrails
 
 ## Known Tech Debt
 

@@ -54,7 +54,7 @@ import {
   type DesignRevised,
 } from '../../../../src/events/schemas.js';
 import { toEnvelope, type ToolResult } from '../../../../src/format.js';
-import { validateAgainstActionSchema } from '../../../../src/adapters/mcp/mcp.js';
+import { validateAgainstActionSchema } from '../../../../src/contract/action-request.js';
 import { capResponse } from '../../../../src/dispatch/core/response-economy.js';
 import { findActionInRegistry, findStepOrAction } from '../../../../src/registry.js';
 import { settleActions } from '../../../../src/registry/actions/orchestrate/settle.js';

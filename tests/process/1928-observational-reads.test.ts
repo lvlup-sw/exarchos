@@ -13,8 +13,6 @@ import { delimiter, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { expect, it } from 'vitest';
 import { runCli } from '../helpers/cli-runner.js';
-import { spawnMcpClient } from '../helpers/mcp-client.js';
-import { extractEnvelope } from '../helpers/mcp-envelope.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
 const execute = promisify(execFile);
@@ -115,12 +113,6 @@ it.runIf(process.platform === 'linux')('ObservationalReads_Startup_StartsNoGitWi
     await f.provision();
     const present = await f.cli(['describe', '--feature-id', 'startup-present', '--json'], elsewhere, path);
     expect(envelope(present.stdout), present.stderr).toMatchObject({ success: true });
-    const client = await spawnMcpClient({ command: f.binary, args: ['mcp'], stateDir: f.stateDir, env: { HOME: f.home, PATH: path, EXARCHOS_TELEMETRY: 'false' } });
-    try {
-      const status = extractEnvelope(await client.client.callTool({ name: 'exarchos_view', arguments: { action: 'inspect', featureId: 'startup-mcp' } }, { timeout: 35_000 }));
-      expect(status).toMatchObject({ success: true });
-    } finally { await client.terminate(); }
-
     expect(await lines(f.logs.first)).toEqual([]);
     expect(await lines(f.logs.second)).toEqual([]);
     expect(await lines(f.logs.planted)).toEqual([]);

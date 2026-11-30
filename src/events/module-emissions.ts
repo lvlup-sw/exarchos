@@ -111,15 +111,6 @@ export const MODULE_EMISSIONS: readonly ModuleEmission[] = Object.freeze([
     rationale: TELEMETRY_WRAPPER,
   },
   {
-    event: 'subagent.tokens_used',
-    module: 'lifecycle/subagent-stop.ts',
-    trigger: 'process-hook',
-    rationale:
-      'Appended by the SubagentStop hook, which the harness fires when a subagent terminates. ' +
-      'The dispatch that started the subagent has long returned, so the append belongs to no ' +
-      'action still in flight, and the hook is not itself reachable through the tool surface.',
-  },
-  {
     event: 'emission.violated',
     module: 'dispatch/core/interceptors/emission-verifier.ts',
     trigger: 'dispatch-interceptor',

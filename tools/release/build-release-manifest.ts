@@ -56,6 +56,7 @@ export const SOURCE_TREE_ROOTS = [
   'tools/audit',
   'tools/release',
   'runtimes',
+  'content/harness/binding',
   'package.json',
   'package-lock.json',
   'package.json',

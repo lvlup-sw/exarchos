@@ -1,4 +1,4 @@
-// @oracle-sources: the packaged exarchos binary on PATH, PATH shims that log each program start, a loopback listener, and the MCP tools/list reply
+// @oracle-sources: the packaged exarchos binary on PATH, PATH shims that log each program start, a loopback listener, and generated CLI discovery
 /**
  * Prove through the packaged binary that the governor is a local CLI on its normal path: prepare, a harness landing, settle and feedback.
  * The binary gets a PATH that holds only shims. The shims for git and node log and run the real program. The other shims log and fail.
@@ -8,7 +8,7 @@
  *
  * Feedback names a retired upstream URL on a loopback listener, and the proxy variables name it too. The listener must get no connection.
  *
- * The MCP server lists the same four tools as before this work.
+ * The packaged binary exposes no stdio command.
  */
 import { constants } from 'node:fs';
 import { access, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
@@ -16,7 +16,6 @@ import { createServer, type Server } from 'node:net';
 import path, { delimiter } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runCli } from '../helpers/cli-runner.js';
-import { spawnMcpClient } from '../helpers/mcp-client.js';
 import { data, prepareRequest, record, settleArgs, TASKS, withRaceRepository, type RaceRepository } from '../helpers/capsule/s6-process-race.js';
 
 /** The time cap of one case: three packaged calls, the Git steps of the fixture and the approved checks. */
@@ -263,16 +262,21 @@ describe('packaged CLI-only governor boundary', () => {
     });
   }, CASE_TIMEOUT_MS);
 
-  /** This work adds no MCP surface: the packaged MCP server lists the same four composite tools. */
-  it.runIf(process.platform === 'linux')('GovernorBoundary_McpToolList_IsTheFourCompositeTools', async () => {
+  it.runIf(process.platform === 'linux')('GovernorBoundary_CompiledCliHasNoMcpEntryPoint', async () => {
     await withRaceRepository(async (f) => {
-      const client = await spawnMcpClient({ command: await onPath('exarchos'), args: ['mcp'], stateDir: f.stateDir, env: { PATH: process.env.PATH ?? '', EXARCHOS_TELEMETRY: 'false' } });
-      try {
-        const listed = await client.client.listTools();
-        expect(listed.tools.map(tool => tool.name).sort()).toEqual(['exarchos_event', 'exarchos_orchestrate', 'exarchos_view', 'exarchos_workflow']);
-      } finally {
-        await client.terminate();
-      }
+      const env = { WORKFLOW_STATE_DIR: f.stateDir };
+      const discovery = await runCli({ args: ['--json'], env });
+      expect(discovery.exitCode).toBe(0);
+      const names = JSON.parse(discovery.stdout).data.commands.map((command: { name: string }) => command.name);
+      expect(names).toEqual(expect.arrayContaining(['prepare', 'settle', 'describe', 'export']));
+      expect(names).not.toContain('mcp');
+
+      const retired = await runCli({ args: ['mcp', '--json'], env, timeout: 5_000 });
+      expect(retired.exitCode).toBe(1);
+      expect(JSON.parse(retired.stdout)).toMatchObject({
+        success: false,
+        error: { code: 'INVALID_INPUT', message: expect.stringContaining('unknown command') },
+      });
     });
   }, CASE_TIMEOUT_MS);
 });

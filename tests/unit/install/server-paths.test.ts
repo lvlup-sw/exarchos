@@ -21,12 +21,4 @@ describe('Server source paths', () => {
     expect(pkg.scripts['build:binary']).not.toContain('plugins/exarchos');
     expect(pkg.scripts['build:bundle']).toBeUndefined();
   });
-
-  /** The dev entry point is the build output of the product, not a path inside a workspace package. */
-  it('manifest_afterMove_referencesNewDevEntryPoint', () => {
-    const manifest = JSON.parse(readFileSync(join(repoRoot, 'manifest.json'), 'utf-8'));
-    const exarchos = manifest.components.mcpServers.find((s: any) => s.id === 'exarchos');
-    expect(exarchos.devEntryPoint).toBe('dist/index.js');
-    expect(exarchos.devEntryPoint).not.toContain('plugins/exarchos');
-  });
 });

@@ -47,21 +47,6 @@ async function isDockerAvailable(): Promise<boolean> {
 const dockerAvailable = await isDockerAvailable();
 
 /**
- * The JSON-RPC `initialize` frame. The shell wrapper puts it in single quotes, so the payload must
- * hold no single quote. These values serialize with none.
- */
-const INITIALIZE_FRAME = JSON.stringify({
-  jsonrpc: '2.0',
-  id: 1,
-  method: 'initialize',
-  params: {
-    protocolVersion: '2024-11-05',
-    capabilities: {},
-    clientInfo: { name: 'smoke-test', version: '0.0.0' },
-  },
-});
-
-/**
  * The path of the bootstrap script mount inside the container. The command copies the script to
  * `/tmp` before it runs it, so the bind mount can stay read-only.
  */
@@ -84,7 +69,7 @@ interface BuildInContainerOpts {
  * 3. Runs the script with `EXARCHOS_LATEST_VERSION` set.
  * 4. Sources `~/.bashrc` when it exists, and puts `~/.local/bin` first on `PATH`.
  * 5. Runs `exarchos --version`.
- * 6. Sends one JSON-RPC `initialize` frame to the stdin of `exarchos mcp`.
+ * 6. Checks CLI discovery with `exarchos --help`.
  */
 export function buildInContainerCommand(opts: BuildInContainerOpts): string {
   const { installPrelude, versionTag } = opts;
@@ -96,7 +81,7 @@ export function buildInContainerCommand(opts: BuildInContainerOpts): string {
     '[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc" || true',
     'export PATH="$HOME/.local/bin:$PATH"',
     'exarchos --version',
-    `printf '%s\\n' '${INITIALIZE_FRAME}' | exarchos mcp`,
+    'exarchos --help',
   ].join(' && ');
 }
 
@@ -176,9 +161,7 @@ describe('task 2.9 — fresh-environment bootstrap smoke (unit)', () => {
     expect(cmd).toContain('/mnt/get-exarchos.sh');
     expect(cmd).toContain("EXARCHOS_LATEST_VERSION='v9.9.9'");
     expect(cmd).toContain('exarchos --version');
-    expect(cmd).toContain('exarchos mcp');
-    expect(cmd).toContain('"jsonrpc":"2.0"');
-    expect(cmd).toContain('"method":"initialize"');
+    expect(cmd).toContain('exarchos --help');
   });
 
   /**
@@ -230,7 +213,7 @@ describe('task 2.9 — fresh-environment bootstrap smoke', () => {
         );
       }
       expect(outcome.stdout).toMatch(/exarchos/i);
-      expect(outcome.stdout).toMatch(/"jsonrpc"\s*:\s*"2\.0"/);
+      expect(outcome.stdout).toMatch(/Usage:/i);
     },
     240_000,
   );
@@ -289,7 +272,7 @@ describe('task 2.9 — fresh-environment bootstrap smoke', () => {
         return;
       }
       expect(outcome.stdout).toMatch(/exarchos/i);
-      expect(outcome.stdout).toMatch(/"jsonrpc"\s*:\s*"2\.0"/);
+      expect(outcome.stdout).toMatch(/Usage:/i);
     },
     240_000,
   );

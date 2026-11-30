@@ -115,14 +115,8 @@ export const CHARTER_DEMOTIONS: Readonly<Record<string, CharterDemotion>> = Obje
     act: CHARTER_ACT,
     record: DECISION_RECORD,
     because:
-      'Appended by exarchos code on the SubagentStop trigger (lifecycle/subagent-stop.ts) after ' +
-      'the subagent has terminated — `capability` tier, so `auto`, whatever the decision record ' +
-      'called it — and folded by the delegation-timeline view to attribute ' +
-      'output tokens to a task. The canonical arm is identity, no module under `src/` outside ' +
-      '`src/projections/` reads it, and the code that appends it resolves the teammate from ' +
-      '`team.task.assigned` and `team.teammate.dispatched` — never from this type. It rides the ' +
-      'FEATURE stream: telemetry is a fold fact, not a stream placement. The charter names it ' +
-      'among the worker-interior self-reports.',
+      'Historical token attribution from the retired SubagentStop hook. The canonical workflow ' +
+      'fold is identity. Existing feature streams retain their token records.',
   },
 } satisfies Partial<Record<EventType, CharterDemotion>>);
 

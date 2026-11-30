@@ -22,11 +22,8 @@ import type { AgentSpecId } from '../../runtime/agents/types.js';
 const RAW_MAP: Readonly<Record<AgentPosture, ReadonlySet<Capability>>> = {
   /**
    * Read-only agents, such as the reviewer, inspect code and change nothing.
-   * The readonly MCP tier lets them call `exarchos_view` and other read-only
-   * actions. The readonly action allowlist in `dispatch/core/dispatch.ts`
-   * blocks every mutating action.
    */
-  'read-only': new Set<Capability>(['fs:read', 'mcp:exarchos:readonly']),
+  'read-only': new Set<Capability>(['fs:read']),
 
   /**
    * Task-isolated agents, such as the implementer, fixer, and scaffolder, run
@@ -38,7 +35,6 @@ const RAW_MAP: Readonly<Record<AgentPosture, ReadonlySet<Capability>>> = {
     'fs:write',
     'shell:exec',
     'isolation:worktree',
-    'mcp:exarchos',
   ]),
 
   /**

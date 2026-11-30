@@ -3,9 +3,7 @@
  *
  *  1. Version fan-out. The root `package.json` is the single source of the version.
  *     `tools/release/sync-versions.sh` writes it to `.claude-plugin/plugin.json`
- *     (`.version` and `.metadata.compat.minBinaryVersion`), to `manifest.json`, and
- *     to both `SERVER_VERSION` literals. This test compares each of those sinks with
- *     the root version, so the `vitest` run finds drift without the `version:check` gate.
+ *     and `manifest.json`.
  *  2. Plugin manifest coherence. Each path that `plugin.json` declares exists on disk.
  *     Each rendered `SKILL.md` has YAML frontmatter with a `name` and a `description`.
  */
@@ -29,19 +27,10 @@ const readJson = (rel: string): Record<string, unknown> =>
 
 const rootVersion = readJson('package.json').version as string;
 
-/** Extract the single-quoted RHS of a `SERVER_VERSION = '…'` literal. */
-function serverVersionLiteral(relFile: string): string {
-  const src = readFileSync(join(repoRoot, relFile), 'utf-8');
-  const match = src.match(/SERVER_VERSION\s*=\s*'([^']+)'/);
-  expect(match, `no SERVER_VERSION literal found in ${relFile}`).not.toBeNull();
-  return match![1];
-}
-
 describe('versioned packaging (Task 022, DR-4)', () => {
   it('versionCheck_AllSinksMatchRootPackageJson', () => {
     const plugin = readJson('.claude-plugin/plugin.json');
     const manifest = readJson('manifest.json');
-    const mcpPkg = readJson('package.json');
 
     const metadata = plugin.metadata as { compat?: { minBinaryVersion?: string } } | undefined;
 
@@ -51,14 +40,6 @@ describe('versioned packaging (Task 022, DR-4)', () => {
       'plugin.json .metadata.compat.minBinaryVersion',
     ).toBe(rootVersion);
     expect(manifest.version, 'manifest.json .version').toBe(rootVersion);
-    expect(mcpPkg.version, 'package.json .version').toBe(rootVersion);
-    expect(serverVersionLiteral('src/index.ts'), 'index.ts SERVER_VERSION').toBe(
-      rootVersion,
-    );
-    expect(
-      serverVersionLiteral('src/adapters/mcp/mcp.ts'),
-      'adapters/mcp/mcp.ts SERVER_VERSION',
-    ).toBe(rootVersion);
   });
 
   it('versionCheck_RootMatchesPreviewReleaseTag', () => {

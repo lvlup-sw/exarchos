@@ -201,46 +201,25 @@ invariants:
     enforcement:
       mode: audit
       audit-prompt: >
-        Is each agent's authority bounded by the chokepoint that owns the
-        resource, rather than by convention? STATE authority is enforced in the
-        dispatch/MCP handler — a read-only agent must be unable to invoke a
-        mutating action. PROCESS LIFECYCLE and worktree placement belong to the
-        harness: Exarchos starts no harness process and claims no lifecycle
-        authority. SPATIAL write confinement is a per-harness capability that
-        must be reported as prevention | detection | advisory | unavailable,
-        and must never be inferred from a cwd or a worktree location. Flag a
-        posture asserted in prose but not enforced at a capability boundary,
-        flag any claim that Exarchos owns a harness process or its worktree
-        placement, and flag any claim that a task-isolated agent CANNOT write
-        outside its worktree where the harness's declared spatial posture is
-        advisory or unavailable.
+        Does prepare check the capability manifest before delegation and does
+        settle verify evidence against the prepared capsule? Does the harness
+        own process lifecycle and worktree placement? Flag filesystem claims
+        that exceed the harness's declared confinement.
     axis: substrate
     cost-of-load: always-load
     applies-to:
       - agent-spec
+      - capsule
+      - prepare
+      - settle
       - capability-resolver
-      - handshake
-      - sub-agent-dispatch
     summary: >
-      Every agent declares one of three postures in agent spec YAML: read-only |
-      task-isolated | shared-mutating. The MCP initialize handshake declares the
-      runtime half. The capability resolver merges posture with handshake;
-      mismatches resolve to the handshake (handshake-authoritative). What a
-      posture makes unrepresentable-by-construction is bounded by the chokepoint
-      that owns the resource: STATE authority in the dispatch/MCP handler (a
-      read-only agent cannot invoke a mutating action). PROCESS LIFECYCLE and
-      worktree placement belong to the harness, so Exarchos makes no
-      by-construction claim about them. SPATIAL write confinement is
-      deliberately EXCLUDED from the by-construction claim: no component in
-      the single-machine frame owns the kernel write path, and harness-created
-      worktrees sit outside the reach of Exarchos, so filesystem confinement
-      is a DECLARED per-harness capability carrying a posture of prevention |
-      detection | advisory | unavailable — never inferred from a cwd or a
-      worktree location. Lifecycle ownership and spatial isolation are
-      separate audit dimensions; absorbing spatial confinement into this
-      invariant requires the space-moat fork (an upstream
-      Bash-covering hook standard or a kernel sandbox), and asserting it before
-      that lands is an overclaim, not an invariant.
+      The capsule pins execution authority and scope. Prepare checks the
+      declared runtime capabilities. Settle verifies worktree identity and
+      judges the evidence against the capsule. The harness owns process
+      lifecycle and worktree placement. Filesystem confinement is a declared
+      harness capability with a posture of prevention, detection, advisory,
+      or unavailable. A cwd or worktree path supplies no confinement guarantee.
     citations:
       - "Mark S. Miller, *Robust Composition* (PhD dissertation, JHU 2006):
         https://papers.agoric.com/papers/robust-composition/full-text"
@@ -252,7 +231,8 @@ invariants:
         https://github.com/anip-protocol/anip/blob/main/SPEC.md"
     references:
       - src/workflow/capabilities/resolver.ts
-      - src/runtime/agents/generate-agents.ts
+      - src/verbs/prepare/handler.ts
+      - src/verbs/settle/handler.ts
       - lvlup-sw/docs:exarchos/docs/architecture/runtime.md#§7
 
   - id: INV-12
@@ -450,47 +430,24 @@ invariants:
       # STALE_DEVIATION. The parity harnesses are a WITNESS, never the proof.
       mode: audit
       audit-prompt: >
-        Does this change reach the shared contract handler through the compiled
-        contract, or does it hand-assemble a call to the runtime `dispatch`
-        value? Any module outside CONTRACT_PROJECTIONS that imports `dispatch`
-        must be covered by a governed, unexpired row in CLI_CONTRACT_DEVIATIONS
-        carrying an owner, a rationale, a retirement condition and an expiry.
-        Flag a new direct-dispatch path with no ledger row, behavior added to
-        adapters/cli/cli.ts or adapters/mcp/mcp.ts beyond presentation, and any verb
-        lacking a registered outputSchema. Do NOT accept a passing parity
-        fixture as evidence that two hand-written surfaces are equal by
-        construction.
+        Does each registry action go through the private request handler and its
+        declared output schema? Flag a direct dispatch import outside the shared
+        handler and a transport listener in the Exarchos entry point.
     axis: substrate
     cost-of-load: always-load
     applies-to:
       - contract-compiler
       - cli-client
-      - mcp-adapter
+      - internal-request-handler
       - dispatch-core
       - deviation-ledger
     summary: >
-      The MCP wire projection of the compiled contract is the invocation
-      surface; the CLI is a CLIENT of that same contract, equal to the wire BY
-      CONSTRUCTION rather than by hand-coordination — not a peer facade kept in
-      step by fixtures. Behavior lives in the shared dispatch core; a client
-      carries presentation only (argv parsing, exit codes, stdio framing, error
-      rendering, carrier translation). Byte- and schema-equivalence across
-      carriers (the parity harnesses plus each action's registered Zod
-      outputSchema) is the WITNESS of that construction, never the invariant
-      itself: a suite of green parity fixtures does not make two hand-written
-      surfaces equal. The shipped `adapters/cli/cli.ts` meets this framing for
-      dispatch ADDRESSING: every api-action call site addresses its action by
-      contract ActionId through the generated client
-      (`contract/cli/generated-client.ts`, a contract projection) which verifies
-      the id against the compiled surface before dispatching, so an action the
-      contract does not compile cannot be addressed and the adapter imports no
-      runtime `dispatch` value; the Commander tree it keeps is hand-authored
-      presentation. The DR-25 deviation that previously covered the adapter's
-      hand-assembled direct dispatch path (`cli-direct-dispatch`) is RETIRED and
-      CLI_CONTRACT_DEVIATIONS is empty; the census machinery stays armed, so any
-      future direct route to the dispatch core must be a contract projection or
-      record a new governed, owned, expiring deviation — an acknowledged,
-      expiring debt AGAINST this invariant, never a weakening OF it.
+      The CLI is a generated client of the compiled contract. Every action is
+      addressed by its registered ActionId. The private linked transport carries
+      the action to the shared handler, which validates its response. Contract
+      equivalence holds by construction. Parity tests witness it. Presentation
+      handles arguments, output and exit codes. A new direct dispatch route must
+      have an owned, expiring entry in the deviation ledger.
     citations:
       - "Alistair Cockburn, *Hexagonal Architecture (Ports & Adapters)* (2005):
         https://alistair.cockburn.us/hexagonal-architecture/"
@@ -512,22 +469,19 @@ invariants:
     enforcement:
       mode: audit
       audit-prompt: >
-        Does any decision presume the MCP transport is co-located with the
-        workflow process? Capability resolution must stay
-        handshake-authoritative and configuration .exarchos.yml-only, so the
-        same code path serves a remote channel without change.
+        Does Exarchos depend on an external listener, a hosted service, or
+        runtime state that the CLI call cannot recover from the local store?
     axis: substrate
     cost-of-load: reference-only
     applies-to:
-      - capabilities-resolver
-      - runtime-yaml
-      - mcp-transport
+      - cli
+      - local-store
+      - internal-request-handler
     summary: >
-      No design decision presumes MCP is local-only. Workflow and Ontology
-      channels have independent client lifecycles, handshake-authoritative
-      capability resolution, and .exarchos.yml-only configuration. Workspace
-      discovery prefers the MCP roots capability over cwd heuristics
-      (post-#1269).
+      The Exarchos workflow runs through bounded calls to one local CLI.
+      The filesystem and event store hold the state that a later call needs.
+      Configuration comes from .exarchos.yml. The private wire uses an in-process
+      linked transport.
     citations:
       - "Jim Waldo et al., *A Note on Distributed Computing* (Sun Microsystems
         1994):
@@ -630,20 +584,18 @@ invariants:
       # combinator evaluator can see. Judgment stays with the reviewer.
       mode: audit
       audit-prompt: >
-        Are tool inputs constrained at the schema level (enum, regex, format)
-        rather than by prose hints, does every tool state when NOT to use it,
-        and does the visible tool count stay under 15?
+        Do the registered input schemas enforce the argument constraints?
+        Can a caller discover the action and its arguments from CLI help and describe?
     axis: substrate
     cost-of-load: always-load
     applies-to:
-      - mcp-registry
-      - tool-schemas
+      - action-registry
+      - input-schemas
       - cli-flags
     summary: >
-      Tool inputs are constrained at the schema level (enum, regex, format), not
-      via prose hints. Every tool description states when NOT to use the tool
-      with a pointer to the alternative. Visible tool count stays under 15.
-      Static reference content is exposed as MCP Resources, not tools.
+      The registered schemas constrain action arguments with types, enums,
+      patterns and formats. CLI help lists available commands and flags.
+      Describe publishes the schema for each named action.
     citations:
       - "Anthropic, *Model Context Protocol — Tools* (2025):
         https://modelcontextprotocol.io/specification/2025-06-18/server/tools"
@@ -667,10 +619,11 @@ invariants:
       - registered-output-schemas
       - error-envelopes
     summary: >
-      A successful envelope carries success, data, _meta and _perf. An error
-      carries a code and message and can include validTargets, expectedShape
-      or suggestedFix. MCP sends the envelope as structuredContent under the
-      registered outputSchema. Long-running operations use Tasks (SEP-1686).
+      A successful envelope carries success, data, _meta and _perf. A refusal
+      carries a code and message, with optional structured details. The private
+      request handler validates each envelope against its substantive registered
+      output schema. The CLI presents the same envelope and assigns a process
+      exit code. A long-running settlement completes within its CLI call.
     citations:
       - "Anthropic, *Model Context Protocol — Tools (structured content & output
         schema)* (2025):
@@ -685,7 +638,7 @@ invariants:
       - src/verbs/gates/check-invariant-conformance.ts
       - src/format.ts
       - src/contract/schemas/envelope.ts
-      - src/mcp/tasks-methods.ts
+      - src/contract/action-request.ts
 
   - id: INV-5c
     dimension: aspire-verbs
@@ -723,27 +676,24 @@ invariants:
       # structural fact, not a diff property. Judgment stays with the reviewer.
       mode: audit
       audit-prompt: >
-        Do the visible composite tools stay at four with action discriminators,
-        and do per-action annotations (destructive / readOnly / idempotent /
-        openWorld) ride on each action? Flag any new top-level tool that should
-        be an action.
+        Do prepare and settle remain the two workflow verbs? Does each request
+        address a registered action with its own annotation and schema? Flag an
+        Exarchos MCP server registration or an added workflow verb.
     axis: substrate
     cost-of-load: reference-only
     applies-to:
-      - mcp-registry
-      - composite-tools
-      - tool-annotations
+      - action-registry
+      - cli-commands
+      - internal-request-handler
     summary: >
-      Exarchos exposes 4 visible composite tools, each with an action
-      discriminator (exarchos_workflow, exarchos_event, exarchos_orchestrate,
-      exarchos_view). The visible tool count stays under 15; per-action
-      annotations (destructiveHint / readOnlyHint / idempotentHint /
-      openWorldHint) live on CompositeAction post-#1268.
+      Prepare and settle are the public workflow verbs. The private request
+      contract retains stable group and action names for routing and historical
+      records. Each action owns its schemas and annotations.
     references:
       - lvlup-sw/docs:exarchos/docs/architecture/invariants/references/INV-5d-action-discriminator.md
       - src/verbs/gates/check-invariant-conformance.ts
       - src/registry/tools.ts
-      - src/adapters/mcp/mcp.ts
+      - src/contract/cli/linked-request.ts
 
   - id: INV-6
     dimension: workload-agnosticism
@@ -823,7 +773,7 @@ invariants:
       - path-resolution
       - process-spawn
     summary: >
-      The MCP server runs on Windows as well as POSIX. Paths that are stored or
+      The CLI runs on Windows as well as POSIX. Paths that are stored or
       compared are POSIX-normalized (Node fs accepts '/' on Windows); paths are
       built with path.join, never separator string-concat; SQLite handles are
       released (close() / rmrf) before a temp dir is removed (NTFS forbids

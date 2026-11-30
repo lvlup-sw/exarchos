@@ -50,8 +50,6 @@ const UNRESOLVED_BASELINE: Readonly<Record<string, number>> = Object.freeze({
   'dispatch/core/onboarding/event-ctx.ts': 1,
   'events/store.ts': 2,
   'projections/task-store/event-sourced-task-store.ts': 1,
-  'storage/sidecar-merger.ts': 1,
-  'storage/sidecar-scheduler.ts': 1,
 });
 
 /** Counts the unresolved append sites for each module in the live census. */
@@ -131,7 +129,7 @@ describe('emitter closure', () => {
     );
     const closure = auditEmitterClosure(census, declaredEmissionEdges());
 
-    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThanOrEqual(26);
+    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThanOrEqual(25);
     expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(7);
     expect(
       closure.explainedByModule,

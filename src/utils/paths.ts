@@ -279,10 +279,14 @@ function resolveDir(
 
 /**
  * Resolve the workflow state directory.
- * Env: `WORKFLOW_STATE_DIR` | Claude: `~/.claude/workflow-state` | Default: `~/.exarchos/state`
+ * Env: `WORKFLOW_STATE_DIR` | XDG state home | Default: `~/.exarchos/state`
  */
 export function resolveStateDir(inputs?: StorePathResolutionInputs): string {
-  return resolveDir(STORE_LOCATION_ENV_KEYS.state, 'workflow-state', 'state', inputs);
+  return resolveDir(STORE_LOCATION_ENV_KEYS.state, 'workflow-state', 'state', { ...inputs, pluginMode: false });
+}
+
+export function resolveLegacyStateDir(inputs?: StorePathResolutionInputs): string {
+  return toPosix(path.join(inputs?.homedir ?? os.homedir(), '.claude', 'workflow-state'));
 }
 
 /**
@@ -322,27 +326,25 @@ export function resolveStorePath(inputs?: StorePathResolutionInputs): string {
   return toPosix(path.join(resolveStateDir(inputs), STORE_DB_FILENAME));
 }
 
-/** The store paths that the CLI and the plugin resolve, for the `store-path-divergence` doctor check. */
+/** The canonical and legacy candidates for the store diagnostic. */
 export interface StorePathDivergence {
-  /** Store path the CLI surface (non-plugin) resolves. */
+  /** Canonical database path for this invocation. */
   readonly cliPath: string;
-  /** Store path the Claude Code plugin surface resolves. */
+  /** Database path that previous plugin releases used. An explicit override collapses the candidates. */
   readonly pluginPath: string;
   /** True when the two surfaces resolve DIFFERENT stores (state silently splits). */
   readonly diverges: boolean;
 }
 
-/**
- * Resolve the store path for the CLI (non-plugin) and for the plugin with the same
- * `env` and `homedir`, and report whether they differ. They can differ only on the
- * plugin-mode branch. When they differ, one surface cannot see the workflow state
- * that the other writes. `WORKFLOW_STATE_DIR` removes the divergence.
- */
+/** An explicit WORKFLOW_STATE_DIR selects one store and excludes the legacy candidate. */
 export function computeStorePathDivergence(
   inputs?: Omit<StorePathResolutionInputs, 'pluginMode'>,
 ): StorePathDivergence {
-  const cliPath = resolveStorePath({ ...inputs, pluginMode: false });
-  const pluginPath = resolveStorePath({ ...inputs, pluginMode: true });
+  const env = inputs?.env ?? process.env;
+  const cliPath = resolveStorePath(inputs);
+  const pluginPath = env[STORE_LOCATION_ENV_KEYS.state]
+    ? cliPath
+    : toPosix(path.join(resolveLegacyStateDir(inputs), STORE_DB_FILENAME));
   return { cliPath, pluginPath, diverges: cliPath !== pluginPath };
 }
 
@@ -385,16 +387,16 @@ export function detectActiveStoreDivergence(
   inputs?: StorePathResolutionInputs & { readonly storeExists?: (p: string) => boolean },
 ): ActiveStoreDivergence {
   const env = inputs?.env ?? process.env;
-  const pluginMode = inputs?.pluginMode ?? isClaudeCodePlugin(env);
-  const exists = inputs?.storeExists ?? ((p: string): boolean => fs.existsSync(p));
+  const exists = inputs?.storeExists ?? ((p: string): boolean =>
+    fs.existsSync(p) || fs.existsSync(path.join(path.dirname(p), 'events.db')));
 
   const base = computeStorePathDivergence({
     ...(inputs?.env !== undefined ? { env: inputs.env } : {}),
     ...(inputs?.homedir !== undefined ? { homedir: inputs.homedir } : {}),
   });
 
-  const activePath = pluginMode ? base.pluginPath : base.cliPath;
-  const otherPath = pluginMode ? base.cliPath : base.pluginPath;
+  const activePath = base.cliPath;
+  const otherPath = base.pluginPath;
   const otherExists = base.diverges && exists(otherPath);
   const raw = (env[ALLOW_STORE_DIVERGENCE_ENV] ?? '').trim().toLowerCase();
   const acknowledged = raw !== '' && raw !== '0' && raw !== 'false' && raw !== 'no' && raw !== 'off';
@@ -417,12 +419,9 @@ export function detectActiveStoreDivergence(
  */
 export function describeStoreDivergence(d: ActiveStoreDivergence): string {
   return (
-    `Event-store divergence: this surface resolves ${d.activePath} but the other ` +
-    `resolves ${d.otherPath}, and that store exists. Workflow state written here is ` +
-    `invisible there — reads answer from a different store and downstream gates ` +
-    `return confident, wrong verdicts. Set WORKFLOW_STATE_DIR to pin both surfaces ` +
-    `to one store (it wins in plugin and non-plugin mode alike), or set ` +
-    `${ALLOW_STORE_DIVERGENCE_ENV}=1 to proceed deliberately with two.`
+    `Event-store divergence: the canonical store is ${d.activePath}. A legacy store also exists at ${d.otherPath}. ` +
+    `Use exarchos doctor --migrate-store to move a legacy-only store. If both stores contain ` +
+    `state, use WORKFLOW_STATE_DIR to select one explicitly, or set ${ALLOW_STORE_DIVERGENCE_ENV}=1 to accept the split.`
   );
 }
 

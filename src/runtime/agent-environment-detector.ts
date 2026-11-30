@@ -12,7 +12,6 @@
 import { promises as nodeFs } from 'node:fs';
 import * as path from 'node:path';
 import { toPosix } from '../utils/paths.js';
-import { READONLY_MCP_SERVER_NAME } from './agents/mcp-server-binding.js';
 
 export type AgentRuntimeName =
   | 'claude-code'
@@ -243,7 +242,7 @@ async function probeJsonMcpConfig(fs: DetectorFs, configPath: string): Promise<J
       configPresent: true,
       configValid: true,
       hasEntry: true,
-      hasReadOnlyEntry: READONLY_MCP_SERVER_NAME in mcpServers,
+      hasReadOnlyEntry: 'exarchos-readonly' in mcpServers,
       entry: mcpServers.exarchos,
     };
   } catch {

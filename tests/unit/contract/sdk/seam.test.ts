@@ -50,7 +50,7 @@ const importFrom = (specifier: string): string => `import * as m from '${specifi
  */
 const SAME_GENERATION_FIXTURE = `
 import {
-  createV2McpServer,
+  createV2Server,
   createV2StdioServerTransport,
   createV2Client,
   createV2LinkedTransportPair,
@@ -59,13 +59,13 @@ import {
 } from '../src/contract/sdk/seam.js';
 
 export async function v2Only(): Promise<void> {
-  const server = createV2McpServer({ name: 'probe', version: '1.0.0' });
+  const server = createV2Server({ name: 'probe', version: '1.0.0' });
   await connectV2Server(server, createV2StdioServerTransport());
 
   const [clientSide, serverSide] = createV2LinkedTransportPair();
   const client = createV2Client({ name: 'probe', version: '1.0.0' });
   await connectV2Client(client, clientSide);
-  await connectV2Server(createV2McpServer({ name: 'peer', version: '1.0.0' }), serverSide);
+  await connectV2Server(createV2Server({ name: 'peer', version: '1.0.0' }), serverSide);
 }
 `;
 
@@ -77,7 +77,7 @@ export async function v2Only(): Promise<void> {
  */
 const CROSS_GENERATION_FIXTURE = `
 import {
-  createV2McpServer,
+  createV2Server,
   createV2LinkedTransportPair,
   connectV2Server,
   type V1,
@@ -94,15 +94,15 @@ declare const v1Transport: V1<Omit<V2Transport, '__gen'>>;
 
 // 1. A v1-branded transport handed to a v2 server.
 export async function v1TransportIntoV2Server(): Promise<void> {
-  await connectV2Server(createV2McpServer({ name: 'probe', version: '1.0.0' }), v1Transport);
+  await connectV2Server(createV2Server({ name: 'probe', version: '1.0.0' }), v1Transport);
 }
 
 // 2. The DR-0 kill fixture: a "linked pair" whose halves disagree on generation.
 //    The halves are not linked to each other; at runtime this is a hang.
 export async function crossGenerationLinkedPair(): Promise<void> {
   const [v2Half] = createV2LinkedTransportPair();
-  await connectV2Server(createV2McpServer({ name: 'probe', version: '1.0.0' }), v2Half);
-  await connectV2Server(createV2McpServer({ name: 'probe', version: '1.0.0' }), v1Transport);
+  await connectV2Server(createV2Server({ name: 'probe', version: '1.0.0' }), v2Half);
+  await connectV2Server(createV2Server({ name: 'probe', version: '1.0.0' }), v1Transport);
 }
 
 // 3. Plain assignment between the branded handle types.

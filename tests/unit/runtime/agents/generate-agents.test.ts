@@ -362,9 +362,9 @@ describe('generateAgents', () => {
    * the signal to wire the guard into that runtime.
    */
   describe('Worktree-boundary cross-runtime parity (#1301 / INV-4)', () => {
-    it('GenerateAgents_WorktreeBoundaryHook_EnforcedOnClaudeOnly', () => {
+    it('GenerateAgents_WorktreeBoundaryHook_RetiredAcrossAdapters', () => {
       const claudeOut = claudeAdapter.lowerSpec(IMPLEMENTER).contents;
-      expect(claudeOut).toContain(WORKTREE_BOUNDARY_COMMAND);
+      expect(claudeOut).not.toContain(WORKTREE_BOUNDARY_COMMAND);
 
       for (const adapter of [codexAdapter, CursorAdapter, new CopilotAdapter(), OpenCodeAdapter]) {
         const out = adapter.lowerSpec(IMPLEMENTER).contents;

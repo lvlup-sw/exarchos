@@ -278,7 +278,7 @@ describe('Real Manifest File (E5)', () => {
   it('manifest_ContainsRequiredServers', () => {
     const manifest = loadManifest(manifestPath);
     const required = getRequiredComponents(manifest);
-    expect(required.servers).toContain('exarchos');
+    expect(required.servers).toEqual([]);
   });
 
   it('manifest_ContainsAllPlugins', () => {
@@ -318,13 +318,6 @@ describe('Real Manifest File (E5)', () => {
     const manifest = loadManifest(manifestPath);
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
     expect(manifest.version).toBe(pkg.version);
-  });
-
-  it('manifest_ExarchosMcpServer_NoSeparateCliBundlePath', () => {
-    const manifest = loadManifest(manifestPath);
-    const exarchos = manifest.components.mcpServers.find((s) => s.id === 'exarchos');
-    expect(exarchos).toBeDefined();
-    expect(exarchos!.cliBundlePath).toBeUndefined();
   });
 
   it('manifest_CoreComponents_DoesNotIncludeHooks', () => {

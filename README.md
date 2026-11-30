@@ -55,9 +55,9 @@ The CLI is the universal surface. Each runtime talks to it through whatever invo
 
 | Runtime | Transport | Skill rendering | Slash commands |
 |---------|-----------|-----------------|----------------|
-| **Claude Code** | Plugin + MCP | First-class (rendered + hooks) | Yes (`/ideate`, `/plan`, etc.) |
-| **Codex CLI** | MCP | First-class | Via Codex's command surface |
-| **Cursor** | MCP | First-class | Via Cursor's MCP integration |
+| **Claude Code** | CLI | Plugin content | Via the plugin |
+| **Codex CLI** | CLI | First-class | Via Codex's command surface |
+| **Cursor** | CLI | First-class | Via Cursor's command surface |
 | **OpenCode** | CLI | First-class | Via OpenCode's runtime |
 | **GitHub Copilot CLI** | CLI | First-class | Via Copilot's runtime |
 | Anything else | CLI | Generic bundle | Whatever your agent supports |
@@ -66,7 +66,7 @@ The CLI is the universal surface. Each runtime talks to it through whatever invo
 
 The CLI works everywhere. For Claude Code, the plugin is the recommended path.
 
-**Standalone CLI / MCP server (any agent, any runtime):**
+**Standalone CLI**
 
 ```bash
 # Unix (macOS / Linux)
@@ -82,7 +82,7 @@ The installers check the signed release manifest before they install anything. T
 ```bash
 exarchos --version
 exarchos doctor
-exarchos mcp   # starts a read-only MCP server over stdio; add --operator for the orchestrator
+exarchos describe prepare --json
 ```
 
 ### Onboard
@@ -91,17 +91,21 @@ exarchos mcp   # starts a read-only MCP server over stdio; add --operator for th
 exarchos onboard
 ```
 
-One command drives the repo to a green `doctor`: it detects the runtimes and VCS on your `PATH`, writes or reconciles agent config, installs the matching skills, registers the SessionStart binding, then verifies. Re-running is safe — it reconciles drift only.
+Onboarding detects the runtime and VCS, writes the CLI orientation into the project, installs matching skills when a local bundle is available, removes retired wiring, and verifies the result. Re-run it to reconcile drift.
 
 | Flag | Effect |
 |---|---|
 | `--new <name>` | Scaffold a fresh project in `<name>/`, then onboard it. |
 | `--dry-run` | Print the reconcile plan; write nothing, emit no events. |
 | `--force` | Overwrite hand-edited config (preserved otherwise). |
-| `--no-hooks` | Skip the SessionStart hook binding. |
+| `--no-hooks` | Skip cleanup of old hook bindings. |
 | `--runtime <id>` | Target an explicit runtime (`claude`, `codex`, `opencode`, `copilot`, `cursor`, `generic`); bypasses detection. |
 
 To re-check without writing, run `exarchos doctor`. To re-apply just the remediable diff, run `exarchos doctor --fix`. If a step fails, `onboard` exits non-zero and leaves already-applied steps in place — fix the cause and re-run to pick up the residual diff.
+
+### Upgrade from the plugin server
+
+Close older Exarchos sessions and run `exarchos doctor --migrate-store` to move the old plugin store and its evidence together. If the former server used a custom store, set `WORKFLOW_STATE_DIR` to that path before using the CLI. Run `exarchos doctor --fix` in each project that used an old registration to clean up its settings.
 
 ### Claude Code plugin
 
@@ -151,20 +155,11 @@ Review runs in two stages, both as code. First: does the diff match the design y
 
 Implementation goes to typed agents, each in its own git worktree. The implementer writes code test-first. The fixer picks up a failed task with the failure event already in context instead of starting cold. The reviewer is read-only and literally can't edit files. They don't step on each other, because they're not working in the same tree.
 
-Everything they do lands in the event log: every transition, gate result, and agent action. The audit trail is a side effect of how the system works, not a feature someone bolted on. And it stays cheap — registering the MCP surface costs under 500 tokens, and review sends diffs rather than whole files.
+The local event store keeps workflow history and settlement evidence. `exarchos describe <featureId>` reads a workflow, and `exarchos export` writes its records for review.
 
 ### Agent-first architecture
 
-Exarchos ships as a single binary (`exarchos`) with an `mcp` subcommand; Claude Code spawns it as a stdio MCP server. Four composite tools cover the whole surface:
-
-| Tool | What it does |
-|------|-------------|
-| `exarchos_workflow` | Workflow lifecycle: init, get, set, cancel, cleanup, reconcile |
-| `exarchos_event` | Append-only event store: append, query, batch |
-| `exarchos_orchestrate` | Team coordination: task dispatch, review triage, runbooks, agent specs |
-| `exarchos_view` | Inspect one workflow or export its stored records |
-
-Schemas load lazily through `describe`, so registering the surface at startup costs under 500 tokens. The same `dispatch()` function backs both the MCP transport and the CLI — `exarchos workflow get --featureId my-feature` from a terminal returns exactly what the agent gets.
+The binary exposes `prepare` and `settle` as the two workflow verbs. Prepare compiles the approved work into a capsule. Settle checks the returned evidence against that capsule and records the verdict. Each harness calls the CLI, which dispatches requests locally. Run `exarchos --json` for command discovery and `exarchos describe prepare --json` for the prepare schema.
 
 ### Works well alongside
 

@@ -88,18 +88,6 @@ describe('OpenCodeAdapter', () => {
   });
 
   /**
-   * The readonly tier must enable only the `exarchos-readonly` server in the `mcp` map.
-   * The `exarchos` server holds the operator grant. The dispatch layer limits the read-only server per action.
-   */
-  it('OpenCodeAdapter_LowerSpec_Readonly_GrantsReadonlyServerOnly', () => {
-    forceCapabilities(['fs:read', 'mcp:exarchos:readonly']);
-    const { contents } = OpenCodeAdapter.lowerSpec(IMPLEMENTER);
-    const { data } = splitFrontmatter(contents);
-
-    expect(data.mcp).toEqual({ 'exarchos-readonly': true });
-  });
-
-  /**
    * The body must hold the spec description and the system prompt.
    * `## Task` and `{{taskDescription}}` are anchors from the implementer prompt.
    * They fail a render that drops the prompt but keeps the description.

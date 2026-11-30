@@ -42,8 +42,6 @@ export interface InstallStepDeps {
   readonly copyDir?: (src: string, dest: string) => void;
   /** Single-file copy (command aliases). Default `fs.copyFileSync`. */
   readonly copyFile?: (src: string, dest: string) => void;
-  /** Registers the Exarchos MCP server in `~/.claude.json`. Default is a no-op. */
-  readonly registerMcp?: (home: string) => void;
   /** Information log sink. */
   readonly log?: (msg: string) => void;
   /** Error logging sink. Default `console.error`. */
@@ -84,7 +82,6 @@ export interface SkillsInstallOpts {
   readonly homeDir?: () => string;
   readonly copyDir?: (src: string, dest: string) => void;
   readonly copyFile?: (src: string, dest: string) => void;
-  readonly registerMcp?: (home: string) => void;
   readonly log?: (msg: string) => void;
   readonly errLog?: (msg: string) => void;
   /** Install scope. See {@link InstallStepDeps.scope}. */
@@ -123,7 +120,6 @@ async function defaultRunSkillsInstall(opts: SkillsInstallOpts): Promise<void> {
     ...(opts.homeDir ? { homeDir: opts.homeDir } : {}),
     ...(opts.copyDir ? { copyDir: opts.copyDir } : {}),
     ...(opts.copyFile ? { copyFile: opts.copyFile } : {}),
-    ...(opts.registerMcp ? { registerMcp: opts.registerMcp } : {}),
     ...(opts.log ? { log: opts.log } : {}),
     ...(opts.errLog ? { errLog: opts.errLog } : {}),
     ...(opts.scope ? { scope: opts.scope } : {}),
@@ -142,13 +138,6 @@ async function defaultRunSkillsInstall(opts: SkillsInstallOpts): Promise<void> {
     },
   );
 }
-
-/**
- * Default `registerMcp` for the install step. The GENERATE step of the reconciler owns MCP registration.
- * The default `registerMcp` of `installSkills` writes `~/.claude.json`, so without this no-op the claude path registers twice.
- */
-const NOOP_REGISTER_MCP = (_home: string): void => {
-};
 
 /**
  * The retired names of nine renamed skills. A directory with one of these names is residue from an older release.
@@ -568,7 +557,6 @@ export function makeInstallStep(
     const runSkillsInstall = deps.runSkillsInstall ?? defaultRunSkillsInstall;
     const homeDir = deps.homeDir ?? (() => homedir());
     const runMigrate = deps.runMigrate ?? defaultRunMigrate(deps);
-    const registerMcp = deps.registerMcp ?? NOOP_REGISTER_MCP;
 
     const skillsSourceOverridden = deps.resolveSkillsSource !== undefined;
     const aliasesSourceOverridden = deps.resolveAliasesSource !== undefined;
@@ -585,7 +573,6 @@ export function makeInstallStep(
       homeDir,
       copyDir: deps.copyDir ?? atomicCopyTreeSync,
       ...(deps.copyFile ? { copyFile: deps.copyFile } : {}),
-      registerMcp,
       ...(deps.log ? { log: deps.log } : {}),
       ...(deps.errLog ? { errLog: deps.errLog } : {}),
       scope: deps.scope ?? 'project',
@@ -598,6 +585,6 @@ export function makeInstallStep(
   };
 }
 
-/** The production {@link ApplyCtx.installStep}, with all I/O on the real seams. `registerMcp` is a no-op, so only the GENERATE step registers MCP. */
+/** The production {@link ApplyCtx.installStep}, with all I/O on the real seams. */
 export const installStep: (step: PlanStep, ctx: ApplyCtx) => Promise<void> =
   makeInstallStep();

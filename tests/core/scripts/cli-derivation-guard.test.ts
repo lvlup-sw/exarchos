@@ -88,7 +88,6 @@ const EXPECTED_HAND_WRITTEN_LITERALS: readonly string[] = [
   'feedback',
   'init',
   'install-skills',
-  'mcp',
   'onboard',
   'schema',
   'version',

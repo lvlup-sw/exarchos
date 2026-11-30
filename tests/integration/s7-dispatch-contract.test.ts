@@ -2,31 +2,30 @@
  * Historical pages authenticate immutable custody and retain every approved task exactly once.
  * @oracle-sources: authored fixture contexts, SQLite rows and claims, UTF-8 serialized carrier bytes
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
-import { createMcpServer } from '../../src/adapters/mcp/mcp.js';
-import { buildCli } from '../../src/adapters/cli/cli.js';
-import { createV2Client, createV2LinkedTransportPair, connectV2Client, connectV2Server } from '../../src/contract/sdk/seam.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
-import { findActionInRegistry, normalizeActionContract } from '../../src/registry.js';
-import { ReadPreparedCapsuleArguments } from '../../src/verbs/prepare/schemas.js';
-import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
-import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
-import { EventSourcedTaskStore } from '../../src/projections/task-store/event-sourced-task-store.js';
 import { Database } from 'bun:sqlite';
-import { join } from 'node:path';
-import { rm, mkdir, writeFile } from 'node:fs/promises';
-import { nodeTestProfile } from '../helpers/verification-profile.js';
-import { WorkflowPreparedData } from '../../src/events/schemas.js';
+import { EventSourcedTaskStore } from '../../src/projections/task-store/event-sourced-task-store.js';
 import { EventStore } from '../../src/events/store.js';
-import { readDesignRecord } from '../../src/workflow/design-record/read.js';
-import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { fixture, task, textOf, prepared } from '../helpers/capsule/prepared-authority.js';
 import { PreparedDetailOutputSchema } from '../../src/registry/output-schemas.js';
-import { summarizePreparedCapsuleReceipt } from '../../src/verbs/prepare/economy.js';
+import { ReadPreparedCapsuleArguments } from '../../src/verbs/prepare/schemas.js';
+import { WorkflowPreparedData } from '../../src/events/schemas.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildCli } from '../../src/adapters/cli/cli.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
+import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
+import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { estimateOutputTokens } from '../../src/dispatch/core/economy.js';
+import { findActionInRegistry, normalizeActionContract } from '../../src/registry.js';
+import { fixture, task, textOf, prepared } from '../helpers/capsule/prepared-authority.js';
+import { join } from 'node:path';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { nodeTestProfile } from '../helpers/verification-profile.js';
+import { readDesignRecord } from '../../src/workflow/design-record/read.js';
+import { rm, mkdir, writeFile } from 'node:fs/promises';
+import { summarizePreparedCapsuleReceipt } from '../../src/verbs/prepare/economy.js';
+import { toEnvelope } from '../../src/format.js';
 
 const close: (() => Promise<void> | void)[] = [];
 afterEach(async () => { vi.restoreAllMocks(); vi.unstubAllEnvs(); for (const fn of close.splice(0).reverse()) await fn(); });
@@ -106,7 +105,7 @@ function withoutCorrelation(result: Record<string, unknown>) {
 }
 
 describe('prepared detail public dispatch', () => {
-  it('DetailRead_CliMcpParity_BothFrontEndsRecoverPinnedContext', async () => {
+  it('DetailRead_CliAndHandlerRecoverPinnedContext', async () => {
     const f = await setup();
     const summary = summarizePreparedCapsuleReceipt({ operationId: 'prepare:fixture', workflowId: f.args.streamId,
       capsuleVersion: f.args.capsuleVersion, capsuleDigest: capsuleDigest(f.capsule), definitionVersion: f.capsule.identity.definitionVersion,
@@ -116,20 +115,16 @@ describe('prepared detail public dispatch', () => {
     const contracts = structuredClone(f.capsule.contracts.taskResults);
     const originalRecord = WorkflowPreparedData.parse((await f.events.query(f.args.streamId))[0]?.data);
     const newer = await setup(30, false, undefined, 'newer'); newer.capsule.identity.capsuleVersion += 1; await f.store(newer.bundle);
-    const server = createMcpServer(f.ctx); const client = createV2Client({ name: 's7-detail', version: '1' }, { capabilities: {} });
-    const [ct, st] = createV2LinkedTransportPair();
-    await Promise.all([connectV2Server(server, st), connectV2Client(client, ct)]);
-    close.push(() => client.close());
+    const direct = async (args: Record<string, unknown>) => toEnvelope(await f.call(args));
     const before = f.snapshot(); const recovered = [];
     let args = invocation.arguments;
     for (let pages = 0; ; pages += 1) {
       expect(pages).toBeLessThan(30);
       const cliResult = page(await cli(f.ctx, args));
-      const mcp = await client.callTool({ name: invocation.tool, arguments: { action: invocation.action, ...args } });
-      const mcpResult = page(mcp.structuredContent);
-      expect(withoutCorrelation(cliResult)).toEqual(withoutCorrelation(mcpResult));
+      const handlerResult = page(await direct(args));
+      expect(withoutCorrelation(cliResult)).toEqual(withoutCorrelation(handlerResult));
       expect(estimateOutputTokens(cliResult)).toBeLessThanOrEqual(8000);
-      expect(estimateOutputTokens(mcpResult)).toBeLessThanOrEqual(8000);
+      expect(estimateOutputTokens(handlerResult)).toBeLessThanOrEqual(8000);
       expect(cliResult.data.capsule.capsuleVersion).toBe(f.args.capsuleVersion);
       expect(cliResult.data.operationId).toBe(originalRecord.operationId);
       expect(cliResult.data.capsuleDigest).toBe(originalRecord.capsuleDigest);
@@ -144,16 +139,16 @@ describe('prepared detail public dispatch', () => {
     await fc.assert(fc.asyncProperty(fc.integer({ min: 0, max: 29 }), fc.integer({ min: 1, max: 10 }), async (offset, limit) => {
       const args = { ...f.args, offset, limit };
       const cliResult = page(await cli(f.ctx, args));
-      const mcpResult = page((await client.callTool({ name: invocation.tool, arguments: { action: invocation.action, ...args } })).structuredContent);
-      expect(withoutCorrelation(cliResult)).toEqual(withoutCorrelation(mcpResult));
+      const handlerResult = page(await direct(args));
+      expect(withoutCorrelation(cliResult)).toEqual(withoutCorrelation(handlerResult));
       expect(cliResult.data.items.map(item => item.context)).toEqual(expected.slice(offset, offset + limit).map(item => item.taskContext));
       expect(estimateOutputTokens(cliResult)).toBeLessThanOrEqual(8000);
     }), { seed: 192712, numRuns: 6 });
     for (const args of [{ ...f.args, streamId: 'unknown' }, { ...f.args, capsuleVersion: 999 }]) {
       const cliResult = await cli(f.ctx, args);
-      const mcpResult = (await client.callTool({ name: invocation.tool, arguments: { action: invocation.action, ...args } })).structuredContent;
+      const handlerResult = await direct(args);
       expect(cliResult.success).toBe(false);
-      expect(withoutCorrelation(cliResult)).toEqual(withoutCorrelation(mcpResult as Record<string, unknown>));
+      expect(withoutCorrelation(cliResult)).toEqual(withoutCorrelation(handlerResult as Record<string, unknown>));
     }
     expect(f.snapshot()).toEqual(before);
   });

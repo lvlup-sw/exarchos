@@ -18,6 +18,7 @@ import { collectLiveAuthorities, defaultSourcePaths } from './authority-collecto
 import { buildAuthorityLock } from './authority-pin.js';
 
 const LOCK_NOTE =
+  'Issue #2219 changes the catalog to a local CLI and private wire. ' +
   'PROGRAM-03 contract authority freeze (P03-01, extended by P03-02 with the ' +
   'closed `contract-surface` authority; re-approved by T-35 / DR-26 after the ' +
   'invariant catalog was re-pointed to the GOVERNING framing of INV-2 ' +
@@ -192,13 +193,16 @@ const LOCK_NOTE =
   'ActionIds are removed, the coordination and helper rows. Nine go to exarchos prepare, five to ' +
   'exarchos settle, one to exarchos describe, seven to skill text and three to the harness. The ' +
   'closed retired-action table refuses a call of each before dispatch, with the code ACTION_RETIRED ' +
-  'and the message of its successor. All other authority pins remain unchanged.';
+  'and the message of its successor. All other authority pins remain unchanged.' +
+  ' PENDING Reed review for #2219: the CLI exit contract adds codes for storage and concurrency ' +
+  'retries, prepare refusals and settlement verdicts.';
 
 /**
  * The approver that the freeze records for the current snapshot. Change it at each new approval, so
  * the lockfile records who approved and not the tool.
  */
 export const CURRENT_APPROVER =
+  'Codex (#2219 CLI exit contract, pending Reed review at the pull request). Previously: ' +
   'Delegated Claude worker (two-verb stack slice 6, the coordination and helper rows retire ' +
   'under the lead recommendation of 2026-11-27; pending Reed re-approval at the pull request). ' +
   'Previously: ' +

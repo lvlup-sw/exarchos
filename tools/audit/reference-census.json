@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-11-28",
-  "trackedFiles": 2809,
-  "scannedFiles": 2676,
+  "capturedAt": "2026-11-30",
+  "trackedFiles": 2758,
+  "scannedFiles": 2625,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -50,18 +50,17 @@
     "docs/plans": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 11,
+      "externalReferrers": 10,
       "referrersByKind": {
         "code": 6,
-        "config": 1,
+        "config": 0,
         "snapshot": 0,
         "markdownLive": 4,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 11,
+      "liveReferrers": 10,
       "sampleReferrers": [
-        ".claude-plugin/packaging-policy.json",
         "content/design/skills/plan/references/plan-document-template.md",
         "src/architecture/vocabulary-lint.ts",
         "src/config/vendor/package-manager-detector/README.md",
@@ -136,18 +135,17 @@
     "docs/adrs": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 3,
+      "externalReferrers": 2,
       "referrersByKind": {
         "code": 0,
-        "config": 1,
+        "config": 0,
         "snapshot": 0,
         "markdownLive": 2,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 3,
+      "liveReferrers": 2,
       "sampleReferrers": [
-        ".claude-plugin/packaging-policy.json",
         "content/synthesis/skills/synthesize/references/pr-descriptions.md",
         "rendered/skills/standard/synthesize/references/pr-descriptions.md"
       ],

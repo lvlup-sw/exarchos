@@ -247,7 +247,7 @@ describe('check-module-intent CLI (DR-7/DR-8)', () => {
   });
 
   /**
-   * `npm run hooks:guard` is an alias of `render:guard`, which runs the build output of `src/install/render-guard.ts`.
+   * `npm run render:guard` runs the build output of `src/install/render-guard.ts`.
    * The filename regex that refgraph uses for entry points can miss such a script subject.
    * The explicit `src` scan must not report `render-guard.ts`, and that file must carry no RESERVED declaration.
    * `OUT_OF_SUBJECT` also skips `install/`, so this scan passes with or without the sweep.
@@ -256,7 +256,6 @@ describe('check-module-intent CLI (DR-7/DR-8)', () => {
     const pkg = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')) as {
       scripts?: Record<string, string>;
     };
-    expect(pkg.scripts?.['hooks:guard']).toMatch(/render:guard/);
     expect(pkg.scripts?.['render:guard']).toMatch(/dist\/install\/render-guard\.js/);
     const { status, stderr } = runCheck(['--src-root', path.join(REPO_ROOT, 'src')]);
     expect(status, `stderr: ${stderr}`).toBe(0);

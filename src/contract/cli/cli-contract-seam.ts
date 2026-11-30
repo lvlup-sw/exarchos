@@ -1,12 +1,6 @@
 /**
- * The CLI contract seam: the generated CLI client surface and the dispatch-closure census. MCP is
- * the wire projection of the contract, and the CLI is the in-process projection. Both run API
- * actions through the shared `dispatch` in `dispatch/core/dispatch.ts`.
- *
- * The CLI is a generated client of the contract. `contract/cli/generated-client.ts` is the one
- * CLI-side dispatch site. It checks each ActionId against `generated/cli-action-ids.ts`, so the CLI
- * cannot address an action that the contract does not compile. The generation half is in
- * `cli-surface.ts`, and this module re-exports it for census callers and tests.
+ * The CLI contract seam generates the client surface and checks which module can call dispatch.
+ * The in-process CLI calls the shared action request handler.
  *
  * The census has three collectors over the rule that API actions have no direct CLI-to-dispatch
  * path: dispatch-seam containment, CLI command classification, and the deviation ledger. This
@@ -55,21 +49,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * The shared MCP contract-handler seam. Both projections (CLI + MCP) route
+ * The linked request handler and generated CLI route
  * API-action execution through the runtime `dispatch` VALUE exported here.
  */
 export const DISPATCH_SEAM_MODULE = 'dispatch/core/dispatch.ts';
 
-/**
- * The projections that reach the shared handler with no deviation. `adapters/mcp/mcp.ts` is the
- * wire rendering of the contract handler, so its route is the projection itself.
- * `contract/cli/generated-client.ts` checks each ActionId against the generated contract surface
- * before it dispatches. A module that needs the handler but is not a projection belongs in
- * {@link CLI_CONTRACT_DEVIATIONS}. `runDeviationLedgerCensus` rejects a module in both lists.
- */
+/** The only request handler that can dispatch API actions. */
 export const CONTRACT_PROJECTIONS: readonly string[] = Object.freeze([
-  'adapters/mcp/mcp.ts',
-  'contract/cli/generated-client.ts',
+  'contract/action-request.ts',
 ]);
 
 /** `YYYY-MM-DD`. */
@@ -131,7 +118,6 @@ export const HOST_LOCAL_COMMANDS: readonly string[] = Object.freeze([
   'version',
   'schema',
   'emissions',
-  'mcp',
   'init',
   'install-skills',
 ]);

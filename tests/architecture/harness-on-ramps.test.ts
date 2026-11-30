@@ -1,6 +1,6 @@
 /**
  * The harness on-ramps are authored content under `content/harness/`: the
- * runtime maps, the hooks template and the binding directive.
+ * runtime maps and the binding directive.
  *
  * The codegen that embeds the runtime maps in the binary must find its inputs
  * there. A runner must also collect the test of the hand-authored git hook in
@@ -41,15 +41,10 @@ describe('HarnessOnRamps', () => {
     }
   });
 
-  /**
-   * The plugin root keeps the generated `hooks.json`, because a harness loads
-   * hooks from a fixed location. Only the source is under the harness root.
-   */
-  it('AfterMove_HooksAndBindingSourcesResolve', () => {
-    expect(existsSync(join(HARNESS_ROOT, 'hooks/hooks.json'))).toBe(true);
+  it('BindingSourceAndOutput_ResolveWithoutHooks', () => {
     expect(existsSync(join(HARNESS_ROOT, 'binding/binding.md'))).toBe(true);
-
-    expect(existsSync(join(REPO_ROOT, 'hooks/hooks.json'))).toBe(true);
+    expect(existsSync(join(REPO_ROOT, 'binding/standard/block.md'))).toBe(true);
+    expect(existsSync(join(REPO_ROOT, 'hooks/hooks.json'))).toBe(false);
   });
 
   /** A retired root that stays on disk invites an edit of a copy that nothing reads. */
@@ -85,8 +80,6 @@ describe('GitHookSample', () => {
 
   /** The hook sample is hand-authored, so it does not belong in the generated `hooks/` tree. */
   it('IsNotPublishedAsPartOfTheGeneratedHooksTree', () => {
-    const shippedHooks = readdirSync(join(REPO_ROOT, 'hooks'));
-    expect(shippedHooks).not.toContain('pre-push.ship-gate.sample');
-    expect(shippedHooks).not.toContain('pre-push.test.ts');
+    expect(existsSync(join(REPO_ROOT, 'hooks'))).toBe(false);
   });
 });

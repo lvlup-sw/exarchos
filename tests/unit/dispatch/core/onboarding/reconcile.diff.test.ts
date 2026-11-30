@@ -74,32 +74,29 @@ describe('diff', () => {
     const actual: CheckResult[] = [
       pass('runtime', 'node-version'),
       remediable('storage', 'state-dir'),
-      remediable('agent', 'agent-mcp-registered'),
+      remediable('agent', 'retired-mcp-present'),
       remediable('plugin', 'plugin-skill-hash-sync'),
-      remediable('agent', 'session-start-hook'),
       skipped('plugin', 'plugin-version-match'),
     ];
 
     const plan = diff(DESIRED, actual);
 
-    expect(plan.steps).toHaveLength(4);
+    expect(plan.steps).toHaveLength(3);
 
     expect(() => ReconcilePlanSchema.parse(plan)).not.toThrow();
 
     const byKey = new Map(plan.steps.map((s) => [s.key, s]));
     expect([...byKey.keys()].sort()).toEqual(
-      ['agent-mcp-registered', 'plugin-skill-hash-sync', 'session-start-hook', 'state-dir'].sort(),
+      ['retired-mcp-present', 'plugin-skill-hash-sync', 'state-dir'].sort(),
     );
 
     expect(byKey.get('state-dir')!.kind).toBe('config');
-    expect(byKey.get('agent-mcp-registered')!.kind).toBe('generate');
+    expect(byKey.get('retired-mcp-present')!.kind).toBe('hook');
     expect(byKey.get('plugin-skill-hash-sync')!.kind).toBe('install');
-    expect(byKey.get('session-start-hook')!.kind).toBe('hook');
 
     expect(byKey.get('plugin-skill-hash-sync')!.surface).toBe('cli-only');
     expect(byKey.get('state-dir')!.surface).toBe('any');
-    expect(byKey.get('agent-mcp-registered')!.surface).toBe('any');
-    expect(byKey.get('session-start-hook')!.surface).toBe('any');
+    expect(byKey.get('retired-mcp-present')!.surface).toBe('any');
 
     for (const step of plan.steps) {
       expect(step.description.length).toBeGreaterThan(0);
@@ -114,7 +111,7 @@ describe('diff', () => {
       pass('env', 'variables'),
       pass('vcs', 'git-available'),
       pass('agent', 'agent-config-valid'),
-      pass('agent', 'agent-mcp-registered'),
+      pass('agent', 'retired-mcp-present'),
       pass('plugin', 'plugin-skill-hash-sync'),
       pass('plugin', 'plugin-version-match'),
       pass('invariants', 'invariants-catalog'),
@@ -321,8 +318,7 @@ describe('roster placement', () => {
       storageSqliteHealth: 'storage-sqlite-health',
       storePathDivergence: 'store-path-divergence',
       agentConfigValid: 'agent-config-valid',
-      agentMcpRegistered: 'agent-mcp-registered',
-      sessionStartHook: 'session-start-hook',
+      retiredMcpPresent: 'retired-mcp-present',
       onrampBlockDrift: BLOCK_DRIFT_CHECK_NAME,
       retiredHooksPresent: RETIRED_HOOKS_CHECK_NAME,
       staleSkillDirs: 'stale-skill-dirs',

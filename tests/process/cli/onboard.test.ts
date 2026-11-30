@@ -1,6 +1,6 @@
 /**
  * Process tests for `exarchos onboard --runtime claude`, run as the installed binary.
- * They assert only the stable results: the exit code and the hook binding counts in `<home>/.claude/settings.json`.
+ * They assert only the stable results: the exit code and the retired hook binding counts in `<home>/.claude/settings.json`.
  * The list of applied steps changes with the doctor state of the host, so the tests do not read it.
  * `withHermeticEnv` gives each test a temporary `HOME` and a new git repository.
  * Thus `onboard` does not read or write the real home directory or the real repository.
@@ -72,9 +72,9 @@ const subagentStopBindingCount = (homeDir: string): Promise<number> =>
   bindingCount(homeDir, 'SubagentStop', 'exarchos subagent-stop');
 
 describe('exarchos onboard --runtime claude (process-fidelity smoke)', () => {
-  /** A first run must exit 0 and leave exactly one SubagentStop binding, which feeds token attribution. */
+  /** A first run succeeds without creating a Claude Code hook file. */
   it(
-    'onboard_runtimeClaude_exitsZeroAndInstallsSubagentStopHook',
+    'onboard_runtimeClaude_exitsZeroWithoutInstallingHooks',
     async () => {
       await withHermeticEnv(async (env) => {
         const result = await runOnboard(env.homeDir, env.gitDir);
@@ -84,29 +84,27 @@ describe('exarchos onboard --runtime claude (process-fidelity smoke)', () => {
           `onboard should exit 0 (drive the repo green); stderr=${result.stderr.slice(0, 800)}`,
         ).toBe(0);
 
-        const bindings = await subagentStopBindingCount(env.homeDir);
-        expect(
-          bindings,
-          [
-            'Expected exactly one SubagentStop binding under',
-            `${path.join(env.homeDir, '.claude', 'settings.json')} after onboard (DR-7/DR-8).`,
-            `onboard stdout (head):\n${result.stdout.slice(0, 600)}`,
-          ].join('\n'),
-        ).toBe(1);
+        await expect(fs.stat(path.join(env.homeDir, '.claude', 'settings.json')))
+          .rejects.toMatchObject({ code: 'ENOENT' });
       });
     },
     ONBOARD_TIMEOUT_MS + 10_000,
   );
 
-  /**
-   * The first run writes the SessionStart directive in the same pass as the SubagentStop binding.
-   * The second run removes that directive in its `retired-hooks-present` step, because the launcher owns the session lifecycle.
-   * Thus after two runs, no SessionStart binding and exactly one SubagentStop binding must stay.
-   */
+  /** Repeating onboarding keeps both old hook bindings removed. */
   it(
-    'onboard_idempotent_secondRunRetiresSessionStartAndKeepsSubagentStop',
+    'onboard_idempotent_retiresSessionStartAndSubagentStop',
     async () => {
       await withHermeticEnv(async (env) => {
+        const settingsPath = path.join(env.homeDir, '.claude', 'settings.json');
+        await fs.mkdir(path.dirname(settingsPath), { recursive: true });
+        await fs.writeFile(settingsPath, JSON.stringify({
+          hooks: {
+            SessionStart: [{ hooks: [{ command: 'exarchos session-start' }] }],
+            SubagentStop: [{ hooks: [{ command: 'exarchos subagent-stop' }] }],
+          },
+        }));
+
         const first = await runOnboard(env.homeDir, env.gitDir);
         expect(
           first.exitCode,
@@ -119,20 +117,8 @@ describe('exarchos onboard --runtime claude (process-fidelity smoke)', () => {
           `second onboard should exit 0; stderr=${second.stderr.slice(0, 800)}`,
         ).toBe(0);
 
-        const sessionStart = await sessionStartBindingCount(env.homeDir);
-        expect(
-          sessionStart,
-          'A second onboard must complete the DR-7 retirement — the SessionStart ' +
-            'directive is removed by `retired-hooks-present` (the launcher is now ' +
-            'the lifecycle authority), not re-added.',
-        ).toBe(0);
-
-        const subagentStop = await subagentStopBindingCount(env.homeDir);
-        expect(
-          subagentStop,
-          'A second onboard must be idempotent — exactly one SubagentStop ' +
-            'binding survives (DR-8), since DR-7 retains it for token attribution.',
-        ).toBe(1);
+        expect(await sessionStartBindingCount(env.homeDir)).toBe(0);
+        expect(await subagentStopBindingCount(env.homeDir)).toBe(0);
       });
     },
     ONBOARD_TIMEOUT_MS * 2 + 10_000,

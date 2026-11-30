@@ -14,8 +14,6 @@
  * file uses the v2 client. A stdio pair of two generations still passes, because the pipes carry
  * JSON-RPC. `tests/unit/sdk-pin-policy.test.ts` keeps the v1 package out of the tree.
  */
-import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as os from 'node:os';
@@ -330,64 +328,6 @@ export async function ensureBinaryBuilt(
     },
     options.lockOptions,
   );
-}
-
-export interface Fixture {
-  readonly client: Client;
-  readonly transport: StdioClientTransport;
-  readonly stateDir: string;
-}
-
-/**
- * Starts the binary as `exarchos mcp --operator` with a temporary `WORKFLOW_STATE_DIR` and connects an MCP
- * stdio client to it. When the connect fails, the function removes the temp directory before it
- * throws again, so a failed run leaves no `exarchos-compiled-test-*` directory.
- * The child gets a scratch `HOME` and `USERPROFILE` inside the state directory, so it never reads the real home.
- * The install identity directory sits inside that home too, because the install freshness check follows `HOME`.
- */
-export async function openFixture(binaryPath: string, repoRoot: string): Promise<Fixture> {
-  const stateDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'exarchos-compiled-test-'));
-  const home = path.join(stateDir, 'home');
-  await fsp.mkdir(home);
-  const transport = new StdioClientTransport({
-    command: binaryPath,
-    args: ['mcp', '--operator'],
-    env: {
-      ...process.env,
-      HOME: home,
-      USERPROFILE: home,
-      EXARCHOS_INSTALL_STATE_DIR: path.join(home, 'install-identity'),
-      WORKFLOW_STATE_DIR: stateDir,
-      EXARCHOS_PLUGIN_ROOT: repoRoot,
-      LOG_LEVEL: 'error',
-    } as Record<string, string>,
-    stderr: 'pipe',
-  });
-
-  const client = new Client(
-    { name: 'compiled-binary-integration-test', version: '1.0.0' },
-    { capabilities: {} },
-  );
-
-  try {
-    await client.connect(transport);
-    return { client, transport, stateDir };
-  } catch (error) {
-    await rmrfAsync(stateDir).catch(() => undefined);
-    throw error;
-  }
-}
-
-/** Closes the client and removes the state directory. It ignores an error in either step. */
-export async function closeFixture(fx: Fixture): Promise<void> {
-  try {
-    await fx.client.close();
-  } catch {
-  }
-  try {
-    await rmrfAsync(fx.stateDir);
-  } catch {
-  }
 }
 
 /**

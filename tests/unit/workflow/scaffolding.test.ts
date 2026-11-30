@@ -63,13 +63,12 @@ describe('Package scaffold', () => {
 
   describe('exports', () => {
     /** The test reads the expected version from the manifest, so a version bump needs no edit here. */
-    it('exports SERVER_NAME and SERVER_VERSION matching package.json', async () => {
+    it('reports the CLI version from package.json', async () => {
       const raw = readFileSync(packageJsonPath, 'utf-8');
       const pkg = JSON.parse(raw);
-      const { SERVER_NAME, SERVER_VERSION } = await import('../../../src/index.js');
+      const { resolvePackageVersion } = await import('../../../src/adapters/cli/version.js');
 
-      expect(SERVER_NAME).toBe('exarchos-mcp');
-      expect(SERVER_VERSION).toBe(pkg.version);
+      expect(resolvePackageVersion()).toBe(pkg.version);
     });
   });
 });

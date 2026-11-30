@@ -2,9 +2,8 @@
  * The binary entry `src/index.ts` must reach only a small set of modules through static value
  * imports.
  *
- * Claude Code runs a hook command on every session event and every subagent write. Each run
- * evaluates the static import graph of the entry before `main()` reaches the fast path. A static
- * import of the store, the registry or the CLI builder adds about 70 ms to each of those runs.
+ * The CLI evaluates the static import graph before reaching the fast paths. A static import
+ * of the store, registry or CLI builder adds startup latency to every invocation.
  * This guard walks the transitive closure and fails on any module outside the allowlist.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -28,7 +27,6 @@ const ALLOWED_CLOSURE = new Set([
   'src/logger.ts',
   'src/utils/paths.ts',
   'src/adapters/cli/version.ts',
-  'src/adapters/cli/hooks.ts',
 ]);
 
 /** Returns the relative specifiers of the static value imports and re-exports of one module. */

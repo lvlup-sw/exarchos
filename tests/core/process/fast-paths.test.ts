@@ -1,11 +1,10 @@
 /**
  * Pins the output and exit code of each fast path of the compiled binary.
  *
- * `main()` in `src/index.ts` answers these commands before it opens the store or builds the CLI:
- * the version forms, the hook commands, `run-tests` and `verify-worktree-boundary`. Claude Code
- * runs the hooks on every session event and every subagent write, so a change to the entry must
- * keep these answers. Each test spawns the binary that `ensureBinaryBuilt` builds from this tree.
- * `HOME` is a scratch directory, so no configuration of the real machine can change a verdict.
+ * Each test spawns the binary that `ensureBinaryBuilt` builds from this tree.
+ * Version and local test execution still have their own entry points. Retired hook
+ * invocations are rejected.
+ * A scratch home isolates each verdict from local machine configuration.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { devNull } from 'node:os';
@@ -63,25 +62,13 @@ describe('fast paths of the compiled binary', () => {
     }
   });
 
-  /** `session-start` with an empty payload lets the session continue. */
-  it('SessionStartHook_EmptyPayload_ContinuesWithExitZero', async () => {
-    const result = await run(['session-start'], { input: '{}' });
-    expect(result.status).toBe(0);
-    expect(JSON.parse(result.stdout)).toEqual({ continue: true });
-  });
-
-  /** `subagent-stop` with an empty payload lets the session continue. */
-  it('SubagentStopHook_EmptyPayload_ContinuesWithExitZero', async () => {
-    const result = await run(['subagent-stop'], { input: '{}' });
-    expect(result.status).toBe(0);
-    expect(JSON.parse(result.stdout)).toEqual({ continue: true });
-  });
-
-  /** `session-end` without a session id reports the stable error code and exits 1. */
-  it('SessionEndHook_NoSessionId_ReportsMissingSessionId', async () => {
-    const result = await run(['session-end'], { input: '{}' });
-    expect(result.status).toBe(1);
-    expect((JSON.parse(result.stdout) as { error: { code: string } }).error.code).toBe('MISSING_SESSION_ID');
+  it('RetiredHooks_CompiledBinary_RejectsInvocations', async () => {
+    for (const command of ['session-start', 'session-end', 'subagent-stop', 'verify-worktree-boundary']) {
+      const result = await run([command], { input: '{}' });
+      expect(result.status, command).toBe(1);
+      expect(result.stderr).toContain(`unknown command '${command}'`);
+      expect(result.stdout).toBe('');
+    }
   });
 
   /**
@@ -115,26 +102,5 @@ describe('fast paths of the compiled binary', () => {
     const missing = await run(['run-tests'], { cwd: project });
     expect(missing.status).toBe(75);
     expect(missing.stderr).not.toContain('Provision the verifier');
-  });
-
-  /** The PreToolUse guard blocks a write outside the worktree with exit 2. */
-  it('WorktreeBoundaryHook_WriteOutsideWorktree_ExitsTwo', async () => {
-    const repo = join(scratch, 'repo-outside');
-    mkdirSync(repo, { recursive: true });
-    await spawnAsync('git', ['init', '-q'], { cwd: repo });
-    const payload = { cwd: repo, tool_input: { file_path: join(scratch, 'elsewhere.txt') } };
-    const result = await run(['verify-worktree-boundary'], { input: JSON.stringify(payload) });
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain('BLOCKED');
-  });
-
-  /** The PreToolUse guard allows a write inside the worktree with exit 0. */
-  it('WorktreeBoundaryHook_WriteInsideWorktree_ExitsZero', async () => {
-    const repo = join(scratch, 'repo-inside');
-    mkdirSync(repo, { recursive: true });
-    await spawnAsync('git', ['init', '-q'], { cwd: repo });
-    const payload = { cwd: repo, tool_input: { file_path: join(repo, 'inside.txt') } };
-    const result = await run(['verify-worktree-boundary'], { input: JSON.stringify(payload) });
-    expect(result.status).toBe(0);
   });
 });

@@ -78,6 +78,7 @@ export interface ToolResult {
   readonly error?: {
     code: string;
     message: string;
+    missingFlags?: readonly string[];
     validTargets?: readonly (string | ValidTransitionTarget)[];
     expectedShape?: Record<string, unknown>;
     suggestedFix?: { tool: string; params: Record<string, unknown> };
@@ -300,6 +301,7 @@ type BuiltErrorKey = 'code' | 'message' | 'validTargets';
  * not compile.
  */
 const ERROR_CARRIER_KEYS: { readonly [K in Exclude<keyof ToolResultError, BuiltErrorKey>]: K } = {
+  missingFlags: 'missingFlags',
   suggestedFix: 'suggestedFix',
   expectedShape: 'expectedShape',
   unmetGates: 'unmetGates',
@@ -378,6 +380,41 @@ export function toEnvelope(result: ToolResult): Envelope<unknown> | ErrorEnvelop
     ...(result._corrections !== undefined ? { _corrections: result._corrections } : {}),
   };
   return failure;
+}
+
+/**
+ * Converts an {@link Envelope} or {@link ErrorEnvelope} back to a {@link ToolResult} for terminal rendering.
+ * On success it is the inverse of `toEnvelope`.
+ * It copies `warnings` and `_corrections` on both branches, and `_eventHints` on success, so that the stderr lines stay the same.
+ */
+export function envelopeToToolResult(env: Envelope<unknown> | ErrorEnvelope): ToolResult {
+  if (env.success === false) {
+    const errEnv = env as ErrorEnvelope;
+    return {
+      success: false,
+      error: errEnv.error as NonNullable<ToolResult['error']>,
+      _meta: errEnv._meta,
+      _perf: errEnv._perf,
+      ...(errEnv.warnings !== undefined ? { warnings: errEnv.warnings } : {}),
+      ...(errEnv._corrections !== undefined ? { _corrections: errEnv._corrections } : {}),
+    };
+  }
+  const okEnv = env as Envelope<unknown>;
+  const withSidebars = okEnv as Envelope<unknown> & {
+    warnings?: readonly string[];
+    _corrections?: CorrectionsPayload;
+  };
+  return {
+    success: true,
+    data: okEnv.data,
+    _meta: okEnv._meta,
+    _perf: okEnv._perf,
+    ...(withSidebars.warnings !== undefined ? { warnings: withSidebars.warnings } : {}),
+    ...(withSidebars._corrections !== undefined ? { _corrections: withSidebars._corrections } : {}),
+    ...(okEnv._eventHints !== undefined
+      ? { _eventHints: okEnv._eventHints as EventHintsPayload }
+      : {}),
+  };
 }
 
 export interface EventAck {

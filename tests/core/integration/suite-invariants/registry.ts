@@ -57,8 +57,8 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
  */
 export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: number }[] =
   Object.freeze([
-    /** The phase-machine retirement leaves 671 unit suites. The floor keeps the existing four-file margin. */
-    { root: 'tests/unit', floor: 667 },
+    /** Hook retirement leaves 644 unit suites. The floor keeps the existing four-file margin. */
+    { root: 'tests/unit', floor: 640 },
     { root: 'tests/integration', floor: 11 },
     /**
      * The floor is the sum of the floors of the two trees that are now this

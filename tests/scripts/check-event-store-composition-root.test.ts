@@ -62,14 +62,11 @@ describe('check-event-store-composition-root CLI (Fix 1, #1182)', () => {
 
   it('Allows_CompositionRootFiles_ExitsZero', () => {
     const { srcRoot, cleanup } = makeFixtureSrc({
-      'index.ts':
-        "import { EventStore } from './event-store/store.js';\n" +
-        'export const store = new EventStore("/tmp");\n',
       'dispatch/core/context.ts':
-        "import { EventStore } from '../event-store/store.js';\n" +
+        "import { EventStore } from '../../events/store.js';\n" +
         'export const store = new EventStore("/tmp");\n',
-      'lifecycle/subagent-stop.ts':
-        "import { EventStore } from '../event-store/store.js';\n" +
+      'verbs/gates/gate-ownership-census.ts':
+        "import { EventStore } from '../../events/store.js';\n" +
         'export const store = new EventStore("/tmp");\n',
     });
     try {

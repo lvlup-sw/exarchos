@@ -551,12 +551,12 @@ describe('EventTypes', () => {
   });
 
   /**
-   * The SubagentStop hook appends `subagent.tokens_used`, so its source is `auto`.
+   * `subagent.tokens_used` remains readable as historical data after the hook retirement.
    * The schema rejects a negative or fractional token count.
    */
   it('eventSchemas_SubagentTokensUsed_ValidateAndRegister', () => {
     expect(EventTypes).toContain('subagent.tokens_used');
-    expect(EVENT_EMISSION_REGISTRY['subagent.tokens_used']).toBe('auto');
+    expect(EVENT_EMISSION_REGISTRY['subagent.tokens_used']).toBe('retired');
 
     const schema = EVENT_DATA_SCHEMAS['subagent.tokens_used'];
     expect(schema).toBeDefined();

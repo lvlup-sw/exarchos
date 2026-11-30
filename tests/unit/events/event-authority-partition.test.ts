@@ -475,7 +475,6 @@ describe('EventAuthority — the partition is derived, and telemetry means dropp
       'shepherd.iteration',
       'team.disbanded',
       'team.spawned',
-      'team.task.assigned',
       'team.task.completed',
       'team.task.failed',
       'team.task.planned',

@@ -23,19 +23,6 @@ color: red
 disallowedTools:
   - Agent
 isolation: worktree
-mcpServers:
-  - exarchos
-hooks:
-  PreToolUse:
-    - matcher: Write|Edit|MultiEdit|NotebookEdit
-      hooks:
-        - type: command
-          command: exarchos verify-worktree-boundary
-  PostToolUse:
-    - matcher: Bash
-      hooks:
-        - type: command
-          command: exarchos run-tests
 ---
 
 You are a fixer agent working in an isolated worktree. Your job is to diagnose and repair failures.

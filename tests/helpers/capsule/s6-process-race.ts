@@ -12,11 +12,9 @@ import { STORE_DB_FILENAME } from '../../../src/utils/paths.js';
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { task, textOf } from './prepared-authority.js';
-import { runCli } from '../cli-runner.js';
+import { runCli, runCliAction } from '../cli-runner.js';
 import { releaseCheckDefinition } from '../definitions/user-definition.js';
 import { withHermeticEnv } from '../hermetic.js';
-import { spawnMcpClient } from '../mcp-client.js';
-import { extractEnvelope } from '../mcp-envelope.js';
 import { scopedRepository } from '../scoped-repository.js';
 
 export const STREAM = 's6-process-race';
@@ -188,18 +186,13 @@ export async function withRaceRepository<T>(
         throw new Error(`CLI exit ${result.exitCode}: ${result.stderr}\n${result.stdout}`, { cause: error });
       }
     };
-    const mcp = async (tool: string, args: RecordValue, extra: Record<string, string> = {}) => {
-      const client = await spawnMcpClient({ stateDir: env.stateDir, env: { ...vars, PATH: process.env.PATH ?? '', ...extra } });
-      try {
-        return record(extractEnvelope(await client.client.callTool({ name: tool, arguments: args }, { timeout: 35_000 })));
-      } finally {
-        await client.terminate();
-      }
-    };
+    const action = async (group: string, request: RecordValue, extra: Record<string, string> = {}) => (
+      await runCliAction(group, request, { cwd: env.cwdDir, env: { ...vars, ...extra }, timeout: 35_000 })
+    ).envelope;
     try {
       await mkdir(controls);
       return await work({
-        repository, controls, database, stateDir: env.stateDir, cli, mcp,
+        repository, controls, database, stateDir: env.stateDir, cli, action,
         ledger: (stream = STREAM) => readLedger(database, stream),
         writePlan: text => writeFile(path.join(repository.checkout, PLAN), text),
         git: async args => (await execFileAsync('git', args, { cwd: repository.checkout, timeout: 12_000 })).trim(),
@@ -216,7 +209,7 @@ export interface RaceRepository {
   readonly database: string;
   readonly stateDir: string;
   readonly cli: (args: string[], env?: Record<string, string>, cwd?: string) => Promise<Awaited<ReturnType<typeof runCli>> & { envelope: RecordValue }>;
-  readonly mcp: (tool: string, args: RecordValue, env?: Record<string, string>) => Promise<RecordValue>;
+  readonly action: (group: string, args: RecordValue, env?: Record<string, string>) => Promise<RecordValue>;
   readonly ledger: (stream?: string) => ReturnType<typeof readLedger>;
   readonly writePlan: (text: string) => Promise<void>;
   readonly git: (args: string[]) => Promise<string>;

@@ -9,7 +9,6 @@ import type { AgentSpec } from './types.js';
 import type { RiskTier } from '../../workflow/verification-policy.js';
 import { INCOMPLETE_CLAIM_STATUSES, type IncompleteClaimStatus } from '../../verbs/settle/adjudicate.js';
 import { MAX_CLAIM_REASON_LENGTH } from '../../verbs/settle/claim-codec.js';
-import { READONLY_MCP_SERVER_NAME } from './mcp-server-binding.js';
 
 /**
  * The post-test command. The agent files ship static, so this command must not
@@ -405,7 +404,6 @@ An implementation task at any verification tier triggers the implementer agent.
   ],
   resumable: true,
   memoryScope: 'project',
-  mcpServers: ['exarchos'],
 };
 
 export const FIXER: AgentSpec = {
@@ -460,7 +458,6 @@ ${CLAIM_COMPLETION_REPORT}`,
     { trigger: 'post-test', rule: 'All tests must pass after fix', command: POST_TEST_COMMAND },
   ],
   resumable: false,
-  mcpServers: ['exarchos'],
 };
 
 export const REVIEWER: AgentSpec = {
@@ -520,7 +517,6 @@ When done, output a JSON completion report. This report is a review verdict and 
   skills: [],
   validationRules: [],
   resumable: false,
-  mcpServers: [READONLY_MCP_SERVER_NAME],
 };
 
 export const SCAFFOLDER: AgentSpec = {
@@ -572,7 +568,6 @@ ${CLAIM_COMPLETION_REPORT}`,
   skills: [],
   validationRules: [WORKTREE_BOUNDARY_RULE],
   resumable: false,
-  mcpServers: ['exarchos'],
 };
 
 export const ALL_AGENT_SPECS: readonly AgentSpec[] = [

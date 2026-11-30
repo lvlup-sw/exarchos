@@ -41,20 +41,6 @@ export const GOVERNANCE_WITNESSES: Readonly<Record<string, AuthorityWitness>> = 
       'folded result — dropping it changes both the state and the transition it gates.',
   },
 
-  'team.task.assigned': {
-    arm: 'raw-reader',
-    evidence: ['src/lifecycle/subagent-stop.ts'],
-    because:
-      'The subagent stop hook queries this type raw to resolve which teammate a stop belongs to, ' +
-      'matching on worktree path. Without the event the hook attributes the stop to nobody.',
-  },
-  'team.teammate.dispatched': {
-    arm: 'raw-reader',
-    evidence: ['src/lifecycle/subagent-stop.ts'],
-    because:
-      'Read raw by the stop hook for teammate attribution. Without the event the hook cannot ' +
-      'match a stop to the teammate that was dispatched.',
-  },
   'team.task.planned': {
     arm: 'gate-expectation',
     evidence: ['src/verbs/gates/check-event-emissions.ts'],
@@ -62,6 +48,13 @@ export const GOVERNANCE_WITNESSES: Readonly<Record<string, AuthorityWitness>> = 
       'The emission gate expects this type in the delegate and review phases. It asks whether the stream ' +
       'holds the type and reports a missing emission when it does not, so the type stays governance until ' +
       'it leaves the expectation table.',
+  },
+  'team.teammate.dispatched': {
+    arm: 'gate-expectation',
+    evidence: ['src/verbs/gates/check-event-emissions.ts'],
+    because:
+      'The emission gate expects this type during delegation and review. Its absence produces ' +
+      'a missing-emission result even after the stop hook is retired.',
   },
   'team.task.completed': {
     arm: 'raw-reader',

@@ -1,16 +1,4 @@
-/**
- * Parity tests for `prepare` and `settle` between the CLI and the MCP transport.
- *
- * Both transports use one state directory, so a call on the second transport is a retry of the call on the first.
- * A retry returns the recorded receipt, and the two envelopes must be equal after `normalize`.
- * The `orchestrate.prepare`, `orchestrate.settle` and `orchestrate.refusal` entries of `PARITY_CONTRACT` name the fields to compare.
- * Each envelope key that the entry does not name fails the test.
- *
- * The fixture is a real repository with one low-tier task on its own worktree, so `settle` runs only the static-analysis gate.
- * The MCP server stops before the CLI starts, so the two processes do not open the store at the same time.
- *
- * The cases test the `exarchos` binary on PATH. `npm run test:files` builds the binary of the tree and puts it first on PATH.
- */
+/** Prepared and settled receipts replay across CLI flag and stdin input. */
 import Database from 'better-sqlite3';
 import { createHash } from 'node:crypto';
 import { readFile, unlink, writeFile } from 'node:fs/promises';
@@ -24,10 +12,8 @@ import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle
 import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
 import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { runCli } from '../helpers/cli-runner.js';
+import { runCli, runCliAction } from '../helpers/cli-runner.js';
 import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
-import { spawnMcpClient } from '../helpers/mcp-client.js';
-import { extractEnvelope } from '../helpers/mcp-envelope.js';
 import { normalize } from '../helpers/normalizers.js';
 import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 import { scopedRepository, type FixtureFiles } from '../helpers/scoped-repository.js';
@@ -70,25 +56,19 @@ function isRecord(value: unknown): value is Envelope {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Starts an MCP server on the state directory, runs `work` and stops the server, also when `work` throws. */
-async function withMcp<T>(env: HermeticEnv, work: (call: (tool: string, args: Envelope) => Promise<Envelope>) => Promise<T>): Promise<T> {
-  const mcp = await spawnMcpClient({ stateDir: env.stateDir });
-  try {
-    return await work(async (tool, args) => {
-      const envelope = extractEnvelope(await mcp.client.callTool({ name: tool, arguments: { ...args } }));
-      if (!isRecord(envelope)) throw new Error(`${tool} returned no object: ${JSON.stringify(envelope)}`);
-      return envelope;
-    });
-  } finally {
-    await mcp.terminate();
-  }
+/** Runs the JSON input path on the same state directory as the flag input path. */
+async function withRequest<T>(env: HermeticEnv, work: (call: (group: string, args: Envelope) => Promise<Envelope>) => Promise<T>): Promise<T> {
+  return work(async (group, args) => (await runCliAction(group, args, {
+    env: { WORKFLOW_STATE_DIR: env.stateDir, EXARCHOS_TELEMETRY: 'true' },
+    timeout: CASE_TIMEOUT_MS,
+  })).envelope);
 }
 
 /** Runs one CLI command with `--json` on the state directory and returns its exit code and the envelope on stdout. */
 async function cli(env: HermeticEnv, args: readonly string[]): Promise<{ exitCode: number; envelope: Envelope }> {
   const result = await runCli({
     args: [...args, '--json'],
-    env: { WORKFLOW_STATE_DIR: env.stateDir, EXARCHOS_STATE_DIR: env.stateDir },
+    env: { WORKFLOW_STATE_DIR: env.stateDir, EXARCHOS_STATE_DIR: env.stateDir, EXARCHOS_TELEMETRY: 'true' },
     timeout: CASE_TIMEOUT_MS,
   });
   const envelope: unknown = JSON.parse(result.stdout);
@@ -100,13 +80,13 @@ async function cli(env: HermeticEnv, args: readonly string[]): Promise<{ exitCod
  * Compares two envelopes on the fields of one contract entry, after `normalize`.
  * Each top-level key of the two envelopes must be in the entry, as a field to compare or as a field that can differ.
  */
-function expectParity(cliEnvelope: Envelope, mcpEnvelope: Envelope, action: string): void {
+function expectParity(cliEnvelope: Envelope, stdinEnvelope: Envelope, action: string): void {
   const spec = PARITY_CONTRACT.find((entry) => entry.action === action);
   if (spec === undefined) throw new Error(`PARITY_CONTRACT has no entry for ${action}`);
   const named = new Set([...spec.fieldsRequiringEquality, ...spec.fieldsAllowedToDiffer].map((field) => field.split('.')[0]));
-  const unnamed = [...Object.keys(cliEnvelope), ...Object.keys(mcpEnvelope)].filter((key) => !named.has(key));
+  const unnamed = [...Object.keys(cliEnvelope), ...Object.keys(stdinEnvelope)].filter((key) => !named.has(key));
   expect(unnamed, `envelope keys that ${action} does not name`).toEqual([]);
-  assertParity(normalize(cliEnvelope), normalize(mcpEnvelope), spec);
+  assertParity(normalize(cliEnvelope), normalize(stdinEnvelope), spec);
 }
 
 /** The `data` of a successful envelope. Any other envelope fails the case and shows the envelope. */
@@ -171,8 +151,8 @@ async function withDelegatingWorkflow(work: (fixture: Fixture, checkout: string)
 }
 
 /** Prepares the batch of the fixture over MCP and returns the envelope and its capsule version. */
-async function prepareOverMcp(fixture: Fixture, checkout: string): Promise<{ envelope: Envelope; capsuleVersion: number }> {
-  const envelope = await withMcp(fixture.env, (call) => call('exarchos_orchestrate', { action: 'prepare', featureId: fixture.featureId, repoRoot: checkout }));
+async function prepareOverStdin(fixture: Fixture, checkout: string): Promise<{ envelope: Envelope; capsuleVersion: number }> {
+  const envelope = await withRequest(fixture.env, (call) => call('orchestrate', { action: 'prepare', featureId: fixture.featureId, repoRoot: checkout }));
   const { capsuleVersion } = dataOf(envelope);
   if (typeof capsuleVersion !== 'number') throw new Error(`prepare returned no capsule version: ${JSON.stringify(envelope)}`);
   return { envelope, capsuleVersion };
@@ -215,23 +195,23 @@ function bootstrapCalls(featureId: string, checkout: string, designDigest: strin
     approval: { decision: 'approved', designDigest },
   };
   return {
-    mcp: { action: 'prepare', featureId, repoRoot: checkout, intent },
+    request: { action: 'prepare', featureId, repoRoot: checkout, intent },
     cli: ['orchestrate', 'prepare', '--feature-id', featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent)],
   };
 }
 
 describe('packaged bootstrap parity', () => {
-  it.each(['mcp', 'cli'] as const)('Prepare_BootstrapStartsOn_%s_AndReplaysOnTheOtherTransport', async (firstTransport) => {
+  it.each(['stdin', 'flags'] as const)('Prepare_BootstrapStartsOn_%s_AndReplaysOnTheOtherTransport', async (firstTransport) => {
     await withBootstrapRepository(async (env, checkout, digest) => {
       const featureId = 'parity-bootstrap';
       const args = bootstrapCalls(featureId, checkout, digest);
-      const onMcp = () => withMcp(env, (call) => call('exarchos_orchestrate', args.mcp));
-      const onCli = async () => {
+      const fromStdin = () => withRequest(env, (call) => call('orchestrate', args.request));
+      const fromFlags = async () => {
         const result = await cli(env, args.cli);
         expect(result.exitCode, JSON.stringify(result.envelope)).toBe(0);
         return result.envelope;
       };
-      const first = await (firstTransport === 'mcp' ? onMcp() : onCli());
+      const first = await (firstTransport === 'stdin' ? fromStdin() : fromFlags());
       const original = dataOf(first);
       expect(original).toMatchObject({
         streamId: featureId, capsuleVersion: 1,
@@ -243,7 +223,7 @@ describe('packaged bootstrap parity', () => {
         },
       });
       await unlink(path.join(checkout, PLAN_PATH));
-      const replay = await (firstTransport === 'mcp' ? onCli() : onMcp());
+      const replay = await (firstTransport === 'stdin' ? fromFlags() : fromStdin());
       expect(dataOf(replay)).toEqual(original);
       expectParity(first, replay, 'orchestrate.prepare');
       const fixture = { env, featureId, worktree: checkout };
@@ -259,7 +239,7 @@ describe('packaged bootstrap parity', () => {
     await withBootstrapRepository(async (env, checkout) => {
       const featureId = 'parity-refused-bootstrap';
       const args = bootstrapCalls(featureId, checkout, '0'.repeat(64));
-      const mcp = await withMcp(env, (call) => call('exarchos_orchestrate', args.mcp));
+      const mcp = await withRequest(env, (call) => call('orchestrate', args.request));
       const command = await cli(env, args.cli);
       expect(mcp).toMatchObject({ success: false, error: { code: 'DESIGN_APPROVAL_MISMATCH' } });
       expect(command.exitCode).not.toBe(0);
@@ -283,28 +263,28 @@ describe('packaged bootstrap parity', () => {
       await unlink(path.join(checkout, '.exarchos/workflows/release-check.json'));
       const fixture = { env, featureId, worktree: checkout };
       expect(await rowCount(fixture, 'workflow.transition')).toBe(0);
-      await withMcp(env, async (call) => {
-        const described = await call('exarchos_view', { action: 'inspect', featureId });
+      await withRequest(env, async (call) => {
+        const described = await call('view', { action: 'inspect', featureId });
         expect(dataOf(described)).toMatchObject({ featureId, state: { workflowType: 'release-check', phase: 'build' } });
       });
     });
   }, CASE_TIMEOUT_MS);
 });
 
-describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () => {
-  it('Prepare_TypedMcpIntentAndCliFlag_ReplayOneAcceptedCapsule', async () => {
+describe('parity: exarchos orchestrate prepare and settle — flags and stdin', () => {
+  it('Prepare_StdinIntentAndCliFlag_ReplayOneAcceptedCapsule', async () => {
     await withDelegatingWorkflow(async (fixture, checkout) => {
       const text = textOf([task('T-01', { title: 'Misleading task 999' })]);
       await writeFile(path.join(checkout, PLAN_PATH), text);
       const designDigest = createHash('sha256').update(text).digest('hex');
       const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', designDigest } };
       const subject = { featureId: fixture.featureId, repoRoot: checkout };
-      const prepared = await withMcp(fixture.env, async (call) => {
-        await expect(call('exarchos_orchestrate', { action: 'prepare', ...subject, intent: 'task-completion' }))
-          .rejects.toThrow(/Input vali/);
-        const typedRunbook = await call('exarchos_orchestrate', { action: 'execute_intent', intent, args: {} });
+      const prepared = await withRequest(fixture.env, async (call) => {
+        expect(await call('orchestrate', { action: 'prepare', ...subject, intent: 'task-completion' }))
+          .toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
+        const typedRunbook = await call('orchestrate', { action: 'execute_intent', intent, args: {} });
         expect(typedRunbook).toMatchObject({ success: false, error: { code: 'ACTION_RETIRED' } });
-        return call('exarchos_orchestrate', { action: 'prepare', ...subject, intent });
+        return call('orchestrate', { action: 'prepare', ...subject, intent });
       });
       expect(dataOf(prepared)).toMatchObject({
         capsuleVersion: 1,
@@ -323,7 +303,7 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
     });
   }, CASE_TIMEOUT_MS);
 
-  it('Prepare_TypedCliIntent_ReplaysOverMcp', async () => {
+  it('Prepare_TypedCliIntent_ReplaysOverStdin', async () => {
     await withDelegatingWorkflow(async (fixture, checkout) => {
       const designFile = path.join(checkout, PLAN_PATH);
       await writeFile(designFile, textOf([task('T-01', { title: 'Compile from the approved record' })]));
@@ -337,7 +317,7 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
         capsuleVersion: 1,
         capsule: { graph: { tasks: [{ taskId: 'T-01', stepId: 'delegate' }] } },
       });
-      const replay = await withMcp(fixture.env, (call) => call('exarchos_orchestrate', {
+      const replay = await withRequest(fixture.env, (call) => call('orchestrate', {
         action: 'prepare', featureId: fixture.featureId, repoRoot: checkout, intent,
       }));
       expect(dataOf(replay)).toEqual(dataOf(prepared.envelope));
@@ -351,9 +331,9 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
    * MCP compiles capsule v1. The same request on the CLI replays the claim of that compilation.
    * A second compilation gives capsule v2, so equal `data` shows that the CLI returned the recorded receipt.
    */
-  it('prepare_cliRetryOfMcpPrepare_envelopesMatchAfterNormalize', async () => {
+  it('prepare_cliRetryOfStdinPrepare_envelopesMatchAfterNormalize', async () => {
     await withDelegatingWorkflow(async (fixture, checkout) => {
-      const prepared = await prepareOverMcp(fixture, checkout);
+      const prepared = await prepareOverStdin(fixture, checkout);
       expect(prepared.capsuleVersion).toBe(1);
 
       const retried = await cli(fixture.env, ['orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout]);
@@ -366,15 +346,15 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
    * The CLI settles the batch and runs its verification. The same request on MCP returns the receipt of the CLI.
    * The test asserts the verdict first, so parity does not pass on two equal refusals.
    */
-  it('settle_mcpRetryOfCliSettle_envelopesMatchAfterNormalize', async () => {
+  it('settle_stdinRetryOfCliSettle_envelopesMatchAfterNormalize', async () => {
     await withDelegatingWorkflow(async (fixture, checkout) => {
-      const { capsuleVersion } = await prepareOverMcp(fixture, checkout);
+      const { capsuleVersion } = await prepareOverStdin(fixture, checkout);
 
       const settled = await cli(fixture.env, settleArgs(fixture, capsuleVersion));
       expect(settled.exitCode).toBe(0);
       expect(dataOf(settled.envelope)).toMatchObject({ outcome: 'settled', acceptedTasks: [TASK] });
 
-      const retried = await withMcp(fixture.env, (call) => call('exarchos_orchestrate', settleCall(fixture, capsuleVersion)));
+      const retried = await withRequest(fixture.env, (call) => call('orchestrate', settleCall(fixture, capsuleVersion)));
       expectParity(settled.envelope, retried, 'orchestrate.settle');
     });
   }, CASE_TIMEOUT_MS);
@@ -385,11 +365,11 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
    */
   it('settle_duplicateOnEachTransport_returnsThePriorDecision', async () => {
     await withDelegatingWorkflow(async (fixture, checkout) => {
-      const { capsuleVersion, envelope: preparedEnvelope } = await prepareOverMcp(fixture, checkout);
+      const { capsuleVersion, envelope: preparedEnvelope } = await prepareOverStdin(fixture, checkout);
 
-      const [first, mcpDuplicate] = await withMcp(fixture.env, async (call) => [
-        await call('exarchos_orchestrate', settleCall(fixture, capsuleVersion)),
-        await call('exarchos_orchestrate', settleCall(fixture, capsuleVersion)),
+      const [first, stdinDuplicate] = await withRequest(fixture.env, async (call) => [
+        await call('orchestrate', settleCall(fixture, capsuleVersion)),
+        await call('orchestrate', settleCall(fixture, capsuleVersion)),
       ]);
       expect(dataOf(first)).toMatchObject({ outcome: 'settled', acceptedTasks: [TASK] });
       const receipt = SettlementReceiptData.parse(dataOf(first));
@@ -423,7 +403,7 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
         expect.objectContaining({ idempotencyKey: run.operationId }),
       ]));
       await rmrfAsync(fixture.worktree);
-      const replayedSegment = await withMcp(fixture.env, call => call('exarchos_orchestrate', {
+      const replayedSegment = await withRequest(fixture.env, call => call('orchestrate', {
         action: 'execute_intent', intent: 'task-completion', featureId: fixture.featureId,
         operationId: run.operationId,
         args: {
@@ -436,7 +416,7 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
 
       const cliDuplicate = await cli(fixture.env, settleArgs(fixture, capsuleVersion));
       expect(cliDuplicate.exitCode).toBe(0);
-      expectParity(first, mcpDuplicate, 'orchestrate.settle');
+      expectParity(first, stdinDuplicate, 'orchestrate.settle');
       expectParity(cliDuplicate.envelope, first, 'orchestrate.settle');
       expect(await rowCount(fixture, 'execution.settled')).toBe(1);
       expect(await rowCount(fixture, 'task.completed')).toBe(1);
@@ -455,18 +435,18 @@ describe('parity: exarchos orchestrate prepare and settle — CLI ↔ MCP', () =
       await withSeedStore(env.stateDir, async (store) => {
         await seedWorkflowStart(store, fixture.featureId, { workflowType: 'feature' });
       });
-      const [mcpPrepare, mcpSettle] = await withMcp(env, async (call) => {
-        return [await call('exarchos_orchestrate', prepareCall), await call('exarchos_orchestrate', settleCall(fixture, 1))];
+      const [stdinPrepare, stdinSettle] = await withRequest(env, async (call) => {
+        return [await call('orchestrate', prepareCall), await call('orchestrate', settleCall(fixture, 1))];
       });
-      expect(mcpPrepare.error).toMatchObject({ code: 'PHASE_NOT_PREPARABLE' });
-      expect(mcpSettle.error).toMatchObject({ code: 'CAPSULE_NOT_PREPARED' });
+      expect(stdinPrepare.error).toMatchObject({ code: 'PHASE_NOT_PREPARABLE' });
+      expect(stdinSettle.error).toMatchObject({ code: 'CAPSULE_NOT_PREPARED' });
 
       const cliPrepare = await cli(env, ['orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', env.gitDir]);
       const cliSettle = await cli(env, settleArgs(fixture, 1));
       expect(cliPrepare.exitCode).not.toBe(0);
       expect(cliSettle.exitCode).not.toBe(0);
-      expectParity(cliPrepare.envelope, mcpPrepare, 'orchestrate.refusal');
-      expectParity(cliSettle.envelope, mcpSettle, 'orchestrate.refusal');
+      expectParity(cliPrepare.envelope, stdinPrepare, 'orchestrate.refusal');
+      expectParity(cliSettle.envelope, stdinSettle, 'orchestrate.refusal');
     });
   }, CASE_TIMEOUT_MS);
 });

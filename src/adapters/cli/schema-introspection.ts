@@ -2,6 +2,28 @@ import { zodToJsonSchema } from '../../utils/json-schema.js';
 import { getFullRegistry } from '../../registry.js';
 import { serializeEventCatalog } from '../../events/schemas.js';
 import type { EventCatalog } from '../../events/schemas.js';
+
+/** Accepts a promoted CLI name, or a qualified registry action name. */
+export function resolveCliActionSchemas(ref: string) {
+  const matches = getFullRegistry().flatMap((tool) =>
+    tool.actions
+      .filter((action) =>
+        action.cli?.topLevel === ref ||
+        `${tool.name}.${action.name}` === ref ||
+        `${tool.name.replace(/^exarchos_/, '')}.${action.name}` === ref,
+      )
+      .map((action) => ({ tool, action })),
+  );
+  const match = matches[0];
+  if (!match || matches.length > 1) {
+    throw new Error(`Unknown or ambiguous action "${ref}". Run exarchos --json to list commands.`);
+  }
+  return {
+    actionId: `${match.tool.name}.${match.action.name}`,
+    inputSchema: zodToJsonSchema(match.action.schema),
+    outputSchema: zodToJsonSchema(match.action.outputSchema),
+  };
+}
 /**
  * Resolves a `<tool>.<action>` ref, such as `workflow.init`, to the JSON Schema of
  * that action. The tool part maps to `exarchos_<tool>` in the registry.

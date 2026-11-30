@@ -143,7 +143,6 @@ describe('FreshInstall', () => {
       isInteractive: false,
       log: () => {},
       errLog: () => {},
-      registerMcp: () => {},
     });
 
     const installed = join(home, '.claude', 'skills');
@@ -190,41 +189,10 @@ describe('FreshInstall', () => {
    * The census is a guard, so the test proves that it can fail. The same function over a plugin
    * that also declares hooks must report the double registration.
    */
-  it('PluginHooks_LoadExactlyOnce', () => {
-    const census = (
-      plugin: Record<string, unknown>,
-      hooksConfig: { hooks?: Record<string, unknown[]> },
-    ): Map<string, number> => {
-      const sites = new Map<string, number>();
-      const bump = (type: string) => sites.set(type, (sites.get(type) ?? 0) + 1);
-      for (const type of Object.keys(hooksConfig.hooks ?? {})) bump(type);
-      const declared = plugin.hooks;
-      if (typeof declared === 'string') {
-        for (const type of Object.keys(hooksConfig.hooks ?? {})) bump(type);
-      } else if (declared && typeof declared === 'object') {
-        const inner = (declared as { hooks?: Record<string, unknown> }).hooks ?? declared;
-        for (const type of Object.keys(inner as Record<string, unknown>)) bump(type);
-      }
-      return sites;
-    };
-
+  it('Plugin_HasNoAutomaticHooksOrServers', () => {
     const plugin = readJson(clone, '.claude-plugin/plugin.json');
-    const hooksConfig = readJson(clone, 'hooks/hooks.json') as {
-      hooks?: Record<string, unknown[]>;
-    };
-
-    const declaredTypes = Object.keys(hooksConfig.hooks ?? {});
-    expect(declaredTypes.length, 'hooks/hooks.json registers no hook types').toBeGreaterThan(0);
-
-    const sites = census(plugin, hooksConfig);
-    for (const [type, count] of sites) {
-      expect(count, `hook '${type}' is registered ${count}× — it will fire ${count}×`).toBe(1);
-    }
-
-    const doubled = census({ ...plugin, hooks: hooksConfig }, hooksConfig);
-    expect(
-      [...doubled.values()],
-      'the census cannot detect a double registration, so its verdict means nothing',
-    ).toEqual(declaredTypes.map(() => 2));
+    expect(plugin).not.toHaveProperty('hooks');
+    expect(plugin).not.toHaveProperty('mcpServers');
+    expect(existsSync(join(clone, 'hooks', 'hooks.json'))).toBe(false);
   });
 });

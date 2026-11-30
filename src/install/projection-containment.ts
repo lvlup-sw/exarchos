@@ -1,7 +1,7 @@
 /**
  * Prove that each generated projection is present and selected in the shipped
  * artifact. A projection comes from an authored source. The kinds are skills,
- * command aliases, agents, hooks, the plugin manifest, `AGENTS.md`, and the
+ * command aliases, agents, onboarding binding, the plugin manifest, `AGENTS.md`, and the
  * runtime capability maps.
  *
  * Present means that the packaged copy has the expected content digest from
@@ -26,7 +26,7 @@ export type ProjectionKind =
   | 'skill'
   | 'alias'
   | 'agent'
-  | 'hook'
+  | 'binding'
   | 'manifest'
   | 'instruction'
   | 'runtime';
@@ -36,7 +36,7 @@ export const PROJECTION_KINDS: readonly ProjectionKind[] = [
   'skill',
   'alias',
   'agent',
-  'hook',
+  'binding',
   'manifest',
   'instruction',
   'runtime',
@@ -309,13 +309,12 @@ export const PROJECTION_ROOT_SPECS: readonly ProjectionRootSpec[] = [
     include: (rel) => rel.startsWith('rendered/agents/') && rel.endsWith('.md'),
     shipped: { via: 'npm-files', entry: 'rendered' },
   },
-  /** Lifecycle hooks: `hooks/hooks.json` and each `HOOKS.md` note under `hooks/`. */
+  /** Onboarding orientation used by the stand-alone CLI. */
   {
-    kind: 'hook',
-    root: 'hooks',
-    rootKind: 'dir',
-    include: (rel) => rel === 'hooks/hooks.json' || (rel.startsWith('hooks/') && rel.endsWith('/HOOKS.md')),
-    shipped: { via: 'npm-files', entry: 'hooks' },
+    kind: 'binding',
+    root: 'binding/standard/block.md',
+    rootKind: 'file',
+    shipped: { via: 'npm-files', entry: 'binding' },
   },
   /** The plugin manifest that Claude reads at runtime. */
   {

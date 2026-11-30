@@ -10,8 +10,6 @@ import { access, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/p
 import { delimiter, join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { runCli } from '../helpers/cli-runner.js';
-import { spawnMcpClient } from '../helpers/mcp-client.js';
-import { extractEnvelope } from '../helpers/mcp-envelope.js';
 import { record } from '../helpers/capsule/s6-process-race.js';
 import { storedRows } from '../helpers/replay/stored-rows.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -300,9 +298,8 @@ async function retiredFixture() {
     HOME: home, USERPROFILE: home, WORKFLOW_STATE_DIR: stateDir, EXARCHOS_STATE_DIR: stateDir, EXARCHOS_TELEMETRY: 'false', PATH: shimmedPath,
   };
   const cli = (args: string[]) => runCli({ command: binary, args, cwd: checkout, env, timeout: 60_000 });
-  const mcp = () => spawnMcpClient({ command: binary, args: ['mcp'], stateDir, env: { HOME: home, PATH: shimmedPath, EXARCHOS_TELEMETRY: 'false' } });
   const gitCalls = async () => (await exists(gitLog) ? (await readFile(gitLog, 'utf8')).split('\n').filter(line => line.length > 0) : []);
-  return { root, stateDir, cli, mcp, gitCalls, marker, async close() { await rmrfAsync(root); } };
+  return { root, stateDir, cli, gitCalls, marker, async close() { await rmrfAsync(root); } };
 }
 
 it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeStateConfigurationOrProcess', async () => {
@@ -426,96 +423,6 @@ it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeS
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'PROVIDER_WRITE_RETIRED' } });
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'PROVIDER_READ_RETIRED' } });
     expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'ACTION_RETIRED' } });
-  } finally {
-    await f.close();
-  }
-}, 300_000);
-
-it.runIf(process.platform === 'linux')('RetiredAction_PackagedMcp_RefusesBeforeSchemaValidationDispatchOrProcess', async () => {
-  const f = await retiredFixture();
-  try {
-    const client = await f.mcp();
-    try {
-      const listed = await client.client.listTools();
-      expect(JSON.stringify(listed)).toContain('read_prepared_capsule');
-      expect(JSON.stringify(listed)).not.toContain('mutation-adequacy');
-      const orchestrateActions = JSON.stringify(listed.tools.find((tool) => tool.name === 'exarchos_orchestrate')?.inputSchema.properties?.['action']);
-      expect(orchestrateActions).toContain('settle');
-      for (const row of CHECK_ROWS) {
-        expect(orchestrateActions, row.action).not.toContain(`"${row.action}"`);
-        const checkRefused = record(extractEnvelope(await client.client.callTool({
-          name: 'exarchos_orchestrate',
-          arguments: { action: row.action, featureId: 'retired-mutation', notARegisteredField: true },
-        }, { timeout: 35_000 })));
-        expect(checkRefused, row.action).toMatchObject(row.refusal);
-      }
-      const described = record(extractEnvelope(await client.client.callTool({
-        name: 'exarchos_orchestrate',
-        arguments: { action: 'describe', actions: ['check_static_analysis'] },
-      }, { timeout: 35_000 })));
-      expect(described).toMatchObject(SETTLE_STEP_REFUSAL);
-      for (const writer of PROVIDER_WRITERS) {
-        expect(JSON.stringify(listed)).not.toContain(writer.action);
-        const writeRefused = record(extractEnvelope(await client.client.callTool({
-          name: 'exarchos_orchestrate',
-          arguments: { action: writer.action, ...writer.mcp, featureId: 'retired-mutation', notARegisteredField: true },
-        }, { timeout: 35_000 })));
-        expect(writeRefused).toMatchObject(PROVIDER_WRITE_REFUSAL);
-      }
-      for (const read of PROVIDER_READS) {
-        expect(JSON.stringify(listed)).not.toContain(read.action);
-        const readRefused = record(extractEnvelope(await client.client.callTool({
-          name: 'exarchos_orchestrate',
-          arguments: { action: read.action, ...read.mcp, featureId: 'retired-mutation', notARegisteredField: true },
-        }, { timeout: 35_000 })));
-        expect(readRefused).toMatchObject(PROVIDER_READ_REFUSAL);
-      }
-      for (const provisioner of WORKTREE_PROVISIONERS) {
-        expect(JSON.stringify(listed)).not.toContain(provisioner.action);
-        const provisionRefused = record(extractEnvelope(await client.client.callTool({
-          name: 'exarchos_orchestrate',
-          arguments: { action: provisioner.action, ...provisioner.mcp, featureId: 'retired-mutation', notARegisteredField: true },
-        }, { timeout: 35_000 })));
-        expect(provisionRefused).toMatchObject(WORKTREE_PROVISIONING_REFUSAL);
-      }
-      for (const merger of MERGERS) {
-        expect(JSON.stringify(listed)).not.toContain(merger.action);
-        const mergeRefused = record(extractEnvelope(await client.client.callTool({
-          name: 'exarchos_orchestrate',
-          arguments: { action: merger.action, ...merger.mcp, featureId: 'retired-mutation', notARegisteredField: true },
-        }, { timeout: 35_000 })));
-        expect(mergeRefused).toMatchObject(MERGE_LANDING_REFUSAL);
-      }
-      for (const row of WRITER_ROWS) {
-        const toolActions = JSON.stringify(listed.tools.find((tool) => tool.name === row.tool)?.inputSchema.properties?.['action']);
-        expect(toolActions, `${row.tool} ${row.action}`).not.toContain(`"${row.action}"`);
-        const writerRefused = record(extractEnvelope(await client.client.callTool({
-          name: row.tool,
-          arguments: { action: row.action, featureId: 'retired-mutation', stream: 'retired-mutation', notARegisteredField: true },
-        }, { timeout: 35_000 })));
-        expect(writerRefused, `${row.tool} ${row.action}`).toMatchObject(row.refusal);
-      }
-      const refused = record(extractEnvelope(await client.client.callTool({
-        name: 'exarchos_orchestrate',
-        arguments: { action: 'mutation-adequacy', featureId: 'retired-mutation', base: 'main', notARegisteredField: true },
-      }, { timeout: 35_000 })));
-      expect(refused).toMatchObject(MUTATION_REFUSAL);
-      const unknown = await client.client.callTool({
-        name: 'exarchos_orchestrate',
-        arguments: { action: 'not-an-action', featureId: 'retired-mutation' },
-      }, { timeout: 35_000 });
-      expect(JSON.stringify(unknown)).not.toContain('MUTATION_TESTING_RETIRED');
-      expect(JSON.stringify(unknown)).not.toContain('PROVIDER_WRITE_RETIRED');
-      expect(JSON.stringify(unknown)).not.toContain('PROVIDER_READ_RETIRED');
-      expect(JSON.stringify(unknown)).not.toContain('ACTION_RETIRED');
-    } finally {
-      await client.terminate();
-    }
-    for (const stream of ['retired-mutation', 'vcs', 'worktrees']) {
-      expect(storedRows(f.stateDir, stream), stream).toEqual([]);
-    }
-    expect(await f.gitCalls()).toEqual([]);
-    expect(await exists(f.marker('mutation'))).toBe(false);
   } finally {
     await f.close();
   }

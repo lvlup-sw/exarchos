@@ -8,51 +8,8 @@ import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.
 import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
 import type { PlanFinding } from '../../workflow/design-record/validate.js';
 
-export const PREPARE_REFUSAL_CODES = [
-  /** No workflow is recorded for the subject. */
-  'WORKFLOW_NOT_FOUND',
-  'BOOTSTRAP_UNSUPPORTED',
-  'BOOTSTRAP_CONFLICT',
-  'BOOTSTRAP_INTEGRITY',
-  'STATE_SYNC_FAILED',
-  'PREPARE_INTENT_REQUIRED',
-  'DESIGN_APPROVAL_MISMATCH',
-  'PLAN_UNSOUND',
-  'PREPARED_AUTHORITY_INVALID',
-  'INTERNAL_ERROR',
-  /** The workflow type has no definition this compiler can lower. */
-  'WORKFLOW_TYPE_UNSUPPORTED',
-  /** The workflow is not in a phase whose work this compiler knows how to batch. */
-  'PHASE_NOT_PREPARABLE',
-  /** Every planned task is already complete, so there is no batch to compile. */
-  'NOTHING_TO_PREPARE',
-  /** Tasks are pending, but each waits on a task that is not complete. */
-  'NO_READY_TASKS',
-  /**
-   * No task has a base that it can fork from. The workflow records no integration branch, or the branch names no commit in the checkout.
-   * Or the commit of the branch does not hold the landed commit of a completed blocker.
-   */
-  'BASE_UNRESOLVED',
-  /**
-   * The repository of `repoRoot` cannot be pinned. The directory is not in a git work tree,
-   * or the latest capsule of the workflow pins another repository.
-   */
-  'SCOPE_UNRESOLVED',
-  /** A planned task id is not a stable id a capsule can name. */
-  'INVALID_TASK_ID',
-  /** A task waits on a task the plan does not contain. */
-  'UNKNOWN_DEPENDENCY',
-  /** A planner stamp on a task — its risk tier or boundary flag — is outside its vocabulary. */
-  'INVALID_TASK_STAMP',
-  /** The compiled capsule does not validate — a cyclic plan, or a compiler defect. */
-  'CAPSULE_UNSOUND',
-  /** The calling runtime lacks a capability the batch's execution profile requires. */
-  'RUNTIME_UNFIT',
-  /** The settlement bundle of a bound design revision cannot be read, or it lacks an accepted change that the row names. */
-  'REVISION_UNREADABLE',
-] as const;
-
-export type PrepareRefusalCode = (typeof PREPARE_REFUSAL_CODES)[number];
+import type { PrepareRefusalCode } from '../../contract/error-families.js';
+export { PREPARE_REFUSAL_CODES, type PrepareRefusalCode } from '../../contract/error-families.js';
 
 export interface PrepareRefusal {
   readonly code: PrepareRefusalCode;

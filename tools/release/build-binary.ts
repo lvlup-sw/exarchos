@@ -12,7 +12,7 @@
  * The signed release manifest uses the same collectors. So an installer can reject a signed
  * manifest that describes a different source or contract than the binary.
  *
- * `tests/core/process/compiled-binary-mcp.test.ts` runs the host artifact. If the output path or
+ * `tests/core/process/compiled-binary-cli.test.ts` runs the host artifact. If the output path or
  * the target matrix changes, update that test.
  */
 import { $ } from 'bun';
@@ -28,6 +28,8 @@ import {
   renderSourceStateReport,
   repoRootFromHere,
 } from './build-release-manifest.js';
+
+import { readRenderedBinding } from '../../src/install/build-binding.js';
 
 /** Default output directory for compiled artifacts. */
 export const DEFAULT_OUTDIR = 'dist/bin';
@@ -155,8 +157,9 @@ async function buildOne(target: Target, outdir: string = DEFAULT_OUTDIR): Promis
   const version = readBuildVersion();
   const versionDefine = `EXARCHOS_BUILD_VERSION=${JSON.stringify(version)}`;
   const releaseTagDefine = `EXARCHOS_BUILD_RELEASE_TAG=${JSON.stringify(buildReleaseTag(version))}`;
+  const bindingDefine = `EXARCHOS_EMBEDDED_BINDING=${JSON.stringify(readRenderedBinding(repoRootFromHere()))}`;
   const banner = identityBanner();
-  await $`bun build src/index.ts --compile --target=${target.bunTarget} --define ${versionDefine} --define ${releaseTagDefine} --banner ${banner} --outfile ${outfile}`;
+  await $`bun build src/index.ts --compile --target=${target.bunTarget} --define ${versionDefine} --define ${releaseTagDefine} --define ${bindingDefine} --banner ${banner} --outfile ${outfile}`;
 
   console.log(`Built ${outfile}`);
 }

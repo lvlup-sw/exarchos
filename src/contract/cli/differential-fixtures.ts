@@ -40,7 +40,18 @@ export const DIFFERENTIAL_CASES: readonly DifferentialCase[] = Object.freeze([
     argv: [...DESCRIBE_ARGV],
     result: {
       success: true,
-      data: { actions: { describe: { name: 'describe' } } },
+      data: {
+        actions: {
+          describe: {
+            description: 'Describe actions',
+            schema: {},
+            gate: null,
+            phases: [],
+            roles: [],
+            economyBudgetTokens: 1,
+          },
+        },
+      },
     },
     expectedExit: CONTRACT_EXIT_CODES.SUCCESS,
   },

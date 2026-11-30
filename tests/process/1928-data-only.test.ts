@@ -11,9 +11,7 @@ import { constants } from 'node:fs';
 import { access, chmod, lstat, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { vi, expect, it } from 'vitest';
-import { runCli } from '../helpers/cli-runner.js';
-import { spawnMcpClient } from '../helpers/mcp-client.js';
-import { extractEnvelope } from '../helpers/mcp-envelope.js';
+import { runCli, runCliAction } from '../helpers/cli-runner.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 import { data, prepareRequest, record, withRaceRepository } from '../helpers/capsule/s6-process-race.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -81,14 +79,12 @@ async function dataOnlyFixture() {
     const result = await cli([...args, '--json'], cwd);
     return { ...result, envelope: record(JSON.parse(result.stdout)) };
   };
-  const mcp = async (tool: string, args: Record<string, unknown>) => {
-    const client = await spawnMcpClient({ command: binary, args: ['mcp', '--operator'], stateDir, env: { HOME: home, PATH: shimmedPath, EXARCHOS_TELEMETRY: 'false' } });
-    try { return record(extractEnvelope(await client.client.callTool({ name: tool, arguments: args }, { timeout: 35_000 }))); }
-    finally { await client.terminate(); }
-  };
+  const action = async (group: string, args: Record<string, unknown>) => (await runCliAction(group, args, {
+    command: binary, cwd: root, env: env(), timeout: 35_000,
+  })).envelope;
   const gitCalls = async () => (await exists(gitLog) ? (await readFile(gitLog, 'utf8')).split('\n').filter(line => line.length > 0) : []);
   const marker = (name: string) => join(markers, name);
-  return { root, home, stateDir, binary, env, cli, json, mcp, gitCalls, marker, async close() { await rmrfAsync(root); } };
+  return { root, home, stateDir, binary, env, cli, json, action, gitCalls, marker, async close() { await rmrfAsync(root); } };
 }
 
 /** Write an old provisioning file of the retired host under the scratch HOME. The `.exarchos` directory gets the given mode. */
@@ -125,8 +121,8 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
     const status = await f.json(['vw', 'inspect', '--feature-id', 'data-only'], checkout);
     expect(status.envelope).toMatchObject({ success: true });
     const hook = await f.cli(['session-start'], checkout, { stdin: '{}' });
-    expect(hook.exitCode).toBe(0);
-    expect(JSON.parse(hook.stdout)).toEqual({ continue: true });
+    expect(hook.exitCode).toBe(1);
+    expect(hook.stderr).toContain('unknown command');
     const runTests = await f.cli(['run-tests'], checkout);
     expect(runTests.exitCode).toBe(77);
     expect(runTests.stderr).toContain('not a registered branch checkout');
@@ -137,7 +133,7 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
     const dryRun = await f.cli(['run-tests', '--dry-run'], nested);
     expect(dryRun.exitCode, dryRun.stderr).toBe(0);
     expect(dryRun.stdout.trim()).toBe('node test.cjs');
-    const mcpStatus = await f.mcp('exarchos_view', { action: 'inspect', featureId: 'data-only' });
+    const mcpStatus = await f.action('view', { action: 'inspect', featureId: 'data-only' });
     expect(mcpStatus).toMatchObject({ success: true });
 
     expect(await f.gitCalls()).toEqual([]);
@@ -162,7 +158,7 @@ it.runIf(process.platform === 'linux')('DataOnly_OldTerminalWorkflow_ReadsWithNo
     expect(data(described.envelope)).toMatchObject({ featureId: 'old-terminal', state: { phase: 'cancelled', workflowType: 'feature' } });
     const view = await f.json(['vw', 'inspect', '--feature-id', 'old-terminal'], elsewhere);
     expect(view.envelope).toMatchObject({ success: true });
-    const mcpDescribed = await f.mcp('exarchos_view', { action: 'inspect', featureId: 'old-terminal' });
+    const mcpDescribed = await f.action('view', { action: 'inspect', featureId: 'old-terminal' });
     expect(data(mcpDescribed)).toMatchObject({ state: { phase: 'cancelled' } });
 
     expect((await f.gitCalls()).slice(before)).toEqual([]);
@@ -200,7 +196,7 @@ it.runIf(process.platform === 'linux')('DataOnly_MalformedOldProvisioningFile_Ru
       '--repo-root', checkout, '--base-branch', 'main'], checkout);
     expect(adequacy.exitCode, adequacy.stderr).toBe(2);
     expect(adequacy.envelope).toMatchObject({ success: false, error: { code: 'TEST_ADEQUACY_RETIRED' } });
-    const mcpAdequacy = await f.mcp('exarchos_orchestrate', { action: 'check_test_adequacy', featureId: 'unbound', taskId: 'task-1',
+    const mcpAdequacy = await f.action('orchestrate', { action: 'check_test_adequacy', featureId: 'unbound', taskId: 'task-1',
       repoRoot: checkout, baseBranch: 'main' });
     expect(mcpAdequacy).toMatchObject({ success: false, error: { code: 'TEST_ADEQUACY_RETIRED' } });
 
@@ -282,7 +278,7 @@ it.runIf(process.platform === 'linux')('DataOnly_Startup_StartsNoGitWithAnOldPro
     const startups = async (label: string) => {
       const described = await f.json(['describe', '--feature-id', `startup-${label}`], repo.checkout);
       expect(described.envelope, `${label} ${described.stderr}`).toMatchObject({ success: true });
-      const mcp = await f.mcp('exarchos_view', { action: 'inspect', featureId: `startup-mcp-${label}` });
+      const mcp = await f.action('view', { action: 'inspect', featureId: `startup-mcp-${label}` });
       expect(mcp, label).toMatchObject({ success: true });
     };
 
