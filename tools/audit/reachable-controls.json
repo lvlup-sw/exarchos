@@ -102,7 +102,7 @@
   },
   "shippedDefaultTwins": {
     "class": "a test context that turns a shipped default off, so its cases prove a composition that the product does not ship while no case proves the shipped one",
-    "history": "The replay cases of settle said that a replay leaves the tail of the stream where it was. Every case ran with telemetry off. Under the shipped default the dispatcher appends a telemetry gate row for each call, so the statement was false in the shipped composition, and no case showed it.",
+    "history": "The old telemetry switch changed ledger writes. With the writers retired, the switch controls only response measurements. The active control checks cover real Git observation and scope.",
     "rule": "Each acceptance or settle test file that turns a shipped default off has a twin case that keeps the default, or a reason recorded here with an owner. A twin names its file, its case and a literal that the body of the case holds to keep the default. A record for a file that no longer turns the default off is stale and fails the guard.",
     "scannedRoots": [
       "tests/acceptance",
@@ -116,11 +116,6 @@
     "helperRootsWhy": "A helper builds the composition that the tests which call it run. So the scan reads each tracked `.ts` file under a helper root, and not only the `.test.ts` files of a scanned root.",
     "defaults": [
       {
-        "id": "telemetry",
-        "shipped": "`initializeContext` sets `enableTelemetry` unless EXARCHOS_TELEMETRY is `false`, so the dispatcher wraps each call in the telemetry wrapper",
-        "offPattern": "\\benableTelemetry\\s*:[^,}\\n]*\\bfalse\\b"
-      },
-      {
         "id": "prepare-scope-git",
         "shipped": "`handlePrepare` takes no `scopeGit` seam in the shipped composition, so git observes the repository of `repoRoot`, resolves the base commit and checks the landed commits",
         "offPattern": "\\bscopeGit\\s*:"
@@ -133,84 +128,6 @@
     ],
     "contexts": [
       {
-        "file": "tests/acceptance/action-admission-parity.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases prove that admission refuses a call before its handler and lets an admitted call reach it. Admission runs before the telemetry wrapper, so the flag cannot change a refusal. No twin runs the admitted calls with the default, and the wrapper then appends an emissions gate row to the subject stream. Not a settle context. The twin is owed, and this record keeps the gap visible."
-      },
-      {
-        "file": "tests/acceptance/action-contract-closure.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases prove that an advertised action dispatches, that changed evidence fails before the handler and that a missing ensure blocks success. No twin runs them with the default, and the wrapper can append an emissions gate row before an ensure is observed. Not a settle context. The twin is owed, and this record keeps the gap visible."
-      },
-      {
-        "file": "tests/acceptance/action-contract-observation.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The case registers a probe tool and reads the emission verdict of dispatch over the rows of the subject stream. With the default the wrapper can append an emissions gate row to that stream before the verdict, and no twin shows that the row changes no verdict. Not a settle context. The twin is owed, and this record keeps the gap visible."
-      },
-      {
-        "file": "tests/acceptance/action-postconditions.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases register probe tools and prove that dispatch gates success on an observed ensure. With the default the wrapper can append an emissions gate row to the subject stream before the ensure is observed, and no twin shows that the row satisfies no ensure. Not a settle context. The twin is owed, and this record keeps the gap visible."
-      },
-      {
-        "file": "tests/acceptance/host-obligation-execution.test.ts",
-        "default": "telemetry",
-        "twin": {
-          "file": "tests/acceptance/host-obligation-execution.test.ts",
-          "test": "HostObligations_UnderTheShippedTelemetryDefault_RunOrReturnTheObligationAsBefore",
-          "keeps": "enableTelemetry: true"
-        }
-      },
-      {
-        "file": "tests/acceptance/prepare-settle.test.ts",
-        "default": "telemetry",
-        "twin": {
-          "file": "tests/acceptance/prepare-settle.test.ts",
-          "test": "PrepareSettle_ARetryUnderTheShippedTelemetryDefault_AddsOnlyTelemetryRows",
-          "keeps": "callerContext({ telemetry: true })"
-        }
-      },
-      {
-        "file": "tests/acceptance/settle-races.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases race a write against the settle commit, through a spy on `decideOnce` and a wrapper of the live gate leaf. The cases read only rows of the settle vocabulary. No twin runs the races with the default, and the wrapper then appends an emissions gate row after each dispatched call, also after a call inside a race. The twin is owed, and this record keeps the gap visible."
-      },
-      {
-        "file": "tests/acceptance/correction-branch.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases read the receipts of settle, the settlement and completion rows, and the static-analysis runner rows of the task. With the default the wrapper also appends an emissions gate row after each dispatched call. That row names the gate `event-emissions` and no task, so no case reads it. No twin runs the corrections with the default. The twin is owed, and this record keeps the gap visible."
-      },
-      {
-        "file": "tests/unit/verbs/settle/blocking-gate.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The case calls `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/handler.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases call `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here. The dispatch twin of the replay under the default is in the acceptance tier."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settlement-facts-parity.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases call `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-scope.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases call `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
         "file": "tests/unit/verbs/settle/settle-scope.test.ts",
         "default": "git-tree-observer",
         "twin": {
@@ -220,60 +137,6 @@
         }
       },
       {
-        "file": "tests/unit/verbs/settle/settlement-reads.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-in-commit.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "Each case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-decision-standing.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "Each case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-revision-race.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "Each case calls `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-config.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases call `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-profile.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases call `handleSettle` and the leaf handlers directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-integration-leaf.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The cases call `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-pinned-unresolved.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The case calls `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
-        "file": "tests/unit/verbs/settle/settle-unresolved-qualifier.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "The case calls `handleSettle` directly. Only `dispatch` reads the flag, so the flag has no effect here."
-      },
-      {
         "file": "tests/helpers/capsule/bootstrap-store.ts",
         "default": "prepare-scope-git",
         "twin": {
@@ -353,60 +216,6 @@
           "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
           "keeps": "repoRoot: repository.checkout"
         }
-      },
-      {
-        "file": "tests/helpers/capsule/bootstrap-store.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/handler.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/prepare-config.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/prepare-disabled-gates.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/prepare-golden.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/prepare-profile.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/prepare-scope.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/prepare-steps.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
-      },
-      {
-        "file": "tests/unit/verbs/prepare/prepare-user-definitions.test.ts",
-        "default": "telemetry",
-        "owner": "@rsalus",
-        "reason": "This context calls the handlers directly. Only the dispatcher uses the telemetry switch."
       },
       {
         "file": "tests/unit/verbs/prepare/handler.test.ts",
@@ -426,17 +235,9 @@
       "owner": "who accepts the record of a reason"
     },
     "minimumScannedFiles": 20,
-    "minimumContexts": 16,
+    "minimumContexts": 11,
     "killFixture": {
       "drops": [
-        {
-          "file": "tests/acceptance/prepare-settle.test.ts",
-          "default": "telemetry"
-        },
-        {
-          "file": "tests/unit/verbs/settle/handler.test.ts",
-          "default": "telemetry"
-        },
         {
           "file": "tests/helpers/capsule/bootstrap-store.ts",
           "default": "prepare-scope-git"
