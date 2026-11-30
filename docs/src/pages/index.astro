@@ -3,25 +3,25 @@ import ProductPage from '../layouts/ProductPage.astro';
 const published = process.env.REMIT_SITE_RELEASE === 'verified';
 const host = Astro.site!.origin;
 const steps = [
-  ['Prepare', 'Remit pins the approved requirements, tasks and checks in a versioned capsule.'],
-  ['Execute', 'Your agent implements the tasks in its own harness and returns claims and evidence.'],
-  ['Settle', 'Remit checks those claims against the capsule at the target Git revision and records a receipt.'],
+  ['Prepare', 'Remit pins your requirements and checks in a versioned capsule.'],
+  ['Execute', 'Your agent builds the feature in its own harness and returns evidence.'],
+  ['Settle', 'Remit checks the target Git revision against the capsule and issues a receipt.'],
 ];
 ---
 <ProductPage title="Remit — Verify an agent’s work against your design" description="Check an implementation against your approved design and trace each finding to evidence at a Git revision." canonical={Astro.site}>
-  <a slot="navigation" href="#install">Install Remit</a>
+  <a slot="navigation" href="#install">{published ? 'Install' : 'Installers'}</a>
   <h1>Verify an agent’s work against your design.</h1>
-  <p class="intro">You decide what the feature must do. Remit checks the agent’s implementation against that intent and records which requirements the evidence supports.</p>
+  <p class="intro">Each receipt shows which requirements the evidence supports and which still need work.</p>
   <ol aria-label="Verification workflow">{steps.map(([step, description]) => <li><h2>{step}</h2><p>{description}</p></li>)}</ol>
   <section aria-labelledby="install">
-    <h2 id="install">Install Remit</h2>
+    <h2 id="install">{published ? 'Install Remit' : 'Upcoming release'}</h2>
     {published ? <>
-    <p>Run the installer for your system. You’ll need Node.js 20 or later.</p>
+    <p>Requires Node.js 20 or later.</p>
     <h3>macOS and Linux</h3>
     <pre><code>curl -fsSL {host}/get-remit.sh | bash</code></pre>
     <h3>Windows PowerShell</h3>
     <pre><code>irm {host}/get-remit.ps1 | iex</code></pre>
-    </> : <p>This is a release preview. Installation opens when the signed Remit release is published. You can inspect the <a href="/get-remit.sh">shell installer</a> or <a href="/get-remit.ps1">PowerShell installer</a>.</p>}
+    </> : <p>Preview the installer for <a href="/get-remit.sh">macOS and Linux</a> or <a href="/get-remit.ps1">Windows PowerShell</a>.</p>}
   </section>
   {published && <p><a href="https://github.com/lvlup-sw/remit">View the repository</a></p>}
 </ProductPage>

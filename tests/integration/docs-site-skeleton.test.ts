@@ -27,8 +27,7 @@ describe('public Remit site', () => {
       .map(file => file.split(path.sep).join('/')).filter(file => file.endsWith('.html')).sort();
     expect(pages).toEqual(['404.html', 'brand/remit/index.html', 'index.html']);
     const html = readFileSync(path.join(output, 'index.html'), 'utf8');
-    expect(html).toContain('Install Remit');
-    expect(html).toContain('Installation opens when the signed Remit release is published');
+    expect(html).toContain('Upcoming release');
     expect(html).toContain('href="/get-remit.sh"');
     expect(html).toContain('href="/get-remit.ps1"');
     expect(html).not.toContain('| bash');
