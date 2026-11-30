@@ -33,6 +33,7 @@ import {
   WorkflowPreparedData,
 } from '../../src/events/schemas.js';
 import { EventStore } from '../../src/events/store.js';
+import type { PerfMetrics } from '../../src/format.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../src/verbs/prepare/economy.js';
 import { pinDefinition } from '../../src/verbs/prepare/pin-definition.js';
@@ -113,6 +114,7 @@ interface CallResult {
   readonly success: boolean;
   readonly data?: unknown;
   readonly error?: { readonly code?: string; readonly message?: string };
+  readonly _perf?: PerfMetrics;
 }
 
 async function call(tool: string, args: Record<string, unknown>, context: DispatchContext = callerContext()): Promise<CallResult> {
