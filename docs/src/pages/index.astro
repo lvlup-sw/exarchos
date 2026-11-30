@@ -1,62 +1,37 @@
 ---
+import ProductPage from '../layouts/ProductPage.astro';
 const published = process.env.REMIT_SITE_RELEASE === 'verified';
 const host = Astro.site!.origin;
 const steps = [
-  ['Prepare', 'Pin the requirements and checks in a versioned capsule.'],
-  ['Execute', 'Your agent implements the tasks in its own harness.'],
-  ['Settle', 'Check the evidence at the delivered Git revision and record the findings.'],
+  ['Prepare', 'Remit pins the approved requirements, tasks and checks in a versioned capsule.'],
+  ['Execute', 'Your agent implements the tasks in its own harness and returns claims and evidence.'],
+  ['Settle', 'Remit checks those claims against the capsule at the target Git revision and records a receipt.'],
 ];
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Verify a coding agent’s work against your design with Remit." />
-    <link rel="canonical" href={Astro.site} />
-    <link rel="icon" href="/brand/remit/dark-icon.svg" type="image/svg+xml" />
-    <title>Remit — Verify an agent’s work against your design</title>
-  </head>
-  <body>
-    <header>
-      <img src="/brand/remit/dark-lockup.svg" alt="Remit" width="169" height="42" />
-      {published && <a href="https://github.com/lvlup-sw/remit">Repository ↗</a>}
-    </header>
-    <main>
-      <h1>Verify an agent’s work against your design.</h1>
-      <p class="intro">Remit turns the requirements you approve into checks your agent’s work must satisfy.</p>
-      <ol>{steps.map(([step, description]) => <li><h2>{step}</h2><p>{description}</p></li>)}</ol>
-      <section aria-labelledby="install">
-        <h2 id="install">Install Remit</h2>
-        {published ? <>
-        <p>Run the installer for your system. You’ll need Node.js 20 or later.</p>
-        <h3>macOS and Linux</h3>
-        <pre><code>curl -fsSL {host}/get-remit.sh | bash</code></pre>
-        <h3>Windows PowerShell</h3>
-        <pre><code>irm {host}/get-remit.ps1 | iex</code></pre>
-        </> : <p>This is a release preview. Installation opens when the signed Remit release is published. You can inspect the <a href="/get-remit.sh">shell installer</a> or <a href="/get-remit.ps1">PowerShell installer</a>.</p>}
-      </section>
-    </main>
-  </body>
-</html>
+<ProductPage title="Remit — Verify an agent’s work against your design" description="Check an implementation against your approved design and trace each finding to evidence at a Git revision." canonical={Astro.site}>
+  <a slot="navigation" href="#install">Install Remit</a>
+  <h1>Verify an agent’s work against your design.</h1>
+  <p class="intro">You decide what the feature must do. Remit checks the agent’s implementation against that intent and records which requirements the evidence supports.</p>
+  <ol aria-label="Verification workflow">{steps.map(([step, description]) => <li><h2>{step}</h2><p>{description}</p></li>)}</ol>
+  <section aria-labelledby="install">
+    <h2 id="install">Install Remit</h2>
+    {published ? <>
+    <p>Run the installer for your system. You’ll need Node.js 20 or later.</p>
+    <h3>macOS and Linux</h3>
+    <pre><code>curl -fsSL {host}/get-remit.sh | bash</code></pre>
+    <h3>Windows PowerShell</h3>
+    <pre><code>irm {host}/get-remit.ps1 | iex</code></pre>
+    </> : <p>This is a release preview. Installation opens when the signed Remit release is published. You can inspect the <a href="/get-remit.sh">shell installer</a> or <a href="/get-remit.ps1">PowerShell installer</a>.</p>}
+  </section>
+  {published && <p><a href="https://github.com/lvlup-sw/remit">View the repository</a></p>}
+</ProductPage>
 <style>
-  :global(*) { box-sizing: border-box; }
-  html { background: #251e1c; color: #fff1dc; font: 100%/1.5 system-ui, sans-serif; }
-  body { max-width: 67rem; margin: auto; padding: 0 clamp(1.25rem, 5vw, 4rem) 4rem; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 2rem 0; border-bottom: 1px solid #655348; }
-  header img { width: 10rem; height: auto; }
-  a, h3 { color: #f6be65; }
-  a { text-underline-offset: .25em; }
-  h1 { max-width: 17ch; font: 500 clamp(2.6rem, 6vw, 5rem)/1.06 Georgia, serif; letter-spacing: -.04em; margin: 1em 0 .25em; }
-  .intro { max-width: 46ch; font-size: 1.2rem; color: #dbcdbd; }
   ol { padding: 0; margin: 2.5rem 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
-  li { border-top: 2px solid #cda369; padding-top: .65rem; }
+  li { min-width: 0; border-top: 2px solid #cda369; padding-top: .65rem; }
   li h2, li p { margin: .25rem 0; }
   li h2 { font-size: 1.05rem; }
-  li p, section p { color: #dbcdbd; }
   section { padding-top: .6rem; }
   section h2 { font-size: 1.65rem; margin-bottom: 0; }
-  h3 { font-size: .95rem; margin-bottom: .5rem; }
-  pre { margin: 0; padding: .85rem 1rem; background: #362c27; border-radius: .3rem; overflow: auto; }
+  h3 { color: #f6be65; font-size: .95rem; margin-bottom: .5rem; }
   @media (max-width: 40rem) { ol { grid-template-columns: 1fr; gap: .8rem; } }
 </style>

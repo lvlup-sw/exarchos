@@ -5,7 +5,7 @@
 
 # Verify an agent's work against the design you planned
 
-Remit helps you verify that an agent's work fulfills the **semantic design intent** captured in an approved plan. It prepares tasks and checks from the plan, then evaluates the agent's results and evidence. A receipt records what passed and what needs attention.
+Remit verifies **semantic design intent** by checking whether an implementation delivers the behavior you planned. Its receipt ties each finding to a requirement and the evidence from the Git revision under review.
 
 ## What is design verification?
 
@@ -17,15 +17,18 @@ Imagine you ask an agent to add a **Download PDF** button to an invoice page.
 
 ## How does Remit check the work?
 
-`remit prepare` compiles the approved plan into a versioned **capsule**. The capsule gives the agent task packets and pins the checks that `remit settle` uses to evaluate the results.
+The agent and the verifier use the same **capsule**. It gives the agent its tasks and keeps the approved checks available when the work comes back.
 
-![Settle checks the harness’s claims at the target revision against the requirements pinned by prepare and records the findings in a receipt.](docs/public/brand/remit/verification-handoff.svg)
+<picture>
+  <source media="(max-width: 40rem)" srcset="docs/public/brand/remit/verification-handoff-compact.svg">
+  <img src="docs/public/brand/remit/verification-handoff.svg" alt="Settle compares the harness’s claims and evidence with the approved capsule at the target Git revision and records a receipt.">
+</picture>
 
 | Step | What happens |
 | --- | --- |
 | **Prepare** | `remit prepare` pins the approved requirements, tasks, and checks in a versioned capsule. |
-| **Execute the work** | Agents carry out the tasks using the native tools of any harness that can call the CLI. |
-| **Settle** | `remit settle` checks the harness's claims and evidence against the capsule, runs the applicable checks, and records the outcome. |
+| **Execute the work** | Your agent implements the tasks with its harness’s native tools and returns claims and evidence. |
+| **Settle** | `remit settle` checks the claims and evidence at the target Git revision against the capsule and records a receipt. |
 
 If the design changes during implementation, review and approve the revised requirements. Remit prepares a new capsule when the revision affects the work being settled.
 
