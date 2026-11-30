@@ -429,9 +429,9 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
     'adapters/cli',
     [
       ROOT_LAYER, 'cli', 'contract', 'dispatch',
-      'events', 'lifecycle', 'ndjson', 'utils',
+      'events', 'install', 'lifecycle', 'ndjson', 'utils',
     ],
-    'The CLI presents requests through the private contract client.',
+    'The CLI presents workflow requests through the private contract client. The component commands reach the installer without opening the store.',
   ),
   allowance(
     'events',

@@ -112,26 +112,20 @@ export async function resolveStateDir(): Promise<string> {
  * Before the context starts, it primes the observational Git path from PATH only, with no process. It reads no provisioning file.
  */
 async function main() {
-  const versionArg = process.argv[2];
-  if (versionArg === '--version' || versionArg === '-V') {
+  const firstArg = process.argv[2];
+  if (firstArg === '--version' || firstArg === '-V') {
     process.stdout.write(`${resolvePackageVersion()}\n`);
     return;
   }
 
-  if (versionArg === 'version' && process.argv[3] === undefined) {
+  if (firstArg === 'version' && process.argv[3] === undefined) {
     process.stdout.write(`${resolvePackageVersion()}\n`);
     return;
   }
 
-  if (process.argv[2] === 'skills') {
-    const { runSkillLibrary } = await import('./install/build-skills/library.js');
-    process.exitCode = runSkillLibrary(process.argv.slice(3));
-    return;
-  }
-
-  if (process.argv[2] === 'testgen') {
-    const { runTestgenComponent } = await import('./install/testgen-component.js');
-    process.exitCode = await runTestgenComponent(process.argv.slice(3));
+  if (firstArg === 'skills' || firstArg === 'testgen') {
+    const { runComponentCommand } = await import('./adapters/cli/component-commands.js');
+    process.exitCode = await runComponentCommand(firstArg, process.argv.slice(3));
     return;
   }
 
