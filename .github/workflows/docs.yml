@@ -52,12 +52,19 @@ jobs:
           for ext in sh ps1; do
             check_url "get-remit.$ext" | cmp "tools/release/get-remit.$ext" -
           done
-      - name: Record GitHub star baseline
-        continue-on-error: true
+
+  stars:
+    name: Record GitHub star baseline
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the report
         run: |
           {
             echo '### GitHub repository stars'
             echo '```json'
-            npm run -s docs:stars
+            node tools/release/report-site-stars.mjs
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
