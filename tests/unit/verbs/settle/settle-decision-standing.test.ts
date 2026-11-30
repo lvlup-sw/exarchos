@@ -563,9 +563,9 @@ describe('settle — a named task that completes before the commit of the decisi
 describe('the accepted material deviations of a decision round', () => {
   /**
    * Each deviation is accepted and of a material kind. Without a standing, the selector keeps all four.
-   * With a standing, it drops each deviation that names a finished task. A standing of `unknown` drops nothing.
+   * With a standing, each named task must be pending in the plan.
    */
-  it('AcceptedMaterialDeviations_ADeviationNamingAFinishedTask_IsNotSelected', () => {
+  it('AcceptedMaterialDeviations_ADeviationNamingANonpendingTask_IsNotSelected', () => {
     const namesFinished: ProposedDeviation = { ...MATERIAL, affectedTasks: [NAMED] };
     const namesPending: ProposedDeviation = { ...OTHER_MATERIAL, affectedTasks: [OTHER] };
     const namesBoth: ProposedDeviation = {
@@ -580,6 +580,6 @@ describe('the accepted material deviations of a decision round', () => {
 
     expect(acceptedMaterialDeviations(heldCapsule(), round, acceptEach)).toEqual(round);
     expect(acceptedMaterialDeviations(heldCapsule(), round, acceptEach, standing)).toEqual([namesPending, namesNone]);
-    expect(acceptedMaterialDeviations(heldCapsule(), round, acceptEach, () => ({ kind: 'unknown' }))).toEqual(round);
+    expect(acceptedMaterialDeviations(heldCapsule(), round, acceptEach, () => ({ kind: 'unknown' }))).toEqual([namesNone]);
   });
 });
