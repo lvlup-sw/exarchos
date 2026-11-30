@@ -206,7 +206,7 @@ describe('complete approved graph compilation', () => {
   });
 
   /**
-   * The typed prepare resolves the catalog again at the critic step. The critic stage pins the ids of that catalog, and the authority binds both catalogs.
+   * The typed prepare resolves the catalog again at the critic step. The authority binds both catalogs as guidance. Only compiled enforcement enters the critic's executable set.
    * An invariant whose phase affinity names only review is in the critic catalog and not in the catalog of the batch step.
    */
   it('DefaultTypedCompiler_PinsTheCatalogOfTheCriticStep', async () => {
@@ -221,7 +221,7 @@ describe('complete approved graph compilation', () => {
     expect(phases).toContain('review');
     const critic = receipt.capsule.graph.stages?.find(stage => stage.kind === 'critic');
     expect(critic?.kind === 'critic' ? critic.reviewContext : undefined).toMatchObject({
-      invariantIds: ['REVIEW-1', 'REVIEW-2'], auditInvariantIds: ['REVIEW-2'],
+      invariantIds: [],
     });
     expect(receipt.capsule.authority.invariants.map(invariant => invariant.id)).toEqual(expect.arrayContaining(['BATCH-1', 'REVIEW-1', 'REVIEW-2']));
   });

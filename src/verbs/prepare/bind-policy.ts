@@ -59,7 +59,9 @@ export async function capturePolicySources(
   if (executable === undefined) throw new Error('No Git observer can read the reviewed catalog revision.');
   const observer = await createGitObserver(executable);
   const tree = await observer.treePaths({ checkout, repository }, tip);
-  if (tree.kind !== 'observed') throw new Error(tree.reason);
+  if (tree.kind !== 'observed') {
+    throw new Error(`Cannot read registered catalogs ${sources.map(source => JSON.stringify(source.path)).join(', ')} from the reviewed Git tree. ${tree.reason}`);
+  }
   for (const source of sources) {
     const fullPath = path.resolve(checkout, source.path);
     const reference = path.relative(checkout, fullPath).split(path.sep).join('/');

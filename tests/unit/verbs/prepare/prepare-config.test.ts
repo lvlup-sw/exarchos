@@ -197,9 +197,8 @@ describe('prepare refuses a config or a catalog of the checkout that does not lo
 
     const refusal = await refusedFrom(checkout);
     expect(refusal.code).toBe('SCOPE_UNRESOLVED');
-    expect(refusal.message).toContain("the user invariant catalog 'team-missing.md'");
-    expect(refusal.message).toContain(`no file is at '${path.join(checkout, 'team-missing.md')}'`);
-    expect(refusal.message).toContain('remove its registration');
+    expect(refusal.message).toContain('team-missing.md');
+    expect(refusal.message).toContain('reviewed Git tree');
   });
 });
 
