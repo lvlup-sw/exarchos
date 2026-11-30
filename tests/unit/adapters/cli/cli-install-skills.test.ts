@@ -63,7 +63,7 @@ describe('exarchos install-skills CLI (DR-5 rename stub)', () => {
 
     const written = stderrSpy.mock.calls.map(([s]) => String(s)).join('');
     expect(written).toMatch(/renamed/i);
-    expect(written).toContain('exarchos onboard');
+    expect(written).toContain('remit onboard');
 
     stderrSpy.mockRestore();
   });

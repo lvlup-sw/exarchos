@@ -621,7 +621,7 @@ describe('apply', () => {
       const plan = diff(desired, ALL_PASS, {});
       await apply(plan, makeCtx(fx));
 
-      const raw = await readFile(path.join(fx.repoRoot, CONFIG_FILE), 'utf8');
+      const raw = await readFile(path.join(fx.repoRoot, '.remit.yml'), 'utf8');
       const parsed = parseYaml(raw) as Record<string, unknown>;
       expect('verification' in parsed).toBe(false);
 

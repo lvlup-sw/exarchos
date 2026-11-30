@@ -1,14 +1,15 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { loadExarchosConfigOutcome } from '../../../src/config/load-exarchos-config.js';
 import { resolveCacheDir, resolveStateDir } from '../../../src/utils/paths.js';
+import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { applyRemitEnvironment } from '../../../src/utils/remit-environment.js';
 
 let root: string;
 beforeEach(() => { root = mkdtempSync(path.join(tmpdir(), 'remit-config-')); });
-afterEach(() => { rmSync(root, { recursive: true, force: true }); });
+afterEach(() => { rmrf(root); });
 
 it('uses an existing store through both names and rejects two distinct default roots', () => {
   const inputs = { env: {}, homedir: root };

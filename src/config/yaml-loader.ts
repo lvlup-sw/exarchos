@@ -9,7 +9,7 @@ import { logger } from '../logger.js';
 const configLogger = logger.child({ subsystem: 'config' });
 
 /** Project config names in load and digest order. */
-export const PROJECT_CONFIG_FILENAMES = [...REMIT_CONFIG_NAMES, ...LEGACY_CONFIG_NAMES] as const;
+export const PROJECT_CONFIG_FILENAMES: readonly string[] = [...REMIT_CONFIG_NAMES, ...LEGACY_CONFIG_NAMES];
 
 /** Top-level sections that the fallback parser validates one at a time. */
 const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow', 'tools', 'hooks', 'plugins'] as const;

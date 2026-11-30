@@ -56,6 +56,8 @@ export interface SeedResult {
 }
 
 export interface SeedOptions {
+  /** Rewrite the selected existing file when the operator explicitly requests it. */
+  force?: boolean;
   /** Inject for tests. Defaults to fs.existsSync. */
   exists?: (p: string) => boolean;
   /** Inject for tests. Defaults to fs.writeFileSync. */
@@ -80,7 +82,7 @@ export function seedExarchosConfig(
   const write = options?.write ?? ((p, contents) => writeFileSync(p, contents, 'utf8'));
   const resolve = options?.resolve ?? ((root: string) => resolveVerificationRuntime(root));
 
-  if (existing !== undefined) {
+  if (existing !== undefined && !options?.force) {
     return { wrote: false, path: target, reason: 'already-exists' };
   }
 
@@ -103,7 +105,8 @@ export function seedExarchosConfig(
   if (result.lint !== null) body.lint = result.lint;
 
   const yamlBody = stringifyYaml(body);
-  const contents = HEADER + yamlBody + INVARIANTS_STANZA;
+  const contents = HEADER.replace('.remit.yml', path.basename(target)) + yamlBody +
+    (existing?.startsWith('.exarchos.') ? INVARIANTS_STANZA.replace('.remit/invariants.md', '.exarchos/invariants.md') : INVARIANTS_STANZA);
 
   write(target, contents);
 

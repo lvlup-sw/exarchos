@@ -1,7 +1,8 @@
 import { Database } from 'bun:sqlite';
-import { chmodSync, cpSync, existsSync, lstatSync, mkdtempSync, realpathSync, renameSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdtempSync, realpathSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { atomicWriteFile } from '../utils/atomic-write.js';
 import type { ToolResult } from '../format.js';
 import { expandTilde, installationRoots, STORE_DB_FILENAME, STORE_LOCATION_ENV_KEYS } from '../utils/paths.js';
 
@@ -12,7 +13,7 @@ function backupInstallation(root: string, backupParent: string): string {
   const files = [STORE_DB_FILENAME, 'events.db'].map(name => path.join(root, 'state', name)).filter(existsSync);
   const omit = new Set(files.flatMap(file => [file, file + '-wal', file + '-shm', file + '-journal']));
   const staging = mkdtempSync(path.join(backupParent, '.remit-upgrade-'));
-  const copy = path.join(staging, 'installation');
+  const copy = path.join(staging, 'backup');
   const locks: Database[] = [];
   try {
     for (const database of files) {
@@ -30,9 +31,8 @@ function backupInstallation(root: string, backupParent: string): string {
         chmodSync(target, statSync(database).mode & 0o777);
       } finally { reader.close(); }
     }
-    const complete = path.join(staging, 'backup');
-    renameSync(copy, complete);
-    return complete;
+    atomicWriteFile(path.join(staging, 'complete'), 'backup\n');
+    return copy;
   } catch (error) {
     rmSync(staging, { recursive: true, force: true });
     throw error;

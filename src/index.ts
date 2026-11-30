@@ -158,8 +158,8 @@ async function main() {
   if (args[0] === 'doctor' && args.includes('--migrate-name')) {
     const valid = args.slice(1).every(arg => ['--migrate-name', '--dry-run', '--json'].includes(arg));
     const { migrateInstallationName } = await import('./storage/name-migration.js');
-    const result = valid ? migrateInstallationName(args.includes('--dry-run')) : {
-      success: false as const, error: { code: 'INVALID_INPUT', message: 'Use doctor --migrate-name [--dry-run] [--json].' },
+    const result: import('./format.js').ToolResult = valid ? migrateInstallationName(args.includes('--dry-run')) : {
+      success: false, error: { code: 'INVALID_INPUT', message: 'Use doctor --migrate-name [--dry-run] [--json].' },
     };
     return emitStoreResult(result, args);
   }

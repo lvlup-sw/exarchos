@@ -397,14 +397,9 @@ export interface ApplyCtx {
   readonly installHook?: (step: PlanStep, ctx: ApplyCtx) => Promise<void>;
 }
 
-/**
- * Calls `seedExarchosConfig`, which never overwrites an existing `.exarchos.yml`. With `force`, it
- * injects `exists: () => false` to bypass that check, so the seeder writes over the hand edit.
- */
+/** Force applies to the selected project file, including an existing pre-rename config. */
 function defaultSeed(repoRoot: string, force: boolean): SeedResult {
-  return force
-    ? seedExarchosConfig(repoRoot, { exists: () => false })
-    : seedExarchosConfig(repoRoot);
+  return seedExarchosConfig(repoRoot, { force });
 }
 
 /** A mutable accumulator threaded through the per-step routers. */

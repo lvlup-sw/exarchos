@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { FullExarchosConfigSchema, type FullExarchosConfig } from './yaml-schema.js';
 import {
@@ -170,7 +170,7 @@ function readAndValidate(path: string): LoadResult {
     raw = readFileSync(path, 'utf-8');
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(`Failed to read .exarchos.yml at ${path}: ${msg}`);
+    throw new Error(`Failed to read ${basename(path)} at ${path}: ${msg}`);
   }
 
   let parsed: unknown;
@@ -178,7 +178,7 @@ function readAndValidate(path: string): LoadResult {
     parsed = parseYaml(raw);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(`Failed to parse .exarchos.yml at ${path}: ${msg}`);
+    throw new Error(`Failed to parse ${basename(path)} at ${path}: ${msg}`);
   }
 
   const candidate: unknown = parsed === null || parsed === undefined ? {} : parsed;
@@ -191,7 +191,7 @@ function readAndValidate(path: string): LoadResult {
         return `${field}: ${issue.message}`;
       })
       .join('; ');
-    throw new Error(`Invalid .exarchos.yml at ${path}: ${details}`);
+    throw new Error(`Invalid ${basename(path)} at ${path}: ${details}`);
   }
 
   return {
