@@ -1,8 +1,8 @@
 /**
- * `prepare` and `settle` run a wave of a user definition and a wave of the refactor definition, through the real dispatcher and real git.
+ * `prepare` and `settle` run approved plans for a user definition and the refactor definition through real dispatch and Git.
  *
  * The user definition `release-check` is a file under `.exarchos/workflows/` of the checkout. The case commits it on the integration branch before it makes the task worktrees.
- * Each workflow is seeded as rows of the event store only, because no product call starts a user stream yet. So no case writes a state document.
+ * The fixture starts each stream at its task stage in the event store and commits its approved plan.
  *
  * Each call keeps the shipped defaults: telemetry is on, and real git observes the repository of `repoRoot` and each claimed worktree.
  * The telemetry wrapper can append a gate row after each call. So each case reads the rows by type, and never counts every row of the stream.
@@ -22,7 +22,7 @@ import { z } from 'zod';
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import { EventStore } from '../../src/events/store.js';
@@ -32,6 +32,7 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 
 /** The stream of each case. */
 const STREAM = 'registered-definitions-acceptance';
@@ -54,7 +55,7 @@ const OK = 'node -e ""';
 /** A Node project that the production static-analysis gate passes, because each script exits 0. */
 const GREEN_PROJECT: Readonly<Record<string, string>> = {
   'package.json': JSON.stringify(
-    { name: 'registered-definitions-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'quality-check': OK } },
+    { name: 'registered-definitions-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'quality-check': OK, 'test:run': OK } },
     null,
     2,
   ),
@@ -69,6 +70,7 @@ const TASK_IDS: readonly string[] = ['task-a', 'task-b'];
 let stateDir: string;
 let eventStore: EventStore;
 let repository: ScopedRepository;
+let intent: Awaited<ReturnType<typeof approvedPlanIntent>> & { refactor?: { track: 'overhaul'; scopeAssessment: string } };
 const scratchDirs: string[] = [];
 
 beforeEach(async () => {
@@ -85,14 +87,14 @@ afterEach(async () => {
   for (const dir of scratchDirs.splice(0)) await rmrfAsync(dir);
 });
 
-/** The dispatch context of an agent, with telemetry at its shipped default. */
+/** The local operator's dispatch context, with telemetry at its shipped default. */
 function callerContext(): DispatchContext {
   return {
     stateDir,
     eventStore,
     enableTelemetry: true,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'registered-definitions-acceptance' }),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec', 'admission:issue-gate-evidence', 'isolation:worktree']),
   };
 }
 
@@ -119,7 +121,7 @@ const SettledView = z.object({ outcome: z.string(), acceptedTasks: z.array(z.str
 
 /** One `prepare` call for the stream at the checkout of the repository. */
 async function prepare(): Promise<CallResult> {
-  return orchestrate({ action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+  return orchestrate({ action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
 }
 
 /** The receipt of a call that compiled. */
@@ -138,22 +140,31 @@ function refusalOf(result: CallResult): { readonly code: string; readonly messag
 async function settle(capsuleVersion: number): Promise<z.infer<typeof SettledView>> {
   const claims: Record<string, unknown>[] = [];
   for (const taskId of TASK_IDS) {
-    const worktreePath = await repository.worktreeFor(taskId);
-    claims.push({ taskId, fields: { worktreePath, files: [`src/${taskId}.ts`] }, evidence: [] });
+    const file = `src/${taskId}.ts`;
+    const worktreePath = await repository.worktreeFor(taskId, { [file]: 'export const ready = true;\n' });
+    claims.push({ taskId, fields: { worktreePath, branch: `task/${taskId}`, files: [file] }, evidence: [] });
+    await repository.land(taskId);
   }
   const settled = await orchestrate({ action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1', claims });
   expect(settled.success, JSON.stringify(settled)).toBe(true);
   return SettledView.parse(settled.data);
 }
 
-/** Seeds a workflow of the type in the phase, with two ready tasks and the integration branch, as rows of the event store only. */
+/** Commit the approved plan and record the workflow's task stage and integration ref. */
 async function seed(workflowType: string, from: string, phase: string): Promise<void> {
-  const tasks = TASK_IDS.map((id) => ({ id, title: id, status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }));
+  const tasks = TASK_IDS.map((id) => task(id, { files: [`src/${id}.ts`] }));
+  intent = await approvedPlanIntent(repository.checkout, tasks, INTEGRATION_BRANCH);
+  if (workflowType === 'refactor') intent = { ...intent, refactor: { track: 'overhaul', scopeAssessment: 'Two modules change.' } };
+  await git(repository.checkout, ['add', '--', intent.designRef]);
+  await git(repository.checkout, ['commit', '-q', '-m', 'the approved plan']);
   await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType } });
   await eventStore.append(STREAM, { type: 'workflow.transition', data: { from, to: phase } });
   await eventStore.append(STREAM, {
     type: 'state.patched',
-    data: { patch: { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks } },
+    data: { patch: {
+      'synthesis.integrationBranch': INTEGRATION_BRANCH,
+      ...(workflowType === 'refactor' ? { track: 'overhaul' } : {}),
+    } },
   });
 }
 
@@ -277,7 +288,7 @@ describe('a registered definition goes from prepare to settle', () => {
   }, CASE_TIMEOUT_MS);
 
   /**
-   * A refactor workflow in `overhaul-delegate` compiles that step, and the capsule names `overhaul-review` as its non-goal.
+   * A refactor workflow in `overhaul-delegate` compiles that step and pins `overhaul-review` as its critic stage.
    * The batch settles, each task gets one completion row, and the commit moves the phase to `overhaul-review`.
    */
   it('RegisteredDefinitions_ARefactorOverhaulWave_PreparesAndSettles', async () => {
@@ -288,9 +299,7 @@ describe('a registered definition goes from prepare to settle', () => {
       ['task-a', 'overhaul-delegate'],
       ['task-b', 'overhaul-delegate'],
     ]);
-    expect(receipt.capsule.intent.nonGoals.map((goal) => goal.statement)).toStrictEqual([
-      "The work of the 'overhaul-review' step, which follows this batch.",
-    ]);
+    expect(receipt.capsule.graph.stages).toContainEqual(expect.objectContaining({ kind: 'critic', stepId: 'overhaul-review' }));
     expect((await preparedRows()).map((record) => record.workflowType)).toStrictEqual(['refactor']);
 
     const settled = await settle(receipt.capsuleVersion);
