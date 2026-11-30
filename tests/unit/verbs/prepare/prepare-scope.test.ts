@@ -23,7 +23,7 @@ import {
   scopedValidCapsule,
 } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import {
-  deriveMcpCallerIdentity,
+  deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
 } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -38,6 +38,8 @@ import { decodePreparedBundle, encodePreparedBundle } from '../../../../src/verb
 import { canonicalPath } from '../../../../src/utils/git-tree.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+
+import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
 const STREAM = 'feat-prepare-scope';
 const INTEGRATION_BRANCH = 'feature/prepare-scope';
@@ -87,7 +89,7 @@ function wiring(extra: Partial<DispatchContext> = {}): DispatchContext {
 }
 
 function correlation(): ReturnType<typeof mintDispatchContext> {
-  const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-scope-unit' });
+  const identity = deriveLocalOperatorIdentity(stateDir);
   return mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(CAPABILITIES)));
 }
 
@@ -115,8 +117,9 @@ async function prepareFrom(
   deps: PrepareDeps,
   options: { readonly streamId?: string; readonly ctx?: Partial<DispatchContext> } = {},
 ): Promise<ToolResult> {
+  const intent = await approvedPlanIntent(checkout, [task('T-1', { riskTier: 'medium' }), task('T-2')], INTEGRATION_BRANCH);
   return runWithDispatchContext(correlation(), () =>
-    handlePrepare({ featureId: options.streamId ?? STREAM, repoRoot: checkout }, stateDir, wiring(options.ctx), {
+    handlePrepare({ featureId: options.streamId ?? STREAM, repoRoot: checkout, intent }, stateDir, wiring(options.ctx), {
       now: () => COMPILED_AT,
       scopeGit: seamAt(checkout),
       ...deps,
@@ -241,10 +244,9 @@ describe('prepare compares the repository with the latest capsule', () => {
 
   /**
    * A second stream records a capsule of another repository. A seam answers the read of the latest capsule of the first stream with those bytes.
-   * They decode, and they do not match the digest of the record, so custody cannot return the capsule and prepare compares nothing.
-   * The seam records one read of that bundle, and the new capsule pins the scope of the call.
+   * They decode, but their identity differs from the authenticated record. Typed prepare refuses the new plan.
    */
-  it('Prepare_ALatestCapsuleThatCustodyCannotReturn_IsNotComparedAndCompiles', async () => {
+  it('Prepare_ALatestCapsuleThatCustodyCannotReturn_RefusesFreshCompilation', async () => {
     await seed();
     await seed(`${STREAM}-other`);
     const pinned = await tempDir('prepare-scope-pinned-');
@@ -263,12 +265,10 @@ describe('prepare compares the repository with the latest capsule', () => {
       return real.resolve(digest.value === asked.value ? answer : digest, signal);
     };
 
-    const next = receiptOf(await prepareFrom(elsewhere, { catalogInvariants: () => [], bundleStore: bundles }));
+    const next = await prepareFrom(elsewhere, { catalogInvariants: () => [], bundleStore: bundles });
+    expect(next).toMatchObject({ success: false, error: { code: 'PREPARED_AUTHORITY_INVALID' } });
     expect(read).toEqual([asked.value]);
-    expect(next.capsuleVersion).toBe(2);
-    expect(next.capsule.settlementContract.scope?.repository).toBe(`${elsewhere}/.git`);
-    expect(next.capsule.settlementContract.scope?.checkout).toBe(elsewhere);
-    expect(await preparedCount()).toBe(2);
+    expect(await preparedCount()).toBe(1);
   });
 });
 
