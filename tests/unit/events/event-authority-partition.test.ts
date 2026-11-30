@@ -472,13 +472,10 @@ describe('EventAuthority — the partition is derived, and telemetry means dropp
         'against the charter without saying so.',
     ).toEqual([
       'launch.executing_started',
-      'shepherd.iteration',
       'team.disbanded',
       'team.spawned',
       'team.task.completed',
       'team.task.failed',
-      'team.task.planned',
-      'team.teammate.dispatched',
     ]);
   });
 

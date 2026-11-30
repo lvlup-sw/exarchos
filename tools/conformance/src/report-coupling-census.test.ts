@@ -517,15 +517,11 @@ describe('G3 policy is data the guard reads', () => {
     }
   });
 
-  /** The #1473 exemption is pinned at the two team types, so a third `blockedBy` entry is a visible change. */
-  it('ReportCouplingSeed_BlockedByExemption_IsPinnedAtTheTwoTeamTypes', () => {
-    const blocked = REPORT_COUPLING_SEED_IDS.filter(
-      (eventType) => REPORT_COUPLING_SEED[eventType]?.blockedBy !== undefined,
-    );
-    expect(blocked).toEqual(['team.disbanded', 'team.spawned']);
-    for (const eventType of blocked) {
-      expect(REPORT_COUPLING_SEED[eventType]?.blockedBy).toBe('#1473');
-    }
+  /** Retiring the team writers cleared the only blocked entries. */
+  it('ReportCouplingSeed_NoActiveEntriesUseTheOldTeamExemption', () => {
+    expect(REPORT_COUPLING_SEED_IDS.filter((eventType) => REPORT_COUPLING_SEED[eventType]?.blockedBy !== undefined)).toEqual([]);
+    expect(REPORT_COUPLING_RETIRED_IDS).toContain('team.disbanded');
+    expect(REPORT_COUPLING_RETIRED_IDS).toContain('team.spawned');
   });
 
   it('ReportCouplingSeedDigest_IsSetValued_NotOrderOrDuplicateSensitive', () => {

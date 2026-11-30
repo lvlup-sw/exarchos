@@ -1,7 +1,6 @@
 /** Shared formatting for tool results and their response envelopes. */
 
 import type { ValidTransitionTarget } from './workflow/decide/emit.js';
-import type { Correction } from './projections/telemetry/auto-correction.js';
 import type { ProjectionDegradedDetail } from './projections/degraded-result.js';
 import { UNSPECIFIED_FAILURE_CODE } from './contract/error-families.js';
 import { ConcurrencyError } from './events/concurrency-error.js';
@@ -24,7 +23,7 @@ export interface EventHintsPayload {
 }
 
 export interface CorrectionsPayload {
-  readonly applied: readonly Correction[];
+  readonly applied: readonly { readonly param: string; readonly value: unknown; readonly rule: string }[];
 }
 
 /**

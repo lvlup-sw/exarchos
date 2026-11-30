@@ -95,7 +95,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'phase.blocked': { lifecycle: 'active', tier: 'substrate', rationale: 'transition-record' },
 
   'state.patched': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
-  'tool.invoked': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
+  'tool.invoked': { lifecycle: 'retired', tier: 'substrate', rationale: 'append-path' },
   'hsm.deprecated_action_invoked': {
     lifecycle: 'active',
     tier: 'substrate',
@@ -255,7 +255,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   /** Retired with the code-quality view, whose regression detector wrote it. The schema stays so that old logs stay readable as data. No code writes this event, and no view folds it. */
   'quality.regression': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'quality.hint.generated': {
-    lifecycle: 'active',
+    lifecycle: 'retired',
     tier: 'substrate',
     rationale: 'operation-record',
   },
@@ -632,21 +632,13 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     provider: 'exarchos_orchestrate',
     consumedBy: ['worktrees@v1'],
   },
-  /**
-   * The telemetry wrapper appends the `tool` family to the telemetry stream. The telemetry view
-   * that folded it is deleted, so each type of the family is an operation record.
-   */
-  'tool.completed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /**
-   * The telemetry wrapper appends this event to the telemetry stream, as it does for the rest of
-   * the `tool` family. It derives GOVERNANCE. A demotion is a separate roadmap decision, because
-   * `CHARTER_TELEMETRY_EXAMPLES` in the partition test does not include it.
-   */
-  'tool.budget_exceeded': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'tool.errored': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'tool.action_errored': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** Preserve historical tool results and budget measurements after retiring the dispatch telemetry emitter. */
+  'tool.completed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  'tool.budget_exceeded': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  'tool.errored': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  'tool.action_errored': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** No code appends this per-turn aggregate, and no view folds it. */
-  'turn.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
+  'turn.completed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** Historical token attribution from the retired SubagentStop hook. */
   'subagent.tokens_used': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /**
@@ -802,14 +794,14 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     tier: 'workflow-local',
     workflow: 'feature',
   },
-  'team.spawned': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'team.task.assigned': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'team.task.completed': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'team.task.failed': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'team.disbanded': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'team.task.planned': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'team.teammate.dispatched': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
-  'shepherd.iteration': { lifecycle: 'active', tier: 'workflow-local', workflow: 'feature' },
+  'team.spawned': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'team.task.assigned': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'team.task.completed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'team.task.failed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'team.disbanded': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'team.task.planned': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'team.teammate.dispatched': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
+  'shepherd.iteration': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
   /**
    * Retired with `assess_stack`. The shepherd skill appends only `shepherd.iteration`, so no code and no skill writes this event.
    * The schema and the workflow-state readers stay, so old logs replay the same. The `shepherd-status` view is deleted.

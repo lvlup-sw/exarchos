@@ -6,7 +6,7 @@
     "distinctEventsWithEdges": 22,
     "distinctOwners": 3,
     "registeredEvents": 186,
-    "moduleEmitterRows": 17
+    "moduleEmitterRows": 11
   },
   "keys": {
     "per-event-type/primary-edges": {
@@ -375,12 +375,6 @@
       "alsoDeclaredByAnAction": false
     },
     {
-      "event": "quality.hint.generated",
-      "module": "projections/telemetry/middleware.ts",
-      "trigger": "dispatch-wrapper",
-      "alsoDeclaredByAnAction": false
-    },
-    {
       "event": "session.machinery_consumed",
       "module": "dispatch/core/interceptors/session-machinery.ts",
       "trigger": "dispatch-interceptor",
@@ -396,36 +390,6 @@
       "event": "task.polled",
       "module": "projections/task-store/event-sourced-task-store.ts",
       "trigger": "store-internal",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "tool.action_errored",
-      "module": "projections/telemetry/middleware.ts",
-      "trigger": "dispatch-wrapper",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "tool.budget_exceeded",
-      "module": "projections/telemetry/middleware.ts",
-      "trigger": "dispatch-wrapper",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "tool.completed",
-      "module": "projections/telemetry/middleware.ts",
-      "trigger": "dispatch-wrapper",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "tool.errored",
-      "module": "projections/telemetry/middleware.ts",
-      "trigger": "dispatch-wrapper",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "tool.invoked",
-      "module": "projections/telemetry/middleware.ts",
-      "trigger": "dispatch-wrapper",
       "alsoDeclaredByAnAction": false
     },
     {

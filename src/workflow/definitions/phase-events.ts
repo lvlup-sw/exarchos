@@ -43,25 +43,6 @@ export type PhaseEventContract = PhaseEventContractOf<EventType>;
 /** A contract table over any event-name type. */
 export type PhaseEventContracts<T extends string> = Readonly<Record<string, PhaseEventContractOf<T>>>;
 
-const TEAM_SPAWNED: PhaseEventRow = {
-  type: 'team.spawned',
-  when: 'After team creation',
-  fields: ['teamSize', 'teammateNames', 'taskCount', 'dispatchMode'],
-};
-const TEAM_TASK_PLANNED: PhaseEventRow = {
-  type: 'team.task.planned',
-  when: 'For each task planned for the team',
-};
-const TEAM_TEAMMATE_DISPATCHED: PhaseEventRow = {
-  type: 'team.teammate.dispatched',
-  when: 'After each agent spawn',
-};
-const TEAM_DISBANDED: PhaseEventRow = {
-  type: 'team.disbanded',
-  when: 'After all tasks collected',
-  fields: ['totalDurationMs', 'tasksCompleted', 'tasksFailed'],
-};
-
 const TASK_ASSIGNED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
   type: 'task.assigned',
   when:
@@ -83,14 +64,6 @@ const REVIEW_GATE_EXECUTED: PhaseRuntimeEmissionRow = {
   fields: ['gateName', 'layer', 'passed'],
 };
 
-/** The team events of the delegate phases. The runtime appends `task.assigned`, so that event is in `TASK_ASSIGNED_BY_RUNTIME` and not here. */
-const DELEGATE_EXPECTS: readonly PhaseEventRow[] = [
-  TEAM_SPAWNED,
-  TEAM_TASK_PLANNED,
-  TEAM_TEAMMATE_DISPATCHED,
-  TEAM_DISBANDED,
-];
-
 /**
  * The contract, keyed by phase name. A phase absent here expects nothing and discloses nothing.
  * A row that declares nothing fails at load, because it reads as a decision that nobody made.
@@ -98,7 +71,6 @@ const DELEGATE_EXPECTS: readonly PhaseEventRow[] = [
 export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>> = Object.freeze({
   delegate: {
     expects: [
-      ...DELEGATE_EXPECTS,
       {
         type: 'task.progressed',
         when: 'After each TDD phase transition (red/green/refactor)',
@@ -109,27 +81,19 @@ export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>>
   },
   /** The delegation of the refactor track does not run TDD, so it has no progression events. */
   'overhaul-delegate': {
-    expects: DELEGATE_EXPECTS,
+    expects: [],
     runtimeEmits: [TASK_ASSIGNED_BY_RUNTIME, TASK_COMPLETED_BY_RUNTIME],
   },
   review: {
-    expects: [TEAM_SPAWNED, TEAM_TASK_PLANNED, TEAM_TEAMMATE_DISPATCHED, TEAM_DISBANDED],
+    expects: [],
     runtimeEmits: [REVIEW_GATE_EXECUTED],
   },
   'overhaul-review': {
-    expects: [TEAM_SPAWNED, TEAM_TASK_PLANNED, TEAM_TEAMMATE_DISPATCHED, TEAM_DISBANDED],
+    expects: [],
     runtimeEmits: [REVIEW_GATE_EXECUTED],
   },
   synthesize: {
-    expects: [
-      TEAM_SPAWNED,
-      TEAM_DISBANDED,
-      {
-        type: 'shepherd.iteration',
-        when: 'After each shepherd loop iteration',
-        fields: ['iteration', 'prsAssessed', 'fixesApplied', 'status'],
-      },
-    ],
+    expects: [],
     runtimeEmits: [
       /** The synthesize playbooks share this wording. */
       {
@@ -139,10 +103,6 @@ export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>>
         fields: ['gateName', 'layer', 'passed'],
       },
     ],
-  },
-  'overhaul-update-docs': {
-    expects: [TEAM_SPAWNED, TEAM_DISBANDED],
-    runtimeEmits: [],
   },
 });
 

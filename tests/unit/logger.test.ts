@@ -56,12 +56,6 @@ describe('Logger Factory', () => {
     expect(bindings.subsystem).toBe('sync');
   });
 
-  it('TelemetryLogger_HasSubsystem_Telemetry', async () => {
-    const { telemetryLogger } = await import('../../src/logger.js');
-
-    const bindings = telemetryLogger.bindings();
-    expect(bindings.subsystem).toBe('telemetry');
-  });
 });
 
 /**

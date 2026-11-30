@@ -1,16 +1,4 @@
-/**
- * No shipped module decides anything from the verdict of the emission gate.
- *
- * @oracle-sources: ../../src/verbs/gates/check-event-emissions.ts
- *
- * `check_event_emissions` appends a `gate.executed` row with the gate name
- * `event-emissions` and returns hints. The gate stays advisory only while no
- * reader compares `gateName` with that literal. This suite requires that the
- * literal appears only in the allowed modules.
- *
- * The scan is textual because a reader compares `gateName` with a literal. It
- * does not find a reader that folds every gate into a decision and names none.
- */
+/** The shipped source neither writes nor reads the retired event-emissions gate verdict. */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -26,9 +14,6 @@ const SOURCE_ROOT = join(REPO_ROOT, 'src');
  * before the words and not a quote.
  */
 const GATE_NAME_LITERAL = /(['"`])event-emissions\1/;
-
-/** Modules allowed to name the gate: the gate itself, and nothing else. */
-const ALLOWED: readonly string[] = ['src/verbs/gates/check-event-emissions.ts'];
 
 function* sourceFiles(dir: string): Generator<string> {
   for (const entry of readdirSync(dir)) {
@@ -57,15 +42,14 @@ function liveSources(): ReadonlyMap<string, string> {
 describe('EventEmissionsGate — nothing shipped decides on its verdict', () => {
   /**
    * The size assertion is the denominator, because a scan that reads nothing
-   * finds nothing. The gate names itself, so the allowlist is also the minimum.
+   * finds nothing. A seeded source proves that the scan finds a use.
    */
   it(
-    'EventEmissionsGate_GateNameLiteral_AppearsOnlyInTheGateModule',
+    'EventEmissionsGate_GateNameLiteral_HasNoProductionUse',
     () => {
       const sources = liveSources();
       expect(sources.size).toBeGreaterThan(100);
-      for (const allowed of ALLOWED) expect(sources.has(allowed), allowed).toBe(true);
-      expect(modulesNamingTheGate(sources)).toEqual([...ALLOWED].sort());
+      expect(modulesNamingTheGate(sources)).toEqual([]);
     },
     20_000,
   );

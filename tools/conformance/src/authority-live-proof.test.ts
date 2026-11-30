@@ -250,7 +250,7 @@ describe('authority census — the event-catalog row, live', () => {
     expect(catalog.modelEvents.size).toBeGreaterThan(0);
 
     const phase = representation(catalog, EVENT_CATALOG_REPRESENTATION_IDS.phaseExpectedEvents);
-    expect(phase.sites.length).toBeGreaterThan(5);
+    expect(phase.sites.length).toBeGreaterThanOrEqual(5);
     expect(derivedSites(phase)).toHaveLength(0);
     expect(literalSites(phase)).toHaveLength(phase.sites.length);
     expect(phase.binding.kind).toBe('unbound');
@@ -619,7 +619,7 @@ describe('authority census — the phase-events row, live', () => {
     expect(sources.docs.length).toBeGreaterThan(10);
 
     const authority = representation(measured, PHASE_EVENTS_REPRESENTATION_IDS.authority);
-    expect(authority.sites.length).toBeGreaterThan(5);
+    expect(authority.sites.length).toBeGreaterThanOrEqual(5);
     expect(derivedSites(authority)).toHaveLength(0);
     expect(authority.sites.map((site) => site.subject)).toContain('task.assigned');
 

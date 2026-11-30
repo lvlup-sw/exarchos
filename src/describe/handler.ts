@@ -300,7 +300,7 @@ export async function handleEventDescribe(
         message: 'At least one of actions, eventTypes, or emissionGuide must be provided',
         expectedShape: {
           actions: ['describe'],
-          eventTypes: ['shepherd.iteration', 'team.spawned'],
+          eventTypes: ['workflow.prepared', 'execution.settled'],
           emissionGuide: true,
         },
       },

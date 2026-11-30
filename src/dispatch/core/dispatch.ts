@@ -1,9 +1,7 @@
 /**
  * The transport-agnostic dispatch core. The MCP and CLI adapters both route tool calls through
  * {@link dispatch}, so validation, the gates and the response-economy cap apply to both.
- * The telemetry middleware and the composite handlers load through dynamic imports. The middleware
- * creates a TraceWriter at import, and each composite pulls a large module graph. A CLI call
- * dispatches one tool, so static imports of all of them slow the cold start.
+ * The composite handlers load through dynamic imports so each packaged call loads only its action graph.
  *
  * The response-economy seam and ActionId admission live in leaf modules, so their other callers
  * do not import this module. The economy no-bypass gate in `dispatch.economy-seam.ts` reads the
@@ -401,7 +399,7 @@ async function loadCompositeHandler(tool: string): Promise<CompositeHandler | un
  * undeclared-parameter refusal. Next come the store-divergence refusal, admission, the session-machinery interceptor and the install-freshness gate.
  *
  * The divergence refusal comes before the interceptor, because the interceptor appends an event.
- * Each handler path applies `enforceResponseEconomy`, also with telemetry off. After the handler,
+ * Each handler path applies `enforceResponseEconomy`. Performance measurements stay in the capped reply. After the handler,
  * an emission violation, or an indeterminate verdict under `block`, returns a failure that keeps `data`.
  * The effects already happened, so the message tells the caller not to retry.
  * Declared ensures must then show in the store or the persisted-evidence reader.
@@ -663,6 +661,17 @@ export async function dispatch(
 
   let result: ToolResult;
   const economyActionName = typeof args.action === 'string' ? args.action : undefined;
+  const execute = async (): Promise<ToolResult> => {
+    const startedAt = ctx.enableTelemetry && !preparedDetailRead ? performance.now() : undefined;
+    const budgeted = enforceResponseEconomy(await coreHandler(args), tool, economyActionName);
+    if (startedAt === undefined) return budgeted;
+    let bytes = 2;
+    try {
+      bytes = Buffer.byteLength(JSON.stringify(budgeted), 'utf8');
+    } catch {
+    }
+    return { ...budgeted, _perf: { ms: Math.round(performance.now() - startedAt), bytes, tokens: Math.ceil(bytes / 4) } };
+  };
   const taskCapabilityGate =
     ctx.capabilityResolver === undefined ||
     ctx.capabilityResolver.isTaskSupportDeclared();
@@ -673,26 +682,15 @@ export async function dispatch(
       params: { name: tool, arguments: args },
     };
     const requestId = `dispatch:${dispatchCtx.operationId}`;
-    const augmentedHandler = ctx.enableTelemetry
-      ? async () => {
-          const { withTelemetry } = await import('../../projections/telemetry/middleware.js');
-          const wrapped = withTelemetry(coreHandler, tool, ctx.eventStore);
-          return wrapped(args);
-        }
-      : async () => enforceResponseEconomy(await coreHandler(args), tool, economyActionName);
     result = await runTasksAugmented({
       taskStore: ctx.taskStore,
       taskOptions,
       requestId,
       request,
-      execute: augmentedHandler,
+      execute,
     });
-  } else if (ctx.enableTelemetry && !preparedDetailRead) {
-    const { withTelemetry } = await import('../../projections/telemetry/middleware.js');
-    const wrappedHandler = withTelemetry(coreHandler, tool, ctx.eventStore);
-    result = await wrappedHandler(args);
   } else {
-    result = enforceResponseEconomy(await coreHandler(args), tool, economyActionName);
+    result = await execute();
   }
 
   const dispatchedActionName = typeof args.action === 'string' ? args.action : '';

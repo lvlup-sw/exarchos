@@ -1,11 +1,7 @@
 // Each surface that carries phase event facts is a projection of `PHASE_EVENT_CONTRACTS`.
 // This suite reads each surface back and compares it to the contract, for every phase, in both directions.
 //
-// The projection checks compare the gate tables to their contract.
-// They are consistency checks, not an oracle. The independent authority is `BEFORE_THE_CONTRACT`.
-// That hand-written golden is the one assertion here that can disagree with the contract on its own.
-//
-// @oracle-sources: ../../../../src/workflow/definitions/phase-events.ts, the hand-written golden of the six gate rows as they stood on main before the contract (BEFORE_THE_CONTRACT in this file)
+// A change to the authored expectations must update the independent expected phase map below.
 
 import { describe, it, expect } from 'vitest';
 import { PHASE_EVENT_CONTRACTS } from '../../../../src/workflow/definitions/phase-events.js';
@@ -31,42 +27,9 @@ describe('the gate table projects the contract', () => {
     }
   });
 
-  /**
-   * `BEFORE_THE_CONTRACT` holds the six gate rows from before the contract, and no other phase has a gate row.
-   * A row must change only by a deliberate edit here, in the same commit as the contract change, and never by drift in the derivation.
-   * The `merge-pending` row left with the merge substate, because settle observes each harness landing by ancestry.
-   * The delegation rows omit `task.assigned`, because the runtime appends it in `prepare` and `prepare_delegation`.
-   * Those phases disclose it in `runtimeEmits`.
-   */
-  it('PhaseExpectedEvents_RowsThatPredateTheContract_AreUnchanged', () => {
-    const BEFORE_THE_CONTRACT: Readonly<Record<string, readonly string[]>> = {
-      delegate: [
-        'team.spawned',
-        'team.task.planned',
-        'team.teammate.dispatched',
-        'team.disbanded',
-        'task.progressed',
-      ],
-      'overhaul-delegate': [
-        'team.spawned',
-        'team.task.planned',
-        'team.teammate.dispatched',
-        'team.disbanded',
-      ],
-      review: ['team.spawned', 'team.task.planned', 'team.teammate.dispatched', 'team.disbanded'],
-      'overhaul-review': [
-        'team.spawned',
-        'team.task.planned',
-        'team.teammate.dispatched',
-        'team.disbanded',
-      ],
-      synthesize: ['team.spawned', 'team.disbanded', 'shepherd.iteration'],
-      'overhaul-update-docs': ['team.spawned', 'team.disbanded'],
-    };
-    for (const [phase, row] of Object.entries(BEFORE_THE_CONTRACT)) {
-      expect(PHASE_EXPECTED_EVENTS[phase], phase).toEqual(row);
-    }
-    expect(Object.keys(PHASE_EXPECTED_EVENTS).filter((p) => BEFORE_THE_CONTRACT[p] === undefined)).toEqual([]);
+  /** Team and shepherd events remain readable in history and no phase expects them. */
+  it('PhaseExpectedEvents_RetainsOnlyDelegateProgress', () => {
+    expect(PHASE_EXPECTED_EVENTS).toEqual({ delegate: ['task.progressed'] });
   });
 
   it('EventDescriptions_NameExactlyTheExpectedTypes', () => {

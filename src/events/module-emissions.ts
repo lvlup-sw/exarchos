@@ -16,7 +16,6 @@
  * How a module appends an event without being a dispatched action. No member can be the
  * declared effect of an action.
  *
- * - `dispatch-wrapper`: wraps the handler of EVERY action.
  * - `dispatch-interceptor`: runs in the dispatch pipeline around a handler, for any action.
  * - `success-hook`: fires when another durable append succeeds.
  * - `observer-drain`: drains an observer sink that process wiring installs.
@@ -26,7 +25,6 @@
  * - `shared-resolver`: a library that unrelated entry points call records what it resolved.
  */
 export type ModuleEmitterTrigger =
-  | 'dispatch-wrapper'
   | 'dispatch-interceptor'
   | 'success-hook'
   | 'observer-drain'
@@ -44,12 +42,6 @@ export interface ModuleEmission {
   /** Why no action can carry this edge. States the mechanism, not the absence of a declaration. */
   readonly rationale: string;
 }
-
-const TELEMETRY_WRAPPER =
-  'The dispatch telemetry wrapper runs around the handler for EVERY action, appends after the ' +
-  'handler returns keyed by the tool it was invoked with, and swallows its own failures so a ' +
-  'telemetry drop can never fail a workflow. No single action performs it, and declaring it on ' +
-  'all of them would assert that each one independently emits the row.';
 
 const ELICITATION_PROTOCOL =
   'The elicitation round-trip is conducted by the dispatch pipeline on behalf of whichever action ' +
@@ -74,42 +66,6 @@ const TASK_STORE =
  * non-action emitter is not debt.
  */
 export const MODULE_EMISSIONS: readonly ModuleEmission[] = Object.freeze([
-  {
-    event: 'tool.invoked',
-    module: 'projections/telemetry/middleware.ts',
-    trigger: 'dispatch-wrapper',
-    rationale: TELEMETRY_WRAPPER,
-  },
-  {
-    event: 'tool.completed',
-    module: 'projections/telemetry/middleware.ts',
-    trigger: 'dispatch-wrapper',
-    rationale: TELEMETRY_WRAPPER,
-  },
-  {
-    event: 'tool.errored',
-    module: 'projections/telemetry/middleware.ts',
-    trigger: 'dispatch-wrapper',
-    rationale: TELEMETRY_WRAPPER,
-  },
-  {
-    event: 'tool.action_errored',
-    module: 'projections/telemetry/middleware.ts',
-    trigger: 'dispatch-wrapper',
-    rationale: TELEMETRY_WRAPPER,
-  },
-  {
-    event: 'tool.budget_exceeded',
-    module: 'projections/telemetry/middleware.ts',
-    trigger: 'dispatch-wrapper',
-    rationale: TELEMETRY_WRAPPER,
-  },
-  {
-    event: 'quality.hint.generated',
-    module: 'projections/telemetry/middleware.ts',
-    trigger: 'dispatch-wrapper',
-    rationale: TELEMETRY_WRAPPER,
-  },
   {
     event: 'emission.violated',
     module: 'dispatch/core/interceptors/emission-verifier.ts',
