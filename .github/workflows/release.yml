@@ -73,7 +73,11 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Publish npm package
+    name: Publish npm package (${{ matrix.package }})
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ['@lvlup-sw/remit', '@lvlup-sw/exarchos']
     needs: signed-native-proof
     permissions:
       contents: read
@@ -127,12 +131,16 @@ jobs:
           path: dist/release
 
       - name: Carry the exact proven binaries in the npm package
+        env:
+          PACKAGE_NAME: ${{ matrix.package }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist/bin
+          # Each npm identity carries its own native filenames. The signing job
+          # already compared the two names byte for byte on every target.
           find dist/release -maxdepth 1 -type f \
-            -name 'exarchos-*' ! -name '*.sha512' ! -name '*.json' \
+            -name "${PACKAGE_NAME##*/}-*" ! -name '*.sha512' ! -name '*.json' \
             -exec install -m 0755 {} dist/bin/ \;
 
       - name: Publish to npm
@@ -150,6 +158,7 @@ jobs:
         # so legacy tokens still work during the trusted-publisher rollout;
         # remove it once OIDC has shipped one stable release without incident.
         run: |
+          npm pkg set "name=$PACKAGE_NAME"
           npm --version
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             npm publish --access public --tag rc
@@ -157,6 +166,7 @@ jobs:
             npm publish --access public
           fi
         env:
+          PACKAGE_NAME: ${{ matrix.package }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # ─────────────────────────────────────────────────────────────────────
@@ -263,6 +273,9 @@ jobs:
             exit 1
           fi
           sha512sum "$found" > "${found}.sha512"
+          alias="remit-${found#exarchos-}"
+          cmp "$found" "$alias"
+          sha512sum "$alias" > "${alias}.sha512"
           helper="testgen-${found#exarchos-}"
           cp "../testgen/$helper" "$helper"
           echo "Produced ${found} and ${found}.sha512"
@@ -276,6 +289,10 @@ jobs:
             dist/bin/exarchos-${{ matrix.target }}.exe
             dist/bin/exarchos-${{ matrix.target }}.sha512
             dist/bin/exarchos-${{ matrix.target }}.exe.sha512
+            dist/bin/remit-${{ matrix.target }}
+            dist/bin/remit-${{ matrix.target }}.exe
+            dist/bin/remit-${{ matrix.target }}.sha512
+            dist/bin/remit-${{ matrix.target }}.exe.sha512
             dist/bin/testgen-${{ matrix.target }}
             dist/bin/testgen-${{ matrix.target }}.exe
           if-no-files-found: ignore
@@ -369,7 +386,8 @@ jobs:
             import('./tools/release/build-binary-targets.ts').then((m) => {
               const files = m.TARGETS.flatMap((t) => {
                 const base = \`exarchos-\${t.os}-\${t.arch}\${t.os === 'windows' ? '.exe' : ''}\`;
-                return [base, \`\${base}.sha512\`, base.replace(/^exarchos-/, 'testgen-')];
+                const alias = base.replace(/^exarchos-/, 'remit-');
+                return [alias, \`\${alias}.sha512\`, base, \`\${base}.sha512\`, base.replace(/^exarchos-/, 'testgen-')];
               });
               console.log(files.sort().join('\n'));
             })
@@ -388,6 +406,7 @@ jobs:
           # Coverage reports are run artifacts, too.
           pattern: exarchos-*
           path: release-assets
+          pattern: exarchos-*
           # One directory per matrix target, flattened below.
 
       - name: Flatten release-assets into dist/release
@@ -410,10 +429,10 @@ jobs:
           # produced (targets × {binary, .sha512, Testgen helper}). If it is ever off, the
           # matrix job or the `files:` list drifted from TARGETS.
           target_count=${{ steps.target-count.outputs.count }}
-          expected=$(( target_count * 3 ))
+          expected=$(( target_count * 5 ))
           actual=$(find dist/release -maxdepth 1 -type f | wc -l)
           if [[ "$actual" -ne "$expected" ]]; then
-            echo "::error::expected ${expected} matrix assets (${target_count} targets x {binary, .sha512, Testgen helper}), found ${actual}"
+            echo "::error::expected ${expected} matrix assets (${target_count} targets x {two CLI names, two checksums, Testgen helper}), found ${actual}"
             exit 1
           fi
 
@@ -453,10 +472,10 @@ jobs:
           # derived from TARGETS (via the `target-count` step above) rather
           # than a hard-coded literal.
           target_count=${{ steps.target-count.outputs.count }}
-          expected=$(( target_count * 3 + 1 ))
+          expected=$(( target_count * 5 + 1 ))
           actual=$(find dist/release -maxdepth 1 -type f | wc -l)
           if [[ "$actual" -ne "$expected" ]]; then
-            echo "::error::expected ${expected} release assets (${target_count} targets x {binary, .sha512, Testgen helper} + 1 signed manifest), found ${actual}"
+            echo "::error::expected ${expected} release assets (${target_count} targets x {two CLI names, two checksums, Testgen helper} + 1 signed manifest), found ${actual}"
             exit 1
           fi
           test -s dist/release/exarchos-release-manifest.json
@@ -558,6 +577,16 @@ jobs:
             dist/release/exarchos-darwin-arm64.sha512
             dist/release/exarchos-windows-x64.exe
             dist/release/exarchos-windows-x64.exe.sha512
+            dist/release/remit-linux-x64
+            dist/release/remit-linux-x64.sha512
+            dist/release/remit-linux-arm64
+            dist/release/remit-linux-arm64.sha512
+            dist/release/remit-darwin-x64
+            dist/release/remit-darwin-x64.sha512
+            dist/release/remit-darwin-arm64
+            dist/release/remit-darwin-arm64.sha512
+            dist/release/remit-windows-x64.exe
+            dist/release/remit-windows-x64.exe.sha512
             dist/release/testgen-linux-x64
             dist/release/testgen-linux-arm64
             dist/release/testgen-darwin-x64

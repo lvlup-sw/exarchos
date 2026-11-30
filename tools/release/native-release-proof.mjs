@@ -147,8 +147,8 @@ async function install(target, version, directory, names, trust) {
       ...(trust ? { EXARCHOS_TRUST_ROOT_PEM_FILE: trust } : {}),
     });
     const installer = windows
-      ? ['pwsh', ['-NoProfile', '-NonInteractive', '-File', 'tools/release/get-exarchos.ps1', '-Version', 'v' + version, '-GithubActions']]
-      : ['bash', ['tools/release/get-exarchos.sh', '--version', 'v' + version, '--github-actions']];
+      ? ['pwsh', ['-NoProfile', '-NonInteractive', '-File', 'tools/release/get-exarchos.ps1', '-Version', 'v' + version, '-GithubActions', '-CliOnly']]
+      : ['bash', ['tools/release/get-exarchos.sh', '--version', 'v' + version, '--github-actions', '--cli-only']];
     const stdout = await checked(installer[0], installer[1], { env });
     assert.match(stdout, /release manifest verified/i);
   });
@@ -169,6 +169,12 @@ async function installScenarios() {
   assert.equal(signed.manifest.version, candidateVersion);
   const actualCommit = (await checked('git', ['rev-parse', 'HEAD'], { env: process.env })).trim();
   assert.equal(signed.manifest.source.commit, actualCommit);
+  const publicAsset = asset.replace('exarchos-', 'remit-');
+  const legacyDigest = signed.manifest.assets.find((entry) => entry.name === asset)?.digest;
+  assert.equal(legacyDigest, 'sha256:' + await bytesHash(path.join(candidate, asset)));
+  assert.equal(signed.manifest.assets.find((entry) => entry.name === publicAsset)?.digest, legacyDigest);
+  assert.equal(await bytesHash(path.join(candidate, publicAsset)), await bytesHash(path.join(candidate, asset)));
+
   const trust = process.env.EXARCHOS_PROOF_PUBLISHER === 'true' ? undefined : path.join(candidate, 'fixture-trust-root.pem');
 
   await mkdir(root);
@@ -200,7 +206,11 @@ async function installScenarios() {
   assert.equal('sha256:' + await bytesHash(source), component.digest);
   await cp(source, helperAsset);
   for (const target of [clean, upgrade]) {
+    const alias = path.join(target.installDir, windows ? 'remit.exe' : 'remit');
+    assert.equal(await bytesHash(alias), await bytesHash(target.binary));
+    assert.equal((await checked(alias, ['--version'], { env: environment(target) })).trim(), candidateVersion);
     await cp(path.join(repo, 'rendered', 'skills'), path.join(target.packageRoot, 'rendered', 'skills'), { recursive: true });
+    await cp(path.join(repo, '.codex-plugin'), path.join(target.packageRoot, '.codex-plugin'), { recursive: true });
     await cp(path.join(repo, '.claude-plugin'), path.join(target.packageRoot, '.claude-plugin'), { recursive: true });
     await cp(path.join(repo, 'plugin.json'), path.join(target.packageRoot, 'plugin.json'));
     await cp(path.join(repo, 'skills'), path.join(target.packageRoot, 'skills'), { recursive: true });
@@ -215,23 +225,24 @@ async function assertMissing(file) {
 async function verifyPackagedRuntimes(target) {
   const manifest = JSON.parse(await readFile(path.join(target.packageRoot, '.claude-plugin', 'plugin.json'), 'utf8'));
   const portable = JSON.parse(await readFile(path.join(target.packageRoot, 'plugin.json'), 'utf8'));
-  for (const entry of [manifest, portable]) {
+  const codex = JSON.parse(await readFile(path.join(target.packageRoot, '.codex-plugin', 'plugin.json'), 'utf8'));
+  for (const entry of [manifest, portable, codex]) {
     assert.equal(Object.hasOwn(entry, 'hooks'), false);
     assert.equal(Object.hasOwn(entry, 'mcpServers'), false);
-    assert.equal(entry.name, 'exarchos');
+    assert.equal(entry.name, 'remit');
     assert.equal(entry.version, candidateVersion);
   }
   assert.equal(manifest.skills, './skills/');
   const stub = await readFile(path.join(target.packageRoot, 'skills', 'delegate', 'SKILL.md'), 'utf8');
-  assert.match(stub, /exarchos skills get delegate/);
+  assert.match(stub, /remit skills get delegate/);
   assert.doesNotMatch(stub, /^(hooks|mcpServers):/m);
   const body = await checked(target.binary, ['skills', 'get', 'delegate'], {
     env: environment(target), cwd: target.checkout,
   });
-  assert.match(body, /exarchos settle/);
+  assert.match(body, /remit settle/);
   for (const runtime of runtimeNames) {
     const delegate = await readFile(path.join(target.packageRoot, 'rendered', 'skills', runtime, 'delegate', 'SKILL.md'), 'utf8');
-    assert.match(delegate, /exarchos settle/);
+    assert.match(delegate, /remit settle/);
     assert.doesNotMatch(delegate, /^(hooks|mcpServers):/m);
   }
   const rehydrate = await readFile(path.join(target.packageRoot, 'rendered', 'skills', 'standard', 'rehydrate', 'SKILL.md'), 'utf8');
@@ -278,10 +289,10 @@ async function verifyInstalled() {
   assert.deepEqual(userConfig.mcpServers, { other: { command: 'unrelated-helper', args: [] } });
 
   const testgenOptions = { env: environment(clean), cwd: clean.checkout };
-  await assertMissing(path.join(clean.home, '.exarchos', 'testgen'));
+  await assertMissing(path.join(clean.home, '.remit', 'testgen'));
   const absent = await run(clean.binary, ['testgen', 'describe'], testgenOptions);
   assert.equal(absent.code, 3);
-  assert.match(absent.stderr, /exarchos testgen get/);
+  assert.match(absent.stderr, /remit testgen get/);
   const installed = (await checked(clean.binary, ['testgen', 'get', '--from', helperAsset], testgenOptions)).trim();
   assert.equal(await bytesHash(installed), await bytesHash(helperAsset));
   const description = JSON.parse(await checked(clean.binary, ['testgen', 'describe', '--json'], testgenOptions));

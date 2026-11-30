@@ -8,9 +8,12 @@ function Add-FirewallProgram([string]$Path) {
     [void]$targets.Add([IO.Path]::GetFullPath($Path))
 }
 
-Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT 'clean/package/dist/bin/exarchos.exe')
-Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT 'upgrade/package/dist/bin/exarchos.exe')
-Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT "clean/home/.exarchos/testgen/$version/$digest/testgen-windows-x64.exe")
+foreach ($scenario in @('clean', 'upgrade')) {
+    foreach ($name in @('remit.exe', 'exarchos.exe')) {
+        Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT "$scenario/package/dist/bin/$name")
+    }
+}
+Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT "clean/home/.remit/testgen/$version/$digest/testgen-windows-x64.exe")
 
 foreach ($name in @('node.exe', 'git.exe', 'gh.exe', 'glab.exe', 'az.exe')) {
     foreach ($command in @(Get-Command -Name $name -CommandType Application -All -ErrorAction SilentlyContinue)) {

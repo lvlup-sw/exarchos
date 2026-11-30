@@ -26,7 +26,7 @@ release for the selected tier is used.
 .PARAMETER InstallDir
 Destination directory for the binary. Defaults to
 `$env:EXARCHOS_INSTALL_DIR` if set, otherwise
-`$env:USERPROFILE\.exarchos\bin`.
+`$env:USERPROFILE\.remit\bin`. Existing installations use their original directory.
 
 .PARAMETER DryRun
 Print the install plan (platform, URLs, destination) and exit 0
@@ -67,6 +67,10 @@ param(
     [string]$Version = '',
 
     [string]$InstallDir = '',
+
+    [string]$Targets = 'auto',
+
+    [switch]$CliOnly,
 
     [switch]$DryRun,
 
@@ -122,6 +126,12 @@ MCowBQYDK2VwAyEAf6wzAwWoFRan3mHtds/LkDQiJi8nKPUeV/g8LI7rW+g=
 # directly via the -LoadOnly entry point. The `Main` block below only
 # sequences these helpers; it contains no logic of its own.
 # ---------------------------------------------------------------------------
+
+function Get-InstallerSetting([string]$Name) {
+    $value = [Environment]::GetEnvironmentVariable("REMIT_$Name")
+    if ($null -ne $value) { return $value }
+    return [Environment]::GetEnvironmentVariable("EXARCHOS_$Name")
+}
 
 function Get-PlatformTarget {
     <#
@@ -524,8 +534,8 @@ function Resolve-ReleaseVerifier {
     [CmdletBinding()]
     param([string]$ScriptRoot = '', [string]$WorkDir = '')
 
-    if (-not [string]::IsNullOrEmpty($env:EXARCHOS_RELEASE_VERIFIER)) {
-        if (Test-Path $env:EXARCHOS_RELEASE_VERIFIER) { return $env:EXARCHOS_RELEASE_VERIFIER }
+    if (-not [string]::IsNullOrEmpty((Get-InstallerSetting 'RELEASE_VERIFIER'))) {
+        if (Test-Path (Get-InstallerSetting 'RELEASE_VERIFIER')) { return (Get-InstallerSetting 'RELEASE_VERIFIER') }
         return $null
     }
     if (-not [string]::IsNullOrEmpty($ScriptRoot)) {
@@ -552,8 +562,8 @@ function Resolve-TrustRootPem {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$WorkDir)
 
-    if (-not [string]::IsNullOrEmpty($env:EXARCHOS_TRUST_ROOT_PEM_FILE)) {
-        if (Test-Path $env:EXARCHOS_TRUST_ROOT_PEM_FILE) { return $env:EXARCHOS_TRUST_ROOT_PEM_FILE }
+    if (-not [string]::IsNullOrEmpty((Get-InstallerSetting 'TRUST_ROOT_PEM_FILE'))) {
+        if (Test-Path (Get-InstallerSetting 'TRUST_ROOT_PEM_FILE')) { return (Get-InstallerSetting 'TRUST_ROOT_PEM_FILE') }
         return $null
     }
     if ($script:PinnedTrustRootPem -notlike '*BEGIN PUBLIC KEY*') { return $null }
@@ -798,10 +808,10 @@ function Get-DownloadUrl {
     # `$env:EXARCHOS_RELEASE_BASE_URL` retargets the whole release URL space
     # (internal mirrors; the installer acceptance suite serves a real signed fixture
     # release over loopback). Defaults to GitHub Releases.
-    $base = if ([string]::IsNullOrEmpty($env:EXARCHOS_RELEASE_BASE_URL)) {
+    $base = if ([string]::IsNullOrEmpty((Get-InstallerSetting 'RELEASE_BASE_URL'))) {
         'https://github.com/lvlup-sw/exarchos/releases'
     } else {
-        $env:EXARCHOS_RELEASE_BASE_URL
+        (Get-InstallerSetting 'RELEASE_BASE_URL')
     }
 
     if ([string]::IsNullOrEmpty($Version)) {
@@ -826,8 +836,8 @@ function Resolve-LatestVersion {
     [CmdletBinding()]
     param()
 
-    if (-not [string]::IsNullOrEmpty($env:EXARCHOS_LATEST_VERSION)) {
-        return $env:EXARCHOS_LATEST_VERSION
+    if (-not [string]::IsNullOrEmpty((Get-InstallerSetting 'LATEST_VERSION'))) {
+        return (Get-InstallerSetting 'LATEST_VERSION')
     }
     $response = Invoke-RestMethod -Uri 'https://api.github.com/repos/lvlup-sw/exarchos/releases/latest' -UseBasicParsing -ErrorAction Stop
     if ([string]::IsNullOrEmpty($response.tag_name)) {
@@ -837,8 +847,8 @@ function Resolve-LatestVersion {
 }
 
 function Get-DefaultInstallDir {
-    if ($env:EXARCHOS_INSTALL_DIR) {
-        return $env:EXARCHOS_INSTALL_DIR
+    if ((Get-InstallerSetting 'INSTALL_DIR')) {
+        return (Get-InstallerSetting 'INSTALL_DIR')
     }
     # USERPROFILE is the canonical Windows home variable, but Linux/macOS
     # PowerShell (`pwsh`) leaves it unset. Fall back to the cross-platform
@@ -849,7 +859,13 @@ function Get-DefaultInstallDir {
     } else {
         $HOME
     }
-    return (Join-Path $userHome '.exarchos/bin')
+    $legacyRoot = Join-Path $userHome '.exarchos'
+    $remitRoot = Join-Path $userHome '.remit'
+    if ((Test-Path -LiteralPath $legacyRoot) -and (Test-Path -LiteralPath $remitRoot)) {
+        throw "Both $legacyRoot and $remitRoot exist. Select -InstallDir explicitly."
+    }
+    if (Test-Path -LiteralPath $legacyRoot) { return (Join-Path $legacyRoot 'bin') }
+    return (Join-Path $remitRoot 'bin')
 }
 
 function Get-HostArchitecture {
@@ -922,6 +938,7 @@ function Install-Binary {
         [Parameter(Mandatory)][AllowEmptyString()][string]$ExpectedTag,
         [Parameter(Mandatory)][string]$InstallDir,
         [string]$ScriptRoot = '',
+        [string]$PluginTargets = 'auto',
         [switch]$AllowModifiedSource,
         [switch]$GithubActionsMode
     )
@@ -961,10 +978,10 @@ function Install-Binary {
         if ($null -eq $trustRootPem) {
             throw "Release REJECTED [trust-root-unavailable]: no publisher trust root is pinned in this installer and `$env:EXARCHOS_TRUST_ROOT_PEM_FILE was not supplied. The manifest signature cannot be verified. Refusing to install."
         }
-        $trustRootKeyId = if ([string]::IsNullOrEmpty($env:EXARCHOS_TRUST_ROOT_KEY_ID)) {
+        $trustRootKeyId = if ([string]::IsNullOrEmpty((Get-InstallerSetting 'TRUST_ROOT_KEY_ID'))) {
             $script:PinnedTrustRootKeyId
         } else {
-            $env:EXARCHOS_TRUST_ROOT_KEY_ID
+            (Get-InstallerSetting 'TRUST_ROOT_KEY_ID')
         }
 
         Write-Host "[exarchos] Verifying the signed release manifest..."
@@ -987,6 +1004,24 @@ function Install-Binary {
         $finalName = 'exarchos.exe'
         $finalPath = Join-Path $InstallDir $finalName
 
+        $aliasPath = Join-Path $InstallDir 'remit.exe'
+        $aliasName = $AssetName -replace '^exarchos-', 'remit-'
+        $manifest = Get-SignedManifest -Path $tmpManifest
+        $hasRemit = $manifest.manifest.assets.name -contains $aliasName
+        $updateAlias = $hasRemit
+        if (Test-Path -LiteralPath $aliasPath) {
+            $existing = Get-AssetSha256 -Path $aliasPath
+            $managed = (Test-Path -LiteralPath $finalPath) -and ((Get-AssetSha256 -Path $finalPath) -eq $existing)
+            if ($hasRemit -and !$managed -and $existing -ne $verifiedDigest) {
+                throw "remit.exe already exists in $InstallDir. Choose another install directory."
+            }
+            $updateAlias = $updateAlias -or $managed
+        }
+        if ($updateAlias) {
+            $aliasSource = Join-Path $tmpRoot 'remit.exe'
+            Copy-Item -LiteralPath $tmpBinary -Destination $aliasSource
+            Install-VerifiedBinary -SourcePath $aliasSource -Destination $aliasPath -Digest $verifiedDigest
+        }
         Install-VerifiedBinary -SourcePath $tmpBinary -Destination $finalPath -Digest $verifiedDigest
         Write-Host "[exarchos] Installed to $finalPath"
 
@@ -1006,6 +1041,14 @@ function Install-Binary {
             } else {
                 Write-Host "[exarchos] $InstallDir already present in user Path."
             }
+        }
+        if ($hasRemit -and $PluginTargets -ne 'none') {
+            & $aliasPath plugin install --targets $PluginTargets
+            if ($LASTEXITCODE -ne 0) {
+                throw "CLI installed. Plugin registration failed. Retry with remit plugin install --targets $PluginTargets"
+            }
+        } elseif (!$hasRemit -and $PluginTargets -notin @('auto', 'none')) {
+            throw 'CLI installed. This pinned release predates Remit plugin registration.'
         }
     }
     finally {
@@ -1072,10 +1115,11 @@ try {
         -ExpectedTag $resolvedVersion `
         -InstallDir $resolvedInstallDir `
         -ScriptRoot $PSScriptRoot `
+        -PluginTargets $(if ($CliOnly) { 'none' } else { $Targets }) `
         -AllowModifiedSource:$AllowModifiedSource `
         -GithubActionsMode:$GithubActions
 
-    Write-Host "[exarchos] Next: run 'exarchos onboard' to wire skills + config (or 'exarchos doctor' to check)."
+    Write-Host "CLI installation complete in $resolvedInstallDir."
 
     exit 0
 }

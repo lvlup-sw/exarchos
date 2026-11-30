@@ -101,7 +101,7 @@ export const PLUGIN_MANIFEST_PATH = '.claude-plugin/plugin.json';
 export const SCHEMA_VERSION_SOURCE = 'src/storage/sqlite/schema.ts';
 
 /** Filename shape of a published binary asset. `.sha512` sidecars are skipped. */
-export const RELEASE_ASSET_NAME_RE = /^(?:exarchos|testgen)-(linux|darwin|windows)-(x64|arm64)(\.exe)?$/;
+export const RELEASE_ASSET_NAME_RE = /^(?:remit|exarchos|testgen)-(linux|darwin|windows)-(x64|arm64)(\.exe)?$/;
 
 /** The release filename the workflow publishes the signed manifest under. */
 export const RELEASE_MANIFEST_FILENAME = 'exarchos-release-manifest.json';

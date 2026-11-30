@@ -6,9 +6,10 @@ import { dirname, join } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { publishTempFileSync } from '../utils/atomic-write.js';
+import { installationRoot } from '../utils/paths.js';
 import { spawnCommand } from '../utils/process.js';
 
-/** One helper built next to the Exarchos binary and pinned by its exact bytes. */
+/** One helper built next to the Remit binary and pinned by its exact bytes. */
 interface TestgenAsset {
   readonly file: string;
   readonly version: string;
@@ -20,11 +21,11 @@ interface TestgenAsset {
 declare const COMPILED_TESTGEN_ASSET: string | undefined;
 
 const usage = [
-  'Usage: exarchos testgen get [--from <asset>]',
-  '       exarchos testgen <command> [options]',
+  'Usage: remit testgen get [--from <asset>]',
+  '       remit testgen <command> [options]',
   '',
   'Get installs the optional Testgen helper for this binary. Omit --from to download it from the matching release.',
-  'Run exarchos testgen describe for supported test frameworks and operations.',
+  'Run remit testgen describe for supported test frameworks and operations.',
 ].join('\n');
 
 /** Returns true only for a usable helper whose bytes match the current build. */
@@ -76,13 +77,13 @@ async function install(file: string, asset: TestgenAsset, local?: string): Promi
     if (local !== undefined) {
       const info = await lstat(local);
       if (!info.isFile() || info.size !== asset.size) {
-        throw new Error('Testgen does not match this Exarchos build. Use the regular file from the same release and platform.');
+        throw new Error('Testgen does not match this Remit build. Use the regular file from the same release and platform.');
       }
     }
     const source = local === undefined ? await download(asset) : createReadStream(local);
     await pipeline(source, verify, createWriteStream(staged, { flags: 'wx', mode: 0o700 }));
     if (size !== asset.size || digest.digest('hex') !== asset.sha512) {
-      throw new Error('Testgen does not match this Exarchos build. Use the helper from the same release and platform.');
+      throw new Error('Testgen does not match this Remit build. Use the helper from the same release and platform.');
     }
     const fd = await open(staged, 'r+');
     try {
@@ -105,7 +106,7 @@ function runHelper(file: string, args: string[]): Promise<number> {
   });
 }
 
-/** Handles only an explicit opt-in install or invocation, before Exarchos opens its workflow store. */
+/** Handles only an explicit opt-in install or invocation, before Remit opens its workflow store. */
 export async function runTestgenComponent(args: string[]): Promise<number> {
   const [command, flag, value] = args;
   if (command === undefined || command === '--help' || command === '-h') {
@@ -121,11 +122,11 @@ export async function runTestgenComponent(args: string[]): Promise<number> {
     return 2;
   }
   if (typeof COMPILED_TESTGEN_ASSET !== 'string') {
-    process.stderr.write('Testgen requires a compiled Exarchos binary for a supported platform.\n');
+    process.stderr.write('Testgen requires a compiled Remit binary for a supported platform.\n');
     return 3;
   }
   const asset = JSON.parse(COMPILED_TESTGEN_ASSET) as TestgenAsset;
-  const file = join(homedir(), '.exarchos', 'testgen', asset.version, asset.sha512, asset.file);
+  const file = join(installationRoot({}, homedir()), 'testgen', asset.version, asset.sha512, asset.file);
   try {
     const available = await installed(file, asset);
     if (command === 'get') {
@@ -134,7 +135,7 @@ export async function runTestgenComponent(args: string[]): Promise<number> {
       return 0;
     }
     if (!available) {
-      process.stderr.write('Testgen is unavailable for this Exarchos build. Run exarchos testgen get to install it.\n');
+      process.stderr.write('Testgen is unavailable for this Remit build. Run remit testgen get to install it.\n');
       return 3;
     }
     return await runHelper(file, args);

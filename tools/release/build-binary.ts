@@ -15,7 +15,7 @@
  */
 import { build } from 'bun';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TARGETS, type Target } from './build-binary-targets.js';
@@ -182,6 +182,7 @@ async function buildOne(target: Target, outdir: string = DEFAULT_OUTDIR): Promis
     },
     throw: true,
   });
+  copyFileSync(outfile, join(outdir, `remit-${target.os}-${target.arch}${ext}`));
   console.log(`Built ${outfile} and optional ${helperPath}`);
 }
 

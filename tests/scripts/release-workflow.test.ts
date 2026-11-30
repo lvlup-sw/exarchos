@@ -149,7 +149,8 @@ describe('Release workflow (task 2.7)', () => {
       ...TARGETS.flatMap((t) => {
         const ext = t.os === 'windows' ? '.exe' : '';
         const binary = `dist/release/exarchos-${t.os}-${t.arch}${ext}`;
-        return [binary, `${binary}.sha512`, binary.replace('/exarchos-', '/testgen-')];
+        const alias = binary.replace('/exarchos-', '/remit-');
+        return [alias, `${alias}.sha512`, binary, `${binary}.sha512`, binary.replace('/exarchos-', '/testgen-')];
       }),
       'dist/release/exarchos-release-manifest.json',
     ];
@@ -233,11 +234,20 @@ describe('Release workflow (task 2.7)', () => {
     expect(downloadIndex).toBeGreaterThanOrEqual(0);
     expect(copyIndex).toBeGreaterThan(downloadIndex);
     expect(publishIndex).toBeGreaterThan(copyIndex);
-    expect(steps[copyIndex]?.run).toContain("-name 'exarchos-*'");
+    expect(steps[copyIndex]?.run).toContain('-name "${PACKAGE_NAME##*/}-*"');
+    expect(loadReleaseWorkflow().jobs?.['release']?.strategy?.matrix?.['package']).toEqual([
+      '@lvlup-sw/remit', '@lvlup-sw/exarchos',
+    ]);
     expect(steps[copyIndex]?.run).not.toContain('testgen-');
     expect(pkg.scripts?.['build']).toContain('npm run build:binary');
     expect(pkg.scripts?.['build:binary']).toContain('tools/release/build-binary.ts');
     expect(pkg.files).toContain('dist/bin');
+  });
+
+  it('stages only binary-matrix artifacts for signing', () => {
+    const steps = Object.values(loadReleaseWorkflow().jobs ?? {}).flatMap(job => job.steps ?? []);
+    const stage = steps.find(step => step.with?.['path'] === 'release-assets');
+    expect(stage?.with?.['pattern']).toBe('exarchos-*');
   });
 
   it('ReleaseWorkflow_NativeProof_CoversEveryReleaseTarget', () => {

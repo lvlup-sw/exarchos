@@ -20,6 +20,9 @@
 #   bash tools/release/get-exarchos.sh [options]
 #
 # OPTIONS
+#   --targets <targets>    Register the verified CLI in auto-detected hosts (auto),
+#                          no hosts (none), or a comma-separated host list.
+#   --cli-only             Install the CLI without registering plugins.
 #   --dry-run              Print the install plan without executing.
 #   --version <tag>        Pin to a specific release tag (e.g. v2.9.0-rc1).
 #                          Default: latest GitHub release.
@@ -77,6 +80,13 @@ set -eu
 # ------------------------------------------------------------------
 # Constants
 # ------------------------------------------------------------------
+# Prefer the public Remit spelling, including an explicitly empty value.
+for setting in INSTALL_DIR LATEST_VERSION RELEASE_BASE_URL RELEASE_VERIFIER TRUST_ROOT_PEM_FILE TRUST_ROOT_KEY_ID; do
+    remit_setting="REMIT_${setting}"
+    if [[ ${!remit_setting+x} ]]; then
+        printf -v "EXARCHOS_${setting}" '%s' "${!remit_setting}"
+    fi
+done
 readonly EXARCHOS_REPO="lvlup-sw/exarchos"
 readonly GITHUB_RELEASES_BASE="https://github.com/${EXARCHOS_REPO}/releases"
 readonly GITHUB_API_LATEST="https://api.github.com/repos/${EXARCHOS_REPO}/releases/latest"
@@ -526,6 +536,7 @@ fi
 # Option parsing
 # ------------------------------------------------------------------
 DRY_RUN=0
+PLUGIN_TARGETS=auto
 VERSION=""
 TIER="release"
 GITHUB_ACTIONS_MODE=0
@@ -537,6 +548,9 @@ print_help() {
 
 while [ $# -gt 0 ]; do
     case "$1" in
+        --cli-only)        PLUGIN_TARGETS=none; shift ;;
+        --targets)         [ "$#" -ge 2 ] || die "--targets requires a value"; PLUGIN_TARGETS="$2"; shift 2 ;;
+        --targets=*)       PLUGIN_TARGETS="${1#--targets=}"; shift ;;
         --dry-run)        DRY_RUN=1; shift ;;
         --version)        VERSION="${2:-}"; shift 2 ;;
         --version=*)      VERSION="${1#--version=}"; shift ;;
@@ -695,6 +709,7 @@ exarchos install plan
   Manifest URL: ${MANIFEST_URL}
   Install dir:  ${INSTALL_DIR}
   Binary path:  ${BINARY_PATH}
+  Plugin targets: ${PLUGIN_TARGETS}
   PATH update:  $(if [ "$GITHUB_ACTIONS_MODE" -eq 1 ]; then echo "GITHUB_PATH (\$GITHUB_PATH)"; else echo "user shell rc files (.bashrc, .zshrc, fish config)"; fi)
 EOF
 }
@@ -767,7 +782,19 @@ verify_release_or_die "$TMP_WORK" "$TMP_BIN" "$TMP_MANIFEST" "$ASSET_NAME" "$VER
 mkdir -p "$INSTALL_DIR"
 # Copy into a staging file inside the install dir, then rename it in place:
 # the copy works across mounts, and the rename is on one filesystem.
+# Only new release manifests advertise the second CLI name. Old signed pins
+# remain installable with their original filenames and verification policy.
+HAS_REMIT=0
+if grep -Fq "\"remit-${ASSET_NAME#exarchos-}\"" "$TMP_MANIFEST"; then
+    HAS_REMIT=1
+    if [ -e "$INSTALL_DIR/remit" ] || [ -L "$INSTALL_DIR/remit" ]; then
+        [ "$(readlink "$INSTALL_DIR/remit" || true)" = exarchos ] || die "remit already exists in $INSTALL_DIR; choose another install directory"
+    fi
+fi
 install_verified_binary "$TMP_BIN" "$BINARY_PATH" "$VERIFIED_ASSET_DIGEST"
+if [ "$HAS_REMIT" -eq 1 ] && [ ! -L "$INSTALL_DIR/remit" ]; then
+    ln -s exarchos "$INSTALL_DIR/remit" || die "CLI installed at $BINARY_PATH but creating the remit alias failed"
+fi
 log "installed to $BINARY_PATH"
 
 # ------------------------------------------------------------------
@@ -815,5 +842,15 @@ else
     configure_path_user_rc
 fi
 
+if [ "$HAS_REMIT" -eq 1 ]; then
+    if [ "$PLUGIN_TARGETS" != none ]; then
+        "$INSTALL_DIR/remit" plugin install --targets "$PLUGIN_TARGETS" || die "CLI installed. Plugin registration failed; retry with remit plugin install --targets $PLUGIN_TARGETS"
+    fi
+    log "done — run 'remit --version' to verify"
+    exit 0
+fi
+if [ "$PLUGIN_TARGETS" != auto ] && [ "$PLUGIN_TARGETS" != none ]; then
+    die "CLI installed. This pinned release predates Remit plugin registration."
+fi
 log "done — run 'exarchos --version' in a new shell to verify"
 log "next  — run 'exarchos onboard' to wire skills + config (or 'exarchos doctor' to check)"

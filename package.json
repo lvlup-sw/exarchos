@@ -1,11 +1,12 @@
 {
-  "name": "@lvlup-sw/exarchos",
+  "name": "@lvlup-sw/remit",
   "version": "3.0.0-rc.2",
   "description": "Structure for agentic development — durable SDLC workflows, convergence gates, agent teams, and audit trails for Claude Code",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "exarchos-release-verify": "dist/release-verify.js"
+    "exarchos-release-verify": "dist/release-verify.js",
+    "remit-release-verify": "dist/release-verify.js"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
@@ -18,6 +19,7 @@
     "binding",
     "settings.json",
     ".claude-plugin",
+    ".codex-plugin",
     "plugin.json",
     "skills",
     "AGENTS.md"

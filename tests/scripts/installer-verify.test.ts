@@ -219,6 +219,7 @@ interface InstallerRun {
   /** Runs this copy of the installer instead of the shipped one. */
   readonly script?: string;
   readonly allowModifiedSource?: boolean;
+  readonly cliOnly?: boolean;
   /** The tag that the installer requests. The default is the tag of the fixture. */
   readonly requestTag?: string;
   /**
@@ -306,6 +307,7 @@ function runShInstaller(run: InstallerRun): Promise<RunResult> {
 
   const args = [toShellPath(prelude)];
   if (run.allowModifiedSource === true) args.push('--allow-modified-source');
+  if (run.cliOnly === true) args.push('--cli-only');
 
   return runAsync(BASH, args, env).finally(() => {
     rmrf(preludeDir);
@@ -340,6 +342,7 @@ function runPs1Installer(run: InstallerRun): Promise<RunResult> {
 
   const args = ['-NoProfile', '-NonInteractive', '-File', run.script ?? PS1_INSTALLER];
   if (run.allowModifiedSource === true) args.push('-AllowModifiedSource');
+  if (run.cliOnly === true) args.push('-CliOnly');
 
   return runAsync(PWSH, args, env);
 }
@@ -619,6 +622,25 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
       expect(readFileSync(join(target.home, '.bashrc'), 'utf8')).toContain('>>> exarchos >>>');
     }, 180_000);
 
+    it('installs both command names and preserves an unrelated remit executable', async () => {
+      const { fixture, origin } = await scenario('sh-alias', { assets: [LINUX_ASSET, 'remit-linux-x64'] });
+      const target = freshTarget('sh-alias');
+      const run = { fixture, baseUrl: origin.baseUrl, ...target, trustRootPem: fixture.trustRootPem, cliOnly: true };
+      const alias = join(target.installDir, 'remit');
+      writeFileSync(alias, 'owned by the user');
+      const conflict = await runShInstaller(run);
+      expect(conflict.status).not.toBe(0);
+      expect(readFileSync(alias, 'utf8')).toBe('owned by the user');
+      expect(installedNames(target.installDir)).toEqual([]);
+
+      rmrf(alias);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const result = await runShInstaller(run);
+        expect(result.status, result.output).toBe(0);
+        expect(readFileSync(alias)).toEqual(readFileSync(join(target.installDir, 'exarchos')));
+      }
+    });
+
     it('Installer_ManifestMismatch_RejectsInstall — a tampered signature aborts', async () => {
       const { fixture, origin } = await scenario('sh-sig', { corruptSignature: true });
       const target = freshTarget('sh-sig');
@@ -848,6 +870,25 @@ describe('DR-20 — the installers consume the signed release manifest', () => {
       expect(result.status, result.output).toBe(0);
       expect(result.output).toContain('Release manifest verified');
       expect(installedNames(target.installDir)).toContain('exarchos.exe');
+    }, 180_000);
+
+    it('installs identical Windows executables and refuses to replace an unrelated one', async () => {
+      const { fixture, origin } = await scenario('ps-alias', { assets: [WINDOWS_ASSET, 'remit-windows-x64.exe'] });
+      const target = freshTarget('ps-alias');
+      const run = { fixture, baseUrl: origin.baseUrl, ...target, trustRootPem: fixture.trustRootPem, cliOnly: true };
+      const alias = join(target.installDir, 'remit.exe');
+      writeFileSync(alias, 'owned by the user');
+      const conflict = await runPs1Installer(run);
+      expect(conflict.status).not.toBe(0);
+      expect(readFileSync(alias, 'utf8')).toBe('owned by the user');
+      expect(installedNames(target.installDir)).toEqual([]);
+
+      rmrf(alias);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const result = await runPs1Installer(run);
+        expect(result.status, result.output).toBe(0);
+        expect(readFileSync(alias)).toEqual(readFileSync(join(target.installDir, 'exarchos.exe')));
+      }
     }, 180_000);
 
     it('Installer_ManifestMismatch_RejectsInstall — a tampered signature aborts', async () => {

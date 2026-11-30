@@ -112,7 +112,7 @@ describe('tools/release/build-binary.ts', () => {
 
     const missing = await invoke(['testgen', 'describe', '--json']);
     expect(missing.status).toBe(3);
-    expect(missing.stderr).toContain('exarchos testgen get');
+    expect(missing.stderr).toContain('remit testgen get');
     expect(existsSync(home)).toBe(false);
     const badHelper = output!.path('incorrect-helper');
     writeFileSync(badHelper, 'incorrect bytes');
