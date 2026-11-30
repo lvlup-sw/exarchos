@@ -48,11 +48,14 @@ assert_exit() {
 # so each case below can break exactly one thing.
 seed_conforming_tree() {
   local root="$1"
-  mkdir -p "$root/.claude-plugin" "$root/rendered/commands" "$root/rendered/skills" "$root/hooks"
+  mkdir -p "$root/.claude-plugin" "$root/skills" "$root/hooks"
   mkdir -p "$root/binding/standard"
   echo "Exarchos orientation" > "$root/binding/standard/block.md"
   cat > "$root/.claude-plugin/plugin.json" << 'JSON'
-{"name":"exarchos","version":"9.9.9","commands":"./rendered/commands/","skills":"./rendered/skills/"}
+{"name":"exarchos","version":"9.9.9","skills":"./skills/"}
+JSON
+  cat > "$root/plugin.json" << 'JSON'
+{"$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json","name":"exarchos","version":"9.9.9"}
 JSON
 }
 
