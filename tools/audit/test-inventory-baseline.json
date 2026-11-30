@@ -7,7 +7,7 @@
     "testFiles": 1090,
     "parsedFiles": 1046,
     "shellFiles": 44,
-    "cases": 11219,
+    "cases": 11218,
     "dynamicTitles": 234,
     "unparseableFiles": 0
   },
@@ -33508,11 +33508,6 @@
         {
           "suite": "Real Manifest File (E5)",
           "name": "manifest_CoreComponents_DoesNotIncludeHooks",
-          "dynamic": false
-        },
-        {
-          "suite": "Real Manifest File (E5)",
-          "name": "manifest_RegistersOnlyTheExarchosPluginAndSharedSkills",
           "dynamic": false
         }
       ]
