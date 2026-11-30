@@ -348,7 +348,7 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   ),
   allowance(
     'install',
-    ['contract', 'dispatch', 'runtime', 'storage', 'utils'],
+    ['contract', 'runtime', 'storage', 'utils'],
     'Installer wiring; the ONLY governed layer with no root-surface edge, so a new one is a real change.',
   ),
   allowance(

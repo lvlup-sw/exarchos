@@ -465,7 +465,7 @@ describe('authority census — the live proof fails closed', () => {
     for (const boundary of topologyRows().map((r) => r.boundary)) {
       if (!LIVE.includes(boundary)) continue;
       expect(rowEvidence(boundary).authority.evidence).toBe('live-measurement');
-      expect(rowEvidence(boundary).binding.evidence).toBe('live-measurement');
+      expect(rowEvidence(boundary).binding.evidence).toBe(boundary === 'effect-event' ? 'not-applicable' : 'live-measurement');
     }
     const declaredOnly = topologyRows()
       .map((r) => r.boundary)
@@ -481,7 +481,6 @@ describe('authority census — the live proof fails closed', () => {
     for (const boundary of liveMeasuredBoundaries()) {
       for (const hop of ['authority', 'binding'] as const) {
         const cell = rowEvidence(boundary)[hop];
-        expect(cell.evidence).toBe('live-measurement');
         if (cell.evidence !== 'live-measurement') continue;
         expect(cell.oracle.module).toBe('tools/audit/core/authority-live-proof.ts');
         expect(existsSync(path.join(REPO_ROOT, cell.oracle.module))).toBe(true);
@@ -521,7 +520,7 @@ describe('authority census — the live proof fails closed', () => {
     expect(liveReport.findings.map(tupleOf)).toEqual(committedReport.findings.map(tupleOf));
     expect(liveReport.representationCount).toBe(committedReport.representationCount);
     expect(liveReport.bindingSubjectCount).toBe(committedReport.bindingSubjectCount);
-    expect(liveReport.closedBoundaries).toEqual(['action-contract', 'phase-events']);
+    expect(liveReport.closedBoundaries).toEqual(['action-contract', 'effect-event', 'phase-events']);
     expect(
       liveReport.findings.some(
         (f) =>
@@ -554,23 +553,13 @@ describe('authority census — the live proof fails closed', () => {
     expect(bindingFor([literal], 'A', 'how', 'why').kind).toBe('unbound');
   });
 
-  /**
-   * The witness on the row resolves to `measureEffectEvent`. The promoter discards the emission and
-   * hands a typed record to a destination that its caller owns, so it is unbound. A planted ledger
-   * sink that names the event it appends from the emission binds. Both mint a receipt, so only this
-   * measurement can tell them apart. The planted sink rewritten to ignore the emission must be
-   * unbound. A deleted commit gate must remove the authority claim.
-   */
+  /** The carrier keeps its commit gate. A new installer emission sink must fail the measurement. */
   it('AuthorityLiveProof_EffectEventRow_NamesItsOracleModule', () => {
-    for (const hop of ['authority', 'binding'] as const) {
-      const cell = rowEvidence('effect-event')[hop];
-      expect(cell.evidence).toBe('live-measurement');
-      if (cell.evidence !== 'live-measurement') continue;
-      expect(cell.oracle.module).toBe('tools/audit/core/authority-live-proof.ts');
-      expect(existsSync(path.join(REPO_ROOT, cell.oracle.module))).toBe(true);
-      expect(typeof Reflect.get(liveProof, cell.oracle.entrypoint)).toBe('function');
-      expect(cell.oracle.entrypoint).toBe('measureEffectEvent');
-    }
+    const cell = rowEvidence('effect-event').authority;
+    if (cell.evidence !== 'live-measurement') throw new Error('The authority must have a live measurement');
+    expect(cell.oracle.module).toBe('tools/audit/core/authority-live-proof.ts');
+    expect(existsSync(path.join(REPO_ROOT, cell.oracle.module))).toBe(true);
+    expect(Reflect.get(liveProof, cell.oracle.entrypoint)).toBe(measureEffectEvent);
 
     const sources = readEffectEventSources();
     const measured = measureEffectEvent(sources);
@@ -578,14 +567,14 @@ describe('authority census — the live proof fails closed', () => {
     expect(measured.authority).toEqual({ kind: 'single', authority: EFFECT_PLAN_AUTHORITY });
     const bindingById = new Map(measured.representations.map((r) => [r.id, r.binding.kind]));
     expect(bindingById.get(EFFECT_EVENT_REPRESENTATION_IDS.plan)).toBe('authoritative');
-    expect(bindingById.get(EFFECT_EVENT_REPRESENTATION_IDS.promotion)).toBe('unbound');
-    expect(bindingById.size).toBe(2);
+    expect(bindingById.size).toBe(1);
 
     const plantedFile = 'planted/ledger-owner.ts';
     const plantedLedger =
       'export const sink = emissionRecorder(async (emission) => {\n' +
       '  await store.append({ type: emission.event });\n' +
       '});\n';
+    expect(() => measureEffectEvent({ ...sources, promotion: plantedLedger })).toThrow(/without an emission sink/);
     const vcsSinks = measureEmissionSinks(plantedLedger, plantedFile);
     expect(vcsSinks.length).toBe(1);
     expect(literalSites({ id: 'x', binding: { kind: 'authoritative' }, sites: vcsSinks })).toEqual(

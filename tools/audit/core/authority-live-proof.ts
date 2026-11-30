@@ -987,20 +987,13 @@ export const EFFECT_EVENT_SOURCES: {
 } = Object.freeze({
   /** The carrier. It declares `EffectPlan.emits` and throws the commit gate. */
   carrier: 'src/dispatch/core/effect-carrier.ts',
-  /**
-   * The one owner that declares emissions on a plan. It is named, not scanned,
-   * so a moved owner fails the read and does not shrink the denominator.
-   */
+  /** The retired promotion owner. The install journal now owns recovery. */
   promotion: 'src/install/atomic-promotion.ts',
 });
 
-/** The representation ids the committed row uses. Matched exactly. */
-export const EFFECT_EVENT_REPRESENTATION_IDS: {
-  readonly plan: string;
-  readonly promotion: string;
-} = Object.freeze({
+/** The representation ID that the committed row uses. */
+export const EFFECT_EVENT_REPRESENTATION_IDS = Object.freeze({
   plan: 'EffectPlan `emits` (`dispatch/core/effect-carrier.ts`)',
-  promotion: 'the promotion record sink (`install/atomic-promotion.ts`)',
 });
 
 /**
@@ -1117,7 +1110,7 @@ export function measureEmissionSinks(source: string, file: string): readonly Mea
     ts.forEachChild(node, visit);
   };
   ts.forEachChild(sourceFile, visit);
-  return requireSites(sites, `\`${EMISSION_SINK_FACTORY}(\` sinks in ${file}`);
+  return sites;
 }
 
 /**
@@ -1153,58 +1146,25 @@ function requireCommitGate(source: string, file: string): number {
   return throws;
 }
 
-/**
- * Measures the effect-event boundary from source. It asks whether the planned
- * effect and the event that records it agree. Two facts answer it, and each can
- * fail alone. The `emits` set of the plan controls whether a record happens, so
- * the measurement first requires the commit gate ({@link requireCommitGate}). Whether the record
- * identity follows the plan is a fact for each owner. The type on
- * `EffectEmission.event` is not evidence, because a type cannot fail here.
- */
+/** Checks the carrier gate and the absence of a ledger sink at the installer. */
 export function measureEffectEvent(sources: EffectEventSources): MeasuredBoundary {
   const gates = requireCommitGate(sources.carrier, EFFECT_EVENT_SOURCES.carrier);
-
-  const planSites = measurePropertyAssignments(sources.promotion, EFFECT_EVENT_SOURCES.promotion, 'emits');
-  const promotionSinks = measureEmissionSinks(sources.promotion, EFFECT_EVENT_SOURCES.promotion);
-
-  const representations: MeasuredRepresentation[] = [
-    {
-      id: EFFECT_EVENT_REPRESENTATION_IDS.plan,
-      binding: { kind: 'authoritative' },
-      sites: planSites,
-    },
-    {
-      id: EFFECT_EVENT_REPRESENTATION_IDS.promotion,
-      binding: bindingFor(
-        promotionSinks,
-        EFFECT_PLAN_AUTHORITY,
-        'the promotion sink names what it records from the emission it was handed',
-        'the promoter owns the payload and the CALLER owns the destination, so the plan\'s declared ' +
-          'emission reaches no append this census can see. The commit gate still holds — the ' +
-          'promotion is refused without a sink — but the gate proves a record was taken, not that ' +
-          'the record is the one the plan named.',
-      ),
-      sites: promotionSinks,
-    },
-  ];
-
-  const siteCount = representations.reduce((total, r) => total + r.sites.length, 0);
-  const subjects = representations.filter((r) => r.binding.kind !== 'authoritative');
-  const unbound = subjects.filter((r) => r.binding.kind === 'unbound');
+  const planSites = measurePropertyAssignments(sources.carrier, EFFECT_EVENT_SOURCES.carrier, 'emits');
+  if (measureEmissionSinks(sources.promotion, EFFECT_EVENT_SOURCES.promotion).length > 0) {
+    throw new Error(`${LABEL}: installer promotion must recover through its journal without an emission sink.`);
+  }
 
   return {
     boundary: 'effect-event',
     authority: { kind: 'single', authority: EFFECT_PLAN_AUTHORITY },
-    representations,
-    siteCount,
-    measured:
-      `Measured LIVE from source by \`${EFFECT_EVENT_SOURCES.carrier}\` and its one declaring ` +
-      `owner: ${planSites.length} plan(s) declare \`emits\`, and the carrier throws ` +
-      `\`UnrecordedEmissionError\` at ${gates} site(s), so a declared emission is a precondition ` +
-      `of the effect committing rather than a hope. ${unbound.length} of ${subjects.length} ` +
-      'non-authoritative representations are unbound: the promotion sink discards the emission and ' +
-      'hands a typed payload to a caller-supplied destination. The VCS ledger owner is deleted, ' +
-      'because Exarchos performs no git mutation. The boundary is single-authority and unbound.',
+    representations: [{
+      id: EFFECT_EVENT_REPRESENTATION_IDS.plan,
+      binding: { kind: 'authoritative' },
+      sites: planSites,
+    }],
+    siteCount: planSites.length,
+    measured: `The carrier refuses an unrecorded declared emission at ${gates} commit gate site(s). ` +
+      'The retired installer wrapper has no emission sink. The installation journal owns recovery.',
   };
 }
 

@@ -436,37 +436,17 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       authority: Object.freeze({ kind: 'single', authority: 'EffectPlan.emits' }),
       representations: Object.freeze([
         authoritative('EffectPlan `emits` (`dispatch/core/effect-carrier.ts`)'),
-        unbound(
-          'the promotion record sink (`install/atomic-promotion.ts`)',
-          'the promoter owns the PAYLOAD and the caller owns the DESTINATION, so the sink discards ' +
-            'the emission it is handed and passes a typed record to a caller-supplied callback. The ' +
-            'commit gate still holds — a live promotion without a sink is refused — but a gate proves ' +
-            'that some record was taken, never that it is the one the plan named',
-        ),
       ]),
       enforceFrom: Object.freeze({
         kind: 'wave',
         wave: 'wave-2',
-        driver:
-          'DR-7 landed the EffectPlan ↔ event coupling. The ledger owner that it closed is deleted, ' +
-          'and the row closes when the promotion sink names its record from the emission it is handed',
+        driver: 'DR-7 made a recorded emission a precondition of committing an effect plan.',
       }),
       provenance: Object.freeze({
         kind: 'declared',
-        whyNotDerivable:
-          'The representations are the carrier plus one sink per declaring owner, and no enumerable ' +
-          'domain generates that set. `EffectClass` (`dispatch/core/effect-carrier.ts`) is a union, but it ' +
-          'enumerates effect KINDS, not representations of this boundary. `emits` is REQUIRED on a plan ' +
-          'now, which narrows the gap without closing it: every plan must say what records it, but a ' +
-          'plan may still say `records-nothing`, and nothing enumerates the owners that build plans — ' +
-          'so no type obliges an owner to appear here. Deriving the row from either would still be ' +
-          'a fabricated bridge that reports a totality it does not have.',
+        whyNotDerivable: 'The carrier owns the plan contract. The installer journal owns tree promotion recovery.',
       }),
-      measured:
-        'Single authority, unbound. One owner declares emissions on a plan: the promoter hands its ' +
-        'record to a caller-supplied destination and does not follow the plan. The VCS ledger owner ' +
-        'is deleted, because Exarchos performs no git mutation. Measured live rather than ' +
-        'transcribed — see the oracle named on this row’s evidence.',
+      measured: 'The carrier still requires each declared record at commit. The installer has no ledger sink.',
     }),
 
     'capability-posture': Object.freeze({
