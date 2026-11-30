@@ -102,6 +102,8 @@ Prepare refuses a thorough plan with no `rcaPath` or `fixDesignPath`, and the sy
 
 ## Step 5: Prepare
 
+Review the exact verification commands and options with the operator. If the profile still needs approval, omit `verificationProfileDigest` from the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest. Submit that digest after the operator approves the profile.
+
 ```json
 {
   "featureId": "debug-<issue-slug>",
@@ -109,7 +111,7 @@ Prepare refuses a thorough plan with no `rcaPath` or `fixDesignPath`, and the sy
   "intent": {
     "mode": "bootstrap", "workflowType": "debug", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-debug-<issue-slug>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 ```
