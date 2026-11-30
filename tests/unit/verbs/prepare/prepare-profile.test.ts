@@ -19,7 +19,7 @@ import { z } from 'zod';
 import { WIN32_SPAWN_HEADROOM } from '../../../../vitest.config.js';
 import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
 import {
-  deriveMcpCallerIdentity,
+  deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
 } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -45,6 +45,8 @@ import type { VerificationProfile } from '../../../../src/workflow/verification/
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { scopedRepository } from '../../../helpers/scoped-repository.js';
 import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+
+import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
 const STREAM = 'feat-prepare-profile';
 const INTEGRATION_BRANCH = 'feature/prepare-profile';
@@ -110,7 +112,7 @@ function wiring(): DispatchContext {
 }
 
 function correlation(): ReturnType<typeof mintDispatchContext> {
-  const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-profile-unit' });
+  const identity = deriveLocalOperatorIdentity(stateDir);
   return mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(CAPABILITIES)));
 }
 
@@ -134,8 +136,9 @@ async function seed(stream: string): Promise<void> {
 
 /** One prepare of a stream from the given checkout, through its seam, with the real resolvers. */
 async function prepareFrom(checkout: string, stream: string = STREAM): Promise<ToolResult> {
+  const intent = await approvedPlanIntent(checkout, [task('T-1'), task('T-2')], INTEGRATION_BRANCH);
   return runWithDispatchContext(correlation(), () =>
-    handlePrepare({ featureId: stream, repoRoot: checkout }, stateDir, wiring(), {
+    handlePrepare({ featureId: stream, repoRoot: checkout, intent }, stateDir, wiring(), {
       now: () => COMPILED_AT,
       scopeGit: seamAt(checkout),
     }),

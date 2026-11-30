@@ -17,11 +17,12 @@ import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
 import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { approvedPlanIntent, task } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
 
 const STREAM = 'feat-prepare-profile-acceptance';
@@ -63,7 +64,7 @@ function callerContext(): DispatchContext {
     stateDir,
     eventStore,
     enableTelemetry: true,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'prepare-profile-acceptance' }),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
     capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
   };
 }
@@ -78,9 +79,10 @@ type Receipt = z.infer<typeof ReceiptView>['data'];
 
 /** One prepare of the stream through the real dispatcher, from the checkout of the repository. */
 async function prepare(): Promise<Receipt> {
+  const intent = await approvedPlanIntent(repository.checkout, [task('task-a')], INTEGRATION_BRANCH);
   const result = await dispatch(
     'exarchos_orchestrate',
-    { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout },
+    { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent },
     callerContext(),
   );
   return ReceiptView.parse(result).data;
