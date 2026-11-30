@@ -1,5 +1,7 @@
 # Contributing to Remit
 
+For website, documentation and brand artwork changes, follow the [Remit design guide](DESIGN.md).
+
 ## Getting Started
 
 ```bash
