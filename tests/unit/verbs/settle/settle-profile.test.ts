@@ -1,16 +1,12 @@
 /**
  * Tests for the verification profile in `settle`.
  *
- * A capsule that pins no profile refuses an attempt that needs a segment, after the scope check and before the config check.
- * A decision that rejects needs no segment, so it settles.
- * A capsule that pins a profile hands it to each leaf of the segment through the dispatch context.
- * The request digest of the segment does not cover the profile.
+ * Settlement refuses an unapproved profile before configuration reads or verification. Each leaf receives
+ * the approved profile through the dispatch context. The segment request digest describes the normalized
+ * arguments, while prepared custody authenticates the profile.
  *
- * Each case seeds its capsule through the production commit of `prepare` and settles it on a real store.
- * The observer seam finds each claimed path in scope.
- * The segment is the shipped runbook at low tier, so the policy skips the gates that need a shell.
- * The static-analysis run is a fixed pass, because it leaves the process.
- * The mocks of the gate modules record the args of each gate.
+ * Each case records the capsule through the production prepare commit. The cases use a real event store,
+ * scoped Git worktrees, and the shipped task-completion runbook. Gate wrappers record the pinned terms.
  *
  * @oracle-sources: ../../../../src/verbs/settle/handler.ts, the rows of the real store after each call, and the context and the args that each leaf receives
  */
@@ -18,10 +14,9 @@
 import { writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
 import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -39,7 +34,10 @@ import { createInMemoryResolver } from '../../../../src/workflow/capabilities/re
 import type { PinnedVerificationProfile, VerificationProfile } from '../../../../src/workflow/verification/profile.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
 import { nodeTestProfile, pinnedTestProfile } from '../../../helpers/verification-profile.js';
 
 vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
@@ -102,8 +100,6 @@ function baseValidCapsule() {
 const VERIFY = 'task-verify';
 /** The version of the capsule of each case. Each case prepares one capsule. */
 const VERSION = 7;
-/** Where the claim says the work is. The path does not exist. */
-const WORKTREE = '/nonexistent-settle-profile-worktree';
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
 /** The gates that the mocks of this file wrap, in the order of the shipped runbook. */
@@ -119,7 +115,7 @@ const MATERIAL: ProposedDeviation = { deviationKind: 'invalidated-assumption', s
 const EDITED_CONFIG = '# an edit after prepare\n';
 
 /**
- * The capsule of each case, with no scope and no profile. It requires one low-tier task.
+ * Base result and deviation terms for one low-tier task.
  * Its envelope lists `invalidated-assumption` as material and requires approval, so a batch with that deviation is held.
  */
 function batchCapsule(): ExarchosCapsuleV1 {
@@ -141,27 +137,14 @@ function batchCapsule(): ExarchosCapsuleV1 {
   };
 }
 
-/** A capsule of a compiler that pins the scope and no profile. */
-function unprofiledCapsule(): ExarchosCapsuleV1 {
-  const scoped = withScope(batchCapsule(), scope);
-  const { verificationProfile: _pinned, ...settlementContract } = scoped.settlementContract;
-  return { ...scoped, settlementContract };
-}
-
-/** A scoped capsule that pins the given profile. */
-function capsuleThatPins(verificationProfile: VerificationProfile): ExarchosCapsuleV1 {
-  const capsule = batchCapsule();
-  return withScope({ ...capsule, settlementContract: { ...capsule.settlementContract, verificationProfile } }, scope);
-}
-
 let stateDir: string;
 let store: EventStore;
+let repository: Awaited<ReturnType<typeof settlementRepository>>;
 /** The scope of the temp checkout that a scoped capsule pins. */
 let scope: CapsuleScope;
 
-/** The wiring of one call. The observer finds each claimed path in scope. */
 function wiring(): DispatchContext {
-  return { stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) };
+  return { stateDir, eventStore: store, enableTelemetry: false };
 }
 
 /** A caller with the capabilities of the composed leaves. */
@@ -201,22 +184,29 @@ function shippedLeaves(): readonly string[] {
 }
 
 /** Records one capsule as prepared, through the production commit. */
-async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+async function seedPrepared(profile: VerificationProfile, approved = true): Promise<void> {
+  const fixture = settlementFixture({
+    capsule: batchCapsule(), scope, baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
+    profile, tasks: [task(VERIFY)],
+  });
+  const { verificationProfileApproval: _approval, ...unapproved } = fixture.capsule.settlementContract;
+  const capsule = approved ? fixture.capsule : { ...fixture.capsule, settlementContract: unapproved };
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
+      workflowType: fixture.definition.name,
       capsule,
-      definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      definition: fixture.definition,
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
 }
 
 /** A claim that the task is complete. */
 function completedClaim(): Record<string, unknown> {
-  return { taskId: VERIFY, fields: { passed: true, worktreePath: WORKTREE }, evidence: [] };
+  return { taskId: VERIFY, fields: { passed: true, worktreePath: repository.treeOf(VERIFY) }, evidence: [] };
 }
 
 /** One settle call with the given request. `runs` receives each leaf that the call ran. */
@@ -254,32 +244,9 @@ async function completedTasks(): Promise<unknown[]> {
   return (await store.query(STREAM, { type: 'task.completed' })).map((row) => (isRecord(row.data) ? row.data.taskId : undefined));
 }
 
-/** Submits a batch that claims the task with the material deviation, and returns the held receipt. */
-async function hold(batchId: string): Promise<SettlementReceipt> {
-  const held = receiptOf(await settle({ batchId, claims: [completedClaim()], deviations: [MATERIAL] }));
-  expect(held.outcome).toBe('deviation-pending');
-  return held;
-}
-
-/** The decision round of a held batch, with one answer for each pending deviation. */
-async function decide(
-  batchId: string,
-  held: SettlementReceipt,
-  decision: 'accepted' | 'rejected',
-  runs: LeafRun[],
-): Promise<ToolResult> {
-  const decisions = (held.pendingDeviations ?? []).map((pending) => ({
-    deviationId: pending.deviationId,
-    decision,
-    actor: 'human:reviewer',
-    rationale: 'the assumption was wrong and the change is sound',
-  }));
-  return settle({ batchId, decisions }, runs);
-}
-
 /** The request digest of the segment of the task when the capsule pins the given profile. */
 async function segmentDigestUnder(profile: VerificationProfile): Promise<string> {
-  await seedPrepared(capsuleThatPins(profile));
+  await seedPrepared(profile);
   const receipt = receiptOf(await settle({ batchId: 'batch-digest', claims: [completedClaim()] }));
   const operationId = receipt.verification?.[0]?.operationId;
   if (operationId === undefined) throw new Error('the receipt names no segment');
@@ -293,8 +260,8 @@ async function openStore(): Promise<void> {
   stateDir = makeTempDir('settle-profile-unit-');
   store = new EventStore(stateDir);
   await store.initialize();
-  await seedActivePhaseAttempt(store, STREAM);
-  scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
+  await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
+  scope = await scopeOfCheckout(repository.checkout);
 }
 
 /** Closes the store of the case and removes its directory. */
@@ -305,76 +272,54 @@ async function closeStore(): Promise<void> {
 
 beforeEach(async () => {
   gateCalls.calls.splice(0);
+  repository = await settlementRepository('feature/settlement');
+  await repository.addTask(VERIFY);
   await openStore();
 });
 
-afterEach(closeStore);
+afterEach(async () => {
+  await closeStore();
+  await rmrfAsync(repository.root);
+});
 
-describe('settle — a capsule that pins no profile', () => {
-  /**
-   * A batch that needs a segment is refused with the code of an unresolved capsule, and the text names a new prepare.
-   * The check runs before the config check, so a config that changed gives the same refusal. No leaf runs, and no row is appended.
-   */
-  it('Settle_ACapsuleThatPinsNoProfile_IsRefusedBeforeAnySegmentAndRecordsNothing', async () => {
-    await seedPrepared(unprofiledCapsule());
+describe('settle — missing verification profile approval', () => {
+  it('Settle_AnUnapprovedProfile_IsRefusedBeforeAnySegmentAndRecordsNothing', async () => {
+    await seedPrepared(nodeTestProfile(), false);
     const before = await rowCount();
     const runs: LeafRun[] = [];
+    const batch = { batchId: 'batch-unapproved', claims: [completedClaim()] };
 
-    const refused = refusalOf(await settle({ batchId: 'batch-unprofiled', claims: [completedClaim()] }, runs));
-    expect(refused.code).toBe('CAPSULE_UNRESOLVED');
-    expect(refused.message).toContain(`capsule v${VERSION} pins no verification profile`);
-    expect(refused.message).toContain(`"${VERIFY}"`);
-    expect(refused.message).toContain('prepare again with this build, whose compiler pins the profile, then claim the tasks in a new batch');
+    const refused = refusalOf(await settle(batch, runs));
+    expect(refused).toMatchObject({
+      code: 'CAPSULE_UNRESOLVED',
+      message: expect.stringContaining('Prepare again with the approved profile digest'),
+    });
 
     await writeFile(path.join(scope.checkout, '.exarchos.yml'), EDITED_CONFIG, 'utf-8');
-    const underAnEditedConfig = refusalOf(await settle({ batchId: 'batch-unprofiled', claims: [completedClaim()] }, runs));
-    expect(underAnEditedConfig.message).toContain('pins no verification profile');
-    expect(underAnEditedConfig.message).not.toContain('changed after prepare');
-
+    expect(refusalOf(await settle(batch, runs))).toEqual(refused);
     expect(runs).toEqual([]);
     expect(await rowCount()).toBe(before);
     expect(await completedTasks()).toEqual([]);
   });
 
-  /** An accepting decision on a held batch needs a segment, so it is refused. The text names both routes, and nothing is recorded. */
-  it('Settle_AnAcceptingDecisionOnAHeldUnprofiledBatch_IsRefusedAndNamesBothRoutes', async () => {
-    await seedPrepared(unprofiledCapsule());
-    const held = await hold('batch-accepted-unprofiled');
+  it('Settle_AnUnapprovedProfile_CannotHoldOrDecideABatch', async () => {
+    await seedPrepared(nodeTestProfile(), false);
     const before = await rowCount();
     const runs: LeafRun[] = [];
+    const batchId = 'batch-unapproved';
 
-    const refused = refusalOf(await decide('batch-accepted-unprofiled', held, 'accepted', runs));
-    expect(refused.code).toBe('CAPSULE_UNRESOLVED');
-    expect(refused.message).toContain('pins no verification profile');
-    expect(refused.message).toContain('Decide by rejecting, which runs no segment');
-    expect(refused.message).toContain('prepare again with this build, whose compiler pins the profile, then claim the tasks in a new batch');
+    for (const request of [
+      { batchId, claims: [completedClaim()], deviations: [MATERIAL] },
+      { batchId, decisions: [{ deviationId: 'old', decision: 'accepted', actor: 'human:reviewer', rationale: 'Reviewed' }] },
+      { batchId, decisions: [{ deviationId: 'old', decision: 'rejected', actor: 'human:reviewer', rationale: 'Reviewed' }] },
+    ]) {
+      expect(refusalOf(await settle(request, runs))).toMatchObject({
+        code: 'CAPSULE_UNRESOLVED',
+        message: expect.stringContaining('no approved verification profile'),
+      });
+    }
     expect(runs).toEqual([]);
     expect(await rowCount()).toBe(before);
-  });
-
-  /** A rejecting decision on a held batch needs no segment, so no check runs for it, and it settles as rejected. */
-  it('Settle_ARejectingDecisionOnAHeldUnprofiledBatch_Settles', async () => {
-    await seedPrepared(unprofiledCapsule());
-    const held = await hold('batch-rejected-unprofiled');
-    const runs: LeafRun[] = [];
-
-    const rejected = receiptOf(await decide('batch-rejected-unprofiled', held, 'rejected', runs));
-    expect(rejected.outcome).toBe('rejected');
-    expect(rejected.findings.map((finding) => finding.kind)).toContain('deviation-rejected');
-    expect(runs).toEqual([]);
-    expect(await completedTasks()).toEqual([]);
-  });
-
-  /** A capsule that pins neither a scope nor a profile gets the scope refusal, because the scope check comes first. */
-  it('Settle_AnUnscopedCapsule_GetsTheScopeRefusalBeforeTheProfileRefusal', async () => {
-    await seedPrepared(batchCapsule());
-    const runs: LeafRun[] = [];
-
-    const refused = refusalOf(await settle({ batchId: 'batch-unscoped', claims: [completedClaim()] }, runs));
-    expect(refused.code).toBe('CAPSULE_UNRESOLVED');
-    expect(refused.message).toContain('pins no repository scope');
-    expect(refused.message).not.toContain('verification profile');
-    expect(runs).toEqual([]);
   });
 });
 
@@ -384,7 +329,7 @@ describe('settle — the pinned profile of a segment', () => {
    * The list of leaves comes from the runbook. The list of wrapped gates names the gates that the mocks of this file record.
    */
   it('Settle_EachLeafOfTheSegment_GetsThePinnedProfile', async () => {
-    await seedPrepared(capsuleThatPins(nodeTestProfile()));
+    await seedPrepared(nodeTestProfile());
     const runs: LeafRun[] = [];
 
     const receipt = receiptOf(await settle({ batchId: 'batch-profiled', claims: [completedClaim()] }, runs));

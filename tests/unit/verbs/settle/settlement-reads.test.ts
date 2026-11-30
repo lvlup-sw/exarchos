@@ -3,29 +3,23 @@
  * the claims and the runs by hand. Each case compares its result with a value worked out by hand.
  *
  * One case runs `handleSettle` end to end on a real store. Another call completes a task while the
- * segment of the other task runs, and the read after the segments finds that completion.
+ * segment of the other task runs, and the read after the segments finds its accepted standing.
  *
  * @oracle-sources: ../../../../src/verbs/settle/settlement-reads.ts, the facts, outcomes and traces worked out by hand in each case
  */
 
-import * as path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { ExecutionSettledData } from '../../../../src/events/schemas.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findStepOrAction } from '../../../../src/registry.js';
-import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
-import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
-import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
-import type { ExecuteIntentDeps, LeafHandler } from '../../../../src/verbs/execute/executor.js';
+import { productionExecuteDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import type { SettlementClaim, TaskStanding } from '../../../../src/verbs/settle/adjudicate.js';
 import { handleSettle } from '../../../../src/verbs/settle/handler.js';
@@ -41,8 +35,17 @@ import {
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+
+vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/verbs/verification/check-executor.js')>(),
+  runApprovedCheck: (await import('../../../helpers/verification/check-executor.js'))
+    .fakeExecutor(() => ({ exitCode: 0, stdout: '', stderr: '' })).executor,
+}));
 
 const VERIFY = 'task-verify';
 const SECOND = 'task-second';
@@ -432,36 +435,14 @@ describe('judgeSettlement — the cited evidence', () => {
 });
 
 const STREAM = 'feat-settlement-reads';
-/** Where the claims say the work is. Bare, so the one gate that runs passes advisory. */
-const WORKTREE = '/nonexistent-settlement-reads-worktree';
-
-/**
- * The worktree that the claim, the seed and the completion of one task name. Each task has a path of its own.
- * `task-verify` keeps the bare path.
- */
-function worktreeOf(taskId: string): string {
-  return taskId === VERIFY ? WORKTREE : `${WORKTREE}/${taskId}`;
-}
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
-/** The shipped runbook, cut to the leaves that decide without leaving the process. */
-const NO_SHELL_LEAVES = ['check_mock_boundary', 'task_complete'];
 
 /** The live handler of one leaf of the orchestrate table. */
 function liveHandler(action: string): LeafHandler {
   const handler = ACTION_HANDLERS[action];
   if (handler === undefined) throw new Error(`the orchestrate table has no ${action}`);
   return handler;
-}
-
-/** The task-completion runbook, cut to the mock-boundary step and the completion step. */
-function noShellTaskCompletion(): RunbookDefinition {
-  const shipped = ALL_RUNBOOKS.find((entry) => entry.id === 'task-completion');
-  if (shipped === undefined) throw new Error('the task-completion runbook is missing');
-  const steps = shipped.steps
-    .filter((step) => NO_SHELL_LEAVES.includes(step.action))
-    .map((step): RunbookStep => (step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step));
-  return { ...shipped, steps };
 }
 
 /** A caller with the capabilities of the composed leaves. */
@@ -474,34 +455,38 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/**
- * `handleSettle` on a real store, with the shipped leaves of the task-completion runbook cut to the
- * two that run in the process. The capsule requires two tasks, and each has a seeded gate.
- */
 describe('settle — the read after the segments', () => {
   let stateDir: string;
   let store: EventStore;
-  let scope: CapsuleScope;
-  const wiring = (): DispatchContext => ({ stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) });
+  let repository: Awaited<ReturnType<typeof settlementRepository>>;
+  const wiring = (): DispatchContext => ({ stateDir, eventStore: store, enableTelemetry: false });
 
   beforeEach(async () => {
     stateDir = makeTempDir('settlement-reads-');
     store = new EventStore(stateDir);
     await store.initialize();
-    const phaseAttemptId = await seedActivePhaseAttempt(store, STREAM);
-    scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
-    await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId: VERIFY, stateDir, phaseAttemptId, worktreePath: worktreeOf(VERIFY) });
-    await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId: SECOND, stateDir, phaseAttemptId, worktreePath: worktreeOf(SECOND) });
-    const scoped = withScope(twoTaskCapsule(), scope);
-    const capsule = { ...scoped, identity: { ...scoped.identity, workflowId: STREAM } };
+    repository = await settlementRepository('feature/settlement');
+    for (const taskId of [VERIFY, SECOND]) await repository.addTask(taskId);
+    await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
+    await store.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
+    const base = twoTaskCapsule();
+    const fixture = settlementFixture({
+      capsule: { ...base, identity: { ...base.identity, workflowId: STREAM } },
+      scope: await scopeOfCheckout(repository.checkout),
+      baseCommit: repository.baseCommit,
+      baseRef: repository.integrationBranch,
+      profile: nodeTestProfile(),
+      tasks: [task(VERIFY), task(SECOND)],
+    });
     await runWithDispatchContext(correlation(), () =>
       commitPreparedCapsule(wiring(), {
         streamId: STREAM,
-        operationId: `seed:${capsule.identity.capsuleVersion}`,
-        requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-        workflowType: 'capsule-corpus',
-        capsule,
-        definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+        operationId: `seed:${fixture.capsule.identity.capsuleVersion}`,
+        requestDigest: `sha256:seed-${fixture.capsule.identity.capsuleVersion}`,
+        workflowType: fixture.definition.name,
+        capsule: fixture.capsule,
+        definition: fixture.definition,
+        plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
       }),
     );
   });
@@ -509,60 +494,38 @@ describe('settle — the read after the segments', () => {
   afterEach(async () => {
     store.close();
     await rmrfAsync(stateDir);
+    await rmrfAsync(repository.root);
   });
 
-  /**
-   * A batch claims `task-verify` as completed and `task-second` as blocked. While the segment of
-   * `task-verify` runs, another call completes `task-second`. The read after the segments finds that
-   * completion, so the batch settles, and the receipt lists `task-second` as already complete.
-   */
-  it('Settle_AStatusClaimWhoseTaskAnotherCallCompletesWhileASegmentRuns_SettlesItAlreadyComplete', async () => {
-    const completesTheSecondTask: LeafHandler = async (leafArgs, leafStateDir, leafCtx) => {
-      const completed = await liveHandler('task_complete')(
-        { taskId: SECOND, featureId: STREAM, result: { worktreePath: worktreeOf(SECOND) } },
-        leafStateDir,
-        leafCtx,
-      );
-      expect(completed.success).toBe(true);
-      return liveHandler('check_mock_boundary')(leafArgs, leafStateDir, leafCtx);
-    };
-    const schema = INTENT_ARG_SCHEMAS['task-completion'];
-    if (schema === undefined) throw new Error('no argument schema for task-completion');
-    const execute: ExecuteIntentDeps = {
-      runbookTable: [noShellTaskCompletion()],
-      findAction: findStepOrAction,
-      argSchemas: { 'task-completion': schema },
-      handlers: { ...ACTION_HANDLERS, check_mock_boundary: completesTheSecondTask },
-      handlerTool: 'exarchos_orchestrate',
+  it('Settle_AnotherBatchCompletesAnUnclaimedTaskDuringVerification_AdvancesWithItsStanding', async () => {
+    const claim = (taskId: string) => ({ taskId, fields: { passed: true, worktreePath: repository.treeOf(taskId) }, evidence: [] });
+    const run = (batchId: string, taskId: string, handlers = ACTION_HANDLERS): Promise<ToolResult> =>
+      runWithDispatchContext(correlation(), () => handleSettle({
+        featureId: STREAM, capsuleVersion: 7, batchId, claims: [claim(taskId)],
+      }, stateDir, wiring(), { execute: productionExecuteDeps(handlers, 'exarchos_orchestrate') }));
+    const completesTheSecondTask: LeafHandler = async (args, leafStateDir, leafCtx) => {
+      const completed = await run('completes-second', SECOND);
+      expect(completed).toMatchObject({ success: true, data: { acceptedTasks: [SECOND] } });
+      return liveHandler('check_mock_boundary')(args, leafStateDir, leafCtx);
     };
 
-    const result: ToolResult = await runWithDispatchContext(correlation(), () =>
-      handleSettle(
-        {
-          featureId: STREAM,
-          capsuleVersion: 7,
-          batchId: 'batch-status-claim',
-          claims: [
-            { taskId: VERIFY, fields: { passed: true, worktreePath: worktreeOf(VERIFY) }, evidence: [] },
-            { taskId: SECOND, status: 'blocked', reason: 'waits on a review' },
-          ],
-        },
-        stateDir,
-        wiring(),
-        { execute },
-      ),
-    );
+    const result = await run('batch-first', VERIFY, { ...ACTION_HANDLERS, check_mock_boundary: completesTheSecondTask });
 
     expect(result.success, JSON.stringify(result)).toBe(true);
-    expect(result.data).toMatchObject({ outcome: 'settled', acceptedTasks: [SECOND, VERIFY], findings: [] });
-    expect(result.data).not.toHaveProperty('unresolved');
-    expect(result.data).toHaveProperty('verification', [
-      { taskId: SECOND, outcome: 'already-complete' },
-      expect.objectContaining({ taskId: VERIFY, outcome: 'verified' }),
-    ]);
+    expect(result.data).toMatchObject({
+      outcome: 'settled',
+      acceptedTasks: [VERIFY],
+      findings: [],
+      phaseMove: { kind: 'moved', from: 'delegate', to: 'review' },
+      verification: [
+        { taskId: SECOND, outcome: 'already-complete' },
+        expect.objectContaining({ taskId: VERIFY, outcome: 'verified' }),
+      ],
+    });
     const records = (await store.query(STREAM, { type: 'execution.settled' })).map((row) => ExecutionSettledData.parse(row.data));
-    expect(records.map((record) => [record.outcome, record.acceptedTasks, record.unresolvedTasks])).toEqual([
-      ['settled', [SECOND, VERIFY], undefined],
+    expect(records.map((record) => [record.batchId, record.acceptedTasks])).toEqual([
+      ['completes-second', [SECOND]],
+      ['batch-first', [VERIFY]],
     ]);
     const completions = (await store.query(STREAM, { type: 'task.completed' })).map((row) =>
       isRecord(row.data) ? row.data.taskId : undefined,

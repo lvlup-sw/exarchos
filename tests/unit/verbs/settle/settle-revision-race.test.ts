@@ -12,24 +12,18 @@
  * @oracle-sources: ../../../../src/verbs/settle/handler.ts, the rows that the real store holds and the leaf arguments recorded in each case, worked out by hand
  */
 
-import * as path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { DesignRevisedData, OrchestrateIntentExecutedData } from '../../../../src/events/schemas.js';
 import type { ToolResult } from '../../../../src/format.js';
-import { findStepOrAction } from '../../../../src/registry.js';
-import { ALL_RUNBOOKS } from '../../../../src/runbooks/definitions.js';
-import type { RunbookDefinition, RunbookStep } from '../../../../src/runbooks/types.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
-import { INTENT_ARG_SCHEMAS } from '../../../../src/verbs/execute/arg-schemas.js';
-import { INTENT_EXECUTED_EVENT, type ExecuteIntentDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
+import { INTENT_EXECUTED_EVENT, productionExecuteDeps, type ExecuteIntentDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import type { ProposedDeviation } from '../../../../src/verbs/settle/adjudicate.js';
 import { handleSettle } from '../../../../src/verbs/settle/handler.js';
@@ -37,8 +31,17 @@ import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
-import { inScopeObserver, scopeOfCheckout, withScope } from '../../../helpers/scoped-capsule.js';
-import { seedStaticAnalysisVerdict } from '../../../helpers/static-analysis-verdict.js';
+import { task } from '../../../helpers/capsule/prepared-authority.js';
+import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
+import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+
+vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/verbs/verification/check-executor.js')>(),
+  runApprovedCheck: (await import('../../../helpers/verification/check-executor.js'))
+    .fakeExecutor(() => ({ exitCode: 0, stdout: '', stderr: '' })).executor,
+}));
 
 const STREAM = 'feat-settle-revision-race';
 
@@ -57,20 +60,11 @@ const HELD_VERSION = 7;
 const RACE_VERSION = 8;
 /** The continuation capsule that a prepare records after the revision. */
 const CONTINUATION_VERSION = 9;
-/** Where the claims say the work is. Bare, so the one gate that runs passes advisory. */
-const WORKTREE = '/nonexistent-settle-revision-race-worktree';
-
-/**
- * The worktree that the claim and the seed of one task name. Each task has a path of its own.
- * `task-verify` keeps the bare path.
- */
 function worktreeOf(taskId: string): string {
-  return taskId === VERIFY ? WORKTREE : `${WORKTREE}/${taskId}`;
+  return repository.treeOf(taskId);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
-/** The shipped runbook, cut to the leaves that decide without leaving the process. */
-const NO_SHELL_LEAVES = ['check_mock_boundary', 'task_complete'];
 const MATERIAL: ProposedDeviation = {
   deviationKind: 'invalidated-assumption',
   statement: 'the store was not SQLite',
@@ -119,12 +113,10 @@ function verifyCapsule(capsuleVersion: number, designVersion: string): ExarchosC
 
 let stateDir: string;
 let store: EventStore;
-/** The scope that each seeded capsule pins: a temp checkout with no config, so its digest matches. */
-let scope: CapsuleScope;
+let repository: Awaited<ReturnType<typeof settlementRepository>>;
 
-/** The wiring of one call. The observer of a claimed worktree finds each claimed path in the pinned scope. */
 function wiring(): DispatchContext {
-  return { stateDir, eventStore: store, enableTelemetry: false, treeObserver: inScopeObserver(scope) };
+  return { stateDir, eventStore: store, enableTelemetry: false };
 }
 
 /** A caller with the capabilities of the composed leaves. */
@@ -142,16 +134,6 @@ function liveHandler(action: string): LeafHandler {
   const handler = ACTION_HANDLERS[action];
   if (handler === undefined) throw new Error(`the orchestrate table has no ${action}`);
   return handler;
-}
-
-/** The task-completion runbook, cut to the mock-boundary step and the completion step. */
-function noShellTaskCompletion(): RunbookDefinition {
-  const shipped = ALL_RUNBOOKS.find((entry) => entry.id === 'task-completion');
-  if (shipped === undefined) throw new Error('the task-completion runbook is missing');
-  const steps = shipped.steps
-    .filter((step) => NO_SHELL_LEAVES.includes(step.action))
-    .map((step): RunbookStep => (step.action === 'check_mock_boundary' ? { ...step, onFail: 'stop' } : step));
-  return { ...shipped, steps };
 }
 
 /** The live mock-boundary leaf. `before` acts once for `task-verify`, before the gate judges, while the segment runs. */
@@ -191,15 +173,7 @@ function completionLeaf(): CompletionLeaf {
 
 /** The collaborators of the executor, with the gate leaf and the completion leaf of the call. */
 function executeDeps(gate: LeafHandler, completion: LeafHandler): ExecuteIntentDeps {
-  const schema = INTENT_ARG_SCHEMAS['task-completion'];
-  if (schema === undefined) throw new Error('no argument schema for task-completion');
-  return {
-    runbookTable: [noShellTaskCompletion()],
-    findAction: findStepOrAction,
-    argSchemas: { 'task-completion': schema },
-    handlers: { ...ACTION_HANDLERS, check_mock_boundary: gate, task_complete: completion },
-    handlerTool: 'exarchos_orchestrate',
-  };
+  return productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate, task_complete: completion }, 'exarchos_orchestrate');
 }
 
 /** A claim that its task is complete, with the result fields of the task. */
@@ -265,14 +239,20 @@ async function decideTheDeviation(held: SettlementReceipt): Promise<SettlementRe
 
 /** Records one capsule as prepared, through the production commit. */
 async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+  const fixture = settlementFixture({
+    capsule, scope: await scopeOfCheckout(repository.checkout),
+    baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
+    profile: nodeTestProfile(), tasks: [VERIFY, HOLDER].map((id) => task(id)),
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-      capsule: withScope(capsule, scope),
-      definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+      workflowType: fixture.definition.name,
+      capsule: fixture.capsule,
+      definition: fixture.definition,
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
 }
@@ -311,11 +291,9 @@ beforeEach(async () => {
   stateDir = makeTempDir('settle-revision-race-');
   store = new EventStore(stateDir);
   await store.initialize();
-  const phaseAttemptId = await seedActivePhaseAttempt(store, STREAM);
-  scope = await scopeOfCheckout(path.join(stateDir, 'checkout'));
-  for (const taskId of [VERIFY, HOLDER]) {
-    await seedStaticAnalysisVerdict(store, { streamId: STREAM, taskId, stateDir, phaseAttemptId, worktreePath: worktreeOf(taskId) });
-  }
+  repository = await settlementRepository('feature/settlement');
+  for (const taskId of [VERIFY, HOLDER]) await repository.addTask(taskId);
+  await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
   await store.append(STREAM, {
     type: 'state.patched',
     data: { patch: { tasks: [VERIFY, HOLDER].map((id) => ({ id, title: `the work of ${id}`, status: 'pending' })) } },
@@ -327,6 +305,7 @@ beforeEach(async () => {
 afterEach(async () => {
   store.close();
   await rmrfAsync(stateDir);
+  await rmrfAsync(repository.root);
 });
 
 describe('settle — a revision that commits while a segment runs', () => {
@@ -397,25 +376,23 @@ describe('settle — a revision that commits while a segment runs', () => {
 });
 
 describe('settle — the arguments of the completion leaf', () => {
-  /**
-   * Two batches settle on two capsules. The completion leaf of each gets the capsule version of its own batch,
-   * not the latest prepared record of the stream.
-   */
-  it('Settle_TheCompletionLeaf_CarriesTheCapsuleVersion', async () => {
+  /** Completion uses the current capsule version. A superseded capsule cannot start a new segment. */
+  it('Settle_TheCompletionLeaf_CarriesTheCurrentCapsuleVersion', async () => {
     const completion = completionLeaf();
 
     const race = receiptOf(
       await settle({ capsuleVersion: RACE_VERSION, batchId: 'batch-verify', claims: [completedClaim(VERIFY)] }, gateLeaf(), completion),
     );
-    const holder = receiptOf(
-      await settle({ capsuleVersion: HELD_VERSION, batchId: 'batch-holder', claims: [completedClaim(HOLDER)] }, gateLeaf(), completion),
+    const old = await settle(
+      { capsuleVersion: HELD_VERSION, batchId: 'batch-holder', claims: [completedClaim(HOLDER)] }, gateLeaf(), completion,
     );
 
-    expect([race.outcome, holder.outcome]).toEqual(['settled', 'settled']);
-    expect(completion.runs).toEqual([
-      { taskId: VERIFY, capsuleVersion: RACE_VERSION, refusal: undefined },
-      { taskId: HOLDER, capsuleVersion: HELD_VERSION, refusal: undefined },
-    ]);
-    expect(await completionRows()).toEqual([VERIFY, HOLDER]);
+    expect(race.outcome).toBe('settled');
+    expect(old).toMatchObject({
+      success: false,
+      error: { code: 'SEGMENT_INPUT_REFUSED', message: expect.stringContaining('Prepared authority changed') },
+    });
+    expect(completion.runs).toEqual([{ taskId: VERIFY, capsuleVersion: RACE_VERSION, refusal: undefined }]);
+    expect(await completionRows()).toEqual([VERIFY]);
   });
 });
