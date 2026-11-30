@@ -290,7 +290,8 @@ export async function createConstrainedGitReads(executable: string) {
   const git = await realpath(executable);
   if (!(await lstat(git)).isFile()) throw new Error('Git executable must be a regular file');
   const execute = promisify(execFile);
-  const nullFile = process.platform === 'win32' ? 'NUL' : '/dev/null';
+  // Git accepts this spelling on Windows too. Some builds reject the NUL device as a config path.
+  const nullFile = '/dev/null';
   const env: NodeJS.ProcessEnv = {
     GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_SYSTEM: nullFile, GIT_CONFIG_GLOBAL: nullFile,
     GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0', GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1',
