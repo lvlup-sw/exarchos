@@ -22,7 +22,7 @@
     },
     "codeowners:src/": {
       "kind": "ownership",
-      "matched": 600
+      "matched": 587
     },
     "codeowners:tools/": {
       "kind": "ownership",
