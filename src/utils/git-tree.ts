@@ -282,6 +282,8 @@ export function constrainedCommitId(value: string): string {
  * `GIT_NO_LAZY_FETCH` stops a lazy fetch on Git 2.44 and later. Older Git does not know the `--no-lazy-fetch` flag, so the reader sets the variable instead.
  * On any Git version, `protocol.allow=never` refuses every transport, so a lazy fetch cannot reach a remote.
  *
+ * Git accepts `/dev/null` on Windows too. Some builds refuse the Windows device name as a configuration path.
+ *
  * The listings and the full diff return bytes up to their own bound. An output above a bound fails, so no read truncates.
  * The blob read writes exact blob IDs to the stdin of one `cat-file --batch` process, and its output stays inside its bound.
  */
@@ -290,7 +292,6 @@ export async function createConstrainedGitReads(executable: string) {
   const git = await realpath(executable);
   if (!(await lstat(git)).isFile()) throw new Error('Git executable must be a regular file');
   const execute = promisify(execFile);
-  // Git accepts this spelling on Windows too. Some builds reject the NUL device as a config path.
   const nullFile = '/dev/null';
   const env: NodeJS.ProcessEnv = {
     GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_SYSTEM: nullFile, GIT_CONFIG_GLOBAL: nullFile,
