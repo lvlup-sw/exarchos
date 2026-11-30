@@ -23,7 +23,7 @@ import * as path from 'node:path';
 
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
-import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { TELEMETRY_STREAM } from '../../src/dispatch/core/infra-streams.js';
 import {
@@ -45,8 +45,8 @@ import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
-import { seedPatch } from '../helpers/seed-workflow.js';
 import { retiredActionOf } from '../../src/registry/retired-actions.js';
+import { approvedPlanIntent, task as designTask } from '../helpers/capsule/prepared-authority.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
   (await import('../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -73,16 +73,19 @@ function nodeProject(scripts: Record<string, string>): Record<string, string> {
 }
 
 /** The green fixture: each script exits 0, so the gate passes. */
-const GREEN_PROJECT = nodeProject({ lint: OK, typecheck: OK, 'quality-check': OK });
+const GREEN_PROJECT = nodeProject({ lint: OK, typecheck: OK, 'quality-check': OK, 'test:run': OK });
 
 /** The red fixture: lint exits 1, so the gate fails. A task branch commits it over the green fixture. */
-const RED_PROJECT = nodeProject({ lint: FAIL, typecheck: OK, 'quality-check': OK });
+const RED_PROJECT = nodeProject({ lint: FAIL, typecheck: OK, 'quality-check': OK, 'test:run': OK });
 
 beforeEach(async () => {
   stateDir = await mkdtemp(path.join(tmpdir(), 'prepare-settle-acceptance-'));
   eventStore = new EventStore(stateDir);
   await eventStore.initialize();
-  repository = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: GREEN_PROJECT });
+  repository = await scopedRepository({ integrationBranch: INTEGRATION_BRANCH, files: {
+    ...GREEN_PROJECT,
+    '.gitignore': '/approved-fixture-plan.md\n',
+  } });
   scratchDirs.push(repository.root);
 });
 
@@ -101,8 +104,8 @@ function callerContext(options: { readonly telemetry?: boolean } = {}): Dispatch
     stateDir,
     eventStore,
     enableTelemetry: options.telemetry ?? false,
-    callerIdentity: deriveMcpCallerIdentity({ sessionId: 'prepare-settle-acceptance' }),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    callerIdentity: deriveLocalOperatorIdentity(stateDir),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec', 'subagent:spawn']),
   };
 }
 
@@ -124,6 +127,8 @@ interface PlannedTask {
   readonly blockedBy: readonly string[];
   readonly riskTier: 'low' | 'medium' | 'high';
   readonly boundaryTouching: boolean;
+  readonly files?: string[];
+  readonly testFiles?: string[];
 }
 
 /** The branch that each task forks from. `prepare` freezes it in the capsule as the base of the diff gates. */
@@ -138,17 +143,33 @@ const TASKS: readonly PlannedTask[] = [
 
 /** Seeds a task batch and its plan in the event log. */
 async function seedDelegatingFeature(tasks: readonly PlannedTask[] = TASKS): Promise<void> {
-  await eventStore.append(STREAM, { type: 'workflow.started', data: { featureId: STREAM, workflowType: 'feature', repoRoot: deriveRepoKey(repository.checkout) } });
-  await eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
+  await eventStore.append(STREAM, { type: 'workflow.started', schemaVersion: '1.1',
+    data: { featureId: STREAM, workflowType: 'feature', initialPhase: 'delegate', repoRoot: deriveRepoKey(repository.checkout) } });
   await eventStore.append(STREAM, {
     type: 'state.patched',
     data: { patch: { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks } },
   });
 }
 
+async function prepareApprovedBatch(
+  tasks: readonly PlannedTask[] = TASKS,
+  context: DispatchContext = callerContext(),
+  checkout = repository.checkout,
+): Promise<CallResult> {
+  const intent = await approvedPlanIntent(checkout, tasks.map((entry) => designTask(entry.id, {
+    title: entry.title,
+    riskTier: entry.riskTier,
+    boundaryTouching: entry.boundaryTouching,
+    blockedBy: [...entry.blockedBy],
+    files: entry.files ?? [`src/${entry.id}.ts`],
+    testFiles: entry.testFiles ?? [],
+  })), INTEGRATION_BRANCH);
+  return call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: checkout, intent }, context);
+}
+
 /** A claim that one task is complete in one worktree: where the work is, and what it touched. */
-function claimOn(taskId: string, worktreePath: string): Record<string, unknown> {
-  return { taskId, fields: { worktreePath, files: [`src/${taskId}.ts`] }, evidence: [] };
+function claimOn(taskId: string, worktreePath: string, file = `src/${taskId}.ts`): Record<string, unknown> {
+  return { taskId, fields: { worktreePath, files: [file] }, evidence: [] };
 }
 
 /**
@@ -157,7 +178,18 @@ function claimOn(taskId: string, worktreePath: string): Record<string, unknown> 
  */
 async function completedClaims(taskIds: readonly string[] = TASKS.map((task) => task.id)): Promise<Record<string, unknown>[]> {
   const claims: Record<string, unknown>[] = [];
-  for (const taskId of taskIds) claims.push(claimOn(taskId, await repository.worktreeFor(taskId)));
+  for (const taskId of taskIds) {
+    const tree = await repository.worktreeFor(taskId);
+    const file = `src/${taskId}.ts`;
+    try {
+      await stat(path.join(tree, file));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      await repository.commitIn(taskId, { [file]: 'export const value = 1;\n' });
+    }
+    claims.push(claimOn(taskId, tree));
+  }
+  for (const taskId of taskIds) await repository.land(taskId);
   return claims;
 }
 
@@ -393,7 +425,7 @@ const MEDIUM_TIER_LINT =
   "node -e \"const fs=require('node:fs');const bad=fs.readdirSync('src').filter((f)=>fs.readFileSync('src/'+f,'utf8').includes('debugger'));if(bad.length>0){console.error(bad.join(','));process.exit(1)}\"";
 
 /** The scripts of the medium-tier project. Static analysis runs `lint`, `typecheck` and `quality-check`. */
-const MEDIUM_TIER_SCRIPTS = { 'test:run': 'node --test', lint: MEDIUM_TIER_LINT, typecheck: OK, 'quality-check': OK };
+const MEDIUM_TIER_SCRIPTS = { 'test:run': 'node --test', 'test:files': 'node --test', lint: MEDIUM_TIER_LINT, typecheck: OK, 'quality-check': OK };
 
 /** The checkout of the medium-tier repository, the commit of its integration branch, and the worktree of each task. */
 interface MediumTierWorktrees {
@@ -424,11 +456,12 @@ async function mediumTierWorktrees(): Promise<MediumTierWorktrees> {
   await git(repo, ['config', 'commit.gpgsign', 'false']);
   const manifest = { name: 'prepare-settle-medium', private: true, type: 'module', scripts: MEDIUM_TIER_SCRIPTS };
   await writeFixtureFile(repo, 'package.json', JSON.stringify(manifest, null, 2));
+  await writeFixtureFile(repo, '.gitignore', '/approved-fixture-plan.md\n');
   await writeFixtureFile(repo, 'src/a.js', 'export function value() {\n  return 1;\n}\n');
   await writeFixtureFile(repo, 'src/b.js', 'export function value() {\n  return 1;\n}\n');
   await git(repo, ['add', '.']);
   await git(repo, ['commit', '-q', '-m', 'the integration branch']);
-  await git(repo, ['branch', INTEGRATION_BRANCH]);
+  await git(repo, ['switch', '-q', '-c', INTEGRATION_BRANCH]);
 
   const worktreeOf = async (taskId: string, module: string, body: string): Promise<string> => {
     const worktree = path.join(parent, taskId);
@@ -539,7 +572,7 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_TheNormalPath_IsTwoCallsAndOneDecision', async () => {
     await seedDelegatingFeature();
 
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const receipt = prepared.data as PreparedReceipt;
     expect(receipt.capsuleVersion).toBe(1);
@@ -576,7 +609,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ARetriedBatch_IsAnsweredFromTheClaim', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const args = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1', claims: await completedClaims() };
 
@@ -603,7 +636,7 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_ARetryUnderTheShippedTelemetryDefault_AddsOnlyTelemetryRows', async () => {
     await seedDelegatingFeature();
     const shipped = callerContext({ telemetry: true });
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout }, shipped);
+    const prepared = await prepareApprovedBatch(TASKS, shipped);
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const args = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1', claims: await completedClaims() };
@@ -640,7 +673,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ASettledBatch_CompletesItsTasksAndAdmitsTheTransition', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const settled = await call('exarchos_orchestrate', {
       action: 'settle',
@@ -690,7 +723,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_AHeldBatchDecided_IsThreeCallsAndCompletesItsTasks', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     const { capsuleVersion, capsule } = prepared.data as PreparedReceipt;
     expect(capsule.contracts.deviationEnvelope).toEqual({
       allowedDeviationKinds: ['invalidated-assumption', 'missing-context'],
@@ -749,31 +782,21 @@ describe('prepare then settle, through the dispatcher', () => {
 
   /**
    * The capsule declares `worktreePath` as a string. A number on one claim is a field-type
-   * mismatch. The mismatch rejects the batch, although `settle` admits the other two claims. A
-   * rejected batch is a settlement but not progress: `settle` verifies none of its tasks.
-   * A replay returns the same receipt, appends no row and verifies nothing.
+   * mismatch. The typed settlement rejects the request before running any verification or
+   * recording a verdict.
    */
   it('PrepareSettle_ABatchRejectedOnShape_VerifiesNothingAndLeavesNoCompletion', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const claims = (await completedClaims()).map((claim, i) =>
       i === 0 ? { ...claim, fields: { worktreePath: 42 } } : claim,
     );
     const wrongBatch = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-wrong', claims };
     const settled = await call('exarchos_orchestrate', wrongBatch);
-    expect(settled.success, JSON.stringify(settled)).toBe(true);
-    const receipt = settled.data as { outcome: string; acceptedTasks: string[]; verification: unknown[] };
-    expect(receipt.outcome).toBe('rejected');
-    expect(receipt.acceptedTasks).toEqual(['task-b', 'task-c']);
-    expect(receipt.verification).toEqual([]);
-    expect(settled.data).not.toHaveProperty('unresolved');
-    expect(await rowsOf('execution.settled')).toHaveLength(1);
-    expect(await rowsOf('orchestrate.intent_executed')).toEqual([]);
-    expect(await rowsOf('task.completed')).toEqual([]);
-
-    await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(wrongBatch, settled);
-    expect(await rowsOf('execution.settled')).toHaveLength(1);
+    expect(settled).toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
+    expect(settled.error?.message).toContain('worktreePath');
+    expect(await rowsOf('execution.settled')).toEqual([]);
     expect(await rowsOf('orchestrate.intent_executed')).toEqual([]);
     expect(await rowsOf('task.completed')).toEqual([]);
   });
@@ -788,7 +811,7 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_ABatchWhoseVerificationFails_NeedsACorrectionWithTheHaltNamed', async () => {
     await seedDelegatingFeature();
     for (const task of TASKS) await repository.worktreeFor(task.id, RED_PROJECT);
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const settled = await call('exarchos_orchestrate', {
       action: 'settle',
@@ -856,7 +879,7 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_ACorrectiveBatch_CompletesWhatPassedAndSettlesTheUnresolvedTaskAlone', async () => {
     await seedDelegatingFeature();
     await repository.worktreeFor('task-b', RED_PROJECT);
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const capsuleVersion = await latestCapsuleVersion();
 
@@ -920,7 +943,7 @@ describe('prepare then settle, through the dispatcher', () => {
       acceptedTasks: ['task-b'],
       findings: [],
       capsule: { capsuleVersion },
-      adjudicated: { claims: 1, requiredResults: 3, verification: 3 },
+      adjudicated: { claims: 1, requiredResults: 3, verification: 1 },
       verification: [
         { taskId: 'task-a', outcome: 'already-complete' },
         { taskId: 'task-c', outcome: 'already-complete' },
@@ -959,10 +982,14 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_AMediumTierBatchThroughTheShippedRunbook_CompletesThePassingTaskAndCorrectsTheHaltedOne', async () => {
     const [first, second] = TASKS;
     if (first === undefined || second === undefined) throw new Error('the plan holds two tasks');
-    await seedDelegatingFeature([first, second].map((task): PlannedTask => ({ ...task, riskTier: 'medium' })));
+    const medium: PlannedTask[] = [
+      { ...first, riskTier: 'medium', files: ['src/a.js'], testFiles: ['test/a.test.js'] },
+      { ...second, riskTier: 'medium', files: ['src/b.js'], testFiles: ['test/b.test.js'] },
+    ];
+    await seedDelegatingFeature(medium);
     const worktrees = await mediumTierWorktrees();
     await execFileAsync(process.execPath, ['--test', 'test/a.test.js'], { cwd: worktrees.passing });
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: worktrees.checkout });
+    const prepared = await prepareApprovedBatch(medium, callerContext(), worktrees.checkout);
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const { capsuleVersion, capsule } = prepared.data as PreparedReceipt;
     const terms = { riskTier: 'medium', boundaryTouching: false, baseRef: INTEGRATION_BRANCH, baseCommit: worktrees.baseCommit };
@@ -976,8 +1003,9 @@ describe('prepare then settle, through the dispatcher', () => {
       featureId: STREAM,
       capsuleVersion,
       batchId: 'batch-medium',
-      claims: [claimOn(first.id, worktrees.passing), claimOn(second.id, worktrees.linted)],
+      claims: [claimOn(first.id, worktrees.passing, 'src/a.js'), claimOn(second.id, worktrees.linted, 'src/b.js')],
     };
+    await git(worktrees.checkout, ['merge', '-q', '--no-edit', first.id, second.id]);
     const halted = await call('exarchos_orchestrate', firstBatch);
     expect(halted.success, JSON.stringify(halted)).toBe(true);
     expect(halted.data).toMatchObject({
@@ -1030,13 +1058,14 @@ describe('prepare then settle, through the dispatcher', () => {
 
     await writeFixtureFile(worktrees.linted, 'src/b.js', 'export function value() {\n  return 2;\n}\n');
     await git(worktrees.linted, ['commit', '-q', '-am', 'task-b: remove the debugger statement']);
+    await git(worktrees.checkout, ['merge', '-q', '--no-edit', second.id]);
     await execFileAsync(process.execPath, ['--test', 'test/b.test.js'], { cwd: worktrees.linted });
     const correction = {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion,
       batchId: 'batch-medium-correction',
-      claims: receipt.unresolved.map((task) => claimOn(task.taskId, worktrees.linted)),
+      claims: receipt.unresolved.map((task) => claimOn(task.taskId, worktrees.linted, 'src/b.js')),
     };
     const corrected = await call('exarchos_orchestrate', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
@@ -1082,7 +1111,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ABlockedClaim_LeavesItsTaskUnresolvedAndTheOtherTasksComplete', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const capsuleVersion = await latestCapsuleVersion();
     const blocked = { taskId: 'task-b', status: 'blocked', reason: 'the schema migration is not merged' };
@@ -1171,7 +1200,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_AFailedClaim_LeavesNoFailureRowAndSettlesWhenTheTaskIsClaimedAsCompleted', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const capsuleVersion = await latestCapsuleVersion();
     const failed = { taskId: 'task-b', status: 'failed', reason: 'the parser does not accept a nested list' };
@@ -1273,7 +1302,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ABatchThatRecordsADelegatedChoice_IsAcceptedWithRationaleInTwoCalls', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const { capsuleVersion, capsule } = prepared.data as PreparedReceipt;
     const delegated = ExarchosCapsuleV1Schema.parse(capsule).authority.delegatedDecisions.map((decision) => decision.id);
@@ -1372,68 +1401,72 @@ describe('prepare then settle, through the dispatcher', () => {
    * The stored capsule is the one that this build compiles, with two fields in the form of the
    * earlier build. They are the design version id in its hash form and the name of the earlier
    * compiler. No call of this build compiles that form, so the commit function of `prepare` puts
-   * the capsule in custody as the next version. `settle` finds it by version and settles the batch.
+   * the capsule in custody on a separate historical stream. A fresh settlement refuses the retired policy.
    */
-  it('PrepareSettle_ACapsuleStoredWithTheEarlierIdentityForm_StillSettles', async () => {
+  it('PrepareSettle_ACapsuleStoredWithTheEarlierIdentityForm_RefusesFreshSettlement', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const current = ExarchosCapsuleV1Schema.parse((prepared.data as PreparedReceipt).capsule);
     expect(EARLIER_DESIGN_VERSION_ID).toMatch(/^design-[0-9a-f]{16}$/);
     expect(current.identity.designVersion).not.toBe(EARLIER_DESIGN_VERSION_ID);
 
-    const earlierVersion = current.identity.capsuleVersion + 1;
+    const archivedStream = `${STREAM}-archived`;
+    const earlierVersion = 1;
+    await eventStore.append(archivedStream, { type: 'workflow.started',
+      data: { featureId: archivedStream, workflowType: 'feature' } });
+    const { integration: _integration, verificationMode: _mode, verificationProfileApproval: _approval,
+      ...legacyContract } = current.settlementContract;
+    const { stages: _stages, ...legacyGraph } = current.graph;
     const earlier = ExarchosCapsuleV1Schema.parse({
       ...current,
-      identity: { ...current.identity, designVersion: EARLIER_DESIGN_VERSION_ID, capsuleVersion: earlierVersion },
+      graph: legacyGraph,
+      settlementContract: legacyContract,
+      identity: { ...current.identity, workflowId: archivedStream, designVersion: EARLIER_DESIGN_VERSION_ID, capsuleVersion: earlierVersion },
       provenance: { ...current.provenance, compilerVersion: EARLIER_COMPILER_VERSION },
     });
     const pinned = pinDefinition('feature', builtInDefinition('feature'));
     await commitPreparedCapsule(callerContext(), {
-      streamId: STREAM,
+      streamId: archivedStream,
       operationId: 'prepare:recorded-by-the-earlier-compiler',
       requestDigest: 'sha256:recorded-by-the-earlier-compiler',
       workflowType: 'feature',
       capsule: earlier,
       definition: pinned.definition,
     });
-    const records = (await rowsOf('workflow.prepared')).map((row) =>
-      WorkflowPreparedData.parse((row as { data: unknown }).data),
-    );
-    expect(records.map((record) => [record.capsuleVersion, record.designVersion, record.compilerVersion])).toEqual([
-      [current.identity.capsuleVersion, 'design-v1', current.provenance.compilerVersion],
-      [earlierVersion, EARLIER_DESIGN_VERSION_ID, EARLIER_COMPILER_VERSION],
-    ]);
-
+    const rows = await eventStore.query(archivedStream, { type: 'workflow.prepared' });
+    const historicalRow = WorkflowPreparedData.parse(rows[0]?.data);
+    expect(historicalRow).toMatchObject({
+      capsuleVersion: earlierVersion, designVersion: EARLIER_DESIGN_VERSION_ID, compilerVersion: EARLIER_COMPILER_VERSION,
+    });
+    const ref = historicalRow.bundleRefs[0];
+    if (ref === undefined) throw new Error('the historical capsule has no custody');
+    const archived = decodePreparedBundle(await eventStore.bundleStore.resolve(ref.digest));
+    expect(archived.capsule.identity).toEqual(earlier.identity);
+    const tail = await eventStore.query(archivedStream);
+    const blobs = await blobCount();
     const settled = await call('exarchos_orchestrate', {
       action: 'settle',
-      featureId: STREAM,
+      featureId: archivedStream,
       capsuleVersion: earlierVersion,
       batchId: 'batch-earlier-form',
       claims: await completedClaims(),
     });
-    expect(settled.success, JSON.stringify(settled)).toBe(true);
-    const receipt = settled.data as {
-      outcome: string;
-      acceptedTasks: string[];
-      capsule: { capsuleVersion: number; designVersion: string };
-    };
-    expect(receipt.outcome).toBe('settled');
-    expect(receipt.acceptedTasks).toEqual(['task-a', 'task-b', 'task-c']);
-    expect(receipt.capsule).toMatchObject({ capsuleVersion: earlierVersion, designVersion: EARLIER_DESIGN_VERSION_ID });
-    expect(await rowsOf('execution.settled')).toHaveLength(1);
-    const completions = (await rowsOf('task.completed')) as { data: { taskId: string } }[];
-    expect(completions.map((e) => e.data.taskId).sort()).toEqual(['task-a', 'task-b', 'task-c']);
+    expect(settled).toMatchObject({
+      success: false,
+      error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy') },
+    });
+    expect(await eventStore.query(archivedStream)).toEqual(tail);
+    expect(await blobCount()).toBe(blobs);
   });
 
   /**
-   * The plan holds two tasks when the first capsule is compiled. Then the `update` action plans the
-   * third task. A deviation cannot name a task that its own batch claims as completed, so the
-   * deviation of the batch names the third task.
+   * The approved plan holds three tasks. A deviation cannot name a task that its own batch
+   * claims as completed, so the deviation names the unclaimed third task.
    *
    * The kind is material in the compiled envelope. The accepted decision settles the batch and
    * records one design revision. The settled batch keeps the design version that it was compiled
-   * under. The next `prepare` compiles the third task under the next design version.
+   * under. The next `prepare` keeps the approved graph and requires a fresh result for the third task.
    *
    * That `prepare` is the continuation of the revision. Its commit holds one recompile row for
    * the third task, between the announcement of that task and the prepared record. Its receipt
@@ -1442,16 +1475,14 @@ describe('prepare then settle, through the dispatcher', () => {
   it('PrepareSettle_AnAcceptedMaterialDeviation_RevisesTheDesignAndTheNextCapsuleCompilesUnderIt', async () => {
     const [first, second, third] = TASKS;
     if (first === undefined || second === undefined || third === undefined) throw new Error('the plan is three tasks');
-    await seedDelegatingFeature([first, second]);
+    await seedDelegatingFeature();
 
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const compiled = prepared.data as PreparedReceipt;
     expect(compiled.capsuleVersion).toBe(1);
     expect(compiled.capsule.identity.designVersion).toBe('design-v1');
-    expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id]);
-
-    await seedPatch(eventStore, STREAM, { tasks: TASKS });
+    expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id, third.id]);
 
     const batch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {
@@ -1515,12 +1546,13 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(await recompileRows()).toEqual([]);
     const tailBeforeTheContinuation = (await eventStore.query(STREAM)).length;
 
-    const recompiled = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const revised = [first, second, { ...third, title: 'Read from the approved cache adapter' }];
+    const recompiled = await prepareApprovedBatch(revised);
     expect(recompiled.success, JSON.stringify(recompiled)).toBe(true);
     const next = recompiled.data as PreparedReceipt;
     expect(next.capsuleVersion).toBe(2);
     expect(next.capsule.identity.designVersion).toBe('design-v2');
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual([third.id]);
+    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id, third.id]);
     const records = (await rowsOf('workflow.prepared')).map((row) =>
       WorkflowPreparedData.parse((row as { data: unknown }).data),
     );
@@ -1539,7 +1571,6 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(next.recompile).toStrictEqual(recompile);
     const continuation = (await eventStore.query(STREAM)).slice(tailBeforeTheContinuation);
     expect(continuation.map((event) => event.type)).toEqual([
-      'task.assigned',
       'capsule.recompiled',
       'workflow.prepared',
     ]);
@@ -1554,38 +1585,22 @@ describe('prepare then settle, through the dispatcher', () => {
       },
     ]);
 
-    const retried = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const retried = await prepareApprovedBatch(revised);
     expect(retried.data).toEqual(recompiled.data);
     expect(await eventStore.query(STREAM)).toHaveLength(tailBeforeTheContinuation + continuation.length);
   });
 
-  /**
-   * The first capsule holds one task. The `update` action then plans two tasks with no blocker, and
-   * the deviation of the first batch names one of them. The second `prepare` runs before the
-   * decision, so its capsule holds the named task under the terms that the revision changes.
-   *
-   * The accepted decision records the revision after the second capsule. A batch on that capsule
-   * needs a recompile for the named task, and the unfinished sibling in it stays unfinished. The third
-   * `prepare` compiles a new capsule under the next design version, and both tasks settle under it.
-   *
-   * The second `prepare` comes before the revision, so it records no recompile. The third is the
-   * continuation. Its recompile row names the second capsule as the prior one, and it invalidates
-   * the named task and not the sibling.
-   *
-   * A replay of the stale batch returns the same receipt, appends no row and verifies nothing.
-   */
-  it('PrepareSettle_AClaimRefusedForALaterRevision_SettlesAfterTheNextPrepare', async () => {
+  /** A decision on held work cannot use replaced prepared authority. */
+  it('PrepareSettle_AHeldDecisionCannotUseReplacedPreparedAuthority', async () => {
     const [first, sibling, named] = TASKS;
     if (first === undefined || sibling === undefined || named === undefined) throw new Error('the plan is three tasks');
-    await seedDelegatingFeature([first]);
+    await seedDelegatingFeature([first, named]);
 
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch([first, named]);
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const compiled = prepared.data as PreparedReceipt;
     expect(compiled.capsuleVersion).toBe(1);
-    expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id]);
-
-    await seedPatch(eventStore, STREAM, { tasks: TASKS });
+    expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, named.id]);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {
@@ -1605,7 +1620,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(heldReceipt.outcome).toBe('deviation-pending');
     expect(heldReceipt.pendingDeviations).toHaveLength(1);
 
-    const beforeTheDecision = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const beforeTheDecision = await prepareApprovedBatch(TASKS);
     expect(beforeTheDecision.success, JSON.stringify(beforeTheDecision)).toBe(true);
     const second = beforeTheDecision.data as PreparedReceipt;
     expect(second.capsuleVersion).toBe(2);
@@ -1613,122 +1628,43 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(second.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, sibling.id, named.id]);
     expect(second).not.toHaveProperty('recompile');
 
-    const decided = await call('exarchos_orchestrate', {
+    const tail = await eventStore.query(STREAM);
+    const blobs = await blobCount();
+    const decision = {
       ...firstBatch,
       decisions: (heldReceipt.pendingDeviations ?? []).map(({ deviationId }) => ({
         deviationId,
         decision: 'accepted',
         actor: 'human:reviewer',
-        rationale: 'the design did not name the cache, and the change is sound',
+        rationale: 'the design did not name the cache',
       })),
+    };
+    const refused = await call('exarchos_orchestrate', decision);
+    expect(refused).toMatchObject({
+      success: false,
+      error: { code: 'SEGMENT_INPUT_REFUSED', message: expect.stringContaining('Prepared authority changed') },
     });
-    expect(decided.success, JSON.stringify(decided)).toBe(true);
-    const decidedReceipt = decided.data as {
-      outcome: string;
-      acceptedTasks: string[];
-      designRevision?: { priorDesignVersion: number; nextDesignVersion: number };
-    };
-    expect(decidedReceipt.outcome).toBe('settled');
-    expect(decidedReceipt.acceptedTasks).toEqual([first.id]);
-    expect(decidedReceipt.designRevision).toMatchObject({ priorDesignVersion: 1, nextDesignVersion: 2 });
-
-    const stream = await eventStore.query(STREAM);
-    const revisionRows = stream.filter((event) => event.type === 'design.revised');
-    expect(revisionRows).toHaveLength(1);
-    expect(DesignRevisedData.parse(revisionRows[0]?.data).affectedTasks).toEqual([named.id]);
-    const secondRecord = stream.filter((event) => event.type === 'workflow.prepared')[1];
-    expect(WorkflowPreparedData.parse(secondRecord?.data).capsuleVersion).toBe(2);
-    expect(secondRecord?.sequence ?? Number.NaN).toBeLessThan(revisionRows[0]?.sequence ?? Number.NaN);
-
-    const staleBatch = {
-      action: 'settle',
-      featureId: STREAM,
-      capsuleVersion: second.capsuleVersion,
-      batchId: 'batch-2',
-      claims: await completedClaims(),
-    };
-    const refused = await call('exarchos_orchestrate', staleBatch);
-    expect(refused.success, JSON.stringify(refused)).toBe(true);
-    const refusedReceipt = refused.data as {
-      outcome: string;
-      findings: { kind: string; subject: string; message: string }[];
-      verification: unknown[];
-    };
-    expect(refusedReceipt.outcome).toBe('recompile-required');
-    expect(refusedReceipt.findings.map((f) => [f.kind, f.subject])).toEqual([
-      ['claim-superseded-by-revision', named.id],
-    ]);
-    expect(refusedReceipt.findings[0]?.message).toContain('design version 2');
-    expect(refusedReceipt.findings[0]?.message).toContain('prepare again');
-    expect(refusedReceipt.verification).toEqual([]);
-    expect(await rowsOf('orchestrate.intent_executed')).toHaveLength(1);
-    const completedBefore = (await rowsOf('task.completed')) as { data: { taskId: string } }[];
-    expect(completedBefore.map((e) => e.data.taskId)).toEqual([first.id]);
-    expect(await recompileRows()).toEqual([]);
-    expect(refused.data).not.toHaveProperty('unresolved');
-    expect((await settlementRecords()).at(-1)).toMatchObject({ batchId: 'batch-2', outcome: 'recompile-required' });
-    await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(staleBatch, refused);
-    expect(await rowsOf('orchestrate.intent_executed')).toHaveLength(1);
-
-    const recompiled = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
-    expect(recompiled.success, JSON.stringify(recompiled)).toBe(true);
-    const third = recompiled.data as PreparedReceipt;
-    expect(third.capsuleVersion).toBe(3);
-    expect(third.capsuleDigest).not.toBe(second.capsuleDigest);
-    expect(third.capsule.identity.designVersion).toBe('design-v2');
-    expect(third.capsule.graph.tasks.map((t) => t.taskId)).toEqual([sibling.id, named.id]);
-    const records = (await rowsOf('workflow.prepared')).map((row) =>
-      WorkflowPreparedData.parse((row as { data: unknown }).data),
-    );
-    expect(records.map((record) => [record.capsuleVersion, record.designVersion])).toEqual([
-      [1, 'design-v1'],
-      [2, 'design-v1'],
-      [3, 'design-v2'],
-    ]);
-    const recompile = {
-      priorCapsuleVersion: 2,
-      priorDesignVersion: 1,
-      nextDesignVersion: 2,
-      declaredTasks: [named.id],
-      invalidatedTasks: [named.id],
-    };
-    expect(third.recompile).toStrictEqual(recompile);
-    expect(await recompileRows()).toMatchObject([
-      { capsuleVersion: 3, capsuleDigest: third.capsuleDigest, ...recompile },
-    ]);
-
-    const settled = await call('exarchos_orchestrate', {
-      action: 'settle',
-      featureId: STREAM,
-      capsuleVersion: third.capsuleVersion,
-      batchId: 'batch-3',
-      claims: await completedClaims([sibling.id, named.id]),
-    });
-    expect(settled.success, JSON.stringify(settled)).toBe(true);
-    const settledReceipt = settled.data as {
-      outcome: string;
-      acceptedTasks: string[];
-      findings: unknown[];
-      capsule: { capsuleVersion: number; designVersion: string };
-    };
-    expect(settledReceipt.outcome).toBe('settled');
-    expect(settledReceipt.findings).toEqual([]);
-    expect(settledReceipt.acceptedTasks).toEqual([sibling.id, named.id]);
-    expect(settledReceipt.capsule).toMatchObject({ capsuleVersion: 3, designVersion: 'design-v2' });
-    const completions = (await rowsOf('task.completed')) as { data: { taskId: string } }[];
-    expect(completions.map((e) => e.data.taskId).sort()).toEqual([first.id, sibling.id, named.id]);
-    expect(await rowsOf('design.revised')).toHaveLength(1);
-    expect(await recompileRows()).toHaveLength(1);
+    expect(await eventStore.query(STREAM)).toEqual(tail);
+    expect(await blobCount()).toBe(blobs);
+    await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow({
+      ...firstBatch,
+      claims: await completedClaims([first.id]),
+      deviations: [{ deviationKind: 'invalidated-assumption',
+        statement: 'the endpoint reads a cache that the design did not name',
+        affectedTasks: [named.id], proposedChange: 'the named task reads the cache through the adapter' }],
+    }, held);
+    expect(await rowsOf('design.revised')).toEqual([]);
+    expect(await rowsOf('task.completed')).toEqual([]);
   });
 
   /**
-   * The whole material path. The first capsule holds two tasks with no blocker, and the `update`
-   * action then plans a third task that waits on the first. The first batch is held with a material
-   * deviation that names the third task and proposes a change. The accepted decision settles the two
-   * tasks and revises the design.
+   * The approved graph has two independent tasks and a third that waits on the first. The first
+   * batch is held with a material deviation that names the third task. The accepted decision
+   * settles the independent tasks and revises the design.
    *
-   * The next `prepare` is the continuation. Its capsule holds the third task alone, under the second
-   * design version, and it states the accepted change and its actor. The third task then settles.
+   * The continuation retains the full graph and requires fresh verification only for the third
+   * task. Its approved result is based on the landed first task, and custody records the
+   * accepted change and its actor.
    *
    * Each assertion reads the rows of the stream, or the capsule that the second record pins in custody.
    * The two finished tasks get no further assignment, gate or completion row.
@@ -1738,14 +1674,12 @@ describe('prepare then settle, through the dispatcher', () => {
     if (first === undefined || second === undefined || third === undefined) throw new Error('the plan is three tasks');
     const finding = 'the endpoint reads a cache that the design did not name';
     const proposedChange = 'the third task reads the cache through the adapter';
-    await seedDelegatingFeature([first, second]);
-
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const planned = [first, second, { ...third, blockedBy: [first.id] }];
+    await seedDelegatingFeature(planned);
+    const prepared = await prepareApprovedBatch(planned);
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const compiled = prepared.data as PreparedReceipt;
-    expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id]);
-
-    await seedPatch(eventStore, STREAM, { tasks: [first, second, { ...third, blockedBy: [first.id] }] });
+    expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id, third.id]);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
     const held = await call('exarchos_orchestrate', {
@@ -1774,25 +1708,28 @@ describe('prepare then settle, through the dispatcher', () => {
     const finishedWork = await workRowsOf([first.id, second.id]);
     expect(countsByType(finishedWork)).toEqual({ 'task.assigned': 2, 'gate.executed': 8, 'task.completed': 2 });
 
-    const recompiled = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const recompiled = await prepareApprovedBatch([first, second, { ...third, blockedBy: [first.id], title: 'Use the cache adapter' }]);
     expect(recompiled.success, JSON.stringify(recompiled)).toBe(true);
     const next = recompiled.data as PreparedReceipt;
     expect(next.capsuleVersion).toBe(2);
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual([third.id]);
+    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id, third.id]);
     expect(next.recompile?.invalidatedTasks).toEqual([third.id]);
     const estimatedTokens = Math.ceil(Buffer.byteLength(JSON.stringify(recompiled.data), 'utf8') / 4);
     expect(estimatedTokens).toBeLessThan(PREPARE_ECONOMY_BUDGET_TOKENS);
 
     expect(await phaseOf()).toBe('delegate');
-    const transitionsBefore = (await rowsOf('workflow.transition')) as { data: { to: string } }[];
-    expect(transitionsBefore.at(-1)?.data.to).toBe('delegate');
+    expect(await rowsOf('workflow.transition')).toEqual([]);
 
+    const fork = (await git(await repository.worktreeFor(third.id), ['rev-parse', 'HEAD'])).trim();
     const settled = await call('exarchos_orchestrate', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion: next.capsuleVersion,
       batchId: 'batch-2',
-      claims: await completedClaims([third.id]),
+      claims: (await completedClaims([third.id])).map(claim => ({
+        ...claim,
+        fields: { ...claim.fields as object, forkCommit: fork },
+      })),
     });
     expect(settled.success, JSON.stringify(settled)).toBe(true);
     expect(settled.data).toMatchObject({
@@ -1858,8 +1795,8 @@ describe('prepare then settle, through the dispatcher', () => {
    * complete, and the batch needs a correction. The first capsule now holds the earlier terms of the blocked
    * task, so a new batch on it needs a recompile.
    *
-   * The next `prepare` is the continuation. Its capsule holds the task alone under the second design version,
-   * and its recompile row names the task. The task then settles under that capsule.
+   * The continuation retains the graph and requires a result for the blocked task under the
+   * second design version. The recompile row names that task.
    * The walk ends with the rows of the loop in commit order, and a retry of each `settle` call appends nothing.
    */
   it('PrepareSettle_ABlockedTaskNamedByItsOwnDeviation_IsRevisedRecompiledAndSettled', async () => {
@@ -1867,7 +1804,7 @@ describe('prepare then settle, through the dispatcher', () => {
     if (done === undefined || named === undefined) throw new Error('the plan holds two tasks');
     await seedDelegatingFeature([done, named]);
 
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch([done, named]);
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const compiled = prepared.data as PreparedReceipt;
     expect(compiled.capsuleVersion).toBe(1);
@@ -1990,12 +1927,12 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(countsByType(await workRowsOf([named.id]))).toEqual({ 'task.assigned': 1 });
     expect(await recompileRows()).toEqual([]);
 
-    const recompiled = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const recompiled = await prepareApprovedBatch([done, { ...named, title: 'Use the cache adapter' }]);
     expect(recompiled.success, JSON.stringify(recompiled)).toBe(true);
     const next = recompiled.data as PreparedReceipt;
     expect(next.capsuleVersion).toBe(2);
     expect(next.capsule.identity.designVersion).toBe('design-v2');
-    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual([named.id]);
+    expect(next.capsule.graph.tasks.map((t) => t.taskId)).toEqual([done.id, named.id]);
     const recompile = {
       priorCapsuleVersion: 1,
       priorDesignVersion: 1,
@@ -2067,7 +2004,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ADecisionIdOverItsBound_IsRefusedByTheDispatcherBeforeAnyEffect', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const capsuleVersion = await latestCapsuleVersion();
     const [first, ...others] = await completedClaims();
@@ -2111,7 +2048,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ThePresenceOfTheThreeRequestLists_SelectsOneModeOrOneRefusalInEachCell', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const capsuleVersion = await latestCapsuleVersion();
     const cells = Object.entries(LIST_PRESENCE_CELLS);
@@ -2158,7 +2095,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ACapsuleEditedAfterCompilation_IsRefused', async () => {
     await seedDelegatingFeature();
-    const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout });
+    const prepared = await prepareApprovedBatch();
     const receipt = prepared.data as PreparedReceipt;
     const kinds = receipt.capsule.contracts.evidenceKinds as string[];
     const edited = {
