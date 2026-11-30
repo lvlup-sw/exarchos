@@ -40,7 +40,8 @@
         "tests/core/integration/suite-invariants/regenerate-baseline.ts",
         "tests/support/testgen/*-binding.ts",
         "tests/support/testgen/native/*.ts",
-        "tests/unit/architecture/invariant-check-redos-worker.ts"
+        "tests/unit/architecture/invariant-check-redos-worker.ts",
+        "tests/unit/workflow/design-record/plan-glob-backtrack-subject.ts"
       ],
       "project": [
         "src/**/*.ts",

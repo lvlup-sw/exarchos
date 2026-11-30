@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1085,
-    "parsedFiles": 1041,
+    "testFiles": 1086,
+    "parsedFiles": 1042,
     "shellFiles": 44,
-    "cases": 11204,
+    "cases": 11210,
     "dynamicTitles": 233,
     "unparseableFiles": 0
   },
@@ -65730,6 +65730,42 @@
         {
           "suite": "admitted targets in capped settlement output",
           "name": "SettleSummary_AnOversizedImmutableCore_KeepsItsIndependentLimit",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/workflow/design-record/plan-glob-backtrack.test.ts": {
+      "file": "tests/unit/workflow/design-record/plan-glob-backtrack.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "plan glob backtracking",
+          "name": "keeps the test-path check on the default design depth",
+          "dynamic": false
+        },
+        {
+          "suite": "plan glob backtracking",
+          "name": "rejects a short non-matching test path without stalling",
+          "dynamic": false
+        },
+        {
+          "suite": "plan glob backtracking",
+          "name": "finishes the plan test-path check for a repeated double-star glob",
+          "dynamic": false
+        },
+        {
+          "suite": "plan glob backtracking",
+          "name": "finishes diff classification for a repeated double-star test glob",
+          "dynamic": false
+        },
+        {
+          "suite": "plan glob backtracking",
+          "name": "finishes first-party ownership matching for a repeated double-star glob",
+          "dynamic": false
+        },
+        {
+          "suite": "plan glob backtracking",
+          "name": "finishes test-name matching for a repeated double-star glob",
           "dynamic": false
         }
       ]
