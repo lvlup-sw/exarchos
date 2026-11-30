@@ -126,6 +126,7 @@ Install the Exarchos plugin to load the same skill catalog in Claude Code and cl
 exarchos skills list
 exarchos skills get test-campaign
 exarchos skills get test-campaign references/generation.md
+exarchos skills get _shared references/verification.md
 ```
 
 Testgen is an optional Exarchos component. Install it explicitly when your project uses a supported test framework.

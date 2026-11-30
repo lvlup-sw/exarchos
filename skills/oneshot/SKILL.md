@@ -5,4 +5,5 @@ description: "Lightweight workflow for straightforward changes: a short typed pl
 
 Run `exarchos skills get oneshot` and follow the returned skill.
 Read its relative references with `exarchos skills get oneshot <relative-path>`, for example `references/example.md`.
+For a path like `@skills/<skill>/<path>`, run `exarchos skills get <skill> <path>`. Use `_shared` as the skill name for shared references.
 If the CLI is unavailable, use the Exarchos installation instructions before continuing.

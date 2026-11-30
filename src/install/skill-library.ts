@@ -6,6 +6,13 @@ declare const EXARCHOS_SKILL_LIBRARY: string | undefined;
 
 type Library = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
+/** Reads the text resources under one skill or the shared reference directory. */
+function readResources(root: string): Record<string, string> {
+  return Object.fromEntries(readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((file) => statSync(join(root, file)).isFile())
+    .map((file) => [file.replaceAll('\\', '/'), readFileSync(join(root, file), 'utf8')]));
+}
+
 /** Reads the one standard projection, including the runtime-neutral render of orchestration skills. */
 export function readSkillLibrary(repoRoot: string): Library {
   const library: Record<string, Record<string, string>> = {};
@@ -15,12 +22,23 @@ export function readSkillLibrary(repoRoot: string): Library {
     for (const entry of readdirSync(root, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       const skill = join(root, entry.name);
-      const files = Object.fromEntries(readdirSync(skill, { recursive: true, encoding: 'utf8' })
-        .filter((file) => statSync(join(skill, file)).isFile())
-        .map((file) => [file.replaceAll('\\', '/'), readFileSync(join(skill, file), 'utf8')]));
+      const files = readResources(skill);
       if (files['SKILL.md'] !== undefined) library[entry.name] = files;
     }
   }
+  const sharedResources = readResources(join(repoRoot, 'content', '_shared'));
+  const usedSharedResources: Record<string, string> = {};
+  for (const skill of Object.values(library)) {
+    for (const file of Object.values(skill)) {
+      for (const [reference, path] of file.matchAll(/@skills\/_shared\/([\w./-]+\.md)\b/g)) {
+        if (path === undefined) throw new Error(`Invalid shared skill reference: ${reference}`);
+        const content = sharedResources[path];
+        if (content === undefined) throw new Error(`Skill resource does not resolve: ${reference}`);
+        usedSharedResources[path] = content;
+      }
+    }
+  }
+  library._shared = usedSharedResources;
   return library;
 }
 
@@ -36,7 +54,8 @@ export function runSkillLibrary(args: string[]): number {
     ? JSON.parse(EXARCHOS_SKILL_LIBRARY) as Library
     : readSkillLibrary(fileURLToPath(new URL('../../', import.meta.url)));
   if (command === 'list' && args.length === 1) {
-    process.stdout.write(`${Object.keys(library).sort().join('\n')}\n`);
+    const skills = Object.keys(library).filter((name) => name !== '_shared').sort();
+    process.stdout.write(`${skills.join('\n')}\n`);
     return 0;
   }
   if (command === 'get' && name && args.length <= 3) {
