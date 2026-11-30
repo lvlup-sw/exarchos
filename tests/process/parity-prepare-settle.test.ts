@@ -1,26 +1,26 @@
 /** Prepared and settled receipts replay across CLI flag and stdin input. */
 import Database from 'better-sqlite3';
+import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { readFile, unlink, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 import { vi, describe, expect, it } from 'vitest';
 
 import { ContentDigestV1Schema } from '../../src/workflow/admission/types.js';
+import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 import { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';
+import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
+import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { decodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
-import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
-import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
+import { normalize } from '../helpers/normalizers.js';
+import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { runCli, runCliAction } from '../helpers/cli-runner.js';
-import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
-import { normalize } from '../helpers/normalizers.js';
-import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 import { scopedRepository, type FixtureFiles } from '../helpers/scoped-repository.js';
-import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 import { storedRows } from '../helpers/replay/stored-rows.js';
+import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
 
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
@@ -192,7 +192,7 @@ async function withBootstrapRepository(
 function bootstrapCalls(featureId: string, checkout: string, designDigest: string, workflowType = 'feature') {
   const intent = {
     mode: 'bootstrap', workflowType, baseRef: INTEGRATION_BRANCH, designRef: PLAN_PATH,
-    approval: { decision: 'approved', designDigest },
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest },
   };
   return {
     request: { action: 'prepare', featureId, repoRoot: checkout, intent },
@@ -277,7 +277,7 @@ describe('parity: exarchos orchestrate prepare and settle — flags and stdin', 
       const text = textOf([task('T-01', { title: 'Misleading task 999' })]);
       await writeFile(path.join(checkout, PLAN_PATH), text);
       const designDigest = createHash('sha256').update(text).digest('hex');
-      const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', designDigest } };
+      const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest } };
       const subject = { featureId: fixture.featureId, repoRoot: checkout };
       const prepared = await withRequest(fixture.env, async (call) => {
         expect(await call('orchestrate', { action: 'prepare', ...subject, intent: 'task-completion' }))
@@ -308,7 +308,7 @@ describe('parity: exarchos orchestrate prepare and settle — flags and stdin', 
       const designFile = path.join(checkout, PLAN_PATH);
       await writeFile(designFile, textOf([task('T-01', { title: 'Compile from the approved record' })]));
       const designDigest = createHash('sha256').update(await readFile(designFile)).digest('hex');
-      const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', designDigest } };
+      const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest } };
       const prepared = await cli(fixture.env, [
         'orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent),
       ]);

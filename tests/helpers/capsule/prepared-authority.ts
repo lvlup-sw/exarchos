@@ -1,11 +1,17 @@
 /** Hand-authored records bind a one-frontier capsule to a complete plan. */
 import { createHash } from 'node:crypto';
+import { resolveVerificationProfile } from '../../../src/config/verification-profile.js';
 import { capsuleDigest, contentDigest } from '../../../src/contract/capsule/capsule-digest.js';
 import { baseValidCapsule } from '../../../src/contract/capsule/exarchos-capsule-fixtures.js';
 import type { PreparedBundleV1 } from '../../../src/contract/capsule/prepared-bundle.js';
 import { WorkflowPreparedData, type WorkflowEvent } from '../../../src/events/schemas.js';
 import { builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
 import type { DesignTask } from '../../../src/workflow/design-record/schema.js';
+
+/** Approve the profile resolved from a controlled fixture checkout. */
+export function approvedProfileDigest(checkout: string): string {
+  return contentDigest(resolveVerificationProfile(checkout));
+}
 
 export function task(id: string, patch: Partial<DesignTask> = {}): DesignTask {
   return { id, title: id, implements: ['DR-1'], blockedBy: [], files: [`${id}.ts`], testFiles: [], riskTier: 'low',

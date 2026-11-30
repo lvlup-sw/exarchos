@@ -63,6 +63,8 @@ Three rules make the whole policy:
 
 For the first preparation of a new workflow, use the approved handoff from the plan skill. The coordinator supplies `approvedFileSha256`, the bare lowercase SHA-256 hex of the entire approved file as raw bytes. Use the checkout-relative `designRef` and the selected depth. Write the request to a file, and pass the file with `--input`:
 
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit `verificationProfileDigest` on the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+
 ```json
 {
   "featureId": "add-email-validation",
@@ -70,7 +72,7 @@ For the first preparation of a new workflow, use the approved handoff from the p
   "intent": {
     "mode": "bootstrap", "workflowType": "feature", "baseRef": "feat/add-email-validation",
     "designDepth": "standard", "designRef": "docs/specs/2026-02-28-add-email-validation.md",
-    "approval": { "decision": "approved", "designDigest": "<approvedFileSha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approvedFileSha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 ```
@@ -78,6 +80,8 @@ For the first preparation of a new workflow, use the approved handoff from the p
 ```bash
 {{EXARCHOS_CLI}} prepare --input prepare-request.json --json
 ```
+
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, `adrRefs: ["ADR-4"]` binds `.exarchos/knowledge/ADR-4.md`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: `--feature-id`, `--repo-root` and `--intent '<json>'`.
 
@@ -93,7 +97,7 @@ For refactor, supply `"workflowType": "refactor"`. The workflow block of the pla
   "repoRoot": "/project",
   "intent": {
     "mode": "compile", "designDepth": "standard", "designRef": "docs/specs/2026-02-28-add-email-validation.md",
-    "approval": { "decision": "approved", "designDigest": "<approvedCurrentFileSha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approvedCurrentFileSha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 ```

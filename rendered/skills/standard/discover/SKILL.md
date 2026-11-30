@@ -45,6 +45,8 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
 
 ## Step 2: Prepare
 
+Review the exact check commands and options with the operator. If you have no approval for this profile, omit `verificationProfileDigest` on the first request. `VERIFICATION_APPROVAL_REQUIRED` returns the resolved profile and its digest without recording a capsule. Submit that digest only after the operator approves the profile. Use the same approval for later requests while the profile is unchanged.
+
 ```json
 {
   "featureId": "<topic>",
@@ -52,7 +54,7 @@ Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 
   "intent": {
     "mode": "bootstrap", "workflowType": "discovery", "baseRef": "main",
     "designDepth": "thin", "designRef": "docs/specs/2026-11-27-<topic>.md",
-    "approval": { "decision": "approved", "designDigest": "<approved file sha256>" }
+    "approval": { "decision": "approved", "designDigest": "<approved file sha256>", "verificationProfileDigest": "<approvedVerificationProfileSha256>" }
   }
 }
 ```

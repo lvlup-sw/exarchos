@@ -1,0 +1,106 @@
+/** Binds approved design rationale and the local guidance needed by each task. */
+import { open, realpath } from 'node:fs/promises';
+import path from 'node:path';
+import { TextDecoder } from 'node:util';
+import type { WorkflowAuthorityV1 } from '@lvlup-sw/strategos-contracts';
+import { appliesToIntersects } from '../../architecture/project-catalog.js';
+import { contentDigest } from '../../contract/capsule/capsule-digest.js';
+import type { DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
+import type { CatalogInvariant } from './bind-authority.js';
+import type { DelegationBatch } from './partition-tasks.js';
+import type { PrepareRefusal } from './types.js';
+
+const MAX_RECORD_BYTES = 4096;
+const RECORD_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+/** Read a selected decision once. The canonical path must stay under the checkout's knowledge directory. */
+async function readDecision(checkout: string, id: string) {
+  if (!RECORD_ID.test(id)) throw new Error(`Invalid knowledge decision id '${id}'.`);
+  const reference = `.exarchos/knowledge/${id}.md`;
+  const root = await realpath(checkout);
+  const expected = path.resolve(root, reference);
+  const absolute = await realpath(expected);
+  if (absolute !== expected) throw new Error(`Knowledge record '${reference}' must be a regular file in its checkout.`);
+  const file = await open(absolute, 'r');
+  try {
+    const stat = await file.stat();
+    if (!stat.isFile() || stat.size > MAX_RECORD_BYTES) throw new Error(`Knowledge record '${reference}' exceeds its file limits.`);
+    const bytes = Buffer.alloc(MAX_RECORD_BYTES + 1);
+    let length = 0;
+    while (length < bytes.length) {
+      const { bytesRead } = await file.read(bytes, length, bytes.length - length, null);
+      if (bytesRead === 0) break;
+      length += bytesRead;
+    }
+    if (length > MAX_RECORD_BYTES) throw new Error(`Knowledge record '${reference}' exceeds its byte limit.`);
+    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes.subarray(0, length));
+    if (!text.trim()) throw new Error(`Knowledge record '${reference}' is empty.`);
+    return { reference, digest: contentDigest(text), text };
+  } finally {
+    await file.close();
+  }
+}
+
+type BoundBatch = { readonly ok: true; readonly batch: DelegationBatch }
+  | { readonly ok: false; readonly refusal: PrepareRefusal };
+
+/** Resolve each reference from approved plan bytes, the effective invariant catalog and the pinned workflow definition. */
+export async function bindTaskKnowledge(
+  checkout: string,
+  snapshot: DesignRecordSnapshot,
+  batch: DelegationBatch,
+  catalog: readonly CatalogInvariant[],
+  authority?: WorkflowAuthorityV1,
+): Promise<BoundBatch> {
+  const plan = new Map(snapshot.tasks.map(task => [task.id, task]));
+  const definitions = new Map(snapshot.definitions.map(definition => [definition.id, definition]));
+  const design = Buffer.from(snapshot.rawBytes).toString('utf8');
+  const decisions = new Map<string, Awaited<ReturnType<typeof readDecision>>>();
+  const tasks: DelegationBatch['tasks'][number][] = [];
+  for (const task of batch.tasks) {
+    const context = task.taskContext;
+    const source = plan.get(task.taskId);
+    if (context === undefined || source === undefined) return { ok: false, refusal: {
+      code: 'CAPSULE_UNSOUND', message: `Task '${task.taskId}' has no approved knowledge context.`,
+    } };
+    try {
+      const files = [...context.files, ...context.testFiles];
+      const invariantIds = new Set(context.knowledgeSlice.invariantIds);
+      const selected = new Set<string>();
+      const mustPreserve = [...(authority?.invariants ?? [])];
+      for (const { id } of mustPreserve) if (id !== undefined) selected.add(id);
+      for (const entry of catalog) {
+        if (selected.has(entry.id) || (!invariantIds.has(entry.id) && entry.appliesTo !== undefined
+            && !appliesToIntersects(entry.appliesTo, files))) continue;
+        mustPreserve.push({ id: entry.id, statement: entry.summary });
+        selected.add(entry.id);
+      }
+      const missing = [...invariantIds].find(id => !selected.has(id));
+      if (missing !== undefined) throw new Error(`Invariant '${missing}' is not in the effective catalog.`);
+
+      const rationale = source.implements.map(id => {
+        const requirement = definitions.get(id);
+        if (requirement === undefined) throw new Error(`Requirement '${id}' has no approved rationale.`);
+        const { start, end } = requirement.bodySpan;
+        const body = design.slice(start, end).trim();
+        const statement = body.length === 0 ? requirement.title : `${requirement.title}\n${body}`;
+        if (Buffer.byteLength(statement, 'utf8') > MAX_RECORD_BYTES) throw new Error(`Rationale for '${id}' exceeds ${MAX_RECORD_BYTES} bytes.`);
+        return { id, statement };
+      });
+      const records = [];
+      for (const id of context.knowledgeSlice.adrRefs) {
+        const record = decisions.get(id) ?? await readDecision(checkout, id);
+        decisions.set(id, record);
+        records.push(record);
+      }
+      tasks.push({ ...task, taskContext: { ...context, boundKnowledge: {
+        mustPreserve, rationale, decisions: records, assumptions: [...(authority?.assumptions ?? [])],
+        delegatedChoices: [...(authority?.delegatedDecisions ?? [])], escalationTriggers: [...(authority?.escalationBoundaries ?? [])],
+      } } });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { ok: false, refusal: { code: 'SCOPE_UNRESOLVED', message: `Cannot bind knowledge for task '${task.taskId}'. ${message}` } };
+    }
+  }
+  return { ok: true, batch: { ...batch, tasks } };
+}

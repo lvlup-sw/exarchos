@@ -1,21 +1,21 @@
 /** Real checkout, SQLite observations and bounded barriers for packaged workflow tests. */
 import Database from 'better-sqlite3';
-import { createHash } from 'node:crypto';
-import { constants } from 'node:fs';
-import { access, chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { access, chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { expect } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { setTimeout } from 'node:timers/promises';
-import { expect } from 'vitest';
 
 import { STORE_DB_FILENAME } from '../../../src/utils/paths.js';
+import { approvedProfileDigest, task, textOf } from './prepared-authority.js';
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
-import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
-import { task, textOf } from './prepared-authority.js';
-import { runCli, runCliAction } from '../cli-runner.js';
 import { releaseCheckDefinition } from '../definitions/user-definition.js';
-import { withHermeticEnv } from '../hermetic.js';
+import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
+import { runCli, runCliAction } from '../cli-runner.js';
 import { scopedRepository } from '../scoped-repository.js';
+import { withHermeticEnv } from '../hermetic.js';
 
 export const STREAM = 's6-process-race';
 export const PLAN = 'design.md';
@@ -221,7 +221,7 @@ export async function prepareRequest(
   const { mode = 'bootstrap', workflowType = 'feature', stream = STREAM } = options;
   const repoRoot = fixture.repository.checkout;
   const bytes = await readFile(path.join(repoRoot, PLAN));
-  const intent = { mode, workflowType, baseRef: BASE, designRef: PLAN, approval: { decision: 'approved', designDigest: digest(bytes) } };
+  const intent = { mode, workflowType, baseRef: BASE, designRef: PLAN, approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repoRoot), designDigest: digest(bytes) } };
   return { bytes, intent, mcp: { action: 'prepare', featureId: stream, repoRoot, intent },
     cli: ['orchestrate', 'prepare', '--feature-id', stream, '--repo-root', repoRoot, '--intent', JSON.stringify(intent)] };
 }

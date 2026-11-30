@@ -82,7 +82,7 @@ async function setup(blockers: string[] = []) {
   profile.integration.command = command;
   profile.contract = { codegen: command, typecheck: command, diff: { ...command, argv: [...command.argv, '@baseCommit@', '@headCommit@'] } };
   await seedActivePhaseAttempt(events, streamId);
-  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['target'], skipPhases: [], verificationProfile: profile,
+  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['target'], skipPhases: [], verificationProfile: profile, verificationProfileApproval: contentDigest(profile),
     verificationMode: 'immutable-task-diff-v1', scope: { repository: located.repository, checkout: repo.checkout, configDigest: await configDigestAt(repo.checkout) },
     taskVerification: Object.fromEntries([...blockers, 'target'].map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])) };
   const digest = await events.bundleStore.put(encodePreparedBundle(bundle)); const initial = prepared(bundle);

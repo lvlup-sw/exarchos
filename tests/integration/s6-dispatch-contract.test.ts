@@ -29,7 +29,7 @@ import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow
 import { foldGuardInput, foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { copyWorkflowStream } from '../helpers/replay/workflow-replay.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
@@ -101,7 +101,7 @@ async function bootstrapArgs(s: Fixture, featureId: string, workflowType = 'feat
   return {
     featureId, repoRoot: s.repository.checkout,
     intent: { mode: 'bootstrap', workflowType, baseRef: BASE, designRef: PLAN,
-      approval: { decision: 'approved', designDigest: createHash('sha256').update(bytes).digest('hex') } },
+      approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(s.repository.checkout), designDigest: createHash('sha256').update(bytes).digest('hex') } },
   };
 }
 

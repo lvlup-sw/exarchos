@@ -24,7 +24,7 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { runAsTrustedCaller } from '../../tools/test-helpers/trusted-context.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
-import { task } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task } from '../helpers/capsule/prepared-authority.js';
 import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
@@ -100,7 +100,7 @@ async function preparedCase(workflowType: string, tasks: readonly string[], work
   const stream = `two-call-${workflowType}`;
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType, baseRef: 'integration', designRef: 'design.md',
     ...(refactor === undefined ? {} : { refactor }),
-    approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   const call = () => runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
   const prepared = await call();
   return { repo, stateDir, events, stream, prepared, replay: call };
@@ -125,7 +125,7 @@ async function compiledCase(
   const recorded = { ...(options.recordedBranch !== false ? { 'synthesis.integrationBranch': 'integration' } : {}), ...patch };
   if (Object.keys(recorded).length > 0) await events.append(stream, { type: 'state.patched', data: { patch: recorded } });
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
-    approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } };
+    approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   const prepare = () => runAsTrustedCaller(stateDir,
     () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
   const prepared = await prepare();
@@ -339,7 +339,7 @@ describe('the two-call built-in workflows', () => {
 
     const again = await runAsTrustedCaller(stateDir, () => handlePrepare({ featureId: stream, repoRoot: repo.checkout,
       intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
-        approval: { decision: 'approved', designDigest: createHash('sha256').update(text).digest('hex') } } },
+        approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } },
     stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
     expect(again).toMatchObject({ success: false, error: { code: 'PHASE_NOT_PREPARABLE', message: expect.stringContaining('boundary') } });
 

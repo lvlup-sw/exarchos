@@ -127,6 +127,18 @@ export const CapsuleKnowledgeSliceSchema = z.object({
   files: z.array(CapsuleContextPathSchema).max(64),
 }).strict();
 
+/** Eager guidance for one task. Source text remains with its digest for review and replay. */
+const CapsuleBoundKnowledgeSchema = z.object({
+  mustPreserve: z.array(CapsuleStatementSchema).max(64),
+  rationale: z.array(CapsuleStatementSchema).max(32),
+  assumptions: z.array(CapsuleStatementSchema).max(32),
+  delegatedChoices: z.array(CapsuleStatementSchema).max(32),
+  escalationTriggers: z.array(CapsuleStatementSchema).max(32),
+  decisions: z.array(z.object({
+    reference: CapsuleContextPathSchema, digest: KernelDigestSchema, text: z.string().min(1).max(4096),
+  }).strict()).max(16),
+}).strict();
+
 /** Source offsets use UTF-16 with an exclusive end and one-based line coordinates. */
 const CapsuleSourceSpanSchema = z.object({
   start: z.number().int().nonnegative(), end: z.number().int().nonnegative(),
@@ -147,6 +159,7 @@ export const CapsuleTaskContextSchema = z.object({
   /** The key in contracts.taskResults, which must equal this task id. */
   resultContractRef: SharedStableIdSchema,
   knowledgeSlice: CapsuleKnowledgeSliceSchema,
+  boundKnowledge: CapsuleBoundKnowledgeSchema.optional(),
 }).strict();
 
 /** One unit of work, named by id. */
@@ -499,6 +512,8 @@ export const CapsuleSettlementContractSchema = z
      * One profile serves each task of the capsule. A capsule of an earlier compiler has none.
      */
     verificationProfile: VerificationProfileSchema.optional(),
+    /** The approved content address of the profile. Older recorded capsules have no approval. */
+    verificationProfileApproval: KernelDigestSchema.optional(),
     /**
      * The integration terms. Only compiler 8-vcs, compiler 9 and compiler 10 pin them, and the reference pass refuses them for each other compiler.
      * A compiler 10 capsule with no task stage pins none, because no task head lands on an integration ref.

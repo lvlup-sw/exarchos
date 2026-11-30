@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
-import { capsuleDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
 import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
@@ -79,7 +79,7 @@ async function preparedRun() {
   profile.staticAnalysis={state:'resolved',checks:[{name:'lint',command:cmd('static')}],source:'config'};
   profile.integration.command=cmd('integration');
   profile.contract={codegen:cmd('codegen'),typecheck:cmd('typecheck'),diff:{...cmd('diff'),argv:[...cmd('diff').argv,'@baseCommit@','@headCommit@']}};
-  const publish = async () => {
+  const publish = async (approved = true) => {
     const text = textOf([task('target', { riskTier: 'medium', boundaryTouching: true })]);
     const bundle = preparedFixture(text); const capsule = bundle.capsule;
     const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
@@ -97,6 +97,7 @@ async function preparedRun() {
     capsule.contracts.taskResults = { target: [{ name: 'worktreePath', type: 'string', required: true }] };
     capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['target'], skipPhases: [],
       verificationProfile: f.ctx.verificationProfile?.profile,
+      ...(approved ? { verificationProfileApproval: contentDigest(f.ctx.verificationProfile?.profile) } : {}),
       verificationMode: 'immutable-task-diff-v1', scope: { repository: selected.repository, checkout: f.repo.checkout, configDigest: await configDigestAt(f.repo.checkout) },
       taskVerification: { target: { riskTier: 'medium', boundaryTouching: true, baseRef: 'main', baseCommit: f.repo.baseCommit } } };
     const digest = await f.events.bundleStore.put(encodePreparedBundle(bundle)); const initial = prepared(bundle);
@@ -135,6 +136,31 @@ describe('selected coordinate execution', () => {
         expect(result.error?.code).toBe('PROFILE_DIFF_COORDINATE_UNBOUND');expect(existsSync(f.commands)).toBe(false);
       }
     }),{numRuns:2,seed:8008});
+  });
+
+  it('CapsuleWithoutApproval_RefusesFreshSettlementBeforeRunningChecks', async () => {
+    const f = await preparedRun();
+    await f.publish(false);
+    const rows = await f.events.query(f.identity.workflowId);
+    expect(await f.call()).toMatchObject({
+      success: false, error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('approved verification profile') },
+    });
+    expect(await f.events.query(f.identity.workflowId)).toEqual(rows);
+    expect(existsSync(f.commands)).toBe(false);
+  });
+
+  it('WorktreeChangesBeforeProvider_RefusesBeforeSpawning', async () => {
+    const f = await preparedRun();
+    await f.publish();
+    const handlers = { ...ACTION_HANDLERS, check_contract_drift: async (
+      ...args: Parameters<NonNullable<typeof ACTION_HANDLERS.check_contract_drift>>
+    ) => {
+      await writeFile(join(f.tree, 'UNTRACKED'), 'changed after observation');
+      return ACTION_HANDLERS.check_contract_drift!(...args);
+    } };
+    await f.call(handlers);
+    expect(existsSync(f.commands)).toBe(false);
+    expect((await f.events.query(f.identity.workflowId)).filter(row => row.type === 'task.completed')).toEqual([]);
   });
 
   /** Dirty provider output and a changed head after static analysis both prevent terminal completion. */

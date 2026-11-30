@@ -1314,14 +1314,16 @@ async function readCheckout(
   call: SettlementCall, scope: CapsuleScope, profile: VerificationProfile, refresh = false,
 ): Promise<CheckoutReading> {
   if (!refresh && call.checkout !== undefined) return call.checkout;
-  const digest = await configDigestAt(scope.checkout);
+  let digest = await configDigestAt(scope.checkout);
+  const projectConfig = digest === scope.configDigest ? checkoutProjectConfig(scope.checkout) : undefined;
+  if (projectConfig !== undefined) digest = await configDigestAt(scope.checkout);
   const reading: CheckoutReading =
-    digest === scope.configDigest
+    digest === scope.configDigest && projectConfig !== undefined
       ? {
           kind: 'pinned',
           ctx: {
             ...call.ctx,
-            projectConfig: checkoutProjectConfig(scope.checkout),
+            projectConfig,
             verificationProfile: { capsuleVersion: call.identity.capsuleVersion, profile },
           },
         }
@@ -2420,6 +2422,12 @@ export async function handleSettle(
       `the capsule of compiler ${capsule.provenance.compilerVersion} has no document stage, so it judges no document claim. ` +
         'Nothing was recorded. Prepare the workflow under compiler 10 to settle a document claim.',
     );
+  }
+
+  if (compilerPolicy(capsule.provenance.compilerVersion).immutable && capsule.graph.tasks.length > 0
+      && capsule.settlementContract.verificationProfileApproval === undefined) {
+    return refused('CAPSULE_UNRESOLVED',
+      'The capsule has no approved verification profile. Prepare again with the approved profile digest before settling new results.');
   }
 
   const precheck = await integrationPrecheck(capsule);

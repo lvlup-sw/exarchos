@@ -14,7 +14,7 @@ import { coerceFlags } from '../../src/adapters/cli/schema-to-flags.js';
 import { decodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import type { ExarchosConfig } from '../../src/config/define.js';
 import { handleDescribe } from '../../src/describe/handler.js';
-import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
+import { deriveLocalOperatorIdentity, deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
@@ -29,7 +29,7 @@ import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow
 import * as designReader from '../../src/workflow/design-record/read.js';
 import * as designValidation from '../../src/workflow/design-record/validate.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 
 const STREAM = 'typed-prepare';
 const REF = 'design.md';
@@ -90,10 +90,15 @@ async function fixture(options: { readonly empty?: boolean; readonly withBranch?
   };
   const context: DispatchContext = { stateDir, eventStore: events, enableTelemetry: false, ...(options.config ? { config: options.config } : {}) };
   const call = (intent?: unknown, overrides: PrepareDeps = {}, capabilities = CAPS) => {
-    const identity = deriveMcpCallerIdentity({ sessionId: 'prepare-typed' });
+    const typed = intent as { approval?: Record<string, unknown> } | undefined;
+    const approved = typed?.approval?.decision === 'approved' && !Object.hasOwn(typed.approval, 'verificationProfileDigest')
+      ? { ...typed, approval: { ...typed.approval, verificationProfileDigest: approvedProfileDigest(checkout) } }
+      : intent;
+    const identity = capabilities.length === 0
+      ? deriveMcpCallerIdentity({ sessionId: 'unprivileged-prepare' }) : deriveLocalOperatorIdentity(stateDir);
     const dispatch = mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(capabilities)));
     return runWithDispatchContext(dispatch, () => handlePrepare(
-      { featureId: STREAM, repoRoot: checkout, ...(intent === undefined ? {} : { intent }) },
+      { featureId: STREAM, repoRoot: checkout, ...(approved === undefined ? {} : { intent: approved }) },
       stateDir, context, { ...deps, ...overrides },
     ));
   };
