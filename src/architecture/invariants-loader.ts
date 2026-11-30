@@ -364,7 +364,12 @@ export function parseInvariantCatalog(source: string, filePath: string): Invaria
       `invariants-loader: ${filePath} frontmatter must declare an "invariants:" array`,
     );
   }
-  return parseInvariantEntries(data.invariants);
+  try {
+    return parseInvariantEntries(data.invariants);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`invariants-loader: ${filePath}: ${detail.slice(0, 2048)}`, { cause: error });
+  }
 }
 
 /** Returns the `core` scope: `loadInvariants(filePath, { scope: 'core' }, config)`. */
