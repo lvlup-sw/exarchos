@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 250" role="img" aria-labelledby="title desc">
-  <title id="title">One capsule, two uses</title>
-  <desc id="desc">Prepare compiles the approved typed plan into a capsule. The harness receives its task packets. Settle takes the original capsule and the harness claims, checks the Git revision, and records a receipt.</desc>
+  <title id="title">What settle checks</title>
+  <desc id="desc">Prepare pins the requirements and checks in a capsule. The harness reports its claims about the implementation. Settle checks those claims at the target revision against the capsule and records the findings in a receipt.</desc>
   <style>
     svg { color:#662736; background:#fff5e8; --panel:#f7d8af }
     @media (prefers-color-scheme:dark) { svg { color:#f3be65; background:#342823; --panel:#503a2c } }
@@ -15,23 +15,24 @@
     }
   </style>
   <defs>
-    <path id="terms" d="M195 94H590"/>
-    <path id="work" d="M244 94V177H590"/>
     <marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="m0 0 6 3-6 3z" fill="currentColor"/></marker>
   </defs>
-  <text x="36" y="48">Approved typed plan</text>
-  <rect x="30" y="69" width="165" height="50" rx="6" fill="var(--panel)"/>
-  <text x="112" y="101" text-anchor="middle" class="verb">prepare</text>
-  <use href="#terms" class="wire" marker-end="url(#arrow)"/>
-  <use href="#work" class="wire" marker-end="url(#arrow)"/>
-  <path d="M195 94H590" pathLength="100" class="wire pulse"/>
-  <path d="M244 94V177H590" pathLength="100" class="wire pulse second"/>
-  <text x="318" y="79">Pinned capsule</text>
-  <text x="264" y="161">Task packets</text>
-  <text x="453" y="161">Work claims</text>
-  <text x="264" y="206">Your harness executes the plan</text>
-  <rect x="599" y="66" width="175" height="137" rx="6" fill="var(--panel)"/>
-  <text x="621" y="102" class="verb">settle</text>
-  <text x="621" y="139">Check revision</text>
-  <text x="621" y="167">Record receipt</text>
+  <text x="28" y="53" class="verb">prepare</text>
+  <text x="28" y="84">Freeze the approved plan</text>
+  <text x="28" y="157" class="verb">Your harness</text>
+  <text x="28" y="188">Implement the tasks</text>
+  <g marker-end="url(#arrow)" class="wire">
+    <path d="M253 83H478"/>
+    <path d="M253 187H478"/>
+  </g>
+  <path d="M253 83H478" pathLength="100" class="wire pulse"/>
+  <path d="M253 187H478" pathLength="100" class="wire pulse second"/>
+  <text x="261" y="68">Requirements + checks</text>
+  <text x="261" y="172">Claims about the code</text>
+  <rect x="493" y="30" width="284" height="186" rx="8" fill="var(--panel)"/>
+  <text x="516" y="65" class="verb">settle</text>
+  <text x="516" y="104" style="font-size:21px">Which requirements</text>
+  <text x="516" y="133" style="font-size:21px">does this revision meet?</text>
+  <path d="M516 154H751" class="wire" opacity=".35"/>
+  <text x="516" y="184">Receipt with findings</text>
 </svg>

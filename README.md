@@ -19,9 +19,13 @@ Imagine you ask an agent to add a **Download PDF** button to an invoice page.
 
 `remit prepare` compiles the approved plan into a **capsule**. The same capsule supplies task packets to the agent and fixes the criteria that `remit settle` uses to judge the result.
 
-![Prepare sends task packets to your harness and pins the capsule for settle. Settle checks the harness’s claims at the target Git revision and records a receipt.](docs/public/brand/remit/verification-handoff.svg)
+![Settle checks the harness’s claims at the target revision against the requirements pinned by prepare and records the findings in a receipt.](docs/public/brand/remit/verification-handoff.svg)
 
-Agents execute the work using the native tools of any harness that can call the CLI. The coordinator submits their claims with the capsule version for settlement.
+| Step | What happens |
+| --- | --- |
+| **Prepare** | `remit prepare` pins the approved requirements, tasks, and checks in a versioned capsule. |
+| **Execute the work** | Agents carry out the tasks using the native tools of any harness that can call the CLI. |
+| **Settle** | `remit settle` checks the harness’s claims against that capsule at the target revision and records which tasks passed or still need work. |
 
 If the design changes during implementation, you approve the revised requirements before Remit prepares a new capsule.
 
@@ -43,15 +47,15 @@ irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
 
 Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. [Upgrade instructions](CHANGELOG.md#v300-rc1-upgrade)
 
-## Bring your own design
+## From your design to a capsule
 
-Start with the artifact your team already uses: an issue, a mockup, a design document, or a prototype. Remit’s handoff is an approved **typed plan** in the checkout. Decompose the design into requirements, tasks, and checks, then approve that plan and its verification profile before calling `prepare`. [Plan format and worked example](content/design/skills/plan/references/worked-example.md)
+Start with the design you already have: an issue, a sketch, a prototype, or a specification. In the proposed plugin workflow, you give your agent that artifact and ask it to **prepare this design**.
 
-Use whichever skills help with that handoff:
+1. **Extract the intent.** The agent identifies what users must be able to do and which decisions you leave open. If the artifact is ambiguous, it asks you to resolve the specific question.
+2. **Review the decomposition.** For each requirement, the agent proposes a task and an observable check. For the PDF button, one check clicks it, opens the download, and compares its contents with the invoice.
+3. **Prepare the capsule.** You approve that decomposition and its checks. The agent passes the approved typed plan to `remit prepare` and gives the resulting task packets to your harness.
 
-- **Clarify intent.** Use **ideate** when you still need to work out the requirements or record a design decision.
-- **Decompose a design.** Use **plan** to map requirements to tasks, dependencies, and acceptance criteria. Your own process can produce the same typed record.
-- **Verify an implementation.** With an approved plan, **delegate** calls `prepare`, coordinates work in your harness, and calls `settle` with the results. [Delegation skill](content/delivery/skills/delegate/SKILL.md)
+After execution, the coordinator calls `remit settle` with the capsule version and task results. The receipt tells you what the evidence supports.
 
 For a CLI integration, inspect the request and response schemas for your installed version:
 
@@ -60,7 +64,7 @@ remit describe prepare --json
 remit describe settle --json
 ```
 
-Pass each request file with `--input`, for example `remit prepare --input prepare-request.json --json`. For optional test generation, install the helper with `remit testgen get` and read the guide with `remit skills get test-campaign`.
+Pass each request file with `--input`, for example `remit prepare --input prepare-request.json --json`.
 
 ## Build and contribute
 
