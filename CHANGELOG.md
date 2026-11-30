@@ -8,6 +8,17 @@ All notable changes to Remit (formerly Exarchos) are documented in this file. Or
 
 The next candidate introduces the Remit name. Both CLI names are supported through v3.x. Existing capsules, event identifiers and signed release records keep their original names.
 
+To adopt the Remit installation directory on the candidate, close active writers and preview the change.
+
+```sh
+remit doctor --migrate-name --dry-run --json
+remit doctor --migrate-name --json
+```
+
+Keep the returned backup path. Both commands can open the same live database. If the preview reports explicit paths, back up each listed location separately. If two independent installation roots exist, resolve which one contains the active workflows before retrying.
+
+To rehearse rollback, copy the backup into an empty installation root and open that copy with the original executable. Verify a known workflow ID and export its receipt. Restoring a snapshot returns the store to the time of the backup.
+
 ### v3.0.0-rc.1 upgrade
 
 - Close all older Exarchos processes and back up the state directory. Use the signed v3.0.0-rc.1 installer for your platform.

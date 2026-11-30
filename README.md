@@ -45,7 +45,7 @@ curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash
 irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
 ```
 
-Run `exarchos --version` to see which release was installed. With a Remit candidate, run `remit doctor` and use the examples below. The legacy executable remains supported through v3.x.
+Run `exarchos --version` to see which release was installed. With a Remit candidate, run `remit doctor` and use the examples below. The legacy executable remains supported through v3.x. Existing users can preview the directory migration and create a restorable backup. [Remit upgrade instructions](CHANGELOG.md#remit-candidate-upgrade)
 
 Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. See the [upgrade instructions](CHANGELOG.md#v300-rc1-upgrade).
 
