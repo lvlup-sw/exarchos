@@ -319,18 +319,6 @@
       "multiPrimaryEventsByOwner": []
     }
   ],
-  "planDeclaredPopulation": {
-    "events": [
-      "promotion.executed"
-    ],
-    "coveredByAutoEmits": [],
-    "uncoveredByAutoEmits": [
-      "promotion.executed"
-    ],
-    "registeredInCatalog": [
-      "promotion.executed"
-    ]
-  },
   "moduleEmitters": [
     {
       "event": "command.resolved",

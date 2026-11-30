@@ -7,7 +7,6 @@
  * A scratch home isolates each verdict from local machine configuration.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { devNull } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -83,22 +82,27 @@ describe('fast paths of the compiled binary', () => {
     const marker = join(scratch, 'ran');
     writeFileSync(join(project, 'exit3.mjs'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker)}, 'ran');\nprocess.exit(3);\n`);
     writeFileSync(join(project, '.exarchos.yml'), 'test: node exit3.mjs\n');
-    const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: devNull, GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
+    const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
       GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid' };
 
     const unregistered = await run(['run-tests'], { cwd: project });
     expect(unregistered.status).toBe(77);
     expect(existsSync(marker)).toBe(false);
 
-    for (const args of [['init', '-q', '-b', 'main'], ['add', '.'], ['commit', '-q', '-m', 'fixture']]) {
-      await spawnAsync('git', args, { cwd: project, env });
-    }
+    const git = async (...args: string[]) => {
+      const result = await spawnAsync('git', args, { cwd: project, env });
+      expect(result.status, result.stdout + result.stderr).toBe(0);
+    };
+    await git('init', '-q', '-b', 'main');
+    await git('config', 'core.autocrlf', 'false');
+    await git('add', '.');
+    await git('commit', '-q', '-m', 'fixture');
     const ran = await run(['run-tests'], { cwd: project });
     expect(ran.status, ran.stderr).toBe(3);
     expect(existsSync(marker)).toBe(true);
 
     writeFileSync(join(project, '.exarchos.yml'), 'test: exarchos-fixture-missing-program\n');
-    await spawnAsync('git', ['commit', '-q', '-am', 'a missing program'], { cwd: project, env });
+    await git('commit', '-q', '-am', 'a missing program');
     const missing = await run(['run-tests'], { cwd: project });
     expect(missing.status).toBe(75);
     expect(missing.stderr).not.toContain('Provision the verifier');

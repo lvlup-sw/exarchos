@@ -193,7 +193,7 @@ describe('settle whole-plan authority', () => {
   });
   it('Settle_FrozenSkips_IgnoreCurrentConfig', async () => {
     const s = await store(); await seed(s); await prepare(s);
-    const ctx = { ...s.ctx, projectConfig: resolveConfig({ workflow: { skipPhases: ['review'] } }) };
+    const ctx = { ...s.ctx, projectConfig: resolveConfig({ workflow: { 'skip-phases': ['review'] } }) };
     const result = await settle(s, {}, ctx);
     expect(SettlementReceiptData.parse(result.data).phaseMove).toMatchObject({ kind: 'moved', to: 'review' });
   });

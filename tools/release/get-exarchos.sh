@@ -591,10 +591,9 @@ fi
 # ------------------------------------------------------------------
 # Platform detection
 # ------------------------------------------------------------------
-# detect_platform populates four globals so downstream code reads clean:
+# detect_platform sets the operating system, architecture and release asset:
 #   PLATFORM_OS    - "linux" or "darwin"
 #   PLATFORM_ARCH  - "x64" or "arm64"
-#   PLATFORM_LIBC  - "glibc" or "musl" (informational; we always fetch glibc in v2.9)
 #   ASSET_NAME     - "exarchos-<os>-<arch>" used for the release asset filename
 #
 # Centralizing the detection here keeps the main control flow linear and
@@ -612,14 +611,8 @@ detect_platform() {
         *)              die "unsupported arch: $(uname -m) (x86_64 and arm64 supported)" ;;
     esac
 
-    # musl detection is informational only in v2.9 — we still download the
-    # glibc build. True musl support is deferred.
-    PLATFORM_LIBC="glibc"
-    if command -v ldd >/dev/null 2>&1; then
-        if ldd --version 2>&1 | grep -q musl; then
-            PLATFORM_LIBC="musl"
-            warn "musl libc detected — downloading glibc build (musl support deferred)"
-        fi
+    if [ "$PLATFORM_OS" = linux ] && command -v ldd >/dev/null 2>&1 && ldd --version 2>&1 | grep -q musl; then
+        die "unsupported Linux libc: musl detected; Exarchos requires glibc"
     fi
 
     ASSET_NAME="exarchos-${PLATFORM_OS}-${PLATFORM_ARCH}"
@@ -630,7 +623,6 @@ detect_platform
 # Back-compat / print-plan shorthands (avoid churn in the plan template)
 OS="$PLATFORM_OS"
 ARCH="$PLATFORM_ARCH"
-LIBC="$PLATFORM_LIBC"
 
 # ------------------------------------------------------------------
 # Version resolution
@@ -694,7 +686,7 @@ print_plan() {
     cat <<EOF
 exarchos install plan
 ---------------------
-  Platform:     ${OS}-${ARCH} (libc: ${LIBC})
+  Platform:     ${OS}-${ARCH}
   Version:      ${display_version}
   Tier:         ${TIER}
   Asset:        ${ASSET_NAME}

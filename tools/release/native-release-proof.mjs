@@ -269,6 +269,11 @@ async function verifyInstalled() {
   const archived = await call(upgrade, ['describe', '-f', legacyFeature]);
   assert.equal(archived.workflowExists, true);
   assert.equal(archived.artifacts.spec, 'preserved-v2.15.md');
+  const archive = await call(upgrade, ['export', '-f', legacyFeature, '-o', 'legacy-history.zip']);
+  assert.equal(archive.workflowExists, true);
+  assert.equal(archive.exported, true);
+  assert(archive.eventCount >= 2, 'Export must include the legacy workflow events');
+  assert.equal(await bytesHash(path.join(upgrade.checkout, 'legacy-history.zip')), archive.contentHash);
   const userConfig = JSON.parse(await readFile(path.join(upgrade.home, '.claude.json'), 'utf8'));
   assert.deepEqual(userConfig.mcpServers, { other: { command: 'unrelated-helper', args: [] } });
 
